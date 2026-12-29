@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using UnityEngine;
+namespace Hustle {
+/// <summary>
+/// Collegamento a righe di testo su TCP, senza dipendenze da Unity. I thread leggono, il gioco consuma da Take.
+/// </summary>
+public sealed class Wire:IDisposable {
+ public const int Port=27815,Limit=16384;
+ readonly TcpClient socket;readonly StreamWriter writer;readonly Queue<string> inbox=new Queue<string>();readonly Queue<string> outbox=new Queue<string>();readonly AutoResetEvent ready=new AutoResetEvent(false);
+ volatile bool closed;public bool Closed=>closed;public int Id;public string Name="Socio",Look="";public bool Greeted;
+ public Wire(TcpClient s){
+  socket=s;s.NoDelay=true;s.SendTimeout=4000;var stream=s.GetStream();writer=new StreamWriter(stream,new UTF8Encoding(false)){NewLine="\n"};
+  Run(()=>{
+   var b=new StringBuilder();var data=new byte[2048];var text=new char[2048];var utf=Encoding.UTF8.GetDecoder();int n;
+   while((n=stream.Read(data,0,data.Length))>0){
+    int k=utf.GetChars(data,0,n,text,0);
+    for(int i=0;i<k;i++){
+     if(text[i]=='\n'){lock(inbox){if(inbox.Count<512)inbox.Enqueue(b.ToString());}b.Clear();}
+     else if(b.Length<Limit)b.Append(text[i]);else return; // riga anomala: si chiude
+    }
+   }
+  });
+  Run(()=>{while(!closed){ready.WaitOne(500);while(true){string l;lock(outbox){if(outbox.Count==0)break;l=outbox.Dequeue();}writer.WriteLine(l);}writer.Flush();}});
+ }
+ void Run(Action work)=>new Thread(()=>{try{work();}catch(Exception e) when(e is IOException||e is SocketException||e is ObjectDisposedException||e is InvalidOperationException){}Dispose();}){IsBackground=true}.Start();
+ public void Send(string line){if(closed)return;lock(outbox){if(outbox.Count>256)return;outbox.Enqueue(line.Replace("\n"," "));}ready.Set();}
+ public string Take(){lock(inbox)return inbox.Count>0?inbox.Dequeue():null;}
+ public void Dispose(){closed=true;try{socket.Close();}catch(SocketException){}try{ready.Set();}catch(ObjectDisposedException){}}
+}
+/// <summary>Comandi che un ospite può inviare all'host. Le vincite restano limitate.</summary>
+public static class Guard {
+ static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","rob","fence","coffee","bribe","shift","sleep"};
+ public static bool Allow(string line){
+  if(string.IsNullOrEmpty(line)||line.Length>64)return false;var a=line.Split(' ');if(!known.Contains(a[0]))return false;
+  if(a[0]=="win"||a[0]=="hand"||a[0]=="bet")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>-20000&&v<=(a[0]=="hand"?2000:30000);
+  return true;
+ }
+}
+/// <summary>Cooperativa locale da 1 a 4: l'host esegue Sim, gli altri inviano comandi e ricevono lo stato.</summary>
+public class Coop:MonoBehaviour {
+ class Ghost {public Puppet body;public Vector3 goal;public float yaw;public string look="",name="";public float seen;}
+ Town town;TcpListener listener;readonly List<Wire> wires=new List<Wire>();Wire host;readonly Dictionary<int,Ghost> ghosts=new Dictionary<int,Ghost>();
+ float next,state;int ids=1,me;volatile string failed;volatile TcpClient dialed;bool dialing;
+ public string Error{get;private set;}
+ public bool Guest=>host!=null;public bool Online=>listener!=null||host!=null;public bool Ready{get;private set;}
+ public string Label=>listener!=null?"Ospiti "+(wires.Count(w=>w.Greeted)+1)+"/4":host!=null?(Ready?"Collegato all'host":"Collegamento…"):"";
+ public string LocalAddress{get{
+  try{using var s=new Socket(AddressFamily.InterNetwork,SocketType.Dgram,0);s.Connect("192.0.2.1",9);return ((IPEndPoint)s.LocalEndPoint).Address.ToString();}catch(SocketException){return "127.0.0.1";}}}
+ public void Begin(Town t)=>town=t;
+ public IEnumerable<string> Names(){yield return town.nick+" (tu)";if(listener!=null)foreach(var w in wires)if(w.Greeted)yield return w.Name;if(host!=null)foreach(var g in ghosts.Values)yield return g.name;}
+ public void Host(){
+  Stop();Error=null;try{listener=new TcpListener(IPAddress.Any,Wire.Port);listener.Start(4);}catch(SocketException e){listener=null;Error="Porta "+Wire.Port+" non disponibile: "+e.SocketErrorCode;}
+ }
+ public void Join(string address){
+  if(dialing)return;Stop();Error=null;failed=null;dialed=null;dialing=true;
+  new Thread(()=>{var c=new TcpClient();try{if(!c.ConnectAsync(address.Trim(),Wire.Port).Wait(5000))throw new TimeoutException();dialed=c;}
+   catch(Exception e) when(e is AggregateException||e is SocketException||e is TimeoutException||e is ArgumentException||e is FormatException){c.Close();failed="Nessuna partita a questo indirizzo";}}){IsBackground=true}.Start();
+ }
+ public void Stop(){
+  listener?.Stop();listener=null;foreach(var w in wires)w.Dispose();wires.Clear();host?.Dispose();host=null;Ready=false;foreach(var g in ghosts.Values)if(g.body)Destroy(g.body.gameObject);ghosts.Clear();
+ }
+ void OnDestroy()=>Stop();
+ public void Command(string c)=>host?.Send("C;"+c);
+ public void Announce(string s){foreach(var w in wires)if(w.Greeted)w.Send("N;"+s);}
+ public void Positions(List<Vector3> list){foreach(var g in ghosts.Values)if(g.body)list.Add(g.body.transform.position);}
+ static string F(float v)=>v.ToString("F2",CultureInfo.InvariantCulture);
+ string Me(int id){var p=town.player.transform;return "P;"+id+";"+F(p.position.x)+";"+F(p.position.y)+";"+F(p.position.z)+";"+F(p.eulerAngles.y)+";"+town.look.Pack()+";"+town.nick;}
+ void Place(string[] a){
+  if(a.Length<8||!int.TryParse(a[1],out int id)||id==me&&host!=null)return;
+  float N(int i)=>float.TryParse(a[i],NumberStyles.Float,CultureInfo.InvariantCulture,out float v)&&!float.IsNaN(v)&&!float.IsInfinity(v)?Mathf.Clamp(v,-400,400):0;
+  if(!ghosts.TryGetValue(id,out var g)){if(ghosts.Count>=3)return;g=new Ghost{body=new GameObject("Socio "+id).AddComponent<Puppet>()};ghosts[id]=g;town.traffic.obstacles.Add(g.body.transform);}
+  g.goal=new Vector3(N(2),N(3),N(4));g.yaw=N(5);g.name=a[7].Length>14?a[7].Substring(0,14):a[7];g.seen=Time.unscaledTime;
+  if(g.look!=a[6]){g.look=a[6];g.body.Build(Look.Unpack(a[6]));g.body.transform.position=g.goal;}
+ }
+ void Update(){
+  if(town==null)return;
+  if(dialing&&(dialed!=null||failed!=null)){dialing=false;if(dialed!=null){host=new Wire(dialed);dialed=null;host.Send("H;"+town.nick+";"+town.look.Pack());}else Error=failed;}
+  if(listener!=null){
+   while(listener.Pending()){var c=listener.AcceptTcpClient();if(wires.Count>=3){c.Close();continue;}wires.Add(new Wire(c){Id=ids++});}
+   for(int i=wires.Count-1;i>=0;i--){
+    var w=wires[i];string l;
+    while((l=w.Take())!=null){
+     var a=l.Split(';');
+     if(a[0]=="H"&&!w.Greeted){w.Greeted=true;w.Name=a.Length>1&&a[1].Length>0?a[1].Substring(0,Math.Min(14,a[1].Length)):"Socio";w.Send("W;"+w.Id);w.Send("S;"+town.sim.Save());town.Tell(w.Name+" si è unito alla banda");}
+     else if(!w.Greeted)continue;
+     else if(a[0]=="C"&&a.Length>1){if(Guard.Allow(a[1])){town.Send(a[1]);state=0;}}
+     else if(a[0]=="P"&&a.Length>7){a[1]=w.Id.ToString();Place(a);string line=string.Join(";",a);foreach(var o in wires)if(o!=w&&o.Greeted)o.Send(line);}
+    }
+    if(w.Closed){wires.RemoveAt(i);if(ghosts.TryGetValue(w.Id,out var g)){if(g.body)Destroy(g.body.gameObject);ghosts.Remove(w.Id);}if(w.Greeted)town.Tell(w.Name+" ha lasciato la città");}
+   }
+  }
+  if(host!=null){
+   string l;while((l=host.Take())!=null){
+    var a=l.Split(new[]{';'},2);if(a.Length<2)continue;
+    if(a[0]=="W"){int.TryParse(a[1],out me);}
+    else if(a[0]=="S"){if(town.sim.Load(a[1])){Ready=true;town.Synced();}}
+    else if(a[0]=="N")town.Tell(a[1]);
+    else if(a[0]=="P")Place(l.Split(';'));
+   }
+   if(host.Closed){Stop();Error="Collegamento chiuso";town.Tell("Collegamento con l'host interrotto: la partita continua in locale");}
+  }
+  float now=Time.unscaledTime;
+  if(Online&&now>next){
+   next=now+.08f;
+   if(host!=null&&!town.Lobbying)host.Send(Me(me));
+   if(listener!=null){if(!town.Lobbying){string p=Me(0);foreach(var w in wires)if(w.Greeted)w.Send(p);}if(now>state){state=now+.5f;string s="S;"+town.sim.Save();foreach(var w in wires)if(w.Greeted)w.Send(s);}}
+  }
+  foreach(var g in ghosts.Values){
+   if(!g.body)continue;var t=g.body.transform;var before=t.position;t.position=Vector3.Distance(before,g.goal)>6?g.goal:Vector3.Lerp(before,g.goal,1-Mathf.Exp(-11*Time.deltaTime));
+   t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,g.yaw,0),1-Mathf.Exp(-11*Time.deltaTime));var d=t.position-before;d.y=0;g.body.speed=Time.deltaTime>0?Mathf.Clamp(d.magnitude/Time.deltaTime,0,6):0;
+  }
+ }
+}
+}

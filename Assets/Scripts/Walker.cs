@@ -1,11 +1,15 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 namespace Hustle {
 [RequireComponent(typeof(CharacterController))]
 public class Walker : MonoBehaviour {
  public Camera eye;
  public float sensitivity=.11f;
- public bool seated,paused;
+ public bool seated,paused,driving;
+ bool held;
+ /// <summary>Fotogramma in cui un pannello ha restituito il controllo: lo stesso Esc non apre la pausa.</summary>
+ public int Released{get;private set;}=-1;
+ public bool busy{get=>held;set{if(held&&!value)Released=Time.frameCount;held=value;}}
  CharacterController body;
  Vector3 velocity;
  float pitch;
@@ -17,13 +21,20 @@ public class Walker : MonoBehaviour {
   from=eye.transform.position;fromLook=eye.transform.rotation;fromFov=eye.fieldOfView;
   to=home;toLook=look;toFov=fov;returnAge=0;
  }
+ public void Teleport(Vector3 position,float yaw){
+  if(!body)body=GetComponent<CharacterController>();
+  body.enabled=false;transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));body.enabled=true;velocity=Vector3.zero;pitch=0;
+ }
+ public float Speed=>new Vector2(velocity.x,velocity.z).magnitude;
  void Start(){body=GetComponent<CharacterController>();body.minMoveDistance=0;}
  public System.Func<Controls> Read=Controls.Read;
  void Update(){
   var input=Read();
-  Cursor.lockState=paused||seated?CursorLockMode.None:CursorLockMode.Locked;
-  Cursor.visible=paused||seated;
-  if(paused||seated)return;
+  bool free=paused||seated||busy&&!driving;
+  Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;
+  Cursor.visible=free;
+  if(paused||seated||busy)return;
+  if(transform.position.y<-4)Teleport(new Vector3(0,.2f,-3),0);
   if(returnAge>=0){
    returnAge+=Time.deltaTime;
    float t=Mathf.SmoothStep(0,1,returnAge/.33f);
@@ -43,7 +54,7 @@ public class Walker : MonoBehaviour {
   float dt=Time.deltaTime;
   eye.transform.localPosition=Vector3.MoveTowards(eye.transform.localPosition,Vector3.up*(body.height-.15f),dt*4);
   Vector3 wish=transform.TransformDirection(new Vector3(input.move.x,0,input.move.y)).normalized*(low?2:input.sprint?6:3.6f);
-  float vy=body.isGrounded?(input.jump&&!low?5:-2):velocity.y;
+  float vy=body.isGrounded?(input.jump&&!low?5:-3):velocity.y;
   velocity.y=0; velocity=Vector3.MoveTowards(velocity,wish,23*dt);
   if(body.isGrounded&&(step-=velocity.magnitude*dt)<0){sound?.Invoke(0);step=1.65f;}
   velocity.y=vy-16*dt;

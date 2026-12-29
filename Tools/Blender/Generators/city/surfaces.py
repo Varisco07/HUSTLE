@@ -1,0 +1,273 @@
+"""Texture procedurali ripetibili, materiali URP (.mat con .meta) e gemelli Blender."""
+import hashlib, pathlib, re
+import numpy as np
+import bpy
+from PIL import Image
+
+P = pathlib.Path(__file__).resolve().parents[4]
+OUT = P / 'Assets/Resources/City'
+N = 512
+rng = np.random.default_rng(404)
+
+
+def guid(path):
+    return hashlib.md5(('hustle04/' + str(path)).encode()).hexdigest()
+
+
+def haze(beta=2.0, lo=1, hi=200, sx=1, sy=1):
+    """Rumore periodico filtrato nello spettro, 0..1."""
+    f = np.fft.fft2(rng.standard_normal((N, N)))
+    k = np.hypot(np.fft.fftfreq(N)[:, None] * N * sy, np.fft.fftfreq(N)[None] * N * sx)
+    w = np.where((k >= lo) & (k <= hi), 1 / np.maximum(k, 1) ** (beta / 2), 0)
+    a = np.fft.ifft2(f * w).real
+    a = (a - a.mean()) / a.std()
+    return np.clip(.5 + a * .19, 0, 1)
+
+
+yy, xx = np.mgrid[0:N, 0:N] / N
+
+
+def bricks(cols, rows, gap, shift=.5):
+    y = yy * rows
+    r = np.floor(y)
+    x = xx * cols + (r % 2) * shift
+    fx, fy = x % 1, y % 1
+    d = np.minimum(np.minimum(fx, 1 - fx) * (rows / cols), np.minimum(fy, 1 - fy))
+    ids = (r * 37 + np.floor(x) % cols).astype(int)
+    tone = rng.random(4000)[ids % 4000]
+    return np.clip(d / gap, 0, 1), tone
+
+
+def cells(count, seed=1):
+    """Voronoi periodico: distanza dal bordo e identita'."""
+    g = np.random.default_rng(seed)
+    pts = g.random((count, 2))
+    d1, d2, own = np.full((N, N), 9.), np.full((N, N), 9.), np.zeros((N, N), int)
+    for i, (px, py) in enumerate(pts):
+        dx, dy = np.abs(xx - px), np.abs(yy - py)
+        d = np.hypot(np.minimum(dx, 1 - dx), np.minimum(dy, 1 - dy))
+        near = d < d1
+        d2 = np.where(near, d1, np.minimum(d2, d))
+        own = np.where(near, i, own)
+        d1 = np.where(near, d, d1)
+    return d2 - d1, g.random(count)[own]
+
+
+def recipe():
+    fine, soft, broad = haze(.6, 20), haze(2.4, 2), haze(3, 1, 12)
+    crack = np.clip(1 - np.abs(haze(2.2, 2, 60) - .5) * 60, 0, 1) * (broad > .56)
+    t = {}
+    t['Plaster'] = (.86 + .16 * (soft - .5) + .12 * (fine - .5) - .14 * np.clip(broad - .55, 0, 1) * 2 - .25 * crack, soft * .5 + fine * .3 - crack * .5, 2.2)
+    d, tone = bricks(4, 12, .12)
+    t['Brick'] = ((.55 + .45 * d) * (.78 + .26 * tone) + .1 * (fine - .5), d * .8 + .2 * fine, 4)
+    peb, pid = cells(900, 3)
+    t['Asphalt'] = (.74 + .2 * (pid - .5) + .22 * (fine - .5) + .2 * (broad - .5) - .3 * crack, np.clip(peb * 28, 0, 1) * .4 + fine * .4 - crack, 2.4)
+    d, tone = bricks(4, 4, .035, .5)
+    t['Paving'] = ((.62 + .38 * d) * (.86 + .2 * tone) + .12 * (soft - .5) + .1 * (fine - .5), d * .8 + .15 * fine, 3.5)
+    e, pid = cells(120, 7)
+    s = np.clip(e * 26, 0, 1)
+    t['Cobble'] = ((.5 + .5 * s) * (.76 + .34 * pid) + .08 * (fine - .5), np.sqrt(s) + .12 * fine, 6)
+    rows, cols = 8, 10
+    u = (xx * cols) % 1
+    w = (yy * rows) % 1
+    tone = rng.random((rows, cols))[(yy * rows).astype(int) % rows, (xx * cols).astype(int) % cols]
+    hump = np.sqrt(np.clip(1 - (2 * u - 1) ** 2, 0, 1))
+    t['RoofTile'] = ((.5 + .5 * hump) * (.72 + .28 * w) * (.8 + .3 * tone), hump * .8 + (1 - w) * .5, 7)
+    plank = (xx * 6) % 1
+    pid = rng.random(6)[(xx * 6).astype(int) % 6]
+    grain = haze(1.5, 4, 220, sx=.35, sy=5)
+    edge = np.clip(np.minimum(plank, 1 - plank) / .03, 0, 1)
+    t['Wood'] = ((.45 + .55 * edge) * (.72 + .22 * pid) + .42 * (grain - .5), edge * .6 + grain * .4, 3)
+    t['Metal'] = (.85 + .2 * (haze(1, 4, 220, 6, .3) - .5) - .22 * np.clip(broad - .6, 0, 1) * 2, soft * .3 + fine * .15, 1)
+    strata = haze(2, 2, 90, .5, 2.4)
+    ridge = 1 - np.abs(haze(2.2, 2, 80) - .5) * 4
+    t['Rock'] = (.8 + .4 * (strata - .5) + .1 * (ridge - .5) + .15 * (fine - .5), strata * .7 + ridge * .25 + fine * .12, 5)
+    blade = haze(.7, 30, 250, 2.4, .8)
+    t['Grass'] = (.72 + .5 * (blade - .5) + .4 * (soft - .5), blade, 4)
+    t['Concrete'] = (.84 + .22 * (soft - .5) + .1 * (fine - .5) - .3 * crack, soft * .3 + fine * .3 - crack, 1.7)
+    weave = .5 + .25 * np.sin(xx * 2 * np.pi * 64) + .25 * np.sin(yy * 2 * np.pi * 64)
+    t['Fabric'] = (.8 + .16 * (weave - .5) + .1 * (soft - .5), weave, 1.6)
+    d, tone = bricks(4, 4, .025, 0)
+    t['Tiles'] = ((.6 + .4 * d) * (.94 + .06 * tone) + .04 * (soft - .5), d, 2.5)
+    vein = np.clip(1 - np.abs(haze(2.6, 1, 50) - .5) * 26, 0, 1)
+    t['Marble'] = (.93 + .1 * (soft - .5) - .22 * vein, soft * 0, 0)
+    q = np.abs(((xx * 4) % 1) - .5) + np.abs(((yy * 4) % 1) - .5)
+    r = np.hypot(((xx * 4) % 1) - .5, ((yy * 4) % 1) - .5)
+    gold = ((np.abs(q - .46) < .035) | (np.abs(r - .2) < .03) | (r < .06)).astype(float)
+    base = np.stack([.45 + .5 * gold, .10 + .55 * gold, .12 + .18 * gold], -1) + (.1 * (weave - .5))[..., None]
+    t['Carpet'] = (base, weave * .7 + gold * .2, 1.3)
+    return t
+
+
+# nome: colore, texture, metri per ripetizione, lucentezza, metallo, emissione
+MATS = {}
+
+
+def mat(name, hexa, tex=None, tile=1., gloss=.2, metal=0., glow=0.):
+    MATS[name] = (hexa, tex, tile, gloss, metal, glow)
+
+
+for i, c in enumerate(['D9A679', 'C9785A', 'E3CFA4', '8FA39A', 'B9584A', '7F93AD', 'E0B24F', 'CDB7AE', '6E8F7B', 'D8D2C2']):
+    mat(f'Wall{i}', c, 'Plaster', 3, .12)
+mat('Brick', 'B5694F', 'Brick', 1, .12); mat('BrickDark', '7A4A41', 'Brick', 1, .14)
+mat('BrickPale', 'C9AE8C', 'Brick', 1, .12)
+mat('Stone', 'BDB4A3', 'Concrete', 2, .18); mat('StoneDark', '6E6A68', 'Concrete', 2, .2)
+mat('Paving', 'A9A298', 'Paving', 1.6, .25); mat('Cobble', '8E8780', 'Cobble', 1.8, .3)
+mat('Curb', 'C9C3B6', 'Concrete', 2, .22); mat('Asphalt', '55565E', 'Asphalt', 2.4, .22)
+mat('Line', 'E8E2D0', 'Concrete', 1, .25); mat('LineGold', 'E0A93E', 'Concrete', 1, .25)
+mat('Grass', '6E8A4A', 'Grass', 2.2, .06); mat('GrassDry', '9A9355', 'Grass', 2.2, .06)
+mat('Soil', '6B4F3A', 'Rock', 2, .06)
+mat('RoofTile', 'B55F42', 'RoofTile', 2, .2); mat('RoofSlate', '59616E', 'RoofTile', 2, .3)
+mat('Tar', '4A4A50', 'Asphalt', 3, .12)
+mat('Wood', '9A6238', 'Wood', 1.2, .3); mat('WoodDark', '5B3825', 'Wood', 1.2, .38)
+mat('WoodPale', 'CFA06A', 'Wood', 1.2, .3); mat('Parquet', 'A8703F', 'Wood', 1, .55)
+mat('Iron', '2B2D33', 'Metal', 1.5, .45, .35); mat('Steel', 'A4A8AD', 'Metal', 1.5, .62, .7)
+mat('Rust', '8A5136', 'Rock', 1.4, .2, .2); mat('Gold', 'E2AE4A', 'Metal', 1.5, .72, .8)
+mat('Chrome', 'D6DADF', None, 1, .9, .9)
+mat('Frame', 'EFE6D2', None, 1, .35); mat('FrameGreen', '2F5D50', None, 1, .35)
+mat('FrameBrown', '5A3A2A', None, 1, .35); mat('FrameBlue', '35577A', None, 1, .35)
+mat('Glass', '24424F', None, 1, .93, .1); mat('Window', 'FFC97A', None, 1, .8, 0, .35)
+mat('Rock', '9A8E82', 'Rock', 6, .1); mat('RockDark', '5F5A5A', 'Rock', 4, .16)
+mat('Snow', 'F2F5FA', 'Plaster', 6, .3); mat('Alpine', '5F7449', 'Grass', 5, .05)
+mat('CaveRock', '6A625C', 'Rock', 3, .5)
+mat('Bark', '5C4637', 'Wood', .7, .08)
+for i, c in enumerate(['5E8A3E', '7FA04A', '3F6E45', 'C28A3A']):
+    mat(f'Leaf{i}', c, 'Grass', 1.4, .1)
+mat('Pine', '34573F', 'Grass', 1.2, .08)
+mat('Red', 'C4362C', None, 1, .4); mat('Cream', 'F3E7CF', None, 1, .35); mat('Green', '2F7D5B', None, 1, .4)
+mat('Blue', '2F6DA8', None, 1, .45); mat('Yellow', 'F0B93A', None, 1, .4); mat('Pink', 'E58AA0', None, 1, .4)
+mat('Black', '1C1B1F', None, 1, .4); mat('White', 'F4F3EE', None, 1, .45); mat('Orange', 'E57B31', None, 1, .4)
+mat('Teal', '2B8C8C', None, 1, .4); mat('Purple', '6B4A9A', None, 1, .4); mat('Paper', 'DDD0B0', 'Concrete', 1, .1)
+mat('FabricRed', 'A83A35', 'Fabric', .5, .1); mat('FabricBlue', '3E5C86', 'Fabric', .5, .1)
+mat('FabricGreen', '3D6B52', 'Fabric', .5, .1); mat('FabricCream', 'E6D9BC', 'Fabric', .5, .1)
+mat('FabricDark', '35323A', 'Fabric', .5, .12); mat('Leather', '6A3328', 'Plaster', 1, .5)
+mat('Felt', '1F7A4F', 'Fabric', .3, .05); mat('FeltRed', '8E2430', 'Fabric', .3, .05)
+mat('Carpet', 'FFFFFF', 'Carpet', 2.4, .06); mat('Tiles', 'E4E0D4', 'Tiles', 1.2, .6)
+mat('TilesTeal', '7DB0AC', 'Tiles', 1.2, .6); mat('TilesDark', '4C4A52', 'Tiles', 1.2, .65)
+mat('Marble', 'F0EAE0', 'Marble', 2.5, .8); mat('MarbleDark', '3A3436', 'Marble', 2.5, .8)
+mat('Rubber', '222226', None, 1, .2)
+for n, c in dict(CarA='C4362C', CarB='F0B93A', CarC='3C7BA6', CarD='EDE8DC', CarE='2B2C33', CarF='4E8A62', CarG='D9772F').items():
+    mat(n, c, None, 1, .82, .25)
+mat('Bulb', 'FFD9A0', None, 1, .5, 0, 2.4); mat('NeonPink', 'FF4F8B', None, 1, .5, 0, 3); mat('NeonCyan', '46E0E8', None, 1, .5, 0, 2.6)
+mat('NeonGold', 'FFB52E', None, 1, .5, 0, 3); mat('NeonGreen', '58F08A', None, 1, .5, 0, 2.4); mat('NeonRed', 'FF3B30', None, 1, .5, 0, 3)
+mat('Screen', '3FB6FF', None, 1, .8, 0, 1.4); mat('HeadLamp', 'FFF3D6', None, 1, .8, 0, 1.6); mat('TailLamp', 'E3231B', None, 1, .7, 0, 1)
+mat('Skin', 'BD805F', None, 1, .28); mat('Nail', 'E3B196', None, 1, .5); mat('Sleeve', '394249', 'Fabric', .3, .1)
+mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
+
+
+def linear(h):
+    return [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)]
+
+
+def textures():
+    (OUT / 'Tex').mkdir(parents=True, exist_ok=True)
+    meta = (P / 'Assets/TutorialInfo/Icons/URP.png.meta').read_text()
+    for name, (c, h, k) in recipe().items():
+        rgb = c if c.ndim == 3 else np.repeat(c[..., None], 3, -1)
+        dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k
+        dy = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) * k
+        n = np.stack([-dx, dy, np.ones_like(h)], -1)
+        # riga 0 dell'immagine = alto
+        n[..., 1] *= -1
+        n /= np.linalg.norm(n, axis=-1, keepdims=True)
+        for suffix, a in (('', rgb), ('_N', n * .5 + .5)):
+            if suffix and k == 0:
+                continue
+            path = OUT / 'Tex' / f'{name}{suffix}.png'
+            Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).save(path, optimize=True)
+            t = re.sub(r'guid: \w+', 'guid: ' + guid('Tex/' + path.name), meta)
+            t = t.replace('enableMipMap: 0', 'enableMipMap: 1').replace('wrapU: 1', 'wrapU: 0').replace('wrapV: 1', 'wrapV: 0')
+            t = t.replace('filterMode: 0', 'filterMode: 2').replace('aniso: 1', 'aniso: 8').replace('alphaIsTransparency: 1', 'alphaIsTransparency: 0')
+            t = t.replace('textureType: 2', 'textureType: ' + ('1' if suffix else '0'))
+            t = t.replace('nPOTScale: 0', 'nPOTScale: 1')
+            if suffix:
+                t = t.replace('sRGBTexture: 1', 'sRGBTexture: 0')
+            path.with_name(path.name + '.meta').write_text(t)
+
+
+def materials():
+    base = (P / 'Assets/Art/Materials/Tar.mat').read_text()
+    meta = (P / 'Assets/Art/Materials/Tar.mat.meta').read_text()
+    (OUT / 'Mats').mkdir(parents=True, exist_ok=True)
+    for name, (hexa, tex, tile, gloss, metal, glow) in MATS.items():
+        t = base.replace('m_Name: Tar', 'm_Name: ' + name)
+        keys = []
+        bump = tex and (OUT / 'Tex' / f'{tex}_N.png').exists()
+        if glow:
+            keys.append('_EMISSION')
+        if bump:
+            keys.append('_NORMALMAP')
+        t = t.replace('  - _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A\n', ''.join(f'  - {k}\n' for k in keys))
+        if not keys:
+            t = t.replace('m_ValidKeywords:\n', 'm_ValidKeywords: []\n')
+        ref = '{fileID: 2800000, guid: %s, type: 3}' % guid(f'Tex/{tex}.png') if tex else '{fileID: 0}'
+        k = 1 / tile
+        for slot in ('_BaseMap', '_MainTex'):
+            t = re.sub(r'(- %s:\n\s+m_Texture: )\{[^}]*\}(\n\s+m_Scale: )\{[^}]*\}' % slot, r'\g<1>%s\g<2>{x: %g, y: %g}' % (ref, k, k), t)
+        if bump:
+            t = re.sub(r'(- _BumpMap:\n\s+m_Texture: )\{[^}]*\}(\n\s+m_Scale: )\{[^}]*\}', r'\g<1>{fileID: 2800000, guid: %s, type: 3}\g<2>{x: %g, y: %g}' % (guid(f'Tex/{tex}_N.png'), k, k), t)
+        r, g, b = [int(hexa[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        for slot in ('_BaseColor', '_Color'):
+            t = re.sub(r'- %s: \{[^}]*\}' % slot, '- %s: {r: %.5f, g: %.5f, b: %.5f, a: 1}' % (slot, r, g, b), t)
+        t = re.sub(r'- _EmissionColor: \{[^}]*\}', '- _EmissionColor: {r: %.5f, g: %.5f, b: %.5f, a: 1}' % (r * glow, g * glow, b * glow), t)
+        t = t.replace('_Smoothness: 0.22', f'_Smoothness: {gloss}').replace('_Metallic: 0\n', f'_Metallic: {metal}\n').replace('_SmoothnessTextureChannel: 1', '_SmoothnessTextureChannel: 0')
+        if glow:
+            t = t.replace('m_LightmapFlags: 4', 'm_LightmapFlags: 2')
+        (OUT / 'Mats' / f'{name}.mat').write_text(t)
+        (OUT / 'Mats' / f'{name}.mat.meta').write_text(re.sub(r'guid: \w+', 'guid: ' + guid(f'Mats/{name}.mat'), meta))
+
+
+def model_meta(path):
+    t = (P / 'Assets/Resources/Cast03.fbx.meta').read_text()
+    t = re.sub(r'guid: \w+', 'guid: ' + guid('Models/' + path.name), t)
+    t = t.replace('isReadable: 0', 'isReadable: 1').replace('animationType: 2', 'animationType: 0').replace('importAnimation: 1', 'importAnimation: 0')
+    t = t.replace('importCameras: 1', 'importCameras: 0').replace('importLights: 1', 'importLights: 0')
+    path.with_name(path.name + '.meta').write_text(t)
+
+
+def folder_metas():
+    for d in (OUT, OUT / 'Mats', OUT / 'Tex', OUT / 'Models'):
+        d.mkdir(parents=True, exist_ok=True)
+        d.with_name(d.name + '.meta').write_text('fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % guid('dir/' + d.name))
+
+
+def blender(name):
+    """Gemello Cycles dello stesso materiale, per i provini."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    hexa, tex, tile, gloss, metal, glow = MATS[name]
+    mt = bpy.data.materials.new(name)
+    mt.use_nodes = True
+    n, l = mt.node_tree.nodes, mt.node_tree.links
+    b = n['Principled BSDF']
+    col = (*linear(hexa), 1)
+    mt.diffuse_color = col
+    b.inputs['Base Color'].default_value = col
+    b.inputs['Roughness'].default_value = 1 - gloss * .85
+    b.inputs['Metallic'].default_value = metal
+    if glow:
+        b.inputs['Emission Color'].default_value = col
+        b.inputs['Emission Strength'].default_value = glow
+    if tex:
+        uv = n.new('ShaderNodeUVMap')
+        mp = n.new('ShaderNodeMapping')
+        mp.inputs['Scale'].default_value = (1 / tile, 1 / tile, 1)
+        l.new(uv.outputs[0], mp.inputs[0])
+        im = n.new('ShaderNodeTexImage')
+        im.image = bpy.data.images.load(str(OUT / 'Tex' / f'{tex}.png'), check_existing=True)
+        l.new(mp.outputs[0], im.inputs[0])
+        mix = n.new('ShaderNodeMix')
+        mix.data_type, mix.blend_type = 'RGBA', 'MULTIPLY'
+        mix.inputs[0].default_value = 1
+        mix.inputs[6].default_value = col
+        l.new(im.outputs[0], mix.inputs[7])
+        l.new(mix.outputs[2], b.inputs['Base Color'])
+        if (OUT / 'Tex' / f'{tex}_N.png').exists():
+            nm = n.new('ShaderNodeTexImage')
+            nm.image = bpy.data.images.load(str(OUT / 'Tex' / f'{tex}_N.png'), check_existing=True)
+            nm.image.colorspace_settings.name = 'Non-Color'
+            l.new(mp.outputs[0], nm.inputs[0])
+            nn = n.new('ShaderNodeNormalMap')
+            l.new(nm.outputs[0], nn.inputs[1])
+            l.new(nn.outputs[0], b.inputs['Normal'])
+    return mt

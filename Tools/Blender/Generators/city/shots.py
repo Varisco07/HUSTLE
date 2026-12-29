@@ -1,0 +1,138 @@
+"""Compone la citta' dal Layout.json e dagli FBX esportati, poi scatta i provini.
+
+python shots.py assemble /percorso/citta.blend
+python shots.py /percorso/citta.blend nome [nome...]
+"""
+import json, math as m, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import bpy
+import preview, surfaces
+from kit import to_blender
+
+P = surfaces.P
+OUT = P / 'Tools/Blender/Previews/City'
+VIEWS = {  # occhio, mira, campo, sole/notte
+    'banco': ((0, 1.39, -1.1), (0, 1.17, -.1), 55, 0), 'aerea': ((-95, 74, -70), (4, 0, 34), 50, 0), 'vicolo': ((0, 1.75, -3), (0, 2.3, 30), 62, 0),
+    'corso': ((-41, 1.75, 17), (0, 3, 25), 62, 0), 'royal': ((-5.6, 1.75, 50), (0, 7, 80), 60, 0),
+    'parco': ((-9, 1.8, 58.5), (-24, 1.5, 50), 62, 0), 'caverna': ((0, 1.75, -40.5), (0, 1.3, -50), 70, 0),
+    'covo': ((4.2, 1.75, -34.3), (0, 3, -40), 62, 0), 'fortuna': ((-1, 1.8, 22), (18, 3, 32), 62, 0),
+    'royal_sala': ((0, 1.9, 82), (0, 2.3, 95), 72, 0), 'lavanderia': ((-30, 1.75, 31.3), (-30, 1.2, 38), 75, 0),
+    'notte': ((-5.6, 1.75, 29), (0, 6, 80), 62, 1), 'notte_corso': ((38, 1.75, 16.4), (5, 3, 27), 62, 1),
+    'est': ((49.5, 1.75, 20), (47, 3, 60), 62, 0), 'concess': ((8, 1.75, 63.5), (19, 2, 57), 62, 0), 'market': ((-31, 1.75, 12.7), (-31.3, 1.2, 6), 78, 0)}
+
+
+def load(name):
+    if name in bpy.data.collections:
+        return bpy.data.collections[name]
+    before = set(bpy.data.objects)
+    path = surfaces.OUT / 'Models' / f'{name}.fbx'
+    old = not path.exists()
+    bpy.ops.import_scene.fbx(filepath=str(P / 'Assets/Art/Models' / f'{name}.fbx' if old else path))
+    c = bpy.data.collections.new(name)
+    for o in set(bpy.data.objects) - before:
+        for u in o.users_collection:
+            u.objects.unlink(o)
+        c.objects.link(o)
+        if old:
+            continue
+        for s in o.material_slots:
+            s.material = surfaces.blender(s.material.name.split('.')[0])
+    return c
+
+
+def put(name, x, y, z, r=0, s=1, tint=''):
+    c = load(name)
+    o = bpy.data.objects.new(name, None)
+    o.instance_type, o.instance_collection = 'COLLECTION', c
+    o.location, o.rotation_euler, o.scale = to_blender((x, y, z)), (0, 0, m.radians(-r)), (s, s, s)
+    bpy.context.scene.collection.objects.link(o)
+
+
+def hands():
+    """Stessa posa di HandPair.Drive: presa sul bicchiere a destra, sinistra a riposo."""
+    from mathutils import Euler, Matrix, Vector
+    hold = {'Grip': (0, -.047, .079), 'Rest': (0, 0, 0)}
+    for side, key, target, pitch in ((1, 'Grip', (.28, .899, 0), 21), (-1, 'Rest', (-.27, .822, -.3), 8)):
+        sh = (.46 * side, .9, -1.08)
+        yaw = m.degrees(m.atan2(target[0] - sh[0], target[2] - sh[2])) * .55
+        a, b = m.radians(pitch), m.radians(yaw)
+
+        def turn(v):
+            x, y, z = v
+            y, z = y * m.cos(a) - z * m.sin(a), y * m.sin(a) + z * m.cos(a)
+            return (x * m.cos(b) + z * m.sin(b), y, -x * m.sin(b) + z * m.cos(b))
+        g = turn([q * 1.12 * (side if i == 0 else 1) for i, q in enumerate(hold[key])])
+        w = [target[i] - g[i] for i in range(3)]
+        arm = [w[i] - sh[i] for i in range(3)]
+        far = m.sqrt(sum(q * q for q in arm))
+        for name in ('Hand', 'Forearm'):
+            if name == 'Forearm':
+                a, b = -m.asin(arm[1] / far), m.atan2(arm[0], arm[2])
+            c = load(name)
+            bpy.context.view_layer.update()
+            if name + '_m' not in globals():
+                globals()[name + '_m'] = [Matrix.LocRotScale(q.location, q.rotation_euler, q.scale) for q in c.objects]
+            for i, o in enumerate(list(c.objects)):
+                base = globals()[name + '_m'][i]
+                o = o.copy()
+                o.data = o.data.copy()
+                bpy.context.scene.collection.objects.link(o)
+                if o.data.shape_keys:
+                    o.data.shape_keys.key_blocks[key].value = 1
+                X = [to_blender(turn(v)) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+                R = Matrix([[X[0][i], X[1][i], X[2][i]] for i in range(3)])
+                U = Matrix(((-1, 0, 0), (0, 0, 1), (0, -1, 0)))
+                k = side if name == 'Hand' else 1
+                o.matrix_world = Matrix.Translation(to_blender(w)) @ (R @ Matrix.Diagonal((1.12 * k, 1.12, max(1.12, far / .5) if name == 'Forearm' else 1.12)) @ U).to_4x4() @ base
+
+
+if sys.argv[1] == 'assemble':
+    preview.clear()
+    for n in surfaces.MATS:
+        surfaces.blender(n).use_fake_user = True
+    d = json.loads((surfaces.OUT / 'Layout.json').read_text())
+    for i in d['items'] + d['parked']:
+        put(i['m'], i['x'], i['y'], i['z'], i['r'], i.get('s', 1))
+    for i in d['mounts']:
+        if i['model']:
+            put(i['model'], i['x'], i['y'], i['z'], i['r'])
+    for i, l in enumerate(d['loops']):
+        for k, n in enumerate(('CarSedan', 'CarTaxi', 'CarSport', 'Bus')):
+            a, b = l['p'][(k * 37 + i * 11) % len(l['p'])], l['p'][(k * 37 + i * 11 + 1) % len(l['p'])]
+            put(n, a['x'], 0, a['z'], m.degrees(m.atan2(b['x'] - a['x'], b['z'] - a['z'])))
+    # moduli del vicolo gia' in scena
+    for i in (-1, 1):
+        for j in range(-2, 3):
+            put('Front', i * 5, 0, j * 5, -90 * i)
+            put('Walk', i * 4.15, 0, j * 5, -90 * i)
+    put('Table', 0, 0, 0)
+    put('Table', 0, 0, 14.6)
+    for k in range(3):
+        put('Cup', .28 * (k - 1), .781, 0)
+    hands()
+    from kit import Mesh
+    g = Mesh('Vicolo')
+    g.box((0, -.1, 0), (12, .2, 26), 'Asphalt')
+    g.build(surfaces.blender)
+    for i, l in enumerate(d['lights']):
+        q = bpy.data.lights.new('l', 'POINT')
+        q.energy, q.color, q.shadow_soft_size = l['power'] * (9 if l['night'] else 7), surfaces.linear(l['color']), .2
+        o = bpy.data.objects.new('night' if l['night'] else 'room', q)
+        o.location = to_blender((l['x'], l['y'], l['z']))
+        bpy.context.scene.collection.objects.link(o)
+    bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2], compress=False)
+    sys.exit(0)
+bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
+OUT.mkdir(parents=True, exist_ok=True)
+for n in sys.argv[2:]:
+    e, t, f, night = VIEWS[n]
+    for o in list(bpy.data.objects):
+        if o.name.startswith('sun'):
+            bpy.data.objects.remove(o)
+        elif o.name.startswith('night'):
+            o.hide_render = not night
+    if night:
+        preview.stage((30, 40), .12, (.05, .07, .16), .55, 20)
+    else:
+        preview.stage((33, 38), 3.4, samples=14)
+    preview.shot(OUT / f'{n}.png', e, t, f)

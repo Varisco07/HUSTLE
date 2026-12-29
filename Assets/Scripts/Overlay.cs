@@ -1,15 +1,14 @@
-﻿using UnityEngine;
+using UnityEngine;
 namespace Hustle {
 public partial class Street {
  public int menuPage;
- float fade,displayBank,fx=1,field=60;
+ float fade,fx=1,field=60;
  int resolution;
  bool full;
  string feedback;
  readonly Vector2Int[] sizes={new(1280,720),new(1600,900),new(1920,1080),new(2560,1440)};
  void Preferences(){
-  displayBank=wallet.Bank;
-  player.sensitivity=PlayerPrefs.GetFloat("aim",.11f);field=PlayerPrefs.GetFloat("fov",60);
+    player.sensitivity=PlayerPrefs.GetFloat("aim",.11f);field=PlayerPrefs.GetFloat("fov",60);
   AudioListener.volume=PlayerPrefs.GetFloat("master",.85f);fx=PlayerPrefs.GetFloat("fx",.88f);
   full=PlayerPrefs.GetInt("full",Screen.fullScreen?1:0)==1;
   resolution=PlayerPrefs.GetInt("size",Screen.width<1500?0:Screen.width<1800?1:2);
@@ -56,7 +55,7 @@ public partial class Street {
    if(Row("Riprendi partita",0))Pause(false);
    if(Row("Impostazioni",1))menuPage=1;
    if(Row("Comandi",2))menuPage=2;
-   if(Row("Esci dal gioco",3)){PlayerPrefs.Save();Application.Quit();}
+   if(Row("Esci dal gioco",3)){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}
   }else if(menuPage==1){
    Range("aim","Sensibilità mouse",0,ref player.sensitivity,.03f,.3f);
    float vol=AudioListener.volume;Range("master","Volume generale",1,ref vol,0,1);AudioListener.volume=vol;
@@ -70,8 +69,8 @@ public partial class Street {
    }
    if(Row("Indietro",7))menuPage=0;
   }else{
-   string[] keys={"WASD","Shift","Ctrl","E","SX","DX","Q / F","Spazio","T"};
-   string[] labels={"Muoviti","Corri","Abbassati","Interagisci o conferma","Trascina un bicchiere","Solleva durante la presa","Prepara / attiva impulso","Salta o termina il giro","Allenamento"};
+   string[] keys={"WASD","Shift","Ctrl","E","SX","DX","Q / F","Spazio"};
+   string[] labels={"Muoviti","Corri","Abbassati","Interagisci o conferma","Trascina un bicchiere","Solleva durante la presa","Prepara / attiva impulso","Salta o termina il giro"};
    for(int i=0;i<keys.Length;i++)Key(x,y+42*i,keys[i],labels[i]);
    if(Row("Indietro",7))menuPage=0;
   }

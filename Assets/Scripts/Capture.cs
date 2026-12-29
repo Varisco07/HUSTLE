@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 using System.IO;
 namespace Hustle {
@@ -11,7 +11,7 @@ public class Capture:MonoBehaviour {
  }
  IEnumerator Start(){
   Application.runInBackground=true;QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;
-  string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../../Logs/v03/"+Screen.width));
+  string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../../Logs/v04/"+Screen.width));
   Directory.CreateDirectory(folder);
   IEnumerator Shot(string name){
    yield return new WaitForSecondsRealtime(.18f);
@@ -23,8 +23,7 @@ public class Capture:MonoBehaviour {
   Controls input=default;player.Read=()=>input;
   player.transform.rotation=Quaternion.identity;
   yield return new WaitForSeconds(2);
-  yield return Shot("01-Tutorial");
-  input.tutorial=true;yield return null;input=default;
+  yield return Shot("01-Vicolo");
   yield return Shot("02-Street");
   input.escape=true;yield return null;input=default;yield return Shot("10-Pause");
   s.menuPage=1;yield return Shot("11-Settings");

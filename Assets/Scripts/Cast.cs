@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 namespace Hustle {
 public partial class Street {
@@ -19,7 +19,7 @@ public partial class Street {
  }
  void OnDestroy(){if(!Application.isPlaying)return;Destroy(safeArc);Destroy(waitArc);foreach(var m in fabrics.Values)Destroy(m);}
  Transform Part03(string key,Transform parent,Vector3 offset){
-  var original=source03.Find(key);
+  var original=key=="Fore"||key=="Hand"?Puppet.Source(key):source03.Find(key);
   var part=Instantiate(original,parent,false);part.name=key;part.localPosition+=offset;
   var r=part.GetComponent<Renderer>();var list=r.sharedMaterials;
   for(int j=0;j<list.Length;j++){
@@ -27,7 +27,7 @@ public partial class Street {
    list[j]=Tint(id switch{
     "Skin"=>new[]{"BD805F","89563E","D69D74","AA6E51"}[(int)outfit],
     "Cloth"=>new[]{"394249","784339","435E54","A68B60"}[(int)outfit],
-    "Trim"=>"24262B","Ink"=>"231B1C","Eye"=>"F1E3D0","Pants"=>outfit==Outfit.Teo?"393439":"394352",
+    "Nail"=>"D9A78C","Trim"=>"24262B","Ink"=>"231B1C","Eye"=>"F1E3D0","Pants"=>outfit==Outfit.Teo?"393439":"394352",
     "Sole"=>"BDB5A1","Hair"=>"322323","Lip"=>"562F27",_=>"292729"});
   }
   r.sharedMaterials=list;return part;
@@ -58,7 +58,7 @@ public partial class Street {
    arms[i]=Joint(spine03,"Shoulder"+i,new Vector3(.241f*side,.465f,0));
    Part03("Upper",arms[i],Vector3.down*1.295f);
    elbows[i]=Joint(arms[i],"Elbow",Vector3.down*.264f);
-   Part03("Lower",elbows[i],Vector3.down*1.031f).localScale=new Vector3(side,1,1);
+   var fore=Joint(elbows[i],"Avambraccio",Vector3.down*1.031f);fore.localScale=new Vector3(-side,1,1);Part03("Fore",fore,Vector3.zero);
   }
  }
  void Expression(float t,float beat,float gaze,float walk,bool won){

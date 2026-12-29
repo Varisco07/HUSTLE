@@ -1,4 +1,4 @@
-﻿using UnityEditor;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -81,9 +81,9 @@ public static partial class StreetMaker {
   EditorSceneManager.SaveScene(level,scene);AssetDatabase.SaveAssets();
  }
  public static void Build(){
-  PlayerSettings.bundleVersion="0.3"; Directory.CreateDirectory("Builds/v0.3");
-  var report=BuildPipeline.BuildPlayer(new[]{scene},"Builds/v0.3/HUSTLE v0.3.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
-  File.Copy("Assets/Fonts/OFL.txt","Builds/v0.3/Lato-LICENSE.txt",true);
+  PlayerSettings.bundleVersion="0.4"; Directory.CreateDirectory("Builds/v0.4");
+  var report=BuildPipeline.BuildPlayer(new[]{scene},"Builds/v0.4/HUSTLE v0.4.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
+  File.Copy("Assets/Fonts/OFL.txt","Builds/v0.4/Lato-LICENSE.txt",true);
   if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Build failed");
  }
 }

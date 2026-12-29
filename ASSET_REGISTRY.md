@@ -25,3 +25,6 @@ Moduli originali aggiunti da Tools/Blender/Generators/polish.py con gli stessi p
 Evening.cs, materiali Urban, mesh Crown e Rain e manifesto originali HUSTLE. Nessuna risorsa esterna.
 
 Variation.cs | ClosedFront, Wear, Ripple, toni Urban, contatore e cassetta postale originali. Riutilizzo di Front, Walk e Crown.
+
+## 0.4 | Città
+Modelli, texture, materiali e planimetria originali, generati da Tools/Blender/Generators/city04.py e dalla cartella city. FBX, PNG e .mat in Assets/Resources/City. Extras.fbx amplia Cast03 con capelli, cappelli, abiti, gambe con ginocchio e mano modellata. Hand.fbx ha quattro forme: Rest, Grip, Point, Pinch. Le insegne usano il font incorporato in Blender convertito in mesh. Nessuna risorsa scaricata. ART PASS fino alla verifica in Unity.

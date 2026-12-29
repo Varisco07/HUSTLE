@@ -1,4 +1,12 @@
-﻿# HUSTLE — Start with nothing. Own everything.
+# HUSTLE 0.4
+Aprire in Unity 6000.7.1f1, scena Assets/Scenes/Prototype_Street.unity, Play. La prima apertura importa circa 110 modelli.
+
+Si parte da $0: raccogli lattine, apri il banco nel vicolo (E), poi tre carte in fondo al vicolo, lavanderia, sala sul retro, Sala Fortuna. WASD, mouse, Shift, Ctrl, Spazio, E interagisce, Esc chiude o mette in pausa. Bicchieri: trascina, Q e F per l'impulso, Spazio termina. Carte: clic su due carte, Q e F per il trucco. Auto: WASD, Spazio frena, E scende. Dormi nella caverna dalle 17.
+Insieme: uno sceglie Ospita, gli altri scrivono il suo indirizzo locale. Windows può chiedere il permesso per la porta TCP 27815.
+
+Rigenerare la città: `python Tools/Blender/Generators/city04.py` con bpy 5.3.1, poi `python Tools/Blender/Generators/city/check.py`. Non modificare a mano i file in Assets/Resources/City. Le sezioni seguenti descrivono la 0.3; il tutorial con T non esiste più.
+
+# HUSTLE — Start with nothing. Own everything.
 Aprire la cartella in Unity 6000.7.1f1, aprire Assets/Scenes/Prototype_Street.unity e premere Play. Per il player Windows avviare Builds/v0.3/HUSTLE v0.3.exe mantenendo accanto i file della build.
 
 La base 0.2 è nel commit b78fb0f. La modalità iniziale della v0.3 è un allenamento a saldo separato. T lo salta e permette di ripeterlo dal vicolo. Dopo il risultato premi E per passare alla partita reale. La difficoltà si imposta nel campo Profile del componente Street. Il default è Principiante.

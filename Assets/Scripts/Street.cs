@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
 namespace Hustle {
@@ -20,21 +20,29 @@ public partial class Street:MonoBehaviour {
  AudioSource audioOut;
  AudioClip[] clips=new AudioClip[10];
  public Observer.Tier profile;
- public bool training=true;
+ public Client client;
  Ledger wallet;
+ readonly System.Random draw=new System.Random();
  Transform head,stake;
  Transform[] arms=new Transform[2],legs=new Transform[2];
  int current=-1,other=-1,delta;
- float progress,toast,reach;
+ float progress,reach;
  Vector3 offset;
  bool lifted;
+ public string ClientName=>client switch{Client.Distratto=>"Distratto",Client.Curioso=>"Curioso",Client.Attento=>"Attento",Client.Riccone=>"Riccone",_=>"Sguardo fisso"};
  public void NewHand(){
-  npc=new Observer(training?Observer.Tier.Principiante:profile,System.Guid.NewGuid().GetHashCode());
-  game=new Round(training?new Ledger(100,80):wallet,npc){window=training?1.65f:pulseSeconds};
+  var sim=town?town.sim:null;int seed=System.Guid.NewGuid().GetHashCode();
+  if(sim!=null){client=sim.Draw(draw);npc=sim.Observe(client,seed);wallet=new Ledger(sim.Cash,npc.stake*3);}
+  else{npc=new Observer(profile,seed);wallet=new Ledger(capital,guest);}
+  game=new Round(wallet,npc){window=pulseSeconds+(client==Client.Distratto?.3f:0)};
+ }
+ /// <summary>Il saldo comune cambia una sola volta per mano, a piatto chiuso.</summary>
+ void Commit(int value,bool caught){
+  if(town)town.Send("hand "+value+" "+(caught?1:0)+" "+(client==Client.InBorghese?1:0));
  }
  void Result(){
   bool lost=game.Caught||game.Die==game.Pick;
-  delta=lost?-game.Stake:game.Stake;toast=2.3f;
+  delta=lost?-game.Stake:game.Stake;Commit(delta,game.Caught);
   Play(lost?8:3);StartCoroutine(React(lost));
  }
  IEnumerator React(bool lost){
@@ -42,7 +50,7 @@ public partial class Street:MonoBehaviour {
   Play(game.Caught?8:lost?9:6);
  }
  void Start(){
-  cam=player.eye;wallet=new Ledger(capital,guest);NewHand();
+  cam=player.eye;NewHand();
   stake=GameObject.Find("Stake").transform;Dress(outfit);SetTable();
   Preferences();cam.fieldOfView=field;
   audioOut=gameObject.AddComponent<AudioSource>();player.sound=Play;
@@ -67,36 +75,33 @@ public partial class Street:MonoBehaviour {
  void Play(int i)=>audioOut.PlayOneShot(clips[i],fx*Random.Range(.63f,.94f));
  Vector3 Seat(int i)=>new Vector3((slots[i]-1)*.28f,.781f,0);
  void Exit(){
-  if(game.funds.Pot>0){delta=-game.Stake;toast=2;Play(8);}
+  if(game.funds.Pot>0){delta=-game.Stake;Commit(delta,false);Play(8);}
   StopAllCoroutines();game.Exit();flash=0;current=other=-1;progress=0;lifted=false;age=0;drag=-1;armed=-1;busy=false;
   for(int i=0;i<3;i++){slots[i]=i;cups[i].position=Seat(i);}
   die.gameObject.SetActive(false);player.ReturnView(home,look,field);player.seated=false;
  }
  void Update(){
   fade=Mathf.MoveTowards(fade,player.paused?1:0,Time.unscaledDeltaTime*7);
-  displayBank=Mathf.MoveTowards(displayBank,wallet.Bank,Time.deltaTime*55);
   var input=player.Read();
-  if(input.tutorial&&!player.paused&&(!player.seated||training)){
-   if(player.seated)Exit();
-   training=!training;NewHand();toast=0;return;
-  }
+  if(town&&town.Lobbying)return;
   if(input.escape){
    if(player.seated){Exit();return;}
+   if(player.busy||player.Released==Time.frameCount)return;
    if(player.paused&&menuPage!=0)menuPage=0;else Pause(!player.paused);
    return;
   }
   if(player.paused)return;
-  float dt=Time.deltaTime;age+=dt;toast-=dt;flash-=dt;
+  float dt=Time.deltaTime;age+=dt;flash-=dt;
   Phase p=game.State;
   Vector3 goal=player.seated?new Vector3(0,0,.925f):new Vector3(2,0,2);
   milo.position=Vector3.MoveTowards(milo.position,goal,dt*2);
   AnimateMilo(goal,p,dt);
-  stake.gameObject.SetActive(!training&&game.funds.Pot>0);
+  stake.gameObject.SetActive(game.funds.Pot>0);
   if(!player.seated){
-   if(p==Phase.Leave&&age>1.3f){game.Next();NewHand();if(!training)Dress((Outfit)(((int)outfit+1)%4));}
-   near=p==Phase.Idle&&player.transform.position.magnitude<2&&player.transform.position.z<-.4f;
+   if(p==Phase.Leave&&age>1.3f){game.Next();NewHand();Dress((Outfit)(((int)outfit+1)%4));}
+   near=p==Phase.Idle&&!player.busy&&player.transform.position.magnitude<2&&player.transform.position.z<-.4f;
    if(near&&input.use&&player.GetComponent<CharacterController>().isGrounded){
-    home=cam.transform.position;look=cam.transform.rotation;age=0;player.seated=true;game.Enter();Play(2);
+    NewHand();home=cam.transform.position;look=cam.transform.rotation;age=0;player.seated=true;game.Enter();Play(2);
    }
    return;
   }
@@ -113,7 +118,7 @@ public partial class Street:MonoBehaviour {
   if(p==Phase.ChooseCup&&age>.85f){game.Next();age=0;Result();}
   if(p==Phase.ReactToResult){
    int i=game.Die;cups[i].position=Vector3.MoveTowards(cups[i].position,Seat(i)+Vector3.up*.195f+Vector3.forward*.065f,dt*.7f);
-   if(age>.6f&&input.use){Exit();training=false;toast=0;}
+   if(age>.6f&&input.use)Exit();
   }
   if(p!=Phase.FollowCups)return;
   if(age<1.1f){

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -8,11 +8,11 @@ using UnityEngine.InputSystem.LowLevel;
 using Hustle;
 public class StreetTest {
  [UnityTest] public IEnumerator StreetLoop(){
-  Controls c=default; {
+  Controls c=default;Town.SkipLobby=true; {
    yield return SceneManager.LoadSceneAsync("Prototype_Street");
    yield return new WaitForSeconds(.4f);
    var s=Object.FindAnyObjectByType<Street>();Assert.NotNull(s);
-   Assert.AreEqual(3,s.cups.Length);var body=s.player.GetComponent<CharacterController>();
+   Assert.AreEqual(3,s.cups.Length);Assert.NotNull(s.town);Assert.AreEqual(100,s.town.sim.Cash);var body=s.player.GetComponent<CharacterController>();
    for(int i=0;i<120&&!body.isGrounded;i++)yield return null;
    Assert.True(body.isGrounded,body.transform.position.ToString());
    int reads=0;s.player.Read=()=>{reads++;return c;};s.player.transform.rotation=Quaternion.identity;c.move=Vector2.up;yield return null;yield return null;
@@ -32,6 +32,7 @@ public class StreetTest {
    c=new Controls{pulse=true};yield return null;c=default;yield return null;
    Assert.False(s.game.Used);Assert.AreEqual(Phase.FollowCups,s.game.State);
    c=new Controls{jump=true};yield return null;c=default;yield return new WaitForSeconds(1.6f);
+   Assert.AreEqual(s.game.funds.Bank,s.town.sim.Cash);Assert.AreNotEqual(100,s.town.sim.Cash);
    Assert.AreEqual(Phase.ReactToResult,s.game.State);Assert.AreEqual(0,s.game.funds.Pot);
    c=new Controls{escape=true};yield return null;c=default;yield return new WaitForSeconds(1.5f);
    Assert.AreEqual(Phase.Idle,s.game.State);
@@ -45,5 +46,25 @@ public class StreetTest {
    c=new Controls{escape=true};yield return null;c=default;yield return null;
    Assert.False(s.player.paused);Assert.AreEqual(1,Time.timeScale);
   }
+ }
+ [UnityTest] public IEnumerator CityWorks(){
+  Town.SkipLobby=true;yield return SceneManager.LoadSceneAsync("Prototype_Street");yield return new WaitForSeconds(.5f);
+  var s=Object.FindAnyObjectByType<Street>();var t=s.town;Controls c=default;s.player.Read=()=>c;
+  foreach(var r in t.GetComponentsInChildren<Renderer>(true))foreach(var m in r.sharedMaterials)Assert.NotNull(m,r.name);
+  foreach(var i in t.city.plan.items)Assert.NotNull(Resources.Load<GameObject>("City/Models/"+i.m),i.m);
+  // dal vicolo al Royal a piedi, senza ostacoli invisibili
+  Time.timeScale=6;
+  foreach(var p in new[]{new Vector3(2.55f,0,11),new Vector3(2.6f,0,15.9f),new Vector3(6.1f,0,28.1f),new Vector3(6.1f,0,59.9f),new Vector3(6.1f,0,72.1f),new Vector3(0,0,74.7f),new Vector3(0,0,84)}){
+   if(p.z<12)s.player.Teleport(new Vector3(2.55f,.2f,4),0);
+   float limit=Time.time+40;Vector3 d;
+   while(Time.time<limit){d=p-s.player.transform.position;d.y=0;if(d.sqrMagnitude<.5f)break;s.player.transform.rotation=Quaternion.LookRotation(d);c.move=Vector2.up;yield return null;}
+   d=p-s.player.transform.position;d.y=0;Assert.Less(d.magnitude,1.2f,"bloccato verso "+p+" da "+s.player.transform.position);
+  }
+  c=default;Time.timeScale=1;
+  // auto e passanti si muovono davvero
+  var cars=t.traffic.cars.ConvertAll(k=>k.root.position);var walk=t.crowd.people.ConvertAll(k=>k.t.position);yield return new WaitForSeconds(3);
+  int moved=0,went=0;for(int i=0;i<cars.Count;i++)if((cars[i]-t.traffic.cars[i].root.position).magnitude>1)moved++;for(int i=0;i<walk.Count;i++)if((walk[i]-t.crowd.people[i].t.position).magnitude>.5f)went++;
+  Assert.Greater(moved,cars.Count/2);Assert.Greater(went,8);
+  t.Send("win 5000");t.Send("buy fortuna");t.Send("buy slot");Assert.AreEqual(1,t.sim.Number("slot"));Assert.AreNotEqual(Vector3.zero,t.city.MountAt("slot"));
  }
 }
