@@ -1,0 +1,41 @@
+﻿using UnityEngine;
+using UnityEngine.InputSystem;
+namespace Hustle {
+[RequireComponent(typeof(CharacterController))]
+public class Walker : MonoBehaviour {
+ public Camera eye;
+ public float sensitivity=.11f;
+ public bool seated,paused;
+ CharacterController body;
+ Vector3 velocity;
+ float pitch;
+ public System.Action<int> sound;
+ float step;
+ void Start(){body=GetComponent<CharacterController>();body.minMoveDistance=0;}
+ public System.Func<Controls> Read=Controls.Read;
+ void Update(){
+  var input=Read();
+  Cursor.lockState=paused||seated?CursorLockMode.None:CursorLockMode.Locked;
+  Cursor.visible=paused||seated;
+  if(paused||seated)return;
+  Vector2 look=input.look*sensitivity;
+  transform.Rotate(0,look.x,0);
+  pitch=Mathf.Clamp(pitch-look.y,-85,85);
+  eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
+  bool low=input.low||Physics.CheckSphere(transform.position+Vector3.up*1.52f,.26f,1);
+  float height=low?1.16f:1.8f;
+  if(body.height!=height){
+  body.height=height;
+  body.center=Vector3.up*body.height/2;
+  }
+  float dt=Time.deltaTime;
+  eye.transform.localPosition=Vector3.MoveTowards(eye.transform.localPosition,Vector3.up*(body.height-.15f),dt*4);
+  Vector3 wish=transform.TransformDirection(new Vector3(input.move.x,0,input.move.y)).normalized*(low?2:input.sprint?6:3.6f);
+  float vy=body.isGrounded?(input.jump&&!low?5:-2):velocity.y;
+  velocity.y=0; velocity=Vector3.MoveTowards(velocity,wish,23*dt);
+  if(body.isGrounded&&(step-=velocity.magnitude*dt)<0){sound?.Invoke(0);step=1.65f;}
+  velocity.y=vy-16*dt;
+  if((body.Move(velocity*dt)&CollisionFlags.Above)!=0)velocity.y=0;
+ }
+}
+}
