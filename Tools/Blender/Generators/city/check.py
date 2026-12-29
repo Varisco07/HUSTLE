@@ -5,6 +5,8 @@ d = json.loads((P / 'Assets/Resources/City/Layout.json').read_text())
 N, S = d['nodes'], d['solids']
 body = [s for s in S if s['y'] + s['sy'] / 2 > .5 and s['y'] - s['sy'] / 2 < 1.6]
 
+body += [dict(y=1, sy=2, r=0, **s) for s in d['scene']]
+
 
 def hit(x, z, r):
     for s in body:
@@ -46,13 +48,13 @@ for i in range(len(N)):
         print('ISOLATO', i, N[i], [s for s in d['spots'] if s['node'] == i])
 # il giocatore puo' camminare dalla caverna a ogni interazione, su griglia da 25 cm
 q = .25
-start = (0, round(-46 / q))
+start = (0, round(-54.5 / q))
 seen, todo = {start}, [start]
 while todo:
     c = todo.pop()
     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         e = (c[0] + a, c[1] + b)
-        if e in seen or abs(e[0] * q) > 70 or not -60 < e[1] * q < 110 or hit(e[0] * q, e[1] * q, .3):
+        if e in seen or abs(e[0] * q) > 70 or not -70 < e[1] * q < 122 or hit(e[0] * q, e[1] * q, .3):
             continue
         seen.add(e); todo.append(e)
 for a in d['acts']:
@@ -65,7 +67,7 @@ for c in d['cans']:
         print('LATTINA', c)
 x = [a * q for a, _ in seen]; z = [b * q for _, b in seen]
 print('area', min(x), max(x), min(z), max(z), 'celle', len(seen), 'problemi', bad)
-if max(map(abs, x)) > 66 or min(z) < -54 or max(z) > 105:
+if max(map(abs, x)) > 66 or min(z) < -62 or max(z) > 116:
     bad += 1
     print('CONFINE APERTO')
 sys.exit(bad > 0)

@@ -10,3 +10,5 @@
 *.cache
 /MemoryCaptures/
 __pycache__/
+/img/
+/ImmaginiSpunto/

@@ -71,7 +71,7 @@ if old.get('people') != new['people']:
     export(people.extras(surfaces.blender), OUT / 'Extras.fbx')
     surfaces.model_meta(OUT / 'Extras.fbx')
 L = plan.compose(S)
-data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes())
+data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes(), scene=[dict(x=x, z=z, sx=a, sz=b) for x, z, a, b in L.scene])
 (surfaces.OUT / 'Layout.json').write_text(json.dumps(data, separators=(',', ':')))
 (surfaces.OUT / 'Layout.json.meta').write_text('fileFormatVersion: 2\nguid: %s\nTextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % surfaces.guid('Layout.json'))
 cache.write_text(json.dumps(new))

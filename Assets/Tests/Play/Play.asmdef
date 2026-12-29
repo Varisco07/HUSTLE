@@ -1,1 +1,1 @@
-{"name":"Hustle.Play","references":["Hustle","Unity.InputSystem"],"optionalUnityReferences":["TestAssemblies"]}
+{"name":"Hustle.Play","references":["Hustle","Unity.InputSystem","Unity.RenderPipelines.Core.Runtime"],"optionalUnityReferences":["TestAssemblies"]}

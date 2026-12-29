@@ -28,3 +28,15 @@ Variation.cs | ClosedFront, Wear, Ripple, toni Urban, contatore e cassetta posta
 
 ## 0.4 | Città
 Modelli, texture, materiali e planimetria originali, generati da Tools/Blender/Generators/city04.py e dalla cartella city. FBX, PNG e .mat in Assets/Resources/City. Extras.fbx amplia Cast03 con capelli, cappelli, abiti, gambe con ginocchio e mano modellata. Hand.fbx ha quattro forme: Rest, Grip, Point, Pinch. Le insegne usano il font incorporato in Blender convertito in mesh. Nessuna risorsa scaricata. ART PASS fino alla verifica in Unity.
+## 0.4 | Angolo di città
+Nessuna risorsa di terzi nuova. Script e modelli scritti da un assistente AI (Claude) su indicazioni del progetto.
+
+| Elemento | Fonte | Licenza | Generato con AI | Stato |
+|---|---|---|---|---|
+| Signs.fbx, insegne 3D | Tools/Blender/Generators/city_signs.py, .blend in Tools/Blender/Sources | Originale. Lettere da Lato Bold, SIL OFL 1.1 già registrato | Sì, tramite script | BLOCKOUT |
+| CityMeshes.asset, edifici, casinò, arredi, natura | Assets/Editor/City | Originale | Sì, tramite script | BLOCKOUT |
+| Materiali in Assets/Art/City/Materials | CityPalette.cs | Originale | Sì, tramite script | BLOCKOUT |
+| Shader GradientSky e Backdrop | Assets/Art/City/Shaders | Originale | Sì | BLOCKOUT |
+| Profili CityDusk e CityNight | CitySliceBuilder.Systems.cs | Originale | Sì, tramite script | BLOCKOUT |
+
+Riutilizzati Table, Cup, Die, Note, Milo e Cast03. Le foto in `img/` sono riferimenti locali di terzi, escluse da Git e mai importate. Nome GOLDEN GOOSE provvisorio, da verificare prima della pubblicazione.

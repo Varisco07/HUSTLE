@@ -431,7 +431,7 @@ def BusStop():
     for s in (-1, 1):
         M.box((s * .9, .23, .35), (.07, .46, .3), 'Iron')
     M.box((1.25, 1.35, .55), (.8, 1.3, .06), 'Window', .02)
-    M.text('ROYAL', (1.25, 1.5, .51), .2, 'Red', .01)
+    M.text('GOLDEN\nGOOSE', (1.25, 1.5, .51), .15, 'Red', .01)
     M.cyl((-2.2, 0, -.5), (-2.2, 2.7, -.5), .035, 'Iron', n=8)
     M.cyl((-2.2, 2.6, -.53), (-2.2, 2.6, -.49), .26, 'Blue', n=20)
     M.text('7', (-2.2, 2.6, -.55), .34, 'White', .02)
@@ -621,7 +621,7 @@ def Billboard():
         M.cyl((s * 2, 0, .2), (s * 2, 5, .2), .12, 'Iron')
     M.box((0, 5.2, 0), (6, 3, .2), 'Cream', .05)
     M.box((0, 5.2, -.09), (5.7, 2.7, .06), 'Red')
-    M.text('ROYAL CASINO', (0, 5.9, -.14), .72, 'NeonGold', .05)
+    M.text('GOLDEN GOOSE', (0, 5.9, -.14), .66, 'NeonGold', .05)
     M.text('il banco non perde mai', (0, 5.1, -.14), .38, 'White', .03)
     for i in range(3):
         M.cyl((-1.2 + i * 1.2, 4.35, -.12), (-1.2 + i * 1.2, 4.35, -.17), .32, ['White', 'Yellow', 'White'][i], n=24)
@@ -1167,7 +1167,7 @@ def Cave():
     return M
 
 
-BOUND = (-66, -53, 66, 104)
+BOUND = (-66, -53, 66, 124)
 
 
 def rim(d, n):
