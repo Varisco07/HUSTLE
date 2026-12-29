@@ -1,4 +1,6 @@
 # HUSTLE 0.4
+Per provare l'ultima versione su Windows: chiudi Unity e fai doppio clic su PROVA_HUSTLE.bat. Scarica le modifiche, crea Builds/v0.4/HUSTLE v0.4.exe e lo avvia. Richiede Unity 6000.7.1f1 e Git.
+
 Aprire in Unity 6000.7.1f1, scena Assets/Scenes/Prototype_Street.unity, Play. La prima apertura importa circa 110 modelli.
 
 Si parte da $0: raccogli lattine, apri il banco nel vicolo (E), poi tre carte in fondo al vicolo, lavanderia, sala sul retro, Sala Fortuna. WASD, mouse, Shift, Ctrl, Spazio, E interagisce, Esc chiude o mette in pausa. Bicchieri: trascina, Q e F per l'impulso, Spazio termina. Carte: clic su due carte, Q e F per il trucco. Auto: WASD, Spazio frena, E scende. Dormi nella caverna dalle 17.

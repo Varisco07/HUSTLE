@@ -1,0 +1,53 @@
+@echo off
+rem Scarica l'ultima versione, crea l'exe e avvia HUSTLE. Doppio clic.
+rem Lavora da una copia temporanea: il pull potrebbe aggiornare questo stesso file.
+if "%~1"=="run" goto run
+copy /y "%~f0" "%TEMP%\hustle_prova.bat" >nul
+"%TEMP%\hustle_prova.bat" run "%~dp0."
+exit /b
+
+:run
+title HUSTLE - aggiorna e prova
+cd /d "%~2"
+set "UNITY=C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe"
+if not exist "%UNITY%" set "UNITY=C:\Program Files\Unity 6000.7.1f1\Editor\Unity.exe"
+set "EXE=%CD%\Builds\v0.4\HUSTLE v0.4.exe"
+set "LOG=%CD%\Logs\Windows.log"
+if not exist "%UNITY%" goto nounity
+
+echo [1/3] Scarico le modifiche...
+git pull --ff-only origin main
+if errorlevel 1 goto nopull
+
+echo [2/3] Creo l'exe. La prima volta serve parecchio tempo, non chiudere...
+if not exist Logs mkdir Logs
+if exist "%LOG%" del "%LOG%"
+start "" /wait "%UNITY%" -batchmode -quit -projectPath "%CD%" -executeMethod StreetMaker.Build -logFile "%LOG%"
+if errorlevel 1 goto nobuild
+if not exist "%EXE%" goto nobuild
+
+echo [3/3] Avvio il gioco.
+start "" "%EXE%"
+exit /b 0
+
+:nounity
+echo Unity 6000.7.1f1 non trovato. Si apre Unity Hub per installarlo, poi riprova.
+start "" "unityhub://6000.7.1f1/d6f3d73be958"
+goto fine
+
+:nopull
+echo.
+echo Aggiornamento non riuscito: niente e' stato sovrascritto. Copia il messaggio qui sopra e mandalo a Claude.
+goto fine
+
+:nobuild
+echo.
+echo Exe non creato. Se il progetto e' aperto in Unity, chiudilo e riprova.
+echo Altrimenti manda a Claude le righe seguenti, o il file Logs\Windows.log
+echo.
+if exist "%LOG%" findstr /C:"error CS" /C:"Exception" /C:"Build failed" /C:"No valid Unity" /C:"another Unity instance" "%LOG%"
+
+:fine
+echo.
+pause
+exit /b 1
