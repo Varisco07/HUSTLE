@@ -25,3 +25,16 @@ Moduli originali aggiunti da Tools/Blender/Generators/polish.py con gli stessi p
 Evening.cs, materiali Urban, mesh Crown e Rain e manifesto originali HUSTLE. Nessuna risorsa esterna.
 
 Variation.cs | ClosedFront, Wear, Ripple, toni Urban, contatore e cassetta postale originali. Riutilizzo di Front, Walk e Crown.
+
+## 0.4 | Angolo di città
+Nessuna risorsa di terzi nuova. Script e modelli scritti da un assistente AI (Claude) su indicazioni del progetto.
+
+| Elemento | Fonte | Licenza | Generato con AI | Stato |
+|---|---|---|---|---|
+| Signs.fbx, insegne 3D | Tools/Blender/Generators/city_signs.py, .blend in Tools/Blender/Sources | Originale. Lettere da Lato Bold, SIL OFL 1.1 già registrato | Sì, tramite script | BLOCKOUT |
+| CityMeshes.asset, edifici, casinò, arredi, natura | Assets/Editor/City | Originale | Sì, tramite script | BLOCKOUT |
+| Materiali in Assets/Art/City/Materials | CityPalette.cs | Originale | Sì, tramite script | BLOCKOUT |
+| Shader GradientSky e Backdrop | Assets/Art/City/Shaders | Originale | Sì | BLOCKOUT |
+| Profili CityDusk e CityNight | CitySliceBuilder.Systems.cs | Originale | Sì, tramite script | BLOCKOUT |
+
+Riutilizzati Table, Cup, Die, Note, Milo e Cast03. Le foto in `img/` sono riferimenti locali di terzi, escluse da Git e mai importate. Nome GOLDEN GOOSE provvisorio, da verificare prima della pubblicazione.

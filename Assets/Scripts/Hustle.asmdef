@@ -1,1 +1,1 @@
-{"name":"Hustle","references":["Unity.InputSystem"]}
+{"name":"Hustle","references":["Unity.InputSystem","Unity.RenderPipelines.Core.Runtime"]}
