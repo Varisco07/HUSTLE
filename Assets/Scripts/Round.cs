@@ -24,12 +24,25 @@ public sealed class Ledger {
 }
 public enum Phase {Idle,ApproachTable,Observe,PlaceBet,FollowCups,ChooseCup,ReactToResult,Leave}
 [Serializable] public class Observer {
- public float attention=.68f,skill=.65f,risk=.55f,suspicion;
- public int stake=10;
+ public enum Tier {Principiante,Occasionale,Abituale,Esperto,Professionista}
+ public Tier tier;
+ public float attention,skill,risk,suspicion,recall;
+ public int stake;
  public int memory{get;private set;}
- public void See(int cup){memory=cup;}
+ readonly Random random;
+ public Observer():this(Tier.Principiante,Environment.TickCount){}
+ public Observer(Tier level,int seed){
+  random=new Random(seed);tier=level;int i=(int)level;
+  attention=.25f+.16f*i;skill=.22f+.18f*i;recall=.55f+.105f*i;risk=.88f-.155f*i;
+  stake=new[]{10,15,20,30,50}[i];
+ }
+ public void See(int cup){memory=cup;suspicion=0;}
+ public float Focus(float time)=>Math.Max(0,Math.Min(1,attention*.71f+.33f*(float)Math.Sin(time*2.35)+suspicion*.14f));
+ public float Limit=>.35f+risk*.35f;
  public void Track(int a,int b,float speed){
-  if(speed>attention+skill*.45f+suspicion*.3f)memory=memory==a?b:memory==b?a:memory;
+  float loss=(1-recall)*.52f+Math.Max(0,speed-skill)*.38f*(1-attention);
+  if(speed>.12f&&random.NextDouble()<loss)
+   memory=memory==a?b:memory==b?a:random.Next(3);
  }
  public int Choose()=>memory;
 }
@@ -43,7 +56,9 @@ public sealed class Round {
  public readonly Ledger funds;
  public readonly Observer npc;
  public float window=.75f;
- public Round(Ledger ledger,Observer observer){funds=ledger;npc=observer;}
+ readonly Random random;
+ public Round(Ledger ledger,Observer observer,int? seed=null){random=new Random(seed??Guid.NewGuid().GetHashCode());funds=ledger;npc=observer;}
+ public int Stake{get;private set;}
  public int Bet=>Math.Min(npc.stake,Math.Min(funds.Bank,funds.Guest));
  public void Enter(){if(State==Phase.Idle)State=Phase.ApproachTable;}
  public void Next(){
@@ -62,7 +77,7 @@ public sealed class Round {
  }
  public bool Accept(){
   if(State!=Phase.PlaceBet||!funds.Open(funds.Id+1,Bet))return false;
-  State=Phase.FollowCups;Die=funds.Id%3;npc.See(Die);Moves=0;Used=Caught=false;return true;
+  Stake=funds.Pot/2;State=Phase.FollowCups;Die=random.Next(3);npc.See(Die);Moves=0;Used=Caught=false;return true;
  }
  public void Swap(int a,int b,float speed){
   if(State!=Phase.FollowCups||a==b||a<0||b<0||a>2||b>2)return;
@@ -70,7 +85,7 @@ public sealed class Round {
  }
  public void Pulse(float elapsed,float focus){
   if(Used||State!=Phase.FollowCups||Moves==0)return;
-  Used=true;Caught=elapsed<window*.3f||elapsed>window||focus>.35f+npc.risk*.35f;
+  Used=true;Caught=elapsed<window*.22f||elapsed>window||focus>npc.Limit;
   if(Caught){npc.suspicion=1;Finish();}
   else {Die=(Die+1)%3;npc.suspicion=Math.Min(1,npc.suspicion+.24f);}
  }

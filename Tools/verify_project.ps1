@@ -26,8 +26,24 @@ try{
  $key | Set-Content Logs/art.cache
  Write-Result 'Export OK'
  }else{Write-Result 'Export cached'}
+ $generator='Tools/Blender/Generators/polish.py'
+ $names='Head','Jacket','Jeans','Sleeve','Parcel','Store','Note','Cover','Bench'
+ $detailKey=$key+(Get-FileHash $generator).Hash
+ if((Get-MissingArt) -or !(Test-Path Logs/detail.cache) -or (Get-Content Logs/detail.cache) -ne $detailKey){
+  $bp=Start-Process $Blender -WindowStyle Hidden -ArgumentList "--background --factory-startup --python-exit-code 1 --python $generator" -Wait -PassThru -RedirectStandardOutput Logs/polish.log -RedirectStandardError Logs/polish.err
+  if($bp.ExitCode -or (Get-MissingArt)){throw "Details failed: $(Get-MissingArt)"}
+  $detailKey | Set-Content Logs/detail.cache
+ }
+ Write-Result 'Detail exports OK'
  if($ArtOnly){return}
- if(!(Test-Path Assets/Art/Prefabs/Table.prefab)){Invoke-EditorJob compile '-quit -executeMethod StreetMaker.Generate'}else{Invoke-EditorJob compile '-quit'}
+ $bin=Join-Path (Split-Path $Unity) 'Data/MonoBleedingEdge/bin'
+ & "$bin/mcs.bat" -out:Logs/Balance.exe Tools/Balance.cs Assets/Scripts/Round.cs
+ if($LASTEXITCODE){throw 'Balance compile'}
+ & "$bin/mono.exe" Logs/Balance.exe > Logs/balance.csv
+ if($LASTEXITCODE){throw 'Balance failed'}
+ Write-Result 'Balance 20000 rounds OK'
+ if(!(Test-Path Assets/Art/Prefabs/Table.prefab)){Invoke-EditorJob compile '-quit -executeMethod StreetMaker.Generate'}
+ if(!(Test-Path Assets/Art/Prefabs/Head.prefab) -or !(Select-String 'Market 02' Assets/Scenes/Prototype_Street.unity -Quiet)){Invoke-EditorJob detail '-quit -executeMethod StreetMaker.Detail'}else{Invoke-EditorJob check '-quit'}
  foreach($mode in 'EditMode','PlayMode'){
  $xml="$PWD/Logs/$mode.xml"
  $start=Get-Date

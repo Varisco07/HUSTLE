@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 using Hustle;
 using System.IO;
 using System.Linq;
-public static class StreetMaker {
+public static partial class StreetMaker {
  const string scene="Assets/Scenes/Prototype_Street.unity";
  static Material Paint(string key,string hex){
   string path="Assets/Art/Materials/"+key+".mat";
@@ -31,7 +31,7 @@ public static class StreetMaker {
   }
   var bounds=root.GetComponentInChildren<Renderer>().bounds;
   if(key=="Cup"&&Mathf.Abs(bounds.size.y-.132f)>.005f)throw new System.Exception("Cup scale/orientation");
-  if(key!="Die"){
+  if(new[]{"Table","Cup","Front","Walk","Lamp","Bin","Milo","Bench","Parcel"}.Contains(key)){
    var c=root.AddComponent<BoxCollider>();c.center=bounds.center;c.size=bounds.size;
    if(key=="Cup"){root.AddComponent<Rigidbody>().isKinematic=true;c.isTrigger=true;}
   }
@@ -81,8 +81,9 @@ public static class StreetMaker {
   EditorSceneManager.SaveScene(level,scene);AssetDatabase.SaveAssets();
  }
  public static void Build(){
-  Directory.CreateDirectory("Builds");
-  var report=BuildPipeline.BuildPlayer(new[]{scene},"Builds/HUSTLE.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
+  PlayerSettings.bundleVersion="0.2"; Directory.CreateDirectory("Builds/v0.2");
+  var report=BuildPipeline.BuildPlayer(new[]{scene},"Builds/v0.2/HUSTLE v0.2.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
+  File.Copy("Assets/Fonts/OFL.txt","Builds/v0.2/Lato-LICENSE.txt",true);
   if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Build failed");
  }
 }
