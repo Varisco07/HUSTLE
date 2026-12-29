@@ -1,3 +1,13 @@
+﻿# HUSTLE 0.3 | Art pass
+Base locale b78fb0f, checkpoint riferimenti d5a9b52. Progetto esistente migrato con Unity 6000.7.1f1 disponibile, URP 17.7, Input System 6.7 e Test Framework 1.9. Blender 5.3.1 headless. Nessun acquisto o pubblicazione. Nella copia iniziale mancavano Builds e Logs della 0.2. Il sorgente precedente rimane nella cronologia Git.
+- A | Esaminato ImmaginiSpunto/immagine (1).png. Decisioni in ART_DIRECTION.md.
+- B | Cast03 con quattro allestimenti e snodi comuni. Espressioni, occhi, torsione, gomiti e passi aggiornati dal gioco. Nessun controller Animator o skinning. Il cliente cambia dopo una mano fuori allenamento.
+- C | District ha aggiornato Prototype_Street. Facciate, varco, cielo, serrande, alberi, lampioni, materiali, tonemapping neutro e grading. SSAO PC già attiva. Eliminati i tratti di asfalto e i nomi ripetuti.
+- D | Saldo animato, suggerimenti, impulso Q/F e annullamento Q, pausa nel vicolo, comandi e preferenze locali. Al tavolo ESC mantiene l’uscita e la concessione della puntata in corso.
+- E | Mani agganciate alle trasformazioni dei bicchieri, gesto verso il dado, banconote da cinque dollari virtuali, entrata e ritorno camera, contatto e scorrimento sintetici.
+- F | Eseguibile Builds/v0.3/HUSTLE v0.3.exe. Vedere QA_03.md per immagini, misure e limiti. Nessuna modifica a Round.cs e Controls.cs.
+- Prossimo controllo | Prova umana con inversioni, incroci delle mani, comfort della camera e ascolto. Rifinire giunti, presa e vegetazione. Verificare su RTX 2060.
+
 # HUSTLE 0.2 | QA locale
 Base 5d41f78 conservata. Unity 6000.6.12f1 URP, Blender 5.3.1. Eseguibili in Builds/HUSTLE.exe e Builds/v0.2/HUSTLE v0.2.exe. Nessuna pubblicazione.
 - A | Verificati 4 riferimenti e 2 catture iniziali. Identificati memoria deterministica, sospetto persistente e saldo disponibile ambiguo.

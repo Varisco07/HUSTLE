@@ -28,10 +28,22 @@ public class StreetTest {
    c=new Controls{press=true,held=true,pointer=Point(0)};yield return new WaitForSeconds(.1f);
    c=new Controls{pointer=Point(2)};yield return new WaitForSeconds(1);
    Assert.AreEqual(1,s.game.Moves);Assert.Greater(s.cups[0].position.x,0);
+   c=new Controls{pulse=true};yield return null;c=default;yield return null;
+   c=new Controls{pulse=true};yield return null;c=default;yield return null;
+   Assert.False(s.game.Used);Assert.AreEqual(Phase.FollowCups,s.game.State);
    c=new Controls{jump=true};yield return null;c=default;yield return new WaitForSeconds(1.6f);
    Assert.AreEqual(Phase.ReactToResult,s.game.State);Assert.AreEqual(0,s.game.funds.Pot);
    c=new Controls{escape=true};yield return null;c=default;yield return new WaitForSeconds(1.5f);
    Assert.AreEqual(Phase.Idle,s.game.State);
+   foreach(Street.Outfit outfit in System.Enum.GetValues(typeof(Street.Outfit))){
+    s.Dress(outfit);yield return null;Assert.AreEqual(outfit.ToString(),s.GuestName);
+   }
+   c=new Controls{escape=true};yield return null;c=default;yield return null;
+   Assert.True(s.player.paused);Assert.AreEqual(0,Time.timeScale);
+   s.menuPage=1;c=new Controls{escape=true};yield return null;c=default;yield return null;
+   Assert.AreEqual(0,s.menuPage);Assert.True(s.player.paused);
+   c=new Controls{escape=true};yield return null;c=default;yield return null;
+   Assert.False(s.player.paused);Assert.AreEqual(1,Time.timeScale);
   }
  }
 }

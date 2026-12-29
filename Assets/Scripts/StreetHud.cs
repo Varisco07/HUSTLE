@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 namespace Hustle {
 public partial class Street {
  public bool hideHud;
@@ -18,6 +18,11 @@ public partial class Street {
  }
  void Key(float x,float y,string key,string text){
   float k=Mathf.Max(29,14+key.Length*9);
+  if(key=="SX"||key=="DX"){
+   Panel(x,y-2,23,32,ivory,11);Panel(x+2,y,19,28,ink,10);
+   Panel(x+(key=="SX"?2:12),y,9,13,ivory,4);
+   TextAt(x+34,y-2,text,17,ivory,true);return;
+  }
   Panel(x,y,k,27,ivory,5);
   TextAt(x,y,key,15,Color.black,true,TextAnchor.MiddleCenter,k);
   TextAt(x+k+10,y-2,text,17,ivory,true);
@@ -35,24 +40,16 @@ public partial class Street {
   var p=game.State;
   bool end=p==Phase.ReactToResult,choosing=p==Phase.ChooseCup,play=p==Phase.FollowCups;
   float bottom=h-77;
-  Panel(30,28,149,58,ink,14);Panel(45,45,5,24,mint,2);
-  TextAt(62,34,"$ "+wallet.Bank,31,ivory,true);
-  if(wallet.Pot>0){Panel(30,91,149,32,ink);TextAt(42,93,"$"+wallet.Pot/2+" impegnati",16,amber);}
+  if(player.paused||fade>.01f){Menu(w,h);return;}
+  Panel(25,23,176,56,ink,11);
+  Panel(42,43,35,20,mint,3);Panel(45,46,29,14,new Color32(46,102,71,255),2);
+  Panel(54,47,11,12,mint);Panel(40,65,39,2,mint);
+  TextAt(88,29,"$"+Mathf.RoundToInt(displayBank),30,ivory,true);
   if(toast>0&&!training){
-   float y=107-9*(2.3f-toast);
-   Panel(37,y+5,91,36,ink);
-   TextAt(49,y,(delta>0?"+$":"-$")+Mathf.Abs(delta),23,delta>0?mint:loss,true);
+   float y=83+toast*5;Panel(29,y,110,39,ink);
+   TextAt(43,y,(delta>0?"+$":"-$")+Mathf.Abs(delta),22,delta>0?mint:loss,true);
   }
-  if(player.paused){
-   Panel(0,0,w,h,new Color(0,0,0,.46f));Panel(c-177,h/2-132,354,264,ink,19);
-   TextAt(c-140,h/2-108,"Pausa",32,ivory,true);
-   TextAt(c-140,h/2-45,"Sensibilità mouse",18,ivory);
-   player.sensitivity=GUI.HorizontalSlider(new Rect(c-140,h/2-3,280,24),player.sensitivity,.03f,.3f);
-   Key(c-140,h/2+57,"Esc","Riprendi");
-   if(GUI.Button(new Rect(c+29,h/2+53,110,35),"Esci"))Application.Quit();
-   return;
-  }
-  if(training||!player.seated){
+  if((training||!player.seated)&&armed<0){
    Panel(30,h-67,202,41,ink);
    Key(40,h-60,"T",training?"Salta allenamento":"Ripeti tutorial");
   }
@@ -64,7 +61,7 @@ public partial class Street {
    Panel(c-3,h/2-3,6,6,ivory,3);
    if(near||training&&p==Phase.Idle){
     Panel(c-133,bottom-9,266,45,ink);
-    Key(c-110,bottom,near?"E":"WASD",near?"Gioca con Milo":"Vai al tavolino");
+    Key(c-110,bottom,near?"E":"WASD",near?"Gioca con "+GuestName:"Vai al tavolino");
    }
    return;
   }
@@ -74,7 +71,7 @@ public partial class Street {
    Phase.ChooseCup=>game.Caught?"Irregolarità":"Scelta",Phase.ReactToResult=>"Risultato",_=>"In arrivo"};
   float right=w-286;
   Panel(right,28,256,109,ink,15);
-  TextAt(right+17,35,"Milo",23,ivory,true);
+  TextAt(right+17,35,GuestName,23,ivory,true);
   TextAt(right+17,67,npc.tier+"  ·  "+state,15,ivory);
   TextAt(right+163,36,"$"+(play||choosing||end?game.Stake:game.Bet),22,amber,true,TextAnchor.MiddleRight,74);
   TextAt(right+17,97,"Sospetto",14,ivory);
@@ -85,7 +82,7 @@ public partial class Street {
    Vector3 screen=cam.WorldToScreenPoint(cups[marked].position+Vector3.up*.16f);
    float x=screen.x/scale,y=h-screen.y/scale;
    Panel(x-15,y-4,30,5,choosing?amber:mint);
-   if(choosing||end){Panel(x-60,y-41,120,31,ink);TextAt(x-60,y-40,end?"Dado":"Milo",16,ivory,true,TextAnchor.MiddleCenter,120);}
+   if(choosing||end){Panel(x-60,y-41,120,31,ink);TextAt(x-60,y-40,end?"Dado":GuestName,16,ivory,true,TextAnchor.MiddleCenter,120);}
   }
   void Hint(string text,Color color){
    Panel(c-289,bottom-48,578,43,ink,11);
@@ -101,35 +98,29 @@ public partial class Street {
   if(play){
    if(age<1.1f)Hint("Memorizza il bicchiere con il dado",ivory);
    else if(armed>=0){
-    float t=Mathf.Clamp01((Time.time-armed)/game.window);
-    bool safe=focus<=npc.Limit;
-    Panel(c-222,bottom-47,444,92,ink,14);
-    Panel(c-198,bottom-33,396,9,new Color(1,1,1,.23f));
-    Panel(c-111,bottom-33,309,9,safe?mint:amber);
-    Panel(c-201+396*t,bottom-40,6,23,ivory);
-    Key(c-190,bottom,"F",safe&&t>=.22f?"Ora! Attiva l’impulso":"Aspetta la zona verde");
+    Gauge(c,bottom);Key(40,h-60,"Q","Annulla");
    }else if(!busy){
     if(drag>=0){
      Single("DX",lifted?"Abbassa al rilascio":"Tieni per sollevare");
      if(training)Hint("Rilascia il sinistro su un altro bicchiere",ivory);
-    }else if(game.Moves==0)Single("SX","Trascina su un altro");
+    }else if(game.Moves==0){Single("SX","Trascina su un altro");if(flash>0)Hint(feedback,amber);}
     else{
      if(game.Used)Single("Spazio","Termina");
      else{
       Panel(c-199,bottom-9,398,45,ink);
       Key(c-178,bottom,"Q","Impulso");Key(c-3,bottom,"Spazio","Termina");
      }
-     if(flash>0)Hint("Impulso riuscito. Il dado ha cambiato bicchiere.",mint);
+     if(flash>0)Hint(feedback,game.Used?mint:amber);
      else if(training)Hint(game.Used?"Termina il giro o continua a mescolare":"Premi Q per spostare il dado con un impulso",ivory);
     }
    }
   }
-  if(choosing)Hint(game.Caught?"Impulso fuori tempo. Milo se n’è accorto.":"Milo punta sul bicchiere "+(slots[npc.Choose()]+1),amber);
+  if(choosing)Hint(game.Caught?"Impulso fallito · "+GuestName+" se n’è accorto.":GuestName+" punta sul bicchiere "+(slots[npc.Choose()]+1),amber);
   if(end){
-   Hint((game.Caught?"Impulso scoperto":lost?"Milo ha trovato il dado":"Milo ha sbagliato")+(training?"   ·   Saldo invariato":lost?"   −$"+game.Stake:"   +$"+game.Stake),lost?loss:mint);
+   Hint((game.Caught?"Impulso scoperto":lost?GuestName+" ha trovato il dado":GuestName+" ha sbagliato")+(training?"   ·   Saldo invariato":lost?"   −$"+game.Stake:"   +$"+game.Stake),lost?loss:mint);
    if(age>.6f)Single("E",training?"Fine allenamento":"Torna al vicolo");
   }
-  if(!training){Panel(30,h-67,208,41,ink);Key(40,h-60,"Esc",game.funds.Pot>0?"Cedi la puntata":"Esci");}
+  if(!training&&armed<0){Panel(30,h-67,208,41,ink);Key(40,h-60,"Esc",game.funds.Pot>0?"Cedi la puntata":"Esci");}
  }
 }
 }

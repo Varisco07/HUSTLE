@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
 namespace Hustle {
@@ -43,9 +43,8 @@ public partial class Street:MonoBehaviour {
  }
  void Start(){
   cam=player.eye;wallet=new Ledger(capital,guest);NewHand();
-  head=milo.Find("Head");stake=GameObject.Find("Stake").transform;
-  for(int i=0;i<2;i++){arms[i]=milo.Find("Arm"+(2*i-1));legs[i]=milo.Find("Leg"+(2*i-1));}
-  cam.fieldOfView=60;
+  stake=GameObject.Find("Stake").transform;Dress(outfit);SetTable();
+  Preferences();cam.fieldOfView=field;
   audioOut=gameObject.AddComponent<AudioSource>();player.sound=Play;
   for(int j=0;j<clips.Length;j++){
    var data=new float[j==4?176400:9600];float noise=0;
@@ -61,15 +60,21 @@ public partial class Street:MonoBehaviour {
   }
   audioOut.clip=clips[4];audioOut.loop=true;audioOut.Play();
  }
- void Play(int i)=>audioOut.PlayOneShot(clips[i],Random.Range(.63f,.94f));
+ IEnumerator DieTap(){
+  yield return new WaitForSeconds(.32f);Play(7);
+  yield return new WaitForSeconds(.77f);Play(1);
+ }
+ void Play(int i)=>audioOut.PlayOneShot(clips[i],fx*Random.Range(.63f,.94f));
  Vector3 Seat(int i)=>new Vector3((slots[i]-1)*.28f,.781f,0);
  void Exit(){
   if(game.funds.Pot>0){delta=-game.Stake;toast=2;Play(8);}
-  StopAllCoroutines();game.Exit();current=other=-1;progress=0;lifted=false;cam.fieldOfView=60;age=0;drag=-1;armed=-1;busy=false;
+  StopAllCoroutines();game.Exit();flash=0;current=other=-1;progress=0;lifted=false;age=0;drag=-1;armed=-1;busy=false;
   for(int i=0;i<3;i++){slots[i]=i;cups[i].position=Seat(i);}
-  die.gameObject.SetActive(false);cam.transform.SetPositionAndRotation(home,look);player.seated=false;
+  die.gameObject.SetActive(false);player.ReturnView(home,look,field);player.seated=false;
  }
  void Update(){
+  fade=Mathf.MoveTowards(fade,player.paused?1:0,Time.unscaledDeltaTime*7);
+  displayBank=Mathf.MoveTowards(displayBank,wallet.Bank,Time.deltaTime*55);
   var input=player.Read();
   if(input.tutorial&&!player.paused&&(!player.seated||training)){
    if(player.seated)Exit();
@@ -77,17 +82,18 @@ public partial class Street:MonoBehaviour {
   }
   if(input.escape){
    if(player.seated){Exit();return;}
-   player.paused=!player.paused;Time.timeScale=player.paused?0:1;
+   if(player.paused&&menuPage!=0)menuPage=0;else Pause(!player.paused);
+   return;
   }
   if(player.paused)return;
   float dt=Time.deltaTime;age+=dt;toast-=dt;flash-=dt;
   Phase p=game.State;
-  Vector3 goal=player.seated?new Vector3(0,0,.98f):new Vector3(2,0,2);
+  Vector3 goal=player.seated?new Vector3(0,0,.925f):new Vector3(2,0,2);
   milo.position=Vector3.MoveTowards(milo.position,goal,dt*2);
   AnimateMilo(goal,p,dt);
   stake.gameObject.SetActive(!training&&game.funds.Pot>0);
   if(!player.seated){
-   if(p==Phase.Leave&&age>1.3f){game.Next();NewHand();}
+   if(p==Phase.Leave&&age>1.3f){game.Next();NewHand();if(!training)Dress((Outfit)(((int)outfit+1)%4));}
    near=p==Phase.Idle&&player.transform.position.magnitude<2&&player.transform.position.z<-.4f;
    if(near&&input.use&&player.GetComponent<CharacterController>().isGrounded){
     home=cam.transform.position;look=cam.transform.rotation;age=0;player.seated=true;game.Enter();Play(2);
@@ -96,17 +102,17 @@ public partial class Street:MonoBehaviour {
   }
   if(p==Phase.ApproachTable){
    float t=Mathf.SmoothStep(0,1,age*2);
-   cam.transform.SetPositionAndRotation(Vector3.Lerp(home,new Vector3(0,1.51f,-1.15f),t),Quaternion.Slerp(look,Quaternion.Euler(14.5f,0,0),t));
-   cam.fieldOfView=Mathf.Lerp(60,53,t);
+   cam.transform.SetPositionAndRotation(Vector3.Lerp(home,new Vector3(0,1.39f,-1.1f),t),Quaternion.Slerp(look,Quaternion.Euler(12.5f,0,0),t));
+   cam.fieldOfView=Mathf.Lerp(field,55,t);
    if(age>1.2f)game.Next();
   }
   if(p==Phase.Observe&&age>1.65f)game.Next();
   if(p==Phase.PlaceBet&&input.use&&game.Accept()){
-   age=0;die.gameObject.SetActive(true);Play(2);
+   age=0;die.gameObject.SetActive(true);Play(2);StartCoroutine(DieTap());
   }
   if(p==Phase.ChooseCup&&age>.85f){game.Next();age=0;Result();}
   if(p==Phase.ReactToResult){
-   for(int i=0;i<3;i++)cups[i].position=Vector3.MoveTowards(cups[i].position,Seat(i)+Vector3.up*.23f+Vector3.forward*.074f,dt*.7f);
+   int i=game.Die;cups[i].position=Vector3.MoveTowards(cups[i].position,Seat(i)+Vector3.up*.195f+Vector3.forward*.065f,dt*.7f);
    if(age>.6f&&input.use){Exit();training=false;toast=0;}
   }
   if(p!=Phase.FollowCups)return;
@@ -118,10 +124,12 @@ public partial class Street:MonoBehaviour {
   npc.suspicion=Mathf.Max(0,npc.suspicion-dt*.017f);
   if(busy)return;
   if(drag<0){
+   if(input.pulse&&armed>=0){armed=-1;feedback="Impulso annullato";flash=1.2f;return;}
+   if(input.pulse&&(game.Used||game.Moves==0)){feedback=game.Used?"Impulso già usato":"Completa prima uno scambio";flash=1.2f;}
    if(armed<0&&game.Moves>0&&!game.Used&&input.pulse){armed=Time.time;Play(2);}
    if(armed>=0){
     if(Time.time-armed>game.window||input.fire){
-     game.Pulse(Time.time-armed,focus);flash=1.35f;armed=-1;Play(2);
+     game.Pulse(Time.time-armed,focus);feedback=game.Caught?"Fuori tempo":"Impulso riuscito";flash=1.35f;armed=-1;Play(2);
      if(game.Caught)age=0;
     }
     return;
@@ -135,7 +143,7 @@ public partial class Street:MonoBehaviour {
   if(drag<0&&valid&&Physics.Raycast(ray,out RaycastHit hit,4,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide)){
    current=System.Array.IndexOf(cups,hit.transform);
    if(input.press&&current>=0){
-    drag=current;start=Time.time;offset=Seat(drag)-q;Play(5);
+    drag=current;heldCup=current;gripSide=Seat(current).x<0?0:1;start=Time.time;offset=Seat(drag)-q;Play(5);
    }
   }
   if(drag<0)return;
@@ -158,6 +166,7 @@ public partial class Street:MonoBehaviour {
   }
  }
  void LateUpdate(){
+  if(game!=null)FollowHands();
   if(game!=null&&game.State==Phase.FollowCups){
    var pos=cups[game.Die].position;pos.y=.781f;die.position=pos;
   }
@@ -187,14 +196,16 @@ public partial class Street:MonoBehaviour {
   float beat=end?Mathf.Sin(Mathf.Clamp01(age)*Mathf.PI):0;
   bool won=game.Pick==game.Die;
   float gaze=drag>=0?cups[drag].position.x:p==Phase.ChooseCup?Seat(npc.Choose()).x:0;
-  milo.rotation=Quaternion.Euler(0,180,0);
-  head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler((player.seated?15:4)+Mathf.Sin(t*2)*2+beat*(game.Caught?-25:won?-18:16),-gaze*73+Mathf.Sin(t)*4,beat*9),dt*8);
-  head.localPosition=Vector3.up*(1.455f+.005f*Mathf.Sin(t*3));
+  Expression(t,beat,gaze,walk,won);
+  Vector3 dir=milo.position!=goal?goal-milo.position:cam.transform.position-milo.position;dir.y=0;
+  if(dir.sqrMagnitude>.001f)milo.rotation=Quaternion.Slerp(milo.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-9*dt));
+  head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler((player.seated?-3:2)+Mathf.Sin(t*2)*2+beat*(game.Caught?-25:won?-18:16),-gaze*73+Mathf.Sin(t)*4,beat*9),dt*8);
+  head.localPosition=Vector3.up*(.625f+.005f*Mathf.Sin(t*3));
   reach=Mathf.MoveTowards(reach,p==Phase.ChooseCup?1:0,dt*4);
   for(int i=0;i<2;i++){
    float side=i*2-1;
    legs[i].localRotation=Quaternion.Euler(walk*21*side,0,0);
-   arms[i].localRotation=Quaternion.Euler(-walk*19*side-7+Mathf.Sin(t*2)*2-(i==1?reach*42:0)-beat*(game.Caught?77:won?51:8),i==1?-reach*(21+gaze*80):0,side*(5+beat*16));
+   arms[i].localRotation=Quaternion.Slerp(arms[i].localRotation,Quaternion.Euler(-walk*19*side-(player.seated?(i==0?16:23):7)+Mathf.Sin(t*2)*2-(i==1?reach*35:0)-beat*(game.Caught?77:won?51:8),(player.seated?-side*(i==0?12:26):0)-(i==1?reach*(21+gaze*80):0),side*(4+beat*16)),dt*10);
   }
  }
 }

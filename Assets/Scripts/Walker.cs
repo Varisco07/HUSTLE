@@ -10,7 +10,13 @@ public class Walker : MonoBehaviour {
  Vector3 velocity;
  float pitch;
  public System.Action<int> sound;
- float step;
+ float step,returnAge=-1,fromFov,toFov;
+ Vector3 from,to;
+ Quaternion fromLook,toLook;
+ public void ReturnView(Vector3 home,Quaternion look,float fov){
+  from=eye.transform.position;fromLook=eye.transform.rotation;fromFov=eye.fieldOfView;
+  to=home;toLook=look;toFov=fov;returnAge=0;
+ }
  void Start(){body=GetComponent<CharacterController>();body.minMoveDistance=0;}
  public System.Func<Controls> Read=Controls.Read;
  void Update(){
@@ -18,6 +24,12 @@ public class Walker : MonoBehaviour {
   Cursor.lockState=paused||seated?CursorLockMode.None:CursorLockMode.Locked;
   Cursor.visible=paused||seated;
   if(paused||seated)return;
+  if(returnAge>=0){
+   returnAge+=Time.deltaTime;
+   float t=Mathf.SmoothStep(0,1,returnAge/.33f);
+   eye.transform.SetPositionAndRotation(Vector3.Lerp(from,to,t),Quaternion.Slerp(fromLook,toLook,t));
+   eye.fieldOfView=Mathf.Lerp(fromFov,toFov,t);if(t>=1)returnAge=-1;return;
+  }
   Vector2 look=input.look*sensitivity;
   transform.Rotate(0,look.x,0);
   pitch=Mathf.Clamp(pitch-look.y,-85,85);
