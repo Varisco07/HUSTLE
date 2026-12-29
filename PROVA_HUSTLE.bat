@@ -9,13 +9,16 @@ exit /b
 :run
 title HUSTLE - aggiorna e prova
 cd /d "%~2"
-set "UNITY=C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe"
-if not exist "%UNITY%" set "UNITY=C:\Program Files\Unity 6000.7.1f1\Editor\Unity.exe"
+set "UNITY=C:\Program Files\Unity 6000.6.12f1\Editor\Unity.exe"
+if not exist "%UNITY%" set "UNITY=C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe"
 set "EXE=%CD%\Builds\v0.4\HUSTLE v0.4.exe"
 set "LOG=%CD%\Logs\Windows.log"
 if not exist "%UNITY%" goto nounity
 
 echo [1/3] Scarico le modifiche...
+rem Se ci sono modifiche locali in conflitto git si ferma e non cambia nulla.
+git switch main
+if errorlevel 1 goto nopull
 git pull --ff-only origin main
 if errorlevel 1 goto nopull
 
@@ -31,8 +34,8 @@ start "" "%EXE%"
 exit /b 0
 
 :nounity
-echo Unity 6000.7.1f1 non trovato. Si apre Unity Hub per installarlo, poi riprova.
-start "" "unityhub://6000.7.1f1/d6f3d73be958"
+echo Unity 6000.6.12f1 non trovato. Si apre Unity Hub per installarlo, poi riprova.
+start "" "unityhub://6000.6.12f1/ab2f669eaf9f"
 goto fine
 
 :nopull

@@ -1,4 +1,4 @@
-﻿param([switch]$Build,[switch]$ArtOnly,[string]$Unity="C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe",[string]$Blender="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe")
+﻿param([switch]$Build,[switch]$ArtOnly,[string]$Unity="C:/Program Files/Unity 6000.6.12f1/Editor/Unity.exe",[string]$Blender="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe")
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot/.."
 New-Item Logs,Tools/Blender/Previews,Assets/Art/Models,Assets/Art/Materials,Assets/Art/Prefabs -ItemType Directory -Force | Out-Null

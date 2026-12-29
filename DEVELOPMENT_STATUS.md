@@ -4,7 +4,8 @@ Base 084a19b. Lavoro svolto fuori dall'Editor: la 0.4 **non è ancora stata aper
 - Vita | 34 passanti con percorso, attraversamento, ingresso nei locali e uso. 20 veicoli su otto anelli. Meteo e ciclo giorno/notte.
 - Gioco | Sim con comandi testuali: cassa, sospetto, giorni, negozi, furti, personale, sala. Tre bicchieri, tre carte, slot, blackjack, roulette, baccarat. Creazione personaggio, salvataggio con backup, auto guidabili.
 - Rete | Cooperativa 1-4 su rete locale con host autoritativo, porta TCP 27815. Passanti e auto non sono sincronizzati. Steam e inviti non presenti.
-- Verificato | Compilazione di Assets/Scripts con le DLL di Unity 6000.7.1f1 e input simulato da stub, 28 test logici su .NET, city/check.py senza ostacoli, provini Blender in Tools/Blender/Previews/City.
+- Verificato | Compilazione di Assets/Scripts con le DLL di Unity 6000.6.12f1 e input simulato da stub, 28 test logici su .NET, city/check.py senza ostacoli, provini Blender in Tools/Blender/Previews/City.
+- Versione | Portata a Unity 6000.6.12f1 con i pacchetti del branch feature/city-slice. Questa città, col Royal, è quella predefinita. La variante City_Slice col Golden Goose resta in feature/city-slice e non è unita.
 - Da verificare in Unity | Importazione FBX e materiali, PlayMode (StreetLoop aggiornato, CityWorks nuovo), build, prestazioni, luci e resa, presa delle mani, prova in rete fra due computer.
 
 # HUSTLE 0.3 | Art pass
