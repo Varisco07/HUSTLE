@@ -23,3 +23,5 @@ Moduli originali aggiunti da Tools/Blender/Generators/polish.py con gli stessi p
 
 ## Vicolo serale
 Evening.cs, materiali Urban, mesh Crown e Rain e manifesto originali HUSTLE. Nessuna risorsa esterna.
+
+Variation.cs | ClosedFront, Wear, Ripple, toni Urban, contatore e cassetta postale originali. Riutilizzo di Front, Walk e Crown.

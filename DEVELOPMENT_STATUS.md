@@ -18,3 +18,5 @@ Base 5d41f78 conservata. Unity 6000.6.12f1 URP, Blender 5.3.1. Eseguibili in Bui
 
 ## 0.3 | Vicolo serale
 Palette urbana, vetri, nebbia, lampioni, chiome, manifesto e pozzanghera in Prototype_Street. EditMode 8/8, PlayMode 1/1, build Windows e player 720p verificati. Logs/v03/1280/02-Street.png. Le catture 1080p si riferiscono alla revisione precedente.
+
+Vicolo variato | Build separata Builds/v0.3-Vicolo/HUSTLE v0.3.exe. PlayMode superato, verifica visiva Editor Logs/TableInspection.png. Gameplay invariato.
