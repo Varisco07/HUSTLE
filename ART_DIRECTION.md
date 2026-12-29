@@ -4,3 +4,8 @@ BLOCKOUT temporaneo. ART PASS dopo modellazione e materiali. POLISHED solo dopo 
 
 ## Riferimenti 0.2
 Quattro immagini esterne, solo consultazione. Le prime tre mostrano silhouette leggibili, volti espressivi, ombre direzionali, superfici segnate e comandi vicini al bersaglio. La quarta evidenzia vetrine illuminate, insegne distinte, cavi e riflessi caldi sul fondo freddo. Conservare il crepuscolo e il rosso dei bicchieri. Rispetto a Logs/Street.png e Table.png ridurre ripetizione delle tende, colori piatti e pannelli verdi, recuperare il volto al tavolo.
+
+## 0.3 | Direzione approvata
+Unico file presente in ImmaginiSpunto, immagine (1).png, visto integralmente. Riferimento artistico per il banco, distinto dalle catture Unity 0.2 citate in QA_02 e assenti in questa copia. Nessun esempio locale del menu o della strada. Nessuna immagine importata.
+Il cliente occupa il centro, mento rastremato, palpebre basse, sopracciglia scure, bocca breve e berretto a coste. Spalle rilassate, tessuto opaco, luce laterale calda. Mantenere il volto leggibile sopra i tre gusci rossi, avambraccio in diagonale dal basso, presa alta e dado bianco ben separato. Legno segnato e contanti a sinistra. Tradurre il contrasto caldo/freddo dell’interno nel vicolo aperto al tramonto. Ridurre insegne e ripetizioni, sfalsare i tetti e aprire il fondo.
+Saldo e cliente agli angoli, arco con cursore bianco in basso, comandi contestuali coerenti con Q/F. Pausa a tutta pagina su mondo oscurato. Espressioni brevi legate alla mano, silhouette comuni e abiti senza marchi.
