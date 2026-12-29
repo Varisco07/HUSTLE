@@ -20,3 +20,6 @@ Moduli originali aggiunti da Tools/Blender/Generators/polish.py con gli stessi p
 - Cast03, generatore originale Tools/Blender/Generators/cast03.py e Assets/Resources/Cast03.fbx. Quattordici gruppi mesh, scala metrica controllata in Unity, testa centrata a 1,622 m, altezza con berretto 1,918 m. Base comune di Milo, Nora, Elia e Teo. Materiali URP creati per istanza di Street e riusati per colore. Mani e abiti senza marchi. ART PASS, articolazioni rigide e pose nel codice di Cast.cs e Street.cs.
 - District.cs modifica Prototype_Street, riusa Front, Cup, Note e gli altri prefab. TerraGrain, Terra, Bark, Leaf, Canopy, Dusk03, Cream e CupRed originali, skybox procedurale di Unity e profilo Dusk03. Nuove superfici e vegetazione ART PASS.
 - Audio sintetico interno e Lato Regular/Bold OFL 1.1 già registrati nella 0.2. Licenza font copiata in Builds/v0.3/Lato-LICENSE.txt. Nessuna musica o nuova risorsa di terzi. L’immagine in ImmaginiSpunto è solo un riferimento locale.
+
+## Vicolo serale
+Evening.cs, materiali Urban, mesh Crown e Rain e manifesto originali HUSTLE. Nessuna risorsa esterna.

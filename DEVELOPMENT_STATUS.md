@@ -15,3 +15,6 @@ Base 5d41f78 conservata. Unity 6000.6.12f1 URP, Blender 5.3.1. Eseguibili in Bui
 - C | Intervento incrementale in Prototype_Street. Nove nuovi moduli e materiali, cache per generatore. Vecchi FBX invariati.
 - D | 8 EditMode, 1 PlayMode e 20.000 mani logiche superati. Risolti raycast contro il giocatore, font assente e interferenza delle insegne. Screenshot e misure in QA_02.md. Pipeline eseguita per fasi da PowerShell, verificato parsing del wrapper.
 - Prossimo task | Prova umana su tastiera, mouse e audio. Verificare trascinamento a inversione rapida, più risoluzioni e leggibilità del tutorial. Rifinire mani e articolazioni di Milo, ridurre ripetizioni nelle vetrine e controllare l’atlante delle ombre. Nessun networking implementato.
+
+## 0.3 | Vicolo serale
+Palette urbana, vetri, nebbia, lampioni, chiome, manifesto e pozzanghera in Prototype_Street. EditMode 8/8, PlayMode 1/1, build Windows e player 720p verificati. Logs/v03/1280/02-Street.png. Le catture 1080p si riferiscono alla revisione precedente.
