@@ -48,3 +48,13 @@ Chi dei tuoi amici è quello con la cesta in testa? 😂 Taggalo. HUSTLE: apri u
 #videogiochi #gamingitalia #giochipc #coop #hustlegame
 
 Per l'inglese usare HUSTLE_laundry_v2_EN.mp4: il primo montaggio partiva con tre secondi di festa. Dati del primo trailer (21 visualizzazioni): metà del pubblico persa entro 2 secondi, 6,4 secondi di visione media.
+
+# Post 3 (HUSTLE_tap_EN.mp4)
+
+**Caption**
+Can you beat LEVEL 5 without missing? 👮 Comment the level where you failed 👇
+
+#rhythmgame #taptap #challenge #hustlegame #indiegame
+
+**Pinned comment**
+The police raid is the hard one 🚨 What level did you reach?
