@@ -46,7 +46,7 @@ public partial class Town {
  }
  /// <summary>Barra che scorre: verde trucco riuscito, rosso ti vedono, il resto è fortuna.</summary>
  void Hand7(){
-  float green=.13f+.03f*sim.Rank("mano"),c=cursor;bool ok=Mathf.Abs(c-.5f)<green,bad=c<.12f||c>.88f;
+  float green=sim.Sleight,c=cursor;bool ok=Mathf.Abs(c-.5f)<green,bad=c<.12f||c>.88f;
   if(dealKind=="blackjack"){swapped=true;if(bad&&luck.Next(2)==0){Settle(-dealStake,true,"Ti hanno visto cambiare la carta");return;}if(ok){int need=21-Blackjack.Total(own.Take(own.Count-1).ToList());int rank=Mathf.Clamp(need,1,10)-1;own[own.Count-1]=rank;Sound.Play("striscio",.6f);mood=1;}else mood=2;return;}
   double p=ok?.9:.53;if(bad&&luck.Next(100)<55){Settle(-dealStake,true,"Qualcuno ha visto la mano muoversi");return;}
   bool win=luck.NextDouble()<p;string s=dealKind=="dice"?(win?"Sette fuori":"Punto dei clienti"):dealKind=="roulette"?(win?"Zero. Verde":"Esce il loro numero"):dealKind=="poker"?(win?"Colore del banco":"Full del cliente"):win?"Vince il banco":"Vince il punto";Settle(win?dealStake:-dealStake,false,s+"  ·  "+(win?"+":"−")+Ui.Money(dealStake));
@@ -57,7 +57,7 @@ public partial class Town {
    if(dealKind=="blackjack"){for(int k=0;k<hands[i].Count;k++){var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(cx+14+k*34,q+38,0),Quaternion.identity,new Vector3(.58f,.58f,1));Ui.Card(0,0,hands[i][k],false);GUI.matrix=old;}int total=Blackjack.Total(hands[i]);Ui.Text(cx,q+84,total>21?"Sballa":total.ToString(),18,total>21?Ui.Mint:Ui.Ivory,true,TextAnchor.MiddleRight,232);}else Ui.Text(cx+14,q+32,new[]{"Trattiene il fiato","Sicuro di sé","Guarda le fiches"}[(i+who[i].Length)%3],14,Ui.Soft);}
   q+=dealKind=="blackjack"?138:78;
   if(dealKind=="blackjack"){for(int k=0;k<own.Count;k++)Ui.Card(x+30+k*62,q,own[k],false);int t=Blackjack.Total(own);Ui.Text(x+30+own.Count*62+44,q+36,"Voi "+t,26,t>21?Ui.Loss:Ui.Gold,true);}
-  float bx=dealKind=="blackjack"?x+440:x+30,bw=dealKind=="blackjack"?350:w-60,by=q+12;float green=.13f+.03f*sim.Rank("mano");
+  float bx=dealKind=="blackjack"?x+440:x+30,bw=dealKind=="blackjack"?350:w-60,by=q+12;float green=sim.Sleight;
   if(dealt==null&&!swapped){Ui.Panel(bx,by,bw,22,new Color(1,1,1,.12f),11);Ui.Panel(bx,by,bw*.12f,22,Ui.Loss,11);Ui.Panel(bx+bw*.88f,by,bw*.12f,22,Ui.Loss,11);Ui.Panel(bx+bw*(.5f-green),by,bw*green*2,22,Ui.Mint,8);Ui.Panel(bx+bw*cursor-3,by-7,6,36,Ui.Ivory,3);Ui.Text(bx,by+30,dealKind=="blackjack"?"Q cambia l'ultima carta: ferma sul verde":"Q accompagna la mano: verde aiuta, rosso si vede",14,Ui.Soft);}
   else if(dealt==null)Ui.Text(bx,by,mood==1?"Fatto. Nessuno ha visto":"Troppo lento: la carta resta",18,mood==1?Ui.Mint:Ui.Amber,true);
   float fy=y+h-72;
@@ -109,8 +109,8 @@ public partial class Town {
  void ShopPage(string shop){
   var list=Shelves.Shops[shop].Select(Shelves.Find).ToList();var spot=Spot(shop);bool theft=sim.Robbable(shop);Window(spot.title,theft?"Aperto fino alle 20":"Prego, si accomodi",860,Mathf.Min(690,206+(list.Count+1)/2*132+(theft?70:0)));
   for(int i=0;i<list.Count;i++){
-   var p=list[i];float x=px+34+i%2*400,y=py+i/2*132;bool own=p.Once&&sim.Has(p.Id)||p.Id=="kit"&&sim.Held("kit")>0||p.Id=="coffee"&&sim.Held("coffee")>=5;Ui.Panel(x,y,390,120,new Color(1,1,1,.07f),18);Ui.Panel(x+10,y+10,100,100,new Color(1,1,1,.07f),14);Ui.Picture(x+16,y+16,88,88,p.Icon);
-   Ui.Text(x+124,y+8,p.Name,18,Ui.Ivory,true);Ui.Block(x+124,y+36,p.Text,14,Ui.Soft,254);if(own)Ui.Text(x+270,y+80,p.Id=="coffee"?"Borsa piena":"Ce l'hai",15,Ui.Mint,true,TextAnchor.MiddleCenter,110);else if(Ui.Button(x+276,y+74,104,38,Ui.Money(p.Price),sim.Cash>=p.Price,Ui.Gold,17)&&Send("buy "+p.Id)){Sound.Play("cassa",.7f);if(p.Id=="energy")boostLeft=120;}
+   var p=list[i];float x=px+34+i%2*400,y=py+i/2*132;bool own=p.Once&&sim.Has(p.Id)||p.Id=="kit"&&sim.Held("kit")>0||Sim.Food.Contains(p.Id)&&sim.Held(p.Id)>=5;Ui.Panel(x,y,390,120,new Color(1,1,1,.07f),18);Ui.Panel(x+10,y+10,100,100,new Color(1,1,1,.07f),14);Ui.Picture(x+16,y+16,88,88,p.Icon);
+   Ui.Text(x+124,y+8,p.Name,18,Ui.Ivory,true);Ui.Block(x+124,y+36,p.Text,14,Ui.Soft,254);if(own)Ui.Text(x+270,y+80,Sim.Food.Contains(p.Id)?"Borsa piena":"Ce l'hai",15,Ui.Mint,true,TextAnchor.MiddleCenter,110);else if(Ui.Button(x+276,y+74,104,38,Ui.Money(p.Price),sim.Cash>=p.Price,Ui.Gold,17)&&Send("buy "+p.Id)){Sound.Play("cassa",.7f);if(Sim.Food.Contains(p.Id))Tell(p.Name+" nella borsa: premi "+(sim.Belt.IndexOf(p.Id)+1));}
   }
   py+=(list.Count+1)/2*132+6;if(theft&&Ui.Button(px+34,py,390,46,"Mani svelte, mentre il commesso guarda",sim.CanRob(shop),Ui.Loss,15))Show("rob:"+shop);
  }
@@ -138,7 +138,7 @@ public partial class Town {
  Puppet self;public bool Third{get;private set;}float orbit;Vector3 lastSelf;
  /// <summary>Il proprio omino: visibile in terza persona e quando ci si prova un vestito.</summary>
  void LateUpdate(){
-  if(!player||Lobbying)return;float dt=Time.deltaTime;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!monte.Seated&&!player.Down&&panel!="deal";
+  if(!player||Lobbying)return;float dt=Time.deltaTime;if(NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down&&panel!="deal";
   if(boostLeft>0)boostLeft-=dt;player.pace=boostLeft>0?1.3f:1;
   if(show&&!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(fit?trial:look);}else if(!show&&self){Destroy(self.gameObject);self=null;}
   if(!show)return;if(!fit&&self.look.Pack()!=look.Pack())self.Build(look);
@@ -150,9 +150,11 @@ public partial class Town {
   }
   var move=feet-lastSelf;move.y=0;lastSelf=feet;float v=dt>0?move.magnitude/dt:0;self.speed=v<8?Mathf.Lerp(self.speed,v,1-Mathf.Exp(-14*dt)):0;self.pose=Puppet.Pose.Stand;
   float to=v>.4f&&v<20?Quaternion.LookRotation(move).eulerAngles.y:player.transform.eulerAngles.y;self.transform.rotation=Quaternion.Slerp(self.transform.rotation,Quaternion.Euler(0,to,0),1-Mathf.Exp(-11*dt));
-  self.air=!player.Grounded;self.Reveal(Third&&(eye.position-(feet+Vector3.up*1.45f)).sqrMagnitude>.95f);
+  self.air=!player.Grounded;if(self.phoning!=phone.Open){self.phoning=phone.Open;self.Hold(phone.Open?city.Spawn("Food_telefono",transform,Vector3.zero,0,.09f):null);}
   if(player.busy||player.paused&&panel==null)return;var pivot=feet+Vector3.up*1.62f+player.transform.right*.42f;var turn=Quaternion.Euler(player.Pitch,player.transform.eulerAngles.y,0);var goal=pivot-turn*Vector3.forward*2.9f;
   if(Physics.SphereCast(feet+Vector3.up*1.5f,.2f,goal-(feet+Vector3.up*1.5f),out var wall,(goal-feet-Vector3.up*1.5f).magnitude,1,QueryTriggerInteraction.Ignore))goal=feet+Vector3.up*1.5f+(goal-feet-Vector3.up*1.5f).normalized*Mathf.Max(.1f,wall.distance-.05f);eye.SetPositionAndRotation(goal,turn);
+  // solo se un muro schiaccia la camera sulla nuca l'omino sparisce
+  self.Reveal((goal-(feet+Vector3.up*1.45f)).sqrMagnitude>.8f);
  }
  // ---------------------------------------------------------------- autobus
  void BusPage(string from){

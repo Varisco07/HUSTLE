@@ -104,7 +104,8 @@ WATER = max(parts(WATER), key=lambda g: g.area)
 # lotti: poligono, tipo (0 piano, 1 segue la strada, 2 scala), quota
 PADS, LOTS = [], []              # LOTS: poligono piano, quota, z del muro, quota dall'altra parte
 _b = box(-72, -58, 90, 110).difference(borgo_roads).difference(ALLEY).difference(WATER).difference(box(74.4, 47.5, 140, 120))
-BORGO = [p for g in parts(_b) for p in parts(soften(g, 2.4)) if p.area > 20]
+_c = [p for g in parts(_b) for p in parts(soften(g, 2.4)) if p.area > 20]
+BORGO = [q for q in parts(unary_union(_c + [box(70, 70.5, 74.4, 74), box(69, 58.4, 74.4, 61.5), box(66, 12, 70, 17.5).difference(WATER), box(66, 26.5, 71, 32).difference(WATER)]))]
 
 
 def split(block, at, hi, stairs=None):
@@ -120,7 +121,7 @@ def split(block, at, hi, stairs=None):
 
 
 for p in BORGO:
-    if p.bounds[1] > 26 and p.bounds[3] < 63 and p.bounds[2] < 41:
+    if p.bounds[1] > 26 and p.bounds[3] < 63 and p.bounds[2] < 52 and p.bounds[0] < 20:
         a_, b_ = split(p, STEP, BH, STAIRS['parco'][0])
         if p.bounds[2] < 0:
             PARK = a_
@@ -129,7 +130,9 @@ for p in BORGO:
 _r = unary_union([box(QUAY, -58, EAST, 110), box(127.4, 47.5, QUAY, 110)]).difference(riva_roads)
 RIVA = [p for g in parts(_r) for p in parts(soften(g, 2.4))]
 STRIP = [box(QUAY, -27, 143.6, 17.5).difference(riva_roads), box(QUAY, 26.5, 143.5, 49)]
-RIVA = [q for q in parts(unary_union(RIVA + STRIP))]
+# imbocchi di ponte e galleria: il marciapiede arriva dritto contro la spalla
+MOUTH = [box(127.4, 70.5, 133, 74), box(127.4, 58, 133, 61.5)]
+RIVA = [q for q in parts(unary_union(RIVA + STRIP + MOUTH))]
 WHARF = max(parts(box(110, -58, QUAY, 47.5).difference(WATER).union(MOLE).difference(STAIRS['lungocanale'][0]).difference(LANDING)), key=lambda g: g.area)
 for p in RIVA:
     if p.contains(Point(190, 0)):
@@ -301,7 +304,9 @@ def flight(M, g, za, zb, H, mat='StoneDark'):
     for i in range(n):
         y = H * (1 - (i + 1) / n) + WALK
         z = za + d * (i + .5)
-        M.box(((x0 + x1) / 2, y / 2 - .3, z), (x1 - x0, y + .6, abs(d) + .02), mat if i % 2 else 'Stone')
+        # alzata in pietra, pedata piu' chiara che sporge un dito; stretta rispetto ai fianchi, cosi' non sfarfalla
+        M.box(((x0 + x1) / 2, y / 2 - .32, z), (x1 - x0 - .12, y + .58, abs(d) + .02), 'Stone')
+        M.box(((x0 + x1) / 2, y - .025, z - .02 * (1 if zb > za else -1) * -1), (x1 - x0 - .1, .05, abs(d) + .05), 'StoneDark', .012)
     s = 1 if zb < za else -1
     q = [(x0, H + WALK, za), (x1, H + WALK, za), (x1, WALK, zb), (x0, WALK, zb)]
     M.ghosts.append((q, (0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)))   # rampa di sola collisione sotto i gradini

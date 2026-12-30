@@ -59,8 +59,12 @@ def window(M, cx, y0, w, h, frame, pane='Glass', trim='Stone', ar=0, shutters=No
                 M.box((x, y0 + .09 + i * .13, -.068), (w * .4, .035, .025), shutters, tilt=(24, 0))
     if box:
         M.box((cx, y0 + .1, -.26), (w * .92, .2, .22), 'WoodDark', .02)
-        for i in range(6):
-            M.ball((cx + (i - 2.5) * w * .15, y0 + .25 + rng.random() * .05, -.27), .11, rng.choice(['Leaf0', 'Leaf1', 'Pink', 'Red', 'Yellow']), 7, 5, .3, i)
+        # verde continuo e gerani tondi, non palline spigolose
+        L = w * .84
+        M.loft([[(cx + x, y0 + .19 + k * (.085 + .02 * m.sin(x * 23)) * m.sin(a) + .02, -.26 + k * .1 * m.cos(a)) for a in [q * TAU / 8 for q in range(8)]] for x, k in [(-L / 2 + L * i / 8, .35 if i in (0, 8) else 1) for i in range(9)]], 'Leaf0')
+        c = rng.choice(['Pink', 'Red', 'Yellow', 'White'])
+        for i in range(5):
+            M.ball((cx + (i - 2) * L * .21, y0 + .3 + .02 * (i % 2), -.3 - .03 * (i % 2)), (.055, .045, .055), c, 8, 6)
 
 
 def balcony(M, cx, y, w, rail='Iron', d=.95):
@@ -360,7 +364,8 @@ def house(name, w, d, floors, st, seed, sides='LR'):
     door(M, dx, dw, 2.5, st.get('door', 'WoodDark'), tr)
     with M.at(0, 0, d, 180):
         wall(M, w, g, [(0, 0, 1, 2.2, 0)], wm)
-        M.box((0, 1.1, .15), (1, 2.2, .08), 'Rust')
+        door(M, 0, 1, 2.2, 'WoodDark', tr, 1)
+        M.cyl((0, 2.75, -.05), (0, 2.75, -.28), .03, 'Iron', n=8); M.lathe((0, 2.52, -.28), [(.13, 0), (.1, .1), (.03, .2)], 'Iron', 14); M.ball((0, 2.53, -.28), .06, 'Bulb', 10, 7)
     for s in (-1, 1):
         with M.at(s * w / 2, 0, d / 2, -90 * s):
             holes = [(k * 3, 1.1, 1.1, 1.5, 0) for k in (-1, 0, 1)] if ('L' if s < 0 else 'R') in sides and d > 9 else []
@@ -422,6 +427,22 @@ def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor
         M.box((s * (w / 2 - .26), height / 2, d / 2 + t / 2), (.12, height, d - t), inner)
         M.box((s * (w / 2 - .33), .1, d / 2), (.04, .2, d - .7), tr, .01)
         M.solid((s * (w / 2 - .16), height / 2, d / 2), (.32, height, d))
+    # fianchi e retro: zoccolo, lesene, finestre cieche con persiane e lampade a muro, non pareti vuote
+    lat = st.get('shutters') or 'WoodDark'
+    n = max(1, round((d - 1.6) / 3.4))
+    for s in (-1, 1):
+        with M.at(s * w / 2, 0, d / 2 + t / 2, -90 * s):
+            M.box((0, .3, -.03), (d - t, .6, .1), tr, .02); M.box((0, height - .3, -.03), (d - t, .16, .1), tr, .02)
+            for i in range(n + 1):
+                M.box((-(d - .9) / 2 + i * (d - .9) / n, height / 2, -.03), (.34, height - .1, .1), tr, .02)
+            for i in range(n):
+                x = -(d - .9) / 2 + (i + .5) * (d - .9) / n
+                M.box((x, 1.95, -.02), (1.3, 1.7, .06), tr, .02)
+                for q in (-1, 1):
+                    M.box((x + q * .29, 1.95, -.065), (.54, 1.5, .05), lat, .012)
+                    for k in range(9):
+                        M.box((x + q * .29, 1.32 + k * .155, -.1), (.44, .05, .02), lat)
+                M.box((x, 2.86, -.1), (1.5, .1, .24), tr, .02); M.box((x, 1.06, -.1), (1.44, .08, .22), tr, .02)
     M.box((0, height / 2, d - .1), (w, height, .2), wm)
     M.box((0, height / 2, d - .26), (w - .5, height, .12), inner)
     M.solid((0, height / 2, d - .16), (w, height, .32))

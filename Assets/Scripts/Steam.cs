@@ -35,6 +35,8 @@ public sealed class Steam:IDisposable {
  readonly Dictionary<ulong,SteamLine> lines=new Dictionary<ulong,SteamLine>();readonly IntPtr[] mail=new IntPtr[32];readonly List<IDisposable> hooks=new List<IDisposable>();readonly List<Friend> friends=new List<Friend>();float listed=-99;
  public Steam(){
   try{
+   // funziona anche se l'eseguibile parte da un'altra cartella
+   Environment.SetEnvironmentVariable("SteamAppId","480");Environment.SetEnvironmentVariable("SteamGameId","480");
    var r=SteamAPI.InitEx(out string why);if(r!=ESteamAPIInitResult.k_ESteamAPIInitResult_OK){Problem="Apri Steam per invitare gli amici";Debug.Log("Steam non attivo: "+why);return;}
    On=true;SteamNetworkingUtils.InitRelayNetworkAccess();
    hooks.Add(Callback<LobbyCreated_t>.Create(e=>{if(e.m_eResult!=EResult.k_EResultOK){Failed?.Invoke("Steam non ha creato la stanza");return;}room=new CSteamID(e.m_ulSteamIDLobby);owner=true;SteamMatchmaking.SetLobbyData(room,"game",Tag);const string set="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";var dice=new System.Random();Code="";for(int i=0;i<5;i++)Code+=set[dice.Next(set.Length)];SteamMatchmaking.SetLobbyData(room,"code",Code);SteamMatchmaking.SetLobbyJoinable(room,true);SteamFriends.SetRichPresence("connect","+connect_lobby "+room.m_SteamID);}));

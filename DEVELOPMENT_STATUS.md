@@ -1,3 +1,13 @@
+# HUSTLE 0.10 | Oggetti che servono, prove dal vivo
+- Corretti | Terza persona (l'omino veniva nascosto prima di spostare la camera), negozi in salita, arredi sul ponte, lampioni sospesi, pensilina, fondo della grotta, furgone, fari del Royal rimossi, clacson raro.
+- Oggetti | Uses.cs elenca le azioni, Sim "use" applica costi, effetti e limite giornaliero, Gadgets.cs trova l'oggetto davanti al giocatore. Slot giocabili ovunque, gettoniera nei propri locali.
+- Cibo | Resta nella borsa e si consuma con i tasti 1-9, con animazione in prima e terza persona. Barra: solo oggetti posseduti.
+- Sonno, sedute, ruota panoramica | Gadgets.cs. Chi cade in acqua si risveglia nella grotta.
+- Banchetti | Street.Lay: un tavolino per ogni persona in partita. Tre carte rimosse.
+- Rete | Campo codice stanza separato dall'indirizzo, Steam riprovato ogni 3 secondi dalla schermata iniziale.
+- Controlli | check.py segnala locali in salita, arredi in strada o sospesi; hullcheck.py verifica il suolo.
+- Verificato | Compilazione DLL 6000.6.12f1 e Steamworks.NET, 49 test logici, percorsi, traffico, provini. **Da riaprire in Unity, multiplayer da provare fra due account.**
+
 # HUSTLE 0.9 | Città a più livelli, forme uniche, dettagli
 - Mappa | terrain.py: strade come linee libere, isolati, marciapiedi, corsie, strisce e semafori derivati (serve `pip install shapely`). Borgo sale di 4 m verso il Palace, baia con costa irregolare e molo, porto a quota 0, citta' alta a 5 m, collina a est con strada bianca. Quote uguali in `terrain.base` e `City.Ground`/`City.Road`.
 - Casino' | Palace a Borgo in fondo al viale, Royal a Riva: rive opposte.

@@ -82,6 +82,10 @@ public class Puppet:MonoBehaviour {
   float girth=(l.sex==1?.9f:.95f)+(l.top*7+l.skin*3+l.shade)%5*.028f,tall=(l.sex==1?.93f:.97f)+(l.skin*5+l.hair*3+l.pants)%6*.018f;body.localScale=new Vector3(girth,tall,girth);head.localScale=new Vector3(1/girth,1/tall,1/girth);seed=UnityEngine.Random.value*90;phase=UnityEngine.Random.value;heading=transform.eulerAngles.y;walk=0;
  }
  float walk,heading,bank,fall;
+ /// <summary>0-1 quanto la mano è alla bocca; telefono in mano.</summary>
+ public float eating;public bool phoning;GameObject held;
+ /// <summary>Oggetto nella mano destra; null lo toglie.</summary>
+ public void Hold(GameObject o){if(held)Destroy(held);held=o;if(!o||!elbows[1])return;o.transform.SetParent(elbows[1],false);o.transform.localPosition=new Vector3(.02f,-.33f,.07f);o.transform.localRotation=Quaternion.Euler(70,0,0);}
  /// <summary>In salto o in caduta: ginocchia raccolte, braccia larghe.</summary>
  public bool air;
  /// <summary>Nasconde l'omino senza fermarlo, quando la camera gli finisce addosso.</summary>
@@ -104,7 +108,7 @@ public class Puppet:MonoBehaviour {
   float lean=Mathf.Lerp(2.5f*walk,13,run)+(pose==Pose.Use&&!going?9:0)-4*sit+4*fall;
   spine.localRotation=Quaternion.Slerp(spine.localRotation,Quaternion.Euler(lean+breath*.7f*still,-swing*Mathf.Lerp(5,9,run)*walk+ease*1.6f*still,-sway*150+Mathf.Sin(4*Mathf.PI*phase)*.8f*walk),k*1.4f);
   // la testa resta stabile: compensa il busto e si guarda attorno da fermo
-  head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler(-lean*.72f+(pose==Pose.Use&&!going?18:0)+Mathf.Sin(t*.7f)*2.4f*(.35f+.65f*still),swing*Mathf.Lerp(3.5f,6,run)*walk+Mathf.Sin(t*.43f)*Mathf.Lerp(20,5,walk),sway*90),k*.7f);
+  head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler((phoning?20:0)-lean*.72f+(pose==Pose.Use&&!going?18:0)+Mathf.Sin(t*.7f)*2.4f*(.35f+.65f*still),swing*Mathf.Lerp(3.5f,6,run)*walk+Mathf.Sin(t*.43f)*Mathf.Lerp(20,5,walk),sway*90),k*.7f);
   for(int i=0;i<2;i++){
    float side=i*2-1,p=phase+i*.5f,cross=i==0?swing:-swing;
    var leg=Gait.Leg(p,v,walk,Gait.Bob(phase,v,walk)-.006f*still,shorten);
@@ -124,6 +128,8 @@ public class Puppet:MonoBehaviour {
     case Pose.Cheer:up=-150-14*Mathf.Sin(t*9);bend=-22;break;
     case Pose.Wave:if(i==1){up=-150;bend=-30-25*Mathf.Sin(t*8);}break;
    }
+   if(i==1&&eating>0){up=Mathf.Lerp(-34,-62,eating);bend=Mathf.Lerp(-70,-122,eating);twist=-22*eating;outward=4;}
+   if(i==1&&phoning){up=-44+1.5f*Mathf.Sin(t*2);bend=-92;twist=-16;outward=2;}
    float q=1-Mathf.Exp(-Mathf.Lerp(9,20,run)*dt);arms[i].localRotation=Quaternion.Slerp(arms[i].localRotation,Quaternion.Euler(up,turn,outward),q);
    elbows[i].localRotation=Quaternion.Slerp(elbows[i].localRotation,Quaternion.Euler(bend,twist,0),q);
   }

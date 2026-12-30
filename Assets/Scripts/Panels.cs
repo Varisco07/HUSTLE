@@ -7,7 +7,7 @@ public partial class Town {
  string panel;float shown,moved,panelAge;int lastCash=-1;float cashAge=9;int cashDelta;
  int bet=10,stage;string choice="rosso",outcome;int[] reels={0,0,0};float spin=-1,wheelAt,ballAt,ballGoal;int landed;
  Blackjack hand;Baccarat deal;int side;Shoe shoe;readonly System.Random luck=new System.Random();
- string address="127.0.0.1";int lobbyPage;
+ string address="127.0.0.1",roomCode="";int lobbyPage;
  public void Show(string id){panel=id;panelAge=0;stage=0;outcome=null;hand=null;deal=null;spin=-1;player.busy=true;}
  void Close(){
   if(panel!=null&&panel!="fortuna"&&(spin>=0||panel=="blackjack"&&hand!=null&&!hand.Done))return; // la giocata aperta va conclusa
@@ -34,13 +34,13 @@ public partial class Town {
  // ---------------------------------------------------------------- HUD
  void OnGUI(){
   if(street.hideHud||player.paused&&!Lobbying)return;Ui.Begin();
-  if(Lobbying){LobbyPage();Invited();return;}
+  if(Lobbying){LobbyPage();Invited();return;}if(soaked>0){soaked-=Time.unscaledDeltaTime*.5f;Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.3f,.42f,Mathf.Clamp01(soaked)),0);}
   if(coop.steam!=null&&coop.steam.Invites.Count>0&&panel==null&&!phone.Open)Invited();
   if(lastCash<0){lastCash=sim.Cash;shown=sim.Cash;}
   if(sim.Cash!=lastCash){int d=sim.Cash-lastCash;cashDelta=cashAge<1.2f&&Mathf.Sign(d)==Mathf.Sign(cashDelta)?cashDelta+d:d;lastCash=sim.Cash;cashAge=0;}
   if(Event.current.type==EventType.Repaint){cashAge+=Time.unscaledDeltaTime;shown=Mathf.MoveTowards(shown,sim.Cash,Mathf.Max(40,Mathf.Abs(sim.Cash-shown)*4)*Time.unscaledDeltaTime);}
   if(map){int seen=0;for(int i=0;i<townIds.Length;i++)if(sim.Done("t_"+townIds[i])>0)seen|=1<<i;if(chart.Full(Here,driving?ride.root.eulerAngles.y:player.transform.eulerAngles.y,pins,sim.Goal(),seen,way,out var pick1)){way=way.HasValue&&(way.Value-pick1).sqrMagnitude<150?(Vector3?)null:pick1;pinIn=0;Sound.Play("tocco",.6f);}return;}
-  Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated||monte.Seated;
+  Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated;
   if(!table&&!phone.Open)Screens.Clock(sim.Day,sim.Minute,weather.sky.ToString(),sim.Night,coop.Online?coop.Label:"");
   if(!table&&panel==null){
    if(!phone.Open)Screens.Task(sim.Current,sim.Current!=null?sim.Current.Progress(sim):0,sim.Raid!=null?null:sim.Extra(),sim);if(job!=Job.None)Screens.Errand(JobLine(),loaded?left/total:1);float yaw=driving?ride.root.eulerAngles.y:player.eye.transform.eulerAngles.y;
@@ -60,7 +60,7 @@ public partial class Town {
   if(!table&&!phone.Open&&panel==null&&sim.Pending!=null&&troubleAge<9)Screens.Incoming(sim.Pending.Who,sim.Pending.Title+". "+sim.Pending.Text,troubleAge);
   if(finaleAge>0&&finaleAge<22){Screens.Finale(sim,finaleAge);return;}
   if(curtainAge<4.2f&&!table)Screens.Curtain(curtain,prize,curtainAge);
-  if(note!=null&&noteAge<4.8f)Screens.Toast(note,noteAge);
+  Lids();if(note!=null&&noteAge<4.8f&&nap<0)Screens.Toast(note,noteAge);
  }
  /// <summary>Fumetti sopra la testa di chi parla.</summary>
  void Voices(){
@@ -86,9 +86,9 @@ public partial class Town {
    int go=Screens.Wardrobe(ref look,ref nick,ref tab,Field,out bool changed);if(go==2){look=Look.Any(luck);if(look.style==2)look.style=6;changed=true;}
    if(changed&&model)model.Build(look);if(go==1){if(string.IsNullOrWhiteSpace(nick))nick="Socio";lobbyPage=1;}return;
   }
-  int door=Screens.Doorway(nick,summary,coop.Online,coop.Guest,coop.Ready,coop.Label,coop.Online&&!coop.Guest?coop.LocalAddress:"",new List<string>(coop.Names()),ref address,coop.Error,Field,coop.steam!=null?coop.steam.Code:null,coop.steam!=null&&coop.steam.On);if(coop.Online&&!coop.Guest)Invites(Ui.W-466,Mathf.Max(230,Ui.H*.3f),400,430);else if(!coop.Online&&coop.steam!=null)Ui.Text(66,Ui.H-112,coop.steam.On?"Steam collegato: "+coop.steam.Persona+". Ospita e invita, oppure accetta un invito dalla chat":coop.steam.Problem,15,coop.steam.On?Ui.Mint:Ui.Amber,true,TextAnchor.MiddleLeft,900);
+  int door=Screens.Doorway(nick,summary,coop.Online,coop.Guest,coop.Ready,coop.Label,coop.Online&&!coop.Guest?coop.LocalAddress:"",new List<string>(coop.Names()),ref address,ref roomCode,coop.Error,Field,coop.steam!=null?coop.steam.Code:null,coop.steam!=null&&coop.steam.On);if(coop.Online&&!coop.Guest)Invites(Ui.W-466,Mathf.Max(230,Ui.H*.3f),400,430);else if(!coop.Online&&coop.steam!=null&&coop.steam.On)Ui.Text(66,Ui.H-112,coop.steam.On?"Steam collegato: "+coop.steam.Persona+". Ospita e invita, oppure accetta un invito dalla chat":coop.steam.Problem,15,coop.steam.On?Ui.Mint:Ui.Amber,true,TextAnchor.MiddleLeft,900);
   switch(door){
-   case 1:if(Resume())Launch();break;case 2:Launch();break;case 3:if(summary!=null)Resume();coop.Host();break;case 4:coop.Join(address);break;case 5:Launch();break;case 6:coop.Stop();break;case 7:lobbyPage=0;break;case 8:Application.Quit();break;
+   case 1:if(Resume())Launch();break;case 2:Launch();break;case 3:if(summary!=null)Resume();coop.Host();break;case 4:coop.Join(roomCode);break;case 9:Application.OpenURL("steam://open/main");break;case 10:coop.Join(address);break;case 5:Launch();break;case 6:coop.Stop();break;case 7:lobbyPage=0;break;case 8:Application.Quit();break;
   }
  }
 /// <summary>Invito ricevuto: si accetta da qualunque schermata.</summary>
@@ -136,7 +136,7 @@ public partial class Town {
     if(Offer("Cassaforte","Dimezza multe e sequestri",Sim.Price["safe1"],sim.Has("safe1"),true,"Safe"))Send("buy safe1");if(Offer("Compare per oggi","Un finto cliente: puntate più alte del 50%",Sim.Price["compare"],sim.Has("compare"),true,"cups"))Send("buy compare");break;
    case "pawn":Window("Banco dei pegni","Sopra il bancone nessuna domanda, sotto nessuna risposta",760,690);
     if(!sim.HasPhone&&Offer("Il telefono di tuo zio","Rubrica piena, credito finito, batteria eterna",Sim.Price["phone"],false,true,"telefono")&&Send("buy phone")){Sound.Play("telefono",.9f);Tell("Premi T per aprire il telefono");}
-    if(Offer("Skateboard usato","Premi 3 per salirci. Più veloce che a piedi",Sim.Price["skate"],sim.Has("skate"),true,"Skateboard"))Send("buy skate");
+    if(Offer("Skateboard usato","Si sale dalla barra in basso. Più veloce che a piedi",Sim.Price["skate"],sim.Has("skate"),true,"Skateboard"))Send("buy skate");
     if(Offer("Vendi la merce",sim.Loot>0?"Vale "+Ui.Money(sim.Loot)+", ne paga il "+Mathf.RoundToInt(sim.FenceShare*100)+"%":"Non avete merce",0,false,sim.Loot>0,"loot"))Send("fence");
     if(Offer("Piede di porco","Apre i negozi dopo la chiusura",Sim.Price["crowbar"],sim.Held("crowbar")>0,true,"crowbar"))Send("buy crowbar");
     if(Offer("Tagliavetro",sim.Mine.Any()?"Per vetrine che non si rompono":"Solo ai clienti con un'attività vera",Sim.Price["cutter"],sim.Held("cutter")>0,sim.Mine.Any(),"cutter"))Send("buy cutter");

@@ -14,7 +14,7 @@ public class City:MonoBehaviour {
  public readonly List<Transform> cans=new List<Transform>();
  /// <summary>Oggetti piccoli: livello con distanza di disegno ridotta.</summary>
  const int Small=1;
- public bool night;
+ public bool night;readonly Light[] cast=new Light[2];
  float tick;
  class Door {public Layout.Place place;public Transform[] leaves;public BoxCollider block;public float open;public int way=1;}
 
@@ -122,6 +122,8 @@ public class City:MonoBehaviour {
  }
  /// <summary>Arredi montati in un locale, nell'ordine d'acquisto.</summary>
  public IEnumerable<Transform> Placed(string place,string kind){foreach(var (m,o) in mounts)if(m.place==place&&m.kind==kind&&o.activeSelf)yield return o.transform;}
+ /// <summary>Tutti gli arredi montati in un locale, con il loro tipo.</summary>
+ public IEnumerable<(string kind,Transform at)> Fitted(string place){foreach(var (m,o) in mounts)if(m.place==place&&o.activeSelf&&m.kind!="backdoor")yield return (m.kind,o.transform);}
  /// <summary>Misure interne: larghezza, profondità, tramezzo e varco sul retro.</summary>
  public (float w,float d,float z,float door) Hall(string id)=>id switch{"laundry"=>(12,13,8,4.3f),"garage"=>(14,16,8,5.2f),"pizzeria"=>(15,18,8,5.6f),"gym"=>(20,17,7,8),"club"=>(20,22,8,8),_=>(30,24,0,0)};
  string lettered;Transform sign;
@@ -156,6 +158,9 @@ public class City:MonoBehaviour {
   tick-=dt;if(tick>0)return;tick=.35f;
   foreach(var l in lamps)l.enabled=night&&(l.transform.position-eye).sqrMagnitude<75*75;
   foreach(var l in rooms)l.enabled=(l.transform.position-eye).sqrMagnitude<42*42;
+  // le due luci più vicine proiettano ombre morbide, le altre no
+  Light a=null,b=null;float da=22*22,db=da;foreach(var set in new[]{rooms,lamps})foreach(var l in set){if(!l.enabled)continue;float d=(l.transform.position-eye).sqrMagnitude;if(d<da){b=a;db=da;a=l;da=d;}else if(d<db){b=l;db=d;}}
+  foreach(var l in cast)if(l&&l!=a&&l!=b)l.shadows=LightShadows.None;cast[0]=a;cast[1]=b;foreach(var l in cast)if(l&&l.shadows==LightShadows.None){l.shadows=LightShadows.Soft;l.shadowStrength=.75f;l.shadowBias=.04f;l.shadowNormalBias=.3f;}
  }
 /// <summary>Strade, marciapiedi e lotti; oltre comincia la collina, dove si corre bene solo sulla strada bianca.</summary>
  public static bool Paved(Vector3 p)=>p.x<East;

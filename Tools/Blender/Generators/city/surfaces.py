@@ -149,7 +149,7 @@ mat('FabricDark', '35323A', 'Fabric', .5, .12); mat('Leather', '6A3328', 'Plaste
 mat('Felt', '1F7A4F', 'Fabric', .3, .05); mat('FeltRed', '8E2430', 'Fabric', .3, .05)
 mat('Carpet', 'FFFFFF', 'Carpet', 2.4, .06); mat('Tiles', 'E4E0D4', 'Tiles', 1.2, .6)
 mat('TilesTeal', '7DB0AC', 'Tiles', 1.2, .6); mat('TilesDark', '4C4A52', 'Tiles', 1.2, .65)
-mat('Marble', 'F0EAE0', 'Marble', 2.5, .8); mat('MarbleDark', '3A3436', 'Marble', 2.5, .8)
+mat('Marble', 'F0EAE0', 'Marble', 2.5, .8); mat('MarbleDark', '3A3436', 'Marble', 2.5, .34)
 mat('Rubber', '222226', None, 1, .2)
 for n, c in dict(CarA='C4362C', CarB='F0B93A', CarC='3C7BA6', CarD='EDE8DC', CarE='2B2C33', CarF='4E8A62', CarG='D9772F').items():
     mat(n, c, None, 1, .82, .25)

@@ -84,8 +84,9 @@ public class Traffic:MonoBehaviour {
   foreach(var c in cars){
    bool shown=(c.unit.Position-me.position).sqrMagnitude<240*240;if(c.shell.gameObject.activeSelf!=shown){c.shell.gameObject.SetActive(shown);foreach(var w in c.wheels)w.gameObject.SetActive(shown);}
    Pose(c,dt);
-   if(c.unit.Panic>.95f&&!c.skid){c.skid=true;Sound.At("frenata",c.unit.Position,me.position,.8f);Sound.At("clacson",c.unit.Position,me.position,.5f);}else if(c.unit.Panic<.1f)c.skid=false;
-   if(c.unit.Honk&&ear<0){ear=1.2f;Sound.At("clacson",c.unit.Position,me.position,.6f);}
+   if(c.unit.Panic>.95f&&!c.skid){c.skid=true;Sound.At("frenata",c.unit.Position,me.position,.3f,24);}else if(c.unit.Panic<.1f)c.skid=false;
+   // un colpetto ogni tanto, e solo se è il giocatore a bloccare la strada
+   if(c.unit.Honk&&ear<0&&(c.unit.Position-me.position).sqrMagnitude<90){ear=16;Sound.At("clacson",c.unit.Position,me.position,.16f,20);}
   }
   grace-=dt;
   if(grace<0&&me.gameObject.activeInHierarchy){var hit=Mathf.Abs(me.position.y-City.Road(me.position.x,me.position.z))<1.6f?flow.Striking(me.position):null;if(hit!=null){grace=2.5f;struck?.Invoke(hit.Forward,hit.Speed);hit.Speed=0;hit.Panic=1;}}

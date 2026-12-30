@@ -221,6 +221,114 @@ def pasta():
     return M
 
 
+def orologio():
+    M = Mesh('orologio')
+    M.lathe((0, .95, 0), [(.01, -.01)], 'Gold') if False else None
+    for s in (-1, 1):
+        M.loft([[(x * w, .95 + s * y, .1 * m.sin(a) + z) for a, x in [(k * TAU / 16, .3 * m.cos(k * TAU / 16)) for k in range(16)]] for y, w, z in ((.35, 1, 0), (.6, .92, .05), (.85, .8, .16), (.98, .7, .24))], 'Leather')
+    M.cyl((0, .95, .12), (0, .95, -.14), .5, 'Gold', .47, 44); M.cyl((0, .95, -.14), (0, .95, -.155), .4, 'White', n=40); M.cyl((.5, .95, 0), (.6, .95, 0), .07, 'Gold', n=16)
+    for i in range(12):
+        a = i * TAU / 12
+        M.box((.33 * m.sin(a), .95 + .33 * m.cos(a), -.16), (.03, .03, .01) if i % 3 else (.05, .05, .012), 'Gold')
+    M.cyl((0, .95, -.165), (.13, 1.12, -.165), .018, 'Black', n=8); M.cyl((0, .95, -.165), (-.08, 1.22, -.165), .013, 'Black', n=8); M.ball((0, .95, -.165), .03, 'Red', 12, 8)
+    return M
+
+
+def anello():
+    M = Mesh('anello')
+    M.tube([(.5 * m.cos(a), .62 + .5 * m.sin(a), 0) for a in [i * TAU / 48 for i in range(49)]], .1, 'Gold', 14)
+    M.prism([(.36 * m.cos(a), .36 * m.sin(a)) for a in [i * TAU / 30 for i in range(30)]], 1.12, 1.24, 'Gold'); M.lathe((0, 1.24, 0), [(.3, 0), (.32, .06), (.18, .17), (.02, .19)], 'Red', 8)
+    return M
+
+
+def gemelli():
+    M = Mesh('gemelli')
+    for x, y in ((-.42, .5), (.42, .95)):
+        M.cyl((x, y, -.12), (x, y, .04), .34, 'Gold', .31, 36); M.cyl((x, y, -.13), (x, y, -.12), .27, 'Black', n=34); M.cyl((x, y, .04), (x, y, .4), .05, 'Gold', n=12); M.cyl((x - .16, y, .4), (x + .16, y, .4), .06, 'Gold', n=12)
+        M.text('A' if x < 0 else 'K', (x, y, -.14), .34, 'Gold', .02)
+    return M
+
+
+def collana():
+    M = Mesh('collana')
+    for i in range(23):
+        a = m.pi + m.pi * i / 22
+        q = .085 + .05 * m.sin(m.pi * i / 22)
+        M.ball((.72 * m.cos(a), 1.42 + 1.05 * m.sin(a), 0), q, 'White', 18, 12)
+    M.ball((0, .2, -.02), (.12, .16, .12), 'NeonCyan', 18, 12); M.lathe((0, .33, -.02), [(.05, 0), (.1, .03), (.03, .07)], 'Gold', 16)
+    return M
+
+
+def dente():
+    M = Mesh('dente')
+    M.loft([[(w * m.cos(a) * (1 + .1 * m.cos(2 * a)), y, w * .8 * m.sin(a)) for a in [k * TAU / 28 for k in range(28)]] for y, w in ((.75, .42), (.95, .5), (1.2, .5), (1.38, .44), (1.45, .3), (1.42, .05))], 'Gold')
+    for s in (-1, 1):
+        M.loft([[(s * (.2 + .06 * t) + (.2 * (1 - t) + .05) * m.cos(a), .82 - .72 * t, (.24 * (1 - t) + .05) * m.sin(a)) for a in [k * TAU / 18 for k in range(18)]] for t in (0, .3, .6, .85, 1)], 'Gold')
+    return M
+
+
+def spilla():
+    M = Mesh('spilla')
+    pts = [(-.7, .3), (-.8, 1.1), (-.42, .72), (0, 1.35), (.42, .72), (.8, 1.1), (.7, .3)]
+    M.prism(pts, -.07, .07, 'Gold', 'z')
+    M.box((0, .28, 0), (1.5, .16, .22), 'Gold', .06)
+    for x, y in ((-.8, 1.14), (0, 1.4), (.8, 1.14)):
+        M.ball((x, y, 0), .1, 'Red', 18, 12)
+    for x in (-.45, 0, .45):
+        M.ball((x, .3, -.13), .06, 'NeonCyan', 12, 8)
+    return M
+
+
+def grip(out):
+    """Mano che regge il telefono, in tre strati da colorare: manica, dorso dietro, dita davanti. 100 pixel = 1 unita'."""
+    from people import organic
+    from kit import to_blender
+
+    def limb(G, pts, rr):
+        for (a, b), (q, w) in zip(zip(pts, pts[1:]), zip(rr, rr[1:])):
+            G.cyl(a, b, q, 'Skin', w, 18)
+        for p, q in zip(pts, rr):
+            G.ball(p, q, 'Skin', 18, 12)
+
+    def back(G):
+        G.ball((3.9, 1.5, .75), (1.25, 1.75, .5), 'Skin', 26, 16); G.ball((4.75, 1.1, .4), (.75, 1.25, .55), 'Skin', 24, 14)
+        limb(G, [(4.7, .5, .7), (5.5, -1.0, .9), (6.4, -2.6, 1.1)], [.95, .8, .85])
+        for i in range(4):
+            limb(G, [(3.2, 1.6 + i * .72, .8), (1.6, 1.9 + i * .78, .85), (.2, 2.0 + i * .82, .62)], [.42, .4, .36])
+
+    def front(G):
+        for i in range(4):
+            y = 2.0 + i * .82
+            limb(G, [(-.1, y, .6), (-.46, y + .03, .3), (-.46, y + .05, -.05), (-.22, y + .06, -.24)], [.33, .32, .29, .24])
+        limb(G, [(5.15, 1.3, .3), (5.0, 2.2, -.05), (4.8, 3.0, -.2), (4.62, 3.7, -.2)], [.62, .5, .4, .31])
+    s = bpy.context.scene
+    for name, build in (('mano_dietro', back), ('mano_davanti', front), ('mano_manica', None)):
+        preview.clear()
+        surfaces.MATS['Mano'] = ('F1ECE8', None, 1, .22, 0, 0)
+        if build:
+            O = organic(name, build, 5200, .045, 5, 'Mano')
+            M = Mesh(name)
+            M.add(O.v, O.f, 'Mano', True, orient=False)
+            if name == 'mano_davanti':
+                # unghia del pollice
+                M.ball((4.56, 3.76, -.47), (.15, .22, .05), 'Mano', 20, 12)
+        else:
+            M = Mesh(name)
+            M.loft([[(x + w * m.cos(a) * .87, y + w * m.cos(a) * .47, z + w * m.sin(a)) for a in [k * TAU / 40 for k in range(40)]] for x, y, z, w in ((5.55, -1.1, .9, 1.02), (5.6, -1.2, .9, 1.12), (5.95, -1.85, 1, 1.1), (6.0, -1.95, 1, 1.02), (6.6, -3.0, 1.1, 1.1), (7.4, -4.4, 1.2, 1.25))], 'Mano')
+        M.build(surfaces.blender)
+        preview.stage((38, 62), 2.0, (.9, .92, 1), .62, 28, (920, 920))
+        s.render.film_transparent = True
+        c = bpy.data.cameras.new('orto'); c.type, c.ortho_scale = 'ORTHO', 9.2
+        o = bpy.data.objects.new('orto', c); s.collection.objects.link(o)
+        o.location = to_blender((3.4, 1.4, -20)); o.rotation_euler = (m.pi / 2, 0, m.pi)
+        s.camera = o; s.render.filepath = str(out / f'{name}.png'); s.render.image_settings.color_mode = 'RGBA'
+        bpy.ops.render.render(write_still=True)
+        surfaces.icon_meta(out / f'{name}.png')
+
+
+FOOD = dict(coffee='coffee', cornetto='cornetto', spritz='spritz', energy='energy', panino='panino', gomme='gomme', camomilla='camomilla', telefono='telefono')
+
+
 def telefono():
     M = Mesh('phone')
     M.box((0, .95, 0), (.95, 1.8, .13), 'Black', .1); M.box((0, .95, -.07), (.84, 1.66, .02), 'Blue', .03)
@@ -277,9 +385,10 @@ def thing(name):
 
 
 def render(out):
+    grip(out)
     out.mkdir(parents=True, exist_ok=True)
     s = bpy.context.scene
-    for f, yaw in ((cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10), (telefono, -18), (cornetto, 0), (spritz, 0), (energy, 0), (panino, 24), (gomme, 14), (gratta, 8), (fiori, 0), (kit, 20), (camomilla, 12), (mazzo, 0), (magnet, 12), (horn, 0), (pasta, 0)):
+    for f, yaw in ((cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10), (telefono, -18), (cornetto, 0), (spritz, 0), (energy, 0), (panino, 24), (gomme, 14), (gratta, 8), (fiori, 0), (kit, 20), (camomilla, 12), (mazzo, 0), (magnet, 12), (horn, 0), (pasta, 0), (orologio, 14), (anello, 24), (gemelli, 14), (collana, 0), (dente, 16), (spilla, 0)):
         preview.clear()
         M = f()
         o = M.build(surfaces.blender)

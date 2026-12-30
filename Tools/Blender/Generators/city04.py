@@ -49,7 +49,7 @@ def faces_up(name):
 
 
 
-AIR = ('Waterfall', 'Splash', 'TreeBed', 'Stoop', 'Bush', 'Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
+AIR = ('Drum', 'FerrisRim', 'FerrisCabin', *('Food_' + k for k in icons.FOOD), 'Waterfall', 'Splash', 'TreeBed', 'Stoop', 'Bush', 'Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
 
 
 def bake(M):
@@ -104,10 +104,17 @@ for k, f in props.ALL.items():
         done = {**old.get('each', {}), k: new['each'][k]}
         old['each'] = done
         cache.write_text(json.dumps({**old, 'surf': new['surf'], 'build': new['build'], 'solids': S, 'hulls': HULL}))
+# cibi e telefono da tenere in mano: gli stessi delle icone
+new['food'] = digest('kit.py', 'icons.py')
+if old.get('food') != new['food']:
+    for k in icons.FOOD:
+        M = getattr(icons, k)()
+        M.name = 'Food_' + k
+        bake(M)
 if old.get('prop') != new['prop']:
     bake(plan.ground())
     bake(plan.country())
-cache.write_text(json.dumps({**old, 'surf': new['surf'], 'build': new['build'], 'prop': new['prop'], 'each': new['each'], 'solids': S, 'hulls': HULL}))
+cache.write_text(json.dumps({**old, 'surf': new['surf'], 'build': new['build'], 'prop': new['prop'], 'each': new['each'], 'food': new['food'], 'solids': S, 'hulls': HULL}))
 if old.get('people') != new['people']:
     preview.clear()
     export([people.bank_hand(surfaces.blender)], OUT / 'Hand.fbx')

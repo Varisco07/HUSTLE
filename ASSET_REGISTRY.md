@@ -44,3 +44,6 @@ Nuovi modelli originali: ponte, galleria, grotta, cinque botteghe, venticinque a
 
 ## 0.9
 Rifatti: ponte, galleria, grotta, cascata, gru, yacht, edera, alberi, cespugli, parcheggio, porta, banconi, scaffali, divani, tavoli, stender. Nuovi: aiuole, gradini, schiuma. Tutti originali.
+
+## 0.10
+Nuovi o rifatti: ruota panoramica in tre pezzi, lavatrice col cestello, vetrina, pensilina, peschereccio, vaso, nuvole, scogliera, mano col telefono, sei gioielli, cibi da tenere in mano. Tutti originali.

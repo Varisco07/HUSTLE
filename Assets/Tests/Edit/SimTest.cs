@@ -138,8 +138,16 @@ public class SimTest {
   Assert.That(hands,Is.InRange(5,120));
  }
  [Test] public void EveryShopSellsSomethingThatWorks(){
-  foreach(var shop in Shelves.Shops){Assert.GreaterOrEqual(shop.Value.Length,3,shop.Key);foreach(var id in shop.Value){var p=Shelves.Find(id);Assert.NotNull(p,id);var s=Rich(1000);s.Execute("hand 1 1 1");int c=s.Cash;Assert.True(s.Execute("buy "+id),id);Assert.That(c-s.Cash,Is.InRange(p.Price-200,p.Price),id);if(p.Once)Assert.False(s.Execute("buy "+id),id);Assert.False(new Sim(1).Execute("buy "+id),id);}}
-  var g=Rich(500);float w=g.Window;g.Execute("buy gomme");Assert.Greater(g.Window,w);for(int i=0;i<5;i++)g.Execute("hand 1 0 0");Assert.AreEqual(w,g.Window,.0001f);g.Execute("buy kit");c0=g.Cash;g.Execute("hurt");Assert.AreEqual(c0,g.Cash);
+  foreach(var shop in Shelves.Shops){Assert.GreaterOrEqual(shop.Value.Length,3,shop.Key);foreach(var id in shop.Value){var p=Shelves.Find(id);Assert.NotNull(p,id);var s=Rich(9000);s.Execute("hand 1 1 1");int c=s.Cash;Assert.True(s.Execute("buy "+id),id);Assert.That(c-s.Cash,Is.InRange(p.Price-200,p.Price),id);if(p.Once)Assert.False(s.Execute("buy "+id),id);Assert.False(new Sim(1).Execute("buy "+id),id);}}
+  var g=Rich(500);float w=g.Window;g.Execute("buy gomme");Assert.AreEqual(w,g.Window,.0001f);Assert.True(g.Execute("eat gomme"));Assert.Greater(g.Window,w);for(int i=0;i<5;i++)g.Execute("hand 1 0 0");Assert.AreEqual(w,g.Window,.0001f);g.Execute("buy kit");c0=g.Cash;g.Execute("hurt");Assert.AreEqual(c0,g.Cash);
+ }
+ [Test] public void FoodStaysInTheBagUntilEaten(){
+  foreach(var id in Sim.Food){var s=Rich(500);Assert.False(s.Execute("eat "+id),id);for(int i=0;i<5;i++)Assert.True(s.Execute("buy "+id),id);Assert.False(s.Execute("buy "+id),id);Assert.AreEqual(5,s.Held(id));Assert.True(s.Belt.Contains(id));Assert.True(s.Execute("eat "+id));Assert.AreEqual(4,s.Held(id));}
+  Assert.False(Rich(50).Execute("eat crowbar"));
+ }
+ [Test] public void EveryObjectIsUsefulButNotForever(){
+  foreach(var c in Uses.All.Values){var s=Rich(3000);s.Execute("hand 1 1 1");Assert.True(s.Execute("use "+c.Id),c.Id);if(c.Max>90||c.Id=="sit")continue;for(int i=1;i<c.Max;i++)Assert.True(s.Execute("use "+c.Id),c.Id+i);int cash=s.Cash;Assert.False(s.Execute("use "+c.Id),c.Id);Assert.AreEqual(cash,s.Cash,c.Id);var copy=new Sim(5);Assert.True(copy.Load(s.Save()));Assert.False(copy.Execute("use "+c.Id),c.Id);}
+  foreach(var u in Uses.Model.Values)Assert.True(u[0]=='!'||Uses.All.ContainsKey(u),u);foreach(var u in Uses.Mount.Values)Assert.True(Uses.All.ContainsKey(u),u);Assert.False(Rich(50).Execute("use nulla"));
  }
  static int c0;
  [Test] public void LooksArePricedAndSplit(){Assert.AreEqual(22,Shelves.Cuts.Concat(Shelves.Hats).Distinct().Count());foreach(var k in "shxfctpd")for(int i=0;i<3;i++)Assert.Greater(Shelves.Cost(k,i)+(k=='x'&&i==0?1:0),0);}

@@ -12,7 +12,7 @@ public struct Controls {
    move=new Vector2((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0)),
    look=m.delta.ReadValue(),pointer=m.position.ReadValue(),
    phone=k.tKey.wasPressedThisFrame,map=k.mKey.wasPressedThisFrame,view=k.vKey.wasPressedThisFrame,
-   slot=k.digit1Key.wasPressedThisFrame?1:k.digit2Key.wasPressedThisFrame?2:k.digit3Key.wasPressedThisFrame?3:k.digit4Key.wasPressedThisFrame?4:k.digit5Key.wasPressedThisFrame?5:k.digit6Key.wasPressedThisFrame?6:k.digit7Key.wasPressedThisFrame?7:0,
+   slot=k.digit1Key.wasPressedThisFrame?1:k.digit2Key.wasPressedThisFrame?2:k.digit3Key.wasPressedThisFrame?3:k.digit4Key.wasPressedThisFrame?4:k.digit5Key.wasPressedThisFrame?5:k.digit6Key.wasPressedThisFrame?6:k.digit7Key.wasPressedThisFrame?7:k.digit8Key.wasPressedThisFrame?8:k.digit9Key.wasPressedThisFrame?9:0,
    low=k.leftCtrlKey.isPressed,sprint=k.leftShiftKey.isPressed,jump=k.spaceKey.wasPressedThisFrame,
    use=k.eKey.wasPressedThisFrame,escape=k.escapeKey.wasPressedThisFrame,pulse=k.qKey.wasPressedThisFrame,fire=k.fKey.wasPressedThisFrame,
    press=m.leftButton.wasPressedThisFrame,held=m.leftButton.isPressed,lift=m.rightButton.isPressed

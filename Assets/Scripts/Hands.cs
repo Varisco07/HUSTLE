@@ -21,6 +21,8 @@ public class HandPair {
    weights[i,0]=1;hands[i].gameObject.SetActive(false);
   }
  }
+ /// <summary>Pelle e manica del proprio omino.</summary>
+ public void Tint(Color skin,Color cloth){for(int i=0;i<2;i++)foreach(var r in hands[i].GetComponentsInChildren<Renderer>(true)){var l=r.materials;foreach(var m in l){string n=m.name.Split(' ')[0];if(n=="Skin")m.SetColor("_BaseColor",skin);else if(n=="Sleeve")m.SetColor("_BaseColor",cloth);}r.materials=l;}}
  public void Show(bool on){foreach(var h in hands)if(h.gameObject.activeSelf!=on)h.gameObject.SetActive(on);}
  /// <summary>Porta la presa sul punto, con l'avambraccio diretto verso la spalla fuori campo.</summary>
  public void Drive(int i,Vector3 target,Grip grip,Vector3 shoulder,float dt,float follow=18){
@@ -36,10 +38,10 @@ public class HandPair {
   var grab=hold[(int)grip]*1.12f;grab.x*=side;
   var wrist=target-look*grab;
   float t=1-Mathf.Exp(-follow*dt);
-  h.position=Vector3.Lerp(h.position,wrist,t);h.rotation=Quaternion.Slerp(h.rotation,look,t);
+  h.localPosition=Vector3.Lerp(h.localPosition,wrist,t);h.localRotation=Quaternion.Slerp(h.localRotation,look,t);
   // la manica va dal polso alla spalla: il polso si piega, l'avambraccio resta basso e fuori campo
-  var arm=h.position-shoulder;
-  if(arm.sqrMagnitude>.01f){sleeves[i].rotation=Quaternion.LookRotation(arm,Vector3.up);sleeves[i].localScale=new Vector3(1.12f,1.12f,Mathf.Max(1.12f,arm.magnitude/.5f));}
+  var arm=h.localPosition-shoulder;
+  if(arm.sqrMagnitude>.01f){sleeves[i].rotation=h.parent.rotation*Quaternion.LookRotation(arm,Vector3.up);sleeves[i].localScale=new Vector3(1.12f,1.12f,Mathf.Max(1.12f,arm.magnitude/.5f));}
  }
 }
 public partial class Street {
@@ -51,9 +53,9 @@ public partial class Street {
  void Snap(bool caught){snap=0;if(town)town.life.Wave(cups[game.Die].position-Vector3.up*.02f,caught?new Color(1,.32f,.28f):new Color(.35f,1,.6f));}
  Vector3 lastCup;
  void SetTable(){
-  if(town)pair=new HandPair(transform,town.city);
+  if(town){pair=new HandPair(new GameObject("Mani").transform,town.city);pair.Tint(Look.Tone(Look.Skins[town.look.skin]),Look.Tone(Look.Tops[town.look.top]));}
   for(int c=0;c<3;c++)cupRest[c]=cups[c].localRotation;
-  stake.position=new Vector3(-.535f,.782f,.116f);notes[0]=stake;
+  stake.position=Desk+new Vector3(-.535f,.782f,.116f);notes[0]=stake;
   for(int j=1;j<notes.Length;j++){
    var note=Instantiate(stake,stake.position+new Vector3(.003f*Mathf.Sin(j),.0082f*j,0),Quaternion.Euler(0,-19+j%3*3,0));
    note.SetParent(stake,true);notes[j]=note;
@@ -72,13 +74,13 @@ public partial class Street {
   if(reveal)a=game.Die;
   for(int i=0;i<2;i++){
    int side=i*2-1,primary=reveal?(a>=0&&cups[a].position.x<-.09f?0:1):gripSide;
-   var shoulder=new Vector3(.46f*side,.9f,-1.08f);
-   var target=new Vector3(.27f*side,.822f+.003f*Mathf.Sin(Time.time*2+i),-.30f);var grip=HandPair.Grip.Rest;
+   var shoulder=Desk+new Vector3(.46f*side,.9f,-1.08f);
+   var target=Desk+new Vector3(.27f*side,.822f+.003f*Mathf.Sin(Time.time*2+i),-.30f);var grip=HandPair.Grip.Rest;
    if(i==primary&&a>=0){target=cups[a].position+Vector3.up*.118f;grip=HandPair.Grip.Cup;}
    else if(other>=0&&a>=0&&other!=a){target=cups[other].position+Vector3.up*.118f;grip=HandPair.Grip.Cup;}
    else if(reveal&&game.State==Phase.FollowCups&&age<.8f){target=die.position+new Vector3(side*.02f,.045f,-.03f);grip=HandPair.Grip.Point;}
-   else if(kick>=0){float dart=Mathf.Sin(Mathf.Clamp01(kick*1.5f)*Mathf.PI);var hot=cups[game.Die].position;target=i==1?Vector3.Lerp(new Vector3(.2f,.84f,-.2f),hot+new Vector3(.05f,.09f,-.06f),dart):Vector3.Lerp(new Vector3(-.2f,.84f,-.2f),new Vector3(-.1f,.98f,-.1f),dart);grip=i==1?(kick<.35f?HandPair.Grip.Pinch:HandPair.Grip.Point):HandPair.Grip.Rest;}
-   else if(armed>=0){float load=Mathf.Clamp01((Time.time-armed)/game.window),shake=.004f+.006f*load;target=new Vector3((.17f-.05f*load)*side+Mathf.Sin(Time.time*41+i)*shake,.835f+.03f*load+Mathf.Sin(Time.time*53+i*2)*shake,-.2f+.05f*load);grip=HandPair.Grip.Pinch;}
+   else if(kick>=0){float dart=Mathf.Sin(Mathf.Clamp01(kick*1.5f)*Mathf.PI);var hot=cups[game.Die].position;target=i==1?Vector3.Lerp(Desk+new Vector3(.2f,.84f,-.2f),hot+new Vector3(.05f,.09f,-.06f),dart):Vector3.Lerp(Desk+new Vector3(-.2f,.84f,-.2f),Desk+new Vector3(-.1f,.98f,-.1f),dart);grip=i==1?(kick<.35f?HandPair.Grip.Pinch:HandPair.Grip.Point):HandPair.Grip.Rest;}
+   else if(armed>=0){float load=Mathf.Clamp01((Time.time-armed)/game.window),shake=.004f+.006f*load;target=Desk+new Vector3((.17f-.05f*load)*side+Mathf.Sin(Time.time*41+i)*shake,.835f+.03f*load+Mathf.Sin(Time.time*53+i*2)*shake,-.2f+.05f*load);grip=HandPair.Grip.Pinch;}
    pair.Drive(i,target,grip,shoulder,Time.deltaTime,grip==HandPair.Grip.Cup?34:13);
   }
   if(drag>=0&&!lifted&&Time.time>scrape&&Vector3.Distance(lastCup,cups[drag].position)>.038f){

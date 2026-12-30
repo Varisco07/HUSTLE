@@ -16,8 +16,10 @@ class Plan:
         self.items, self.solids, self.nodes, self.edges = [], [], [], []
         self.places, self.acts, self.spots, self.lights, self.mounts, self.cans, self.parked = [], [], [], [], [], [], []
         self.rings = []
+        self.quay = False    # vero mentre si arreda la banchina bassa, anche sotto il ponte
 
     def put(self, name, x, z, yaw=0, y=WALK, s=1., tint='', up=None):
+        up = 0. if self.quay else up
         y += base(x, z) if up is None else up
         self.items.append(dict(m=name, x=round(x, 3), y=round(y, 3), z=round(z, 3), r=yaw, s=s, tint=tint))
         q = m.radians(yaw)
@@ -32,7 +34,7 @@ class Plan:
             self.owner.append(len(self.items) - 1)
             self.solids.append(dict(x=round(X, 3), y=round(y + b * s, 3), z=round(Z, 3), sx=round(sx * s, 3), sy=round(sy * s, 3), sz=round(sz * s, 3), r=t))
 
-    SOFT = ('Tree', 'Pine', 'Cypress', 'Bush', 'Planter', 'Lamp1', 'Lamp2', 'TrashCan', 'Crates', 'Barrel', 'Rock', 'Hydrant', 'Mailbox', 'ParkBench', 'CafeSet', 'Umbrella', 'Bicycle', 'Hedge', 'Tires', 'BoxStack', 'Container', 'Fence', 'Sunbed', 'Palm', 'PlantPot', 'Pole', 'PhoneBox', 'Billboard', 'HayBale', 'Basket', 'Kiosk', 'MarketStall', 'Clothesline', 'Ivy', 'SlotCrate', 'Fountain')
+    SOFT = ('Tree', 'Pine', 'Cypress', 'Bush', 'Planter', 'Lamp1', 'Lamp2', 'TrashCan', 'Crates', 'Barrel', 'Rock', 'Hydrant', 'Mailbox', 'ParkBench', 'CafeSet', 'Umbrella', 'Bicycle', 'Hedge', 'Tires', 'BoxStack', 'Container', 'Fence', 'Sunbed', 'Palm', 'PlantPot', 'Pole', 'PhoneBox', 'Billboard', 'HayBale', 'Basket', 'Kiosk', 'MarketStall', 'BusStop', 'Clothesline', 'Ivy', 'SlotCrate', 'Fountain')
 
     def prune(self):
         """Un arredo che entra in un muro, in un altro arredo o in un'auto parcheggiata viene tolto."""
@@ -56,7 +58,7 @@ class Plan:
         flat = lambda s: s['y'] + s['sy'] / 2 < s['g'] + .35
         soft = lambda i: self.items[i]['m'].startswith(self.SOFT)
         kept, gone = [], set()
-        order = sorted(range(len(self.solids)), key=lambda k: (self.owner[k] < 0 or soft(self.owner[k]), k))
+        order = sorted(range(len(self.solids)), key=lambda k: (0 if self.owner[k] >= 0 and not soft(self.owner[k]) else 1 if self.owner[k] >= 0 and self.items[self.owner[k]]['m'] in ('BusStop', 'ParkBench', 'CafeSet') else 2, k))
         for p in self.parked:
             kept.append((-2, rect(dict(x=p['x'], z=p['z'], sx=1.95, sz=4.4, r=p['r']), .1), 0, 2))
         # niente arredi sui percorsi dei passanti
@@ -82,6 +84,10 @@ class Plan:
                         dx, dz = x - s['x'], z - s['z']
                         if abs(dx * c - dz * k) < s['sx'] / 2 + .27 and abs(dx * k + dz * c) < s['sz'] / 2 + .27:
                             gone.add(o)
+        roads = terrain.unary_union([terrain.borgo_roads, terrain.riva_roads]).buffer(-.12)
+        for i, q in enumerate(self.items):
+            if soft(i) and not self.low(q) and roads.contains(Point(q['x'], q['z'])):
+                gone.add(i)
         clash = []
         for k in order:
             s, i = self.solids[k], self.owner[k]
@@ -107,6 +113,11 @@ class Plan:
             if (x, z) in trunks:
                 self.put('TreeBed', x, z, yaw)
         return len(gone), sorted(set(clash))
+
+    @staticmethod
+    def low(q):
+        """Vero se l'oggetto sta sulla banchina, sotto il ponte o la strada alta."""
+        return 100 < q['x'] < terrain.QUAY and q['z'] < 47.5
 
     def node(self, x, z, y=WALK, up=None):
         y = round(y + (base(x, z) if up is None else up), 3)
@@ -388,7 +399,6 @@ def compose(models):
             q['y'] = round(q['y'] + .07, 3)
     # --- vicolo: secondo tavolino per le tre carte
     P.places.append(dict(id='alley', title='Il vicolo', x=0, z=0, r=0, w=0, cx=0, cz=0, y=0))
-    P.acts.append(dict(kind='cards', place='alley', x=0, y=.9, z=14.6, reach=2))
     P.put('Lamp1', -3.9, 13.6, y=.0); P.put('Lamp1', 3.9, 13.6, y=.0)
     P.put('Lamp1', -3.9, -14.5, y=.0); P.put('Lamp1', 3.9, -21, y=.0)
     P.put('Crates', -3.7, -17.4, 80, y=.0); P.put('TrashCan', 4.2, -16, y=0); P.put('Scooter', 3.6, -13.4, 200, y=0); P.put('Planter', -4.2, -22.5, y=0); P.put('Barrel', -4.2, -19.3, y=0)
@@ -432,7 +442,7 @@ def compose(models):
     P.put('Kiosk', -25.5, 59.0 - .4, 180) if False else None
     for x, z in ((-20, -2), (-18, -7), (-22, -8), (18.6, -1), (21.5, -5), (17.8, -8)):
         P.put(['TreeA', 'TreeB'][int(abs(z)) % 2], x, z, s=.85)
-    P.put('ParkBench', 19.7, 2.4, 180); P.put('ParkBench', -20, 2.4, 180)
+    P.put('ParkBench', 19.7, 1.6, 0); P.put('ParkBench', -20, 1.6, 0)
     # --- arredo lungo i marciapiedi: lampioni e alberi in aiuola si alternano, lontani da porte e strisce
     street(P, R['ED'], -1); street(P, R['ED'], 1); street(P, R['DC'], -1); street(P, R['DC'], 1)
     street(P, R['DF'], 1, 'Cypress', 9); street(P, R['DF'], -1, 'Cypress', 9)
@@ -463,8 +473,7 @@ def compose(models):
                 P.parked.append(dict(m=n, x=round(x + u * m.cos(q), 2), y=round(WALK + base(x, z), 3), z=round(z - u * m.sin(q), 2), r=yaw + (180 if i % 3 == 1 else 0)))
     lot(-59.4, 84, 90, ('CarPolice', 'CarPolice', None, 'CarSedan', 'CarClassic', None))
     lot(63, 94, 90, ('CarCity', None, 'Pickup', 'CarSedan', None, 'CarCity'))
-    lot(224, 55, 0, ('CarSport', 'CarClassic', None, 'CarSport', None, 'CarSedan'))
-    lot(226, -14.6, 0, ('Van', None, 'Pickup', 'CarTaxi', None, 'CarCity'))
+    lot(221.5, 54.6, 0, ('CarSport', 'CarClassic', None, 'CarSport', None, 'CarSedan'))
     for x, z, q in ((-9, 17, 60), (-10.2, 17, 60), (182, 30.4, 80)):
         P.parked.append(dict(m='Scooter', x=x, y=round(WALK + base(x, z), 3), z=z, r=q))
     # lattine: primo gruzzolo
@@ -560,8 +569,12 @@ def street(P, path, side, tree='TreeC', step=9, lamp='Lamp1', a=8, b=8):
         if near(stripes, 3.2) or near(doors, 4.2 if k % 2 else 3.8):
             s += 1.2
             continue
-        if k % 2 == 0:
+        # in salita niente aiuole: resterebbero storte
+        steep = abs(terrain.road(x, z + .7) - terrain.road(x, z - .7)) > .05
+        if k % 2 == 0 or steep and k % 4 == 1:
             P.put(lamp, x, z, yaw)
+        elif steep:
+            pass
         else:
             P.put(tree, x, z, r.uniform(0, 360), s=.62 if tree in ('TreeA', 'TreeB') else .72 if tree == 'TreeC' else .8)
         s += step / 2
@@ -573,7 +586,11 @@ def beds(P):
     roads = terrain.unary_union([terrain.borgo_roads, terrain.riva_roads])
     keep, add = [], []
     out = set()
+    stops = [(q['x'], q['z']) for q in P.items if q['m'] in ('BusStop', 'Kiosk')]
     for i, q in enumerate(P.items):
+        if q['m'].startswith(('Tree', 'Pine', 'Cypress', 'Lamp', 'TrashCan')) and any(m.dist((q['x'], q['z']), s) < 3 for s in stops):
+            out.add(i)
+            continue
         if not q['m'].startswith(('Tree', 'Pine', 'Cypress')):
             continue
         c = Point(q['x'], q['z'])
@@ -719,20 +736,22 @@ def towns(P, house, shop):
     for x, z in ((184.4, 13.2), (195.6, 13.2), (184.4, 4), (195.6, 4)):
         P.put('Planter', x, z, s=1.1)
     # ------------------------------------------------ passeggiata sotto il ponte
-    P.put('FerrisWheel', 137.6, 8.6, 90, s=.62); P.lights.append(dict(x=133, y=8, z=8.6, range=20, power=30, color='FF9AC4', night=1))
-    for z in (-14, -2, 15, 43.6):
+    P.quay = True
+    P.put('FerrisWheel', 137.2, 8.6, 90, s=.62); P.acts.append(dict(kind='ferris', place='riva', x=133.9, y=1.2, z=8.6, reach=2.6)); P.lights.append(dict(x=133, y=8, z=8.6, range=20, power=30, color='FF9AC4', night=1))
+    for z in (-14, -1.4, 15):
         P.put('Palm', 138.9, z, 0, s=1.7)
-    for z in (-7, 26, 35, 43):
-        P.put('ParkBench', 131.4, z, -90)
-    for z in (-10, 23, 32.4, 40):
-        P.put('Planter', 131.4, z)
-    P.put('Kiosk', 138.4, 23, 90); P.put('CafeSet', 135.8, 20.4, 20); P.put('CafeSet', 136, 25.8, -20); P.put('Umbrella', 136.6, 26); P.put('Umbrella', 136.3, 20.2)
+    for x, z in ((132.4, -7.5), (132.2, 35), (130.8, 42.4)):
+        P.put('ParkBench', x, z, -90)
+    for x, z in ((132.4, -10.4), (132.2, 31.4), (130.8, 39.4)):
+        P.put('Planter', x, z)
+    P.put('Kiosk', 138.6, 43.4, 90); P.put('CafeSet', 135.6, 40.6, 20); P.put('CafeSet', 135.2, 45.2, -20); P.put('Umbrella', 136.3, 40.4); P.put('Umbrella', 135.9, 45.4)
     for z in (17, 28):
         P.lights.append(dict(x=135, y=3.6, z=z, range=13, power=16, color='FFB870', night=1))
     for i in range(3):
-        P.put('Sunbed', 138.4, 41.4 + i * 1.9, 90)
-    for z in (-20, -4, 33, 45):
-        P.put('Lamp1', 131.2, z, -90)
+        P.put('Sunbed', 138.4, -9 + i * 1.9, 90)
+    for x, z in ((128.6, -20), (132.6, -4), (131.6, 33.4), (130.4, 45)):
+        P.put('Lamp1', x, z, -90)
+    P.quay = False
     for x, z, k in PIERS:
         for i in range(2):
             P.put('Pier', x + k * i * 10, z, 90 if k > 0 else -90, WALK - .1, up=0)

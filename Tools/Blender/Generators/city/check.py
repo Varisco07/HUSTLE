@@ -114,6 +114,34 @@ for c in d['cans']:
     if not any((x + i, z + j) in seen for i in range(-3, 4) for j in range(-3, 4)):
         bad += 1
         print('LATTINA', c)
+DEEP = dict(market=10, cafe=10, pawn=10, fashion=10, jewel=10, cars=12, osteria=8, lotto=8, robi=8, farmacia=8, barber=9, laundry=13, garage=16, pizzeria=18, gym=17, club=22, palace=24, royal=20)
+WIDE = dict(market=10, cafe=10.5, pawn=10.5, fashion=10, jewel=8, cars=17, osteria=8, lotto=8, robi=8, farmacia=8, barber=9, laundry=12, garage=14, pizzeria=15, gym=20, club=20, palace=30, royal=34)
+for p in d['places']:
+    if p['id'] in DEEP:
+        c, s = m.cos(m.radians(p['r'])), m.sin(m.radians(p['r']))
+        hs = []
+        for u in (-.45, 0, .45):
+            for v in (.12, .5, .95):
+                a, b = u * WIDE[p['id']], v * DEEP[p['id']]
+                x_, z_ = p['x'] + a * c + b * s, p['z'] - a * s + b * c
+                hs.append(T.base(x_, z_))
+        if max(hs) - min(hs) > .05 or abs(hs[4] - p['y']) > .05:
+            bad += 1
+            print('IN SALITA', p['id'], round(min(hs), 2), round(max(hs), 2), p['y'])
+way = T.unary_union([T.borgo_roads, T.riva_roads]).buffer(-.3)
+for i in d['items']:
+    if i['m'] in ('Ground', 'Country', 'Bridge', 'Tunnel', 'Cave', 'Mountains', 'Forest', 'Waterfall', 'Clothesline', 'NoteBuoy') or 100 < i['x'] < T.QUAY and i['z'] < 47.5:
+        continue
+    if way.contains(T.Point(i['x'], i['z'])):
+        bad += 1
+        print('SULLA STRADA', i['m'], i['x'], i['z'])
+    if abs(i['x']) > 6 and i['x'] < T.EAST and i['y'] - T.base(i['x'], i['z']) > .5 and i['m'] in ('Lamp1', 'Lamp2', 'ParkBench', 'Planter', 'CafeSet', 'Umbrella', 'Kiosk', 'TreeA', 'TreeB', 'TreeC', 'TrashCan'):
+        bad += 1
+        print('SOSPESO', i['m'], i['x'], i['z'], i['y'])
+for i in d['items']:
+    if 100 < i['x'] < T.QUAY and i['z'] < 47.5 and i['m'] in ('Lamp1', 'ParkBench', 'Planter', 'CafeSet', 'Umbrella', 'Kiosk', 'Palm') and (i['y'] > .3 or not T.WHARF.contains(T.Point(i['x'], i['z']))):
+        bad += 1
+        print('BANCHINA', i['m'], i['x'], i['z'], i['y'])
 x = [a * q for a, _ in seen]; z = [b * q for _, b in seen]
 if min(x) < -68 or max(x) > 332 or min(z) < -55 or max(z) > 106:
     bad += 1
