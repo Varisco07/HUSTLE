@@ -211,6 +211,7 @@ class Actor:
             arm = spine @ T(.235 * s, 1.12 - HIP, 0) @ E(up, turn, out)
             b[f'arm{i}'] = arm
             b[f'elbow{i}'] = arm @ T(0, ELBOW - 1.12, 0) @ E(bend, twist, 0)
+        self.bones = b
         for o, bone, off, bs in self.pieces:
             o.hide_render = b[bone] is None
             if b[bone] is not None:

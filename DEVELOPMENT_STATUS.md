@@ -2,6 +2,7 @@
 - Tools/Video | troupe.py (personaggi, mani e luci con le formule di Puppet.cs e Hands.cs), trailer.py (nove inquadrature e profilo), montaggio.py (musica, scritte, codifica). Serve il pacchetto bpy 5.3.1.
 - Corto "Laundry" | corto.py e corto_montaggio.py, circa 19 secondi in inglese e italiano (--it) con narratore sintetico (frasi in Tools/Video/Voce).
 - Video a ritmo | sagome.py (sagome trasparenti) e ritmo.py, "Tap with your HANDS", sei mondi, circa 42 secondi, 126 battiti al minuto.
+- Zoom infinito | viaggio.py e viaggio_montaggio.py, sette mondi uno dentro l'altro, circa 21 secondi, l'ultimo riporta al primo.
 - Uscita | Marketing/TikTok. Verticale 1080x1920, 24 fotogrammi al secondo, circa 30 secondi.
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
