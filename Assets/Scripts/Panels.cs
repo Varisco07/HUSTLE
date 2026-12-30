@@ -9,7 +9,7 @@ public partial class Town {
  string address="127.0.0.1",roomCode="";int lobbyPage;
  public void Show(string id){panel=id;panelAge=0;stage=0;player.busy=true;}
  void Close(){
-  panel=null;player.busy=false;
+  panel=null;player.busy=false;if(bought!=null){string b=bought;bought=null;Present(b);}
  }
  void PanelTick(float dt){
   panelAge+=dt;

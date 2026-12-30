@@ -342,7 +342,26 @@ def mela():
     return M
 
 
-FOOD = dict(filato='filato', mela='mela', coffee='coffee', cornetto='cornetto', spritz='spritz', energy='energy', panino='panino', gomme='gomme', camomilla='camomilla', telefono='telefono')
+def cornetto_():
+    """Senza piattino, da tenere in mano."""
+    M = Mesh('cornetto_')
+    for i in range(9):
+        a = m.radians(-20 + i * 27.5); q = 1 - abs(i - 4) / 5.2
+        M.ball((.72 * m.cos(a), .55 + .06 * q, .72 * m.sin(a) - .3), (.2 + .17 * q, .16 + .2 * q, .2 + .17 * q), 'Orange' if i % 2 else 'WoodPale', 16, 11)
+    return M
+
+
+def tazza():
+    M = Mesh('tazza')
+    M.lathe((0, 0, 0), [(.3, 0), (.5, .16), (.58, .72), (.53, .72)], 'White', 34); M.cyl((0, .64, 0), (0, .66, 0), .53, 'Yellow', n=32); M.tube([(.54, .56, 0), (.85, .56, 0), (.85, .24, 0), (.48, .2, 0)], .065, 'White', 10)
+    for k in range(8):
+        b = k * TAU / 8; M.ball((.18 * m.cos(b), .67, .18 * m.sin(b)), (.1, .03, .1), 'White', 10, 6)
+    M.ball((0, .69, 0), (.1, .05, .1), 'Orange', 12, 8)
+    return M
+
+
+# tutto cio' che si compra e si tiene: nome dell'oggetto nel gioco -> modello
+FOOD = dict(giornale='news', gratta='gratta', fiori='fiori', kit='kit', deck='mazzo', magnet='magnet', horn='horn', orologio='orologio', anello='anello', gemelli='gemelli', collana='collana', dente='dente', spilla='spilla', crowbar='crowbar', cutter='cutter', loot='loot', key='key', cups='cups', filato='filato', mela='mela', coffee='coffee', cornetto='cornetto_', spritz='spritz', energy='energy', panino='panino', gomme='gomme', camomilla='tazza', telefono='telefono')
 
 
 def telefono():

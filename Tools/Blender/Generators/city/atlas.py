@@ -5,7 +5,7 @@ import numpy as np
 import plan, surfaces, terrain
 
 S = 5            # pixel per metro
-X0, Z0, X1, Z1 = -84, -70, 348, 122
+X0, Z0, X1, Z1 = -84, -70, 366, 122
 Q = 2            # sovracampionamento
 P = surfaces.P
 SIZE = dict(Laundry=(12, 13), Garage=(14, 16), Pizzeria=(15, 18), Gym=(20, 17), Club=(20, 22), Palace=(30, 24), Market=(10, 10), Cafe=(10.5, 10), Pawn=(10.5, 10), Fashion=(10, 10), Jewel=(8, 10), Cars=(17, 12), CasinoRoyal=(34, 20), Cave=(8, 13), Police=(13, 11), Warehouse=(14, 10), Barn=(8, 8),
@@ -15,7 +15,7 @@ SHOP = ('Market', 'Cafe', 'Pawn', 'Fashion', 'Jewel', 'Cars', 'Cave', 'Warehouse
 
 
 def draw(d):
-    hills = np.array([[terrain.hill(terrain.EAST + i * 1.5, -54 + j * 1.5) for j in range(int(160 / 1.5))] for i in range(int((332 - terrain.EAST) / 1.5))])
+    hills = np.array([[terrain.hill(terrain.EAST + i * 1.5, -54 + j * 1.5) for j in range(int(160 / 1.5))] for i in range(int((350 - terrain.EAST) / 1.5))])
     W, H = (X1 - X0) * S * Q, (Z1 - Z0) * S * Q
     k = S * Q
     px = lambda x, z: ((x - X0) * k, H - (z - Z0) * k)
@@ -37,7 +37,7 @@ def draw(d):
     T = terrain
     # collina: curve di livello
     for y, col in ((5.6, '#9DBB7D'), (8, '#A9C487'), (10.5, '#B5CD92'), (13, '#C1D69E'), (16, '#CFE0AE')):
-        for i in range(int((332 - T.EAST) / 1.5)):
+        for i in range(int((350 - T.EAST) / 1.5)):
             for j in range(int(160 / 1.5)):
                 x, z = T.EAST + i * 1.5, -54 + j * 1.5
                 if hills[i, j] > y:

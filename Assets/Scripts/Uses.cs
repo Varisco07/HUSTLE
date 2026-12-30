@@ -8,7 +8,7 @@ public static class Uses {
  public static readonly Dictionary<string,Chore> All=new Dictionary<string,Chore>();
  /// <summary>Modello → azione. Quelli con ! aprono una schermata del gioco.</summary>
  public static readonly Dictionary<string,string> Model=new Dictionary<string,string>{
-  {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"PunchBag","punch"},{"Dumbbells","lift"},{"BoxingRing","spar"},{"Washer","wash"},{"GumStand","gum"},{"LottoWheel","draw"},{"Kiosk","paper"},{"Fountain","coin"},{"TrashCan","trash"},{"OldStuff","rummage"},{"DanceFloor","dance"},{"Mailbox","post"},{"Stove","warm"},
+  {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"PunchBag","punch"},{"Dumbbells","lift"},{"BoxingRing","spar"},{"Washer","wash"},{"GumStand","gum"},{"StallFruit","fruit"},{"StallCheese","bite"},{"StallFlower","posy"},{"StallBooks","paper"},{"LottoWheel","draw"},{"Kiosk","paper"},{"Fountain","coin"},{"TrashCan","trash"},{"OldStuff","rummage"},{"DanceFloor","dance"},{"Mailbox","post"},{"Stove","warm"},
   {"ParkBench","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
   {"SlotMachine","!slot"},{"BarberChair","!barber"},{"MirrorStand","!fashion"},{"ClothesRack","!fashion"},{"ShoeWall","!fashion"},{"DisplayTable","!fashion"},{"Mannequin","!fashion"},{"Shelf","!shop"},{"WallShelf","!shop"},{"Fridge","!shop"},{"MedShelf","!shop"},{"BreadShelf","!shop"},{"Showcase","!shop"},{"PhoneBox","!bus"}};
  /// <summary>Arredi comprati e montati nei propri locali.</summary>
@@ -19,6 +19,7 @@ public static class Uses {
    C("wash","Fai il bucato  ·  $2","Vestiti puliti, faccia pulita",2,3),C("gum","Gomme alla menta  ·  $3","Nella borsa",3),C("draw","Gira l'urna  ·  $5","I numeri sono usciti",5,6),C("paper","Compra il giornale  ·  $4","Fresco di stampa",4),C("coin","Lancia una moneta  ·  $1","Esprimi un desiderio",1,5),
    C("trash","Fruga nel cestino","Le mani, dopo, lavale",0,12),C("rummage","Rovista fra le cianfrusaglie","Polvere e ricordi",0,2),C("dance","Balla","Qualcuno applaude",0,3),C("post","Spedisci una cartolina  ·  $1","Zia Rosa ne sarà felice",1,1),C("warm","Scaldati","Il gocciolio dà meno fastidio",0,2),C("sit","Siediti","Un attimo di pace",0,12),
    C("water","Annaffia la palma","Più verde, più mance",0,2),C("fish","Dai da mangiare ai pesci","Guardarli calma tutti",0,2),C("luck","Tocca i dadi d'oro","Mani ferme per 5 mani",0,1),C("toast","Offri un giro  ·  $15","I prossimi puntano di più",15,3),C("spin","Gira la ruota della fortuna","Un giro al giorno, offre la casa",0,1),C("coins","Svuota la gettoniera","Il fondo della macchina",0,12),
+   C("fruit","Una mela dal banco  ·  $4","Nella borsa",4),C("bite","Panino coi sapori  ·  $5","Nella borsa",5),C("posy","Un mazzo per l'ispettrice  ·  $9","Bruni ha arrossito, dicono",9,2),
    C("ferris","Sali sulla ruota  ·  $3","Da lassù si vede tutto",3)})All[c.Id]=c;
  }
 }

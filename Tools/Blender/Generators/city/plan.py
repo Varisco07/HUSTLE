@@ -6,7 +6,7 @@ import terrain
 from props import BOUND
 from terrain import PADS, PIERS, WALK, base, ground, country, lanes, signals
 
-WORLD = (-80, -66, 278, 118)
+WORLD = (-80, -66, 296, 118)
 
 
 class Plan:
@@ -52,7 +52,7 @@ class Plan:
                     if max(u) <= min(v) + .02 or max(v) <= min(u) + .02:
                         return False
             return True
-        lift = [base(s['x'], s['z']) if abs(s['x']) < 340 else 0 for s in self.solids]
+        lift = [base(s['x'], s['z']) if abs(s['x']) < 358 else 0 for s in self.solids]
         for s, q in zip(self.solids, lift):
             s['g'] = q
         flat = lambda s: s['y'] + s['sy'] / 2 < s['g'] + .35
@@ -225,7 +225,7 @@ def compose(models):
     P.put('Forest', 0, 0, y=0)
     P.never = terrain.box(59, 63, 62, 69).union(terrain.box(45.6, 19, 47.4, 25))
     walk = [q for q in terrain.BORGO] + [q for q in terrain.RIVA]
-    outer = lambda q: q.bounds[0] < -60 or q.bounds[2] > 260 or q.area > 5000 or q.bounds[2] > 71 and q.bounds[0] < 60 or 120 < q.bounds[0] < 150
+    outer = lambda q: q.bounds[0] < -60 or q.bounds[2] > 278 or q.area > 5000 or q.bounds[2] > 71 and q.bounds[0] < 60 or 120 < q.bounds[0] < 150
     # marciapiedi: dentro gli isolati, e attorno alle strade per i bordi esterni
     alley = [q for q in walk if -41 < q.bounds[0] and q.bounds[2] < 41 and q.bounds[3] < 20]
     walk = [q for q in walk if q not in alley] + [terrain.unary_union(alley + [terrain.box(-7, -25.5, 7, 17.5)])]
@@ -234,7 +234,7 @@ def compose(models):
             for g in terrain.parts(q.buffer(-1.6, 8)):
                 P.ring(g)
     P.ring(max(terrain.parts(Polygon(max(terrain.parts(terrain.borgo_roads.intersection(terrain.box(-60, -60, 48.5, 90))), key=lambda g: g.area).exterior).buffer(1.6, 8)), key=lambda g: g.area))
-    P.ring(max(terrain.parts(Polygon(max(terrain.parts(terrain.riva_roads.intersection(terrain.box(143.5, -60, 270, 90))), key=lambda g: g.area).exterior).buffer(1.6, 8)), key=lambda g: g.area))
+    P.ring(max(terrain.parts(Polygon(max(terrain.parts(terrain.riva_roads.intersection(terrain.box(143.5, -60, 288, 90))), key=lambda g: g.area).exterior).buffer(1.6, 8)), key=lambda g: g.area))
     for o, u, a, b in terrain.crossings():
         P.link(P.attach(*a), P.attach(*b))
 
@@ -473,7 +473,7 @@ def compose(models):
                 P.parked.append(dict(m=n, x=round(x + u * m.cos(q), 2), y=round(WALK + base(x, z), 3), z=round(z - u * m.sin(q), 2), r=yaw + (180 if i % 3 == 1 else 0)))
     lot(-59.4, 84, 90, ('CarPolice', 'CarPolice', None, 'CarSedan', 'CarClassic', None))
     lot(63, 94, 90, ('CarCity', None, 'Pickup', 'CarSedan', None, 'CarCity'))
-    lot(219.6, 54.4, 0, ('CarSport', 'CarClassic', None, 'CarSport', None, 'CarSedan'))
+    lot(238.4, 54.4, 0, ('CarSport', 'CarClassic', None, 'CarSport', None, 'CarSedan'))
     for x, z, q in ((-9, 17, 60), (-10.2, 17, 60), (182, 30.4, 80)):
         P.parked.append(dict(m='Scooter', x=x, y=round(WALK + base(x, z), 3), z=z, r=q))
     # lattine: primo gruzzolo
@@ -654,6 +654,48 @@ def furnish(P):
             L.put(name, x, z, o[0], o[1], o[2])
 
 
+def centre(P):
+    """Piazza centrale davanti al Royal: fontana in mezzo, ruota a est, baracconi e mercato tutt'attorno."""
+    cx, cz = 193.6, 45
+    P.put('Fountain', cx, cz, s=1.2)
+    for a in (45, 135, 225, 315):
+        q = m.radians(a)
+        P.put('ParkBench', cx + 7.0 * m.sin(q), cz + 7.0 * m.cos(q), a + 180)
+    P.put('FerrisWheel', 203.4, 45, 90, s=.62); P.acts.append(dict(kind='ferris', place='riva', x=200.4, y=1.2, z=45, reach=2.5))
+    # luna park lungo il fianco del club
+    P.put('FairHammer', 184.3, 38.6, -90); P.put('FairCandy', 184.2, 43.4, -90); P.put('FairShoot', 184.1, 49.0, -90)
+    for k, z, w in (('forza', 38.6, 185.1), ('fiera', 43.4, 185.4), ('tiro', 49.0, 185.4)):
+        P.acts.append(dict(kind=k, place='fiera', x=w, y=1.2, z=z, reach=2.5))
+    # mercato: a nord verso il Royal, a sud verso il viale
+    for n, x, z, q in (('StallFruit', 188.2, 55.8, 0), ('StallCheese', 192.4, 55.8, 0), ('StallFlower', 196.6, 55.8, 0), ('StallBooks', 189.4, 34.2, 180), ('StallFruit', 198.2, 34.6, 180)):
+        P.put(n, x, z, q)
+    # pennoni agli angoli e festoni che convergono sulla fontana
+    poles = [(187.6, 37.0), (199.2, 37.4), (187.6, 53.0), (199.2, 53.0)]
+    for x, z in poles:
+        P.put('FairPole', x, z)
+    for (a, b), (c, d) in ((poles[0], poles[1]), (poles[2], poles[3]), (poles[0], poles[2]), (poles[1], poles[3])):
+        L_ = m.dist((a, b), (c, d))
+        P.put('StringLights', (a + c) / 2, (b + d) / 2, m.degrees(m.atan2(-(d - b), c - a)), 4.55, L_ / 8)
+    for x, z in ((187, 57.6), (200.6, 57.6), (187, 32.8), (201.4, 33.4)):
+        P.put('Palm', x, z, s=1.7) if z > 50 else P.put('Planter', x, z, s=1.1)
+    for x, z in ((190.4, 52.4), (196.8, 52.4), (190.2, 37.8), (196.8, 37.8)):
+        P.put('Planter', x, z)
+    for x, z, c in ((188, 40, 'FF9AC4'), (188, 50, 'FFC27A'), (199, 40, 'FFC27A'), (199, 50, 'FF9AC4'), (193.6, 55, 'FFC27A'), (193.6, 35.4, 'FFC27A')):
+        P.lights.append(dict(x=x, y=terrain.HI + 4.4, z=z, range=13, power=20, color=c, night=1))
+    # anello di passeggio attorno alla fontana, agganciato ai marciapiedi
+    ring_ = [P.node(cx + 4.9 * m.sin(m.radians(a)), cz + 4.9 * m.cos(m.radians(a))) for a in range(0, 360, 45)]
+    for a, b in zip(ring_, ring_[1:] + ring_[:1]):
+        P.link(a, b)
+    out = [P.node(cx, 52.6), P.node(cx, 37.6)]
+    P.link(ring_[0], out[0]); P.link(ring_[4], out[1])
+    P.link(out[1], P.attach(cx, 30)); n_ = P.node(190.3, 53.9); m_ = P.node(194.5, 53.9)
+    P.link(out[0], n_); P.link(out[0], m_); P.link(m_, P.node(194.5, 57.8)); P.link(P.node(194.5, 57.8), P.attach(194.5, 61))
+    for x, z, q, kind, way in ((186.2, 43.0, -90, 'buy', 6), (187.0, 44.4, -100, 'queue', 6), (186.2, 48.6, -90, 'buy', 6), (187.0, 47.4, -80, 'queue', 6), (186.8, 39.6, -90, 'queue', 5), (199.8, 46.8, 90, 'queue', 2), (199.6, 43.4, 90, 'queue', 2), (199.4, 48.4, 100, 'queue', 1)):
+        i = P.node(x, z); P.link(ring_[way], i); P.spots.append(dict(node=i, kind=kind, place='fiera', r=q))
+    for x, z, q, way in ((188.2, 54.2, 0, n_), (192.2, 54.2, 0, n_), (196.6, 54.2, 0, m_), (189.6, 35.9, 180, out[1]), (198.0, 36.2, 180, out[1])):
+        i = P.node(x, z); P.link(way, i); P.spots.append(dict(node=i, kind='buy', place='fiera', r=q))
+
+
 def towns(P, house, shop):
     """Riva d'Oro: citta' alta col Royal e il viale obliquo, porto in basso, passeggiata lungo il canale."""
     R = terrain.ROADS
@@ -678,7 +720,7 @@ def towns(P, house, shop):
     for u, v, w in ((6.4, 1.0, 0), (7.6, .8, 8), (-7.8, .8, 0)):
         L.put('SlotCrate', u, v, w)
     house('House8', *facing(shore, 182, 1), 'Wall9')
-    row(P, house, shore, -1, 62, lambda q: q[0] > 222, ['House10', 'House11', 'House13', 'House12', 'House10', 'House11'], ['Wall5', 'Wall1', 'Wall9', 'Wall0', '', 'Wall6'])
+    row(P, house, shore, -1, 62, lambda q: q[0] > 238, ['House10', 'House11', 'House13', 'House12', 'House10', 'House11'], ['Wall5', 'Wall1', 'Wall9', 'Wall0', '', 'Wall6'])
     for x, z, q, t in ((146.5, -42, 14, 'CarC'), (150.4, -46, 80, 'CarA'), (143.6, -48.6, 4, 'CarG'), (131.4, -45.6, 24, 'CarA'), (127, -42.4, 24, 'CarC')):
         P.put('Container', x, z, q, tint=t)
     for x, z in ((132.6, -34), (134, -34.4), (133.2, -35.6)):
@@ -688,7 +730,7 @@ def towns(P, house, shop):
     L, h = shop('barber', 'Barbiere', 'Barber', *facing(avenue, 163.4, -1))
     L.act('barber', -2.4, 3.6, reach=2.2); L.p.spots.append(dict(node=L.node(-1.4, 6.2), kind='clerk', place='barber', r=L.yaw)); L.spot(h, 2.4, 3.0, 90, 'queue')
     L.light(-1, 3, 3, 8, 10); L.light(1, 3, 6.5, 8, 10)
-    house('House2', *facing(avenue, 173.6, -1), 'Wall8'); house('House8', *facing(avenue, 209.6, -1), 'Wall0'); house('House10', *facing(avenue, 218.8, -1), ''); house('House11', *facing(avenue, 228, -1), 'Wall6')
+    house('House2', *facing(avenue, 173.6, -1), 'Wall8'); house('House8', *facing(avenue, 205.4, -1), 'Wall0'); house('House10', *facing(avenue, 220.6, -1), ''); house('House11', *facing(avenue, 229.8, -1), 'Wall6'); house('House6', *facing(avenue, 241, -1), 'Wall4'); house('House13', *facing(avenue, 250.4, -1), 'Wall9')
     L, h = shop('club', 'Club Luna Rossa', 'Club', *facing(avenue, 170.4, 1), 2.4)
     L.put('DanceFloor', -4.7, 3.4); L.put('DjBooth', -4.7, 6.9); L.put('Bar', 3.6, 6.0); L.act('venue', 3.6, 5.1, reach=2); L.dock(-8.8)
     L.p.spots.append(dict(node=L.node(3.6, 6.75), kind='clerk', place='club', r=L.yaw))
@@ -721,36 +763,18 @@ def towns(P, house, shop):
         P.put('Palm', x, 74.8, s=1.9)
     # ------------------------------------------------ cornici della citta' alta
     row(P, house, R['TR'], 1, 1.5, lambda q: q[0] > 176.4, ['House9', 'House10', 'House2'], ['Wall9', '', 'Wall5'])
-    row(P, house, R['RL'], 1, 18.4, lambda q: q[1] < 22, ['House3', 'House0', 'House9', 'House6', 'House2', 'House7', 'House8'], ['', 'Wall9', 'Wall1', '', 'Wall5', 'Wall8', ''])
-    house('House12', *frame(R['KR'], 20.5, -1, 8.4), 'Wall3')
+    row(P, house, R['RL'], 1, 1.6, lambda q: q[1] < 22, ['House3', 'House0', 'House9', 'House6', 'House2', 'House7', 'House8'], ['', 'Wall9', 'Wall1', '', 'Wall5', 'Wall8', ''])
+    house('House12', *frame(R['KR'], 20.5, -1, 8.4), 'Wall3'); house('House10', *frame(R['KR'], 10.6, -1, 8.4), 'Wall8')
     for q, side, tree, lamp in ((R['HK'], -1, 'TreeC', 'Lamp1'), (R['HK'], 1, 'TreeC', 'Lamp1'), (R['KL'], -1, 'TreeC', 'Lamp1'), (R['KL'], 1, 'TreeC', 'Lamp1'), (R['TR'], 1, 'Cypress', 'Lamp1'), (R['TR'], -1, 'TreeC', 'Lamp1'), (R['RL'], 1, 'TreeA', 'Lamp2'), (R['RL'], -1, 'TreeC', 'Lamp1'), (R['KR'], 1, 'Cypress', 'Lamp1'), (R['KR'], -1, 'Cypress', 'Lamp1'), (R['HT'], -1, 'TreeC', 'Lamp1'), (shore, 1, 'TreeB', 'Lamp2'), (shore, -1, 'TreeA', 'Lamp1')):
         street(P, q, side, tree, 12, lamp)
-    # piazzetta fra club e Royal, e belvedere sul porto
-    P.put('Fountain', 187.2, 40, s=.9)
-    for x, z, q in ((187.2, 44.8, 180), (184, 36, 60)):
+    centre(P)
+    # belvedere sul porto: panchine, vasi, tavolini
+    for x, z, q in ((184.8, -3.4, 0), (195.2, -3.4, 0), (185.4, 9, 90), (194.6, 9, -90)):
         P.put('ParkBench', x, z, q)
-    for x, z in ((184, 48.4), (190.6, 48.6), (181.6, 52)):
-        P.put('Palm', x, z, s=1.7)
-    for x, z, q in ((184.8, -3.4, 0), (195.2, -3.4, 0)):
-        P.put('ParkBench', x, z, q)
-    # luna park in piazza: ruota da un lato, baracconi dall'altro, luci sopra la testa
-    P.put('FerrisWheel', 185.9, 8, -90, s=.62); P.acts.append(dict(kind='ferris', place='riva', x=188.9, y=1.2, z=8, reach=2.4))
-    P.put('FairShoot', 195.4, 14.6, 90); P.put('FairCandy', 195.4, 9.2, 90); P.put('FairHammer', 195.2, 4.4, 90)
-    P.acts.append(dict(kind='fiera', place='fiera', x=194.2, y=1.2, z=9.2, reach=2.4)); P.acts.append(dict(kind='forza', place='fiera', x=194.4, y=1.2, z=4.4, reach=2.4)); P.acts.append(dict(kind='tiro', place='fiera', x=194.2, y=1.2, z=14.6, reach=2.6))
-    for z in (-1.2, 17.6):
-        P.put('FairPole', 191.6, z); P.put('Planter', 193.4 if z > 0 else 196, z)
-    for i, z in enumerate((-1.2, 5.1, 11.3, 17.6)):
-        if i % 3:
-            P.put('FairPole', 191.7, z)
-    for i in range(3):
-        P.put('StringLights', 191.65, 1.9 + i * 6.27, 90, 4.55, .78)
-    for x, z in ((187.6, 1), (192.8, 6.8), (192.8, 12.2), (187.6, 15.6)):
-        P.lights.append(dict(x=x, y=base(x, z) + 4, z=z, range=13, power=20, color='FFC27A' if x < 190 else 'FF9AC4', night=1))
-    h = P.node(190, 6)
-    for x, z, q, kind in ((193.4, 9.0, 90, 'buy'), (192.9, 10.1, 100, 'queue'), (193.3, 14.2, 90, 'buy'), (193.2, 15.4, 80, 'queue'), (192.8, 4.0, 90, 'queue'), (192.9, 5.4, 110, 'queue'), (189.4, 9.6, -90, 'queue'), (189.5, 6.2, -80, 'queue'), (189.3, 11.2, -100, 'queue')):
-        # si gira attorno ai pennoni: ogni posto si raggiunge dal corridoio centrale
-        way = h if abs(z - 9) < 3.5 or x < 190 else P.node(190.3, round(z, 1)); P.link(h, way)
-        n_ = P.node(x, z); P.link(way, n_); P.spots.append(dict(node=n_, kind=kind, place='fiera', r=q))
+    for x, z in ((184.4, 13.2), (195.6, 13.2), (184.4, 4), (195.6, 4)):
+        P.put('Planter', x, z, s=1.1)
+    for x, z in ((186.4, 16.6), (193.6, 16.6), (186.2, .6), (193.8, .6)):
+        P.put('CafeSet', x, z, r.uniform(0, 90)); P.put('Umbrella', x + .55, z + .5)
     # ------------------------------------------------ passeggiata sotto il ponte
     P.quay = True
     # magazzini dei pescatori nel muro, fiori che scendono dalla strada
@@ -793,35 +817,35 @@ def towns(P, house, shop):
         q = m.atan2(x - c.x, z - c.y)
         k = 3.4 if n != 'Windmill' else 0
         P.put(n, x - k * m.sin(q), z - k * m.cos(q), m.degrees(q), tint=tint)
-    for x, z in ((292.4, 24.4), (291.6, 29.4)):
+    for x, z in ((310.4, 24.4), (309.6, 29.4)):
         P.put('ParkBench', x, z, 90)
-    P.put('Lamp1', 291.4, 26.8)
+    P.put('Lamp1', 309.4, 26.8)
     for i in range(3, len(terrain.LANE) - 3, 9):
         a, b = terrain.LANE[i], terrain.LANE[i + 1]
         u = (b[0] - a[0], b[1] - a[1]); l = m.hypot(*u)
         k = 3.0 * (1 if i % 2 else -1)
         P.put('Lamp1' if i % 3 else 'PineA', a[0] - u[1] / l * k, a[1] + u[0] / l * k)
     for i in range(150):
-        x, z = r.uniform(terrain.EAST + 2, 326), r.uniform(-44, 98)
+        x, z = r.uniform(terrain.EAST + 2, 344), r.uniform(-44, 98)
         d = min(terrain._lane.distance(Point(x, z)), terrain._foot.distance(Point(x, z)) + 1.4)
         if d < 4 or any(m.dist((x, z), v[:2]) < v[3] + 2.4 for v in terrain.VILLAS):
             continue
         P.put(['PineA', 'TreeA', 'PineB', 'TreeB', 'RockA', 'Bush', 'TreeC'][i % 7], x, z, r.uniform(0, 360), y=-.16, s=r.uniform(.8, 1.15))
     # verde, cartelli, fermate
-    for x, z in ((262, -40), (252, -30), (250, -14), (262, -6), (258, 8), (268, 20), (266, 70), (256, 84), (262, 98), (244, -44), (152, 92), (164, 98), (176, 102), (224, 98), (238, 92), (250, 76), (136, 82), (138, 98), (68, 40), (69, 52), (64, 2), (70, -8), (68, 33), (136, 55), (132, 57), (156.6, 46), (155.8, 54), (234, 50), (203.6, 45), (164, 2), (176, 1), (210, 2), (222, 0.6)):
+    for x, z in ((280, -40), (270, -30), (268, -14), (280, -6), (276, 8), (286, 20), (284, 70), (274, 84), (280, 98), (262, -44), (226, 42), (222, 52), (152, 92), (164, 98), (176, 102), (224, 98), (238, 92), (256, 92), (268, 76), (136, 82), (138, 98), (68, 40), (69, 52), (64, 2), (70, -8), (68, 33), (136, 55), (132, 57), (156.6, 46), (155.8, 54), (252, 50), (164, 2), (176, 1), (210, 2), (222, 0.6)):
         P.put(['TreeA', 'PineA', 'TreeB', 'Cypress', 'TreeC'][int(abs(x + z)) % 5], x, z, r.uniform(0, 360), s=r.uniform(.8, 1.1))
-    for x, z in ((160, -1), (170, -2), (181, 0), (201, -1), (215, -2), (229, 0), (158, 48), (232, 46), (206, 40)):
+    for x, z in ((160, -1), (170, -2), (181, 0), (201, -1), (215, -2), (229, 0), (246, -1), (158, 48), (250, 46), (224, 47)):
         P.put('Bush', x, z, r.uniform(0, 360))
-    for q, x, side in ((avenue, 183, -1), (avenue, 206, 1), (shore, 176, 1), (R['TR'], 160, -1)):
+    for q, x, side in ((avenue, 183, -1), (avenue, 208, 1), (shore, 176, 1), (R['TR'], 160, -1)):
         P.put('TrashCan', *facing(q, x, side, 5.1))
-    P.put('Hydrant', *facing(avenue, 180, 1, 5.1)); P.put('Mailbox', *facing(avenue, 214, 1, 5.1)); P.put('PhoneBox', *facing(R['TR'], 157.6, -1, 5.3))
+    P.put('Hydrant', *facing(avenue, 180, 1, 5.1)); P.put('Mailbox', *facing(avenue, 224, 1, 5.1)); P.put('PhoneBox', *facing(R['TR'], 157.6, -1, 5.3))
     x, z, q = facing(avenue, 184.6, -1, 5.3)
     P.put('BusStop', x, z, 0); P.acts.append(dict(kind='bus', place='riva', x=round(x, 2), y=round(1.2 + base(x, z), 2), z=round(z, 2), reach=2.6)); P.acts.append(dict(kind='bus', place='borgo', x=-20, y=1.2, z=17.1, reach=2.6)); P.put('BusStop', -20, 17.1, 0)
     P.put('SignRiva', 142.9, 33.4, 90); P.put('SignBorgo', 68.6, 29.6, -90); P.put('SignRiva', 133, 76.4, 90); P.put('SignBorgo', 69.6, 73.6, -90)
     x, z, q = facing(avenue, 197, -1, 6.1)
     for id, n, x, z in (('riva', "Riva d'Oro", x, z), ('borgo', 'Borgo Grotta', 14, 28.1)):
         P.places.append(dict(id=id, title=n, x=round(x, 2), z=round(z, 2), r=0, w=0, cx=round(x, 2), cz=round(z, 2), y=base(x, z)))
-    L, h = shop('pizzeria', 'Pizzeria', 'Pizzeria', *facing(avenue, 222, 1))
+    L, h = shop('pizzeria', 'Pizzeria', 'Pizzeria', *facing(avenue, 240, 1))
     L.put('PizzaOven', -5.6, 6.9); L.put('Counter', -1.8, 6.1); L.act('venue', -1.8, 5.7); L.put('PizzaTable', -4.9, 2.6, 90); L.put('PizzaTable', 4.6, 2.4, 90); L.put('PizzaTable', 3.0, 5.4, 90); L.dock(-6.6)
     L.p.spots.append(dict(node=L.node(-1.8, 6.9), kind='clerk', place='pizzeria', r=L.yaw))
     L.spot(h, -1, 4.8, 0, 'queue'); L.spot(h, 1.1, 3.9, 90, 'bar'); L.spot(h, -2.6, 3.4, -90, 'bar')
@@ -831,5 +855,5 @@ def towns(P, house, shop):
         L.light(x, 2.9, 3.5, 8, 9); L.light(x, 2.9, 11, 8, 10, 'FFB070'); L.light(x, 2.9, 15.4, 8, 10, 'FFB070')
     for x in (-4.2, 4.2):
         L.put('CafeSet', x, -1.6, 90); L.put('Umbrella', x + .5, -1.55)
-    P.cans += [dict(x=x, y=round(WALK + base(x, z), 3), z=z) for x, z in ((166, 16.4), (190, -20), (214, 30.4), (133, -8), (142.6, 40), (207, 72.4), (246, 4), (158.4, 45), (136, 45), (222, -39.4))]
+    P.cans += [dict(x=x, y=round(WALK + base(x, z), 3), z=z) for x, z in ((166, 16.4), (190, -20), (204, 33.4), (133, -8), (142.6, 40), (207, 72.4), (262, 4), (158.4, 45), (136, 45), (222, -39.4))]
     furnish(P)

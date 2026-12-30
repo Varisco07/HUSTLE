@@ -1,3 +1,10 @@
+# HUSTLE 0.13 | Il centro di Riva, una presa per ogni oggetto
+- Prese | HandPair.Styles (dita, orientamento, spalla) e HandPair.Ways (un oggetto, una presa). Panino, giornale e collana a due mani. Gadgets.Present mostra ciò che si compra o si sceglie dalla barra.
+- Centro | Riva allargata di 18 m (terrain.N, City.East 286, Chart.X1 366). plan.centre: fontana, ruota, luna park, cinque bancarelle usabili.
+- Costa | props.mountain scolpisce sperone, grotta e galleria in un volume unico: niente pareti separate.
+- Banchina | Via i contrafforti davanti ai portoni.
+- Verificato | Compilazione, test logici, traffico, storia, percorsi, scanner, provini di ogni presa. **Da provare in Unity.**
+
 # HUSTLE 0.12 | Costa, luna park, mani vere
 - Mani | Hand.bytes: punti per posa scritti da people.raw_hand, miscelati in Hands.cs. Non si usano più le forme dell'importatore, in gioco la mano restava aperta.
 - Costa | Scogliera a terrazze con grotta e molo (props.coast), cascata fino all'acqua, muri senza triangoli scoperti, roccia a strati orizzontali, pietra senza crepe nere.

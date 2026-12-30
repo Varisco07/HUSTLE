@@ -5,7 +5,7 @@ namespace Hustle {
 public sealed class Chart {
  public struct Pin {public Vector3 at;public Color color;public string label,icon;public int rank;public bool big;}
  /// <summary>Limiti in metri dell'immagine disegnata da atlas.py.</summary>
- const float X0=-84,Z0=-70,X1=348,Z1=122;const int N=184;public const float Wide=X1-X0,High=Z1-Z0;
+ const float X0=-84,Z0=-70,X1=366,Z1=122;const int N=184;public const float Wide=X1-X0,High=Z1-Z0;
  readonly Texture2D full,round;readonly Color32[] ink,small;readonly int w,h;
  float zoom=1,drawn=-9;Vector2 mid;bool drag,moved;Vector2 grab;float opened=-9;
  static readonly Color32 Rim=new Color32(34,44,46,255);
@@ -50,7 +50,7 @@ public sealed class Chart {
   var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.Euler(0,0,angle),Vector3.one*k);
   Ui.Panel(-17,-17,34,34,new Color(1,.78f,.24f,.28f),17);Ui.Panel(-13,-13,26,26,Ui.Ivory,13);Ui.Panel(-11,-11,22,22,new Color32(232,60,66,255),11);Ui.Picture(-8,-9,16,16,"m_freccia");GUI.matrix=old;
  }
- static readonly (string name,float x,float z,Color32 c)[] towns={("BORGO GROTTA",0,116,new Color32(82,140,86,255)),("RIVA D'ORO",205,116,new Color32(130,84,176,255))};
+ static readonly (string name,float x,float z,Color32 c)[] towns={("BORGO GROTTA",0,116,new Color32(82,140,86,255)),("RIVA D'ORO",212,116,new Color32(130,84,176,255))};
  /// <summary>Carta a tutto schermo. Restituisce vero se è stata scelta una destinazione.</summary>
  public bool Full(Vector3 at,float yaw,List<Pin> pins,string task,int visited,Vector3? way,out Vector3 chosen){
   chosen=default;bool picked=false;var ev=Event.current;if(Time.unscaledTime-opened>.5f){zoom=1;mid=new Vector2((X0+X1)/2,(Z0+Z1)/2);}opened=Time.unscaledTime;

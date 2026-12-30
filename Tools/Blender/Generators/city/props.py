@@ -1916,7 +1916,7 @@ def Cave():
     return M
 
 
-BOUND = (-66, -53, 330, 104)
+BOUND = (-66, -53, 348, 104)
 
 
 def rim(d, n):
@@ -2875,119 +2875,176 @@ def paste(M, o, at=(0, 0, 0), yaw=0, s=1.):
 CAVE = (101, 5.0, 4.6)          # asse, mezza larghezza, altezza dell'arco sull'acqua
 
 
-def coast(M, top, r):
-    """Scogliera sulla baia a terrazze: quattro gradoni sfaccettati, cenge verdi, pini e la grotta dell'approdo."""
+def mountain(M, top, f):
+    """Tutto lo sperone in un volume unico: cenge morbide, rientranze, grotta e galleria scavate nella stessa roccia."""
     cx, hw, hh = CAVE
-    tiers = [(-2.8, 1.3, 9.4, 'RockDark'), (1.3, 5.4, 6.6, 'Rock'), (5.4, 10.2, 3.9, 'RockWarm'), (10.2, None, 1.1, 'Rock')]
-    xs = [74.3]
-    while xs[-1] < 125.4:
-        xs.append(round(xs[-1] + r.choice((.9, 1.6, 2.6, 3.8)) * r.uniform(.85, 1.2), 2))
-    xs = [x for x in xs if abs(x - (cx - hw - 1.6)) > .9 and abs(x - (cx + hw + 1.6)) > .9] + [cx - hw - 1.6, cx + hw + 1.6, 127.6]
-    xs.sort()
-    fade = lambda x: min(1, max(0, min(x - 74.3, 127.6 - x)) / 7.5) ** .8
-    jag = {}
+    n3 = lambda x, y, z: noise.noise(Vector((x, y, z)))
+    fade = lambda x: min(1, max(0, min(x - 74.3, 127.6 - x)) / 9) ** .7
+    soft_ = lambda e0, e1, v: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, (v - e0) / (e1 - e0))))
 
-    def front(k, x):
-        """Quota z del fronte del gradone k: spigoli e rientranze larghe, mai una lastra."""
-        if (k, x) not in jag:
-            big = 3.0 * noise.noise(Vector((x * .11, k * 1.3, 2)))
-            jag[k, x] = big + r.uniform(-.8, .8)
-        return 47.4 - max(0, tiers[k][2] + jag[k, x]) * fade(x) if fade(x) > 0 else 47.4
-    hole = lambda a, b, k: k < 2 and a >= cx - hw - 1.7 and b <= cx + hw + 1.7
-    green = []
-    for k, (y0, y1, _, mt) in enumerate(tiers):
-        for a, b in zip(xs, xs[1:]):
-            if hole(a, b, k):
-                continue
-            p = []
-            for x in (a, b):
-                hi = y1 if y1 is not None else top(x, 47.4)
-                lift = 0 if y1 is None else .5 * noise.noise(Vector((x * .3, k * 3.1, 5))) * fade(x)
-                z = front(k, x)
-                zt = 47.4 if y1 is None else z + .35 * fade(x)
-                mid = (y0 + hi + lift) / 2
-                p.append([(x, y0 - (.4 if k else 0), z), (x, mid + .3 * noise.noise(Vector((x, mid, k))), (z + zt) / 2 - .4 * fade(x) * abs(noise.noise(Vector((x * .7, k * 2.3, 1))))), (x, hi + lift, zt)])
-            for h in range(2):
-                q = [p[0][h], p[1][h], p[1][h + 1], p[0][h + 1]]
-                M.add(q, [(0, 1, 2), (0, 2, 3)], mt , False, orient=False)
-                M.add(q, [(2, 1, 0), (3, 2, 0)], mt, False, orient=False)
-            if y1 is not None:
-                # cengia: erba che arriva al bordo e sporge appena
-                q = [p[0][2], p[1][2], (b, y1 + .1, 47.6), (a, y1 + .1, 47.6)]
-                for f in ((0, 1, 2), (0, 2, 3)):
-                    M.add(q, [f, f[::-1]], 'Alpine' if k else 'RockDark', False, orient=False)
-                green.append((k, a, b, p[0][2], p[1][2]))
-    # vita sulle cenge: cespugli, pini, rampicanti che scendono
-    for k, a, b, p, q in green:
-        c = [(p[i] + q[i]) / 2 for i in range(3)]
+    def height_(x, z):
+        if z >= 47.4:
+            return top(x, z)
+        s = z - (47.4 - 10.6 * fade(x) + 2.6 * n3(x * .075, 3, 1) * fade(x) + .9 * n3(x * .28, 7, 2) * fade(x))
+        if s < 0:
+            return -3.2
+        # quattro salti: posizione e altezza cambiano lungo la costa, a tratti si fondono in una parete sola
+        y = -3.2
+        for k, (at, w, h) in enumerate(((0, 1.0, 5.0), (2.5, 1.2, 3.9), (5.4, 1.4, 4.7), (8.0, 1.8, 4.4))):
+            at = at + 1.7 * n3(x * .09, k * 5.3, 4) + .5 * n3(x * .4, k * 2.1, 8)
+            y += h * (1 + .35 * n3(x * .12, k * 3.7, 6)) * soft_(at, at + w, s) + .06 * max(0, s - at - w)
+        lim = top(x, 47.4)
+        return min(y, lim) if s < 9 else y + (lim - y) * soft_(47.4 - 2.2, 47.4, z)
+    xs = list(np.arange(74.3, 127.61, .533))
+    zs = list(np.arange(34.6, 50, .36)) + list(np.arange(50.2, 108.1, .9))
+    nx, nz = len(xs), len(zs)
+    S_ = Mesh('grezzo')
+    v = [(x, height_(x, z), z) for z in zs for x in xs] + [(x, -3.6, z) for z in zs for x in xs]
+    o = nx * nz
+    fs = []
+    for j in range(nz - 1):
+        for i in range(nx - 1):
+            a, b, c, d = j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i
+            fs += [(a, b, c, d), (o + d, o + c, o + b, o + a)]
+    for i in range(nx - 1):
+        fs += [(o + i, o + i + 1, i + 1, i), ((nz - 1) * nx + i, (nz - 1) * nx + i + 1, o + (nz - 1) * nx + i + 1, o + (nz - 1) * nx + i)]
+    for j in range(nz - 1):
+        fs += [(j * nx, (j + 1) * nx, o + (j + 1) * nx, o + j * nx), (o + j * nx + nx - 1, o + (j + 1) * nx + nx - 1, (j + 1) * nx + nx - 1, j * nx + nx - 1)]
+    S_.add(v, fs, 'Rock', True)
+
+    def raw(q):
+        me = bpy.data.meshes.new('t')
+        me.from_pydata([(-p[0], -p[2], p[1]) for p in q.v], [], q.f)
+        ob = bpy.data.objects.new('t', me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+    body = raw(S_)
+    # grotta: bocca larga e irregolare che si stringe verso il fondo
+    C_ = Mesh('grotta')
+    rings = []
+    for z in np.arange(31, 58.1, 1.5):
+        k = 1 - .12 * max(0, z - 40) / 17 + .16 * max(0, 40 - z) / 6
+        if z > 56:
+            k *= .7
+        rings.append([(cx + .8 * m.sin(z * .28) + k * (hw + .5 * n3(m.cos(a) * 2, m.sin(a) * 2, z * .2)) * m.cos(a), -1.9 + k * (hh + .4 + .6 * n3(m.cos(a) * 2 + 5, m.sin(a) * 2, z * .2)) * m.sin(a) if m.sin(a) > 0 else -1.9 + 1.2 * m.sin(a), z) for a in np.linspace(0, TAU, 28, endpoint=False)])
+    C_.loft(rings, 'Rock')
+    # galleria e facce dei portali
+    T_ = Mesh('galleria')
+    prof = [(66 + 6.15 * m.cos(a), 2.1 + 4.55 * m.sin(a)) for a in np.linspace(0, m.pi, 15)]
+    prof = [(72.15, -.5)] + prof + [(59.85, -.5)]
+    T_.loft([[(x, y + f(min(124, max(78, x))), z) for z, y in prof] for x in np.linspace(70, 132, 12)], 'Rock')
+    P_ = []
+    for x0, x1, o_ in ((70, 76.6, 74.05), (125.3, 132, 127.9)):
+        B_ = Mesh('portale')
+        B_.box(((x0 + x1) / 2, f(o_) + 4.4, 66), (x1 - x0, 11.2, 14.3), 'Rock')
+        P_.append(B_)
+    cut = []
+    for q in [C_, T_] + P_:
+        k = raw(q)
+        cut.append(k)
+        md = body.modifiers.new('b', 'BOOLEAN')
+        md.operation, md.object, md.solver = 'DIFFERENCE', k, 'EXACT'
+    a = body.modifiers.new('v', 'REMESH')
+    a.mode, a.voxel_size = 'VOXEL', .36
+    b = body.modifiers.new('s', 'SMOOTH')
+    b.factor, b.iterations = .5, 3
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(body.evaluated_get(dg))
+    for k in cut:
+        bpy.data.objects.remove(k)
+    # rughe della roccia lungo la normale: grandi, medie, piccole; ferme sui bordi e attorno ai portali
+    # le normali si leggono tutte prima: spostando i punti uno a uno verrebbero ricalcolate ogni volta
+    C0, N0 = [np.empty(len(me.vertices) * 3, 'f') for _ in range(2)]
+    me.vertices.foreach_get('co', C0); me.vertices.foreach_get('normal', N0)
+    C0, N0 = C0.reshape(-1, 3), N0.reshape(-1, 3)
+    for i, (bx, by, bz) in enumerate(C0.tolist()):
+        x, y, z = -bx, bz, -by
+        w = 1.1 * n3(x * .16, y * .2, z * .16) + .5 * n3(x * .42, y * .62, z * .42) + .16 * n3(x * 1.2, y * 1.7, z * 1.2)
+        side = min(x - 74.3, 127.6 - x)
+        if side < 1.4:
+            w = -abs(w) * .5
+        if 57 < z < 75 and (side < 5 or y < 11.5):
+            w *= .12
+        C0[i] += N0[i] * w * .8
+    me.vertices.foreach_set('co', C0.ravel())
+    me.update()
+    red = bpy.data.objects.new('r', me)
+    bpy.context.scene.collection.objects.link(red)
+    c = red.modifiers.new('d', 'DECIMATE')
+    dg = bpy.context.evaluated_depsgraph_get()
+    c.ratio = min(1, 36000 / max(1, len(me.polygons) * 2))
+    dg.update()
+    fin = bpy.data.meshes.new_from_object(red.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    V = [(-q.co.x, q.co.z, -q.co.y) for q in fin.vertices]
+    group = {'Rock': [], 'RockDark': [], 'Alpine': []}
+    ledge = []
+    for q in fin.polygons:
+        c = np.mean([V[i] for i in q.vertices], 0)
+        if c[1] < -2.9:
+            continue
+        up = q.normal.z
+        inside = c[2] > 40.5 and abs(c[0] - cx) < hw + 1.5 and c[1] < 4 and c[2] < 60
+        mt = 'Alpine' if up > .8 and c[1] > 2.4 and not inside and not (58 < c[2] < 74 and c[1] < 11) else 'RockDark' if c[1] < -1.45 or inside else 'Rock'
+        group[mt].append(tuple(q.vertices))
+        if mt == 'Alpine' and c[2] < 47:
+            ledge.append(tuple(c))
+    for mt, F in group.items():
+        used = sorted({i for q in F for i in q})
+        ix = {i: k for k, i in enumerate(used)}
+        # trama continua attorno agli spigoli: niente cuciture sulle pareti
+        flat = lambda p: (p[0], p[2]) if mt == 'Alpine' else ((p[0] - p[2]) if p[0] < cx else (p[0] + p[2] - 90), p[1])
+        M.add([V[i] for i in used], [tuple(ix[i] for i in q) for q in F], mt, True, orient=False, uvs=[[flat(V[i]) for i in q] for q in F])
+    bpy.data.objects.remove(body); bpy.data.objects.remove(red)
+    return ledge
+
+
+def coast(M, top, f, r):
+    """Vita sulla costa e arredo della grotta: la roccia la scolpisce mountain."""
+    cx, hw, hh = CAVE
+    ledge = mountain(M, top, f)
+    r.shuffle(ledge)
+    done = []
+    for c in ledge:
+        if len(done) > 46:
+            break
+        if any(m.dist(c, q) < 2.1 for q in done) or min(c[0] - 74.3, 127.6 - c[0]) < 2:
+            continue
+        done.append(c)
         w = r.random()
-        deep = r.uniform(.5, 1.5)
-        if fade(c[0]) < .6 or k == 0:
-            continue
-        if w < .4:
-            s = r.uniform(.45, .85)
-            M.ball((c[0], c[1] + s * .3, c[2] + deep * .6), (s * 1.2, s * .8, s), r.choice(['Leaf0', 'Leaf2', 'Leaf1']), 13, 9, .2, int(c[0] * 7))
-        elif w < .62 and abs(c[0] - cx) > 7:
-            paste(M, pine('p', r.uniform(3.2, 5.4), r.randrange(99)), (c[0], c[1] - .1, c[2] + deep), r.uniform(0, 360))
-        if r.random() < .55:
-            for i in range(3):
-                x = a + (b - a) * (i + .5) / 3
-                L_ = r.uniform(.8, 2.6)
-                z = p[2] + (q[2] - p[2]) * (i + .5) / 3
-                M.tube([(x + .12 * m.sin(j * 1.3 + x), c[1] - L_ * j / 5, z - .12 - .05 * j) for j in range(6)], .045, 'Vine', 5)
-                for j in range(1, 6):
-                    M.ball((x + .12 * m.sin(j * 1.3 + x), c[1] - L_ * j / 5, z - .16 - .05 * j), (.17, .13, .08), r.choice(['Vine', 'VineDark', 'Leaf0']), 8, 6, .2, j)
+        if w < .5:
+            s = r.uniform(.35, .8)
+            M.ball((c[0], c[1] + s * .25, c[2]), (s * 1.25, s * .8, s * 1.05), r.choice(['Leaf0', 'Leaf2', 'Leaf1']), 14, 10, .16, len(done))
+        elif w < .74 and abs(c[0] - cx) > 6.5 and c[1] < 12:
+            paste(M, pine('p', r.uniform(2.8, 5), r.randrange(99)), (c[0], c[1] - .15, c[2] + .3), r.uniform(0, 360))
+        else:
+            for i in range(4):
+                M.ball((c[0] + r.uniform(-.5, .5), c[1] + .08, c[2] + r.uniform(-.4, .4)), (.16, .2, .16), r.choice(['Leaf0', 'Pink', 'Yellow', 'Leaf2']), 8, 6, .15, i)
+    for i in range(13):
+        x, z = r.uniform(78, 124), r.uniform(49.5, 56.5)
+        paste(M, pine('p', r.uniform(4.5, 8), r.randrange(99)), (x, top(x, z) - .5, z), r.uniform(0, 360))
+    # pontile interno con casse, botti e lanterne; insegna di legno appesa alla roccia
     for i in range(12):
-        x = r.uniform(78, 124)
-        paste(M, pine('p', r.uniform(4.5, 8), r.randrange(99)), (x, top(x, 52) - .3, r.uniform(50.5, 56)), r.uniform(0, 360)) if True else None
-    # massi al piede, di tre taglie
-    for i in range(26):
-        x = 76.5 + i * 1.95 + r.uniform(-.7, .7)
-        if abs(x - cx) < hw + .6:
-            continue
-        q = r.choice((.5, .8, 1.2, 1.7)) * r.uniform(.85, 1.15)
-        M.ball((x, -1.55, 47.4 - 9.6 * fade(x) - q * .4 + r.uniform(-.8, .3)), (q, q * .8, q * .85), r.choice(['RockDark', 'RockDark', 'Rock']), 9, 6, .32, i)
-    # ---- grotta dell'approdo
-    arc = [(cx + hw * m.cos(a), -1.5 + hh * m.sin(a) ** .8) for a in np.linspace(0, m.pi, 15)]
-    W = hw + 1.62
-    face = [(cx - W, -2.8), (cx - W, 5.7), (cx + W, 5.7), (cx + W, -2.8), (cx + hw, -2.8)] + arc + [(cx - hw, -2.8)]
-    M.prism(face, 38.4, 47.8, 'Rock', 'z')
-    for i, (x, y) in enumerate(arc):
-        a = m.pi * i / 14
-        s = r.uniform(.75, 1.15)
-        M.ball((x + .55 * m.cos(a), y + .5 * m.sin(a), 38.3 + r.uniform(-.15, .25)), (s, s * .85, s * .8), ['RockWarm', 'Rock', 'RockDark'][i % 3], 8, 6, .3, i + 50)
-    for i in range(9):
-        x = cx - W + .3 + i * (2 * W - .6) / 8
-        s = r.uniform(.8, 1.3)
-        M.ball((x, 5.3 + r.uniform(-.2, .4), 39.0), (s, s * .8, s), r.choice(['Rock', 'RockWarm', 'Leaf0', 'Leaf2']), 9, 7, .28, i + 80)
-    ring_ = [(cx + hw, -2.6)] + arc + [(cx - hw, -2.6)]
-    deep_ = [38.7, 41.5, 44.2, 47, 49.5, 52, 54.5, 57]
-    g = []
-    for z in deep_:
-        k = 1 - .08 * (z - 38.7) / 18.3
-        g.append([(cx + (x - cx) * k + .28 * noise.noise(Vector((x * .5, y * .5, z * .4))), -1.5 + (y + 1.5) * k + .28 * noise.noise(Vector((x * .5 + 9, y * .5, z * .4))) if y > -2 else y, z) for x, y in ring_])
-    M.sheet(g, 'CaveRock', False); M.sheet(g, 'CaveRock', False, flip=True)
-    back = [(x, y, z) for x, y, z in g[-1]]
-    M.add(back, [tuple(range(len(back))), tuple(range(len(back)))[::-1]], 'CaveDark', False, orient=False)
-    w = [(cx - hw - .3, -1.5, 38.6), (cx + hw + .3, -1.5, 38.6), (cx + hw + .3, -1.5, 57), (cx - hw - .3, -1.5, 57)]
-    M.add(w, [(0, 1, 2, 3), (3, 2, 1, 0)], 'Lake', False, orient=False)
-    # pontile interno con casse, botti e lanterne; insegna di legno sull'arco
-    for i in range(9):
-        M.box((cx + 3.35, -.85, 47.2 + i * 1.02), (2.1, .09, .96), 'WoodPale', .02)
+        M.box((cx + 3.2, -.85, 43.4 + i * 1.02), (1.9, .09, .96), 'WoodPale', .02)
         if i % 3 == 0:
             for s in (-1, 1):
-                M.cyl((cx + 3.35 + s * .9, -2.4, 47.2 + i * 1.02), (cx + 3.35 + s * .9, -.4, 47.2 + i * 1.02), .08, 'WoodDark', n=10)
-    for x, z, s in ((3.9, 51.4, .8), (3.8, 52.4, .7), (3.9, 51.7, .55)):
+                M.cyl((cx + 3.2 + s * .85, -2.4, 43.4 + i * 1.02), (cx + 3.2 + s * .85, -.4, 43.4 + i * 1.02), .08, 'WoodDark', n=10)
+    for x, z, s in ((3.6, 51.4, .8), (3.5, 52.4, .7), (3.6, 51.7, .55)):
         y = -.8 + s / 2 + (.8 if s < .6 else 0)
         M.box((cx + x, y, z), (s, s, s), 'WoodPale', .03); M.box((cx + x, y, z), (s * 1.02, s * .12, s * 1.02), 'WoodDark')
-    for z in (53.6, 54.4):
-        M.lathe((cx + 3.8, -.8, z), [(.28, 0), (.36, .4), (.28, .82), (.01, .83)], 'Wood', 18)
-    for x, y, z in ((-2.6, 2.1, 41), (2.6, 2.1, 41), (0, 2.6, 46), (-2.2, 2.0, 50.5), (2.2, 2.0, 50.5), (0, 2.6, 54.5)):
-        M.cyl((cx + x, y + 1.0, z), (cx + x, y, z), .012, 'Black', n=5); M.ball((cx + x, y - .1, z), .13, 'Bulb', 14, 10); M.lathe((cx + x, y - .02, z), [(.17, 0), (.05, .1), (.02, .14)], 'Iron', 14)
-    M.box((cx, 4.15, 37.45), (5.4, .85, .12), 'WoodDark', .05); M.box((cx, 4.15, 37.38), (5.1, .62, .04), 'Wood', .02); M.text('APPRODO DELLO ZIO', (cx, 4.14, 37.35), .42, 'NeonGold', .03)
+    for z in (53.4, 54.2):
+        M.lathe((cx + 3.5, -.8, z), [(.28, 0), (.36, .4), (.28, .82), (.01, .83)], 'Wood', 18)
+    for x, y, z in ((-2.6, 1.7, 42), (2.6, 1.7, 43.5), (-2.2, 1.6, 48.5), (2.0, 1.6, 50.5), (0, 2.0, 54)):
+        M.cyl((cx + x, y + 1.6, z), (cx + x, y, z), .012, 'Black', n=5); M.ball((cx + x, y - .1, z), .13, 'Bulb', 14, 10); M.lathe((cx + x, y - .02, z), [(.17, 0), (.05, .1), (.02, .14)], 'Iron', 14)
+    zf = SIGN_Z
+    M.box((cx, 4.3, zf), (4.8, .8, .12), 'WoodDark', .05); M.box((cx, 4.3, zf - .07), (4.5, .58, .04), 'Wood', .02); M.text('APPRODO DELLO ZIO', (cx, 4.29, zf - .1), .38, 'NeonGold', .03)
     for s in (-1, 1):
-        M.tube([(cx + s * 2.3, 4.5, 37.5), (cx + s * 2.3, 5.2, 38.3)], .03, 'Iron', 7)
-        M.cyl((cx + s * 5.6, -1.6, 37.0), (cx + s * 5.6, .9, 37.0), .1, 'WoodDark', n=10); M.lathe((cx + s * 5.6, .9, 37.0), [(.13, 0), (.13, .22), (.16, .24), (.02, .36)], 'Iron', 12); M.ball((cx + s * 5.6, 1.02, 37.0), .1, 'NeonRed' if s < 0 else 'NeonGreen', 12, 9)
+        M.tube([(cx + s * 2.0, 4.65, zf), (cx + s * 1.9, 5.6, zf + .9)], .03, 'Iron', 7)
+        M.cyl((cx + s * 5.9, -1.6, 35.6), (cx + s * 5.9, .9, 35.6), .1, 'WoodDark', n=10); M.lathe((cx + s * 5.9, .9, 35.6), [(.13, 0), (.13, .22), (.16, .24), (.02, .36)], 'Iron', 12); M.ball((cx + s * 5.9, 1.02, 35.6), .1, 'NeonRed' if s < 0 else 'NeonGreen', 12, 9)
+    w = [(cx - hw - 1.6, -1.5, 36), (cx + hw + 1.6, -1.5, 36), (cx + hw + 1.6, -1.5, 58), (cx - hw - 1.6, -1.5, 58)]
+    M.add(w, [(0, 1, 2, 3), (3, 2, 1, 0)], 'Lake', False, orient=False)
+
+
+SIGN_Z = 36.3
 
 
 @prop
@@ -3008,49 +3065,7 @@ def Tunnel():
         lip = 14.4 + 1.5 * noise.noise(Vector((x * .11, z * .13, 9)))
         return max(f(x) + 11.6, lip) + (6 + 7 * q) * min(1, d / 9) ** .7 + max(0, z - 74) * .75 * min(1, d / 9)
 
-    def crag(p, out, t):
-        """Sporgenza della parete: nulla sul ciglio, gradoni e speroni verso il basso."""
-        k = 1 - t
-        a = 1.3 * abs(noise.noise(Vector((p[0] * .16, p[1] * .11, p[2] * .16)))) + .8 * abs(noise.noise(Vector((p[0] * .45 + 7, p[1] * .4, p[2] * .45)))) + 1.5 * k ** 1.5
-        a *= min(1, 4 * t if t < .25 else 1, 5 * k + .15 if k > .02 else 0)
-        return (p[0] + out[0] * a, p[1], p[2] + out[1] * a)
-
-    bag = []
-
-    def tri_(q, want):
-        bag.append((q, want))
-
-    def lay_():
-        """Stesso verso per tutta la parete: anche le pieghe restano coerenti e non si vede mai il retro."""
-        cr = lambda p: np.cross(np.subtract(p[2], p[0]), np.subtract(p[1], p[0]))
-        good = sum(float(np.dot(cr([q[i] for i in t_]), want)) for q, want in bag for t_ in ((0, 1, 2), (0, 2, 3))) > 0
-        for q, want in bag:
-            for t_ in ((0, 1, 2), (0, 2, 3)):
-                p = [q[i] for i in t_]
-                nn = cr(p) * (1 if good else -1)
-                L_ = np.linalg.norm(nn)
-                if L_ > 1e-7:
-                    M.add(p if good else p[::-1], [(0, 1, 2)], 'Alpine' if nn[1] / L_ > .74 and sum(v[1] for v in p) / 3 < 30 else 'Rock', False, orient=False)
-        bag.clear()
-    for j in range(len(zs) - 1):
-        for i in range(len(xs) - 1):
-            tri_([(x, top(x, z), z) for x, z in ((xs[i], zs[j]), (xs[i + 1], zs[j]), (xs[i + 1], zs[j + 1]), (xs[i], zs[j + 1]))], (0, 1, 0))
-    lay_()
-    r = random.Random(12)
-    H = 12
-    walls_ = [([(74.3, z) for z in zs], (-1, 0), lambda x, z: 13.6 if 59 < z < 73 else terrain.rise(z) - .6 if z > 52 else -2.8), ([(127.6, z) for z in zs], (1, 0), lambda x, z: 14.6 if 59 < z < 73 else 4.2 if z > 47.5 else -2.8), ([(x, 108) for x in xs], (0, 1), lambda x, z: 3)]
-    for line_, out, low in walls_:
-        rows = []
-        for n_, (x, z) in enumerate(line_):
-            y1, y0 = top(x, z), low(x, z)
-            corner = 0 if n_ in (0, len(line_) - 1) else 1
-            flat = .25 if z > 48 and 56 < z < 76 else .45 if out[0] else 1
-            rows.append([crag((x, y0 + (y1 - y0) * h / H, z), (out[0] * corner * flat, out[1] * corner * flat), h / H) for h in range(H + 1)])
-        for a_, b_ in zip(rows, rows[1:]):
-            for h in range(H):
-                tri_([a_[h], b_[h], b_[h + 1], a_[h + 1]], (out[0], .0, out[1]))
-        lay_()
-    coast(M, top, r)
+    coast(M, top, f, random.Random(12))
     arch_ = [(66 + 5.9 * m.cos(a), 2.1 + 4.3 * m.sin(a)) for a in np.linspace(0, m.pi, 17)]
     face = [(58.6, -.6), (58.6, 9.6), (73.4, 9.6), (73.4, -.6), (71.9, -.6)] + arch_ + [(60.1, -.6)]
     for a, b, o in ((74, 77.4, 74.05), (124.6, 127.9, 127.9)):
@@ -3559,6 +3574,91 @@ def FairCan():
     M = Mesh('FairCan')
     M.lathe((0, 0, 0), [(.08, 0), (.085, .01), (.085, .185), (.08, .197), (.001, .197)], 'CarA', 22); M.lathe((0, .06, 0), [(.0865, 0), (.0865, .075)], 'White', 22); M.lathe((0, .196, 0), [(.076, 0), (.07, .003), (.001, .003)], 'Steel', 18)
     return M
+
+
+def stall_(name, a, b, goods, sign):
+    """Bancarella: due ruote, piano inclinato, tenda a righe bombata, insegna dipinta."""
+    M = Mesh(name)
+    M.prism(rounded(-1.35, -.5, 1.35, .55, .08, 4), .78, .88, 'Wood')
+    for s in (-1, 1):
+        for z in (-.42, .48):
+            M.cyl((s * 1.25, 0, z), (s * 1.25, 2.3 if z > 0 else 2.12, z), .035, 'WoodDark', n=10)
+        M.cyl((s * 1.38, .36, .1), (s * 1.44, .36, .1), .36, 'WoodDark', n=26); M.cyl((s * 1.37, .36, .1), (s * 1.455, .36, .1), .09, 'Iron', n=14)
+    M.box((0, .55, -.46), (2.5, .42, .05), 'WoodPale', .015)
+    n = 11
+    for i in range(n):
+        x0, x1 = -1.5 + i * 3 / n, -1.5 + (i + 1) * 3 / n
+        mt = a if i % 2 else b
+        g = [[(x, y, z) for x in (x0, (x0 + x1) / 2, x1)] for y, z in ((2.42, .72), (2.5, .35), (2.42, -.2), (2.2, -.78))]
+        M.sheet(g, mt, True); M.sheet(g, mt, True, flip=True)
+        e = [[(x0, 2.2, -.78), ((x0 + x1) / 2, 2.2, -.78), (x1, 2.2, -.78)], [(x0, 2.08, -.79), ((x0 + x1) / 2, 2.0, -.79), (x1, 2.08, -.79)]]
+        M.sheet(e, mt, True); M.sheet(e, mt, True, flip=True)
+    M.box((0, .55, -.5), (1.5, .3, .03), 'Black', .02); M.text(sign, (0, .55, -.52), .2, 'Yellow', .012)
+    for s in (-1, 1):
+        M.cyl((s * .6, 2.3, -.2), (s * .6, 1.98, -.2), .008, 'Black', n=5); M.ball((s * .6, 1.92, -.2), .07, 'Bulb', 14, 10)
+    goods(M, random.Random(name))
+    M.solid((0, .7, .05), (2.9, 1.4, 1.2))
+    return M
+
+
+def crate_(M, x, z, w=.56, d=.44):
+    M.box((x, .93, z), (w, .1, d), 'WoodPale', .01)
+    for s in (-1, 1):
+        M.box((x, .99, z + s * d / 2), (w, .14, .025), 'WoodPale', .006); M.box((x + s * w / 2, .99, z), (.025, .14, d), 'WoodPale', .006)
+
+
+@prop
+def StallFruit():
+    def goods(M, r):
+        for i, c in enumerate(('Red', 'Orange', 'Yellow', 'Vine')):
+            for j in range(2):
+                x, z = -.95 + i * .63, -.24 + j * .5
+                crate_(M, x, z)
+                for k in range(11):
+                    M.ball((x + r.uniform(-.2, .2), 1.04 + r.uniform(0, .09), z + r.uniform(-.14, .14)), .068, c if j == 0 else ['Vine', 'Red', 'Purple', 'Orange'][i], 11, 8)
+    return stall_('StallFruit', 'FrameGreen', 'FabricCream', goods, 'FRUTTA')
+
+
+@prop
+def StallCheese():
+    def goods(M, r):
+        for i in range(3):
+            x = -.95 + i * .5
+            M.cyl((x, .88, -.15), (x, 1.02, -.15), .2, 'Yellow', n=26); M.cyl((x, 1.02, -.15), (x, 1.13, -.15), .16, 'Cream', n=24)
+            M.cyl((x, .88, .3), (x, 1.12, .3), .19, 'WoodPale', n=24)
+        for i in range(7):
+            M.cyl((.45 + i * .13, 1.95, .2), (.45 + i * .13, 1.5 + .06 * (i % 3), .2), .04, 'FabricRed', n=12); M.ball((.45 + i * .13, 1.5 + .06 * (i % 3), .2), .04, 'FabricRed', 9, 6)
+        M.cyl((.4, 1.96, .2), (1.3, 1.96, .2), .015, 'Iron', n=6); M.box((.82, .92, -.1), (.8, .06, .5), 'WoodPale', .02)
+        for i in range(4):
+            M.ball((.55 + i * .18, 1.0, -.1 + .1 * (i % 2)), (.1, .07, .17), 'Orange', 14, 9)
+    return stall_('StallCheese', 'Red', 'FabricCream', goods, 'SAPORI')
+
+
+@prop
+def StallFlower():
+    def goods(M, r):
+        for i in range(9):
+            x, z = -1.05 + i % 5 * .52 + (i // 5) * .26, -.22 + i // 5 * .5
+            M.lathe((x, .88, z), [(.11, 0), (.15, .24), (.135, .24)], 'Steel', 16)
+            c = ['Pink', 'Yellow', 'White', 'Red', 'Purple'][i % 5]
+            for k in range(12):
+                a, q = k * 2.4, .16 * (k / 12) ** .5
+                M.cyl((x, 1.05, z), (x + q * m.cos(a), 1.36 + .05 * (k % 3), z + q * m.sin(a)), .007, 'Leaf0', n=4); M.ball((x + q * m.cos(a), 1.38 + .05 * (k % 3), z + q * m.sin(a)), (.055, .045, .055), c, 9, 6)
+    return stall_('StallFlower', 'Pink', 'White', goods, 'FIORI')
+
+
+@prop
+def StallBooks():
+    def goods(M, r):
+        for j in range(2):
+            x = -1.15
+            while x < 1.1:
+                w, h = r.uniform(.035, .07), r.uniform(.22, .32)
+                M.box((x + w / 2, .89 + h / 2, -.15 + j * .45), (w * .94, h, .2), r.choice(['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Cream', 'Teal', 'FabricDark']), .006)
+                x += w
+        for i in range(5):
+            cover(M, -.9 + i * .45, 1.42, .3, .3, .38, 200 + i)
+    return stall_('StallBooks', 'Blue', 'FabricCream', goods, 'LIBRI')
 
 
 @prop

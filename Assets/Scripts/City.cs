@@ -193,7 +193,7 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
  }
 /// <summary>Strade, marciapiedi e lotti; oltre comincia la collina, dove si corre bene solo sulla strada bianca.</summary>
  public static bool Paved(Vector3 p)=>p.x<East;
- public const float East=268,Rise=4,Top=5;
+ public const float East=286,Rise=4,Top=5;
  static Layout.Pad[] pads;static Layout.Stair[] stairs;
  /// <summary>Rampa quasi lineare con attacchi dolci, uguale a terrain.ease.</summary>
  static float Ease(float t){const float q=.2f;return t<=0?0:t>=1?1:t<q?t*t/(2*q*(1-q)):t>1-q?1-(1-t)*(1-t)/(2*q*(1-q)):(t-q/2)/(1-q);}

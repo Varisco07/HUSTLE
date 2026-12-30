@@ -145,6 +145,11 @@ POSES = {
     'Grip': dict(index=(38, 34, 20, -13), middle=(44, 36, 20, -3), ring=(43, 36, 22, 7), little=(38, 36, 22, 18), thumb=(34, 20, 16, 6)),
     # impugnatura vera attorno a una lattina: dita avvolte, pollice opposto
     'Hold': dict(index=(44, 56, 34, -5), middle=(48, 58, 36, -1), ring=(50, 58, 36, 3), little=(50, 56, 36, 8), thumb=(52, 26, 24, -4)),
+    # pugno chiuso attorno a un manico sottile
+    'Fist': dict(index=(66, 88, 52, -3), middle=(68, 90, 54, 0), ring=(70, 90, 54, 2), little=(70, 88, 54, 6), thumb=(60, 38, 40, -6)),
+    # chiave fra pollice e fianco dell'indice; panino: dita larghe da un lato, pollice dall'altro
+    'Lateral': dict(index=(46, 70, 40, 0), middle=(62, 80, 46, 0), ring=(66, 82, 48, 1), little=(68, 82, 48, 3), thumb=(20, 22, 26, 12)),
+    'Wide': dict(index=(26, 36, 24, -7), middle=(30, 38, 26, -2), ring=(32, 38, 26, 4), little=(32, 36, 26, 11), thumb=(34, 16, 12, 2)),
     'Point': dict(index=(6, 6, 4, 0), middle=(66, 82, 44, 0), ring=(70, 84, 46, 0), little=(70, 82, 46, 0), thumb=(38, 30, 26, 12)),
     'Pinch': dict(index=(46, 48, 24, 4), middle=(38, 46, 24, 0), ring=(30, 34, 20, 0), little=(24, 28, 16, 2), thumb=(34, 24, 20, 14)),
 }
@@ -166,7 +171,7 @@ def bank_hand(mats):
 def raw_hand(path):
     """Mano in formato proprio: triangoli e una serie di punti per posa. Il gioco miscela le pose da solo."""
     M, owner = hand_mesh('Hand', 5200)
-    keys = ['Rest', 'Grip', 'Point', 'Pinch', 'Hold']
+    keys = ['Rest', 'Grip', 'Point', 'Pinch', 'Hold', 'Fist', 'Lateral', 'Wide']
     v0 = np.array(M.v, float)
     tri = {}
     for f, k in zip(M.f, M.mat):

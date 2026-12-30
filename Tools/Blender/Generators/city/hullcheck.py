@@ -26,7 +26,7 @@ def top(x, z):
 r = random.Random(4)
 empty = wrong = n = 0
 for _ in range(2500):
-    x, z = r.uniform(-64, 326), r.uniform(-50, 102)
+    x, z = r.uniform(-64, 344), r.uniform(-50, 102)
     if T.WATER.buffer(1).contains(T.Point(x, z)) or 73 < x < 128 and z > 47 and abs(z - 66) > 5.5 or abs(x) < 6 and -27 < z < 18:
         continue
     walk = x > T.EAST or T.padded(x, z) or 70 < x < 140.3 and 4.5 < abs(z - 22) < 6.1 or 74 < x < 127.4 and 4.55 < abs(z - 66) < 5.9

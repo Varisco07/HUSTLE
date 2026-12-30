@@ -98,6 +98,8 @@ public class StreetTest {
   // luna park: martello e barattoli si lasciano sempre; mano con le dita vere
   t.Send("win 60");foreach(var kind in new[]{"forza","tiro"}){t.TryFair(kind);yield return new WaitForSeconds(.5f);Assert.True(t.AtFair,kind);c=new Controls{use=true};yield return null;c=default;yield return new WaitForSeconds(.6f);c=new Controls{escape=true};yield return null;c=default;yield return null;Assert.False(t.AtFair,kind);Assert.False(s.player.busy,kind);}
   Assert.NotNull(Resources.Load<TextAsset>("City/Hand"));foreach(var n in new[]{"Acqua","Cascata","Nuvola"}){var sh=Resources.Load<Shader>(n);Assert.NotNull(sh,n);Assert.True(sh.isSupported,n+" non compila");}
+  // ogni oggetto in vendita ha la sua presa e il suo modello
+  foreach(var q in Shelves.All)if(q.Id!="pasta"){Assert.True(HandPair.Ways.ContainsKey(q.Id),q.Id);Assert.NotNull(Resources.Load<GameObject>("City/Models/Food_"+q.Id),q.Id);}
   // terza persona visibile, cibo in mano, seduta, tavolini della banda
   s.player.Teleport(new Vector3(0,.3f,-20),0);yield return new WaitForSeconds(.4f);c=new Controls{view=true};yield return null;c=default;yield return new WaitForSeconds(.3f);var me=GameObject.Find("Il mio omino");Assert.NotNull(me);Assert.True(me.transform.GetChild(0).gameObject.activeSelf,"omino nascosto");c=new Controls{view=true};yield return null;c=default;yield return null;
   t.Send("win 100");t.Send("buy panino");int slot=t.sim.Belt.IndexOf("panino")+1;Assert.Greater(slot,0);c=new Controls{slot=slot};yield return null;c=default;yield return new WaitForSeconds(3.4f);Assert.AreEqual(0,t.sim.Held("panino"),"panino");

@@ -16,7 +16,7 @@ dg = bpy.context.evaluated_depsgraph_get()
 d = json.loads((surfaces.OUT / 'Layout.json').read_text())
 eyes = [(p['x'], T.base(p['x'], p['z']) + 1.62, p['z']) for p in d['nodes']] + [(a['x'], T.base(a['x'], a['z']) + 1.62, a['z']) for a in d['acts']]
 # lungo ogni strada e su tutto il piano, ogni 7 metri dove si cammina
-for i in range(-52, 327, 7):
+for i in range(-52, 345, 7):
     for j in range(-48, 103, 7):
         try:
             y = T.base(i, j)

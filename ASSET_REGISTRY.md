@@ -53,3 +53,6 @@ Nuovi o rifatti: mazzo, ruota, panno e rulli stampati (felts.py), fiche, dado, l
 
 ## 0.12
 Nuovi o rifatti: scogliera con grotta, cascata, tre nuvole, lettino, magazzini della banchina, bougainvillea, baracconi e pennoni del luna park, barattolo, martello, zucchero filato, mela caramellata, mano in formato proprio, tre shader. Tutti originali.
+
+## 0.13
+Nuovi o rifatti: sperone roccioso in un solo volume, quattro bancarelle, oggetti da tenere in mano per ogni prodotto, tre pose della mano. Tutti originali.

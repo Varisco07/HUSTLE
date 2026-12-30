@@ -98,7 +98,7 @@ while todo:
     c = todo.pop()
     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         e = (c[0] + a, c[1] + b)
-        if e in seen or not -72 < e[0] * q < 340 or not -60 < e[1] * q < 112 or T.LAND.contains(T.Point(e[0] * q, e[1] * q)) is False or hit(e[0] * q, e[1] * q, .3):
+        if e in seen or not -72 < e[0] * q < 358 or not -60 < e[1] * q < 112 or T.LAND.contains(T.Point(e[0] * q, e[1] * q)) is False or hit(e[0] * q, e[1] * q, .3):
             continue
         seen.add(e); todo.append(e)
 for a in d['acts']:
@@ -143,7 +143,7 @@ for i in d['items']:
         bad += 1
         print('BANCHINA', i['m'], i['x'], i['z'], i['y'])
 x = [a * q for a, _ in seen]; z = [b * q for _, b in seen]
-if min(x) < -68 or max(x) > 332 or min(z) < -55 or max(z) > 106:
+if min(x) < -68 or max(x) > 350 or min(z) < -55 or max(z) > 106:
     bad += 1
     print('CONFINE APERTO')
 print('area', round(min(x)), round(max(x)), round(min(z)), round(max(z)), 'celle', len(seen), 'zone', len([z for z in zones if len(z) > 20]), 'problemi', bad)

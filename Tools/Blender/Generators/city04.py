@@ -108,7 +108,7 @@ for k, f in props.ALL.items():
 new['food'] = digest('kit.py', 'icons.py')
 if old.get('food') != new['food']:
     for k in icons.FOOD:
-        M = getattr(icons, k)()
+        M = getattr(icons, icons.FOOD[k])()
         M.name = 'Food_' + k
         bake(M)
 if old.get('prop') != new['prop']:

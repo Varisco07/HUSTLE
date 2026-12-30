@@ -95,25 +95,39 @@ public partial class Town {
   Ui.Text(Ui.W/2-400,Ui.H*.46f,Screens.Week[(sim.Day-1)%7]+", giorno "+sim.Day,46,Ui.A(Ui.Ivory,k*(napped?1:0)),true,TextAnchor.MiddleCenter,800);Ui.Text(Ui.W/2-400,Ui.H*.46f+58,"Le sette in punto",19,Ui.A(Ui.Gold,k*(napped?1:0)),true,TextAnchor.MiddleCenter,800);
  }
  // ---------------------------------------------------------------- cibo e bevande in mano
- string snack;float snackAge;Transform snackView;HandPair palm;Transform rig;static readonly HashSet<string> sips=new HashSet<string>{"coffee","spritz","energy","camomilla"};
+ string snack,shown0,bought;float snackAge,shownAge;Transform snackView;HandPair palm;Transform rig;static readonly HashSet<string> sips=new HashSet<string>{"coffee","spritz","energy","camomilla"};
  const float Bite=2.7f;
- void Eat(string id){
-  if(snack!=null||sim.Held(id)<1)return;snack=id;snackAge=0;Sound.Play("tocco",.5f);var eye=player.eye.transform;
-  if(!rig){rig=new GameObject("Mani in vista").transform;rig.SetParent(eye,false);palm=new HandPair(rig,city);palm.Tint(Look.Tone(Look.Skins[look.skin]),Look.Tone(Look.Tops[look.top]));}
-  var o=city.Spawn("Food_"+id,rig,Vector3.zero,0,.075f);foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;snackView=o.transform;if(self)self.Hold(city.Spawn("Food_"+id,transform,Vector3.zero,0,.07f));
+ /// <summary>Quanto il boccone sta sopra la mano: bicchieri poco, dolci sullo stecco molto.</summary>
+ static float Lift(string id)=>id switch{"filato"=>.15f,"mela"=>.1f,"camomilla"=>.03f,"spritz"=>.125f,"gomme"=>.03f,_=>.062f};
+ /// <summary>Prepara la mano e ci mette l'oggetto, nel punto e col verso giusto per quella forma.</summary>
+ bool Grasp(string id){
+  if(!HandPair.Ways.TryGetValue(id,out var w))return false;Release();var eye=player.eye.transform;
+  if(!rig){rig=new GameObject("Mani in vista").transform;rig.SetParent(eye,false);palm=new HandPair(rig,city);}palm.Tint(Look.Tone(Look.Skins[look.skin]),Look.Tone(Look.Tops[look.top]));palm.Tip=0;
+  snackView=new GameObject("Oggetto in mano").transform;snackView.SetParent(rig,false);var o=city.Spawn("Food_"+id,snackView,Vector3.zero,0,w.size).transform;o.localRotation=Quaternion.Euler(w.turn);var at=w.two?new Vector3(0,w.at.y,w.at.z):w.at;o.localPosition=-(o.localRotation*(at*w.size));
+  foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;if(self)self.Hold(city.Spawn("Food_"+id,transform,Vector3.zero,0,w.size*.9f));return true;
  }
+ /// <summary>Una o due mani sull'oggetto, ognuna con la presa giusta per la sua forma.</summary>
+ void Carry(string id,Vector3 p,Quaternion q,float dt){
+  var w=HandPair.Ways[id];float span=HandPair.Span(w);bool known=HandPair.Styles.TryGetValue(w.grip,out var style);palm.Show(true);if(!w.two)palm.hands[0].gameObject.SetActive(false);
+  for(int i=w.two?0:1;i<2;i++){int s=i*2-1;var arm=known?style.arm:new Vector3(.4f,-.6f,-.02f);palm.Drive(i,p+q*new Vector3(span*s,0,0),w.grip,p+new Vector3(arm.x*s,arm.y,arm.z-.48f),dt,60);}
+ }
+ void Release(){if(snackView)Destroy(snackView.gameObject);snackView=null;palm?.Show(false);shown0=null;if(self){self.eating=0;self.Hold(null);}}
+ void Eat(string id){if(snack!=null||sim.Held(id)<1||!Grasp(id))return;snack=id;snackAge=0;Sound.Play("tocco",.5f);}
+ /// <summary>Mostra per un attimo ciò che si è appena comprato o preso dalla barra.</summary>
+ void Present(string id){if(snack!=null||id==null||!Grasp(id))return;shown0=id;shownAge=0;Sound.Play("tocco",.4f);}
  void SnackTick(float dt){
+  if(shown0!=null&&snack==null){
+   shownAge+=dt;float a=Mathf.SmoothStep(0,1,shownAge*3.6f)*(1-Mathf.SmoothStep(0,1,(shownAge-1.75f)*4)),turn=Mathf.Sin(shownAge*2.2f)*3;var way=HandPair.Ways[shown0];bool hang=way.grip==HandPair.Grip.Cup||way.grip==HandPair.Grip.Case||shown0=="loot",out3=Third;rig.gameObject.SetActive(!out3);
+   var p=Vector3.Lerp(new Vector3(.26f,-.56f,.42f),new Vector3(way.two?0:.13f,hang?-.12f:shown0=="giornale"?-.3f:-.17f,way.two?.56f:.5f),a);snackView.localPosition=p;snackView.localRotation=Quaternion.Euler(0,turn,0);Carry(shown0,p,snackView.localRotation,dt);if(self)self.eating=.28f*a;if(shownAge>2.1f)Release();return;
+  }
   if(snack==null)return;float before=snackAge;snackAge+=dt;bool sip=sips.Contains(snack);float t=snackAge/Bite;
   // sale, tre sorsi o tre morsi, scende
   float up=Mathf.SmoothStep(0,1,t*4.5f)*(1-Mathf.SmoothStep(0,1,(t-.86f)*7)),beat=Mathf.Clamp01((t-.2f)/.62f)*3,near1=Mathf.Pow(Mathf.Abs(Mathf.Sin(beat*Mathf.PI)),.6f)*(t>.2f&&t<.82f?1:0);
   if(Mathf.FloorToInt(Mathf.Clamp01((before/Bite-.2f)/.62f)*3+.5f)<Mathf.FloorToInt(beat+.5f))Sound.Play(sip?"bicchiere":"striscio",.3f);
-  var rest=new Vector3(.24f,-.5f,.44f);var hold=Vector3.Lerp(rest,new Vector3(.12f,-.17f,.45f),up);hold=Vector3.Lerp(hold,new Vector3(.02f,sip?-.115f:-.09f,.29f),near1);
-  bool third=Third||!player.eye;rig.gameObject.SetActive(!third);
-  if(snackView){float tip=(sip?-44:-12)*near1;palm.Tip=tip;snackView.localRotation=Quaternion.Euler(tip,sip?0:-20,0);snackView.localPosition=hold-snackView.localRotation*new Vector3(0,.052f,0);if(!sip)snackView.localScale=Vector3.one*.075f*Mathf.Lerp(1,.45f,Mathf.Floor(beat+.5f)/3);}
-  palm.Show(true);palm.hands[0].gameObject.SetActive(false);palm.Drive(1,hold,HandPair.Grip.Hold,new Vector3(.4f,-.6f,-.02f),dt,60);
-  if(self){self.eating=Mathf.Max(up*.35f,near1);}
-  if(t<1)return;string id=snack;snack=null;if(snackView)Destroy(snackView.gameObject);palm.Show(false);if(self){self.eating=0;self.Hold(null);}
-  Send("eat "+id);if(id=="energy")boostLeft=120;
+  bool pair=HandPair.Ways[snack].two;var rest=new Vector3(pair?0:.24f,-.52f,.46f);var hold=Vector3.Lerp(rest,new Vector3(pair?0:.12f,-.16f,.48f),up);hold=Vector3.Lerp(hold,new Vector3(pair?0:snack=="camomilla"?.1f:.025f,-.055f-Lift(snack),.31f),near1);
+  rig.gameObject.SetActive(!Third);float tip=(sip?-44:-14)*near1;palm.Tip=tip;if(snackView){snackView.localPosition=hold;snackView.localRotation=Quaternion.Euler(tip,0,0);if(!sip)snackView.localScale=Vector3.one*Mathf.Lerp(1,.5f,Mathf.Floor(beat+.5f)/3);}
+  Carry(snack,hold,Quaternion.Euler(tip,0,0),dt);if(self)self.eating=Mathf.Max(up*.35f,near1);
+  if(t<1)return;string id=snack;snack=null;Release();Send("eat "+id);if(id=="energy")boostLeft=120;
  }
  // ---------------------------------------------------------------- acqua
  void Drowned(){Stand();if(driving)Leave();player.Teleport(new Vector3(0,.3f,-46),0);curtain="Bagno fuori stagione";prize="Ti risvegli nella grotta, coi vestiti stesi";curtainAge=0;soaked=1.6f;Sound.Play("striscio",.9f);}

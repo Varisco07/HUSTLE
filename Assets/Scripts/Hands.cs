@@ -2,12 +2,39 @@ using UnityEngine;
 namespace Hustle {
 /// <summary>Coppia di mani del banco con pose miscelate. Condivisa dai due tavolini.</summary>
 public class HandPair {
- public enum Grip{Rest,Cup,Point,Pinch,Hold}
+ public enum Grip{Rest,Cup,Point,Pinch,Hold,Fist,Show,Stem,Case,Bite,Snack,Key,Sheet}
  /// <summary>Inclinazione della presa: il bicchiere alla bocca si piega insieme alla mano.</summary>
  public float Tip;
+ /// <summary>Un modo di tenere: forma delle dita, dove punta la mano, dove guarda il dorso, punto della presa e spalla.</summary>
+ public readonly struct Style {public readonly int shape;public readonly Vector3 fore,back,at,arm;public Style(int s,float a,float b,float c,float d,float e,float f,float g,float h,float i,float j,float k,float l){shape=s;fore=new Vector3(a,b,c);back=new Vector3(d,e,f);at=new Vector3(g,h,i);arm=new Vector3(j,k,l);}}
+ /// <summary>Forme: 0 riposo, 1 da sopra, 2 indice, 3 punta delle dita, 4 lattina, 5 pugno, 6 pollice sul pulsante, 7 panino.</summary>
+ public static readonly System.Collections.Generic.Dictionary<Grip,Style> Styles=new System.Collections.Generic.Dictionary<Grip,Style>{
+  {Grip.Hold,new Style(4,-.55f,.18f,.8f,.8f,.12f,.55f,0,-.052f,.078f,.4f,-.6f,-.02f)},
+  {Grip.Fist,new Style(5,-.55f,.18f,.8f,.8f,.12f,.55f,0,-.036f,.070f,.4f,-.6f,-.02f)},
+  {Grip.Show,new Style(3,-.42f,.86f,.28f,.35f,-.12f,.9f,-.036f,-.046f,.108f,.34f,-.7f,.1f)},
+  {Grip.Stem,new Style(3,-.62f,.10f,.75f,.75f,.10f,.62f,-.036f,-.046f,.108f,.4f,-.6f,-.02f)},
+  {Grip.Case,new Style(5,-.10f,-.10f,1f,.05f,1f,.10f,0,-.036f,.070f,.36f,.02f,-.25f)},
+  {Grip.Bite,new Style(7,-.62f,.34f,.70f,.62f,-.42f,.66f,-.01f,-.060f,.080f,.36f,-.62f,.02f)},
+  {Grip.Snack,new Style(1,-.50f,.72f,.42f,.50f,-.15f,.85f,-.01f,-.050f,.090f,.36f,-.68f,.08f)},
+  {Grip.Key,new Style(6,-.50f,.25f,.80f,.80f,.05f,.55f,-.050f,-.032f,.078f,.4f,-.6f,-.02f)},
+  {Grip.Sheet,new Style(3,-.30f,.80f,.45f,.40f,-.25f,.86f,-.036f,-.046f,.108f,.34f,-.66f,.08f)}};
+ /// <summary>Come si tiene un oggetto: scala, punto del modello nella presa, rotazione, stile. two: la sinistra tiene il punto speculare.</summary>
+ public readonly struct Way {public readonly float size;public readonly Vector3 at,turn;public readonly Grip grip;public readonly bool two;public Way(float s,float x,float y,float z,float a,float b,float c,Grip g,bool both=false){size=s;at=new Vector3(x,y,z);turn=new Vector3(a,b,c);grip=g;two=both;}}
+ public static readonly System.Collections.Generic.Dictionary<string,Way> Ways=new System.Collections.Generic.Dictionary<string,Way>{
+  {"coffee",new Way(.075f,0,.74f,0,0,0,0,Grip.Hold)},{"energy",new Way(.074f,0,.8f,0,0,20,0,Grip.Hold)},
+  {"spritz",new Way(.1f,0,.55f,0,0,0,0,Grip.Stem)},{"camomilla",new Way(.09f,.85f,.4f,0,0,0,0,Grip.Fist)},
+  {"panino",new Way(.085f,.72f,.5f,0,0,0,0,Grip.Bite,true)},{"cornetto",new Way(.085f,.52f,.56f,.2f,0,0,58,Grip.Snack)},{"gomme",new Way(.06f,.3f,.35f,.45f,0,0,0,Grip.Show)},
+  {"filato",new Way(.13f,0,.36f,0,0,0,0,Grip.Stem)},{"mela",new Way(.105f,0,.42f,0,0,0,0,Grip.Stem)},{"fiori",new Way(.17f,0,.3f,0,0,0,0,Grip.Fist)},
+  {"giornale",new Way(.2f,.6f,-.13f,-.86f,-78,0,0,Grip.Sheet,true)},{"gratta",new Way(.085f,.5f,.3f,.3f,0,0,0,Grip.Show)},{"deck",new Way(.085f,.1f,.3f,.3f,0,0,0,Grip.Show)},
+  {"kit",new Way(.16f,0,1.38f,0,0,0,0,Grip.Case)},{"loot",new Way(.16f,0,1.42f,0,0,0,0,Grip.Fist)},{"cups",new Way(.1f,0,1.2f,0,0,0,0,Grip.Cup)},
+  {"magnet",new Way(.085f,.3f,.35f,0,0,0,0,Grip.Show)},{"horn",new Way(.085f,0,1.9f,0,0,0,0,Grip.Show)},{"orologio",new Way(.08f,0,.25f,0,0,0,0,Grip.Show)},{"anello",new Way(.055f,0,.12f,0,0,0,0,Grip.Show)},{"gemelli",new Way(.07f,-.35f,.35f,0,0,0,0,Grip.Show)},
+  {"collana",new Way(.13f,.72f,1.35f,0,0,0,0,Grip.Sheet,true)},{"dente",new Way(.06f,0,.3f,0,0,0,0,Grip.Show)},{"spilla",new Way(.07f,0,.3f,0,0,0,0,Grip.Show)},
+  {"crowbar",new Way(.24f,-.1f,.83f,0,0,0,42,Grip.Fist)},{"cutter",new Way(.12f,-.1f,.6f,0,0,0,0,Grip.Stem)},{"key",new Way(.08f,0,1.45f,-.1f,62,115,0,Grip.Key)}};
+ /// <summary>Distanza fra il centro dell'oggetto e la mano destra, quando lo si tiene in due.</summary>
+ public static float Span(Way w)=>w.two?Mathf.Abs(w.at.x)*w.size:0;
  public readonly Transform[] hands=new Transform[2];
  readonly Transform[] sleeves=new Transform[2];
- readonly Mesh[] skins=new Mesh[2];readonly float[,] seen=new float[2,5];
+ readonly Mesh[] skins=new Mesh[2];readonly float[,] seen=new float[2,8];
  /// <summary>Punti della mano per ogni posa, letti una volta sola da Hand.bytes.</summary>
  static Vector3[][] shapes;static int[] skinTris,nailTris;static Vector3[] blend;
  static bool Load(){
@@ -16,13 +43,13 @@ public class HandPair {
   skinTris=new int[s];for(int i=0;i<s;i++)skinTris[i]=r.ReadInt32();nailTris=new int[q];for(int i=0;i<q;i++)nailTris[i]=r.ReadInt32();blend=new Vector3[n];shapes=all;return true;
  }
  void Shape(int i){
-  bool same=true;for(int k=0;k<5;k++)if(Mathf.Abs(seen[i,k]-weights[i,k])>.004f)same=false;if(same||!skins[i])return;float sum=0;for(int k=0;k<5;k++){seen[i,k]=weights[i,k];sum+=Mathf.SmoothStep(0,1,weights[i,k]);}if(sum<=0)return;
-  for(int v=0;v<blend.Length;v++)blend[v]=Vector3.zero;for(int k=0;k<5;k++){float w=Mathf.SmoothStep(0,1,weights[i,k])/sum;if(w<=0)continue;var from=shapes[k];for(int v=0;v<blend.Length;v++)blend[v]+=from[v]*w;}
+  bool same=true;for(int k=0;k<8;k++)if(Mathf.Abs(seen[i,k]-weights[i,k])>.004f)same=false;if(same||!skins[i])return;float sum=0;for(int k=0;k<8;k++){seen[i,k]=weights[i,k];sum+=Mathf.SmoothStep(0,1,weights[i,k]);}if(sum<=0)return;
+  for(int v=0;v<blend.Length;v++)blend[v]=Vector3.zero;for(int k=0;k<8;k++){float w=Mathf.SmoothStep(0,1,weights[i,k])/sum;if(w<=0)continue;var from=shapes[k];for(int v=0;v<blend.Length;v++)blend[v]+=from[v]*w;}
   skins[i].vertices=blend;skins[i].RecalculateNormals();skins[i].RecalculateBounds();
  }
- readonly float[,] weights=new float[2,5];
+ readonly float[,] weights=new float[2,8];
  // punto fra pollice e indice, nello spazio della mano, che deve coincidere con la presa
- static readonly Vector3[] hold={Vector3.zero,new Vector3(0,-.047f,.079f),new Vector3(-.034f,-.004f,.172f),new Vector3(-.036f,-.046f,.108f),new Vector3(0,-.052f,.078f)};
+ static readonly Vector3[] hold={Vector3.zero,new Vector3(0,-.047f,.079f),new Vector3(-.034f,-.004f,.172f),new Vector3(-.036f,-.046f,.108f),new Vector3(0,-.052f,.078f),new Vector3(0,-.036f,.070f),new Vector3(-.036f,-.046f,.108f)};
  public HandPair(Transform parent,City city){
   for(int i=0;i<2;i++){
    hands[i]=new GameObject(i==0?"Mano sinistra":"Mano destra").transform;hands[i].SetParent(parent,false);
@@ -40,15 +67,14 @@ public class HandPair {
  /// <summary>Porta la presa sul punto, con l'avambraccio diretto verso la spalla fuori campo.</summary>
  public void Drive(int i,Vector3 target,Grip grip,Vector3 shoulder,float dt,float follow=18){
   int side=i*2-1;var h=hands[i];
-  for(int k=0;k<5;k++)weights[i,k]=Mathf.MoveTowards(weights[i,k],k==(int)grip?1:0,dt*7);
+  for(int k=0;k<8;k++)weights[i,k]=Mathf.MoveTowards(weights[i,k],k==(Styles.TryGetValue(grip,out var kind)?kind.shape:(int)grip)?1:0,dt*7);
   Shape(i);
   var forward=target-shoulder;
   float pitch=grip==Grip.Cup?21:grip==Grip.Pinch?24:grip==Grip.Point?20:8;
   float yaw=Mathf.Atan2(forward.x,forward.z)*Mathf.Rad2Deg*.55f;
   var look=Quaternion.Euler(pitch,yaw,side*(grip==Grip.Rest?-9:-4));
-  // impugnatura: palmo di lato, pollice in alto, dita avvolte attorno al cilindro
-  if(grip==Grip.Hold)look=Quaternion.Euler(Tip,0,0)*Quaternion.LookRotation(new Vector3(-.55f*side,.18f,.8f),new Vector3(.8f*side,.12f,.55f));
-  var grab=hold[(int)grip]*1.12f;grab.x*=side;
+  Vector3 grab;if(Styles.TryGetValue(grip,out var way)){look=Quaternion.Euler(Tip,0,0)*Quaternion.LookRotation(new Vector3(way.fore.x*side,way.fore.y,way.fore.z),new Vector3(way.back.x*side,way.back.y,way.back.z));grab=way.at*1.12f;}
+  else grab=hold[(int)grip]*1.12f;grab.x*=side;
   var wrist=target-look*grab;
   float t=1-Mathf.Exp(-follow*dt);
   h.localPosition=Vector3.Lerp(h.localPosition,wrist,t);h.localRotation=Quaternion.Slerp(h.localRotation,look,t);

@@ -13,11 +13,11 @@ from kit import Mesh, rounded
 ROAD, WALK, HI, BH = 4.5, .14, 5.0, 4.0  # HI = Riva alta, BH = Borgo alto
 SIDE = 3.4                       # larghezza del marciapiede
 QUAY = 140.3                     # fra banchina bassa e strada alta
-EAST = 268                       # dove comincia la collina
+EAST = 286                       # dove comincia la collina
 FALL = 90                        # ascissa della cascata
 TERRACE, STEP = -5.0, 47.2       # muri fra parte alta e bassa: Riva, Borgo
 N = dict(A=(-44, -30), B=(44, -30), C=(44, 22), D=(0, 22), E=(-44, 22), F=(0, 66), G=(54, 66),
-         H=(148, 22), T=(148, 66), K=(200, 28), R=(194, 66), L=(244, 18))
+         H=(148, 22), T=(148, 66), K=(215, 29), R=(211, 66), L=(262, 18))
 
 
 def bend(pts, r):
@@ -43,11 +43,11 @@ ROADS = {
     'ED': [N['E'], N['D']], 'DC': [N['D'], N['C']], 'DF': [N['D'], N['F']], 'EF': bend([N['E'], (-44, 66), N['F']], 27), 'FG': [N['F'], N['G']], 'CG': [N['C'], N['G']],
     'CH': [N['C'], N['H']], 'GT': [N['G'], N['T']],
     'HT': [N['H'], N['T']], 'HK': [N['H'], N['K']], 'KL': [N['K'], N['L']], 'KR': [N['K'], N['R']], 'TR': [N['T'], N['R']],
-    'RL': bend([N['R'], (228, 66), (250, 44), N['L']], 16), 'HS': bend([N['H'], (148, -31), (192, -36)], 18), 'SL': bend([(192, -36), (229, -30), N['L']], 15)}
+    'RL': bend([N['R'], (246, 66), (268, 44), N['L']], 16), 'HS': bend([N['H'], (148, -31), (192, -36)], 18), 'SL': bend([(192, -36), (246, -30), N['L']], 15)}
 CROSSES = (('E', 'EA ED EF'), ('D', 'ED DC DF'), ('C', 'DC AC CG CH'), ('F', 'EF FG DF'), ('G', 'FG CG GT'),
            ('H', 'CH HT HK HS'), ('T', 'GT HT TR'), ('R', 'TR RL KR'), ('K', 'HK KL KR'), ('L', 'KL RL SL'))
 LOOPS = ('EA AC CG FG EF', 'EA AC DC ED', 'ED DF EF', 'DC CG FG DF', 'CH HT GT CG', 'HS SL RL TR HT', 'HS SL KL HK', 'HK KR TR HT', 'KL RL KR')
-MIDWAY = ((0, -30), (-26, -30), (-44, -10), (178, -34), (212, -32), (148, 44))  # altri attraversamenti
+MIDWAY = ((0, -30), (-26, -30), (-44, -10), (178, -34), (222, -33), (148, 44))  # altri attraversamenti
 
 
 def ease(t):
@@ -156,10 +156,10 @@ def stair_y(x, z):
 
 
 # collina a est: strada bianca a tornanti, spiazzi per le ville e il mulino in cima
-LANE = smooth([(247.6, 10.5), (258, 6), (268, 2), (280, 8), (288, 20), (281, 31), (276, 41), (285, 50), (299, 47), (309, 36), (312, 22), (305, 12), (296, 25), (297, 33)], 8)
+LANE = smooth([(265.6, 10.5), (276, 6), (286, 2), (298, 8), (306, 20), (299, 31), (294, 41), (303, 50), (317, 47), (327, 36), (330, 22), (323, 12), (314, 25), (315, 33)], 8)
 LANE_Y = [4.3, 3.9, 4.2, 6.2, 8.4, 10, 11.3, 12.8, 14.4, 15.6, 16.8, 17.8, 19.2, 20]
-FOOT = smooth([(281, 31), (270, 42), (264, 52), (259, 61)], 6)
-VILLAS = ((275.5, 18.5, 7.6, 7.5), (292, 58.5, 14.2, 7.5), (318.5, 29.5, 16.4, 7), (298, 28, 20, 8.5))  # x, z, quota, raggio
+FOOT = smooth([(299, 31), (288, 42), (282, 52), (277, 61)], 6)
+VILLAS = ((293.5, 18.5, 7.6, 7.5), (310, 58.5, 14.2, 7.5), (336.5, 29.5, 16.4, 7), (316, 28, 20, 8.5))  # x, z, quota, raggio
 _lane, _foot = LineString(LANE), LineString(FOOT)
 _lane_s = [_lane.project(Point(p)) for p in LANE[::8]]
 
@@ -169,13 +169,13 @@ def lane_y(s):
 
 
 _lane_s[-1] = _lane.length
-FOOT_Y = (lane_y(_lane.project(Point(281, 31))), HI)
+FOOT_Y = (lane_y(_lane.project(Point(299, 31))), HI)
 
 
 def hill(x, z):
     """Superficie della collina oltre x = EAST."""
     e = ease((x - EAST) / 12)
-    h = slope(z) + WALK - .02 + e * (15.5 * m.exp(-((x - 298) / 25) ** 2 - ((z - 32) / 30) ** 2) + 1.6 * m.sin(x * .13 + 1) * m.cos(z * .11)) * ease((328 - x) / 14)
+    h = slope(z) + WALK - .02 + e * (15.5 * m.exp(-((x - 316) / 25) ** 2 - ((z - 32) / 30) ** 2) + 1.6 * m.sin(x * .13 + 1) * m.cos(z * .11)) * ease((346 - x) / 14)
     q = Point(x, z)
     for g, yy, w in ((_foot, lambda s: FOOT_Y[0] + (FOOT_Y[1] + WALK - FOOT_Y[0]) * s / _foot.length, 1.1), (_lane, lane_y, 2.6)):
         d = g.distance(q)
@@ -221,11 +221,11 @@ GREEN = [p for p in (
 inner = unary_union(BORGO).buffer(-SIDE).difference(WATER.buffer(2.6))
 GREEN = [q for g in GREEN for q in parts(soften(g.intersection(inner), 1))] + parts(soften(PARK.buffer(-.6), 1.5))
 RIVA_GREEN = [q for p in RIVA if p is not big for q in parts(soften(p.difference(riva_roads.buffer(SIDE + (3.6 if p.bounds[3] > 100 else 0), 8)), 1.2))]
-PLAZA = [box(182.5, 34, 192, 46).intersection(unary_union(RIVA)), box(175, 71.5, 213, 82), box(183, -5, 197, 21).intersection(UPPER)]
+PLAZA = [box(181.6, 31, 207.4, 59.4).intersection(unary_union(RIVA).buffer(-SIDE)), box(175, 71.5, 213, 82), box(183, -5, 197, 21).intersection(UPPER)]
 RIVA_GREEN = [q for g in RIVA_GREEN for q in parts(g.difference(unary_union(PLAZA)))]
 GARDEN = [q for g in (UPPER.difference(PLAZA[2].buffer(.6)).intersection(box(140, TERRACE + .6, 260, 4.6)),) for q in parts(soften(g, 1))]
 GREEN += RIVA_GREEN + GARDEN
-green = unary_union(GREEN + [box(EAST, -60, 340, 120)])
+green = unary_union(GREEN + [box(EAST, -60, 358, 120)])
 
 
 # --------------------------------------------------------------- mesh
@@ -544,11 +544,11 @@ def country():
             skirt(M, [(x, a), (x, b)], lambda x, z: -.1, lambda x, z: stair_y(x, z) + WALK, 'Stone')
     for z in np.arange(-6, 46, 6.5):
         h = slope(z)
-        if h > 1.4 and not 15 < z < 40:
+        if h > 1.4 and z > 40:
             M.box((QUAY - .2, h / 2, z), (.5, h, .9), 'StoneDark', .06)
     paint(M, ('HT', 'HK', 'KL', 'KR', 'TR', 'RL', 'HS', 'SL', 'GT', 'CH'), lambda x, z: x < 128 or x < QUAY and z < 47)
     # collina
-    xs, zs = np.arange(EAST, 334.1, 2.2), np.arange(-60, 112.1, 2.2)
+    xs, zs = np.arange(EAST, 352.1, 2.2), np.arange(-60, 112.1, 2.2)
     H = {(i, j): hill(x, z) for i, x in enumerate(xs) for j, z in enumerate(zs)}
     M.skin = True
     v = [(x, H[i, j], z) for j, z in enumerate(zs) for i, x in enumerate(xs)]
@@ -608,4 +608,4 @@ def lanes():
 
 
 # dove si puo' camminare, per le verifiche
-LAND = unary_union([box(-80, -70, 345, 120).difference(WATER), box(70, 15.9, QUAY, 28.1)] + [box(min(x, x + k * 20.4), z - 1.5, max(x, x + k * 20.4), z + 1.5) for x, z, k in PIERS])
+LAND = unary_union([box(-80, -70, 363, 120).difference(WATER), box(70, 15.9, QUAY, 28.1)] + [box(min(x, x + k * 20.4), z - 1.5, max(x, x + k * 20.4), z + 1.5) for x, z, k in PIERS])

@@ -322,7 +322,8 @@ public sealed class Sim {
    case "use":{ // oggetti dei locali: rendono qualcosa solo un certo numero di volte al giorno
     string id=Arg(1);if(!Uses.All.TryGetValue(id,out var c))return false;bool fresh=Used(id)<c.Max;if(!fresh&&id!="sit"){Say("Per oggi basta così");return false;}if(!Pay(c.Price))return false;Mark("u_"+id);if(!fresh)return true;
     switch(id){
-     case "soda":case "gum":{string food=id=="soda"?"energy":"gomme";Bag[food]=Math.Min(5,Held(food)+1);break;}
+     case "posy":Warm(-.05f);break;
+     case "soda":case "gum":case "fruit":case "bite":{string food=id=="soda"?"energy":id=="gum"?"gomme":id=="fruit"?"mela":"panino";Bag[food]=Math.Min(5,Held(food)+1);break;}
      case "sit":Warm(-.006f);return true;case "wash":Warm(-.03f);Learn(4);break;case "warm":case "fish":Warm(-.02f);break;case "juke":case "dance":case "punch":Learn(5);break;case "lift":chew=Math.Max(chew,3);Learn(6);break;case "luck":chew=Math.Max(chew,5);break;case "spar":Learn(18);break;
      case "paper":Say("Domani: "+PaperOf(Day+1).Title);return true;case "draw":Scratch();return true;case "coin":Learn(2);if(random.Next(100)<7){Gain(25);Say("La fontana restituisce: +$25");return true;}break;
      case "trash":{int v=random.Next(100)<45?1+random.Next(4):0;Gain(v);Say(v>0?"Nel cestino: $"+v:"Solo cartacce");return true;}case "rummage":{int v=random.Next(100)<35?6+random.Next(20):0;Gain(v);Say(v>0?"Sotto un vecchio disco: $"+v:"Polvere e ricordi");return true;}

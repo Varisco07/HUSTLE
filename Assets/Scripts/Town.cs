@@ -165,8 +165,8 @@ public partial class Town:MonoBehaviour {
  void Belt(int i){
   var own=sim.Belt;if(i<0||i>=own.Count)return;string id=own[i];belt=i;beltAge=0;if(Sim.Food.Contains(id)){Eat(id);return;}
   switch(id){
-   case "cups":target="alley";Tell("Banco nel vicolo segnato sulla mappa");break;case "kit":Tell("Il kit si usa da solo al prossimo incidente");break;
-   case "loot":target="pawn";Tell("Il banco dei pegni è segnato sulla mappa");break;case "skate":Board();break;case "key":if(sim.HasPhone){phone.Toggle();phone.App=4;player.busy=true;}break;default:Tell(Screens.ItemName(id)+": serve per i colpi. Guarda i dettagli sul telefono");break;
+   case "cups":Present(id);target="alley";Tell("Banco nel vicolo segnato sulla mappa");break;case "kit":Present(id);Tell("Il kit si usa da solo al prossimo incidente");break;
+   case "loot":Present(id);target="pawn";Tell("Il banco dei pegni è segnato sulla mappa");break;case "skate":Board();break;case "key":if(sim.HasPhone){phone.Toggle();phone.App=4;player.busy=true;}break;default:Present(id);Tell(Screens.ItemName(id)+": serve per i colpi. Guarda i dettagli sul telefono");break;
   }
  }
  void Struck(Vector3 way,float speed){
