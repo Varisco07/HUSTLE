@@ -22,7 +22,7 @@ public class Crowd:MonoBehaviour {
   for(int i=0;i<c.plan.spots.Length;i++){
    var s=c.plan.spots[i];if(s.kind!="clerk")continue;taken[i]=true;
    var look=Look.Any(random);look.style=3;look.extra=0;if(look.sex==0)look.hair=s.place=="pizzeria"?16:2;var w=Make(s.place=="club"?Look.Role("Croupier",random):look,nodes[s.node]);
-   w.clerk=true;w.post=s;w.t.rotation=Quaternion.Euler(0,s.r+180,0);w.body.pose=Puppet.Pose.Use;
+   w.clerk=true;w.post=s;w.t.rotation=Quaternion.Euler(0,s.r+180,0);w.body.pose=Motion.Pose.Use;
   }
   for(int i=0;i<count;i++){
    int z0=zone[0];int n;do n=nodesIn[z0][random.Next(nodesIn[z0].Count)];while(nodes[n].x>74);
@@ -51,7 +51,7 @@ public class Crowd:MonoBehaviour {
    var w=free[i];if(w.spot>=0){taken[w.spot]=false;w.spot=-1;}
    if(w.inside||(w.t.position-center).magnitude>26)Bring(w,center);
    float a=ring[start]*Mathf.Deg2Rad;w.stand=center+new Vector3(Mathf.Sin(a),0,Mathf.Cos(a))*(depth[start]+(float)random.NextDouble()*.15f);
-   w.watch=start;w.here=false;w.wait=0;w.stuck=0;w.body.pose=Puppet.Pose.Stand;Route(w.at,near0,w.path);w.step=0;
+   w.watch=start;w.here=false;w.wait=0;w.stuck=0;w.body.pose=Motion.Pose.Stand;Route(w.at,near0,w.path);w.step=0;
   }
  }
  // chi è lontano riappare dietro l'angolo, mai davanti agli occhi
@@ -67,7 +67,7 @@ public class Crowd:MonoBehaviour {
   if(w.step<w.path.Count)return false;var pos=w.t.position;var d=w.stand-pos;d.y=0;
   if(d.sqrMagnitude>.02f){w.here=false;var dir=d.normalized;pos+=dir*Mathf.Min(d.magnitude,w.pace*1.15f*dt);pos.y=City.Near(pos);w.t.position=pos;w.body.speed=w.pace;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),dt*7);return true;}
   w.here=true;w.body.speed=0;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(stage-pos+Vector3.forward*.001f),dt*5);
-  w.body.pose=mood>0?(joy==(w.watch%3!=0)?Puppet.Pose.Cheer:Puppet.Pose.Stand):w.watch%4==1?Puppet.Pose.Bar:Puppet.Pose.Stand;return true;
+  w.body.pose=mood>0?(joy==(w.watch%3!=0)?Motion.Pose.Cheer:Motion.Pose.Stand):w.watch%4==1?Motion.Pose.Bar:Motion.Pose.Stand;return true;
  }
  // ---------------------------------------------------------------- voci
  public class Line {public Transform who;public string text;public float age,life;}
@@ -121,7 +121,7 @@ public class Crowd:MonoBehaviour {
   foreach(var w in people){
    if(w.clerk||w.watch>=0||(w.t.position-eye).sqrMagnitude<105*105)continue;if(moved++>5)break;
    for(int k=0;k<12;k++){int n=nodesIn[best][random.Next(nodesIn[best].Count)];float d=(nodes[n]-eye).magnitude;var look=nodes[n]-eye;look.y=0;if(d<18||d>95||d<45&&Vector3.Dot(look.normalized,player.forward)>.3f)continue;
-    if(w.spot>=0){taken[w.spot]=false;w.spot=-1;}w.path.Clear();w.step=0;w.at=n;w.wait=.1f;if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);}w.body.pose=Puppet.Pose.Stand;var p=nodes[n];p.y=City.Near(p);w.t.position=p;break;}
+    if(w.spot>=0){taken[w.spot]=false;w.spot=-1;}w.path.Clear();w.step=0;w.at=n;w.wait=.1f;if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);}w.body.pose=Motion.Pose.Stand;var p=nodes[n];p.y=City.Near(p);w.t.position=p;break;}
   }
  }
  void Update(){
@@ -138,7 +138,7 @@ public class Crowd:MonoBehaviour {
     if(w.spot>=0&&!w.inside){var s=city.plan.spots[w.spot];w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.Euler(0,s.r+(s.kind=="sit"?180:0),0),dt*5);}
     if(w.wait<=0){
      if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);w.body.Build(Look.Any(random));}
-     w.body.pose=Puppet.Pose.Stand;Plan(w);
+     w.body.pose=Motion.Pose.Stand;Plan(w);
     }
     continue;
    }
@@ -146,7 +146,7 @@ public class Crowd:MonoBehaviour {
     if(w.spot<0){Plan(w);if(w.path.Count==0)w.wait=1;continue;}
     string kind=city.plan.spots[w.spot].kind;w.wait=6+(float)random.NextDouble()*14;
     if(kind=="home"){w.inside=true;w.body.gameObject.SetActive(false);}
-    w.body.pose=kind switch{"sit"=>Puppet.Pose.Sit,"wash"=>Puppet.Pose.Use,"slot"=>Puppet.Pose.Use,"table"=>Puppet.Pose.Bar,"bar"=>Puppet.Pose.Bar,"fortuna"=>Puppet.Pose.Use,"buy"=>Puppet.Pose.Use,_=>Puppet.Pose.Stand};
+    w.body.pose=kind switch{"sit"=>Motion.Pose.Sit,"wash"=>Motion.Pose.Use,"slot"=>Motion.Pose.Use,"table"=>Motion.Pose.Bar,"bar"=>Motion.Pose.Bar,"fortuna"=>Motion.Pose.Use,"buy"=>Motion.Pose.Use,_=>Motion.Pose.Stand};
     if(kind=="sit"){ // si siede sulla panchina davanti
      w.t.rotation=Quaternion.Euler(0,city.plan.spots[w.spot].r+180,0);}
     continue;

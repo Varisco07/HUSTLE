@@ -28,12 +28,12 @@ public partial class Town {
   return t.use switch{"!slot"=>"Gioca alla slot","!barber"=>"Siediti dal barbiere","!fashion"=>t.model=="MirrorStand"?"Guardati allo specchio":"Prova qualcosa","!bus"=>"Chiama l'autobus  ·  $5",_=>"Guarda gli scaffali"};
  }
  void UseThing(){
-  var t=thing.Value;switch(t.use){case "!slot":Show("slot");return;case "!barber":case "!fashion":Fit(t.use.Substring(1));return;case "!shop":Show("shop:"+t.place);return;case "!bus":Show("bus:"+townIds[Mathf.Max(0,TownAt(Here))]);return;}
+  var t=thing.Value;switch(t.use){case "!slot":Play("slot",city.Nearest("SlotMachine",t.at));return;case "!barber":case "!fashion":Fit(t.use.Substring(1));return;case "!shop":Show("shop:"+t.place);return;case "!bus":Show("bus:"+townIds[Mathf.Max(0,TownAt(Here))]);return;}
   if(t.use=="sit"){Sit(t);return;}var c=Uses.All[t.use];if(sim.Cash<c.Price){Tell("Servono $"+c.Price);return;}
   if(!Send("use "+t.use))return;useAge=0;useText=t.use;
   switch(t.use){
    case "punch":Sound.Play("urto",.5f);break;case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
-   case "coin":Sound.Play("moneta",.7f);life.Burst(t.at+Vector3.up*1.1f,2,0);break;case "coins":Sound.Play("cassa",.6f);break;case "draw":Sound.Play("dado",.8f);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
+   case "coin":Sound.Play("moneta",.7f);life.Burst(t.at+Vector3.up*1.1f,2,0);break;case "coins":Sound.Play("cassa",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
  }
  float party;
  // ---------------------------------------------------------------- appoggiati a qualcosa: panchina, divano, cabina
@@ -56,8 +56,8 @@ public partial class Town {
  bool PerchView(){
   if(perch==null)return false;var eye=player.eye.transform;var look=Quaternion.Euler(perchPitch,perchBase+perchYaw,0);
   if(Third&&perchSit){
-   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(look0);}self.Reveal(true);self.transform.SetPositionAndRotation(perchFeet,Quaternion.Euler(0,perchBase,0));self.speed=0;self.pose=Puppet.Pose.Sit;
-   var pivot=perchFeet+Vector3.up*1.2f;var want=pivot-look*Vector3.forward*2.6f;if(Physics.SphereCast(pivot,.18f,want-pivot,out var hit,(want-pivot).magnitude,1,QueryTriggerInteraction.Ignore))want=pivot+(want-pivot).normalized*hit.distance;eye.SetPositionAndRotation(want,look);return true;
+   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(look0);}self.Reveal(true);self.transform.SetPositionAndRotation(perchFeet,Quaternion.Euler(0,perchBase,0));self.speed=0;self.low=false;self.pose=Motion.Pose.Sit;self.move.seat=.46f;
+   var pivot=perchFeet+Vector3.up*1.15f;var want=pivot-look*Vector3.forward*2.5f;if(Physics.SphereCast(pivot,.18f,want-pivot,out var hit,(want-pivot).magnitude,1,QueryTriggerInteraction.Ignore))want=pivot+(want-pivot).normalized*hit.distance;eye.SetPositionAndRotation(want,look);return true;
   }
   if(self){Destroy(self.gameObject);self=null;}eye.SetPositionAndRotation(Vector3.Lerp(eye.position,perch(),perchAge<.6f?1-Mathf.Exp(-9*Time.deltaTime):1),look);return true;
  }
@@ -66,10 +66,10 @@ public partial class Town {
   if(!Send("use ferris"))return;int c=life.Lowest();Hold(()=>life.Seat(c),life.WheelYaw+90,life.Turn);Tell("Un giro intero. E per scendere prima");
  }
  // ---------------------------------------------------------------- sonno
- float nap=-1;bool napped;Vector3 napFrom,napTo;Quaternion napLook,napUp;int napDay;
+ float nap=-1,napYaw,napHigh;Vector3 napBed;bool napped;Vector3 napFrom,napTo;Quaternion napLook,napUp;int napDay;
  void Sleep(){
   if(!sim.Night&&sim.Minute>=7*60&&sim.Minute<17*60){Tell("È presto per dormire");return;}
-  nap=0;napped=false;napDay=sim.Day;player.busy=player.gazing=true;napFrom=player.eye.transform.position;napLook=player.eye.transform.rotation;var bed=sim.Has("bed1")?city.MountAt("bed1"):city.MountAt("bed0");if(bed==Vector3.zero)bed=near.Pos;napTo=bed+Vector3.up*(sim.Has("bed1")?.92f:.52f);napUp=Quaternion.Euler(-68,napLook.eulerAngles.y+150,8);Sound.Play("passo1",.5f);
+  nap=0;napped=false;napDay=sim.Day;player.busy=player.gazing=true;napFrom=player.eye.transform.position;napLook=player.eye.transform.rotation;var bed=sim.Has("bed1")?city.MountAt("bed1"):city.MountAt("bed0");if(bed==Vector3.zero)bed=near.Pos;napTo=bed+Vector3.up*(sim.Has("bed1")?.92f:.52f);napUp=Quaternion.Euler(-68,napLook.eulerAngles.y+150,8);napBed=bed;napYaw=city.TurnAt(sim.Has("bed1")?"bed1":"bed0")+180;napHigh=sim.Has("bed1")?.66f:.24f;Sound.Play("passo1",.5f);
  }
  bool NapTick(float dt){
   if(nap<0)return false;nap+=dt;
@@ -77,7 +77,12 @@ public partial class Town {
   if(nap>7.4f){nap=-1;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;Tell(sim.Paper.Title+": "+sim.Paper.Text);}return true;
  }
  bool NapView(){
-  if(nap<0)return false;var eye=player.eye.transform;float a=Mathf.SmoothStep(0,1,nap/1.7f),b=Mathf.SmoothStep(0,1,(nap-6.1f)/1.2f);var lie=napTo+Vector3.up*.012f*Mathf.Sin(nap*1.6f);
+  if(nap<0)return false;var eye=player.eye.transform;
+  if(Third){ // da fuori: l'omino si stende davvero e la camera gli gira piano attorno
+   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(look);}self.Reveal(true);bool down=nap>.5f&&nap<6.7f;self.speed=0;self.low=false;self.pose=down?Motion.Pose.Lie:Motion.Pose.Stand;self.move.seat=napHigh;self.transform.SetPositionAndRotation(down?napBed:player.transform.position,Quaternion.Euler(0,napYaw,0));
+   float w=napYaw+150+nap*7;var aim=napBed+Vector3.up*.5f;var from=aim+Quaternion.Euler(0,w,0)*new Vector3(0,1.35f,2.1f);if(Physics.SphereCast(aim+Vector3.up*.5f,.15f,from-aim-Vector3.up*.5f,out var hit,(from-aim-Vector3.up*.5f).magnitude,1,QueryTriggerInteraction.Ignore))from=aim+Vector3.up*.5f+(from-aim-Vector3.up*.5f).normalized*Mathf.Max(.5f,hit.distance);eye.SetPositionAndRotation(from,Quaternion.LookRotation(aim-from));return true;
+  }
+  float a=Mathf.SmoothStep(0,1,nap/1.7f),b=Mathf.SmoothStep(0,1,(nap-6.1f)/1.2f);var lie=napTo+Vector3.up*.012f*Mathf.Sin(nap*1.6f);
   eye.SetPositionAndRotation(Vector3.Lerp(Vector3.Lerp(napFrom,lie,a),napFrom,b),Quaternion.Slerp(Quaternion.Slerp(napLook,napUp,a),napLook,b));return true;
  }
  /// <summary>Palpebre: si chiudono in due tempi, si riaprono al mattino.</summary>
@@ -100,10 +105,10 @@ public partial class Town {
   // sale, tre sorsi o tre morsi, scende
   float up=Mathf.SmoothStep(0,1,t*4.5f)*(1-Mathf.SmoothStep(0,1,(t-.86f)*7)),beat=Mathf.Clamp01((t-.2f)/.62f)*3,near1=Mathf.Pow(Mathf.Abs(Mathf.Sin(beat*Mathf.PI)),.6f)*(t>.2f&&t<.82f?1:0);
   if(Mathf.FloorToInt(Mathf.Clamp01((before/Bite-.2f)/.62f)*3+.5f)<Mathf.FloorToInt(beat+.5f))Sound.Play(sip?"bicchiere":"striscio",.3f);
-  var rest=new Vector3(.22f,-.46f,.42f);var hold=Vector3.Lerp(rest,new Vector3(.13f,-.2f,.44f),up);hold=Vector3.Lerp(hold,new Vector3(.035f,sip?-.125f:-.1f,.3f),near1);
+  var rest=new Vector3(.24f,-.5f,.44f);var hold=Vector3.Lerp(rest,new Vector3(.12f,-.17f,.45f),up);hold=Vector3.Lerp(hold,new Vector3(.02f,sip?-.115f:-.09f,.29f),near1);
   bool third=Third||!player.eye;rig.gameObject.SetActive(!third);
-  if(snackView){snackView.localPosition=hold-new Vector3(0,.05f,0);snackView.localRotation=Quaternion.Euler(sip?-46*near1:-14*near1,sip?0:-20,0);if(!sip)snackView.localScale=Vector3.one*.075f*Mathf.Lerp(1,.45f,Mathf.Floor(beat+.5f)/3);}
-  palm.Show(true);palm.hands[0].gameObject.SetActive(false);palm.Drive(1,hold+new Vector3(.012f,.03f,-.01f),HandPair.Grip.Cup,new Vector3(.42f,-.62f,.02f),dt,60);
+  if(snackView){float tip=(sip?-44:-12)*near1;palm.Tip=tip;snackView.localRotation=Quaternion.Euler(tip,sip?0:-20,0);snackView.localPosition=hold-snackView.localRotation*new Vector3(0,.052f,0);if(!sip)snackView.localScale=Vector3.one*.075f*Mathf.Lerp(1,.45f,Mathf.Floor(beat+.5f)/3);}
+  palm.Show(true);palm.hands[0].gameObject.SetActive(false);palm.Drive(1,hold,HandPair.Grip.Hold,new Vector3(.4f,-.6f,-.02f),dt,60);
   if(self){self.eating=Mathf.Max(up*.35f,near1);}
   if(t<1)return;string id=snack;snack=null;if(snackView)Destroy(snackView.gameObject);palm.Show(false);if(self){self.eating=0;self.Hold(null);}
   Send("eat "+id);if(id=="energy")boostLeft=120;

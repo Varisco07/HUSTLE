@@ -2,21 +2,23 @@ using UnityEngine;
 namespace Hustle {
 /// <summary>Coppia di mani del banco con pose miscelate. Condivisa dai due tavolini.</summary>
 public class HandPair {
- public enum Grip{Rest,Cup,Point,Pinch}
+ public enum Grip{Rest,Cup,Point,Pinch,Hold}
+ /// <summary>Inclinazione della presa: il bicchiere alla bocca si piega insieme alla mano.</summary>
+ public float Tip;
  public readonly Transform[] hands=new Transform[2];
  readonly Transform[] sleeves=new Transform[2];
  readonly SkinnedMeshRenderer[] skins=new SkinnedMeshRenderer[2];
- readonly float[,] weights=new float[2,4];
- static readonly string[] keys={"Rest","Grip","Point","Pinch"};
- readonly int[] index=new int[4];
+ readonly float[,] weights=new float[2,5];
+ static readonly string[] keys={"Rest","Grip","Point","Pinch","Hold"};
+ readonly int[] index=new int[5];
  // punto fra pollice e indice, nello spazio della mano, che deve coincidere con la presa
- static readonly Vector3[] hold={Vector3.zero,new Vector3(0,-.047f,.079f),new Vector3(-.034f,-.004f,.172f),new Vector3(-.036f,-.046f,.108f)};
+ static readonly Vector3[] hold={Vector3.zero,new Vector3(0,-.047f,.079f),new Vector3(-.034f,-.004f,.172f),new Vector3(-.036f,-.046f,.108f),new Vector3(0,-.052f,.078f)};
  public HandPair(Transform parent,City city){
   for(int i=0;i<2;i++){
    hands[i]=new GameObject(i==0?"Mano sinistra":"Mano destra").transform;hands[i].SetParent(parent,false);
    var mesh=city.Spawn("Hand",hands[i],Vector3.zero,0).transform;mesh.localScale=new Vector3(i==0?-1.12f:1.12f,1.12f,1.12f);
    skins[i]=mesh.GetComponentInChildren<SkinnedMeshRenderer>();
-   if(skins[i])for(int k=0;k<4;k++)for(int b=0;b<skins[i].sharedMesh.blendShapeCount;b++)if(skins[i].sharedMesh.GetBlendShapeName(b).EndsWith(keys[k]))index[k]=b;
+   if(skins[i])for(int k=0;k<5;k++)for(int b=0;b<skins[i].sharedMesh.blendShapeCount;b++)if(skins[i].sharedMesh.GetBlendShapeName(b).EndsWith(keys[k]))index[k]=b;
    sleeves[i]=city.Spawn("Forearm",hands[i],Vector3.zero,0).transform;sleeves[i].localScale=Vector3.one*1.12f;
    weights[i,0]=1;hands[i].gameObject.SetActive(false);
   }
@@ -27,7 +29,7 @@ public class HandPair {
  /// <summary>Porta la presa sul punto, con l'avambraccio diretto verso la spalla fuori campo.</summary>
  public void Drive(int i,Vector3 target,Grip grip,Vector3 shoulder,float dt,float follow=18){
   int side=i*2-1;var h=hands[i];
-  for(int k=0;k<4;k++){
+  for(int k=0;k<5;k++){
    weights[i,k]=Mathf.MoveTowards(weights[i,k],k==(int)grip?1:0,dt*7);
    if(skins[i])skins[i].SetBlendShapeWeight(index[k],Mathf.SmoothStep(0,1,weights[i,k])*100);
   }
@@ -35,6 +37,8 @@ public class HandPair {
   float pitch=grip==Grip.Cup?21:grip==Grip.Pinch?24:grip==Grip.Point?20:8;
   float yaw=Mathf.Atan2(forward.x,forward.z)*Mathf.Rad2Deg*.55f;
   var look=Quaternion.Euler(pitch,yaw,side*(grip==Grip.Rest?-9:-4));
+  // impugnatura: palmo di lato, pollice in alto, dita avvolte attorno al cilindro
+  if(grip==Grip.Hold)look=Quaternion.Euler(Tip,0,0)*Quaternion.LookRotation(new Vector3(-.55f*side,.18f,.8f),new Vector3(.8f*side,.12f,.55f));
   var grab=hold[(int)grip]*1.12f;grab.x*=side;
   var wrist=target-look*grab;
   float t=1-Mathf.Exp(-follow*dt);

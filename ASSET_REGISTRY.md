@@ -47,3 +47,6 @@ Rifatti: ponte, galleria, grotta, cascata, gru, yacht, edera, alberi, cespugli, 
 
 ## 0.10
 Nuovi o rifatti: ruota panoramica in tre pezzi, lavatrice col cestello, vetrina, pensilina, peschereccio, vaso, nuvole, scogliera, mano col telefono, sei gioielli, cibi da tenere in mano. Tutti originali.
+
+## 0.11
+Nuovi o rifatti: mazzo, ruota, panno e rulli stampati (felts.py), fiche, dado, leva, rotore, banchetto col nome, urna del lotto, edicola, abitacoli delle auto, sperone della galleria, presa della mano. Tutti originali. Caratteri Barlow Condensed e Semi Condensed, licenza OFL in Assets/Fonts/OFL-barlow.txt.

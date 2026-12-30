@@ -37,6 +37,8 @@ public class Walker : MonoBehaviour {
   eye.transform.localPosition=Vector3.up*Mathf.Lerp(1.65f,.42f,fall);eye.transform.localRotation=Quaternion.Euler(pitch*(1-fall)-18*fall,0,62*fall);
   if(down>1.95f){down=-1;body.height=1.8f;body.center=Vector3.up*.9f;}return true;
  }
+ /// <summary>Accovacciati, e altezza attuale degli occhi.</summary>
+ public bool Low{get;private set;}public float Height=>rise;
  float rise=1.65f;public float pace=1;public bool Grounded{get;private set;}=true;public float Pitch=>pitch;
  public float Speed=>new Vector2(velocity.x,velocity.z).magnitude;
  void Start(){body=GetComponent<CharacterController>();body.minMoveDistance=0;}
@@ -60,7 +62,7 @@ public class Walker : MonoBehaviour {
   pitch=Mathf.Clamp(pitch-look.y,-85,85);
   eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
   bool low=input.low||Physics.CheckSphere(transform.position+Vector3.up*1.52f,.26f,1);
-  float height=low?1.16f:1.8f;
+  Low=low;float height=low?1.16f:1.8f;
   if(body.height!=height){
   body.height=height;
   body.center=Vector3.up*body.height/2;

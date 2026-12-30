@@ -62,9 +62,11 @@ public partial class Street:MonoBehaviour {
  void Play(int i)=>Sound.Play(i==0?"passo"+Random.Range(0,3):names[i],i==0?.32f:i==5||i==6?.45f:.8f);
  /// <summary>Punto del vicolo dove sta il proprio tavolino: uno per ogni persona della banda.</summary>
  public Vector3 Desk{get;private set;}
- static readonly float[] rows={0,7.3f,14.6f,-7.3f};readonly GameObject[] extra=new GameObject[4];int desks=-1,mine=-1;
+ static readonly float[] rows={0,7.3f,14.6f,-7.3f};readonly GameObject[] extra=new GameObject[4];int desks=-1,mine=-1;string signs="";readonly GameObject[] stalls=new GameObject[4];
  /// <summary>Tanti tavolini quante persone in partita; il proprio è quello giocabile.</summary>
- public void Lay(int count,int index){
+ public void Lay(int count,int index,string[] names=null){
+  // tettuccio con il nome del proprietario, uno per tavolino
+  string now=count+"|"+(names==null?"":string.Join("|",names));if(town&&now!=signs){signs=now;for(int k=0;k<4;k++){if(stalls[k])Destroy(stalls[k]);stalls[k]=null;if(k>=count)continue;var s=town.city.Spawn("Stall",null,new Vector3(0,0,rows[k]),0);stalls[k]=s;string n=names!=null&&k<names.Length&&!string.IsNullOrWhiteSpace(names[k])?names[k]:"SOCIO "+(k+1);town.city.Write(s.transform,n,new Vector3(0,2.07f,-.445f),0,.135f,1.22f,"NeonGold");town.city.Write(s.transform,n,new Vector3(0,2.07f,-.365f),180,.135f,1.22f,"Gold");}}
   count=Mathf.Clamp(count,1,4);index=Mathf.Clamp(index,0,count-1);if(player.seated||count==desks&&index==mine)return;
   var move=new Vector3(0,0,rows[index])-Desk;Desk+=move;for(int i=0;i<3;i++){slots[i]=i;cups[i].position=Seat(i);}stake.position+=move;milo.position+=move;
   var mesh=GetComponent<MeshFilter>();var skin=GetComponent<MeshRenderer>();

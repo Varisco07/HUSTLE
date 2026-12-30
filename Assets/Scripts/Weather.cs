@@ -77,13 +77,13 @@ public class Weather:MonoBehaviour {
   flash=Mathf.MoveTowards(flash,0,dt*4);
   if(sky==Sky.Temporale&&(nextFlash-=dt)<0){nextFlash=Random.Range(7f,19f);flash=1;thunder.volume=Sound.Effects;thunder.PlayDelayed(Random.Range(.4f,1.8f));}
   if(dark){sun.transform.rotation=Quaternion.Euler(48,140,0);sun.color=new Color(.55f,.68f,1);sun.intensity=.32f*(1-cloud*.6f)+flash*2.4f;}
-  else{sun.transform.rotation=Quaternion.Euler(Mathf.Lerp(7,58,height),Mathf.Lerp(-70,110,arc/180),0);
-   sun.color=Color.Lerp(new Color(1,.93f,.82f),new Color(1,.62f,.38f),dusk);sun.intensity=Mathf.Lerp(.35f,1.75f,Mathf.Clamp01(height*2.4f))*(1-cloud*.72f)+flash*2;}
+  else{sun.transform.rotation=Quaternion.Euler(Mathf.Lerp(7,46,height),Mathf.Lerp(-70,110,arc/180),0);
+   sun.color=Color.Lerp(new Color(1,.89f,.72f),new Color(1,.52f,.26f),dusk);sun.intensity=Mathf.Lerp(.4f,2.05f,Mathf.Clamp01(height*2.4f))*(1-cloud*.72f)+flash*2;}
   sun.shadowStrength=Mathf.Lerp(.86f,.35f,cloud);
   var grey=new Color(.44f,.48f,.53f)*(.16f+.84f*day);
-  var top=Color.Lerp(Mix(new Color(.09f,.12f,.24f),new Color(.56f,.69f,.9f),new Color(.6f,.52f,.62f),day,dusk),grey,cloud*.7f);
-  var mid=Color.Lerp(Mix(new Color(.10f,.11f,.18f),new Color(.58f,.6f,.62f),new Color(.66f,.48f,.42f),day,dusk),grey,cloud*.6f);
-  RenderSettings.ambientSkyColor=top+Color.white*flash*.6f;RenderSettings.ambientEquatorColor=mid;RenderSettings.ambientGroundColor=mid*.55f;
+  var top=Color.Lerp(Mix(new Color(.055f,.085f,.2f),new Color(.44f,.56f,.78f),new Color(.5f,.4f,.56f),day,dusk),grey,cloud*.7f);
+  var mid=Color.Lerp(Mix(new Color(.075f,.075f,.15f),new Color(.47f,.47f,.48f),new Color(.6f,.38f,.32f),day,dusk),grey,cloud*.6f);
+  RenderSettings.ambientSkyColor=top+Color.white*flash*.6f;RenderSettings.ambientEquatorColor=mid;RenderSettings.ambientGroundColor=mid*new Color(.5f,.44f,.4f);
   var air=Color.Lerp(Mix(new Color(.05f,.07f,.14f),new Color(.66f,.76f,.87f),new Color(.9f,.62f,.46f),day,dusk),grey*1.25f,Mathf.Max(cloud*.8f,fog));
   RenderSettings.fogColor=air;RenderSettings.fogStartDistance=Mathf.Lerp(Mathf.Lerp(55,25,rain),3,fog);RenderSettings.fogEndDistance=Mathf.Lerp(Mathf.Lerp(330,150,rain),46,fog);
   if(dome){
@@ -94,7 +94,7 @@ public class Weather:MonoBehaviour {
   foreach(var c in clouds){var p=c.localPosition;p.x+=dt*(1.1f+rain*2);if(p.x>210)p.x=-210;c.localPosition=p;}
   if(Mathf.Abs(applied-wet)>.01f){applied=wet;foreach(var k in soaked){var m=city.Mat(k);var (color,gloss)=dry[k];m.SetColor("_BaseColor",color*Mathf.Lerp(1,.66f,wet)+new Color(0,0,0,1));m.SetFloat("_Smoothness",Mathf.Lerp(gloss,.5f,wet));if(m.HasProperty("_BumpScale"))m.SetFloat("_BumpScale",Mathf.Lerp(1,.35f,wet));}}
   float lit=city.night?1:Mathf.Lerp(.16f,.55f,1-day);
-  foreach(var k in glow)city.Mat(k).SetColor("_EmissionColor",emission[k]*(k=="Window"?lit*3.4f:k=="Bulb"||k=="HeadLamp"?Mathf.Lerp(.35f,1.5f,lit):Mathf.Lerp(.7f,1.35f,lit)));
+  foreach(var k in glow)city.Mat(k).SetColor("_EmissionColor",emission[k]*(k=="Window"?lit*3.4f:k=="Bulb"||k=="HeadLamp"?Mathf.Lerp(.35f,1.5f,lit):Mathf.Lerp(.7f,1.9f,lit)));
   // sotto un tetto o in caverna non piove
   bool cover=Physics.Raycast(cam.position,Vector3.up,24,1,QueryTriggerInteraction.Ignore);
   bool fall=rain>.02f&&!cover;if(shower.gameObject.activeSelf!=fall)shower.gameObject.SetActive(fall);

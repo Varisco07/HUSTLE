@@ -449,14 +449,14 @@ def walls(M, lots, gate):
 
 def bank(M, pts, lo=-1.8):
     """Argine: muro in pietra, copertina e ringhiera; aperto su ponte e pontili."""
-    skirt(M, pts, lambda x, z: lo, lambda x, z: shore_y(x, z) + WALK, 'Stone')
+    skirt(M, pts, lambda x, z: lo, lambda x, z: -.25 if x < 90 and 15 < z < 29 else shore_y(x, z) + WALK, 'Stone')
     L = LineString(pts)
     for i in range(int(L.length / 2)):
         a, b = L.interpolate(i * 2), L.interpolate(min(L.length, i * 2 + 2))
         ya, yb = shore_y(a.x, a.y) + WALK, shore_y(b.x, b.y) + WALK
         yaw = m.degrees(m.atan2(b.x - a.x, b.y - a.y))
         c = ((a.x + b.x) / 2, (a.y + b.y) / 2)
-        if c[1] < -57 or c[1] > 47.4:
+        if c[1] < -57 or c[1] > 47.4 or c[0] < 90 and 15.4 < c[1] < 28.6:
             continue
         d = np.array((b.x - a.x, b.y - a.y)); d /= np.linalg.norm(d) or 1
         n = (-d[1] * .3, d[0] * .3)
@@ -517,8 +517,9 @@ def country():
             lay(M, p, lambda x, z: HI + WALK + .018, 'Cobble')
     gate = [STAIRS['belvedere'][0].buffer(.1), box(187.9, TERRACE - 1, 192.1, TERRACE + 1), box(137, 28, 144, 30.1)]
     walls(M, [q for q in LOTS if q[0].bounds[0] > 60], gate)
-    c = [(QUAY, z) for z in np.arange(-24, 47.6, 1.5)]
-    skirt(M, c, lambda x, z: -.1, lambda x, z: (HI if 15.9 < z < 28.2 else slope(z)) + WALK, 'Stone', skin=True)
+    # ai lati del ponte il muro arriva al marciapiede, sotto la carreggiata si ferma prima dell'asfalto
+    for za, zb, top in ((-24, 15.9, lambda x, z: slope(z) + WALK), (15.9, 28.2, lambda x, z: HI - .08), (28.2, 47.5, lambda x, z: slope(z) + WALK)):
+        skirt(M, [(QUAY, z) for z in np.linspace(za, zb, 2 + int((zb - za) / 1.5))], lambda x, z: -.1, top, 'Stone', skin=True)
     for a, b in ((-14.5, 15.6), (28.4, 47.4)):
         parapet(M, [(QUAY, z, slope(z) + WALK) for z in np.arange(a, b, 1.5)] + [(QUAY, b, slope(b) + WALK)], skip=gate)
     skirt(M, [(127.4, 47.5), (QUAY, 47.5)], lambda x, z: -1.8, lambda x, z: HI + WALK, 'Stone', skin=True); parapet(M, [(127.6, 47.5, HI + WALK), (QUAY, 47.5, HI + WALK)])

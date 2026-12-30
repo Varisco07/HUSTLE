@@ -5,12 +5,10 @@ namespace Hustle {
 /// <summary>HUD, lobby, negozi, gestione e giochi del casinò rivale.</summary>
 public partial class Town {
  string panel;float shown,moved,panelAge;int lastCash=-1;float cashAge=9;int cashDelta;
- int bet=10,stage;string choice="rosso",outcome;int[] reels={0,0,0};float spin=-1,wheelAt,ballAt,ballGoal;int landed;
- Blackjack hand;Baccarat deal;int side;Shoe shoe;readonly System.Random luck=new System.Random();
+ int stage;
  string address="127.0.0.1",roomCode="";int lobbyPage;
- public void Show(string id){panel=id;panelAge=0;stage=0;outcome=null;hand=null;deal=null;spin=-1;player.busy=true;}
+ public void Show(string id){panel=id;panelAge=0;stage=0;player.busy=true;}
  void Close(){
-  if(panel!=null&&panel!="fortuna"&&(spin>=0||panel=="blackjack"&&hand!=null&&!hand.Done))return; // la giocata aperta va conclusa
   panel=null;player.busy=false;
  }
  void PanelTick(float dt){
@@ -19,17 +17,7 @@ public partial class Town {
    if(stage==1&&panelAge>4.2f){string shop=panel.Substring(4);panel=null;player.busy=false;if(!Send("rob "+shop))Tell("Non c'è più niente da prendere.");}
    return;
   }
-  if(panel=="deal"){DealTick(dt);return;}
-  if(spin<0)return;spin+=dt;
-  if(panel=="slot"&&spin>2.1f){spin=-1;int k=Games.Slot(reels);Payout(bet*k,k>0?"Tre rulli  ·  "+(k==1?"puntata resa":"vinci $"+bet*k):"Niente da fare");}
-  if(panel=="roulette"){
-   float t=Mathf.Clamp01(spin/4.6f),k=1-Mathf.Pow(1-t,3);wheelAt=Mathf.Repeat(wheelAt-dt*70*(1-t),360);
-   ballAt=Mathf.Lerp(0,1440,k)+wheelAt+ballGoal;
-   if(t>=1){spin=-1;int m=Games.Roulette(choice,landed);Payout(bet*m,landed+(landed==0?" verde":Games.Red(landed)?" rosso":" nero")+(m>0?"  ·  vinci $"+bet*m:"  ·  perdi $"+bet));}
-  }
  }
- void Payout(int value,string text){outcome=text;bool good=text.IndexOf("vinci",System.StringComparison.OrdinalIgnoreCase)>=0;Sound.Play(good?"vittoria":"tocco",.8f);if(good)Sound.Play("cassa",.6f);if(value>0)Send("win "+value);}
- bool Stake(){bet=Mathf.Min(bet,sim.Cash);if(bet<=0||!Send("bet "+bet)){outcome="Contanti insufficienti";return false;}outcome=null;return true;}
 
  // ---------------------------------------------------------------- HUD
  void OnGUI(){
@@ -40,7 +28,7 @@ public partial class Town {
   if(sim.Cash!=lastCash){int d=sim.Cash-lastCash;cashDelta=cashAge<1.2f&&Mathf.Sign(d)==Mathf.Sign(cashDelta)?cashDelta+d:d;lastCash=sim.Cash;cashAge=0;}
   if(Event.current.type==EventType.Repaint){cashAge+=Time.unscaledDeltaTime;shown=Mathf.MoveTowards(shown,sim.Cash,Mathf.Max(40,Mathf.Abs(sim.Cash-shown)*4)*Time.unscaledDeltaTime);}
   if(map){int seen=0;for(int i=0;i<townIds.Length;i++)if(sim.Done("t_"+townIds[i])>0)seen|=1<<i;if(chart.Full(Here,driving?ride.root.eulerAngles.y:player.transform.eulerAngles.y,pins,sim.Goal(),seen,way,out var pick1)){way=way.HasValue&&(way.Value-pick1).sqrMagnitude<150?(Vector3?)null:pick1;pinIn=0;Sound.Play("tocco",.6f);}return;}
-  Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated;
+  Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated||game!=null;
   if(!table&&!phone.Open)Screens.Clock(sim.Day,sim.Minute,weather.sky.ToString(),sim.Night,coop.Online?coop.Label:"");
   if(!table&&panel==null){
    if(!phone.Open)Screens.Task(sim.Current,sim.Current!=null?sim.Current.Progress(sim):0,sim.Raid!=null?null:sim.Extra(),sim);if(job!=Job.None)Screens.Errand(JobLine(),loaded?left/total:1);float yaw=driving?ride.root.eulerAngles.y:player.eye.transform.eulerAngles.y;
@@ -52,7 +40,8 @@ public partial class Town {
     if(!player.busy&&!player.Down)foreach(var p in city.plan.places)if((player.transform.position-new Vector3(p.x,player.transform.position.y,p.z)).sqrMagnitude<12&&!sim.ShopOpen(p.id)&&p.w>0)Door(p);
    }
   }
-  Voices();if(!phone.Open&&panel==null&&!table)Banner();if(sim.Raid!=null&&!phone.Open&&(panel==null||panel=="deal"))RaidCard();
+  Voices();if(!phone.Open&&panel==null&&!table)Banner();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
+  if(game!=null&&!phone.Open&&!map)GameHud();
   if(player.Down)Screens.Curtain2("Ti hanno investito",Mathf.Clamp01(cashAge));
   if(panel!=null)Page();if(panel!=null&&Fitting){if(note!=null&&noteAge<4.8f)Screens.Toast(note,noteAge);return;}
   phone.Draw(sim,Send);
@@ -107,7 +96,7 @@ public partial class Town {
  }
  GUIStyle fieldStyle;
  string Field(Rect r,string value,int max){
-  fieldStyle??=new GUIStyle(GUI.skin.label){font=Resources.Load<Font>("TestoForte"),fontSize=18,alignment=TextAnchor.MiddleLeft};fieldStyle.normal.textColor=fieldStyle.focused.textColor=fieldStyle.hover.textColor=Ui.Ivory;
+  fieldStyle??=new GUIStyle(GUI.skin.label){font=Resources.Load<Font>("VoceForte"),fontSize=18,alignment=TextAnchor.MiddleLeft};fieldStyle.normal.textColor=fieldStyle.focused.textColor=fieldStyle.hover.textColor=Ui.Ivory;
   // ; e | separano i campi nei messaggi di rete
   return GUI.TextField(r,value??"",max,fieldStyle).Replace(";","").Replace("|","").Replace("\n","");
  }
@@ -129,7 +118,7 @@ public partial class Town {
   if(panel.StartsWith("shop:")){string s=panel.Substring(5);if(Shelves.Shops.ContainsKey(s)){ShopPage(s);return;}Window("Gioielli","Aperto fino alle 20",700,300);
    Offer("Collana di diamanti","Vetro spesso, allarme nuovo. Non è per voi. Non ancora.",25000,false,false,"Showcase");if(Offer("Mani svelte","Con il commesso davanti il sospetto sale molto",0,false,sim.CanRob(s)))Show("rob:"+s);return;}
   if(Fitting){FitPage(panel=="barber");return;}
-  if(panel.StartsWith("venue:")){VenuePage(panel.Substring(6));return;}if(panel.StartsWith("dock:")){DockPage(panel.Substring(5));return;}if(panel.StartsWith("bus:")){BusPage(panel.Substring(4));return;}if(panel=="deal"){DealPage();return;}
+  if(panel.StartsWith("venue:")){VenuePage(panel.Substring(6));return;}if(panel.StartsWith("dock:")){DockPage(panel.Substring(5));return;}if(panel.StartsWith("bus:")){BusPage(panel.Substring(4));return;}
   switch(panel){
    case "desk":Window("La caverna","Umida, sporca, vostra",700,466);
     if(Offer("Letto vero","Il sonno abbassa il sospetto il doppio",Sim.Price["bed1"],sim.Has("bed1"),true,"Bed"))Send("buy bed1");if(Offer("Stufa e luce","Calda contro il gocciolio",Sim.Price["light1"],sim.Has("light1"),true,"Stove"))Send("buy light1");
@@ -143,7 +132,6 @@ public partial class Town {
     if(Offer("Una buona parola","Il sospetto scende del 30%",sim.BribeCost,false,sim.Heat>.05f,"cash"))Send("bribe");break;
    case "cars":Window("Auto Sprint","Consegna e colore si scelgono dal Garage sul telefono",740,566);
     foreach(var (id,n,d) in Phone.Rides)if(Offer(n,d,Sim.Price[id],sim.Has(id),true,id)&&Send("buy "+id))Tell("È vostro. Apri il telefono, app Garage");break;
-   case "slot":SlotPage();break;case "roulette":RoulettePage();break;case "blackjack":BlackjackPage();break;case "baccarat":BaccaratPage();break;
   }
  }
  void Robbery(string shop){
@@ -153,56 +141,6 @@ public partial class Town {
   if(!sim.CanRob(shop)){Ui.Text(px+36,py+14,"Non sei ancora pronto per questo",18,Ui.Amber,true);return;}
   if(stage==0){Ui.Text(px+36,py+6,shut?"Il sospetto salirà di circa il 20%":"Il sospetto salirà di circa il 36%",17,Ui.Soft);if(Ui.Primary(px+36,py+46,240,50,"Procedi")){stage=1;panelAge=0;Sound.Play("grimaldello",.8f);}}
   else{Ui.Picture(px+36,py-4,90,74,"loot");Ui.Text(px+144,py+2,"Riempi la borsa…",19,Ui.Ivory,true);Ui.Bar(px+144,py+42,pw-184,10,panelAge/4.2f,Ui.Gold);}
- }
- // ---------------------------------------------------------------- casinò rivale
- void Bets(float y,bool locked){
-  Ui.Text(px+36,y+9,"Puntata",17,Ui.Soft,true);int[] v={5,10,25,50,100,250};
-  for(int i=0;i<v.Length;i++){float x=px+124+i*62;bool on=bet==v[i];float up=on?5:0;var c=(Color)new Color32[]{new(196,60,52,255),new(52,104,176,255),new(48,134,86,255),new(38,38,44,255),new(110,74,154,255),new(210,140,50,255)}[i];
-   Ui.Panel(x,y+4,50,50,new Color(0,0,0,.35f),25);Ui.Panel(x,y-up,50,50,c,25);var old=GUI.matrix;for(int k=0;k<8;k++){GUI.matrix=old*Matrix4x4.TRS(new Vector3(x+25,y-up+25,0),Quaternion.Euler(0,0,k*45),Vector3.one);Ui.Panel(-4,-25,8,6,Ui.Ivory,1);}GUI.matrix=old;
-   Ui.Panel(x+8,y-up+8,34,34,Color.Lerp(c,Color.black,.22f),17);if(on)Ui.Frame(x-4,y-up-4,58,58,Ui.Gold,29,2.5f);Ui.Text(x,y-up+11,v[i].ToString(),16,Color.white,true,TextAnchor.MiddleCenter,50,false);if(!locked&&Ui.Tap(x,y-6,50,60))bet=v[i];}
- }
- void Outcome(float y){if(outcome!=null)Ui.Text(px,y,outcome,26,outcome.IndexOf("vinci",System.StringComparison.OrdinalIgnoreCase)>=0?Ui.Mint:Ui.Amber,true,TextAnchor.MiddleCenter,pw);}
- void SlotPage(){
-  Window("Slot","Tre uguali pagano, due 7 pagano 6 volte",600,486);
-  for(int i=0;i<3;i++){
-   float x=px+72+i*158;Ui.Panel(x,py,140,150,Ui.Gold,16);Ui.Panel(x+6,py+6,128,138,new Color32(248,244,232,255),12);
-   int s=spin>=0&&spin<.8f+i*.55f?(int)(Time.unscaledTime*19+i*2)%6:reels[i];
-   if(s==0)Ui.Text(x,py+24,"7",86,new Color32(208,42,40,255),true,TextAnchor.MiddleCenter,140);else if(s==1){Ui.Panel(x+18,py+53,104,44,new Color32(30,32,38,255),8);Ui.Text(x,py+55,"BAR",30,Ui.Gold,true,TextAnchor.MiddleCenter,140);}
-   else if(s==2)Ui.Text(x,py+24,"$",82,new Color32(44,132,82,255),true,TextAnchor.MiddleCenter,140);else Ui.SuitAt(x+32,py+37,76,s==3?0:s==4?2:3);
-  }
-  Outcome(py+166);Bets(py+216,spin>=0);if(Ui.Primary(px+36,py+286,pw-72,52,"Tira la leva",spin<0&&sim.Cash>0,21)&&Stake()){reels=Games.Spin(luck);spin=0;Sound.Play("slot",.8f);}
- }
- void RoulettePage(){
-  Window("Roulette","Numero singolo 36 a 1, dozzine 3, semplici 2",1080,602);bool on=spin>=0;Ui.Wheel(px+36,py+6,330,wheelAt,ballAt);
-  float gx=px+400,gy=py;
-  bool Cell(float x,float y,float w,float h,string label,string id,Color c){Ui.Panel(x,y,w,h,c,6);if(choice==id)Ui.Frame(x,y,w,h,Ui.Gold,6,4);Ui.Text(x,y+(h-26)/2,label,16,Color.white,true,TextAnchor.MiddleCenter,w);return !on&&GUI.Button(new Rect(x,y,w,h),GUIContent.none,GUIStyle.none);}
-  var red=(Color)new Color32(172,42,42,255);var black=(Color)new Color32(34,35,41,255);var green=(Color)new Color32(34,112,74,255);
-  if(Cell(gx,gy,44,152,"0","n0",green))choice="n0";
-  for(int n=1;n<=36;n++){int c=(n-1)/3,r=2-(n-1)%3;if(Cell(gx+50+c*48,gy+r*52,44,48,n.ToString(),"n"+n,Games.Red(n)?red:black))choice="n"+n;}
-  for(int i=0;i<3;i++)if(Cell(gx+50+i*192,gy+160,188,42,new[]{"1ª dozzina","2ª dozzina","3ª dozzina"}[i],"d"+(i+1),green))choice="d"+(i+1);
-  string[] ids={"rosso","nero","pari","dispari"};for(int i=0;i<4;i++)if(Cell(gx+50+i*144,gy+208,140,42,new[]{"Rosso","Nero","Pari","Dispari"}[i],ids[i],i==0?red:i==1?black:green))choice=ids[i];
-  Outcome(py+356);px+=364;Bets(py+280,on);px-=364;
-  if(Ui.Primary(px+36,py+410,pw-72,52,"Lancia la pallina",!on&&sim.Cash>0,21)&&Stake()){landed=luck.Next(37);ballGoal=System.Array.IndexOf(Games.Wheel,landed)*360f/37;spin=0;Sound.Play("roulette",.8f);}
- }
- void Row(List<int> h,float x,float y,bool hide){for(int i=0;i<h.Count;i++)Ui.Card(x+i*(h.Count>5?52:92),y,h[i],hide&&i==1);}
- void BlackjackPage(){
-  Window("Blackjack","Il banco sta su 17. Blackjack paga 3 a 2",760,606);Ui.Panel(px+28,py,pw-56,300,new Color32(26,92,62,255),18);Ui.Frame(px+34,py+6,pw-68,288,Ui.Gold,14,2);
-  if(hand!=null){
-   Row(hand.Dealer,px+170,py+16,!hand.Done);Row(hand.Player,px+170,py+162,false);
-   Ui.Text(px+52,py+56,"Banco "+(hand.Done?Blackjack.Total(hand.Dealer).ToString():""),19,Ui.Ivory,true);Ui.Text(px+52,py+204,"Voi "+Blackjack.Total(hand.Player),19,Ui.Ivory,true);
-  }
-  if(hand!=null&&hand.Done&&stage==1){stage=2;int back=bet*hand.HalfReturn()/2,put=bet*(hand.Doubled?2:1);Payout(back,back>put?"Vinci $"+(back-put):back==put?"Pari, puntata resa":"Vince il banco");}
-  Outcome(py+308);
-  if(hand==null||hand.Done){Bets(py+350,false);if(Ui.Primary(px+36,py+414,pw-72,52,"Dai le carte",sim.Cash>0,21)&&Stake()){shoe??=new Shoe(luck);hand=new Blackjack(shoe);Sound.Play("carta",.8f);stage=1;}}
-  else{float w=(pw-96)/3;if(Ui.Button(px+36,py+414,w,52,"Carta")){hand.Hit();Sound.Play("carta",.8f);}if(Ui.Button(px+48+w,py+414,w,52,"Stai"))hand.Stand();if(Ui.Button(px+60+2*w,py+414,w,52,"Raddoppia",hand.Player.Count==2&&sim.Cash>=bet,Ui.Amber)&&Send("bet "+bet))hand.Double();}
- }
- void BaccaratPage(){
-  Window("Baccarat","Punto 1 a 1, banco 0,95, pari 8 a 1",820,540);Ui.Panel(px+28,py,pw-56,206,new Color32(118,32,46,255),18);Ui.Frame(px+34,py+6,pw-68,194,Ui.Gold,14,2);
-  Ui.Text(px+60,py+14,"PUNTO "+(deal!=null?Baccarat.Total(deal.Punto).ToString():""),20,Ui.Ivory,true);Ui.Text(px+pw/2+30,py+14,"BANCO "+(deal!=null?Baccarat.Total(deal.Banco).ToString():""),20,Ui.Ivory,true);
-  if(deal!=null){Row(deal.Punto,px+60,py+56,false);Row(deal.Banco,px+pw/2+30,py+56,false);}
-  Outcome(py+216);string[] n={"Punto","Banco","Pari"};for(int i=0;i<3;i++)if(Ui.Button(px+36+i*252,py+262,240,44,n[i],true,side==i?Ui.Gold:Ui.Mint))side=i;
-  Ui.Text(px+36,py+312,"Puntate su "+n[side],15,Ui.Gold,true);Bets(py+340,false);
-  if(Ui.Primary(px+570,py+338,214,50,"Dai le carte",sim.Cash>0,19)&&Stake()){shoe??=new Shoe(luck);deal=new Baccarat(shoe);Sound.Play("carta",.8f);int back=bet*deal.Return20(side)/20;Payout(back,n[deal.Winner]+(back>bet?"  ·  vinci $"+(back-bet):back==bet?"  ·  puntata resa":"  ·  perdi $"+bet));}
  }
 }
 }

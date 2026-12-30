@@ -39,8 +39,14 @@ public class City:MonoBehaviour {
    r.sharedMaterials=list;
   }
   root.localPosition=position;root.localRotation=Quaternion.Euler(0,yaw,0);root.localScale=Vector3.one*size;
+  // slot e roulette sono vive ovunque si trovino
+  if(model=="SlotMachine")root.gameObject.AddComponent<Reels>().Begin(this);else if(model=="RouletteTable")root.gameObject.AddComponent<RouletteWheel>().Begin(this);
+  if(model=="SlotMachine"||model.EndsWith("Table"))tables.Add((model,root));
   return root.gameObject;
  }
+ /// <summary>Tavoli e macchine da gioco presenti in città.</summary>
+ public readonly List<(string model,Transform at)> tables=new List<(string,Transform)>();
+ public Transform Nearest(string model,Vector3 p){Transform best=null;float d=36;foreach(var (m,t) in tables)if(m==model&&t&&t.gameObject.activeInHierarchy&&(t.position-p).sqrMagnitude<d){d=(t.position-p).sqrMagnitude;best=t;}return best;}
  static void Layer(GameObject o,int layer){foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;}
  /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
  const int Wide=4;
@@ -135,6 +141,13 @@ public class City:MonoBehaviour {
   float k=Mathf.Min(1,14f/Mathf.Max(1,x));foreach(var h in row)h.localPosition=new Vector3((h.localPosition.x-(x-.2f)/2)*k,0,-.78f);foreach(var h in row)h.localScale=new Vector3(k,Mathf.Max(k,.7f),1);
  }
  public Vector3 MountAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.activeInHierarchy)return o.transform.position;return Vector3.zero;}
+public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.activeInHierarchy)return o.transform.eulerAngles.y;return 0;}
+ /// <summary>Scritta in lettere vere, centrata, rivolta a -z del genitore.</summary>
+ public void Write(Transform parent,string text,Vector3 at,float yaw,float height,float width,string tone){
+  var kit=Resources.Load<GameObject>("City/Models/Letters");if(!kit)return;var row=new GameObject("Nome").transform;row.SetParent(parent,false);row.localPosition=at;row.localRotation=Quaternion.Euler(0,yaw,0);float x=0,tall=0;var made=new List<Transform>();
+  foreach(char c in text.ToUpperInvariant()){if(c==' '){x+=.6f;continue;}var source=kit.transform.Find("L_"+c);if(!source)continue;var h=new GameObject(c.ToString()).transform;h.SetParent(row,false);var o=Instantiate(source,h,false);o.gameObject.layer=Small;o.GetComponent<Renderer>().sharedMaterial=Mat(tone);var b=o.GetComponent<MeshFilter>().sharedMesh.bounds;float w=Mathf.Max(b.size.x,.3f);tall=Mathf.Max(tall,b.size.y);h.localPosition=new Vector3(x+w/2,0,0);x+=w+.16f;made.Add(h);}
+  if(made.Count==0){Destroy(row.gameObject);return;}float k=Mathf.Min(height/Mathf.Max(.1f,tall),width/Mathf.Max(.1f,x));row.localScale=Vector3.one*k;foreach(var h in made)h.localPosition-=new Vector3((x-.16f)/2,0,0);
+ }
 /// <summary>Le porte si spingono: si aprono dal lato opposto a chi arriva, entrando come uscendo.</summary>
  public void Swing(Sim sim,List<Vector3> people,float dt){
   foreach(var d in doors){

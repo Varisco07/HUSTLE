@@ -105,13 +105,14 @@ public partial class Town:MonoBehaviour {
   Tidings(dt);Pins(dt);Errand(dt);Mood(dt);Routes(dt);Cargo();
   if(player.transform.position.y<-1.1f){Drowned();return;}
   if(player.paused)return;
-  var input=player.Read();if(party>0)party-=dt;street.Lay(coop.Desks,coop.Desk);
+  var input=player.Read();if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
   if(NapTick(dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
+  if(game!=null){GameTick(input,dt);return;}
   if(map){if(input.map||input.escape){map=false;player.busy=driving;}return;}
   if(phone.Open){if(input.phone||input.escape){if(input.phone)phone.Toggle();else phone.Back();if(!phone.Open)player.busy=false;}return;}
   if(input.map&&panel==null&&!player.seated){map=true;player.busy=true;return;}
   if(driving){Drive(input,dt);return;}
-  if(panel!=null){if(input.escape){if(panel!="deal"||!acting){Close();if(panel==null&&Dealing){Dealing=null;floor.Refresh();}}}else PanelTick(dt);return;}
+  if(panel!=null){if(input.escape){Close();}else PanelTick(dt);return;}
   if(player.seated||player.busy||player.Down){near=null;canAt=null;return;}
   if(input.phone&&!sim.HasPhone)Tell("Niente telefono, per ora: quello dello zio è al banco dei pegni");
   else if(input.phone){phone.Skin=Look.Tone(Look.Skins[look.skin]);phone.Sleeve=Look.Tone(Look.Tops[look.top]);phone.Toggle();player.busy=true;return;}
@@ -216,6 +217,7 @@ public partial class Town:MonoBehaviour {
    case "venue":Show("venue:"+a.place);break;case "dock":if(sim.Has(a.place))Show("dock:"+a.place);break;case "depot":Show("dock:depot");break;case "bus":Show("bus:"+a.place);break;
    case "market":case "jewel":if(sim.ShopOpen(a.place))Show("shop:"+a.place);else Show("rob:"+a.place);break;
    case "fashion":if(sim.ShopOpen("fashion"))Fit("fashion");else Show("rob:fashion");break;
+   case "slot":Play("slot",city.Nearest("SlotMachine",Here));break;case "blackjack":Play("blackjack",city.Nearest("BlackjackTable",Here));break;case "roulette":Play("roulette",city.Nearest("RouletteTable",Here));break;case "baccarat":Play("baccarat",city.Nearest("BaccaratTable",Here));break;
    default:Show(a.kind);break;
   }
  }
@@ -231,7 +233,7 @@ public partial class Town:MonoBehaviour {
  void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=City.Near(p);Deliver("Skateboard",p,player.transform.eulerAngles.y,0);Enter();}
  void Enter(){
   driving=true;traffic.ride=ride.root;player.busy=player.driving=true;player.GetComponent<CharacterController>().enabled=false;chase=player.eye.transform.position;
-  if(ride.model=="Skateboard"||ride.model=="Scooter"){rider=new GameObject("Tu").AddComponent<Puppet>();rider.transform.SetParent(ride.root,false);bool board=ride.model=="Skateboard";rider.transform.localPosition=board?new Vector3(0,.13f,0):new Vector3(0,.34f,-.42f);rider.transform.localRotation=Quaternion.Euler(0,board?62:0,0);rider.Build(look);rider.pose=board?Puppet.Pose.Stand:Puppet.Pose.Drive;}
+  rider=Traffic.Seat(ride,look);cockpit=false;glance=Vector2.zero;stroll=0;
  }
  void Leave(){
   driving=false;rideSpeed=0;traffic.ride=null;if(rider)Destroy(rider.gameObject);rider=null;bool board=ride.model=="Skateboard";var p=ride.root.position-ride.root.right*(board?.2f:1.9f);p.y=City.Near(p)+.1f;
@@ -239,10 +241,13 @@ public partial class Town:MonoBehaviour {
   player.busy=player.driving=false;player.Teleport(p,ride.root.eulerAngles.y);if(board){Destroy(ride.root.gameObject);ride=null;}
   player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);
  }
- float rideSlope;
+ float layIn;
+ float rideSlope,stroll;bool cockpit;
  /// <summary>Cosa vedono gli amici: mezzo guidato, seduto, in salto.</summary>
- public string Mode=>driving&&ride!=null?ride.model:player.seated||Perched?"=sit":phone.Open?"=phone":snack!=null?"=eat":!player.Grounded?"=air":"";
- public float Facing=>driving&&ride!=null?ride.root.eulerAngles.y:Third&&self?self.transform.eulerAngles.y:player.transform.eulerAngles.y;
+ public string Mode=>driving&&ride!=null?ride.model:nap>=0?"=lie:"+(sim.Has("bed1")?"66":"24"):perchSit&&Perched?"=sit":game!=null?game=="slot"?"=use":game=="deal"?"=deal":"=stool":player.seated?"=use":phone.Open?"=phone":snack!=null?"=eat:"+snack:!player.Grounded?"=air":player.Low?"=low":"";
+ /// <summary>Dove sta davvero il corpo: sulla panchina, nel letto, sullo sgabello.</summary>
+ public Vector3 BodyAt=>nap>=0?napBed:perchSit&&Perched?perchFeet:game!=null&&place?W(Chair):player.transform.position;
+ public float Facing=>driving&&ride!=null?ride.root.eulerAngles.y:nap>=0?napYaw:perchSit&&Perched?perchBase:game!=null&&place?place.eulerAngles.y+(game=="deal"?180:0):Third&&self?self.transform.eulerAngles.y:player.transform.eulerAngles.y;
  static float Pace(string m)=>m=="Skateboard"?9:m=="Scooter"?15:m=="Van"?17:m=="CarSport"?30:m=="CarClassic"?22:19;
  void Drive(Controls input,float dt){
   bool board=ride.model=="Skateboard",light=board||ride.model=="Scooter";
@@ -257,10 +262,16 @@ public partial class Town:MonoBehaviour {
   t.position+=t.forward*move;
   foreach(var w in crowd.people){var d=w.t.position-t.position;d.y=0;if(d.sqrMagnitude<(light?2.2f:6.5f)&&Mathf.Abs(rideSpeed)>1&&Vector3.Dot(d,dir)>0)rideSpeed=Mathf.MoveTowards(rideSpeed,0,dt*60);}
   var p=t.position;float reach=ride.length*.32f,fy=City.Near(p+t.forward*reach),by=City.Near(p-t.forward*reach);rideSlope=Mathf.Lerp(rideSlope,Mathf.Clamp((fy-by)/(2*reach),-.6f,.6f),1-Mathf.Exp(-12*dt));p.y=Mathf.MoveTowards(p.y,(fy+by)*.5f,dt*(1.8f+Mathf.Abs(rideSpeed)*.6f));t.position=p;t.rotation=Quaternion.LookRotation(t.forward+Vector3.up*rideSlope);Traffic.Spin(ride,rideSpeed*dt,rideSteer*28);ride.shell.localRotation=Quaternion.Slerp(ride.shell.localRotation,Quaternion.Euler(0,0,light?-rideSteer*Mathf.Clamp(rideSpeed,0,14)*1.5f:rideSteer*Mathf.Clamp(rideSpeed,0,20)*.12f),dt*8);
-  if(rider){var tilt=Quaternion.Euler(0,0,-rideSteer*Mathf.Clamp(rideSpeed,0,14)*1.4f);rider.transform.localRotation=tilt*Quaternion.Euler(0,board?62:0,0);}
+  // spinge finché accelera e ogni tanto per mantenere la velocità
+  if(rider){rider.move.steer=Mathf.MoveTowards(rider.move.steer,rideSteer,dt*6);stroll+=dt;if(board)rider.move.push=wish>0&&(rideSpeed<top*.86f||stroll%4.6f<1.7f)?1:0;}
   player.transform.position=p;bool cargoRide=ride.model=="Van";
   var want=p-t.forward*(light?3.7f:cargoRide?7:5.8f)+Vector3.up*(light?2.1f:cargoRide?3.2f:2.6f);var from=p+Vector3.up*1.6f;
   if(Physics.SphereCast(from,.25f,want-from,out var wall,(want-from).magnitude,1,QueryTriggerInteraction.Ignore))want=from+(want-from).normalized*wall.distance;
+  if(input.view&&!light&&rider){cockpit=!cockpit;rider.Headless(cockpit);glance=Vector2.zero;Tell(cockpit?"Dal posto di guida  ·  V per uscire":"Da dietro");}
+  if(cockpit){
+   glance.x=Mathf.Lerp(Mathf.Clamp(glance.x+input.look.x*player.sensitivity,-120,120),0,Mathf.Abs(rideSpeed)>2&&input.look.sqrMagnitude<.01f?dt*1.4f:0);glance.y=Mathf.Clamp(glance.y-input.look.y*player.sensitivity,-40,35);
+   player.eye.transform.SetPositionAndRotation(rider.transform.TransformPoint(rider.move.Eyes+new Vector3(0,.02f,.06f)),t.rotation*Quaternion.Euler(6+glance.y,glance.x,0));player.eye.fieldOfView=68;chase=want;return;
+  }
   chase=Vector3.Lerp(chase,want,1-Mathf.Exp(-7*dt));player.eye.transform.position=chase;player.eye.transform.LookAt(p+Vector3.up*1.25f+t.forward*2);player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,PlayerPrefs.GetFloat("fov",60)+Mathf.Abs(rideSpeed)*.35f,dt*3);
  }
 }

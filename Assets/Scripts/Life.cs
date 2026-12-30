@@ -31,6 +31,7 @@ public class Life:MonoBehaviour {
    if(i.m=="FerrisWheel"&&!hub){
     wheelSize=i.s;hub=new GameObject("Ruota").transform;hub.SetParent(transform,false);hub.SetPositionAndRotation(at+Vector3.up*13*i.s,turn);city.Spawn("FerrisRim",hub,Vector3.zero,0,i.s);
     for(int k=0;k<12;k++)cabins[k]=city.Spawn("FerrisCabin",transform,Vector3.zero,i.r,i.s,tones[k%tones.Length]).transform;
+   }else if(i.m=="LottoWheel"){var o=city.Spawn("LottoDrum",transform,at+Vector3.up*1.36f,i.r).transform;foreach(var w in o.GetComponentsInChildren<Transform>())w.gameObject.layer=1;urns.Add(o);
    }else if(i.m=="Washer"){var d=new GameObject("Bucato").transform;d.SetParent(transform,false);d.SetPositionAndRotation(at+turn*new Vector3(0,.47f,-.27f),turn);var q=city.Spawn("Drum",d,Vector3.zero,0);foreach(var w in q.GetComponentsInChildren<Transform>())w.gameObject.layer=1;tubs.Add(new Tub{drum=d,at=at,seed=n++});}
   }
  }
@@ -38,12 +39,14 @@ public class Life:MonoBehaviour {
  public void Launder(float minute,bool open){
   float dt=Time.deltaTime;foreach(var t in tubs){t.left-=dt;bool on=t.left>0||open&&(t.seed*7+(int)(minute/40))%5<3;float wave=Mathf.Sin(Time.time*.7f+t.seed)>.55f?1050:300;t.speed=Mathf.MoveTowards(t.speed,on?wave:0,dt*420);if(t.speed>1&&(t.at-me.position).sqrMagnitude<900)t.drum.Rotate(0,0,t.speed*dt,Space.Self);}
  }
+ readonly List<Transform> urns=new List<Transform>();float stir;/// <summary>L'urna del lotto gira piano, veloce quando si gioca.</summary>
+ public void Stir(Vector3 at)=>stir=4;
  public void Spin(Vector3 at){foreach(var t in tubs)if((t.at-at).sqrMagnitude<.1f)t.left=40;}
  Vector3 Pivot(int k){float a=(wheelTurn+k*30)*Mathf.Deg2Rad;return hub.TransformPoint(new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*Radius*wheelSize);}
  /// <summary>Cabina che sta per arrivare in basso: è quella su cui si sale.</summary>
  public int Lowest(){int best=0;for(int k=1;k<12;k++)if(Pivot(k).y<Pivot(best).y)best=k;return best;}
  public Vector3 Seat(int k)=>hub?Pivot(k)+Vector3.down*1.22f*wheelSize:me.position+Vector3.up*1.6f;
- void Wheel(float dt){if(!hub)return;wheelTurn=Mathf.Repeat(wheelTurn+dt*Degrees,360);hub.GetChild(0).localRotation=Quaternion.Euler(0,0,wheelTurn);for(int k=0;k<12;k++){cabins[k].position=Pivot(k);cabins[k].rotation=Quaternion.Euler(0,hub.eulerAngles.y,2.4f*Mathf.Sin(Time.time*.9f+k));}}
+ void Wheel(float dt){stir=Mathf.MoveTowards(stir,0,dt);foreach(var u in urns)if((u.position-me.position).sqrMagnitude<500)u.Rotate(Mathf.Lerp(16,520,Mathf.Clamp01(stir)*Mathf.Clamp01(stir))*dt,0,0,Space.Self);if(!hub)return;wheelTurn=Mathf.Repeat(wheelTurn+dt*Degrees,360);hub.GetChild(0).localRotation=Quaternion.Euler(0,0,wheelTurn);for(int k=0;k<12;k++){cabins[k].position=Pivot(k);cabins[k].rotation=Quaternion.Euler(0,hub.eulerAngles.y,2.4f*Mathf.Sin(Time.time*.9f+k));}}
  /// <summary>Freccia sospesa sulla destinazione, con anello se bisogna fermarsi lì.</summary>
  public void Mark(Vector3? at,bool ring){
   bool on=at.HasValue;if(arrow.gameObject.activeSelf!=on)arrow.gameObject.SetActive(on);if(beacon.gameObject.activeSelf!=(on&&ring))beacon.gameObject.SetActive(on&&ring);if(!on)return;

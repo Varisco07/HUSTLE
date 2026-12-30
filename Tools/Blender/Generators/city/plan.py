@@ -473,7 +473,7 @@ def compose(models):
                 P.parked.append(dict(m=n, x=round(x + u * m.cos(q), 2), y=round(WALK + base(x, z), 3), z=round(z - u * m.sin(q), 2), r=yaw + (180 if i % 3 == 1 else 0)))
     lot(-59.4, 84, 90, ('CarPolice', 'CarPolice', None, 'CarSedan', 'CarClassic', None))
     lot(63, 94, 90, ('CarCity', None, 'Pickup', 'CarSedan', None, 'CarCity'))
-    lot(221.5, 54.6, 0, ('CarSport', 'CarClassic', None, 'CarSport', None, 'CarSedan'))
+    lot(219.6, 54.4, 0, ('CarSport', 'CarClassic', None, 'CarSport', None, 'CarSedan'))
     for x, z, q in ((-9, 17, 60), (-10.2, 17, 60), (182, 30.4, 80)):
         P.parked.append(dict(m='Scooter', x=x, y=round(WALK + base(x, z), 3), z=z, r=q))
     # lattine: primo gruzzolo

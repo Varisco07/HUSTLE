@@ -51,7 +51,7 @@ public static class Guard {
 }
 /// <summary>Cooperativa locale da 1 a 4: l'host esegue Sim, gli altri inviano comandi e ricevono lo stato.</summary>
 public class Coop:MonoBehaviour {
- class Ghost {public Traffic.Car car;public string mode="";public Puppet body;public Vector3 goal;public float yaw;public string look="",name="";public float seen;}
+ class Ghost {public Traffic.Car car;public string mode="";public Puppet body;public Vector3 goal;public float yaw;public string look="",name="";public float seen,pace;}
  Town town;TcpListener listener;readonly List<Link> wires=new List<Link>();Link host;readonly Dictionary<int,Ghost> ghosts=new Dictionary<int,Ghost>();
  float next,state,beat;int ids=1,me;volatile string failed;volatile TcpClient dialed;bool dialing;
  public string Error{get;private set;}
@@ -62,7 +62,9 @@ public class Coop:MonoBehaviour {
   try{using var s=new Socket(AddressFamily.InterNetwork,SocketType.Dgram,0);s.Connect("192.0.2.1",9);return ((IPEndPoint)s.LocalEndPoint).Address.ToString();}catch(SocketException){return "127.0.0.1";}}}
  /// <summary>Tavolini nel vicolo: uno per ogni persona in partita, e quale è il mio.</summary>
  public int Desks{get;private set;}=1;public int Desk{get;private set;}float knock;
- void Seats(){if(!Hosting)return;int n=1;foreach(var w in wires)if(w.Greeted)n++;Desks=n;Desk=0;int i=1;foreach(var w in wires)if(w.Greeted)w.Send("T;"+n+";"+i++);}
+ /// <summary>Nomi sui banchetti, nello stesso ordine per tutti.</summary>
+ public string[] Crew{get{if(Hosting)return new[]{town.nick}.Concat(wires.Where(w=>w.Greeted).Select(w=>w.Name)).ToArray();return host!=null&&crew.Length>0?crew:new[]{town.nick};}}string[] crew=new string[0];
+ void Seats(){if(!Hosting)return;int n=1;foreach(var w in wires)if(w.Greeted)n++;Desks=n;Desk=0;int i=1;foreach(var w in wires)if(w.Greeted)w.Send("T;"+n+";"+i+++";"+string.Join(";",Crew));}
  public void Begin(Town t){
   town=t;Application.runInBackground=true;if(Capture.Enabled||Town.SkipLobby)return;Wake();
  }
@@ -90,7 +92,7 @@ public class Coop:MonoBehaviour {
  public void Positions(List<Vector3> list){foreach(var g in ghosts.Values)if(g.body)list.Add(g.body.transform.position);}
  public void Pins(List<Chart.Pin> list){foreach(var g in ghosts.Values)if(g.body)list.Add(new Chart.Pin{at=g.body.transform.position,icon="m_socio",rank=2,color=new Color32(170,92,230,255),label=g.name});}
  static string F(float v)=>v.ToString("F2",CultureInfo.InvariantCulture);
- string Me(int id){var p=town.player.transform;return "P;"+id+";"+F(p.position.x)+";"+F(p.position.y)+";"+F(p.position.z)+";"+F(town.Facing)+";"+town.look.Pack()+";"+town.nick+";"+town.Mode;}
+ string Me(int id){var p=town.BodyAt;return "P;"+id+";"+F(p.x)+";"+F(p.y)+";"+F(p.z)+";"+F(town.Facing)+";"+town.look.Pack()+";"+town.nick+";"+town.Mode;}
  void Place(string[] a){
   if(a.Length<8||!int.TryParse(a[1],out int id)||id==me&&host!=null)return;
   float N(int i)=>float.TryParse(a[i],NumberStyles.Float,CultureInfo.InvariantCulture,out float v)&&!float.IsNaN(v)&&!float.IsInfinity(v)?Mathf.Clamp(v,-400,400):0;
@@ -101,9 +103,11 @@ public class Coop:MonoBehaviour {
  }
  /// <summary>L'amico alla guida si vede col suo mezzo; in auto l'omino resta dentro.</summary>
  void Travel(Ghost g,string mode){
-  if(g.mode==mode)return;g.mode=mode;if(g.car!=null){Destroy(g.car.root.gameObject);g.car=null;}bool open=mode=="Scooter"||mode=="Skateboard";
+  if(g.mode==mode)return;g.mode=mode;if(g.car!=null){Destroy(g.car.root.gameObject);g.car=null;}
   if(Traffic.Known(mode)){g.car=Traffic.Dress(town.city,mode,transform,"CarB");g.car.root.SetPositionAndRotation(g.goal,Quaternion.Euler(0,g.yaw,0));}
-  if(g.body){g.body.Reveal(g.car==null||open);g.body.pose=mode=="Scooter"?Puppet.Pose.Drive:mode=="=sit"?Puppet.Pose.Bar:Puppet.Pose.Stand;g.body.phoning=mode=="=phone";g.body.Hold(mode=="=phone"?town.city.Spawn("Food_telefono",transform,Vector3.zero,0,.09f):mode=="=eat"?town.city.Spawn("Food_coffee",transform,Vector3.zero,0,.07f):null);g.body.eating=mode=="=eat"?.8f:0;}
+  if(!g.body)return;string act=mode.Split(':')[0],thing=mode.Contains(':')?mode.Substring(mode.IndexOf(':')+1):"";var b=g.body;b.pose=Motion.Pose.Stand;b.phoning=act=="=phone";b.eating=act=="=eat"?.85f:0;b.low=act=="=low";b.move.push=0;b.Hold(null);
+  if(g.car!=null)Traffic.Settle(b,mode);
+  else switch(act){case "=sit":b.pose=Motion.Pose.Sit;b.move.seat=.46f;break;case "=stool":b.pose=Motion.Pose.Stool;break;case "=lie":b.pose=Motion.Pose.Lie;b.move.seat=thing=="66"?.66f:.24f;break;case "=use":b.pose=Motion.Pose.Use;break;case "=deal":b.pose=Motion.Pose.Deal;break;case "=phone":b.Hold(town.city.Spawn("Food_telefono",transform,Vector3.zero,0,.09f));break;case "=eat":if(Sim.Food.Contains(thing))b.Hold(town.city.Spawn("Food_"+thing,transform,Vector3.zero,0,.07f));break;}
  }
  void Update(){
   if(town==null)return;steam?.Tick();if(steam!=null&&!steam.On&&town.Lobbying&&!Online&&(knock-=Time.unscaledDeltaTime)<0){knock=3;Wake();}
@@ -129,7 +133,7 @@ public class Coop:MonoBehaviour {
     else if(a[0]=="S"){if(town.sim.Load(a[1])){Ready=true;town.Synced();}}
     else if(a[0]=="N")town.Tell(a[1]);
     else if(a[0]=="P")Place(l.Split(';'));
-    else if(a[0]=="T"){var q=a[1].Split(';');if(q.Length>1&&int.TryParse(q[0],out int n)&&int.TryParse(q[1],out int k)){Desks=n;Desk=k;}}
+    else if(a[0]=="T"){var q=a[1].Split(';');if(q.Length>1&&int.TryParse(q[0],out int n)&&int.TryParse(q[1],out int k)){Desks=n;Desk=k;crew=q.Skip(2).Take(4).ToArray();}}
    }
    if(host.Closed){Stop();Error="Collegamento chiuso";town.Tell("Collegamento con l'host interrotto: la partita continua in locale");}
   }
@@ -141,7 +145,7 @@ public class Coop:MonoBehaviour {
   }
   foreach(var g in ghosts.Values){
    if(!g.body)continue;var t=g.body.transform;var before=t.position;t.position=Vector3.Distance(before,g.goal)>6?g.goal:Vector3.Lerp(before,g.goal,1-Mathf.Exp(-11*Time.deltaTime));
-   t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,g.yaw,0),1-Mathf.Exp(-11*Time.deltaTime));var d=t.position-before;d.y=0;float pace=Time.deltaTime>0?d.magnitude/Time.deltaTime:0;g.body.speed=g.car!=null?0:Mathf.Clamp(pace,0,6);g.body.air=g.mode=="=air";
+   t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,g.yaw,0),1-Mathf.Exp(-11*Time.deltaTime));var d=t.position-before;d.y=0;float pace=Time.deltaTime>0?d.magnitude/Time.deltaTime:0;if(g.car!=null){g.pace=Mathf.Lerp(g.pace,pace,Time.deltaTime*5);g.body.move.steer=Mathf.Lerp(g.body.move.steer,Mathf.Clamp(Mathf.DeltaAngle(t.eulerAngles.y,g.yaw)/14,-1,1),Time.deltaTime*6);g.body.move.push=g.mode=="Skateboard"&&g.pace>1&&(g.pace<7.6f||Time.time%4.6f<1.7f)?1:0;}g.body.speed=g.car!=null?0:Mathf.Clamp(pace,0,6);g.body.air=g.mode=="=air";
    if(g.car!=null){float s=City.Near(t.position+t.forward)-City.Near(t.position-t.forward);g.car.root.SetPositionAndRotation(t.position,Quaternion.LookRotation(t.forward+Vector3.up*Mathf.Clamp(s*.5f,-.5f,.5f)));Traffic.Spin(g.car,pace*Time.deltaTime,0);t.position+=Vector3.zero;}
   }
  }

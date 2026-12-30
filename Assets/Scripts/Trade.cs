@@ -32,40 +32,26 @@ public partial class Town {
  }
  // ---------------------------------------------------------------- tavolo diretto da voi
  void Deal(string kind,Transform at){
-  Dealing=at;dealKind=kind;Show("deal");floor.Refresh();NewDeal();player.eye.transform.localRotation=Quaternion.Euler(14,0,0);player.Teleport(at.TransformPoint(Floor.Dealer(kind)+Vector3.forward*.15f)+Vector3.up*.1f,at.eulerAngles.y+180);
+  Dealing=at;dealKind=kind;Play("deal",at);floor.Refresh();NewDeal();
  }
  void NewDeal(){
   dealt=null;acting=false;swapped=false;sweep=0;mood=0;int hour=Venues.Goods[dealKind].Hour;dealStake=0;for(int i=0;i<3;i++){stakes[i]=Mathf.Max(5,Hustle.Deal.Stake(hour,luck)/3/5*5);dealStake+=stakes[i];who[i]=guests[(luck.Next(3)+i*3)%guests.Length];}
   dealStake=Mathf.Min(dealStake,Mathf.Max(10,sim.Cash));hands.Clear();own=new List<int>();
   if(dealKind=="blackjack"){shoe??=new Shoe(luck);for(int i=0;i<3;i++)hands.Add(new List<int>{shoe.Draw(),shoe.Draw()});own.Add(shoe.Draw());own.Add(shoe.Draw());foreach(var h in hands)while(Blackjack.Total(h)<15+luck.Next(3))h.Add(shoe.Draw());acting=true;}
-  Sound.Play(dealKind=="dice"?"dado":dealKind=="roulette"?"roulette":"carta",.8f);
+  result=null;after=null;Lay();
  }
- void Settle(int value,bool caught,string line){dealt=line;acting=false;panelAge=0;Send("deal "+value+" "+(caught?1:0));Sound.Play(caught?"sconfitta":value>0?"cassa":"delusione",.8f);if(value>0)life.Burst(Dealing.position+Vector3.up*1.1f,Mathf.Clamp(5+value/14,6,30),Mathf.Clamp(value/40,0,10));}
+ void Settle(int value,bool caught,string line){dealt=line;acting=false;turnOf=9;gameAge=1;Outcome(line,value>0);Send("deal "+value+" "+(caught?1:0));Sound.Play(caught?"sconfitta":value>0?"cassa":"delusione",.8f);if(value>0)life.Burst(Dealing.position+Vector3.up*1.1f,Mathf.Clamp(5+value/14,6,30),Mathf.Clamp(value/40,0,10));}
  void EndBlackjack(){
   int b=Blackjack.Total(own),sum=0;for(int i=0;i<3;i++){int g=Blackjack.Total(hands[i]);int part=stakes[i];sum+=g>21?part:b>21?-part:b>g?part:b<g?-part:0;}sum=Mathf.Clamp(sum,-dealStake,dealStake);Settle(sum,false,b>21?"Il banco sballa":sum>0?"Il banco incassa "+Ui.Money(sum):sum==0?"Pari":"Il banco paga "+Ui.Money(-sum));
  }
  /// <summary>Barra che scorre: verde trucco riuscito, rosso ti vedono, il resto è fortuna.</summary>
  void Hand7(){
   float green=sim.Sleight,c=cursor;bool ok=Mathf.Abs(c-.5f)<green,bad=c<.12f||c>.88f;
-  if(dealKind=="blackjack"){swapped=true;if(bad&&luck.Next(2)==0){Settle(-dealStake,true,"Ti hanno visto cambiare la carta");return;}if(ok){int need=21-Blackjack.Total(own.Take(own.Count-1).ToList());int rank=Mathf.Clamp(need,1,10)-1;own[own.Count-1]=rank;Sound.Play("striscio",.6f);mood=1;}else mood=2;return;}
+  if(dealKind=="blackjack"){swapped=true;if(bad&&luck.Next(2)==0){Settle(-dealStake,true,"Ti hanno visto cambiare la carta");return;}if(ok){int need=21-Blackjack.Total(own.Take(own.Count-1).ToList());int rank=Mathf.Clamp(need,1,10)-1;own[own.Count-1]=rank;Sound.Play("striscio",.6f);mood=1;var last=mineCards[mineCards.Count-1];mineCards.RemoveAt(mineCards.Count-1);felt.Remove(last);OwnHit(rank,own.Count-1);Tell("Fatto. Nessuno ha visto");}else{mood=2;Tell("Troppo lento: la carta resta");}return;}
   double p=ok?.9:.53;if(bad&&luck.Next(100)<55){Settle(-dealStake,true,"Qualcuno ha visto la mano muoversi");return;}
-  bool win=luck.NextDouble()<p;string s=dealKind=="dice"?(win?"Sette fuori":"Punto dei clienti"):dealKind=="roulette"?(win?"Zero. Verde":"Esce il loro numero"):dealKind=="poker"?(win?"Colore del banco":"Full del cliente"):win?"Vince il banco":"Vince il punto";Settle(win?dealStake:-dealStake,false,s+"  ·  "+(win?"+":"−")+Ui.Money(dealStake));
+  bool win=luck.NextDouble()<p;string s=dealKind=="dice"?(win?"Sette fuori":"Punto dei clienti"):dealKind=="roulette"?(win?"Zero. Verde":"Esce il loro numero"):dealKind=="poker"?(win?"Colore del banco":"Full del cliente"):win?"Vince il banco":"Vince il punto";swapped=true;Unfold(win,()=>Settle(win?dealStake:-dealStake,false,s+"  ·  "+(win?"+":"−")+Ui.Money(dealStake)));
  }
- void DealPage(){
-  var g=Venues.Goods[dealKind];const float w=820;float h=dealKind=="blackjack"?470:360,x=(Ui.W-w)/2,y=Ui.H-h-24;Ui.Sheet(x,y,w,h,26);Ui.Text(x+30,y+18,g.Name+"  ·  il croupier sei tu",24,Ui.Ivory,true);if(Ui.Button(x+w-102,y+20,72,34,"Esc",true,null,14)&&!acting){Close();Dealing=null;floor.Refresh();return;}
-  float q=y+66;for(int i=0;i<3;i++){float cx=x+30+i*256;Ui.Panel(cx,q,246,dealKind=="blackjack"?124:62,new Color(1,1,1,.05f),16);Ui.Text(cx+14,q+8,who[i],17,Ui.Ivory,true);Ui.Text(cx,q+8,Ui.Money(stakes[i]),17,Ui.Gold,true,TextAnchor.MiddleRight,232);
-   if(dealKind=="blackjack"){for(int k=0;k<hands[i].Count;k++){var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(cx+14+k*34,q+38,0),Quaternion.identity,new Vector3(.58f,.58f,1));Ui.Card(0,0,hands[i][k],false);GUI.matrix=old;}int total=Blackjack.Total(hands[i]);Ui.Text(cx,q+84,total>21?"Sballa":total.ToString(),18,total>21?Ui.Mint:Ui.Ivory,true,TextAnchor.MiddleRight,232);}else Ui.Text(cx+14,q+32,new[]{"Trattiene il fiato","Sicuro di sé","Guarda le fiches"}[(i+who[i].Length)%3],14,Ui.Soft);}
-  q+=dealKind=="blackjack"?138:78;
-  if(dealKind=="blackjack"){for(int k=0;k<own.Count;k++)Ui.Card(x+30+k*62,q,own[k],false);int t=Blackjack.Total(own);Ui.Text(x+30+own.Count*62+44,q+36,"Voi "+t,26,t>21?Ui.Loss:Ui.Gold,true);}
-  float bx=dealKind=="blackjack"?x+440:x+30,bw=dealKind=="blackjack"?350:w-60,by=q+12;float green=sim.Sleight;
-  if(dealt==null&&!swapped){Ui.Panel(bx,by,bw,22,new Color(1,1,1,.12f),11);Ui.Panel(bx,by,bw*.12f,22,Ui.Loss,11);Ui.Panel(bx+bw*.88f,by,bw*.12f,22,Ui.Loss,11);Ui.Panel(bx+bw*(.5f-green),by,bw*green*2,22,Ui.Mint,8);Ui.Panel(bx+bw*cursor-3,by-7,6,36,Ui.Ivory,3);Ui.Text(bx,by+30,dealKind=="blackjack"?"Q cambia l'ultima carta: ferma sul verde":"Q accompagna la mano: verde aiuta, rosso si vede",14,Ui.Soft);}
-  else if(dealt==null)Ui.Text(bx,by,mood==1?"Fatto. Nessuno ha visto":"Troppo lento: la carta resta",18,mood==1?Ui.Mint:Ui.Amber,true);
-  float fy=y+h-72;
-  if(dealt!=null){Ui.Text(x+30,fy+8,dealt,23,dealt.StartsWith("Ti hanno")||dealt.StartsWith("Qualcuno")?Ui.Loss:Ui.Gold,true);if(Ui.Primary(x+w-250,fy,220,50,"Altra mano",sim.Cash>5,19))NewDeal();}
-  else if(dealKind=="blackjack"){if(Ui.Button(x+30,fy,180,48,"Carta",Blackjack.Total(own)<21)){own.Add(shoe.Draw());Sound.Play("carta",.7f);if(Blackjack.Total(own)>21)EndBlackjack();}if(Ui.Primary(x+224,fy,220,50,"Il banco sta",true,19))EndBlackjack();Ui.Text(x+464,fy+12,"Nel piatto "+Ui.Money(stakes.Sum()),17,Ui.Soft,true);}
-  else{if(Ui.Primary(x+30,fy,250,50,dealKind=="dice"?"Lancia i dadi":dealKind=="roulette"?"Lancia la pallina":"Gira le carte",true,19))Hand7();Ui.Text(x+300,fy+12,"Nel piatto "+Ui.Money(stakes.Sum()),17,Ui.Soft,true);}
- }
- void DealTick(float dt){sweep+=dt;cursor=Mathf.PingPong(sweep*(dealKind=="blackjack"?.85f:.75f),1);if(dealt==null&&!swapped&&player.Read().pulse)Hand7();}
+ void DealTick(float dt){sweep+=dt;cursor=Mathf.PingPong(sweep*(dealKind=="blackjack"?.85f:.75f),1);if(after!=null&&!felt.Busy){var f=after;after=null;f();return;}if(dealt==null&&!swapped&&turnOf==2&&!felt.Busy&&player.Read().pulse)Hand7();}
  // ---------------------------------------------------------------- casse e furgone
  bool VanNear(Vector3 at)=>ride!=null&&ride.model=="Van"&&(ride.root.position-at).sqrMagnitude<17*17;
  readonly List<GameObject> cargo=new List<GameObject>();int cargoSeen=-1;
@@ -138,23 +124,23 @@ public partial class Town {
  Puppet self;public bool Third{get;private set;}float orbit;Vector3 lastSelf;
  /// <summary>Il proprio omino: visibile in terza persona e quando ci si prova un vestito.</summary>
  void LateUpdate(){
-  if(!player||Lobbying)return;float dt=Time.deltaTime;if(NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down&&panel!="deal";
+  if(!player||Lobbying)return;float dt=Time.deltaTime;if(GameView()||NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down;
   if(boostLeft>0)boostLeft-=dt;player.pace=boostLeft>0?1.3f:1;
   if(show&&!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(fit?trial:look);}else if(!show&&self){Destroy(self.gameObject);self=null;}
   if(!show)return;if(!fit&&self.look.Pack()!=look.Pack())self.Build(look);
   var feet=player.transform.position;self.transform.position=feet;var eye=player.eye.transform;
   if(fit){
-   var seen=player.Read();if(seen.held&&seen.pointer.x<Screen.width*.55f)spinMe-=seen.look.x*.5f;self.transform.rotation=Quaternion.Euler(0,player.transform.eulerAngles.y+180+spinMe,0);self.speed=0;self.pose=Puppet.Pose.Stand;
+   var seen=player.Read();if(seen.held&&seen.pointer.x<Screen.width*.55f)spinMe-=seen.look.x*.5f;self.transform.rotation=Quaternion.Euler(0,player.transform.eulerAngles.y+180+spinMe,0);self.speed=0;self.low=false;self.pose=Motion.Pose.Stand;
    float yaw=player.transform.eulerAngles.y;var back=Quaternion.Euler(0,yaw,0);bool face=panel=="barber"||closet==1;var aim=feet+Vector3.up*(face?1.42f:1.0f);var want=aim+back*new Vector3(0,.12f,face?-1.7f:-3.0f);if(Physics.SphereCast(aim,.18f,want-aim,out var hit,(want-aim).magnitude,1,QueryTriggerInteraction.Ignore))want=aim+(want-aim).normalized*Mathf.Max(.9f,hit.distance);
    eye.position=want;eye.rotation=Quaternion.LookRotation(aim-want)*Quaternion.Euler(0,face?11:17,0);return;
   }
-  var move=feet-lastSelf;move.y=0;lastSelf=feet;float v=dt>0?move.magnitude/dt:0;self.speed=v<8?Mathf.Lerp(self.speed,v,1-Mathf.Exp(-14*dt)):0;self.pose=Puppet.Pose.Stand;
+  var move=feet-lastSelf;move.y=0;lastSelf=feet;float v=dt>0?move.magnitude/dt:0;self.speed=v<8?Mathf.Lerp(self.speed,v,1-Mathf.Exp(-14*dt)):0;self.pose=Motion.Pose.Stand;self.low=player.Low;
   float to=v>.4f&&v<20?Quaternion.LookRotation(move).eulerAngles.y:player.transform.eulerAngles.y;self.transform.rotation=Quaternion.Slerp(self.transform.rotation,Quaternion.Euler(0,to,0),1-Mathf.Exp(-11*dt));
   self.air=!player.Grounded;if(self.phoning!=phone.Open){self.phoning=phone.Open;self.Hold(phone.Open?city.Spawn("Food_telefono",transform,Vector3.zero,0,.09f):null);}
-  if(player.busy||player.paused&&panel==null)return;var pivot=feet+Vector3.up*1.62f+player.transform.right*.42f;var turn=Quaternion.Euler(player.Pitch,player.transform.eulerAngles.y,0);var goal=pivot-turn*Vector3.forward*2.9f;
-  if(Physics.SphereCast(feet+Vector3.up*1.5f,.2f,goal-(feet+Vector3.up*1.5f),out var wall,(goal-feet-Vector3.up*1.5f).magnitude,1,QueryTriggerInteraction.Ignore))goal=feet+Vector3.up*1.5f+(goal-feet-Vector3.up*1.5f).normalized*Mathf.Max(.1f,wall.distance-.05f);eye.SetPositionAndRotation(goal,turn);
+  if(player.busy||player.paused&&panel==null)return;var pivot=feet+Vector3.up*(player.Height-.03f)+player.transform.right*.42f;var turn=Quaternion.Euler(player.Pitch,player.transform.eulerAngles.y,0);var goal=pivot-turn*Vector3.forward*2.9f;
+  if(Physics.SphereCast(feet+Vector3.up*(player.Height-.15f),.2f,goal-(feet+Vector3.up*(player.Height-.15f)),out var wall,(goal-feet-Vector3.up*(player.Height-.15f)).magnitude,1,QueryTriggerInteraction.Ignore))goal=feet+Vector3.up*(player.Height-.15f)+(goal-feet-Vector3.up*(player.Height-.15f)).normalized*Mathf.Max(.1f,wall.distance-.05f);eye.SetPositionAndRotation(goal,turn);
   // solo se un muro schiaccia la camera sulla nuca l'omino sparisce
-  self.Reveal((goal-(feet+Vector3.up*1.45f)).sqrMagnitude>.8f);
+  self.Reveal((goal-(feet+Vector3.up*(player.Height-.2f))).sqrMagnitude>.8f);
  }
  // ---------------------------------------------------------------- autobus
  void BusPage(string from){

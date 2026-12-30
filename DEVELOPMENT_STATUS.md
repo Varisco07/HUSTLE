@@ -1,3 +1,12 @@
+# HUSTLE 0.11 | Corpo vero, casinò dal vivo, identità grafica
+- Movimento | Motion.cs calcola tutte le pose (solo numeri, provate fuori da Unity): mani e piedi raggiungono punti reali. Skate con spinte, accovacciata, sedute, sonno, guida, motorino, bere.
+- Casinò | Casino.cs (regia), Felt.cs (carte, fiche, dadi, ruota, rulli). Nessuna finestra: Games.cs decide l'esito, il tavolo lo mostra. Vale anche quando il giocatore fa il croupier.
+- Rete | Coop invia posizione reale del corpo e posa (=sit, =stool, =lie:quota, =low, =eat:cibo, =deal). Messaggio T con i nomi per i banchetti. Host e ospiti devono avere la stessa versione.
+- Mezzi | Abitacoli scavati, Traffic.Seat mette un omino al volante; V alterna il posto di guida.
+- Interfaccia | Barlow Condensed (OFL), forme oblique in Ui.Slab, angoli vivi con Ui.Sharp.
+- Mondo | seethrough.py lancia raggi dai punti calpestabili e segnala facce viste da dietro, vuoti e gradini.
+- Verificato | Compilazione, 50 test logici, traffico, storia, percorsi, scanner. **Da provare in Unity: tavoli, multiplayer con pose, prestazioni.**
+
 # HUSTLE 0.10 | Oggetti che servono, prove dal vivo
 - Corretti | Terza persona (l'omino veniva nascosto prima di spostare la camera), negozi in salita, arredi sul ponte, lampioni sospesi, pensilina, fondo della grotta, furgone, fari del Royal rimossi, clacson raro.
 - Oggetti | Uses.cs elenca le azioni, Sim "use" applica costi, effetti e limite giornaliero, Gadgets.cs trova l'oggetto davanti al giocatore. Slot giocabili ovunque, gettoniera nei propri locali.

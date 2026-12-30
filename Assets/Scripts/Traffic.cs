@@ -3,7 +3,14 @@ using UnityEngine;
 namespace Hustle {
 /// <summary>Porta in scena la circolazione di Flow: modelli, ruote, semafori, frenate, clacson e urti.</summary>
 public class Traffic:MonoBehaviour {
- public class Car {public string model;public Transform root,shell;public Transform[] wheels,front;public float radius,length,angle,pitch;public Flow.Unit unit;public bool skid;}
+ public class Car {public string model;public Transform root,shell;public Transform[] wheels,front;public float radius,length,angle,pitch;public Flow.Unit unit;public bool skid;public Puppet driver;}
+ /// <summary>Dove siede chi guida: sinistra, quota del bacino, avanti; e distanza del volante.</summary>
+ static readonly Dictionary<string,Vector4> seats=new Dictionary<string,Vector4>{{"CarSedan",new Vector4(-.378f,.3f,0,.4f)},{"CarTaxi",new Vector4(-.378f,.3f,0,.4f)},{"CarPolice",new Vector4(-.378f,.3f,0,.4f)},{"CarCity",new Vector4(-.36f,.33f,-.06f,.4f)},{"CarSport",new Vector4(-.386f,.27f,-.03f,.4f)},{"CarClassic",new Vector4(-.378f,.55f,-.16f,.4f)},{"Pickup",new Vector4(-.378f,.4f,0,.4f)},{"Van",new Vector4(-.4f,.6f,.93f,.27f)}};
+ /// <summary>Fa salire un omino: al volante, in sella o in piedi sulla tavola.</summary>
+ public static Puppet Seat(Car car,Look look){
+  bool open=car.model=="Scooter"||car.model=="Skateboard";if(!open&&!seats.ContainsKey(car.model))return null;var p=new GameObject("Alla guida").AddComponent<Puppet>();p.transform.SetParent(car.root,false);p.Build(look);Settle(p,car.model);car.driver=p;return p;
+ }
+ public static void Settle(Puppet p,string model){p.pose=model=="Scooter"?Motion.Pose.Ride:model=="Skateboard"?Motion.Pose.Skate:Motion.Pose.Wheel;if(seats.TryGetValue(model,out var s)){p.move.cabin=new Vector3(s.x,s.y,s.z);p.move.rim=s.w;}}
  static readonly Dictionary<string,float[]> frame=new Dictionary<string,float[]>{ // raggio, carreggiata, assale ant., assale post., lunghezza, larghezza
   {"CarSedan",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"CarTaxi",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"CarPolice",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"Pickup",new[]{.39f,.8f,1.3f,-1.32f,4.2f,1.84f}},
   {"CarCity",new[]{.33f,.76f,1.08f,-1.08f,3.5f,1.76f}},{"CarClassic",new[]{.42f,.8f,1.16f,-1.16f,4,1.85f}},{"CarSport",new[]{.36f,.82f,1.2f,-1.2f,3.9f,1.88f}},
@@ -41,7 +48,7 @@ public class Traffic:MonoBehaviour {
     var car=Dress(c,m,transform,own?null:paint[n%paint.Length]);
     car.unit=flow.Add(m,p,(i+.35f+l*.11f)*p.Length/count%p.Length,m=="Bus"?6:l==8||l==9?10.5f+n*37%20*.12f:7+n*37%20*.13f,car.length,frame[m][5]);
     var b=car.root.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,m=="Bus"?1.5f:.75f,0);b.size=new Vector3(frame[m][5],m=="Bus"?3:1.5f,car.length);
-    car.root.gameObject.AddComponent<Rigidbody>().isKinematic=true;cars.Add(car);Pose(car,0);
+    car.root.gameObject.AddComponent<Rigidbody>().isKinematic=true;cars.Add(car);Pose(car,0);int who=n;if(m!="Bus"){Seat(car,m=="CarPolice"?Look.Role("Polizia",new System.Random(who)):Look.Any(new System.Random(who*31+7)));}
    }
   }
   Signals();
@@ -61,7 +68,7 @@ public class Traffic:MonoBehaviour {
   float steer=next.sqrMagnitude>.01f?Mathf.DeltaAngle(look.eulerAngles.y,Quaternion.LookRotation(next).eulerAngles.y):0;
   c.pitch=Mathf.Lerp(c.pitch,u.Panic>.5f?3.4f:0,1-Mathf.Exp(-12*dt));
   c.root.SetPositionAndRotation(q,look);c.shell.localRotation=Quaternion.Euler(c.pitch,0,Mathf.Clamp(steer*u.Speed*.025f,-2.4f,2.4f));
-  Spin(c,u.Panic>.9f?0:u.Speed*dt,Mathf.Clamp(steer*1.5f,-34,34));
+  if(c.driver)c.driver.move.steer=Mathf.Lerp(c.driver.move.steer,Mathf.Clamp(steer/22,-1,1),dt*5);Spin(c,u.Panic>.9f?0:u.Speed*dt,Mathf.Clamp(steer*1.5f,-34,34));
  }
  public static void Spin(Car c,float distance,float steer){
   if(c.radius<=0)return;c.angle=Mathf.Repeat(c.angle+distance/c.radius*Mathf.Rad2Deg,360);
@@ -83,7 +90,7 @@ public class Traffic:MonoBehaviour {
   ear-=dt;
   foreach(var c in cars){
    bool shown=(c.unit.Position-me.position).sqrMagnitude<240*240;if(c.shell.gameObject.activeSelf!=shown){c.shell.gameObject.SetActive(shown);foreach(var w in c.wheels)w.gameObject.SetActive(shown);}
-   Pose(c,dt);
+   Pose(c,dt);if(c.driver){bool seen=(c.unit.Position-me.position).sqrMagnitude<48*48;if(c.driver.gameObject.activeSelf!=seen)c.driver.gameObject.SetActive(seen);}
    if(c.unit.Panic>.95f&&!c.skid){c.skid=true;Sound.At("frenata",c.unit.Position,me.position,.3f,24);}else if(c.unit.Panic<.1f)c.skid=false;
    // un colpetto ogni tanto, e solo se è il giocatore a bloccare la strada
    if(c.unit.Honk&&ear<0&&(c.unit.Position-me.position).sqrMagnitude<90){ear=16;Sound.At("clacson",c.unit.Position,me.position,.16f,20);}

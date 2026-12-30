@@ -11,10 +11,16 @@ public class Puppet:MonoBehaviour {
  public string uniform="";
  Transform body,spine,head,mouth,lids;
  readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],brows=new Transform[2];
- float phase,blink,sit,seed,pace;readonly Transform[] feet=new Transform[2];
- public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive}
- public Pose pose;
- public float speed;
+ float blink;readonly Transform[] feet=new Transform[2];
+ /// <summary>Tutto il movimento sta qui; l'omino applica solo le rotazioni.</summary>
+ public readonly Motion move=new Motion();
+ public Motion.Pose pose{get=>move.pose;set=>move.pose=value;}
+ public float speed{get=>move.speed;set=>move.speed=value;}
+ public float eating{get=>move.eating;set=>move.eating=value;}
+ public bool phoning{get=>move.phoning;set=>move.phoning=value;}
+ /// <summary>In salto o in caduta: ginocchia raccolte, braccia larghe.</summary>
+ public bool air{get=>move.air;set=>move.air=value;}
+ public bool low{get=>move.low;set=>move.low=value;}
  /// <summary>Quote dei perni, uguali a quelle di people.py.</summary>
  public const float Hip=.66f,Neck=1.24f;
  public static readonly Vector3 Eyes=new Vector3(0,1.5f,.23f),Lip=new Vector3(0,1.362f,.23f),Shoulder=new Vector3(.235f,1.12f,0);public const float Elbow=.885f,Knee=.37f,Ankle=.095f,Leg=.112f,Brow=1.572f;
@@ -79,63 +85,27 @@ public class Puppet:MonoBehaviour {
   look=l;uniform=livery;if(body)Destroy(body.gameObject);var g=Assemble(transform,l);
   body=g.body;spine=g.spine;head=g.head;mouth=g.mouth;lids=g.lids;for(int i=0;i<2;i++){arms[i]=g.arms[i];elbows[i]=g.elbows[i];hips[i]=g.hips[i];knees[i]=g.knees[i];feet[i]=g.feet[i];brows[i]=g.brows[i];}
   // corporature diverse dalla stessa base
-  float girth=(l.sex==1?.9f:.95f)+(l.top*7+l.skin*3+l.shade)%5*.028f,tall=(l.sex==1?.93f:.97f)+(l.skin*5+l.hair*3+l.pants)%6*.018f;body.localScale=new Vector3(girth,tall,girth);head.localScale=new Vector3(1/girth,1/tall,1/girth);seed=UnityEngine.Random.value*90;phase=UnityEngine.Random.value;heading=transform.eulerAngles.y;walk=0;
+  float girth=(l.sex==1?.9f:.95f)+(l.top*7+l.skin*3+l.shade)%5*.028f,tall=(l.sex==1?.93f:.97f)+(l.skin*5+l.hair*3+l.pants)%6*.018f;body.localScale=new Vector3(girth,tall,girth);head.localScale=new Vector3(1/girth,1/tall,1/girth);move.seed=UnityEngine.Random.value*90;move.Reset(transform.eulerAngles.y,UnityEngine.Random.value);
+  // gonne, vestiti e grembiuli: passo più corto, così le gambe non bucano la stoffa
+  move.shorten=l.style==3||l.style==4||l.style==5||l.style==Look.Dress?.62f:1;
  }
- float walk,heading,bank,fall;
- /// <summary>0-1 quanto la mano è alla bocca; telefono in mano.</summary>
- public float eating;public bool phoning;GameObject held;
+ GameObject held;
  /// <summary>Oggetto nella mano destra; null lo toglie.</summary>
- public void Hold(GameObject o){if(held)Destroy(held);held=o;if(!o||!elbows[1])return;o.transform.SetParent(elbows[1],false);o.transform.localPosition=new Vector3(.02f,-.33f,.07f);o.transform.localRotation=Quaternion.Euler(70,0,0);}
- /// <summary>In salto o in caduta: ginocchia raccolte, braccia larghe.</summary>
- public bool air;
+ public void Hold(GameObject o){if(held)Destroy(held);held=o;if(!o||!elbows[1])return;o.transform.SetParent(elbows[1],false);o.transform.localPosition=new Vector3(-.035f,-.335f,.035f);o.transform.localRotation=Quaternion.Euler(90,0,0);foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=1;}
+ /// <summary>Senza testa quando si guarda dai suoi occhi.</summary>
+ public void Headless(bool on){if(head)head.gameObject.SetActive(!on);}
  /// <summary>Nasconde l'omino senza fermarlo, quando la camera gli finisce addosso.</summary>
  public void Reveal(bool on){if(body&&body.gameObject.activeSelf!=on)body.gameObject.SetActive(on);}
  void Update(){
   if(!body)return;
-  float dt=Time.deltaTime,t=Time.time+seed,k=1-Mathf.Exp(-11*dt);if(dt<=0)return;
-  // gonne, vestiti e grembiuli: passo piu' corto, cosi' le gambe non bucano la stoffa
-  float shorten=look.style==3||look.style==4||look.style==5||look.style==Look.Dress?.62f:1;
-  bool going=speed>.08f&&pose!=Pose.Drive&&pose!=Pose.Sit;pace=Mathf.Lerp(pace,going?speed:0,1-Mathf.Exp(-9*dt));
-  walk=Mathf.MoveTowards(walk,going?1:0,dt*(going?6:4.5f));fall=Mathf.MoveTowards(fall,air?1:0,dt*6);
-  float v=Mathf.Max(.3f,pace),run=Gait.Run(v)*walk;phase+=v/(Gait.Stride(v)*shorten)*dt*(walk>.02f?1:0);phase-=Mathf.Floor(phase);
-  float yaw=transform.eulerAngles.y,turn1=Mathf.DeltaAngle(heading,yaw)/dt;heading=yaw;bank=Mathf.Lerp(bank,Mathf.Clamp(-turn1*.035f*Mathf.Clamp01(pace/3),-9,9),1-Mathf.Exp(-6*dt));
-  sit=Mathf.MoveTowards(sit,pose==Pose.Sit||pose==Pose.Drive?1:0,dt*2.5f);
-  float swing=Mathf.Cos(2*Mathf.PI*(phase-.02f)),drop=Gait.Bob(phase,v,walk)-.02f*fall,ease=Mathf.Sin(t*.62f),breath=Mathf.Sin(t*1.9f),still=1-walk;
-  // bacino: oscilla verso la gamba d'appoggio, si piega in curva e in corsa si inclina
-  float sway=-Mathf.Sin(2*Mathf.PI*(phase-.05f))*.016f*walk*(1-run*.6f)+ease*.008f*still*(1-sit);
-  body.localPosition=new Vector3(sway,Mathf.Lerp(drop,-.2f,sit)-.004f*still*(1-sit)*(1+breath*.4f),.05f*sit);
-  body.localRotation=Quaternion.Euler(0,0,bank);
-  float lean=Mathf.Lerp(2.5f*walk,13,run)+(pose==Pose.Use&&!going?9:0)-4*sit+4*fall;
-  spine.localRotation=Quaternion.Slerp(spine.localRotation,Quaternion.Euler(lean+breath*.7f*still,-swing*Mathf.Lerp(5,9,run)*walk+ease*1.6f*still,-sway*150+Mathf.Sin(4*Mathf.PI*phase)*.8f*walk),k*1.4f);
-  // la testa resta stabile: compensa il busto e si guarda attorno da fermo
-  head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler((phoning?20:0)-lean*.72f+(pose==Pose.Use&&!going?18:0)+Mathf.Sin(t*.7f)*2.4f*(.35f+.65f*still),swing*Mathf.Lerp(3.5f,6,run)*walk+Mathf.Sin(t*.43f)*Mathf.Lerp(20,5,walk),sway*90),k*.7f);
-  for(int i=0;i<2;i++){
-   float side=i*2-1,p=phase+i*.5f,cross=i==0?swing:-swing;
-   var leg=Gait.Leg(p,v,walk,Gait.Bob(phase,v,walk)-.006f*still,shorten);
-   if(fall>0){var tuck=i==0?new Vector3(-52,74,-6):new Vector3(-14,48,20);leg=Vector3.Lerp(leg,tuck,fall*.85f);}
-   if(sit>0)leg=Vector3.Lerp(leg,new Vector3(-86,84,2),sit);
-   hips[i].localRotation=Quaternion.Euler(leg.x,0,side*(1.2f*still+7*sit)-bank*.6f);knees[i].localRotation=Quaternion.Euler(leg.y,0,0);if(feet[i])feet[i].localRotation=Quaternion.Euler(leg.z,side*(6*still*(1-sit)),0);
-   // braccia opposte alle gambe: sciolte nel passo, raccolte nella corsa
-   float forward=Mathf.Max(0,-cross),up=cross*Mathf.Lerp(19,38,run)*walk+6*run+breath*1.2f*still,bend=Mathf.Lerp(-12-10*forward*walk,-84-16*forward,run)-3*still,outward=side*(Mathf.Lerp(5,9,run)+1.2f*still*ease),turn=0,twist=-side*Mathf.Lerp(4,20,run)*walk;
-   if(fall>0){up=Mathf.Lerp(up,-34,fall);outward=Mathf.Lerp(outward,side*46,fall);bend=Mathf.Lerp(bend,-36,fall);}
-   if(!going)switch(pose){
-    case Pose.Use:up=-48-10*Mathf.Sin(t*2.6f+i*1.7f);bend=-46-12*Mathf.Sin(t*3.1f+i);break;
-    case Pose.Bar:up=i==1?-35-24*Mathf.Max(0,Mathf.Sin(t*.8f)):-26;bend=i==1?-64-42*Mathf.Max(0,Mathf.Sin(t*.8f)):-52;break;
-    case Pose.Sit:up=-34;bend=-38;break;
-    case Pose.Drive:up=-52;bend=-34;break;
-    case Pose.Cross:up=i==0?-34:-26;bend=i==0?-88:-80;twist=-side*(66+2*Mathf.Sin(t));outward=side*9;break;
-    case Pose.Deal:up=-40-8*Mathf.Sin(t*3+i*2);bend=-52-14*Mathf.Max(0,Mathf.Sin(t*2.2f+i*2.4f));turn=-side*10*Mathf.Sin(t*2.2f);break;
-    case Pose.Cheer:up=-150-14*Mathf.Sin(t*9);bend=-22;break;
-    case Pose.Wave:if(i==1){up=-150;bend=-30-25*Mathf.Sin(t*8);}break;
-   }
-   if(i==1&&eating>0){up=Mathf.Lerp(-34,-62,eating);bend=Mathf.Lerp(-70,-122,eating);twist=-22*eating;outward=4;}
-   if(i==1&&phoning){up=-44+1.5f*Mathf.Sin(t*2);bend=-92;twist=-16;outward=2;}
-   float q=1-Mathf.Exp(-Mathf.Lerp(9,20,run)*dt);arms[i].localRotation=Quaternion.Slerp(arms[i].localRotation,Quaternion.Euler(up,turn,outward),q);
-   elbows[i].localRotation=Quaternion.Slerp(elbows[i].localRotation,Quaternion.Euler(bend,twist,0),q);
-  }
+  float dt=Time.deltaTime;if(dt<=0)return;move.Step(dt,transform.eulerAngles.y,Time.time);
+  body.localPosition=move.at;body.localRotation=move.body;spine.localRotation=move.spine;head.localRotation=move.head;
+  for(int i=0;i<2;i++){arms[i].localRotation=move.arm[i];elbows[i].localRotation=move.elbow[i];hips[i].localRotation=move.hip[i];knees[i].localRotation=move.knee[i];if(feet[i])feet[i].localRotation=move.foot[i];}
+  // ciò che si beve resta dritto, si inclina solo alla bocca
+  if(held&&!phoning)held.transform.rotation=Quaternion.Slerp(Quaternion.Euler(0,transform.eulerAngles.y,0),transform.rotation*Quaternion.Euler(-38,0,0),eating);
   blink-=dt;if(blink<-.11f)blink=UnityEngine.Random.Range(1.6f,5);
-  if(lids&&lids.gameObject.activeSelf!=blink<0)lids.gameObject.SetActive(blink<0);
-  mouth.localScale=pose==Pose.Cheer?new Vector3(1.2f,3.2f,1):Vector3.one;
+  if(lids&&lids.gameObject.activeSelf!=(blink<0||pose==Motion.Pose.Lie))lids.gameObject.SetActive(blink<0||pose==Motion.Pose.Lie);
+  mouth.localScale=pose==Motion.Pose.Cheer?new Vector3(1.2f,3.2f,1):Vector3.one;
  }
 }
 }

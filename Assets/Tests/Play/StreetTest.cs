@@ -78,7 +78,7 @@ public class StreetTest {
   t.crowd.Gather(Vector3.zero,6);yield return new WaitForSeconds(22);Assert.Greater(t.crowd.Watching,2);t.crowd.Disperse();
   foreach(var v in Venues.All){Assert.True(t.Send("venue "+v.Id),v.Id);if(!v.Palace)Assert.True(t.Send("back "+v.Id),v.Id);foreach(var g in v.Room.Keys)Assert.True(t.Send("fit "+v.Id+" "+g),v.Id+" "+g);int shown=0;foreach(var g in v.Room.Keys)foreach(var m in t.city.Placed(v.Id,g))shown++;Assert.AreEqual(v.Room.Count,shown,v.Id);}
   // skateboard e auto: si sale, si avanza, si scende
-  t.Send("buy skate");s.player.Teleport(new Vector3(0,.2f,-20),180);yield return null;c=new Controls{slot=3};yield return null;c=new Controls{move=Vector2.up};yield return new WaitForSeconds(1.5f);Assert.Greater((s.player.transform.position-new Vector3(0,0,-20)).magnitude,2);c=new Controls{slot=3};yield return null;c=default;yield return null;Assert.False(s.player.driving);
+  t.Send("buy skate");s.player.Teleport(new Vector3(0,.2f,-20),180);yield return null;c=new Controls{slot=t.sim.Belt.IndexOf("skate")+1};yield return null;c=new Controls{move=Vector2.up};yield return new WaitForSeconds(1.5f);Assert.Greater((s.player.transform.position-new Vector3(0,0,-20)).magnitude,2);c=new Controls{slot=3};yield return null;c=default;yield return null;Assert.False(s.player.driving);
   // ogni cittadina ha terreno, porta aperta e clientela propria
   foreach(var id in new[]{"garage","pizzeria","club","palace"}){
    var p=System.Array.Find(t.city.plan.places,q=>q.id==id);var way=Quaternion.Euler(0,p.r,0);s.player.Teleport(new Vector3(p.x,City.Ground(p.x,p.z)+.4f,p.z)+way*Vector3.back*3,p.r);yield return new WaitForSeconds(2.5f);Assert.Greater(s.player.transform.position.y,City.Ground(p.x,p.z)-.4f,id);
@@ -89,6 +89,12 @@ public class StreetTest {
   foreach(var q in new[]{new Vector3(6.1f,0,60),new Vector3(190,0,16),new Vector3(190,0,-9),new Vector3(180,0,-29),new Vector3(134,0,0),new Vector3(281,0,31),new Vector3(-11,0,44),new Vector3(100,0,66)}){float g=City.Ground(q.x,q.z);s.player.Teleport(new Vector3(q.x,g+.6f,q.z),0);yield return new WaitForSeconds(.8f);Assert.AreEqual(g,s.player.transform.position.y,.35f,"quota "+q);}
   // le porte si aprono dal lato opposto a chi arriva
   var shop=System.Array.Find(t.city.plan.places,q=>q.id=="cafe");foreach(int side in new[]{-1,1}){s.player.Teleport(new Vector3(0,.3f,-20),0);yield return new WaitForSeconds(1);var from=new Vector3(shop.x,shop.y+.3f,shop.z)+Quaternion.Euler(0,shop.r,0)*Vector3.forward*1.6f*side;s.player.Teleport(from,0);yield return new WaitForSeconds(1);var leaf=GameObject.Find("Porta "+shop.title).transform.GetChild(0);var tip=Quaternion.Euler(0,-shop.r,0)*leaf.right;Assert.Less(tip.z*side,0,"verso della porta");}
+  // casino dal vivo: slot, blackjack, roulette e baccarat senza finestre
+  t.Send("win 3000");foreach(var (kind,model) in new[]{("slot","SlotMachine"),("blackjack","BlackjackTable"),("roulette","RouletteTable"),("baccarat","BaccaratTable")}){
+   var at=t.city.tables.Find(q=>q.model==model&&q.at.position.z>80).at;Assert.NotNull(at,model);s.player.Teleport(at.TransformPoint(new Vector3(0,.1f,-1.8f)),0);yield return null;t.Sit(kind,at);yield return new WaitForSeconds(.3f);Assert.True(t.Gaming,kind);
+   if(kind=="slot"||kind=="blackjack"){int cash=t.sim.Cash;c=new Controls{use=true};yield return null;c=default;yield return null;Assert.Less(t.sim.Cash,cash,kind);float stop=Time.time+20;while(!t.StandUp()&&Time.time<stop){c=new Controls{jump=true};yield return null;c=default;yield return null;}}else Assert.True(t.StandUp(),kind);
+   Assert.False(t.Gaming,kind);Assert.False(s.player.busy,kind);
+  }
   // terza persona visibile, cibo in mano, seduta, tavolini della banda
   s.player.Teleport(new Vector3(0,.3f,-20),0);yield return new WaitForSeconds(.4f);c=new Controls{view=true};yield return null;c=default;yield return new WaitForSeconds(.3f);var me=GameObject.Find("Il mio omino");Assert.NotNull(me);Assert.True(me.transform.GetChild(0).gameObject.activeSelf,"omino nascosto");c=new Controls{view=true};yield return null;c=default;yield return null;
   t.Send("win 100");t.Send("buy panino");int slot=t.sim.Belt.IndexOf("panino")+1;Assert.Greater(slot,0);c=new Controls{slot=slot};yield return null;c=default;yield return new WaitForSeconds(3.4f);Assert.AreEqual(0,t.sim.Held("panino"),"panino");

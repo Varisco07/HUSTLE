@@ -26,7 +26,7 @@ public sealed class Phone {
   if(!Open)return;float t=Mathf.Clamp01((Time.unscaledTime-opened)*5),ease=1-(1-t)*(1-t);x=Ui.W-W-60;y=(Ui.H-Mathf.Min(H,Ui.H-40))/2+(1-ease)*120;
   float k=Mathf.Min(1,(Ui.H-40)/H);var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.identity,new Vector3(k,k,1));x=0;y=0;
   // la mano sta dietro, le dita davanti: 100 punti per unità del modello, stessi colori dell'omino
-  float sway=3*Mathf.Sin(Time.unscaledTime*1.3f);GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(0,sway,0));Hand("mano_manica",Sleeve);Hand("mano_dietro",Skin);
+  Ui.Sharp=80;float sway=3*Mathf.Sin(Time.unscaledTime*1.3f);GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(0,sway,0));Hand("mano_manica",Sleeve);Hand("mano_dietro",Skin);
   for(int i=3;i>0;i--)Ui.Panel(-i*7,-i*4+10,W+i*14,H+i*8,new Color(0,0,0,.1f),60+i*6);
   Ui.Panel(-9,-9,W+18,H+18,new Color32(58,60,74,255),62);Ui.Panel(-7,-7,W+14,H+14,new Color32(8,9,14,255),60);
   Ui.Panel(0,0,W,H,App<0?new Color32(44,34,66,255):new Color32(22,24,34,255),53);
@@ -40,7 +40,7 @@ public sealed class Phone {
    }
   }
   Ui.Panel(W/2-62,H-15,124,5,Ui.A(Ui.Ivory,.75f),3);if(Ui.Tap(W/2-90,H-28,180,28)&&App>=0){App=-1;page=0;}
-  Hand("mano_davanti",Skin);GUI.matrix=old;
+  Hand("mano_davanti",Skin);GUI.matrix=old;Ui.Sharp=Ui.Square;
  }
  public Color Skin=Color.white,Sleeve=Color.white;
  static void Hand(string layer,Color tone){var p=Ui.Icon(layer);if(!p)return;var c=GUI.color;GUI.color=tone;GUI.DrawTexture(new Rect(-120,H-600,920,920),p);GUI.color=c;}

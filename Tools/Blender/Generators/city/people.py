@@ -143,6 +143,8 @@ def pose(v, owner, angles):
 POSES = {
     'Rest': dict(index=(16, 20, 12, 0), middle=(20, 24, 14, 0), ring=(25, 27, 16, 0), little=(29, 28, 16, 2), thumb=(8, 10, 10, 10)),
     'Grip': dict(index=(38, 34, 20, -13), middle=(44, 36, 20, -3), ring=(43, 36, 22, 7), little=(38, 36, 22, 18), thumb=(34, 20, 16, 6)),
+    # impugnatura vera attorno a una lattina: dita avvolte, pollice opposto
+    'Hold': dict(index=(44, 56, 34, -5), middle=(48, 58, 36, -1), ring=(50, 58, 36, 3), little=(50, 56, 36, 8), thumb=(52, 26, 24, -4)),
     'Point': dict(index=(6, 6, 4, 0), middle=(66, 82, 44, 0), ring=(70, 84, 46, 0), little=(70, 82, 46, 0), thumb=(38, 30, 26, 12)),
     'Pinch': dict(index=(46, 48, 24, 4), middle=(38, 46, 24, 0), ring=(30, 34, 20, 0), little=(24, 28, 16, 2), thumb=(34, 24, 20, 14)),
 }

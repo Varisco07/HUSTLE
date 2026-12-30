@@ -141,6 +141,10 @@ public class SimTest {
   foreach(var shop in Shelves.Shops){Assert.GreaterOrEqual(shop.Value.Length,3,shop.Key);foreach(var id in shop.Value){var p=Shelves.Find(id);Assert.NotNull(p,id);var s=Rich(9000);s.Execute("hand 1 1 1");int c=s.Cash;Assert.True(s.Execute("buy "+id),id);Assert.That(c-s.Cash,Is.InRange(p.Price-200,p.Price),id);if(p.Once)Assert.False(s.Execute("buy "+id),id);Assert.False(new Sim(1).Execute("buy "+id),id);}}
   var g=Rich(500);float w=g.Window;g.Execute("buy gomme");Assert.AreEqual(w,g.Window,.0001f);Assert.True(g.Execute("eat gomme"));Assert.Greater(g.Window,w);for(int i=0;i<5;i++)g.Execute("hand 1 0 0");Assert.AreEqual(w,g.Window,.0001f);g.Execute("buy kit");c0=g.Cash;g.Execute("hurt");Assert.AreEqual(c0,g.Cash);
  }
+ [Test] public void EveryRouletteCellPays(){
+  int total=0;foreach(var c in new[]{"rosso","nero","pari","dispari","d1","d2","d3"}){int back=0;for(int n=0;n<37;n++)back+=Games.Roulette(c,n);Assert.AreEqual(36,back,c);total++;}
+  for(int k=0;k<37;k++){int back=0;for(int n=0;n<37;n++)back+=Games.Roulette("n"+k,n);Assert.AreEqual(36,back);}Assert.AreEqual(7,total);
+ }
  [Test] public void FoodStaysInTheBagUntilEaten(){
   foreach(var id in Sim.Food){var s=Rich(500);Assert.False(s.Execute("eat "+id),id);for(int i=0;i<5;i++)Assert.True(s.Execute("buy "+id),id);Assert.False(s.Execute("buy "+id),id);Assert.AreEqual(5,s.Held(id));Assert.True(s.Belt.Contains(id));Assert.True(s.Execute("eat "+id));Assert.AreEqual(4,s.Held(id));}
   Assert.False(Rich(50).Execute("eat crowbar"));

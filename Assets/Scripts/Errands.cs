@@ -17,7 +17,7 @@ public partial class Town {
   if(job!=Job.None){Quit("Lavoretto annullato");return false;}if(kind==Job.Taxi&&(ride==null||ride.radius<=0)){Tell("Ti serve un'auto: ordinala dal Garage");return false;}
   job=kind;loaded=false;pick=Corner(player.transform.position,18,55);bool far=ride!=null&&dice.Next(3)>0;drop=far?Corner(pick,150,360):Corner(pick,45,95);distance=(drop-pick).magnitude;left=total=0;
   if(kind==Job.Parcel)box=city.Spawn("Parcel2",transform,pick,dice.Next(360)).transform;
-  else{fare=new GameObject("Passeggero").AddComponent<Puppet>();fare.transform.position=pick;fare.Build(Look.Any(dice));fare.pose=Puppet.Pose.Wave;}
+  else{fare=new GameObject("Passeggero").AddComponent<Puppet>();fare.transform.position=pick;fare.Build(Look.Any(dice));fare.pose=Motion.Pose.Wave;}
   Tell(kind==Job.Parcel?"Ritira il pacco: segui la freccia":"Un cliente ti aspetta: segui la freccia");Sound.Play("telefono",.6f);return true;
  }
  void Quit(string why){job=Job.None;if(box)Destroy(box.gameObject);if(fare)Destroy(fare.gameObject);box=null;fare=null;if(why!=null)Tell(why);}
