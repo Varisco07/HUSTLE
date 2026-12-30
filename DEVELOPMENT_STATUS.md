@@ -1,3 +1,12 @@
+# HUSTLE 0.15 | Capelli veri, puntate basse, meno pasticci
+- Puntate | Sim.Cap: 15 a mano sul cartone, 30 col carretto, curiosi compresi. Lavanderia 700, officina 3500. Bot: carretto a 25 min, storia in circa 11 ore.
+- Capelli | people.py: strand, comb, parted, gather, loose, spring. Ciocche modellate e fuse in un volume solo, 4-6 mila triangoli a taglio.
+- Insegne | Lotto non è più coperta dal bovindo; Farmacia e Osteria stanno fra le mensole dei balconi.
+- Prati | Erba e fiori solo dentro il prato, a 30 cm dal bordo e mai sui vialetti (terrain.PAVED).
+- Terreno | Stradina della collina riportata a terra, strisce e prati staccati dall'asfalto quanto basta per non sfarfallare.
+- Compenetrazioni | plan.prune distanzia chiome, cespugli, muri, lampioni e auto; yacht fuori dal molo. Scanner: overlap.py, surface.py.
+- **Da provare in Unity.**
+
 # HUSTLE 0.14 | Si parte da un cartone
 - Inizio | Street.Pitch/Room/Fold: ci si propone ai passanti (Town.Hawk, Propose) e si gioca su `Cartone`. Il carretto nel vicolo costa 500 (`buy cart`), sta sotto `CarrettoTelo` e poi raduna gente. Salvataggi vecchi: chiave `ed`, il carretto è già loro.
 - Tre bicchieri | Punters.Limit = 50 per mano, cliente e curiosi insieme; si vince o si perde ciò che c'è sul tavolo. Tetto applicato anche da Sim e Guard.

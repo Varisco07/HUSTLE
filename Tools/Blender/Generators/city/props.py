@@ -3917,7 +3917,7 @@ def tuft_(M, x, y, z, r, h=.26, n=7, mt='Vine'):
 WILD = (('White', 0), ('Yellow', 0), ('Red', 1), ('Purple', 2), ('Pink', 0), ('Blue', 2))
 
 
-def meadow(name, spots, seed=1):
+def meadow(name, spots, seed=1, ok=lambda x, z: True):
     """Erba alta e fiori a macchie su una zona di prato; spots = (x, y, z, forza)."""
     M = Mesh(name)
     r = random.Random(seed)
@@ -3926,11 +3926,16 @@ def meadow(name, spots, seed=1):
         tuft_(M, x, y, z, r, .15 + .13 * k + .08 * max(0, q), 6 + int(3 * k), r.choice(['Vine', 'Vine', 'VineDark', 'Leaf1']))
         if q > -.02:   # macchia: erba piu' fitta attorno ai fiori
             for i in range(2):
-                tuft_(M, x + r.uniform(-.5, .5), y, z + r.uniform(-.5, .5), r, .14 + .1 * r.random(), 5, r.choice(['Vine', 'Leaf1', 'VineDark']))
+                tx, tz = x + r.uniform(-.5, .5), z + r.uniform(-.5, .5)
+                if not ok(tx, tz):
+                    continue
+                tuft_(M, tx, y, tz, r, .14 + .1 * r.random(), 5, r.choice(['Vine', 'Leaf1', 'VineDark']))
         if q > -.02 and r.random() < .62 + q or r.random() < .06:
             c, kind = WILD[int((noise.noise(Vector((x * .05, z * .05, 21))) + 1) * 3 * .999) % 6 if r.random() < .75 else r.randrange(6)]
             for i in range(r.randint(2, 5)):
                 fx, fz, h = x + r.uniform(-.42, .42), z + r.uniform(-.42, .42), r.uniform(.14, .28)
+                if not ok(fx, fz):
+                    continue
                 M.cyl((fx, y - .02, fz), (fx, y + h, fz), .005, 'Vine', n=3, caps=False); corolla_(M, fx, y + h, fz, c, r.uniform(.9, 1.35), kind, r.random())
     return M
 

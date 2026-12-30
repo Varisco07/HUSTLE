@@ -1,5 +1,6 @@
 """Mani articolate del banco e pezzi aggiuntivi per il cast."""
 import math as m
+import random
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -245,9 +246,16 @@ HEAD = [(1.225, .1, .09, .0), (1.24, .165, .15, .004), (1.275, .213, .195, .008)
 BODY = [(.575, .185, .15, 0), (.6, .21, .17, 0), (.7, .217, .176, .002), (.82, .22, .18, .004), (.95, .222, .178, .004), (1.05, .216, .166, 0), (1.12, .195, .15, -.004), (1.175, .158, .13, -.008), (1.235, .11, .105, -.008)]
 
 
+_smooth = {}
+
+
 def at(rows, y):
     """(w, d, z) della sagoma alla quota y."""
-    f = fine(rows)
+    f = _smooth.get(id(rows)) if rows is HEAD or rows is BODY else None
+    if f is None:
+        f = fine(rows)
+        if rows is HEAD or rows is BODY:
+            _smooth[id(rows)] = f
     for a, b in zip(f, f[1:]):
         if a[0] <= y <= b[0]:
             u = (y - a[0]) / ((b[0] - a[0]) or 1)
@@ -370,9 +378,163 @@ def cap(M, y0, grow, mat, top=1.0, z=0., cut=None):
     M.loft([ring(w + grow, d + grow, y + (y - y0) * (top - 1) + grow * min(1, max(0, (y - 1.6) / .15)), q + z, 40, dome(y)) for y, w, d, q in rows], mat)
 
 
+# ---------------------------------------------------------------- capelli a ciocche
+HAIRLINE = [(0, 51), (30, 52), (50, 57), (62, 72), (70, 88), (78, 80), (92, 68), (108, 84), (125, 100), (180, 106)]  # azimut dal volto, angolo dalla sommita'
+
+
+def polar(th, a):
+    th, a = m.radians(th), m.radians(a)
+    return np.array((m.sin(th) * m.sin(a), m.cos(th), m.sin(th) * m.cos(a)))
+
+
+def aim(d):
+    """Angolo dalla sommita' e azimut di una direzione."""
+    d = d / np.linalg.norm(d)
+    return m.degrees(m.acos(max(-1, min(1, d[1])))), m.degrees(m.atan2(d[0], d[2]))
+
+
+def hem(a):
+    a = abs((a + 180) % 360 - 180)
+    return float(np.interp(a, [q[0] for q in HAIRLINE], [q[1] for q in HAIRLINE]))
+
+
+def scalp(d, off=0.):
+    """Punto della testa lungo una direzione dal suo centro, scostato verso l'esterno."""
+    d = np.array(d, float); d /= np.linalg.norm(d)
+    lo, hi = .02, .5
+    for _ in range(16):
+        k = (lo + hi) / 2; x, y, z = d * k + (0, 1.5, 0)
+        if y > 1.806 or y < 1.23:
+            hi = k; continue
+        w, e, c = at(HEAD, y)
+        if (abs(x) / w) ** 2.5 + (abs(z - c) / e) ** 2.5 < 1:
+            lo = k
+        else:
+            hi = k
+    return d * (lo + off) + (0, 1.5, 0)
+
+
+def strand(M, pts, w, t, tip=.12, root=.55, mat='Hair', n=8):
+    """Ciocca affusolata: sezione a lente adagiata sulla testa, larga in mezzo e appuntita in fondo."""
+    P = [np.array(q, float) for q in pts]
+    rings = []
+    for i, q in enumerate(P):
+        u = i / (len(P) - 1)
+        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]; d /= np.linalg.norm(d) or 1
+        o = q - (0, min(q[1], 1.5), 0); o /= np.linalg.norm(o) or 1
+        s = np.cross(d, o); s /= np.linalg.norm(s) or 1
+        o = np.cross(s, d)
+        k = (root + (1 - root) * min(1, u * 3.2)) * (tip + (1 - tip) * (1 - max(0, (u - .45) / .55) ** 2))
+        rings.append([tuple(q + s * w * k * m.cos(a) + o * t * (k * .6 + .4 * min(1, k * 1.6)) * m.sin(a)) for a in [h * TAU / n for h in range(n + 1)]])
+    M.loft(rings, mat)
+
+
+def comb(M, n, w, t, off, tilt=24, sweep=0., start=6, lift=.02, end=1., only=None, phase=0., k=8, seed=1):
+    """Ciocche che partono dalla rosa dei capelli, dietro la sommita', e scendono fino all'attaccatura."""
+    r = random.Random(seed); c, s = m.cos(m.radians(tilt)), m.sin(m.radians(tilt))
+    turn = lambda d: np.array((d[0], d[1] * c + d[2] * s, d[2] * c - d[1] * s))
+    for i in range(n):
+        a0 = (i + phase) * 360 / n + r.uniform(-3, 3)
+        far = start
+        while far < 150:
+            th, a = aim(turn(polar(far, a0 + sweep * (far / 90))))
+            if th > hem(a) * end:
+                break
+            far += 2
+        th, a = aim(turn(polar(far, a0)))
+        if only and not only(a):
+            continue
+        far += r.uniform(-4, 3)
+        strand(M, [scalp(turn(polar(start + (far - start) * u, a0 + sweep * ((start + (far - start) * u) / 90))), off + lift * m.sin(m.pi * min(1, u * 1.08)) ) for u in np.linspace(0, 1, k)], w * r.uniform(.88, 1.12), t)
+
+
+def parted(M, n, w, t, off, px=0., to=78, back=26, seed=2, k=8):
+    """Capelli divisi dalla riga: ogni ciocca nasce sulla riga e scende di lato, scivolando un po' indietro."""
+    r = random.Random(seed)
+    for s in (-1, 1):
+        for i in range(n):
+            f = 50 - i * 112 / (n - 1)
+            pts = []
+            for u in np.linspace(0, 1, k):
+                b = m.radians(f - back * u ** 1.3 * (1 if f > -20 else .3)); e = m.radians(px * 90 + s * (1 + (to + r.uniform(-1, 1)) * u))
+                pts.append(scalp((m.sin(e), m.cos(e) * m.cos(b), m.cos(e) * m.sin(b)), off + .012 * m.sin(m.pi * min(1, u * 1.1)) + (.006 if i % 2 else 0)))
+            strand(M, pts, w * r.uniform(.9, 1.1), t, .5)
+
+
+def gather(M, knot, n, w, t, off):
+    """Capelli tirati verso un nodo dietro la testa."""
+    K = polar(*knot)
+    for i in range(n):
+        a = i * 360 / n + 3
+        A = polar(hem(a) - 1.5, a); g = m.acos(max(-1, min(1, float(A @ K))))
+        strand(M, [scalp((A * m.sin((1 - u) * g) + K * m.sin(u * g)) / m.sin(g), off + .008 * m.sin(m.pi * u)) for u in np.linspace(0, .97, 9)], w, t, .45, .7)
+
+
+def mane(u, y, off=0., open_=56, spread=.006):
+    """Superficie di una chioma sciolta: u da 0 a 1 gira dietro la testa, y scende."""
+    w, d, z = at(HEAD, max(1.44, min(1.77, y)))
+    low = min(1, max(0, (1.36 - y) / .26)); low = low * low * (3 - 2 * low)
+    snug = min(1, max(0, (1.74 - y) / .2)); snug = snug * snug * (3 - 2 * snug)
+    W = (w + .006 + (.022 + spread) * snug + off) * (1 - low) + (.222 + off) * low + .034 * m.exp(-((y - 1.455) / .1) ** 2)   # le orecchie restano sotto
+    D = (d + .006 + (.014 + spread) * snug + off) * (1 - low) + (at(BODY, max(.8, min(1.2, y)))[1] + .085 + off) * low
+    a0 = open_ + (112 - open_) * low; a = m.radians(a0 + (360 - 2 * a0) * u)
+    c = lambda v: m.copysign(abs(v) ** .85, v)
+    return np.array((W * c(m.sin(a)), y, z - .012 + D * c(m.cos(a))))
+
+
+def loose(M, end, n, w, t, open_=56, wave=0., curl=0., top=1.7, seed=3):
+    """Lunghezze: un fondo pieno e due strati di ciocche con le punte sfalsate."""
+    r = random.Random(seed)
+    rows = []
+    for y in np.linspace(top - .02, end + .06, 15):
+        a = [tuple(mane(u, y, -.004, open_ + 2)) for u in np.linspace(0, 1, 27)]; b = [tuple(mane(u, y, -.044, open_ + 2)) for u in np.linspace(1, 0, 27)]
+        rows.append(a + b)
+    M.loft(rows, 'Hair')
+    for lay in (0, 1):
+        for i in range(n):
+            u0 = min(1, max(0, (i + (.5 if lay else 0)) / (n - 1)))
+            e = end + r.uniform(-.03, .04) + (.05 if lay else 0)
+            pts = []
+            for q in np.linspace(0, 1, 13):
+                y = top + (e - top) * q
+                p = mane(min(1, max(0, u0 + wave * m.sin(q * 9 + i * .5) * .035)), y, .006 + .014 * lay + .01 * wave * m.sin(q * 9 + i), open_)
+                if curl:
+                    k = curl * max(0, q - .72) / .28; p = p * (1 - .22 * k, 1, 1 - .22 * k)
+                pts.append(p)
+            strand(M, pts, w * r.uniform(.88, 1.12), t, .16, .8)
+
+
+def spring(M, base, axis, length, rad, thick, turns, n=5, k=13, seed=0):
+    """Ricciolo a molla."""
+    A = np.array(axis, float); A /= np.linalg.norm(A)
+    U = np.cross(A, (.3, .1, .95)); U /= np.linalg.norm(U); W_ = np.cross(A, U)
+    M.tube([tuple(np.array(base) + A * length * u + rad * (1 - .45 * u) * (U * m.cos(turns * TAU * u + seed) + W_ * m.sin(turns * TAU * u + seed))) for u in np.linspace(0, 1, k)], thick, 'Hair', n)
+
+
+def under(M, grow=.01, y0=1.56):
+    """Fondo aderente sotto le ciocche: segue l'attaccatura, cosi' la pelle non traspare."""
+    A = np.linspace(0, 360, 48, endpoint=False)
+    v = [tuple(scalp((0, 1, 0), o)) for o in (grow, -.03)]
+    Q = [.15, .3, .45, .6, .75, .88, 1.]
+    for o in (grow, -.03):
+        for q in Q:
+            v += [tuple(scalp(polar((hem(a) - 1.5) * q, a), o)) for a in A]
+    n, k, f = 48, len(Q), []
+    ix = lambda side, row, c: 2 + side * k * n + row * n + c % n
+    for c in range(n):
+        for side in (0, 1):
+            q = [(side, ix(side, 0, c), ix(side, 0, c + 1))] + [(ix(side, h, c), ix(side, h + 1, c), ix(side, h + 1, c + 1), ix(side, h, c + 1)) for h in range(k - 1)]
+            f += [e if side == 0 else e[::-1] for e in q]
+        f.append((ix(0, k - 1, c), ix(1, k - 1, c), ix(1, k - 1, c + 1), ix(0, k - 1, c + 1)))
+    M.add(v, f, 'Hair', True)
+
+
 def locks(M, pts, r, seed=0):
+    """Ciocche corte che spuntano da sotto un cappello."""
+    g = random.Random(seed + len(pts))
     for i, (x, y, z) in enumerate(pts):
-        M.ball((x, y, z), r * (1 + .16 * m.sin(i * 2.1 + seed)), 'Hair', 12, 9, .05, i)
+        n = m.hypot(x, z) or 1; o = (x / n, z / n); l = r * g.uniform(2.3, 3.4)
+        strand(M, [(x + o[0] * (.004 + .012 * m.sin(u * 2.6)), y + r * 1.3 - l * u, z + o[1] * (.004 + .012 * m.sin(u * 2.6))) for u in np.linspace(0, 1, 6)], r * 1.05, r * .5, .15, .9, n=7)
 
 
 def around(y, a0, a1, n, grow=.01):
@@ -426,78 +588,73 @@ def extras(mats):
         W = new('Brow' + str(s))
         x = -s
         pts = [front(x * (.02 + .138 * u), 1.565 + .03 * u - .02 * u * u, .014, HEAD) for u in (0, .25, .5, .75, 1)]
-        for q, w in zip(zip(pts, pts[1:]), (1, 1.05, 1, .9)):
-            for h in (-.009, .009):
-                W.cyl((q[0][0], q[0][1] + h, q[0][2]), (q[1][0], q[1][1] + h, q[1][2]), .0155 * w, 'Hair', .0155 * w * .97, 10)
-        for q in (pts[0], pts[-1]):
-            for h in (-.009, .009):
-                W.ball((q[0], q[1] + h, q[2]), .0148, 'Hair', 10, 8)
+        # due pennellate affusolate, non mattoncini
+        strand(W, [front(x * (.018 + .14 * u), 1.561 + .032 * u - .02 * u * u, .012, HEAD) for u in np.linspace(0, 1, 9)], .0235, .0165, .3, .85)
     L = new('Mouth')
     L.tube([front(-.045 + .09 * i / 10, 1.362 + .007 * m.sin(m.pi * i / 10), .003, HEAD) for i in range(11)], .0052, 'Lip', 7)
     # ------------------------------------------------ capelli e copricapi
-    crop = lambda M: cap(M, 1.6, .012, 'Hair', 1.02, -.008)
     M = new('Crop')
-    crop(M)
-    locks(M, around(1.56, 62, 298, 22, .004), .028)
-    for i in range(9):
-        M.ball((-.17 + i * .042, 1.735 + .022 * m.sin(i), .13 - .012 * abs(i - 3)), (.046, .042, .075), 'Hair', 14, 9, .05, i)
-    for i in range(6):
-        M.ball((-.12 + i * .05, 1.775 + .012 * m.sin(i * 2), .02), (.06, .034, .13), 'Hair', 14, 9, .04, i)
-    for s in (-1, 1):
-        M.box((s * .243, 1.53, .06), (.022, .11, .05), 'Hair', .01)
+    under(M)
+    # lati corti e aderenti, sopra una massa mossa in avanti e di lato
+    comb(M, 30, .034, .013, .008, 24, 10, 34, .004, 1., lambda a: abs(a) > 52, seed=4)
+    comb(M, 20, .05, .022, .018, 24, 34, 5, .022, .95, seed=5); comb(M, 13, .056, .026, .036, 24, 46, 8, .024, .86, lambda a: abs(a) < 118, .5, seed=6)
     M = new('Curly')
-    r = random_points = [(h, a) for h, k in ((1.6, 15), (1.67, 14), (1.735, 11), (1.79, 6)) for a in np.linspace(0, 360, k, endpoint=False)]
-    for i, (h, a) in enumerate(r):
-        w, d, z = at(HEAD, min(h, 1.74))
-        q = 1.0 if h < 1.76 else .35
-        x, zz = (w + .022) * q * m.sin(m.radians(a + h * 400)), z + (d + .022) * q * m.cos(m.radians(a + h * 400))
-        M.ball((x, h, zz), .058, 'Hair', 12, 9, .07, i)
-    cap(M, 1.6, .006, 'Hair')
-    locks(M, around(1.53, 80, 280, 13, .012), .044)
+    under(M, .014)
+    r = random.Random(8)
+    for i in range(84):
+        y = 1 - 1.42 * (i + .5) / 84; a = i * 137.508; th = m.degrees(m.acos(y))
+        if th < hem(a) + 5:
+            d = polar(th, a); q = scalp(d, .016); spring(M, q, d * (1, .4, 1) + (0, -.55 if th > 40 else .25, 0), r.uniform(.07, .1), .026, .0185, 1.8, 7, 15, i)
     M = new('Balding')
     M.ball((0, 1.7, -.2), (.02, .01, .01), 'Skin', 6, 4)
     M = new('Thinning')
-    locks(M, [q for h in (1.44, 1.5, 1.56) for q in around(h, 78, 282, 13, .006)], .036)
+    r = random.Random(3)
+    for lay in (0, 1):
+        for i in range(17 - lay):
+            a = 76 + (i + .5 * lay) * 208 / 16; h = hem(a)
+            strand(M, [scalp(polar(h - 30 + lay * 9 + (31 - lay * 7) * u, a + 8 * u), .008 + .007 * lay + .008 * m.sin(m.pi * u)) for u in np.linspace(0, 1, 7)], .034, .014, .2, .5)
     M = new('LongHair')
-    cap(M, 1.62, .02, 'Hair', 1.02, -.01)
-    drape(M, .98)
-    for s in (-1, 1):
-        M.tube([front(s * .01, 1.715, .02, HEAD), front(s * .09, 1.675, .026, HEAD), front(s * .17, 1.6, .026, HEAD), front(s * .225, 1.5, .03, HEAD)], .04, 'Hair', 10)
+    under(M, .012); parted(M, 12, .042, .02, .022, 0, 92, 18); loose(M, .97, 15, .036, .019)
     M = new('Bun')
-    cap(M, 1.6, .016, 'Hair', 1.02, -.008)
-    locks(M, around(1.555, 66, 294, 20, .002), .03); M.ball((0, 1.8, -.13), (.1, .092, .1), 'Hair', 20, 14, .05)
-    for s in (-1, 1):
-        M.tube([front(s * .02, 1.7, .016, HEAD), front(s * .11, 1.665, .02, HEAD), front(s * .19, 1.59, .02, HEAD)], .03, 'Hair', 9)
+    under(M); gather(M, (38, 180), 34, .031, .014, .011)
+    c = np.array(scalp(polar(38, 180), .075))
+    M.ball(tuple(c), (.072, .068, .072), 'Hair', 18, 12)
+    for i in range(3):   # il nodo: tre ciocche avvolte
+        q = [tuple(c + np.array(((.078 - .012 * m.sin(u * 3 + i)) * m.cos(u * TAU + i * 2.1), (-.03 + .03 * i) + .022 * m.sin(u * TAU * 1.5 + i), (.078 - .012 * m.sin(u * 3 + i)) * m.sin(u * TAU + i * 2.1)))) for u in np.linspace(0, 1.05, 22)]
+        M.tube(q, .029, 'Hair', 8)
+    M.lathe(tuple(c - (0, .085, -.02)), [(.055, 0), (.064, .012), (.055, .026)], 'Lip', 18)
     M = new('Ponytail')
-    cap(M, 1.6, .016, 'Hair', 1.02, -.008)
-    locks(M, around(1.555, 66, 294, 20, .002), .03)
-    for s in (-1, 1):
-        M.tube([front(s * .02, 1.7, .016, HEAD), front(s * .11, 1.665, .02, HEAD), front(s * .19, 1.59, .02, HEAD)], .03, 'Hair', 9)
-    for i in range(9):
-        M.ball((.015 * m.sin(i), 1.7 - i * .062, -.27 - .05 * m.sin(i * .42)), (.066 - i * .005, .062, .062 - i * .005), 'Hair', 14, 10, .04, i)
-    M.lathe((0, 1.67, -.25), [(.05, 0), (.058, .02), (.05, .045)], 'Lip', 14)
+    under(M); gather(M, (52, 180), 34, .031, .014, .011)
+    c = np.array(scalp(polar(52, 180), .03)); r = random.Random(5)
+    for i in range(13):
+        a = i * 2.4; q = .03 * (i / 13) ** .5; e = r.uniform(.4, .5)
+        strand(M, [tuple(c + np.array((q * m.cos(a) * (1 + 1.5 * m.sin(m.pi * min(1, u * 1.15))) + .02 * m.sin(u * 5), .02 + .05 * m.sin(u * 2.2) - e * u ** 1.25, -.02 + q * m.sin(a) * (1 + 1.3 * m.sin(m.pi * u)) - .1 * m.sin(min(1, u * 1.5) * m.pi * .62)))) for u in np.linspace(0, 1, 12)], .031, .022, .12, .75)
+    M.tube([tuple(c + np.array((.043 * m.cos(a), .03 + .02 * m.sin(a), -.018 + .036 * m.sin(a)))) for a in np.linspace(0, TAU, 19)], .015, 'Lip', 8)
+    for s in (-1, 1):   # due ciocche libere accanto al viso
+        strand(M, [front(s * (.03 + .19 * u ** .6), 1.675 - .27 * u ** 1.6, .016 + .02 * m.sin(u * 3), HEAD) for u in np.linspace(0, 1, 9)], .017, .011, .1, .6)
     M = new('Bob')
-    cap(M, 1.62, .022, 'Hair', 1.02, -.01); drape(M, 1.3, .03)
-    for i in range(10):
-        q = front(-.185 + i * .041, 1.64 - .018 * abs(m.sin(i * 1.3)), .02, HEAD); M.ball(q, (.033, .062, .026), 'Hair', 12, 9)
+    under(M, .012); parted(M, 12, .042, .02, .022, 0, 90, 10); loose(M, 1.27, 17, .034, .02, 60, 0, 1)
+    for i in range(11):   # frangia piena, piu' corta al centro
+        x = -.19 + i * .038
+        strand(M, [front(x * (.35 + .65 * u), 1.765 - (.165 + .05 * abs(x) / .19) * u, .012 + .02 * m.sin(u * 2.6), HEAD) for u in np.linspace(0, 1, 8)], .03, .017, .3, .6)
     M = new('Waves')
-    cap(M, 1.62, .022, 'Hair', 1.02, -.01); drape(M, 1.0, .03, .012, 58)
-    for s in (-1, 1):
-        M.tube([front(.05, 1.72, .02, HEAD), front(.05 + s * .08, 1.69, .028, HEAD), front(.03 + s * .17, 1.62, .03, HEAD), front(s * .23, 1.52, .034, HEAD)], .042, 'Hair', 10)
+    under(M, .012); parted(M, 12, .044, .021, .024, .12, 90, 18, 7); loose(M, 1.0, 14, .042, .023, 58, 1., 0, 1.7, 9)
     M = new('Afro')
-    M.ball((0, 1.68, -.04), (.34, .27, .31), 'Hair', 34, 22)
-    for i in range(70):
-        y = 1 - 1.5 * i / 70; a = i * 2.39996; q = m.sqrt(max(0, 1 - y * y)); c = (.335 * q * m.cos(a), 1.68 + .265 * y, -.04 + .305 * q * m.sin(a))
-        if not (c[2] > .1 and c[1] < 1.63):
-            M.ball(c, .06, 'Hair', 10, 7, .05, i)
+    M.ball((0, 1.68, -.04), (.325, .255, .295), 'Hair', 30, 20)
+    for i in range(150):
+        y = 1 - 1.5 * (i + .5) / 150; a = i * 2.39996; q = m.sqrt(max(0, 1 - y * y)); d = np.array((q * m.cos(a), y, q * m.sin(a))); c = np.array((0, 1.68, -.04)) + d * (.32, .25, .29)
+        if not (c[2] > .1 and c[1] < 1.64):
+            spring(M, c, d, .045, .031, .019, 1.2, 7, 11, i * 1.7)
     M.loft([ring(.262, .25, 1.63, .0, 40, .85), ring(.266, .256, 1.655, .0, 40, .85), ring(.258, .25, 1.68, 0, 40, .85)], 'Cloth', caps=False)
     M = new('Braid')
-    cap(M, 1.6, .018, 'Hair', 1.02, -.008); locks(M, around(1.55, 66, 294, 20, .002), .03)
-    for s in (-1, 1):
-        M.tube([front(s * .02, 1.71, .016, HEAD), front(s * .11, 1.67, .022, HEAD), front(s * .19, 1.6, .022, HEAD), front(s * .235, 1.52, .014, HEAD)], .032, 'Hair', 9)
-    for i in range(10):
-        for q in (-1, 1):
-            y = 1.4 - i * .05; c = (.2 - .012 * i, y, .13) if y > 1.2 else front(.15 - .004 * i, y, .035); M.ball((c[0] + q * .016, y, c[2]), (.036 - i * .0014, .038, .036 - i * .0014), 'Hair', 12, 9)
+    under(M); parted(M, 11, .036, .016, .014, 0, 80, 8, 4)
+    for i in range(3):   # treccia vera a tre capi, che passa davanti alla spalla
+        q = []
+        for u in np.linspace(0, 1, 40):
+            y = 1.47 - .52 * u; k = 1 - .45 * u; f = u * TAU * 3.6 + i * TAU / 3
+            x, z = (.262 - .13 * min(1, u * 2.2), .06 + .1 * min(1, u * 2.4)) if y > 1.2 else (front(.137 - .02 * u, y, .042)[0], front(.137 - .02 * u, y, .042)[2])
+            q.append((x + .026 * k * m.sin(f), y, z + .015 * k * m.sin(2 * f)))
+        M.tube(q, .0215, 'Hair', 7)
     M.lathe((.112, .925, front(.112, .93, .03)[2]), [(.02, 0), (.028, .015), (.02, .03)], 'Lip', 12)
     M = new('Lashes')
     for s in (-1, 1):
@@ -525,9 +682,12 @@ def extras(mats):
         for bk in (False, True):
             panel(M, s * .115 - .028, s * .115 + .028, 1.08, 1.18, .012, 'Cloth', n=2, k=5, back=bk)
     M = new('Mohawk')
-    for i in range(11):
-        a = m.radians(12 + i * 16)
-        M.ball((0, 1.6 + .185 * m.sin(a), -.01 + .2 * m.cos(a)), (.062, .1 + .035 * m.sin(a), .06), 'Hair', 14, 10, .04, i)
+    under(M, .004)
+    r = random.Random(2)
+    for lay in (-1, 1, 0):
+        for i in range(12):
+            f = 56 - i * 13; d = np.array((lay * .16, m.cos(m.radians(f)), m.sin(m.radians(f)))); q = scalp(d, 0); l = (.13 + .085 * m.sin(m.pi * (i + .8) / 12.6)) * (.72 if lay else 1) * r.uniform(.92, 1.08)
+            strand(M, [tuple(q + d * (1, 1, 1) / np.linalg.norm(d) * l * u + np.array((lay * -.02 * u, 0, -.055 * u * u))) for u in np.linspace(0, 1, 7)], .036, .024, .06, 1.)
     M = new('Beanie')
     cap(M, 1.62, .026, 'Trim', 1.1, -.006); locks(M, around(1.545, 98, 262, 13, -.004), .026)
     M.loft([ring(*(lambda q: (q[0] + g, q[1] + g))(at(HEAD, y)), y, -.004) for y, g in ((1.6, .012), (1.61, .032), (1.655, .036), (1.685, .032), (1.69, .02))], 'Trim')
@@ -861,7 +1021,7 @@ def extras(mats):
     M = new('Earring')
     M.tube([(.3, 1.375 + .035 * m.cos(a), .0 + .035 * m.sin(a)) for a in np.linspace(0, TAU, 19)], .007, 'Steel1', 6)
     for q in out:
-        fuse(q, 'Hair', 1500 if q.name in ('Curly', 'Afro', 'LongHair', 'Waves', 'Bob', 'Braid', 'Beard') else 760, .0085, 4 if q.name in ('Curly', 'Afro') else 7) if not q.name.startswith('Brow') else None
+        fuse(q, 'Hair', 6400 if q.name in ('Curly', 'Afro', 'LongHair', 'Waves', 'Bob', 'Braid') else 1300 if q.name in ('Moustache', 'Beard') else 4200, .0046 if q.name in ('Curly', 'Afro') else .0052, 1 if q.name in ('Curly', 'Afro') else 2) if not q.name.startswith('Brow') else None
         fuse(q, 'Fur', 700, .009, 5)
         # volto, orecchie, naso e collo sono una pelle sola; cosi' mani e avambracci nudi
         if q.name == 'Face':

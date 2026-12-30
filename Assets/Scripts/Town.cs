@@ -270,7 +270,7 @@ public partial class Town:MonoBehaviour {
   hotText="Proponi una mano";hot=()=>Propose(w);
  }
  void Propose(Crowd.Walker w){
-  if(sim.Cash<5){Tell("Servono almeno $5 per tenere banco: raccogli qualcosa in giro");return;}
+  if(sim.Cash<2){Tell("Servono almeno $2 per tenere banco: raccogli qualcosa in giro");return;}
   if(w.refused>Time.time){crowd.Speak(w,"Ho già detto di no");return;}
   float yes=.58f+.07f*sim.Rank("voce")+Mathf.Min(.18f,sim.Done("won")*.01f)-sim.Heat*.3f;
   if(dice.NextDouble()>yes){w.refused=Time.time+75;w.held=0;crowd.Speak(w,nope[dice.Next(nope.Length)]);Sound.Play("delusione",.3f);return;}

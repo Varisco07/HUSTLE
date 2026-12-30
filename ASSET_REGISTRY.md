@@ -59,3 +59,6 @@ Nuovi o rifatti: sperone roccioso in un solo volume, quattro bancarelle, oggetti
 
 ## 0.14
 Nuovi o rifatti: quattro bancarelle, cartone, carretto col telo, lattine piegate e schiacciate, sigaretta, pacchetto, aiuole, prati, galleria, muri e scale. Tutti originali.
+
+## 0.15
+Rifatti: tutti i tagli di capelli e le sopracciglia, insegne di Lotto, Farmacia e Osteria. Tutti originali.

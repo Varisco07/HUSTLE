@@ -105,6 +105,26 @@ class Plan:
                     break
             else:
                 kept.append((i, q, lo, hi))
+        # chiome e cespugli: spazio vero fra uno e l'altro, dai muri, dai lampioni e dalle auto
+        crown = lambda n: 2.3 if n in ('TreeA', 'TreeB') else 1.95 if n == 'TreeC' else 1.6 if n.startswith('Pine') else .75 if n.startswith('Cypress') else .85 if n == 'Bush' else 0
+        still = [(q['x'], q['z'], 1.5 if q['m'] == 'Umbrella' else .55) for i, q in enumerate(self.items) if i not in gone and q['m'].startswith(('Lamp', 'Umbrella', 'SignRiva', 'SignBorgo', 'TrafficLight', 'BusStop'))]
+        walls_ = [(j, rect(s, .0), s) for s, j in zip(self.solids, self.owner) if j >= 0 and j not in gone and not soft(j) and s['sy'] > 1.3 and self.items[j]['m'] not in ('Ground', 'Country', 'Bridge', 'Tunnel', 'Cave', 'Mountains', 'Forest')]
+        cars = [dict(x=p['x'], z=p['z'], sx=1.95, sz=4.4, r=p['r']) for p in self.parked]
+        green_ = []
+        for i, q in enumerate(self.items):
+            c = crown(q['m']) * q['s']
+            if i in gone or not c:
+                continue
+            x, z = q['x'], q['z']
+
+            def gap_(s):
+                a = m.radians(s['r']); dx, dz = x - s['x'], z - s['z']
+                u, v = abs(dx * m.cos(a) - dz * m.sin(a)) - s['sx'] / 2, abs(dx * m.sin(a) + dz * m.cos(a)) - s['sz'] / 2
+                return m.hypot(max(0, u), max(0, v))
+            if any(m.dist((x, z), g[:2]) < (c + g[2]) * 1.06 for g in green_) or any(m.dist((x, z), g[:2]) < g[2] + c * (.62 if q['m'] != 'Bush' and g[2] < 1 else .9) for g in still) or any(abs(s['x'] - x) < 30 and gap_(s) < (c if q['m'] == 'Bush' or q['m'].startswith('Cyp') else c * .5) for j, _, s in walls_) or any(gap_(s) < c * .8 for s in cars):
+                gone.add(i)
+            else:
+                green_.append((x, z, c))
         keep = [i for i in range(len(self.items)) if i not in gone]
         self.items = [self.items[i] for i in keep]
         self.solids = [{k: v for k, v in s.items() if k != 'g'} for s, o in zip(self.solids, self.owner) if o not in gone]
@@ -710,6 +730,11 @@ def meadows(P):
         q = Point(x, z)
         return way[tree_.nearest(q)].distance(q) > .75
 
+    from shapely.prepared import prep
+    # le lame si piegano fino a 15 cm: il ciuffo nasce a un palmo abbondante dal bordo del prato
+    inside = prep(terrain.unary_union([q.buffer(-.3) for g in terrain.GREEN for q in terrain.parts(g)]).difference(terrain.PAVED.buffer(.3)))
+    lawn_ = lambda x, z: inside.contains(Point(x, z)) and free(x, z) if x < terrain.EAST else min(terrain._lane.distance(Point(x, z)) - 1.4, terrain._foot.distance(Point(x, z))) > 1.2 and free(x, z)
+
     def seed(x, y, z, k):
         cell.setdefault((int(x // 44), int(z // 44)), []).append((x, y, z, k))
     for g in terrain.GREEN:
@@ -720,8 +745,8 @@ def meadows(P):
                 for j in range(int((d - b) / 1.05) + 1):
                     x, z = a + i * 1.05 + r.uniform(-.48, .48), b + j * 1.05 + r.uniform(-.48, .48)
                     e = Point(x, z)
-                    if q.contains(e) and rim.distance(e) > .18 and free(x, z):
-                        seed(x, base(x, z) + WALK + .012, z, .9 if rim.distance(e) < 1 else .35)
+                    if lawn_(x, z):
+                        seed(x, base(x, z) + WALK + .02, z, .9 if rim.distance(e) < 1 else .35)
     for i in range(5200):
         x, z = r.uniform(terrain.EAST + 1.5, 346), r.uniform(-50, 100)
         e = Point(x, z); d = min(terrain._lane.distance(e), terrain._foot.distance(e) + 1)
@@ -730,7 +755,7 @@ def meadows(P):
     out = []
     for n, (k, q) in enumerate(sorted(cell.items())):
         name = f'Meadow{n}'
-        out.append(props.meadow(name, q, n + 1))
+        out.append(props.meadow(name, q, n + 1, lawn_))
         P.items.append(dict(m=name, x=0, y=0, z=0, r=0, s=1., tint=''))
     return out
 
@@ -885,7 +910,7 @@ def towns(P, house, shop):
         for i in range(2):
             P.put('Pier', x + k * i * 10, z, 90 if k > 0 else -90, WALK - .1, up=0)
         P.owner.append(-1); P.solids.append(dict(x=x + k * 20.2, y=1, z=z, sx=.4, sy=2.6, sz=3.4, r=0))
-    for n, x, z, q, s in (('FishingBoat', 85, -1.6, 90, 1), ('FishingBoat', 87, -8.6, -88, 1), ('FishingBoat', 100.4, 33.6, 0, 1), ('Yacht', 117, 12.4, 88, 1), ('Yacht', 111, -29.4, 238, 1), ('FishingBoat', 77, 11, 4, .8), ('NoteBuoy', 100, -36, 0, 1), ('NoteBuoy', 96, 14, 0, 1)):
+    for n, x, z, q, s in (('FishingBoat', 85, -1.6, 90, 1), ('FishingBoat', 87, -8.6, -88, 1), ('FishingBoat', 100.4, 33.6, 0, 1), ('Yacht', 117, 12.4, 88, 1), ('Yacht', 94, -33, 200, 1), ('FishingBoat', 77, 11, 4, .8), ('NoteBuoy', 100, -36, 0, 1), ('NoteBuoy', 96, 14, 0, 1)):
         P.put(n, x, z, q, -1.5 if n == 'NoteBuoy' else -1.35, s, up=0)
     for x, z, k in PIERS:
         for s in (-1, 1):
@@ -918,7 +943,7 @@ def towns(P, house, shop):
     # verde, cartelli, fermate
     for x, z in ((280, -40), (270, -30), (268, -14), (280, -6), (276, 8), (286, 20), (284, 70), (274, 84), (280, 98), (262, -44), (226, 42), (222, 52), (152, 92), (164, 98), (176, 102), (224, 98), (238, 92), (256, 92), (268, 76), (136, 82), (138, 98), (68, 40), (69, 52), (64, 2), (70, -8), (68, 33), (136, 55), (132, 57), (156.6, 46), (155.8, 54), (252, 50), (164, 2), (176, 1), (210, 2), (222, 0.6)):
         P.put(['TreeA', 'PineA', 'TreeB', 'Cypress', 'TreeC'][int(abs(x + z)) % 5], x, z, r.uniform(0, 360), s=r.uniform(.8, 1.1))
-    for x, z in ((160, -1), (170, -2), (181, 0), (201, -1), (215, -2), (229, 0), (246, -1), (158, 48), (250, 46), (224, 47)):
+    for x, z in ((160, -1), (170, -2), (181, 0), (201, -1), (215, -2), (229, 0), (246, -1), (158, 48)):
         P.put('Bush', x, z, r.uniform(0, 360))
     for q, x, side in ((avenue, 183, -1), (avenue, 208, 1), (shore, 176, 1), (R['TR'], 160, -1)):
         P.put('TrashCan', *facing(q, x, side, 5.1))

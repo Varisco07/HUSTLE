@@ -48,7 +48,7 @@ public partial class Street {
   if(choosing)Say(game.Caught?"Ti ha visto la mano":GuestName+" indica il bicchiere "+(slots[npc.Choose()]+1),Ui.Amber);
   if(end){
    int total=delta+SideDelta;Say(game.Caught?"Trucco scoperto: pagate tutti":total>=0?"Il banco incassa "+Ui.Money(total):"Il banco paga "+Ui.Money(-total),total>=0?Ui.Mint:Ui.Loss);
-   if(age>.6f)Row(("E",town&&town.sim.Cash>=5?"Un'altra mano":"Lascia il tavolo"),("Esc","Alzati"));
+   if(age>.6f)Row(("E",town&&town.sim.Cash>=2?"Un'altra mano":"Lascia il tavolo"),("Esc","Alzati"));
   }else if(armed<0)Ui.Key(34,h-60,"Esc",game.funds.Pot>0?"Cedi la puntata":"Alzati");
  }
 }
