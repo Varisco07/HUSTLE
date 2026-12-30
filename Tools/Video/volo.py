@@ -240,7 +240,7 @@ if __name__ == '__main__':
     only = [int(q) for q in sys.argv[6].split(',')] if len(sys.argv) > 6 else None
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    engine((wide, wide * 16 // 9), samples)
+    engine((wide, wide * 16 // 9), samples, threads=2)
     s = bpy.context.scene
     s.render.use_motion_blur, s.render.motion_blur_shutter = True, .42
     for f in only or range(part, round(DUR * FPS), parts):
@@ -248,5 +248,7 @@ if __name__ == '__main__':
         if path.exists():
             continue
         v.frame(f)
+        # a tutta velocita' la scia copre il dettaglio: li' bastano meno pixel
+        s.render.resolution_percentage = 100 if f < 30 or f > 366 else 82
         s.render.filepath = str(path)
         bpy.ops.render.render(write_still=True)
