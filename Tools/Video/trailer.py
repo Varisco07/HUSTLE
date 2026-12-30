@@ -74,7 +74,7 @@ class Gioco:
                 act = (a, b)
             if n == self.TRICK:
                 # l'impulso: il dado scivola dal bicchiere davanti a quello dietro
-                q = smooth((k - .40) / .2)
+                q = smooth((k - .14) / .26)
                 if q >= 1:
                     die = 0
                 elif q > 0:
@@ -163,7 +163,7 @@ class Replay(Gioco):
                 super().frame(0, t - (60 - q) * .02, True)
         super().frame(f, t, True)
         k = u / self.dur
-        self.cam.look((lerp(.34, .1, k), lerp(1.12, 1.06, k), lerp(-.86, -.78, k)), (.14, .87, 0), 50, roll=lerp(-5, 3, k))
+        self.cam.look((lerp(.26, .1, k), lerp(1.5, 1.42, k), lerp(-.74, -.68, k)), (.14, .82, .02), 48, roll=lerp(-5, 3, k))
 
 
 class Stampa:

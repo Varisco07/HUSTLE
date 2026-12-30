@@ -120,7 +120,7 @@ def audio(path):
     drone = sum(np.sin(2 * np.pi * f * t + k) for k, f in enumerate((55, 55.4, 82.5, 110.3))) * .08 * np.minimum(1, t * 6)
     put(mus, R0, drone * np.minimum(1, (REPLAY - t) * 8), 1.2)
     fx('striscio', R0 + .1, 1, 0, .45)
-    fx('striscio', R0 + .85, 1.2, .2, .35)
+    fx('striscio', R0 + .45, 1.2, .2, .35)
     fx('dado', R0 + .95, 1.3, 0, .5)
     fx('livello', R0 + 1.15, .5)
     # la stampante degli altri: motorino e due note tristi, poi il vuoto
@@ -247,14 +247,22 @@ def quadro(cartella, f):
     i = max(j for j, c in enumerate(CUT) if round(c[1] * FPS) <= f)
     nome, s, primo = CUT[i]
     k = f - round(s * FPS) + primo
+    vero = k
+    if nome == 'replay':  # fermo immagine sul dado che scappa
+        k = k if k < 17 else 17 if k < 31 else 17 + int((k - 31) * 1.6)
     files = quadro.lista.setdefault(nome, sorted((cartella / nome).glob('*.jpg')))
     im = Image.open(files[min(k, len(files) - 1)]).convert('RGB').resize((W, H), Image.LANCZOS)
+    if nome == 'replay':
+        z = 1.25 + .45 * m.exp(-((vero - 24) / 9) ** 4)
+        w, h = W / z, H / z
+        x0, y0 = .487 * W - w / 2, .516 * H - h * .47
+        im = im.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + w, y0 + h))
     im = im.filter(ImageFilter.UnsharpMask(2.2, 70, 2))
     if nome == 'stampa' and t < HIT - .02:
         im = ImageEnhance.Color(im).enhance(.25)
     else:
         im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.12)).enhance(1.05)
-    if nome in ('finale', 'club'):
+    if nome in ('finale', 'club', 'gioco'):
         im = ImageEnhance.Brightness(im).enhance(1.18)
     # colpo di zoom a ogni taglio, dentro il pezzo
     if t < G or t >= DROP and not S0 <= t < HIT:
@@ -267,10 +275,14 @@ def quadro(cartella, f):
     d = ImageDraw.Draw(im)
     if nome == 'replay':
         d.rectangle((0, 0, W, 150), fill=(0, 0, 0)), d.rectangle((0, H - 150, W, H), fill=(0, 0, 0))
-        if k % 12 < 8:
+        if vero % 12 < 8:
             d.ellipse((90, 222, 130, 262), fill=ROSSO)
+        if 18 <= vero < 31:
+            q = 165 + 120 * m.exp(-(vero - 18) * .6)
+            d.ellipse((W * .5 - q, H * .47 - q, W * .5 + q, H * .47 + q), outline=(16, 12, 20), width=24)
+            d.ellipse((W * .5 - q + 5, H * .47 - q + 5, W * .5 + q - 5, H * .47 + q - 5), outline=GIALLO, width=14)
         # il comando vero del gioco
-        giu = 10 if .75 < t - s < 1.15 else 0
+        giu = 10 if .42 < t - s < 1.25 else 0
         d.rounded_rectangle((300, 1462, 440, 1602), 26, fill=(120, 120, 128))
         d.rounded_rectangle((300, 1444 + giu, 440, 1584 + giu), 26, fill=GIALLO if giu else BIANCO, outline=(16, 12, 20), width=7)
         d.text((370, 1512 + giu), 'Q', font=font(84), anchor='mm', fill=(16, 12, 20))
@@ -332,7 +344,7 @@ if __name__ == '__main__':
         sys.exit()
     from multiprocessing import Pool
     tot = round(FINE * FPS)
-    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', str(suoni), '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709', '-af', 'loudnorm=I=-13:TP=-1:LRA=9', '-ar', '44100', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', str(out)], stdin=subprocess.PIPE)
+    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', str(suoni), '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709', '-af', 'loudnorm=I=-13:TP=-1:LRA=9', '-ar', '44100', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', str(out)], stdin=subprocess.PIPE)
     with Pool(4) as p:
         for b in p.imap(pezzo, ((cartella, f) for f in range(tot)), chunksize=4):
             ff.stdin.write(b)
