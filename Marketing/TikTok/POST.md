@@ -88,3 +88,13 @@ from a cardboard box to THIS 😭 (HUSTLE, coming soon to PC)
 
 **Pinned comment**
 which place would you go to first: the fair 🎡, the waterfall or the casino? 🎰
+
+# Post 7 (HUSTLE_drone_EN.mp4, muto: la musica si aggiunge in TikTok)
+
+**Caption**
+one shot. no cuts. one city to take over 🎰 HUSTLE, coming soon to PC
+
+#indiegame #fpvdrone #gamedev #coopgames #hustlegame
+
+**Pinned comment**
+did you spot the police chase? 🚓👀
