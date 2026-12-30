@@ -41,3 +41,4 @@ Packages/com.rlabrecque.steamworks.net 2025.162.1, licenza MIT, dal repository u
 
 ## Marketing
 Marketing/TikTok/HUSTLE_trailer_tiktok.mp4 e HUSTLE_profilo.png: originali, generati da Tools/Video con modelli, città, musica ed effetti già registrati qui sopra. Sono scene costruite in Blender, non riprese dall'eseguibile. Font delle scritte [Bowlby One](https://fontsource.org/fonts/bowlby-one), copyright Vernon Adams, SIL OFL 1.1, in Tools/Video/Fonts con licenza. File fuori da Assets, Unity non li importa.
+Tools/Video/Voce: narratore sintetico in inglese, voce am_puck di Kokoro-82M, licenza Apache 2.0. Il modello non è incluso.

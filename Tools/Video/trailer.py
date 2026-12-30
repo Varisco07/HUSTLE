@@ -478,7 +478,8 @@ class Profilo:
 
 SHOTS = dict(profilo=Profilo, gioco=Gioco, replay=Replay, grotta=Grotta, lavanderia=Lavanderia, club=Club, fuga=Fuga, roulette=Roulette, sala=Sala, finale=Finale)
 
-if __name__ == '__main__':
+
+def main():
     blend, out, name = sys.argv[1:4]
     part, parts = map(int, (sys.argv[4] if len(sys.argv) > 4 else '0/1').split('/'))
     wide = int(sys.argv[5]) if len(sys.argv) > 5 else 720
@@ -498,3 +499,7 @@ if __name__ == '__main__':
         if mine and not path.exists():
             bpy.context.scene.render.filepath = str(path)
             bpy.ops.render.render(write_still=True)
+
+
+if __name__ == '__main__':
+    main()
