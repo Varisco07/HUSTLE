@@ -134,7 +134,7 @@ class Cascata(N):
     fov = 46
 
     def prepara(self):
-        sole(200, 14, 4.8)
+        sole(120, 16, 2.4)
 
 
 class Carretto(N):

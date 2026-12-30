@@ -78,3 +78,13 @@ who are you running it with? 🎰 (HUSTLE, coming soon to PC)
 
 **Pinned comment**
 which place would you visit first? 🌅
+
+# Post 6 (versione 0.14, dal cartone al casinò)
+
+**Caption**
+from a cardboard box to THIS 😭 (HUSTLE, coming soon to PC)
+
+#indiegame #coopgames #pcgaming #gamedev #hustlegame
+
+**Pinned comment**
+which place would you go to first: the fair 🎡, the waterfall or the casino? 🎰
