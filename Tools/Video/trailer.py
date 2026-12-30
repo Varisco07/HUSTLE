@@ -166,80 +166,6 @@ class Replay(Gioco):
         self.cam.look((lerp(.26, .1, k), lerp(1.5, 1.42, k), lerp(-.74, -.68, k)), (.14, .82, .02), 48, roll=lerp(-5, 3, k))
 
 
-class Stampa:
-    """Il lavoro noioso degli altri, e il nostro bicchiere che gli cade sopra."""
-    dur = 8 * BEAT
-    HIT = 4 * BEAT
-
-    def __init__(self):
-        for o in list(bpy.context.scene.objects):
-            bpy.data.objects.remove(o)
-        g = Mesh('Stanza')
-        g.box((0, -.1, 0), (14, .2, 12), 'Concrete' if 'Concrete' in surfaces.MATS else 'StoneDark')
-        g.box((0, 5, 3), (20, 10, .2), 'StoneDark')
-        w = Mesh('Postazione')
-        g, room = w, g
-        g.box((0, .74, 0), (1.9, .06, .9), 'StoneDark', .01)
-        for x in (-.85, .85):
-            for z in (-.36, .36):
-                g.box((x, .37, z), (.06, .74, .06), 'Iron')
-        g.box((.1, .92, .1), (.86, .3, .5), 'Steel', .04)
-        g.box((.1, 1.1, .16), (.7, .07, .34), 'StoneDark', .02)
-        g.box((.1, .86, -.17), (.66, .05, .06), 'Black')
-        g.box((.4, 1.02, -.16), (.14, .06, .01), 'Black')
-        room.build(surfaces.blender)
-        self.desk = w.build(surfaces.blender)
-        sky('6A7078', '6A7078', .8)
-        self.lamps = [lamp(0, 3.4, -.9, 330, 'DCE8EC', .5), lamp(-2.2, 2.2, -2.6, 170, 'B8C8D0', .7)]
-        self.boost = lamp(1.6, 3.2, -3.4, 0, 'FFD9A0', .7)
-        self.man = Actor(.05, 0, .78, 180, skin=6, hair=17, shade=3, top=6, style=1, extra=1, pants=3, phase=.4)
-        grey = paint('9DA39A')
-        self.bills = []
-        for i in range(16):
-            b = Prop('Note')
-            b.dye(grey)
-            self.bills.append(b)
-        self.cup = Prop('Cup', s=21)
-        self.dust = []
-        r = random.Random(2)
-        for i in range(26):
-            b = Prop('Note')
-            a = r.random() * m.tau
-            self.dust.append((b, a, r.uniform(1.6, 3.4), r.uniform(2.6, 5.5), r.random() * 9))
-        self.cam = Camera()
-
-    def frame(self, f):
-        t = f / FPS
-        h = t - self.HIT
-        for i, b in enumerate(self.bills):
-            s = i * .26 - 1.6
-            k = min(1, max(0, (t - s) / .5))
-            b.set(T(.1 + .02 * m.sin(i * 5), lerp(.862, .785 + i * .004, smooth(k * 1.5 - .5)), lerp(-.05, -.33, k)) @ E(0, m.sin(i * 7) * 9 * k) @ S(1.3))
-            b.show(t >= s)
-        self.man.over = {0: (-42, -52, 0, 0), 1: (-42, -52, 0, 0)}
-        self.man.nod, self.man.lean, self.man.brow = 14, 5, -.2
-        if h > -.28:
-            self.man.nod, self.man.gape, self.man.brow = -24, 1, 1.2
-        self.man.update(t)
-        y = 9 * max(0, -h / .24) if h < 0 else .16 * abs(m.sin(h * 16)) * m.exp(-h * 9)
-        self.cup.set(T(0, y, .35) @ E(0, 0, 3 * m.sin(h * 22) * m.exp(-h * 7) if h > 0 else 0) @ S(21))
-        self.cup.show(h > -.26)
-        for b, a, v, up, sp in self.dust:
-            b.show(h > 0)
-            b.set(T(m.sin(a) * (1.45 + v * h), max(.03, .1 + up * h - 3.6 * h * h), .35 - abs(m.cos(a)) * (1.45 + v * h)) @ E(sp * 60 * h, sp * 200, sp * 90 * h) @ S(3))
-        if h > 0:
-            self.desk.hide_render = True
-            for o, *_ in self.man.pieces:
-                o.hide_render = True
-            for b in self.bills:
-                b.show(False)
-            self.boost.data.energy = 900
-        e = smooth(t / self.HIT)
-        eye, aim = lerp((0, 1.5, -2.7), (0, 1.45, -2.3), e), (0, 1.05, .1)
-        k = smooth((h + .12) / .2)
-        self.cam.look(lerp(eye, (0, 1.5, -5.6), k), lerp(aim, (0, 1.75, .3), k), lerp(50, 56, k), shake=.16 * m.exp(-h * 7) if h > 0 else 0, t=t)
-
-
 class Grotta:
     dur = BAR
 
@@ -550,7 +476,7 @@ class Profilo:
         self.cam.look((0, 1.52, -3.4), (0, 1.52, 0), 23.5)
 
 
-SHOTS = dict(profilo=Profilo, gioco=Gioco, replay=Replay, stampa=Stampa, grotta=Grotta, lavanderia=Lavanderia, club=Club, fuga=Fuga, roulette=Roulette, sala=Sala, finale=Finale)
+SHOTS = dict(profilo=Profilo, gioco=Gioco, replay=Replay, grotta=Grotta, lavanderia=Lavanderia, club=Club, fuga=Fuga, roulette=Roulette, sala=Sala, finale=Finale)
 
 if __name__ == '__main__':
     blend, out, name = sys.argv[1:4]

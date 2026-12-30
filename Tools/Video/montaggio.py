@@ -14,15 +14,14 @@ BAR = 4 * BEAT
 GIOCO, REPLAY = 170 / 24, 55 / 24
 # prima si capisce il gioco, poi si gioca: (inquadratura, durata, primo fotogramma)
 SCALETTA = [('sala', BAR, 0), ('fuga', BAR / 2, 0), ('grotta', BAR, 0), ('gioco', GIOCO, 0), ('replay', REPLAY, 0), ('lavanderia', BAR * 2, 0),
-            ('roulette', BAR, 0), ('club', BAR, 0), ('fuga', BAR, 23), ('stampa', BAR * 2, 0), ('finale', BAR * 3.5, 0)]
+            ('roulette', BAR, 0), ('club', BAR, 0), ('fuga', BAR, 23), ('finale', BAR * 3.5, 0)]
 CUT, AT, q = [], {}, 0
 for nome, lung, primo in SCALETTA:
     CUT.append((nome, q, primo))
     AT['retata' if primo else nome] = q
     q += lung
 FINE = q
-G, R0, DROP, S0 = AT['gioco'], AT['replay'], AT['lavanderia'], AT['stampa']
-HIT = S0 + BAR
+G, R0, DROP, INSEGNA = AT['gioco'], AT['replay'], AT['lavanderia'], AT['finale']
 GIALLO, ROSSO, BIANCO, VERDE = (255, 205, 60), (255, 74, 62), (255, 255, 255), (96, 232, 150)
 a = AT
 # inizio, fine, altezza, corpo, righe (testo, colore), animazione
@@ -41,13 +40,10 @@ SCRITTE = [
     (a['roulette'], a['club'], 340, 112, [('ASSUMI', BIANCO), ('I CROUPIER', GIALLO)], 'botta'),
     (a['club'], a['retata'], 340, 112, [('TI PRENDI', BIANCO), ('LA CITTÀ', GIALLO)], 'botta'),
     (a['retata'], a['retata'] + BEAT * 1.5, 1480, 150, [('RETATA!', ROSSO)], 'botta'),
-    (a['retata'] + BEAT * 1.5, S0, 1450, 96, [('PAGHI O', BIANCO), ('NASCONDI TUTTO?', GIALLO)], 'botta'),
-    (S0 + .12, HIT - .3, 330, 74, [('GLI ALTRI STAMPANO', (190, 194, 196)), ('SOLDI FALSI.', (190, 194, 196))], 'piatto'),
-    (HIT, HIT + BEAT * 1.5, 330, 150, [('NOI', BIANCO)], 'botta'),
-    (HIT + BEAT * 1.5, a['finale'], 330, 128, [('IL CASINÒ.', GIALLO)], 'botta'),
+    (a['retata'] + BEAT * 1.5, INSEGNA, 1450, 96, [('PAGHI O', BIANCO), ('NASCONDI TUTTO?', GIALLO)], 'botta'),
     (a['finale'] + BEAT * 4, a['finale'] + BEAT * 8, 960, 92, [('PARTI DA ZERO.', BIANCO), ('PRENDITI TUTTO.', GIALLO)], 'botta'),
     (a['finale'] + BEAT * 8, FINE, 940, 100, [('TAGGA I TUOI', BIANCO), ('3 SOCI', GIALLO)], 'botta')]
-CASSA = [(a['grotta'], 0, 0), (G, None, 0), (G + 6.15, 0, 60), (R0, None, 0), (DROP, 400, 0), (DROP + BAR * 1.05, 0, 2200), (a['roulette'], 2200, 9500), (a['club'], 9500, 60000), (a['retata'], 60000, 48000), (S0, None, 0)]
+CASSA = [(a['grotta'], 0, 0), (G, None, 0), (G + 6.15, 0, 60), (R0, None, 0), (DROP, 400, 0), (DROP + BAR * 1.05, 0, 2200), (a['roulette'], 2200, 9500), (a['club'], 9500, 60000), (a['retata'], 60000, 48000), (INSEGNA, None, 0)]
 
 
 def suono(nome):
@@ -123,20 +119,10 @@ def audio(path):
     fx('striscio', R0 + .45, 1.2, .2, .35)
     fx('dado', R0 + .95, 1.3, 0, .5)
     fx('livello', R0 + 1.15, .5)
-    # la stampante degli altri: motorino e due note tristi, poi il vuoto
-    t = np.arange(int(SR * (BAR - .30))) / SR
-    mot = np.sign(np.sin(2 * np.pi * 47 * t)) * .05 + z.band(rng.standard_normal(len(t)), 500, 2600) * .10 * (np.sin(2 * np.pi * 3.85 * t) > 0)
-    put(mix, S0, z.lowpass(mot, 3000), .9)
-    for k, note in enumerate((62, 61, 60)):
-        put(mus, S0 + .2 + k * .42, z.vibes(note, .3, .6), .6)
-    # caduta del bicchiere
-    k = np.arange(int(SR * .3)) / SR
-    put(mix, HIT - .3, np.sin(2 * np.pi * np.cumsum(1500 - 4000 * k) / SR) * k * .9, .5)
+    # botta grave per gli attacchi
     k = np.arange(int(SR * 1.3)) / SR
     boom = np.sin(2 * np.pi * (38 * k + 7 * (1 - np.exp(-k * 22)))) * np.exp(-k * 3.6) + z.lowpass(rng.standard_normal(len(k)), 1800) * np.exp(-k * 16) * .8
-    put(mix, HIT, boom, 1.0)
-    fx('urto', HIT, 1.2, 0, .6)
-    # il pezzo: lo swing del casino' del gioco con cassa dritta e basso, in tre riprese
+    # il pezzo: lo swing del casino' del gioco con cassa dritta e basso, in riprese
     swing = suono('musica_casino')
     pompa = np.ones(mus.shape[1])
     radici = [34, 31, 36, 29, 34, 31, 36, 29, 39, 40, 41, 43, 36, 29, 34, 34]
@@ -162,10 +148,11 @@ def audio(path):
             put(mus, t + BEAT * .5, onda, .34)
             put(mus, t + BEAT * .75, onda, .2)
     ripresa(0, a['grotta'], 0)
-    ripresa(DROP, S0, 0)
-    ripresa(HIT, FINE, 8)
+    ripresa(DROP, INSEGNA, 0)
+    ripresa(INSEGNA, FINE, 8)
     put(mix, 0, boom, .6)
     put(mix, DROP, boom, .8)
+    put(mix, INSEGNA, boom, 1.0)
     for nome, t, _ in CUT[1:]:
         put(mix, t - .16, z.highpass(rng.standard_normal(int(SR * .2)), 2500) * np.linspace(0, 1, int(SR * .2)) ** 2, .16)
     # la grotta: gocce e contrabbasso solo
@@ -258,18 +245,15 @@ def quadro(cartella, f):
         x0, y0 = .487 * W - w / 2, .516 * H - h * .47
         im = im.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + w, y0 + h))
     im = im.filter(ImageFilter.UnsharpMask(2.2, 70, 2))
-    if nome == 'stampa' and t < HIT - .02:
-        im = ImageEnhance.Color(im).enhance(.25)
-    else:
-        im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.12)).enhance(1.05)
+    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.12)).enhance(1.05)
     if nome in ('finale', 'club', 'gioco'):
         im = ImageEnhance.Brightness(im).enhance(1.18)
     # colpo di zoom a ogni taglio, dentro il pezzo
-    if t < G or t >= DROP and not S0 <= t < HIT:
-        z = 1 + .055 * m.exp(-(t - s if nome != 'stampa' else t - HIT) * 11) + .012 * m.exp(-((t if t < G else t - DROP) % BEAT) * 12)
+    if t < G or t >= DROP:
+        z = 1 + .055 * m.exp(-(t - s) * 11) + .012 * m.exp(-((t if t < G else t - DROP) % BEAT) * 12)
         w, h = W / z, H / z
         im = im.resize((W, H), Image.BICUBIC, box=((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2))
-        lampo = .55 * m.exp(-(t - s if nome != 'stampa' else t - HIT) * 22)
+        lampo = .55 * m.exp(-(t - s) * 22)
         if lampo > .03:
             im = Image.blend(im, Image.new('RGB', (W, H), (255, 244, 224)), lampo)
     d = ImageDraw.Draw(im)
