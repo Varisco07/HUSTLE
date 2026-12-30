@@ -58,3 +58,13 @@ Can you beat LEVEL 5 without missing? 👮 Comment the level where you failed �
 
 **Pinned comment**
 The police raid is the hard one 🚨 What level did you reach?
+
+# Post 4 (HUSTLE_zoom_EN.mp4)
+
+**Caption**
+Wait for the $1,000,000... then watch what happens 👀 HUSTLE, coming soon to PC 🎲
+
+#infinitezoom #indiegame #pcgaming #gamedev #hustlegame
+
+**Pinned comment**
+How many times did you watch it before you noticed it loops? 🔁

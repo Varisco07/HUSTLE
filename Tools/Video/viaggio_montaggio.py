@@ -16,7 +16,7 @@ for _, n in SCENE:
 FINE = q
 CIANO, ROSA = (90, 230, 255), (255, 110, 215)
 # scena, battito di entrata e di uscita, altezza, corpo, righe
-TESTI = [(0, 0, 4.6, 330, 108, [('YOU START', BIANCO), ('WITH $0', VERDE)]), (1, .2, 5, 300, 116, [('SCAM', BIANCO), ('STRANGERS', GIALLO)]), (2, .2, 4.4, 320, 108, [('BUY A', BIANCO), ('LAUNDROMAT', CIANO)]),
+TESTI = [(0, 0, 4.6, 330, 108, [('YOU START', BIANCO), ('WITH $0', VERDE)]), (1, .2, 5, 300, 116, [('SCAM', BIANCO), ('STRANGERS', GIALLO)]), (2, .2, 4.4, 1620, 108, [('BUY A', BIANCO), ('LAUNDROMAT', CIANO)]),
          (3, .2, 4.4, 320, 112, [('HIDE A CLUB', BIANCO), ('INSIDE IT', ROSA)]), (4, .2, 4.4, 1560, 124, [('DODGE', BIANCO), ('THE COPS', ROSSO)]), (5, .2, 4.6, 1000, 120, [('OWN', BIANCO), ('THE CASINO', GIALLO)]),
          (6, .2, 3.6, 330, 124, [('NOW BET', BIANCO), ('IT ALL', GIALLO)]), (6, 4, 7.2, 330, 170, [('ALL IN.', ROSSO)])]
 CASSA = [(0, 0), (0, 400), (400, 9500), (9500, 60000), (60000, 48000), (48000, 1000000), (1000000, 1000000)]
@@ -102,7 +102,7 @@ def quadro(cart, f):
         if a <= x < b:
             e = (x - a) * B
             fuori = max(0, 1 - (b - x) * 2.4)
-            M.incolla(im, M.cartello(righe, corpo, False), W / 2, y, (1 + .5 * m.exp(-e * 15) if f else 1) * (1 + 1.6 * fuori ** 2), -2 * (sc % 2 * 2 - 1), 1 - fuori)
+            M.incolla(im, M.cartello(righe, corpo, False), W / 2, y, (1 + .3 * m.exp(-e * 15) if f else 1) * (1 + 1.6 * fuori ** 2), -2 * (sc % 2 * 2 - 1), 1 - fuori)
     # la cassa: sale con la scalata, poi si punta tutto
     x = (t - T0[i]) / B
     v0, v1 = CASSA[i]
