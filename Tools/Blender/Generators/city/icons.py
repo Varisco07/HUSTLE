@@ -138,7 +138,7 @@ def energy():
 
 def panino():
     M = Mesh('panino')
-    M.ball((0, .3, 0), (1.05, .28, .62), 'WoodPale', 28, 14); M.box((0, .5, 0), (1.8, .1, 1.1), 'Vine', .05); M.box((0, .6, 0), (1.75, .1, 1.05), 'Red', .05); M.box((0, .7, 0), (1.8, .08, 1.12), 'Yellow', .03); M.ball((0, .8, 0), (1.05, .38, .62), 'Orange', 28, 14)
+    M.ball((0, .3, 0), (1.05, .28, .62), 'Bread', 28, 14); M.box((0, .5, 0), (1.8, .1, 1.1), 'Lettuce', .05); M.box((0, .6, 0), (1.75, .1, 1.05), 'Tomato', .05); M.box((0, .7, 0), (1.8, .08, 1.12), 'Yellow', .03); M.ball((0, .8, 0), (1.05, .38, .62), 'Orange', 28, 14)
     return M
 
 
@@ -338,7 +338,7 @@ def filato():
 
 def mela():
     M = Mesh('mela')
-    M.cyl((0, 0, 0), (0, 1.0, 0), .05, 'Cream', n=10); M.ball((0, 1.25, 0), (.48, .44, .48), 'Red', 28, 18); M.lathe((0, .84, 0), [(.12, 0), (.3, .03), (.42, .14)], 'Orange', 24)
+    M.cyl((0, 0, 0), (0, 1.0, 0), .05, 'Cream', n=10); M.ball((0, 1.25, 0), (.48, .44, .48), 'Apple', 28, 18); M.lathe((0, .84, 0), [(.12, 0), (.3, .03), (.42, .14)], 'Orange', 24)
     return M
 
 
@@ -347,7 +347,7 @@ def cornetto_():
     M = Mesh('cornetto_')
     for i in range(9):
         a = m.radians(-20 + i * 27.5); q = 1 - abs(i - 4) / 5.2
-        M.ball((.72 * m.cos(a), .55 + .06 * q, .72 * m.sin(a) - .3), (.2 + .17 * q, .16 + .2 * q, .2 + .17 * q), 'Orange' if i % 2 else 'WoodPale', 16, 11)
+        M.ball((.72 * m.cos(a), .55 + .06 * q, .72 * m.sin(a) - .3), (.2 + .17 * q, .16 + .2 * q, .2 + .17 * q), 'Crust' if i % 2 else 'Bread', 16, 11)
     return M
 
 

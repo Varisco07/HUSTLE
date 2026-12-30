@@ -1,0 +1,61 @@
+using UnityEngine;
+namespace Hustle {
+/// <summary>Un cartello da mostrare: chi, titolo, riga sotto, stelle.</summary>
+public sealed class Frame {public int kind,stars;public string who,big,small;}
+/// <summary>Grafica da locandina anni Settanta: titoli di testa, fermo immagine, giornate, colpi, serrature.</summary>
+public static class Cards {
+ public const int Notches=40;
+ public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:4.6f;
+ public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte, lasciando tre bicchieri, un dado e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
+ /// <summary>Ampiezza dello spicchio verde e velocità della lancetta: ogni giro è più cattivo del precedente.</summary>
+ public static float Arc(int round)=>66-11*round;public static float Pace(int round)=>165+48*round;
+ /// <summary>0 presenta un personaggio, 1 apre la giornata, 2 chiude un colpo con le stelle.</summary>
+ public static void Draw(Frame f,float t,bool due){
+  float end=Length(f),k=1-Mathf.Pow(1-Mathf.Clamp01(t*3.4f),4),o=Mathf.Clamp01((t-end+.45f)*2.4f),a=1-o;
+  if(f.kind==0){
+   var tone=Screens.Faces.TryGetValue(f.who,out var c)?c:(Color)new Color32(150,40,44,255);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.02f,.5f*a),0);
+   // bande da cinema, lama di colore e il nome stampato come su una locandina
+   Ui.Panel(0,0,Ui.W,92*k*a,Color.black,0);Ui.Panel(0,Ui.H-92*k*a,Ui.W,92*k*a+2,Color.black,0);float y=Ui.H*.5f-110,x=-300-Ui.W*(1-k)+Ui.W*1.4f*o;
+   Ui.Slab(x,y+14,Ui.W+600,214,Ui.A(Color.black,.55f*a),-.12f);Ui.Slab(x,y,Ui.W+600,214,new Color(.045f,.03f,.045f,.95f*a),-.12f);Ui.Slab(x,y-10,Ui.W+600,10,Ui.A(tone,a),-.12f);Ui.Slab(x,y+210,Ui.W+600,10,Ui.A(tone,a),-.12f);Ui.Slab(x+Ui.W*.5f,y+224,Ui.W,4,Ui.A(Ui.Gold,a),-.12f);
+   float d=300,ax=Ui.W*.13f-160*(1-k)+30*t;Screens.Avatar(ax,Ui.H*.5f-d/2,d,f.who,f.who==Tale.Tano?"Bodyguard0":null);
+   Ui.Text(ax+d+44+90*(1-k)-14*t,y+26,f.big,96,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleLeft,1400);Ui.Text(ax+d+50+190*(1-k)-6*t,y+142,f.small,27,Ui.A(Ui.Gold,a*Mathf.Clamp01((t-.35f)*4)),true,TextAnchor.MiddleLeft,1400);
+  }else if(f.kind==1){
+   float y=Ui.H*.3f;Ui.Veil(Ui.W/2-760,y-170,1520,460,.85f*a);float w=Ui.Measure(f.big,150,true);Ui.Slab(Ui.W/2-w/2-40,y+150,(w+80)*k,9,Ui.A(Ui.Blood,a));Ui.Slab(Ui.W/2+w/2+52,y+150,18*k,9,Ui.A(Ui.Gold,a));
+   Ui.Text(Ui.W/2-900,y-30*(1-k),f.big,150,Ui.A(Ui.Ivory,a*k),true,TextAnchor.MiddleCenter,1800);Ui.Text(Ui.W/2-900,y+176,f.small,24,Ui.A(due?Ui.Amber:Ui.Gold,a*Mathf.Clamp01((t-.4f)*3)),true,TextAnchor.MiddleCenter,1800);
+  }else{
+   float y=Ui.H*.28f;var tone=f.stars==0?Ui.Loss:Ui.Gold;Ui.Slab(-200-Ui.W*(1-k)+Ui.W*1.4f*o,y,Ui.W+400,196,new Color(.045f,.03f,.045f,.94f),-.12f);Ui.Slab(-200-Ui.W*(1-k)+Ui.W*1.4f*o,y+190,Ui.W+400,8,tone,-.12f);
+   Ui.Text(Ui.W/2-900,y+14,f.big,92,Ui.A(Ui.Ivory,a*k),true,TextAnchor.MiddleCenter,1800);Ui.Text(Ui.W/2-900,y+124,f.small,22,Ui.A(Ui.Soft,a*k),true,TextAnchor.MiddleCenter,1800);
+   for(int i=0;i<3;i++){float s=Mathf.Clamp01((t-.6f-i*.22f)*5);Ui.Diamond(Ui.W/2-64+i*64,y+242,(i<f.stars?20:15)*(1.6f-.6f*s)*Mathf.Min(1,s*3),Ui.A(i<f.stars?Ui.Gold:Ui.Ivory,(i<f.stars?1:.18f)*s*a));}
+  }
+ }
+ public static void Titles(float introAge){
+  int i=Mathf.Min(Opening.Length-1,(int)(introAge/3.4f));float t=introAge-i*3.4f,a=Mathf.Clamp01(t*1.8f)*Mathf.Clamp01((3.4f-t)*2);var (big,small)=Opening[i];
+  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.015f,.012f,.016f,i==Opening.Length-1?Mathf.Clamp01((3.4f-t)*.9f):1),0);
+  if(i==Opening.Length-1){float w=Ui.Measure("HUSTLE",240,true);Ui.Text(Ui.W/2-900,Ui.H*.5f-170,"HUSTLE",240,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleCenter,1800);Ui.Slab(Ui.W/2-w/2,Ui.H*.5f+70,w*Mathf.Clamp01(t),12,Ui.A(Ui.Blood,a));Ui.Text(Ui.W/2-900,Ui.H*.5f+98,"Parti da zero. Diventi il banco.",30,Ui.A(Ui.Gold,a*Mathf.Clamp01(t-.5f)),true,TextAnchor.MiddleCenter,1800);}
+  else{Ui.Text(Ui.W/2-900,Ui.H*.5f-90-8*t,big,96,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleCenter,1800);Ui.Text(Ui.W/2-900,Ui.H*.5f+34,small,27,Ui.A(Ui.Gold,a*Mathf.Clamp01((t-.4f)*2)),true,TextAnchor.MiddleCenter,1800);}
+  Ui.Key(Ui.W-150,Ui.H-60,"E","Salta");
+ }
+ /// <summary>Serratura a cerchio: spicchio verde, lancetta, cinque giri.</summary>
+ public static void Lock(int lockRound,int lockHits,float lockAngle,float lockMid,float lockFlash,bool lockGood,float lockDone){
+  float cx=Ui.W/2,cy=Ui.H*.5f,r=118;Ui.Veil(cx-430,cy-330,860,660,.86f);
+  Ui.Text(cx-400,cy-248,"Forza la serratura",46,Ui.Ivory,true,TextAnchor.MiddleCenter,800);
+  int round=Mathf.Min(4,lockRound);float arc=Arc(round);
+  for(int a=0;a<360;a+=3){bool green=lockDone<0&&Mathf.Abs(Mathf.DeltaAngle(a,lockMid))<=arc*.5f;Spoke(cx,cy,a,r,green?26:18,3.4f*r*Mathf.Deg2Rad,green?Ui.Mint:new Color(.62f,.14f,.15f,.92f));}
+  if(lockDone<0){Spoke(cx,cy,lockAngle,r-8,54,6,Ui.Ivory);Spoke(cx,cy,lockAngle,r-46,20,3,Ui.Gold);}
+  Ui.Panel(cx-46,cy-46,92,92,lockFlash>0?lockGood?Ui.A(Ui.Mint,.9f):Ui.A(Ui.Loss,.9f):new Color(.07f,.06f,.08f,.95f),46);Ui.Text(cx-60,cy-26,lockDone>=0?lockHits+"/5":(lockRound+1).ToString(),44,Ui.Ivory,true,TextAnchor.MiddleCenter,120);
+  for(int i=0;i<5;i++)Ui.Diamond(cx-72+i*36,cy+r+58,9,i<lockHits?Ui.Mint:i<lockRound?Ui.Loss:Ui.A(Ui.Ivory,.25f));
+  string s=lockDone>=0?lockHits>=4?"Dentro, e nessuno ha sentito niente":"L'allarme! Prendi quello che puoi e scappa":"Ferma la lancetta nel verde. Con almeno 4 su 5 l'allarme resta muto";
+  Ui.Text(cx-460,cy+r+84,s,20,lockDone>=0?lockHits>=4?Ui.Mint:Ui.Loss:Ui.Soft,true,TextAnchor.MiddleCenter,920);if(lockDone<0){Ui.Key(cx-128,cy+r+132,"E","Forza");Ui.Key(cx+16,cy+r+132,"Esc","Lascia stare");}
+ }
+ static void Spoke(float cx,float cy,float angle,float r,float len,float wide,Color c){var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(cx,cy,0),Quaternion.Euler(0,0,angle),Vector3.one);Ui.Panel(-wide/2,-r,wide,len,c,0);GUI.matrix=old;}
+ /// <summary>Combinazione: la ghiera gira, la barra dice quanto si sente il numero sotto le dita.</summary>
+ public static void Dial(string name,float dialAt,float f,int dialStep,float dialFlash,bool dialGood){
+  float cx=Ui.W/2,cy=Ui.H*.5f;const float r=124;Ui.Veil(cx-430,cy-330,860,660,.86f);Ui.Text(cx-400,cy-252,name,44,Ui.Ivory,true,TextAnchor.MiddleCenter,800);
+  Ui.Panel(cx-r-16,cy-r-16,2*r+32,2*r+32,new Color(.05f,.05f,.06f,.97f),r+16);Ui.Panel(cx-r,cy-r,2*r,2*r,new Color(.2f,.2f,.23f,1),r);
+  for(int i=0;i<Notches;i++)Spoke(cx,cy,(i-dialAt)*360f/Notches,r-4,i%5==0?18:9,i%5==0?3:2,i%5==0?Ui.Ivory:Ui.Soft);
+  Ui.Panel(cx-54,cy-54,108,108,dialFlash>0?dialGood?Ui.A(Ui.Mint,.9f):Ui.A(Ui.Loss,.9f):new Color(.09f,.09f,.11f,1),54);Ui.Text(cx-60,cy-30,Mathf.RoundToInt(dialAt)%Notches+"",46,Ui.Ivory,true,TextAnchor.MiddleCenter,120);Ui.Diamond(cx,cy-r-24,9,Ui.Gold);
+  Ui.Text(cx-250,cy+r+34,"Sotto le dita",15,Ui.Soft,true,TextAnchor.MiddleCenter,500);float shake=f>.5f?Mathf.Sin(Time.unscaledTime*60)*3*f:0;Ui.Bar(cx-150+shake,cy+r+66,300,9,f,f>.86f?Ui.Mint:Ui.Amber);
+  for(int i=0;i<3;i++)Ui.Diamond(cx-36+i*36,cy+r+98,9,i<dialStep?Ui.Mint:Ui.A(Ui.Ivory,.25f));Ui.Key(cx-230,cy+r+126,"A D","Gira piano");Ui.Key(cx-46,cy+r+126,"E","Blocca il numero");Ui.Key(cx+176,cy+r+126,"Esc","Lascia");
+ }
+}
+}

@@ -62,3 +62,6 @@ Nuovi o rifatti: quattro bancarelle, cartone, carretto col telo, lattine piegate
 
 ## 0.15
 Rifatti: tutti i tagli di capelli e le sopracciglia, insegne di Lotto, Farmacia e Osteria. Tutti originali.
+
+## 0.16
+Nuovi: BoxAuto, Orto, Legnaia, Stendino, Altalena, Campetto, Pergola, Baracca; TreePino, TreeOlivo, TreeBetulla, TreeCiliegio, TreePlatano, TreeSalice. Rifatti: interni delle auto, frutta, verdura, fiori, bancarelle, fioriere. Tutti originali.

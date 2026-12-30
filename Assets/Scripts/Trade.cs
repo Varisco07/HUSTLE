@@ -123,10 +123,11 @@ public partial class Town {
  // ---------------------------------------------------------------- terza persona
  Puppet self;public bool Third{get;private set;}float orbit;Vector3 lastSelf;
  /// <summary>Il proprio omino: visibile in terza persona e quando ci si prova un vestito.</summary>
- void LateUpdate(){
+ void LateUpdate(){Shot();Puppet.Lens=Lobbying?Vector3.down*999:player.eye.transform.position;Puppet.Bubble=game!=null&&game!="deal"?.95f:.14f;}
+ void Shot(){
   if(!player||Lobbying)return;float dt=Time.deltaTime;if(FairView()||GameView()||NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down;
   if(boostLeft>0)boostLeft-=dt;player.pace=boostLeft>0?1.3f:1;
-  if(show&&!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(fit?trial:look);}else if(!show&&self){Destroy(self.gameObject);self=null;}
+  if(show&&!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.mine=true;self.Build(fit?trial:look);}else if(!show&&self){Destroy(self.gameObject);self=null;}
   if(!show)return;if(!fit&&self.look.Pack()!=look.Pack())self.Build(look);
   var feet=player.transform.position;self.transform.position=feet;var eye=player.eye.transform;
   if(fit){

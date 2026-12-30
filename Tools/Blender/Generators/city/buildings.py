@@ -58,13 +58,18 @@ def window(M, cx, y0, w, h, frame, pane='Glass', trim='Stone', ar=0, shutters=No
             for i in range(int(hh / .13)):
                 M.box((x, y0 + .09 + i * .13, -.068), (w * .4, .035, .025), shutters, tilt=(24, 0))
     if box:
-        M.box((cx, y0 + .1, -.26), (w * .92, .2, .22), 'WoodDark', .02)
-        # verde continuo e gerani tondi, non palline spigolose
-        L = w * .84
-        M.loft([[(cx + x, y0 + .19 + k * (.085 + .02 * m.sin(x * 23)) * m.sin(a) + .02, -.26 + k * .1 * m.cos(a)) for a in [q * TAU / 8 for q in range(8)]] for x, k in [(-L / 2 + L * i / 8, .35 if i in (0, 8) else 1) for i in range(9)]], 'Leaf0')
+        # cassetta posata sul davanzale e retta da due mensole di ferro: niente sospeso
+        zb, L = -.2, w * .84
+        M.box((cx, y0 + .075, zb), (w * .9, .17, .21), 'RoofTile', .02); M.box((cx, y0 + .155, zb), (w * .94, .03, .25), 'RoofTile', .01)
+        for s in (-1, 1):
+            M.tube([(cx + s * w * .3, y0 - .24, .02), (cx + s * w * .3, y0 - .22, -.1), (cx + s * w * .3, y0 - .1, -.24), (cx + s * w * .3, y0 - .015, -.3)], .014, 'Iron', 6); M.box((cx + s * w * .3, y0 - .012, -.14), (.03, .02, .34), 'Iron')
+        M.loft([[(cx + x, y0 + .17 + k * (.085 + .02 * m.sin(x * 23)) * m.sin(a) + .02, zb + k * .1 * m.cos(a)) for a in [q * TAU / 8 for q in range(8)]] for x, k in [(-L / 2 + L * i / 8, .35 if i in (0, 8) else 1) for i in range(9)]], 'Leaf0')
         c = rng.choice(['Pink', 'Red', 'Yellow', 'White'])
-        for i in range(5):
-            M.ball((cx + (i - 2) * L * .21, y0 + .3 + .02 * (i % 2), -.3 - .03 * (i % 2)), (.055, .045, .055), c, 8, 6)
+        for i in range(9):
+            q = (i - 4) * L * .115
+            M.ball((cx + q, y0 + .27 + .03 * (i % 2), zb - .05 - .035 * (i % 3)), (.045, .038, .045), c, 8, 6)
+            if i % 3 == 0:   # rametti che ricadono
+                M.tube([(cx + q, y0 + .2, zb - .09), (cx + q + .02, y0 + .12, zb - .15), (cx + q + .01, y0 - .06, zb - .14)], .012, 'Vine', 4); M.ball((cx + q + .01, y0 - .04, zb - .15), (.03, .026, .03), c, 6, 5)
 
 
 def balcony(M, cx, y, w, rail='Iron', d=.95):

@@ -539,7 +539,7 @@ def ground():
     lay(M, box(-72, -58, 72, 27).difference(hole).difference(WATER), lambda x, z: 0, 'Asphalt')
     # asfalto ovunque non ci sia un lotto: nessuna fessura agli angoli tondi
     lots = unary_union([q[0] for q in PADS])
-    lay(M, unary_union([box(-72, 27, 74.4, 110), box(74, 61.5, 78, 70.5)]).difference(lots).difference(WATER).difference(box(74.4, 47.5, 90, 61.4)), lambda x, z: rise(z), 'Asphalt', True, True)
+    lay(M, unary_union([box(-72, 27, 74.4, 110), box(74, 61.5, 78, 70.5), box(74.3, 70.5, 76.4, 110), box(74.3, 48.6, 76.4, 61.5)]).difference(lots).difference(WATER).difference(box(76.5, 47.5, 90, 61.4)), lambda x, z: rise(z), 'Asphalt', True, True)
     pads(M, [q for q in PADS if q[0].bounds[0] < 60])
     M.solid((-22, -.5, -10), (188, 1, 74))
     lawn(M, [q for q in GREEN if q.bounds[0] < 80])
@@ -564,7 +564,7 @@ def country():
     lay(M, WATER, lambda x, z: -1.5, 'Lake')
     bank(M, smooth(SHORE_W)); bank(M, [p for p in WATER.exterior.coords if p[0] > 95 and p[1] < 48.4 and p[1] > -61] if False else edge_east())
     pads(M, [q for q in PADS if q[0].bounds[0] > 73])
-    land = unary_union([box(QUAY, -58, EAST, 110), box(127.4, 47.5, QUAY, 110)]).difference(unary_union([q[0] for q in PADS]))
+    land = unary_union([box(QUAY, -58, EAST, 110), box(127.4, 47.5, QUAY, 110), box(125.6, 47.5, 127.5, 61.5), box(125.6, 70.5, 127.5, 110)]).difference(unary_union([q[0] for q in PADS]))
     lay(M, land, lambda x, z: slope(z) if x > 140 else HI, 'Asphalt', True, True)
     lawn(M, [q for q in GREEN if q.bounds[0] > 80])
     for q in PLAZA:

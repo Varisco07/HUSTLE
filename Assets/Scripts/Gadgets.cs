@@ -58,7 +58,7 @@ public partial class Town {
  bool PerchView(){
   if(perch==null)return false;var eye=player.eye.transform;var look=Quaternion.Euler(perchPitch,perchBase+perchYaw,0);
   if(Third&&perchSit){
-   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(look0);}self.Reveal(true);self.transform.SetPositionAndRotation(perchFeet,Quaternion.Euler(0,perchBase,0));self.speed=0;self.low=false;self.pose=lounging?Motion.Pose.Lounge:Motion.Pose.Sit;self.move.seat=lounging?.4f:.46f;
+   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.mine=true;self.Build(look0);}self.Reveal(true);self.transform.SetPositionAndRotation(perchFeet,Quaternion.Euler(0,perchBase,0));self.speed=0;self.low=false;self.pose=lounging?Motion.Pose.Lounge:Motion.Pose.Sit;self.move.seat=lounging?.4f:.46f;
    var pivot=perchFeet+Vector3.up*1.15f;var want=pivot-look*Vector3.forward*2.5f;if(Physics.SphereCast(pivot,.18f,want-pivot,out var hit,(want-pivot).magnitude,1,QueryTriggerInteraction.Ignore))want=pivot+(want-pivot).normalized*hit.distance;eye.SetPositionAndRotation(want,look);return true;
   }
   if(self){Destroy(self.gameObject);self=null;}eye.SetPositionAndRotation(Vector3.Lerp(eye.position,perch(),perchAge<.6f?1-Mathf.Exp(-9*Time.deltaTime):1),look);return true;
@@ -81,7 +81,7 @@ public partial class Town {
  bool NapView(){
   if(nap<0)return false;var eye=player.eye.transform;
   if(Third){ // da fuori: l'omino si stende davvero e la camera gli gira piano attorno
-   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(look);}self.Reveal(true);bool down=nap>.5f&&nap<6.7f;self.speed=0;self.low=false;self.pose=down?Motion.Pose.Lie:Motion.Pose.Stand;self.move.seat=napHigh;self.transform.SetPositionAndRotation(down?napBed:player.transform.position,Quaternion.Euler(0,napYaw,0));
+   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.mine=true;self.Build(look);}self.Reveal(true);bool down=nap>.5f&&nap<6.7f;self.speed=0;self.low=false;self.pose=down?Motion.Pose.Lie:Motion.Pose.Stand;self.move.seat=napHigh;self.transform.SetPositionAndRotation(down?napBed:player.transform.position,Quaternion.Euler(0,napYaw,0));
    float w=napYaw+150+nap*7;var aim=napBed+Vector3.up*.5f;var from=aim+Quaternion.Euler(0,w,0)*new Vector3(0,1.35f,2.1f);if(Physics.SphereCast(aim+Vector3.up*.5f,.15f,from-aim-Vector3.up*.5f,out var hit,(from-aim-Vector3.up*.5f).magnitude,1,QueryTriggerInteraction.Ignore))from=aim+Vector3.up*.5f+(from-aim-Vector3.up*.5f).normalized*Mathf.Max(.5f,hit.distance);eye.SetPositionAndRotation(from,Quaternion.LookRotation(aim-from));return true;
   }
   float a=Mathf.SmoothStep(0,1,nap/1.7f),b=Mathf.SmoothStep(0,1,(nap-6.1f)/1.2f);var lie=napTo+Vector3.up*.012f*Mathf.Sin(nap*1.6f);

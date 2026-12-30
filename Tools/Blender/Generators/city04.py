@@ -135,6 +135,8 @@ if '--fast' in sys.argv:
 elif old.get('icons') != new['icons']:
     icons.render(surfaces.OUT / 'Icons')
 L = plan.compose(S)
+plan.species(L)
+plan.backs(L)
 plan.litter(L)
 plan.tunnel_lights(L)
 # prati: dipendono da quello che e' stato piazzato, quindi si seminano per ultimi

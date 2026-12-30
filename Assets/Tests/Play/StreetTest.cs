@@ -7,6 +7,10 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using Hustle;
 public class StreetTest {
+ [Test] public void LockGetsHarderAndDialIsFelt(){
+  for(int i=1;i<5;i++){Assert.Less(Cards.Arc(i),Cards.Arc(i-1));Assert.Greater(Cards.Pace(i),Cards.Pace(i-1));}Assert.Greater(Cards.Arc(4),12);
+  Assert.True(Town.LockHit(5,355,0));Assert.False(Town.LockHit(90,355,0));Assert.AreEqual(1,Town.Feel(12,12),.001f);Assert.Greater(Town.Feel(39,1),.7f);Assert.AreEqual(0,Town.Feel(0,20),.001f);
+ }
  [Test] public void CarsPushYouOut(){
   var v=Traffic.Slip(new Vector3(.5f,0,.2f),1.2f,2.3f);Assert.AreEqual(.7f,v.x,.001f);Assert.AreEqual(0,v.z);v=Traffic.Slip(new Vector3(0,0,-2.2f),1.2f,2.3f);Assert.AreEqual(-.1f,v.z,.001f);Assert.AreEqual(0,Traffic.Slip(new Vector3(1.3f,0,0),1.2f,2.3f).sqrMagnitude);
  }

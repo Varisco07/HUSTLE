@@ -22,6 +22,7 @@ public class Crowd:MonoBehaviour {
   for(int i=0;i<c.plan.spots.Length;i++){
    var s=c.plan.spots[i];if(s.kind!="clerk")continue;taken[i]=true;
    var look=Look.Any(random);look.style=3;look.extra=0;if(look.sex==0)look.hair=s.place=="pizzeria"?16:2;var w=Make(s.place=="club"?Look.Role("Croupier",random):look,nodes[s.node]);
+   if(s.place=="fiera")w.t.position+=Vector3.up*.32f; // sulla pedana della bancarella
    w.clerk=true;w.post=s;w.t.rotation=Quaternion.Euler(0,s.r+180,0);w.body.pose=Motion.Pose.Use;
   }
   for(int i=0;i<count;i++){

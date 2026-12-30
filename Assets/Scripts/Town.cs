@@ -59,13 +59,13 @@ public partial class Town:MonoBehaviour {
  void OpenLobby(){Lobbying=true;player.busy=true;}
  void PlaceModel(){
   var spot=new Vector3(0,.21f,-46.4f);
-  model=new GameObject("Il tuo omino").AddComponent<Puppet>();model.transform.position=spot;model.Build(look);
+  model=new GameObject("Il tuo omino").AddComponent<Puppet>();model.mine=true;model.transform.position=spot;model.Build(look);
   modelLight=new GameObject("Luce omino").AddComponent<Light>();modelLight.type=LightType.Point;modelLight.color=new Color(1,.8f,.6f);modelLight.intensity=9;modelLight.range=7;modelLight.transform.position=spot+new Vector3(1.4f,2,1.8f);
  }
  void Launch(){
   PlayerPrefs.SetString("look",look.Pack());PlayerPrefs.SetString("nick",nick);PlayerPrefs.Save();
   Lobbying=false;if(model)Destroy(model.gameObject);if(modelLight)Destroy(modelLight.gameObject);
-  player.busy=false;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);storySeen=sim.Story;letter=sim.Current;letterAge=-2.5f;phone.Unread=1;player.Teleport(new Vector3(0,.25f,-46),0);player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;
+  player.busy=false;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);storySeen=sim.Story;letter=sim.Current;letterAge=-2.5f;Curtains();phone.Unread=1;player.Teleport(new Vector3(0,.25f,-46),0);player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;
   city.Furnish(sim);street.NewHand();Tell(sim.Earned>0?"Bentornati nella caverna.":"Parti da zero. Diventi il banco.");
  }
  bool Resume(){try{if(File.Exists(File_)&&sim.Load(File.ReadAllText(File_)))return true;if(File.Exists(File_+".bak"))return sim.Load(File.ReadAllText(File_+".bak"));}catch(IOException){}return false;}
@@ -102,12 +102,14 @@ public partial class Town:MonoBehaviour {
   people.Clear();people.Add(player.transform.position);foreach(var w in crowd.people)if(w.body.gameObject.activeSelf&&!w.clerk)people.Add(w.t.position);coop.Positions(people);
   city.Swing(sim,people,dt);weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);
   crowd.hurry=1+weather.rain*.35f;
-  Tidings(dt);Pins(dt);Errand(dt);Mood(dt);Routes(dt);Cargo();
+  Tidings(dt);Pins(dt);Errand(dt);Collector();Mood(dt);Routes(dt);Cargo();
   if(player.transform.position.y<-1.1f){Drowned();return;}
+  player.pointing=map||phone.Open||lockShop!=null;Reel();
   if(player.paused)return;
   var input=player.Read();if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
   if(NapTick(dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
   if(game!=null){GameTick(input,dt);return;}if(fair!=null){FairTick(input,dt);return;}
+  if(Intro(input))return;if(HeistTick(input,dt))return;
   if(map){if(input.map||input.escape){map=false;player.busy=driving;}return;}
   if(phone.Open){if(input.phone||input.escape){if(input.phone)phone.Toggle();else phone.Back();if(!phone.Open)player.busy=false;}return;}
   if(input.map&&panel==null&&!player.seated){map=true;player.busy=true;return;}
@@ -157,6 +159,7 @@ public partial class Town:MonoBehaviour {
   foreach(var a in city.plan.acts)if(a.kind=="bus")pins.Add(new Chart.Pin{at=a.Pos,icon="m_autobus",rank=1,color=new Color32(40,160,180,255),label="Fermata del bus"});
   if(ride!=null&&!driving)pins.Add(new Chart.Pin{at=ride.root.position,icon=ride.model=="Scooter"?"m_scooter":ride.model=="Van"?"m_furgone":"m_auto",rank=2,color=new Color32(110,180,240,255),label="Il tuo mezzo"});
   if(job!=Job.None)pins.Add(new Chart.Pin{at=loaded?drop:pick,color=new Color32(96,214,232,255),label=loaded?"Consegna":"Ritiro",big=true});
+  if(sim.DebtDue)pins.Add(new Chart.Pin{at=TanoAt,icon="m_pugno",rank=2,color=Ui.Loss,label="Tano: la rata del Barone"});
   coop.Pins(pins);if(job!=Job.None)return;if(sim.Raid!=null||sim.Brawl!=""){var q=Spot(sim.Raid!=null?sim.Raid.Venue:sim.Brawl);pins.Add(new Chart.Pin{at=new Vector3(q.x,0,q.z),icon=sim.Raid!=null?"m_distintivo":"m_pugno",color=Ui.Loss,label=sim.Raid!=null?"Polizia!":"Cliente molesto",big=true});return;}
   if(way.HasValue){if((way.Value-Here).sqrMagnitude<90)way=null;else{pins.Add(new Chart.Pin{at=way.Value,color=new Color32(96,214,232,255),label="Destinazione",big=true});return;}}
   string goal=target??sim.Current?.Place;if(string.IsNullOrEmpty(goal))return;
@@ -189,6 +192,7 @@ public partial class Town:MonoBehaviour {
   hot=null;hotText=null;
   if(sim.Brawl!=""&&(floor.Drunk-p).sqrMagnitude<9&&Inside(p)?.Id==sim.Brawl){hotText="Butta fuori il cliente molesto";hot=()=>{Send("bounce "+sim.Brawl);Sound.Play("urto",.7f);Sound.Play("esulta",.6f);floor.Refresh();};}
   else if(hallNow!=null&&sim.BackOpen(hallNow)&&sim.Raid==null)foreach(var (kind,at,staffed) in floor.tables){if(staffed)continue;var d=at.position-p;d.y=0;if(d.sqrMagnitude>7||Mathf.Abs(at.position.y-p.y)>2)continue;string k=kind;var q=at;hotText="Fai il croupier  ·  "+Venues.Goods[kind].Name;hot=()=>Deal(k,q);break;}
+  if(Raiding){near=null;Loot(p,eye);return;}Dun(p);
   float close=2.6f;foreach(var c in city.cans)if(c.gameObject.activeSelf&&(c.position-p).sqrMagnitude<close){close=(c.position-p).sqrMagnitude;canAt=c;}
   Hawk(p,eye);
  }
@@ -235,7 +239,7 @@ public partial class Town:MonoBehaviour {
  void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=City.Near(p);Deliver("Skateboard",p,player.transform.eulerAngles.y,0);Enter();}
  void Enter(){
   driving=true;aloft=false;windup=hopV=tilt=0;traffic.ride=ride.root;traffic.mine=null;player.busy=player.driving=true;player.GetComponent<CharacterController>().enabled=false;chase=player.eye.transform.position;
-  rider=Traffic.Seat(ride,look);cockpit=false;glance=Vector2.zero;stroll=0;
+  rider=Traffic.Seat(ride,look);if(rider)rider.mine=true;cockpit=false;glance=Vector2.zero;stroll=0;
  }
  void Leave(){
   driving=false;aloft=false;rideSpeed=0;traffic.ride=null;traffic.mine=ride.model=="Skateboard"?null:ride;if(rider)Destroy(rider.gameObject);rider=null;bool board=ride.model=="Skateboard";var p=ride.root.position-ride.root.right*(board?.2f:1.9f);p.y=City.Near(p)+.1f;

@@ -5,7 +5,7 @@ namespace Hustle {
 public class Traffic:MonoBehaviour {
  public class Car {public string model;public Transform root,shell;public Transform[] wheels,front;public float radius,length,angle,pitch;public Flow.Unit unit;public bool skid;public Puppet driver;}
  /// <summary>Dove siede chi guida: sinistra, quota del bacino, avanti; e distanza del volante.</summary>
- static readonly Dictionary<string,Vector4> seats=new Dictionary<string,Vector4>{{"CarSedan",new Vector4(-.378f,.3f,0,.4f)},{"CarTaxi",new Vector4(-.378f,.3f,0,.4f)},{"CarPolice",new Vector4(-.378f,.3f,0,.4f)},{"CarCity",new Vector4(-.36f,.33f,-.06f,.4f)},{"CarSport",new Vector4(-.386f,.27f,-.03f,.4f)},{"CarClassic",new Vector4(-.378f,.55f,-.16f,.4f)},{"Pickup",new Vector4(-.378f,.4f,0,.4f)},{"Van",new Vector4(-.4f,.6f,.93f,.27f)}};
+ static readonly Dictionary<string,Vector4> seats=new Dictionary<string,Vector4>{{"CarSedan",new Vector4(-.378f,0.30f,0,.4f)},{"CarTaxi",new Vector4(-.378f,0.30f,0,.4f)},{"CarPolice",new Vector4(-.378f,0.30f,0,.4f)},{"CarCity",new Vector4(-.36f,0.33f,-.06f,.4f)},{"CarSport",new Vector4(-.386f,0.27f,-.03f,.4f)},{"CarClassic",new Vector4(-.378f,0.55f,-.16f,.4f)},{"Pickup",new Vector4(-.378f,0.40f,0,.4f)},{"Van",new Vector4(-.4f,0.60f,.93f,.27f)}};
  /// <summary>Fa salire un omino: al volante, in sella o in piedi sulla tavola.</summary>
  public static Puppet Seat(Car car,Look look){
   bool open=car.model=="Scooter"||car.model=="Skateboard";if(!open&&!seats.ContainsKey(car.model))return null;var p=new GameObject("Alla guida").AddComponent<Puppet>();p.transform.SetParent(car.root,false);p.Build(look);Settle(p,car.model);car.driver=p;return p;

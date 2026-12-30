@@ -8,6 +8,8 @@ public class Walker : MonoBehaviour {
  public bool seated,paused,driving;
  /// <summary>Fermi ma liberi di guardarsi attorno: seduti, in cabina, a letto.</summary>
  public bool gazing;
+ /// <summary>Mappa o telefono aperti: serve il cursore anche al volante.</summary>
+ public bool pointing;
  bool held;
  /// <summary>Fotogramma in cui un pannello ha restituito il controllo: lo stesso Esc non apre la pausa.</summary>
  public int Released{get;private set;}=-1;
@@ -45,7 +47,7 @@ public class Walker : MonoBehaviour {
  public System.Func<Controls> Read=Controls.Read;
  void Update(){
   var input=Read();
-  bool free=paused||seated||busy&&!driving&&!gazing;
+  bool free=paused||seated||pointing||busy&&!driving&&!gazing;
   Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;
   Cursor.visible=free;
   if(paused||seated||busy)return;

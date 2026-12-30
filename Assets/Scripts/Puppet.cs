@@ -22,6 +22,9 @@ public class Puppet:MonoBehaviour {
  public bool air{get=>move.air;set=>move.air=value;}
  public bool low{get=>move.low;set=>move.low=value;}
  /// <summary>Quote dei perni, uguali a quelle di people.py.</summary>
+ /// <summary>Dove guarda la camera: chi le finisce addosso diventa invisibile invece di mostrarsi da dentro.</summary>
+ public static Vector3 Lens=Vector3.down*999;public static float Bubble=.14f;
+ public bool mine;bool shy;
  public const float Hip=.66f,Neck=1.24f;
  public static readonly Vector3 Eyes=new Vector3(0,1.5f,.23f),Lip=new Vector3(0,1.362f,.23f),Shoulder=new Vector3(.235f,1.12f,0);public const float Elbow=.885f,Knee=.37f,Ankle=.095f,Leg=.112f,Brow=1.572f;
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){extras=null;lit=null;paints.Clear();}
@@ -98,6 +101,7 @@ public class Puppet:MonoBehaviour {
  public void Reveal(bool on){if(body&&body.gameObject.activeSelf!=on)body.gameObject.SetActive(on);}
  void Update(){
   if(!body)return;
+  if(!mine){bool close=(transform.position+Vector3.up*(pose==Motion.Pose.Stool?1.55f:1.45f)-Lens).sqrMagnitude<Bubble;if(close!=shy){shy=close;Reveal(!close);}if(shy)return;}
   float dt=Time.deltaTime;if(dt<=0)return;move.Step(dt,transform.eulerAngles.y,Time.time);
   body.localPosition=move.at;body.localRotation=move.body;spine.localRotation=move.spine;head.localRotation=move.head;
   for(int i=0;i<2;i++){arms[i].localRotation=move.arm[i];elbows[i].localRotation=move.elbow[i];hips[i].localRotation=move.hip[i];knees[i].localRotation=move.knee[i];if(feet[i])feet[i].localRotation=move.foot[i];}

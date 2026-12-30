@@ -1,3 +1,15 @@
+# HUSTLE 0.16 | Un poliziottesco giocato, e un debito da saldare
+- Identità | Film italiano anni Settanta: titoli di testa (Cards.Titles), fermo immagine al primo incontro (Reel.Meet), cartello del giorno, cartello del colpo con le stelle.
+- Debito | Sim.Rates: dodici rate ogni due giorni, Tano riscuote fuori dalla grotta (Reel.Dun). Chi salta perde il 20% e paga di più la volta dopo.
+- Rapina | Heist.cs: serratura a cerchio (4 su 5 o suona l'allarme), rumore, pattuglia con la torcia, scaffali, cassa a combinazione, fuga dalla volante. Comandi `breach`, `grab`, `alarm`, `flee`: tetto per negozio in Sim.HaulMax.
+- Personaggi | Restano quelli della 0.15: la prova più realistica è stata scartata dall'utente. Non riproporla.
+- Auto | Abitacolo scavato: sedili, plancia, strumenti, pannelli porta. Chi guida non esce più dal fondo.
+- Città | Strada chiusa all'uscita est della galleria, retri dei palazzi vivi (plan.backs), sei specie di alberi (plan.species), frutta e fiori modellati, fioriere posate sui davanzali.
+- Correzioni | Cursore sulla mappa in auto, suoni troppo forti (Sound.gain), niente teste davanti alla roulette (Puppet.Bubble), chi vende si vede, ruota alzata dalla pedana, trasformatore fuori dal palo.
+- Salvataggi | Senza locali si riparte dal cartone, anche con una partita vecchia.
+- Scanner nuovo | holes.py cerca il vuoto e il retro delle pareti.
+- **Da provare in Unity:** rapina, titoli, prestazioni. Mancano ancora prove con giocatori veri.
+
 # HUSTLE 0.15 | Capelli veri, puntate basse, meno pasticci
 - Puntate | Sim.Cap: 15 a mano sul cartone, 30 col carretto, curiosi compresi. Lavanderia 700, officina 3500. Bot: carretto a 25 min, storia in circa 11 ore.
 - Capelli | people.py: strand, comb, parted, gather, loose, spring. Ciocche modellate e fuse in un volume solo, 4-6 mila triangoli a taglio.

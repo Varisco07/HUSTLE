@@ -118,7 +118,7 @@ public sealed class Motion {
     arm[0]=Quaternion.Slerp(arm[0],Quaternion.Euler(6,0,-22),k);elbow[0]=Quaternion.Slerp(elbow[0],Quaternion.Euler(-20,0,0),k);arm[1]=Quaternion.Slerp(arm[1],Quaternion.Euler(-150,-20,34),k);elbow[1]=Quaternion.Slerp(elbow[1],Quaternion.Euler(-108,-30,0),k);break;}
    case Pose.Wheel:{
     Settle(new Vector3(cabin.x,cabin.y-Hip,cabin.z-.04f),Quaternion.identity,k);Trunk(3+breath*.4f,steer*5,-steer*4,steer*24+gaze*.4f,1,k);
-    for(int i=0;i<2;i++){int s=i*2-1;Plant(i,new Vector3(cabin.x+.1f*s,cabin.y-.05f,cabin.z+.45f),0,-20,k);float a=(-steer*62+(s>0?12:168))*Mathf.Deg2Rad;Reach(i,new Vector3(cabin.x+.17f*Mathf.Cos(a),cabin.y+.68f+.13f*Mathf.Sin(a),cabin.z+rim),k);}break;}
+    for(int i=0;i<2;i++){int s=i*2-1;Plant(i,new Vector3(cabin.x+.1f*s,cabin.y+.08f,cabin.z+.4f),0,-24,k);float a=(-steer*62+(s>0?12:168))*Mathf.Deg2Rad;Reach(i,new Vector3(cabin.x+.17f*Mathf.Cos(a),cabin.y+.68f+.13f*Mathf.Sin(a),cabin.z+rim),k);}break;}
    case Pose.Drive:case Pose.Ride:{
     // motorino: sedere sulla sella, piedi in pedana, mani sulle manopole che girano col manubrio
     float r=steer*20;var bar=new Vector3(0,1.03f,.4f);Settle(new Vector3(0,.86f-Hip,-.24f),Quaternion.Euler(0,0,0),k);Trunk(17+breath*.4f,steer*4,-steer*3,steer*20+gaze*.3f,-12,k);

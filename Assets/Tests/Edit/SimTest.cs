@@ -93,9 +93,11 @@ public class SimTest {
   // sul cartone poca gente e puntate più basse; il carretto costa 500 e cambia tutto
   var s=Rich(499);Assert.False(s.Execute("buy cart"));int few=s.Audience;Assert.LessOrEqual(few,3);int low=0,high=0;for(int i=0;i<60;i++)low+=s.Observe(Client.Attento,i).stake;
   s.Execute("win 1");Assert.True(s.Execute("buy cart"));Assert.AreEqual(0,s.Cash);Assert.False(s.Execute("buy cart"));Assert.Greater(s.Audience,few);s.Execute("win 500");for(int i=0;i<60;i++)high+=s.Observe(Client.Attento,i).stake;Assert.Greater(high,low);
-  // un salvataggio di prima del carretto lo ritrova già suo, e la storia non torna indietro
-  var old=Rich(5000);old.Execute("hand 5 0 0");string text=old.Save().Replace(";ed=14","").Replace(";story=0",";story=6");var t=new Sim(1);Assert.True(t.Load(text));Assert.True(t.Has("cart"));Assert.AreEqual(7,t.Story);
-  Assert.AreEqual("Il carretto dello zio",Tale.Missions[Tale.CartStep].Title);var again=new Sim(1);Assert.True(again.Load(t.Save()));Assert.AreEqual(7,again.Story);
+  // un salvataggio vecchio senza locali riparte dal cartone; chi ha già un locale tiene il carretto
+  string Aged(Sim q,int story)=>q.Save().Replace(";ed=16","").Replace(";story=0",";story="+story);
+  var old=Rich(5000);old.Execute("hand 5 0 0");var t=new Sim(1);Assert.True(t.Load(Aged(old,6)));Assert.False(t.Has("cart"));Assert.AreEqual(Tale.CartStep,t.Story);
+  var boss=Rich(5000);boss.Execute("venue laundry");var u=new Sim(1);Assert.True(u.Load(Aged(boss,6)));Assert.True(u.Has("cart"));Assert.AreEqual(7,u.Story);var again=new Sim(1);Assert.True(again.Load(u.Save()));Assert.AreEqual(7,again.Story);Assert.True(again.Has("cart"));
+  Assert.AreEqual("Il carretto dello zio",Tale.Missions[Tale.CartStep].Title);
  }
  [Test] public void ThreeCupsStayCheap(){
   // cliente e curiosi stanno sotto lo stesso tetto: si vince ciò che c'è sul tavolo, né più né meno
@@ -104,6 +106,22 @@ public class SimTest {
    int cash=s.Cash;s.Execute("hand 325 0 0");Assert.AreEqual(cash+s.Cap,s.Cash);}
   Assert.False(Guard.Allow("hand 325 0 0"));
  }
+ static Sim Burglar(){var s=Rich(3000);s.Execute("buy crowbar");while(s.ShopOpen("market")||!s.CanRob("market"))s.Tick(30);return s;}
+ [Test] public void QuietHeistPaysAndLoudOneHurts(){
+  var s=Burglar();Assert.False(s.Execute("grab 0 10"));Assert.False(s.Execute("flee 1"));Assert.False(s.Execute("breach cafe 5"));Assert.True(s.Execute("breach market 5"));Assert.AreEqual("market",s.Breach);Assert.False(s.Alarm);Assert.False(s.Execute("breach market 5"));
+  Assert.True(s.Execute("grab 0 20"));Assert.False(s.Execute("grab 0 20"),"due volte la stessa cosa");Assert.False(s.Execute("grab 1 9999"));for(int i=1;i<12;i++)s.Execute("grab "+i+" 40");Assert.AreEqual(Sim.HaulMax("market"),s.Haul);
+  var guest=new Sim(0);Assert.True(guest.Load(s.Save()));Assert.AreEqual("market",guest.Breach);Assert.AreEqual(s.Haul,guest.Haul);Assert.True(guest.Taken.Contains(0));
+  int loot=s.Loot;Assert.True(s.Execute("flee 1"));Assert.Greater(s.Loot,loot);Assert.AreEqual(1,s.Done("rob"));Assert.AreEqual("",s.Breach);Assert.False(s.CanRob("market"));
+  var b=Burglar();Assert.True(b.Execute("breach market 3"));Assert.True(b.Alarm,"tre su cinque: allarme");b.Execute("grab 0 20");int cash=b.Cash;float heat=b.Heat;Assert.True(b.Execute("flee 0"));Assert.Less(b.Cash,cash);Assert.Greater(b.Heat,heat);Assert.AreEqual(0,b.Loot);Assert.AreEqual(0,b.Done("rob"));
+  var late=Burglar();late.Execute("breach market 5");late.Tick(400);Assert.AreEqual("",late.Breach,"dopo troppo tempo il colpo sfuma");
+ }
+ [Test] public void DebtComesDueAndCanBeCleared(){
+  var s=Rich(100);Assert.AreEqual(0,s.Debt);Assert.False(s.Execute("debt pay"));Assert.True(s.Execute("debt open"));Assert.False(s.Execute("debt open"));Assert.AreEqual(Sim.Rates.Sum(),s.Debt);Assert.False(s.DebtDue);Assert.False(s.Execute("debt pay"));
+  s.Tick(2*1440);Assert.True(s.DebtDue);int rate=s.Rate1,cash=s.Cash;Assert.True(s.Execute("debt pay"));Assert.AreEqual(cash-rate,s.Cash);Assert.False(s.DebtDue);
+  s.Execute("win 900");s.Tick(3*1440);Assert.AreEqual(1,s.Missed);Assert.Greater(s.Rate1,Sim.Rates[1]);var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Debt,t.Debt);Assert.AreEqual(s.DueDay,t.DueDay);
+  s.Execute("win 90000");for(int g=0;g<60&&s.Debt>0;g++){if(s.DebtDue)Assert.True(s.Execute("debt pay"));else s.Tick(1440);}Assert.AreEqual(0,s.Debt);Assert.AreEqual(1,s.Done("free"));
+ }
+ [Test] public void PeopleAreMetOnce(){var s=new Sim(1);Assert.True(s.Execute("meet rosa"));Assert.False(s.Execute("meet rosa"));Assert.False(s.Execute("meet nessuno"));}
  [Test] public void LitterPaysWholeDollars(){var s=new Sim(1);Assert.True(s.Execute("can 1"));Assert.True(s.Execute("can 2"));Assert.False(s.Execute("can 50"));Assert.AreEqual(3,s.Cash);Assert.AreEqual(2,s.Done("can"));}
  [Test] public void ErrandsPayPocketMoney(){var s=new Sim(1);Assert.False(s.Execute("job 400"));Assert.True(s.Execute("job 20"));Assert.AreEqual(20,s.Cash);}
  [Test] public void SideQuestsShowUpAndPayOnce(){
@@ -202,7 +220,7 @@ public class SimTest {
   var l=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);l.Start();
   var c=new System.Net.Sockets.TcpClient();c.Connect(System.Net.IPAddress.Loopback,((System.Net.IPEndPoint)l.LocalEndpoint).Port);
   using var a=new Wire(l.AcceptTcpClient());using var b=new Wire(c);l.Stop();
-  var host=Rich(800);b.Send("C;venue laundry");string got=null;for(int i=0;i<100&&(got=a.Take())==null;i++)System.Threading.Thread.Sleep(10);
+  var host=Rich(1000);b.Send("C;venue laundry");string got=null;for(int i=0;i<100&&(got=a.Take())==null;i++)System.Threading.Thread.Sleep(10);
   Assert.AreEqual("C;venue laundry",got);host.Execute(got.Substring(2));a.Send("S;"+host.Save());got=null;
   for(int i=0;i<100&&(got=b.Take())==null;i++)System.Threading.Thread.Sleep(10);
   var guest=new Sim(0);Assert.True(guest.Load(got.Substring(2)));Assert.AreEqual(100,guest.Cash);Assert.True(guest.Has("laundry"));

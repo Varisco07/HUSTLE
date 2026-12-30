@@ -169,7 +169,7 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
 /// <summary>Le porte si spingono: si aprono dal lato opposto a chi arriva, entrando come uscendo.</summary>
  public void Swing(Sim sim,List<Vector3> people,float dt){
   foreach(var d in doors){
-   bool allowed=sim.ShopOpen(d.place.id);float best=6.2f,front=0;var c=new Vector3(d.place.x,0,d.place.z);var n=Quaternion.Euler(0,d.place.r,0)*Vector3.forward;
+   bool allowed=sim.ShopOpen(d.place.id)||sim.Breach==d.place.id;float best=6.2f,front=0;var c=new Vector3(d.place.x,0,d.place.z);var n=Quaternion.Euler(0,d.place.r,0)*Vector3.forward;
    foreach(var p in people){float x=p.x-c.x,z=p.z-c.z,q=x*x+z*z;if(q<best&&Mathf.Abs(p.y-d.place.y)<2.5f){best=q;front=x*n.x+z*n.z;}}
    bool near=best<6.2f;d.block.enabled=!allowed;
    // il verso si sceglie a porta chiusa e resta quello finché non si richiude
