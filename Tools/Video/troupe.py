@@ -23,7 +23,7 @@ WEAR = [['Torso', 'Hood'], ['Torso'], ['Base', 'Suit', 'Tie'], ['Base', 'Apron']
 UPPER = ['Upper', 'Upper', 'Upper', 'UpperShort', 'Upper', 'Upper', 'Upper', 'Upper', 'Upper', 'Upper', 'UpperSkin', 'UpperShort', 'UpperWhite', 'UpperShort', 'UpperSkin', 'UpperShort', 'UpperShort', 'UpperShort']
 FORE = ['Fore', 'Fore', 'ForeSuit', 'ForeBare', 'Fore', 'Fore', 'Fore', 'Fore', 'Fore', 'Fore', 'ForeBare', 'ForeGlove', 'ForeWhite', 'ForeBare', 'ForeBare', 'ForeBare', 'ForeBare', 'ForeBare']
 FIXED = dict(Eye='FFFFFF', Shine='FFFFFF', Ink='1B191D', Sole='EFE8DE', Leather='7A4B2C', GoldTrim='E8AE36', Ember='FF6A2A', Steel1='9AA0A8', Navy='27325C', Lens='15161C', Fur='E8D9B8', Hard='FFC21E', Reflex='E8ECE4', Stain='C9775A', Tatt='6A4A40', Vest='2A292E', Leaf1='B98545', Seam='C9C0B4', Rouge='C4434A')
-HIP, NECK, ELBOW, KNEE = .66, 1.24, .885, .37
+HIP, NECK, ELBOW, KNEE, ANKLE = .66, 1.24, .885, .37, .095
 
 
 def T(x, y, z):
@@ -130,7 +130,7 @@ class Actor:
                 q.data.materials[i] = paint(self.dye(mt.name.split('.')[0]))
             self.pieces.append((q, bone, off @ S(mirror, 1, 1), base(o)))
         for k in WEAR[sty]:
-            put(k, 'spine', low)
+            put('TorsoSlim' if k == 'Torso' and sty in (9, 11) and 'TorsoSlim' in src else k, 'spine', low)
         if l['extra'] == 4 and sty != 9:
             put('Chain', 'spine', low)
         if l['extra'] == 3:
@@ -147,6 +147,8 @@ class Actor:
             put(f'Brow{s}', f'brow{i}', T(s * .089, -1.572, -.21))
             put('Thigh', f'hip{i}', low, s)
             put('Shin', f'knee{i}', T(0, -KNEE, 0), s)
+            if 'Foot' in src:      # dalla 0.9 la caviglia si piega
+                put('Foot', f'foot{i}', T(0, -ANKLE, 0), s)
             put(UPPER[sty], f'arm{i}', T(0, -1.12, 0), s)
             put(FORE[sty], f'elbow{i}', T(0, -ELBOW, 0), -s)
             if sty == 8:
@@ -190,6 +192,8 @@ class Actor:
             hip = body @ T(s * .112, HIP, 0) @ E(lerp(-q * (29 + run * 1.2) * mv, -86, sit), 0, s * (1.5 + 7 * sit))
             b[f'hip{i}'] = hip
             b[f'knee{i}'] = hip @ T(0, KNEE - HIP, 0) @ E(lerp(max(0, cos(ph + (m.pi if s > 0 else 0))) * (48 + run * 2) * mv + 3, 84, sit), 0, 0)
+            giu = lerp(max(0, cos(ph + (m.pi if s > 0 else 0))) * -14 * mv + q * 10 * mv, 0, sit)
+            b[f'foot{i}'] = b[f'knee{i}'] @ T(0, ANKLE - KNEE, 0) @ E(giu, 0, 0)
             up, bend, out, turn, twist = q * (24 + run * 1.6) * mv, -14 - (10 + run * 4) * mv, s * (6 + 3 * abs(sw) * mv), 0, 0
             if p == 'Use':
                 up, bend = -48 - 10 * sin(tt * 2.6 + i * 1.7), -46 - 12 * sin(tt * 3.1 + i)

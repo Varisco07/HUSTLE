@@ -4,6 +4,7 @@
 - Video a ritmo | sagome.py (sagome trasparenti) e ritmo.py, "Tap with your HANDS", sei mondi, circa 42 secondi, 126 battiti al minuto.
 - Zoom infinito | viaggio.py e viaggio_montaggio.py, sette mondi uno dentro l'altro, circa 21 secondi, l'ultimo riporta al primo.
 - Cartoline | cartoline.py e cartoline_montaggio.py, diciotto inquadrature orizzontali al tramonto su fondo nero, circa 15 secondi.
+- Versione 0.14 | nuovo.py, diciotto inquadrature nella città aggiornata, dal cartone alla cima dell'insegna. finale.py ha i vestiti e gli oggetti della fase finale. I video precedenti usavano la 0.7.
 - Uscita | Marketing/TikTok. Verticale 1080x1920, 24 fotogrammi al secondo, circa 30 secondi.
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
