@@ -1,9 +1,9 @@
 """Montaggio del corto "Laundry" con narratore, parole a schermo e musica del gioco.
 
-python corto_montaggio.py cartella_fotogrammi uscita.mp4 [--it] [--voce cartella_kokoro] [--senza-musica] [--fogli t,t cartella]
-La voce e' sintetica (Kokoro-82M, Apache 2.0). Le frasi gia' registrate stanno in Voce, --voce le rifa'.
-cartella_kokoro contiene k.onnx (kokoro-q8-shards unito) e i file voices/*.bin di kokoro-js.
+python corto_montaggio.py cartella_fotogrammi uscita.mp4 [--it] [--senza-musica] [--fogli t,t cartella]
+La voce e' sintetica e recitata da recita.py, che scrive le battute e i loro tempi in Voce.
 """
+import json
 import montaggio as M
 from montaggio import *
 B = BEAT
@@ -17,35 +17,12 @@ for nome, n in QUADRI:
 FINE = q
 ALLARME, CAMBIO, CONTROLLO = (6 - SALTO) * B, (8 - SALTO) * B, (12 - SALTO) * B
 # istante, frase, velocita'
-INGLESE = [('Cops!', .95), ("Flip the walls, and it's a laundromat.", 1.12), ('An officer walks in.', 1.12), ('Nobody breathes.', 1.05), ('Just laundry, officer.', 1.2), ('No, no, no, no, no.', 1.1), ('Run.', .95),
-           ('Plan B. Grab the slot machine, and run!', 1.0), ('This is Hustle!', .85), ('Build a casino with three friends.', 1.1), ('Coming soon to PC.', 1.05)]
-ITALIANO = [('Polizia!', 1.05), ('Giriamo tutto, ed è una lavanderia!', 1.2), ('Entra la poliziotta.', 1.32), ('Nessuno respira.', 1.36), ('Solo bucato, agente.', 1.25), ('No, no, no, no, no.', 1.15), ('Via!', 1.0),
-            ('Piano B. Prendi la slot, e corri!', 1.08), ('Questo è Hustle!', 1.0), ('Apri un casinò con tre amici.', 1.22), ('Presto su PC.', 1.0)]
 QUANDO = [ALLARME, CAMBIO, CONTROLLO + .14, CONTROLLO + 1.32, CONTROLLO + 2.32, AT['moneta'] + .42, AT['occhi'] + .4, AT['piano'] + .1, AT['finale'] + .25, AT['finale'] + 1.45, AT['finale'] + 3.25]
-FRASI = [(t, *x) for t, x in zip(QUANDO, ITALIANO if IT else INGLESE)]
 VOCI = QUI / ('Voce/it' if IT else 'Voce/en')
-FORTI = {'illegal': ROSSO, 'casino': GIALLO, 'cops': ROSSO, 'laundromat': (88, 224, 255), 'officer': (120, 170, 255), 'laundry': (88, 224, 255), 'no': ROSSO, 'run': ROSSO, 'hustle': GIALLO, 'slot': GIALLO, 'machine': GIALLO, 'pc': VERDE,
+TEMPI = json.loads((VOCI / 'tempi.json').read_text())
+FRASI = [(t, ' '.join(x[2] for x in seg)) for t, seg in zip(QUANDO, TEMPI)]
+FORTI = {'illegal': ROSSO, 'casino': GIALLO, 'cops': ROSSO, 'laundromat': (88, 224, 255), 'officer': (120, 170, 255), 'laundry': (88, 224, 255), 'no': ROSSO, 'run': ROSSO, 'hustle': GIALLO, 'slot': GIALLO, 'machine': GIALLO, 'pc': VERDE, 'nooo': ROSSO,
          'polizia': ROSSO, 'lavanderia': (88, 224, 255), 'poliziotta': (120, 170, 255), 'bucato': (88, 224, 255), 'agente': (120, 170, 255), 'via': ROSSO, 'corri': ROSSO, 'casinò': GIALLO}
-
-
-def registra(kokoro):
-    import onnxruntime as ort
-    from kokoro_onnx.tokenizer import Tokenizer
-    kokoro = pathlib.Path(kokoro)
-    ses, tok = ort.InferenceSession(str(kokoro / 'k.onnx')), Tokenizer()
-    v = np.fromfile(next(kokoro.rglob('im_nicola.bin' if IT else 'am_puck.bin')), np.float32).reshape(-1, 1, 256)
-    VOCI.mkdir(parents=True, exist_ok=True)
-    for i, (_, s, vel) in enumerate(FRASI):
-        a, nome, c = s.partition('Hustle')  # il nome si pronuncia sempre all'inglese
-        fon = tok.phonemize(s, 'en-us') if not IT else tok.phonemize(a or s, 'it') + (' ' + tok.phonemize(nome, 'en-us') + c if nome else '')
-        t = tok.tokenize(fon)
-        y = ses.run(None, {'input_ids': np.array([[0, *t, 0]], np.int64), 'style': v[len(t)], 'speed': np.array([vel], np.float32)})[0].squeeze()
-        n = np.where(np.abs(y) > .012)[0]
-        y = y[max(0, n[0] - 200):n[-1] + 1000]
-        y = y / np.abs(y).max() * .9
-        with wave.open(str(VOCI / f'{i:02d}.wav'), 'wb') as f:
-            f.setnchannels(1), f.setsampwidth(2), f.setframerate(24000)
-            f.writeframes((y * 32767).astype('<i2').tobytes())
 
 
 def voce(i):
@@ -55,17 +32,18 @@ def voce(i):
 
 
 def parole():
-    """Ogni parola dura quanto le sue lettere; la virgola e il punto prendono una pausa."""
+    """Dentro ogni segmento recitato, ogni parola dura quanto le sue lettere."""
     out = []
-    for i, (t, s, _) in enumerate(FRASI):
-        d = len(voce(i)) / SR - .05
-        ws = s.split()
-        peso = [len(w.strip('.,!')) + 1.6 + (2.2 if w[-1] in ',.!' and k < len(ws) - 1 else 0) for k, w in enumerate(ws)]
-        x = t
-        for k, w in enumerate(ws):
-            y = x + d * peso[k] / sum(peso)
-            out.append([x, y if k < len(ws) - 1 else y + .28, w.strip('.,').upper(), FORTI.get(w.strip('.,!').lower(), BIANCO)])
-            x = y
+    for t, seg in zip(QUANDO, TEMPI):
+        for n, (a, b, s) in enumerate(seg):
+            ws = s.split()
+            peso = [len(w.strip('.,!')) + 1.6 for w in ws]
+            x = t + a
+            for k, w in enumerate(ws):
+                y = x + (b - a - .03) * peso[k] / sum(peso)
+                fine = y + (.28 if n == len(seg) - 1 and k == len(ws) - 1 else 0)
+                out.append([x, fine, w.strip('.,').upper(), FORTI.get(w.strip('.,!').lower(), BIANCO)])
+                x = y
     for a, b in zip(out, out[1:]):
         a[1] = min(a[1], b[0])
     return out
@@ -172,10 +150,13 @@ def audio(path, musica=True):
     for nome, t in CUT[1:]:
         put(fxs, t - .14, z.highpass(rng.standard_normal(int(SR * .17)), 2500) * np.linspace(0, 1, int(SR * .17)) ** 2, .12)
     duck = np.ones(n + SR * 5)
-    for i, (t, _, _) in enumerate(FRASI):
+    for i, (t, _) in enumerate(FRASI):
         y = voce(i)
-        y = np.tanh(z.highpass(y, 90) * 2.1) * .72
+        y = np.tanh(z.highpass(y, 80) * 1.5) * .85
         put(vox, t, y)
+        if i in (0, 1, 6, 7, 8):  # le grida rimbalzano sulle pareti
+            for rit, g, pan in ((.031, .16, -.5), (.047, .13, .5), (.083, .08, 0)):
+                put(vox, t + rit, z.lowpass(y, 3500), g, pan)
         duck[int(t * SR):int(t * SR) + len(y)] = .42
     larg = int(SR * .06)
     duck = np.convolve(duck, np.ones(larg) / larg, 'same')
@@ -188,7 +169,7 @@ def audio(path, musica=True):
         f.writeframes((x.T * 32767).astype('<i2').tobytes())
 
 
-PAROLE = parole() if (VOCI / '00.wav').exists() else []
+PAROLE = parole()
 
 
 def quadro(cartella, f):
@@ -222,7 +203,7 @@ def quadro(cartella, f):
     for a, b, w, c in PAROLE:
         if a <= t < b and a >= s - .01 and t < AT['finale'] + 3.25:
             u = t - a
-            grande = w in ('COPS!', 'RUN', 'POLIZIA!', 'VIA!')
+            grande = w in ('COPS!', 'RUN!', 'POLIZIA!', 'VIA!', 'NOOO!')
             y = 1010 if nome == 'finale' else 1610 if nome in ('sguardo', 'occhi', 'moneta') else 1420
             M.incolla(im, M.cartello([(w, c)], 210 if grande else 132, False), W / 2 + (14 * m.sin(u * 95) * m.exp(-u * 4) if grande else 0), y, 1 + .28 * m.exp(-u * 20), -2)
     if t >= AT['finale'] + 3.25:
@@ -237,10 +218,7 @@ def pezzo(arg):
 
 if __name__ == '__main__':
     cartella, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-    if '--voce' in sys.argv:
-        registra(sys.argv[sys.argv.index('--voce') + 1])
-        PAROLE = parole()
-    for (t, s, _), i in zip(FRASI, range(99)):
+    for i, (t, s) in enumerate(FRASI):
         fine = t + len(voce(i)) / SR
         if i + 1 < len(FRASI) and fine > FRASI[i + 1][0] + .03:
             print('ATTENZIONE, frase lunga:', s, round(fine, 2), '>', round(FRASI[i + 1][0], 2))
