@@ -57,7 +57,12 @@ def suono(nome):
 def audio(path):
     sp = importlib.util.spec_from_file_location('score', ROOT / 'Tools/Audio/score.py')
     z = importlib.util.module_from_spec(sp)
-    sp.loader.exec_module(z)
+    # score.py riscrive i suoni del gioco appena caricato: un argomento sconosciuto gli fa usare solo gli strumenti
+    argomenti, sys.argv = sys.argv, ['score.py', 'nessuno']
+    try:
+        sp.loader.exec_module(z)
+    finally:
+        sys.argv = argomenti
     n = int(SR * FINE)
     mix, mus = np.zeros((2, n + SR * 4)), np.zeros((2, n + SR * 4))
     cache = {}
