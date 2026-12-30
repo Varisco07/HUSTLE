@@ -44,8 +44,8 @@ public class City:MonoBehaviour {
  static void Layer(GameObject o,int layer){foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;}
  /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
  const int Wide=4;
- static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Mountains"||m=="Forest"||m=="Lighthouse"||m=="FerrisWheel"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace";
- static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
+ static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Lighthouse"||m=="FerrisWheel"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace";
+ static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
  public void Build(){
   plan=Layout.Read();
@@ -53,13 +53,13 @@ public class City:MonoBehaviour {
   foreach(var i in plan.items){
    var o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
    if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
-   if(i.m=="Ground"||i.m=="Country"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+   if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
   string[] paint={"CarA","CarB","CarC","CarD","CarE","CarF","CarG"};
   for(int i=0;i<plan.parked.Length;i++){
    var p=plan.parked[i];bool own=p.m=="CarPolice"||p.m=="CarTaxi";
    var o=Traffic.Dress(this,p.m,world,own?null:paint[(i*3+1)%paint.Length]).root;
-   o.position=new Vector3(p.x,0,p.z);o.rotation=Quaternion.Euler(0,p.r,0);
+   o.position=new Vector3(p.x,p.y,p.z);o.rotation=Quaternion.Euler(0,p.r,0);
    Box(o,new Vector3(0,.8f,0),p.m=="Scooter"?new Vector3(.6f,1.6f,1.7f):new Vector3(1.8f,1.6f,4.1f));
   }
   var hull=new GameObject("Collisioni").transform;hull.SetParent(transform,false);
@@ -145,11 +145,13 @@ public class City:MonoBehaviour {
   foreach(var l in rooms)l.enabled=(l.transform.position-eye).sqrMagnitude<42*42;
  }
  /// <summary>Asfalto o marciapiede: fuori da qui è prato.</summary>
- public static bool Paved(Vector3 p)=>Ground(p.x,p.z)>.05f||p.x>-73&&p.x<73&&p.z>-59&&p.z<111||p.x>211&&p.x<353&&(p.z<46||p.z>205)||p.x<73&&p.z>205||Mathf.Abs(p.z-22)<5.6f||Mathf.Abs(p.z-230)<5.6f||Mathf.Abs(p.x-44)<5.6f||Mathf.Abs(p.x-316)<5.6f;
+ public static bool Paved(Vector3 p)=>Ground(p.x,p.z)>.05f||p.x>-73&&p.x<73&&p.z>-59&&p.z<111||p.x>129&&p.x<275||Mathf.Abs(p.z-66)<6;
  /// <summary>Quota del suolo: strade a zero, marciapiedi e lotti a 14 cm.</summary>
 static Layout.Pad[] pads;
  public static float Ground(float x,float z){
   if(Mathf.Abs(x)<5&&z>-25.5f&&z<17.5f)return Mathf.Abs(x)>3.34f&&Mathf.Abs(z)<12.5f?.14f:0;
+  if(x>70&&x<132&&Mathf.Abs(z-22)<6.1f)return 2.4f*(.5f-.5f*Mathf.Cos(Mathf.PI*2*(x-70)/62))+(Mathf.Abs(z-22)>4.5f?.14f:0);
+  if(x>74.5f&&x<127.5f&&Mathf.Abs(z-66)>4.55f&&Mathf.Abs(z-66)<6)return .14f;
   if(pads==null)return 0;foreach(var p in pads)if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return .14f;return 0;
  }
  void OnDestroy(){foreach(var m in mats.Values)if(m)Destroy(m);}

@@ -137,6 +137,12 @@ public class SimTest {
   while(s.Cash<400&&hands<400){if(s.Cash<10)s.Execute("can");var o=s.Observe(s.Draw(r),r.Next());int b=Math.Min(o.stake,s.Cash);s.Execute("hand "+(r.NextDouble()<.62?b:-b)+" 0 0");hands++;s.Tick(1);}
   Assert.That(hands,Is.InRange(5,120));
  }
+ [Test] public void EveryShopSellsSomethingThatWorks(){
+  foreach(var shop in Shelves.Shops){Assert.GreaterOrEqual(shop.Value.Length,3,shop.Key);foreach(var id in shop.Value){var p=Shelves.Find(id);Assert.NotNull(p,id);var s=Rich(1000);s.Execute("hand 1 1 1");int c=s.Cash;Assert.True(s.Execute("buy "+id),id);Assert.That(c-s.Cash,Is.InRange(p.Price-200,p.Price),id);if(p.Once)Assert.False(s.Execute("buy "+id),id);Assert.False(new Sim(1).Execute("buy "+id),id);}}
+  var g=Rich(500);float w=g.Window;g.Execute("buy gomme");Assert.Greater(g.Window,w);for(int i=0;i<5;i++)g.Execute("hand 1 0 0");Assert.AreEqual(w,g.Window,.0001f);g.Execute("buy kit");c0=g.Cash;g.Execute("hurt");Assert.AreEqual(c0,g.Cash);
+ }
+ static int c0;
+ [Test] public void LooksArePricedAndSplit(){Assert.AreEqual(22,Shelves.Cuts.Concat(Shelves.Hats).Distinct().Count());foreach(var k in "shxfctpd")for(int i=0;i<3;i++)Assert.Greater(Shelves.Cost(k,i)+(k=='x'&&i==0?1:0),0);}
  [Test] public void SlotReturn(){
   var r=new Random(1);double back=0;const int n=400000;for(int i=0;i<n;i++)back+=Games.Slot(Games.Spin(r));Assert.That(back/n,Is.InRange(.80,.98),"ritorno "+back/n);
  }

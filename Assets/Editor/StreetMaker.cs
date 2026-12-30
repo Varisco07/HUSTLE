@@ -85,7 +85,7 @@ public static partial class StreetMaker {
   Directory.CreateDirectory("Builds/v0.4");
   var report=BuildPipeline.BuildPlayer(new[]{scene},"Builds/v0.4/HUSTLE v0.4.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
   File.WriteAllText("Builds/v0.4/steam_appid.txt","480");File.Copy("Packages/com.rlabrecque.steamworks.net/LICENSE.md","Builds/v0.4/Steamworks.NET-LICENSE.txt",true);
-  File.Copy("Assets/Fonts/OFL.txt","Builds/v0.4/Lato-LICENSE.txt",true);
+  File.Copy("Assets/Fonts/OFL-nunito.txt","Builds/v0.4/Nunito-LICENSE.txt",true);
   if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Build failed");
  }
 }

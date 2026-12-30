@@ -47,7 +47,7 @@ public class Puppet:MonoBehaviour {
   for(int i=0;i<list.Length;i++)list[i]=Paint(Dye(list[i].name.Split('.')[0],l));r.sharedMaterials=list;return holder;
  }
  static readonly string[] caps={"Beanie","Cap","Crop","LongHair","Bun","Curly","Balding","Fedora","Mohawk","Ponytail","TopHat","FlatCap","HardHat","Headphones","Bucket","HoodUp","CookCap","Thinning","Bob","Waves","Afro","Braid","PoliceCap"};
- static readonly string[][] wear={new[]{"Torso","Hood"},new[]{"Torso"},new[]{"Base","Suit","Tie"},new[]{"Base","Apron"},new[]{"Torso","Skirt"},new[]{"Torso","Hood","Skirt"},new[]{"Torso","Shirt"},new[]{"Base","Jacket"},new[]{"Torso","Track"},new[]{"Torso","Hood","Puffer"},new[]{"BaseSkin"},new[]{"Torso","HiVis"},new[]{"Base","Waistcoat"},new[]{"Base","OpenShirt"},new[]{"SkinTorso","Dress"},new[]{"Torso","Uniform"},new[]{"Torso","Uniform","HiVis"},new[]{"Torso","Uniform","Tactical"}};
+ static readonly string[][] wear={new[]{"Torso","Hood"},new[]{"Torso"},new[]{"Base","Suit","Tie"},new[]{"Base","Apron"},new[]{"Torso","Skirt"},new[]{"Torso","Hood","Skirt"},new[]{"Torso","Shirt"},new[]{"Base","Jacket"},new[]{"Torso","Track"},new[]{"TorsoSlim","Hood","Puffer"},new[]{"BaseSkin"},new[]{"TorsoSlim","HiVis"},new[]{"Base","Waistcoat"},new[]{"Base","OpenShirt"},new[]{"SkinTorso","Dress"},new[]{"Torso","Uniform"},new[]{"TorsoSlim","HiVis"},new[]{"TorsoSlim","Uniform","Tactical"}};
  static readonly string[] sleeve={"Upper","Upper","Upper","UpperShort","Upper","Upper","Upper","Upper","Upper","Upper","UpperSkin","UpperShort","UpperWhite","UpperShort","UpperSkin","UpperShort","UpperShort","UpperShort"},
   wrist={"Fore","Fore","ForeSuit","ForeBare","Fore","Fore","Fore","Fore","Fore","Fore","ForeBare","ForeGlove","ForeWhite","ForeBare","ForeBare","ForeBare","ForeBare","ForeBare"};
  /// <summary>Ossatura completa: la usano i passanti e il cliente seduto al banco.</summary>
@@ -56,7 +56,7 @@ public class Puppet:MonoBehaviour {
   var g=new Rig();g.body=Joint(root,"Corpo",Vector3.zero);g.spine=Joint(g.body,"Busto",Vector3.up*Hip);var low=Vector3.down*Hip;
   void Put(string key,Transform parent,Vector3 offset,float mirror=1)=>Piece(key,parent,offset,l,mirror);
   foreach(var k in wear[l.style])Put(k,g.spine,low);
-  if(l.extra==4&&l.style!=9)Put("Chain",g.spine,low);if(l.extra==3)Put("Bag",g.spine,low);if((l.top+l.pants+l.skin)%6==0&&l.sex==0&&l.style==1)Put("Belly",g.spine,low);
+  if(l.extra==4&&l.style!=9)Put("Chain",g.spine,low);if(l.extra==3)Put(l.style==2||l.style==7||l.style==9||l.style==11||l.style==13?"BagOut":"Bag",g.spine,low);if((l.top+l.pants+l.skin)%6==0&&l.sex==0&&l.style==1)Put("Belly",g.spine,low);
   var pivot=Vector3.up*Neck;g.head=Joint(g.spine,"Collo",pivot-Vector3.up*Hip);bool girl=l.sex==1;
   Put("Face",g.head,-pivot);Put(caps[l.hair],g.head,-pivot);
   if(l.extra==1)Put("Glasses",g.head,-pivot);if(l.extra==2)Put("Shades",g.head,-pivot);if(l.extra==5)Put("Cigar",g.head,-pivot);
@@ -85,6 +85,8 @@ public class Puppet:MonoBehaviour {
   if(!body)return;
   float dt=Time.deltaTime,t=Time.time+phase;
   phase+=speed*dt*4.7f;
+  // gonne, vestiti e grembiuli: passo piu' corto, cosi' le gambe non bucano la stoffa
+  float stride=look.style==3||look.style==4||look.style==5||look.style==Look.Dress?.5f:1;
   float move=Mathf.Clamp01(speed/1.2f),swing=Mathf.Sin(phase),k=1-Mathf.Exp(-9*dt);
   if(speed<.05f)move=0;
   sit=Mathf.MoveTowards(sit,pose==Pose.Sit||pose==Pose.Drive?1:0,dt*2.5f);
@@ -93,7 +95,7 @@ public class Puppet:MonoBehaviour {
   head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler((pose==Pose.Use?14:0)+Mathf.Sin(t*.7f)*3,Mathf.Sin(t*.43f)*(speed<.05f?22:7)+swing*3*move,0),k*.5f);
   for(int i=0;i<2;i++){
    float side=i*2-1,s=swing*side;
-   hips[i].localRotation=Quaternion.Slerp(hips[i].localRotation,Quaternion.Euler(Mathf.Lerp(-s*29*move,-86,sit),0,side*(1.5f+7*sit)),k*1.5f);
+   hips[i].localRotation=Quaternion.Slerp(hips[i].localRotation,Quaternion.Euler(Mathf.Lerp(-s*29*move*stride,-86,sit),0,side*(1.5f+7*sit)),k*1.5f);
    knees[i].localRotation=Quaternion.Slerp(knees[i].localRotation,Quaternion.Euler(Mathf.Lerp(Mathf.Max(0,Mathf.Cos(phase+(side>0?Mathf.PI:0)))*48*move+3,84,sit),0,0),k*1.5f);
    float up=s*24*move,bend=-14-10*move,outward=side*(6+3*Mathf.Abs(swing)*move),turn=0,twist=0;
    if(speed<.05f||pose==Pose.Drive)switch(pose){

@@ -1,19 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 namespace Hustle {
-/// <summary>Elementi grafici comuni: superfici, testo Lato, tasti, pulsanti, icone, carte e ruota.</summary>
+/// <summary>Elementi grafici comuni: superfici, Nunito per leggere e Lilita One per i titoli, tasti, pulsanti, icone, carte e ruota.</summary>
 public static class Ui {
  // Tavolozza unica: notte, avorio, oro. Il verde è solo per il denaro, il corallo solo per il pericolo.
- public static readonly Color Ivory=new Color32(255,246,226,255),Soft=new Color32(255,246,226,168),Mint=new Color32(126,226,160,255),Amber=new Color32(255,186,84,255),Loss=new Color32(255,120,98,255),
-  Ink=new Color32(16,18,26,232),Deep=new Color32(22,24,34,248),Lift=new Color32(255,246,226,20),Line=new Color32(255,246,226,34),Gold=new Color32(240,190,92,255),Night=new Color32(12,13,20,255);
- static Font regular,bold;static GUIStyle type;static Texture2D[] suits;static Texture2D wheel,fade,side,disc,glow;
+ public static readonly Color Ivory=new Color32(255,252,244,255),Soft=new Color32(214,208,232,220),Mint=new Color32(88,224,150,255),Amber=new Color32(255,176,64,255),Loss=new Color32(255,98,92,255),
+  Ink=new Color32(27,24,44,236),Deep=new Color32(34,30,54,252),Lift=new Color32(255,255,255,22),Line=new Color32(255,255,255,40),Gold=new Color32(255,200,61,255),Night=new Color32(20,17,34,255);
+ static Font regular,bold,title;static GUIStyle type;static Texture2D[] suits;static Texture2D wheel,fade,side,disc,glow;
  static readonly Dictionary<string,Texture2D> icons=new Dictionary<string,Texture2D>();
  public static float W,H,Scale=1;
- [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){regular=bold=null;type=null;suits=null;wheel=fade=side=disc=glow=null;icons.Clear();}
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){regular=bold=title=null;type=null;suits=null;wheel=fade=side=disc=glow=null;icons.Clear();}
  public static float Begin(){
-  if(type==null){regular=Resources.Load<Font>("Lato-Regular");bold=Resources.Load<Font>("Lato-Bold");type=new GUIStyle(GUI.skin.label){padding=new RectOffset(),wordWrap=false};}
+  if(type==null){regular=Resources.Load<Font>("Testo");bold=Resources.Load<Font>("TestoForte");title=Resources.Load<Font>("Titolo");type=new GUIStyle(GUI.skin.label){padding=new RectOffset(),wordWrap=false,clipping=TextClipping.Overflow};}
   Scale=Mathf.Min(Screen.height/900f,Screen.width/1360f);GUI.matrix=Matrix4x4.Scale(Vector3.one*Scale);W=Screen.width/Scale;H=Screen.height/Scale;return Scale;
  }
+ /// <summary>Da 24 punti in su i testi forti usano il carattere da titolo.</summary>
+ static Font Pick(int size,bool strong)=>!strong?regular:size>=24?title:bold;
  public static Color A(Color c,float a)=>new Color(c.r,c.g,c.b,c.a*a);
  public static bool Hover(float x,float y,float w,float h)=>new Rect(x,y,w,h).Contains(Event.current.mousePosition);
  public static void Panel(float x,float y,float width,float height,Color color,float radius=8){
@@ -23,21 +25,20 @@ public static class Ui {
   GUI.DrawTexture(new Rect(x,y,width,height),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,line,radius);
  /// <summary>Superficie principale: ombra morbida, corpo scuro, filo chiaro in alto.</summary>
  public static void Sheet(float x,float y,float w,float h,float radius=22){
-  for(int i=3;i>0;i--)Panel(x-i*5,y-i*3+7,w+i*10,h+i*8,new Color(0,0,0,.085f),radius+i*5);
-  Panel(x,y,w,h,Deep,radius);Frame(x,y,w,h,Line,radius,1.2f);
+  Panel(x-3,y+5,w+6,h+6,new Color(0,0,0,.28f),radius+4);Panel(x-3,y-3,w+6,h+6,new Color32(70,62,104,255),radius+3);Panel(x,y,w,h,Deep,radius);
  }
  public static void Text(float x,float y,string value,int size,Color color,bool strong=false,TextAnchor anchor=TextAnchor.MiddleLeft,float width=420,bool shade=true){
-  type.wordWrap=false;type.fontSize=size;type.font=strong?bold:regular;type.alignment=anchor;var rect=new Rect(x,y+1.5f,width,size+10);
+  type.wordWrap=false;type.fontSize=size;type.font=Pick(size,strong);type.alignment=anchor;var rect=new Rect(x,y+1.5f,width,size+10);
   if(shade){type.normal.textColor=new Color(0,0,0,.5f*color.a);GUI.Label(rect,value,type);}
   // in spazio lineare il colore del testo viene decodificato due volte: gamma lo riporta al valore scelto
   rect.y-=1.5f;type.normal.textColor=color.gamma;GUI.Label(rect,value,type);
  }
  /// <summary>Paragrafo a capo automatico. Restituisce l'altezza occupata.</summary>
  public static float Block(float x,float y,string value,int size,Color color,float width,bool strong=false){
-  type.wordWrap=true;type.fontSize=size;type.font=strong?bold:regular;type.alignment=TextAnchor.UpperLeft;type.normal.textColor=color.gamma;
+  type.wordWrap=true;type.fontSize=size;type.font=Pick(size,strong);type.alignment=TextAnchor.UpperLeft;type.normal.textColor=color.gamma;
   float h=type.CalcHeight(new GUIContent(value),width);GUI.Label(new Rect(x,y,width,h+4),value,type);type.wordWrap=false;return h;
  }
- public static float Measure(string value,int size,bool strong=false){type.wordWrap=false;type.fontSize=size;type.font=strong?bold:regular;return type.CalcSize(new GUIContent(value)).x;}
+ public static float Measure(string value,int size,bool strong=false){type.wordWrap=false;type.fontSize=size;type.font=Pick(size,strong);return type.CalcSize(new GUIContent(value)).x;}
  public static void Over(float x,float y,string label,Color? c=null)=>Text(x,y,label.ToUpperInvariant(),12,c??Soft,true,TextAnchor.MiddleLeft,400,false);
  public static void Cap(float x,float y,string key,float size=26){
   float k=Mathf.Max(size,14+key.Length*9);Panel(x,y+2,k,size,new Color(0,0,0,.5f),7);Panel(x,y,k,size,Ivory,7);Text(x,y+(size-24)/2,key,14,Night,true,TextAnchor.MiddleCenter,k,false);
@@ -51,16 +52,17 @@ public static class Ui {
  static bool Click(float x,float y,float w,float h)=>GUI.Button(new Rect(x,y,w,h),GUIContent.none,GUIStyle.none);
  /// <summary>Azione principale: piena, oro.</summary>
  public static bool Primary(float x,float y,float w,float h,string label,bool enabled=true,int size=19){
-  bool over=enabled&&Hover(x,y,w,h);if(enabled)Panel(x,y+4,w,h,new Color32(120,78,24,255),h*.32f);
-  Panel(x,y+(over?1:0),w,h,!enabled?Lift:over?new Color32(255,212,124,255):Gold,h*.32f);Text(x,y+(h-size-10)/2+(over?1:0),label,size,enabled?Night:Soft,true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y,w,h);
+  bool over=enabled&&Hover(x,y,w,h);float r=Mathf.Min(18,h*.36f);if(enabled)Panel(x,y+5,w,h,new Color32(176,112,18,255),r);float d=over?2:0;
+  Panel(x,y+d,w,h,!enabled?Lift:over?new Color32(255,216,104,255):Gold,r);if(enabled)Panel(x+6,y+d+4,w-12,h*.3f,new Color(1,1,1,.28f),r*.6f);Text(x,y+(h-size-10)/2+d,label,size,enabled?new Color32(64,38,8,255):Soft,true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y,w,h);
  }
  /// <summary>Azione secondaria: contorno discreto.</summary>
  public static bool Button(float x,float y,float w,float h,string label,bool enabled=true,Color? tone=null,int size=16){
-  bool over=enabled&&Hover(x,y,w,h);var c=tone??Ivory;Panel(x,y,w,h,A(c,!enabled?.04f:over?.22f:.09f),h*.32f);if(enabled)Frame(x,y,w,h,A(c,over?.9f:.3f),h*.32f,1.3f);
-  Text(x,y+(h-size-10)/2,label,size,enabled?(tone.HasValue?Color.Lerp(c,Ivory,.35f):Ivory):A(Ivory,.32f),true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y,w,h);
+  bool over=enabled&&Hover(x,y,w,h);var c=tone??new Color32(122,110,176,255);float r=Mathf.Min(15,h*.36f),d=over?1.5f:0;bool pale=c.r*.3f+c.g*.59f+c.b*.11f>.58f;
+  if(enabled)Panel(x,y+3.5f,w,h,Color.Lerp(c,Color.black,.45f),r);Panel(x,y+d,w,h,!enabled?Lift:over?Color.Lerp(c,Color.white,.16f):c,r);
+  Text(x,y+(h-size-10)/2+d,label,size,!enabled?A(Ivory,.34f):pale?new Color32(38,28,46,255):Ivory,true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y,w,h);
  }
  public static bool Chip(float x,float y,float w,float h,string label,bool on){
-  bool over=Hover(x,y,w,h);Panel(x,y,w,h,on?Gold:over?A(Ivory,.17f):Lift,h*.36f);Text(x,y+(h-24)/2,label,14,on?Night:Ivory,true,TextAnchor.MiddleCenter,w,false);return !on&&Click(x,y,w,h);
+  bool over=Hover(x,y,w,h);Panel(x,y,w,h,on?Gold:over?A(Ivory,.2f):Lift,Mathf.Min(14,h*.36f));Text(x,y+(h-24)/2,label,14,on?new Color32(64,38,8,255):Ivory,true,TextAnchor.MiddleCenter,w,false);return !on&&Click(x,y,w,h);
  }
  public static bool Swatch(float x,float y,float d,Color c,bool on){
   bool over=Hover(x,y,d,d);if(on)Frame(x-5,y-5,d+10,d+10,Gold,(d+10)/2,3);else if(over)Frame(x-4,y-4,d+8,d+8,Soft,(d+8)/2,1.5f);Panel(x,y,d,d,c,d/2);Panel(x+d*.2f,y+d*.12f,d*.45f,d*.22f,new Color(1,1,1,.16f),d*.1f);return !on&&Click(x,y,d,d);

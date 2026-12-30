@@ -3,7 +3,7 @@ import collections, json, math as m, pathlib, sys
 P = pathlib.Path(__file__).resolve().parents[4]
 d = json.loads((P / 'Assets/Resources/City/Layout.json').read_text())
 N, S = d['nodes'], d['solids']
-body = [s for s in S if s['y'] + s['sy'] / 2 > .5 and s['y'] - s['sy'] / 2 < 1.6]
+body = [s for s in S if s['sz'] == .3 and 70 < s['x'] < 135 or s['y'] + s['sy'] / 2 > .5 and s['y'] - s['sy'] / 2 < 1.6 and not (70 < s['x'] < 132 and s['sz'] in (12.2, 1.6))]
 cell = collections.defaultdict(list)
 for s in body:
     a = m.radians(s['r'])
@@ -64,10 +64,12 @@ while todo:
     c = todo.pop()
     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         e = (c[0] + a, c[1] + b)
-        if e in seen or not -72 < e[0] * q < 350 or not -60 < e[1] * q < 324 or hit(e[0] * q, e[1] * q, .3):
+        if e in seen or not -72 < e[0] * q < 272 or not -60 < e[1] * q < 112 or hit(e[0] * q, e[1] * q, .3):
             continue
         seen.add(e); todo.append(e)
 for a in d['acts']:
+    if a['y'] > 3:
+        continue
     k = int(a['reach'] / q) + 1
     x, z = round(a['x'] / q), round(a['z'] / q)
     if not any((x + i, z + j) in seen and m.hypot(i, j) * q < a['reach'] - .1 for i in range(-k, k + 1) for j in range(-k, k + 1)):
@@ -78,17 +80,12 @@ for c in d['cans']:
     if not any((x + i, z + j) in seen for i in range(-3, 4) for j in range(-3, 4)):
         bad += 1
         print('LATTINA', c)
-sea = d['shore']
-wet = 0
-for a, b in seen:
-    x, z = a * q, b * q
-    if ((x - 190) / 90) ** 4 + ((z - 126) / 62) ** 4 < 1:
-        wet += 1
+wet = sum(1 for a, b in seen if 76 < a * q < 126 and b * q < 14 and not any(abs(b * q - z) < 1.6 for z in (-12, -20)))
 if wet:
     bad += 1
     print('SI CAMMINA SULL\'ACQUA', wet)
 x = [a * q for a, _ in seen]; z = [b * q for _, b in seen]
-if min(x) < -68 or max(x) > 344 or min(z) < -55 or max(z) > 318:
+if min(x) < -68 or max(x) > 266 or min(z) < -55 or max(z) > 106:
     bad += 1
     print('CONFINE APERTO')
 print('area', round(min(x)), round(max(x)), round(min(z)), round(max(z)), 'celle', len(seen), 'zone', len([z for z in zones if len(z) > 20]), 'problemi', bad)

@@ -35,9 +35,9 @@ public class Traffic:MonoBehaviour {
   string[] kinds={"CarSedan","CarTaxi","CarCity","Bus","CarClassic","Van","CarSedan","CarPolice","CarCity","CarSport","CarClassic","CarSedan","Pickup","CarCity"};
   string[] paint={"CarC","CarA","CarF","CarD","CarE","CarG","CarB"};int n=0;
   for(int l=0;l<c.plan.loops.Length;l++){
-   var p=Flow.Even(System.Array.ConvertAll(c.plan.loops[l].p,q=>q.Pos));int count=l<2?3:l<8?1:l<10?4:1;
+   var p=Flow.Even(System.Array.ConvertAll(c.plan.loops[l].p,q=>q.Pos));int count=l<2?3:l<8?1:l<10?3:l<12?2:1;
    for(int i=0;i<count;i++,n++){
-    string m=kinds[n%kinds.Length];if(m=="Bus"&&l>1&&l!=8)m="CarSedan";bool own=m=="CarTaxi"||m=="CarPolice"||m=="Bus";
+    string m=kinds[n%kinds.Length];if(m=="Bus"&&l>1)m="CarSedan";bool own=m=="CarTaxi"||m=="CarPolice"||m=="Bus";
     var car=Dress(c,m,transform,own?null:paint[n%paint.Length]);
     car.unit=flow.Add(m,p,(i+.35f+l*.11f)*p.Length/count%p.Length,m=="Bus"?6:l==8||l==9?10.5f+n*37%20*.12f:7+n*37%20*.13f,car.length,frame[m][5]);
     var b=car.root.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,m=="Bus"?1.5f:.75f,0);b.size=new Vector3(frame[m][5],m=="Bus"?3:1.5f,car.length);
@@ -56,11 +56,11 @@ public class Traffic:MonoBehaviour {
   }
  }
  void Pose(Car c,float dt){
-  var u=c.unit;var look=Quaternion.LookRotation(u.Forward);
+  var u=c.unit;var q=u.Position;float a=City.Ground(q.x+u.Forward.x*c.length*.3f,q.z+u.Forward.z*c.length*.3f),b=City.Ground(q.x-u.Forward.x*c.length*.3f,q.z-u.Forward.z*c.length*.3f);if(q.x<69||q.x>133)a=b=0;q.y=(a+b)*.5f;var look=Quaternion.LookRotation(u.Forward+Vector3.up*((a-b)/(c.length*.6f)));
   var next=Flow.At(u.Path,u.S+c.length*.3f+2)-Flow.At(u.Path,u.S+c.length*.3f);
   float steer=next.sqrMagnitude>.01f?Mathf.DeltaAngle(look.eulerAngles.y,Quaternion.LookRotation(next).eulerAngles.y):0;
   c.pitch=Mathf.Lerp(c.pitch,u.Panic>.5f?3.4f:0,1-Mathf.Exp(-12*dt));
-  c.root.SetPositionAndRotation(u.Position,look);c.shell.localRotation=Quaternion.Euler(c.pitch,0,Mathf.Clamp(steer*u.Speed*.025f,-2.4f,2.4f));
+  c.root.SetPositionAndRotation(q,look);c.shell.localRotation=Quaternion.Euler(c.pitch,0,Mathf.Clamp(steer*u.Speed*.025f,-2.4f,2.4f));
   Spin(c,u.Panic>.9f?0:u.Speed*dt,Mathf.Clamp(steer*1.5f,-34,34));
  }
  public static void Spin(Car c,float distance,float steer){

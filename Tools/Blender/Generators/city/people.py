@@ -267,7 +267,7 @@ def wrap(M, y0, y1, off, mat, gap=0., rows=BODY, n=40, k=10, lip=.016, puff=None
             t = a0 + (TAU - 2 * a0) * i / n
             row.append((w * c(m.sin(t)), y, z + d * c(m.cos(t))))
         g.append(row)
-    M.sheet(g, mat, True); M.sheet([[(x * .96, y, z * .96) for x, y, z in r] for r in g], mat, True, flip=True)
+    M.sheet(g, mat, True, flip=True); M.sheet([[(x * .96, y, z * .96) for x, y, z in r] for r in g], mat, True)
     if lip:
         M.tube(g[0], lip, mat, 7)
         if gap:
@@ -293,6 +293,46 @@ def organic(name, build, tris, voxel=.0065, soft=5, mat='Skin'):
     out = Mesh(name)
     out.add([(-q.co.x, q.co.z, -q.co.y) for q in me.vertices], [tuple(q.vertices) for q in me.polygons], mat, True, orient=False)
     return out
+
+
+def fuse(M, mat, tris, voxel=.0085, soft=7):
+    """Scolpisce in un pezzo solo tutto cio' che usa un materiale: niente palline o tubi in vista."""
+    if mat not in M.slots:
+        return
+    s = M.slots.index(mat)
+    pick = [i for i, q in enumerate(M.mat) if q == s]
+    used = sorted({v for i in pick for v in M.f[i]})
+    ix = {v: k for k, v in enumerate(used)}
+
+    def raw(G):
+        G.add([M.v[v] for v in used], [tuple(ix[v] for v in M.f[i]) for i in pick], mat, True, orient=False)
+    O = organic(M.name, raw, tris, voxel, soft, mat)
+    keep = [i for i in range(len(M.f)) if M.mat[i] != s]
+    M.f, M.smooth, M.uv, M.mat = [M.f[i] for i in keep], [M.smooth[i] for i in keep], [M.uv[i] for i in keep], [M.mat[i] for i in keep]
+    alive = sorted({v for f in M.f for v in f})
+    ix = {v: k for k, v in enumerate(alive)}
+    M.v = [M.v[v] for v in alive]
+    M.f = [tuple(ix[v] for v in f) for f in M.f]
+    M.add(O.v, O.f, mat, True, orient=False)
+
+
+def drape(M, end, spread=.02, wave=0., open_=56, thick=.05):
+    """Chioma: volume chiuso che incornicia il viso e, sotto le spalle, resta dietro la schiena."""
+    rings = []
+    n = 14
+    for j in range(n + 1):
+        y = 1.73 - (1.73 - end) * j / n
+        w, d, z = at(HEAD, max(1.44, min(1.77, y)))
+        low = min(1, max(0, (1.27 - y) / .12))
+        q = spread * m.sin(m.pi * min(1, j / n)) + wave * m.sin(j * 1.35)
+        W, D, a0 = (w + .035 + q) * (1 - low) + .19 * low, (d + .036 + q) * (1 - low) + (at(BODY, max(.8, min(1.2, y)))[1] + .075) * low, open_ + (112 - open_) * low
+        e = .85
+        c = lambda v: m.copysign(abs(v) ** e, v)
+        A = np.radians(np.linspace(a0, 360 - a0, 26))
+        out = [(W * c(m.sin(a)), y, z - .012 + D * c(m.cos(a))) for a in A]
+        inn = [(max(.02, W - thick) * c(m.sin(a)), y, z - .012 + max(.02, D - thick) * c(m.cos(a))) for a in A[::-1]]
+        rings.append(out + inn)
+    M.loft(rings, 'Hair')
 
 
 def cap(M, y0, grow, mat, top=1.0, z=0., cut=None):
@@ -391,16 +431,7 @@ def extras(mats):
     locks(M, [q for h in (1.44, 1.5, 1.56) for q in around(h, 78, 282, 13, .006)], .036)
     M = new('LongHair')
     cap(M, 1.62, .02, 'Hair', 1.02, -.01)
-    rows = []
-    for j in range(13):
-        y = 1.72 - j * .058
-        w, d, z = at(HEAD, max(1.4, min(1.74, y)))
-        w, d = w + .03 + .012 * m.sin(j * .5), d + .03
-        rows.append([(w * m.copysign(abs(m.sin(t)) ** .8, m.sin(t)), y, z - .01 + d * m.copysign(abs(m.cos(t)) ** .8, m.cos(t))) for t in np.radians(np.linspace(58, 302, 30))])
-    M.sheet(rows, 'Hair', True); M.sheet([[(x * .9, y, z * .9) for x, y, z in q] for q in rows], 'Hair', True, flip=True)
-    for e in (0, -1):
-        M.tube([q[e] for q in rows], .027, 'Hair', 8)
-    M.tube(rows[-1], .024, 'Hair', 8)
+    drape(M, .98)
     for s in (-1, 1):
         M.tube([front(s * .01, 1.715, .02, HEAD), front(s * .09, 1.675, .026, HEAD), front(s * .17, 1.6, .026, HEAD), front(s * .225, 1.5, .03, HEAD)], .04, 'Hair', 10)
     M = new('Bun')
@@ -416,26 +447,12 @@ def extras(mats):
     for i in range(9):
         M.ball((.015 * m.sin(i), 1.7 - i * .062, -.27 - .05 * m.sin(i * .42)), (.066 - i * .005, .062, .062 - i * .005), 'Hair', 14, 10, .04, i)
     M.lathe((0, 1.67, -.25), [(.05, 0), (.058, .02), (.05, .045)], 'Lip', 14)
-    def curtain(M, end, spread, wave=.0, back=58):
-        cap(M, 1.62, .022, 'Hair', 1.02, -.01)
-        rows = []
-        n = 12
-        for j in range(n + 1):
-            y = 1.72 - (1.72 - end) * j / n
-            w, d, z = at(HEAD, max(1.42, min(1.76, y)))
-            q = spread * m.sin(m.pi * min(1, j / n * .9)) + wave * m.sin(j * 1.4)
-            w, d = w + .032 + q, d + .034 + q
-            rows.append([(w * m.copysign(abs(m.sin(t)) ** .85, m.sin(t)), y, z - .01 + d * m.copysign(abs(m.cos(t)) ** .85, m.cos(t))) for t in np.radians(np.linspace(back, 360 - back, 32))])
-        M.sheet(rows, 'Hair', True); M.sheet([[(x * .88, y, z * .88) for x, y, z in q] for q in rows], 'Hair', True, flip=True)
-        for e in (0, -1):
-            M.tube([q[e] for q in rows], .03, 'Hair', 9)
-        M.tube(rows[-1], .03, 'Hair', 9)
     M = new('Bob')
-    curtain(M, 1.33, .03)
+    cap(M, 1.62, .022, 'Hair', 1.02, -.01); drape(M, 1.3, .03)
     for i in range(10):
         q = front(-.185 + i * .041, 1.64 - .018 * abs(m.sin(i * 1.3)), .02, HEAD); M.ball(q, (.033, .062, .026), 'Hair', 12, 9)
     M = new('Waves')
-    curtain(M, 1.08, .03, .012, 60)
+    cap(M, 1.62, .022, 'Hair', 1.02, -.01); drape(M, 1.0, .03, .012, 58)
     for s in (-1, 1):
         M.tube([front(.05, 1.72, .02, HEAD), front(.05 + s * .08, 1.69, .028, HEAD), front(.03 + s * .17, 1.62, .03, HEAD), front(s * .23, 1.52, .034, HEAD)], .042, 'Hair', 10)
     M = new('Afro')
@@ -451,8 +468,8 @@ def extras(mats):
         M.tube([front(s * .02, 1.71, .016, HEAD), front(s * .11, 1.67, .022, HEAD), front(s * .19, 1.6, .022, HEAD), front(s * .235, 1.52, .014, HEAD)], .032, 'Hair', 9)
     for i in range(10):
         for q in (-1, 1):
-            M.ball((.16 + .02 * m.sin(i * .5) + q * .018 * (1 - i * .05), 1.36 - i * .045, .1 + .02 * m.cos(i * .4)), (.034 - i * .0014, .036, .034 - i * .0014), 'Hair', 11, 8)
-    M.lathe((.165, .9, .1), [(.02, 0), (.028, .015), (.02, .03)], 'Lip', 12)
+            y = 1.4 - i * .05; c = (.2 - .012 * i, y, .13) if y > 1.2 else front(.15 - .004 * i, y, .035); M.ball((c[0] + q * .016, y, c[2]), (.036 - i * .0014, .038, .036 - i * .0014), 'Hair', 12, 9)
+    M.lathe((.112, .925, front(.112, .93, .03)[2]), [(.02, 0), (.028, .015), (.02, .03)], 'Lip', 12)
     M = new('Lashes')
     for s in (-1, 1):
         M.tube([front(s * .088 + .071 * m.cos(a), 1.5 + .075 * m.sin(a), .011, HEAD) for a in np.linspace(.15 if s > 0 else m.pi - .15, m.pi * .8 if s > 0 else m.pi * .2, 12)], .0085, 'Ink', 7)
@@ -470,7 +487,7 @@ def extras(mats):
     M = new('SkinTorso')
     stack(M, [(y, w * .97, d * .97, z) for y, w, d, z in BODY], 'Skin', 4, 40)
     M = new('Dress')
-    rows = [ring(w, d, y, z, 40, .86) for y, w, d, z in fine([(.36, .33, .29, 0), (.45, .31, .27, 0), (.58, .262, .222, 0), (.7, .222, .182, 0), (.82, .212, .172, .002), (.95, .224, .182, .004), (1.06, .222, .173, 0), (1.12, .2, .156, -.004)], 4)]
+    rows = [ring(w, d, y, z, 40, .86) for y, w, d, z in fine([(.36, .345, .34, 0), (.45, .325, .31, 0), (.58, .272, .245, 0), (.7, .222, .182, 0), (.82, .212, .172, .002), (.95, .224, .182, .004), (1.06, .222, .173, 0), (1.12, .2, .156, -.004)], 4)]
     for j, q in enumerate(rows):
         k = max(0, 1 - j / 9)
         rows[j] = [(x * (1 + .05 * k * m.cos(i * TAU / 40 * 10)), y, z * (1 + .05 * k * m.cos(i * TAU / 40 * 10))) for i, (x, y, z) in enumerate(q)]
@@ -482,7 +499,7 @@ def extras(mats):
     locks(M, around(1.56, 62, 298, 22, -.012), .02)
     for i in range(11):
         a = m.radians(12 + i * 16)
-        M.ball((0, 1.6 + .185 * m.sin(a), -.01 + .2 * m.cos(a)), (.036, .1 + .03 * m.sin(a), .05), 'Hair', 12, 9, .06, i)
+        M.ball((0, 1.6 + .185 * m.sin(a), -.01 + .2 * m.cos(a)), (.062, .1 + .035 * m.sin(a), .06), 'Hair', 14, 10, .04, i)
     M = new('Beanie')
     cap(M, 1.62, .026, 'Trim', 1.1, -.006); locks(M, around(1.545, 98, 262, 13, -.004), .026)
     M.loft([ring(*(lambda q: (q[0] + g, q[1] + g))(at(HEAD, y)), y, -.004) for y, g in ((1.6, .012), (1.61, .032), (1.655, .036), (1.685, .032), (1.69, .02))], 'Trim')
@@ -539,7 +556,7 @@ def extras(mats):
     for y, w, d, z in fine([(1.17, .2, .2, -.02), (1.27, .285, .275, -.02), (1.42, .325, .31, -.025), (1.58, .325, .312, -.03), (1.72, .27, .265, -.045), (1.8, .16, .165, -.06), (1.83, .05, .06, -.07)], 4):
         a0 = 48 * max(0, 1 - ((y - 1.45) / .24) ** 2) ** .5
         rows.append([(w * m.copysign(abs(m.sin(t)) ** .86, m.sin(t)), y, z + d * m.copysign(abs(m.cos(t)) ** .86, m.cos(t))) for t in np.radians(np.linspace(a0, 360 - a0, 40))])
-    M.sheet(rows, 'Cloth', True); M.sheet([[(x * .93, y, z * .93) for x, y, z in q] for q in rows], 'Ink', True, flip=True)
+    M.sheet(rows, 'Cloth', True, flip=True); M.sheet([[(x * .93, y, z * .93) for x, y, z in q] for q in rows], 'Ink', True)
     w_ = [q for q in rows if abs(q[0][1] - 1.45) < .245]
     M.tube([q[0] for q in w_], .024, 'Cloth', 8); M.tube([q[-1] for q in w_], .024, 'Cloth', 8)
     g = [[front(x, y, .016, HEAD) for x in np.linspace(-.236, .236, 17)] for y in np.linspace(1.25, 1.445, 9)]
@@ -569,28 +586,19 @@ def extras(mats):
         for i, (x, y, w, h) in enumerate(((.026, 1.402, .034, .023), (.06, 1.397, .032, .021), (.092, 1.385, .026, .016), (.115, 1.372, .016, .011))):
             q = front(s * x, y, .012, HEAD); M.ball(q, (w, h, .018), 'Hair', 14, 9)
     M = new('Beard')
-    g = []
-    for j in range(12):
-        y = 1.222 + j * .021
-        w = .244 if j else .2
-        g.append([front(x * min(w, at(HEAD, max(1.236, y))[0] * .985), max(1.236, y), .03 + .012 * m.sin(j * .3), HEAD) for x in np.linspace(-1, 1, 25)])
-    keep = lambda i, j: not (abs(i - 12) < 5 and 6 <= j <= 7)
-    for j in range(11):
-        for i in range(24):
-            x = abs(i - 11.5) / 12
-            if j >= 9 and x < .72 or j == 8 and x < .5:
+    for y in (1.232, 1.262, 1.295, 1.33, 1.365, 1.4):
+        for x in np.linspace(-.232, .232, 17):
+            if y >= 1.33 and abs(x) < .062 and y < 1.39 or y > 1.38 and abs(x) > .1 and abs(x) < .15:
                 continue
-            q = [g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]]
-            M.add(q, [(0, 1, 2, 3), (3, 2, 1, 0)], 'Hair', True, orient=False)
-    locks(M, [front(x, 1.235 + .05 * abs(x) * 4, .012, HEAD) for x in np.linspace(-.17, .17, 9)], .036)
+            w = at(HEAD, max(1.24, y))[0]
+            if abs(x) < w * .995:
+                c = front(x, max(1.24, y), .006 + .012 * (1 - abs(y - 1.27) / .16), HEAD); M.ball((c[0], y - .012 * (y < 1.25), c[2]), (.03, .029, .026), 'Hair', 10, 7)
     for s in (-1, 1):
-        for y in (1.3, 1.34, 1.38, 1.42, 1.46, 1.5, 1.54):
-            locks(M, around(y, s * 58, s * 74, 2, .002), .026)
-    for s in (-1, 1):
-        for x in (.03, .07):
-            M.ball(front(s * x, 1.4 - .012 * (x > .05), .014, HEAD), (.036, .02, .018), 'Hair', 12, 8)
-    M.ball(front(0, 1.325, .03, HEAD), (.03, .024, .02), 'Hair', 10, 7)
-    M.tube([front(-.036 + .072 * i / 8, 1.36 + .007 * m.sin(m.pi * i / 8), .036, HEAD) for i in range(9)], .007, 'Lip', 7)
+        for y in np.linspace(1.36, 1.6, 9):
+            locks(M, around(y, s * 60, s * 78, 3, .002), .026)
+        for x in (.0, .03, .06, .085):
+            M.ball(front(s * x, 1.408 - x * .16, .014, HEAD), (.03, .021, .02), 'Hair', 11, 8)
+    M.tube([front(-.036 + .072 * i / 8, 1.358 + .007 * m.sin(m.pi * i / 8), .008, HEAD) for i in range(9)], .007, 'Lip', 7)
     M = new('Cigar')
     a, b = front(.05, 1.36, .0, HEAD), (.125, 1.335, .375)
     M.cyl(a, b, .017, 'Leather', .0175, 14); M.cyl((.108, 1.3405, .342), b, .0185, 'Sole', n=14); M.ball(b, .016, 'Ember', 10, 7)
@@ -607,6 +615,10 @@ def extras(mats):
     M.tube([front(-.13 + .3 * i / 14, 1.17 - .42 * i / 14, .022) for i in range(15)], .016, 'Ink', 7); M.tube([front(-.13 + .3 * i / 14, 1.17 - .42 * i / 14, .02, back=True) for i in range(15)], .016, 'Ink', 7)
     with M.at(0, 0, 0):
         q = front(.05, .92, .03); M.ball((q[0], q[1], q[2] + .02), (.12, .075, .045), 'Ink', 20, 12); M.tube([(q[0] - .08, q[1] + .02, q[2] + .062), (q[0] + .08, q[1] + .02, q[2] + .062)], .004, 'Sole', 5)
+    M = new('BagOut')
+    for bk in (False, True):
+        M.tube([front(-.13 + .3 * i / 14, 1.17 - .42 * i / 14, .062 if not bk else .058, back=bk) for i in range(15)], .016, 'Ink', 7)
+    q = front(.05, .92, .07); M.ball((q[0], q[1], q[2] + .02), (.12, .075, .045), 'Ink', 20, 12); M.tube([(q[0] - .08, q[1] + .02, q[2] + .062), (q[0] + .08, q[1] + .02, q[2] + .062)], .004, 'Sole', 5)
     M = new('Belly')
     M.ball((0, .84, .07), (.21, .2, .165), 'Cloth', 28, 18)
     # ------------------------------------------------ busti
@@ -619,8 +631,11 @@ def extras(mats):
     stack(M, BODY, 'Cloth', 4, 40); stack(M, waist, 'Pants', 2, 36)
     M.loft([ring(*(lambda q: (q[0] + g, q[1] + g))(at(BODY, y)), y, .002) for y, g in ((.578, .0), (.586, .012), (.635, .012), (.643, .002))], 'Cloth')
     M.loft([ring(.122, .11, 1.205, -.006), ring(.134, .122, 1.215, -.006), ring(.128, .118, 1.25, -.006), ring(.112, .104, 1.252, -.006)], 'Cloth', caps=False)
+    slim = [(y, w * (.955 if y > .69 else .985), d * (.955 if y > .69 else .985), z) for y, w, d, z in BODY]
+    M = new('TorsoSlim')
+    stack(M, slim, 'Cloth', 4, 40); stack(M, waist, 'Pants', 2, 36); M.loft([ring(.118, .108, 1.2, -.006), ring(.13, .118, 1.215, -.006), ring(.124, .115, 1.25, -.006), ring(.11, .102, 1.252, -.006)], 'Cloth', caps=False)
     M = new('Base')
-    stack(M, BODY, 'Under', 4, 40); stack(M, waist, 'Pants', 2, 36)
+    stack(M, slim, 'Under', 4, 40); stack(M, waist, 'Pants', 2, 36)
     stack(M, [(.6, .213, .173, 0), (.66, .216, .177, 0), (.69, .216, .177, 0)], 'Pants', 2, 40); belt(M)
     for s in (-1, 1):
         M.prism([(s * .008, 1.205), (s * .06, 1.25), (s * .105, 1.235), (s * .075, 1.165)], .085, .125, 'Under', 'z')
@@ -701,15 +716,15 @@ def extras(mats):
             M.box((s * a, .66, .13 - (a - .15) * 1.6), (.06, .085, .055), 'Ink', .012)
     q = front(.11, 1.075, .014); M.box(q, (.06, .034, .012), 'GoldTrim', .005); q = front(-.11, 1.085, .012); M.cyl((q[0], q[1], q[2] - .01), (q[0], q[1], q[2] + .008), .026, 'GoldTrim', .022, 8)
     M = new('Apron')
-    panel(M, lambda y: -(.185 if y < .95 else .185 - (y - .95) * .52), lambda y: .185 if y < .95 else .185 - (y - .95) * .52, .58, 1.13, .012, 'Sole', n=12, k=14)
-    g = [[(x * .2, y, .176 + .012 * m.sin(x * 5 + y * 9)) for x in np.linspace(-1, 1, 13)] for y in np.linspace(.34, .6, 7)]
+    panel(M, lambda y: -(.185 if y < .95 else .185 - (y - .95) * .52), lambda y: .185 if y < .95 else .185 - (y - .95) * .52, .58, 1.13, .03, 'Sole', n=12, k=14)
+    g = [[(x * .186, y, .206 + .05 * (.6 - y) / .26 + .008 * m.sin(x * 5 + y * 9) * (.6 - y) * 5 - .085 * abs(x) ** 3) for x in np.linspace(-1, 1, 13)] for y in np.linspace(.36, .6, 7)]
     M.sheet(g, 'Sole', True, flip=True); M.sheet([[(x, y, z - .012) for x, y, z in q] for q in g], 'Sole', True)
     for s in (-1, 1):
-        M.tube([front(s * .09, 1.12, .014), front(s * .1, 1.19, .014), (s * .1, 1.235, .0), (s * .05, 1.24, -.1)], .012, 'Sole', 7)
+        M.tube([front(s * .09, 1.12, .032), front(s * .1, 1.19, .03), (s * .1, 1.235, .0), (s * .05, 1.24, -.1)], .012, 'Sole', 7)
     for x, y, w in ((.02, .8, .05), (-.05, .88, .035), (.07, .72, .03), (-.02, .69, .04)):
-        g = [front(x + w * m.cos(a) * (1 + .3 * m.sin(3 * a)), y + w * 1.2 * m.sin(a), .0165) for a in np.linspace(0, TAU, 14)[:-1]]; M.add(g, [tuple(range(13)), tuple(reversed(range(13)))], 'Stain', False, orient=False)
+        g = [front(x + w * m.cos(a) * (1 + .3 * m.sin(3 * a)), y + w * 1.2 * m.sin(a), .0345) for a in np.linspace(0, TAU, 14)[:-1]]; M.add(g, [tuple(range(13)), tuple(reversed(range(13)))], 'Stain', False, orient=False)
     M = new('Skirt')
-    M.loft([[(x * (1 + .045 * m.cos(i * TAU / 36 * 9)), y, z * (1 + .045 * m.cos(i * TAU / 36 * 9))) for i, (x, y, z) in enumerate(ring(w, d, y))] for w, d, y in ((.32, .28, .4), (.295, .25, .48), (.25, .21, .6), (.236, .195, .66), (.222, .184, .705))], 'Skirt')
+    M.loft([[(x * (1 + .045 * m.cos(i * TAU / 36 * 9)), y, z * (1 + .045 * m.cos(i * TAU / 36 * 9))) for i, (x, y, z) in enumerate(ring(w, d, y))] for w, d, y in ((.335, .33, .4), (.3, .285, .48), (.25, .22, .56), (.222, .185, .6), (.19, .155, .64))], 'Skirt')
     M = new('Shirt')
     panel(M, -.02, .02, .6, 1.19, .009, 'Cloth', n=2, k=10)
     for i in range(6):
@@ -816,6 +831,9 @@ def extras(mats):
     M.cyl((0, 0, 0), (0, .82, 0), .017, 'Leather', n=10); M.tube([(0, .8, 0), (0, .87, .01), (0, .9, .05), (0, .88, .1)], .02, 'Leather', 9)
     M = new('Earring')
     M.tube([(.3, 1.375 + .035 * m.cos(a), .0 + .035 * m.sin(a)) for a in np.linspace(0, TAU, 19)], .007, 'Steel1', 6)
+    for q in out:
+        fuse(q, 'Hair', 1500 if q.name in ('Curly', 'Afro', 'LongHair', 'Waves', 'Bob', 'Braid', 'Beard') else 760, .0085, 4 if q.name in ('Curly', 'Afro') else 7) if not q.name.startswith('Brow') else None
+        fuse(q, 'Fur', 700, .009, 5)
     return [q.build(mats) for q in out]
 
 
@@ -827,12 +845,12 @@ FIXED = dict(Eye='FFFFFF', Ink='1B191D', Shine='FFFFFF', Sole='EFE8DE', Leather=
 
 def parts(style, extra, hair, face, girl=False):
     """(pezzi del busto, braccio alto, avambraccio)."""
-    b = {0: ['Torso', 'Hood'], 1: ['Torso'], 2: ['Base', 'Suit', 'Tie'], 3: ['Base', 'Apron'], 4: ['Torso', 'Skirt'], 5: ['Torso', 'Hood', 'Skirt'], 6: ['Torso', 'Shirt'], 7: ['Base', 'Jacket'], 8: ['Torso', 'Track'], 9: ['Torso', 'Hood', 'Puffer'], 10: ['BaseSkin'], 11: ['Torso', 'HiVis'], 12: ['Base', 'Waistcoat'], 13: ['Base', 'OpenShirt'], 14: ['Torso', 'Uniform'], 15: ['Torso', 'Uniform', 'HiVis'], 16: ['Torso', 'Uniform', 'Tactical'], 17: ['SkinTorso', 'Dress']}[style]
+    b = {0: ['Torso', 'Hood'], 1: ['Torso'], 2: ['Base', 'Suit', 'Tie'], 3: ['Base', 'Apron'], 4: ['Torso', 'Skirt'], 5: ['Torso', 'Hood', 'Skirt'], 6: ['Torso', 'Shirt'], 7: ['Base', 'Jacket'], 8: ['Torso', 'Track'], 9: ['TorsoSlim', 'Hood', 'Puffer'], 10: ['BaseSkin'], 11: ['TorsoSlim', 'HiVis'], 12: ['Base', 'Waistcoat'], 13: ['Base', 'OpenShirt'], 14: ['Torso', 'Uniform'], 15: ['TorsoSlim', 'Uniform', 'HiVis'], 16: ['TorsoSlim', 'Uniform', 'Tactical'], 17: ['SkinTorso', 'Dress']}[style]
     up = {2: 'Upper', 3: 'UpperShort', 10: 'UpperSkin', 11: 'UpperShort', 12: 'UpperWhite', 13: 'UpperShort', 14: 'UpperShort', 15: 'UpperShort', 16: 'UpperShort', 17: 'UpperSkin'}.get(style, 'Upper')
     fo = {2: 'ForeSuit', 3: 'ForeBare', 10: 'ForeBare', 11: 'ForeGlove', 12: 'ForeWhite', 13: 'ForeBare', 14: 'ForeBare', 15: 'ForeBare', 16: 'ForeBare', 17: 'ForeBare'}.get(style, 'Fore')
     b = list(b)
     if extra == 4:
         b.append('Chain')
     if extra == 3:
-        b.append('Bag')
+        b.append('BagOut' if style in (2, 7, 9, 11, 13) else 'Bag')
     return b, up, fo

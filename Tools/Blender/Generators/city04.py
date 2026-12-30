@@ -1,5 +1,6 @@
 """HUSTLE 0.4 | Genera modelli, texture, materiali e planimetria della citta'.
 
+python city04.py --fast     senza rifare le icone
 python city04.py            solo cio' che e' cambiato
 python city04.py --shots    aggiunge i provini in Tools/Blender/Previews/City
 Funziona con `pip install bpy==5.3.1` o con blender --background --python city04.py --
@@ -48,16 +49,26 @@ def faces_up(name):
 
 
 
+AIR = ('Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
+
+
 def bake(M):
     preview.clear()
     o = M.build(surfaces.blender)
     if M.name in ('Ground', 'Country', 'Cave', 'Mountains'):
         faces_up(M.name)
     S[M.name] = [[round(q, 4) for q in s] for s in M.solids]
+    if not M.solids and M.name not in AIR:
+        # nessun volume dichiarato: un cilindro squadrato attorno alla parte che si tocca davvero
+        v = [p for p in M.v if .25 < p[1] < 1.25]
+        if v:
+            a, b, c, e = min(p[0] for p in v), max(p[0] for p in v), min(p[2] for p in v), max(p[2] for p in v)
+            if max(b - a, e - c) < 6:
+                S[M.name] = [[round((a + b) / 2, 3), .7, round((c + e) / 2, 3), round(max(.12, b - a), 3), 1.4, round(max(.12, e - c), 3), 0]]
     export([o], OUT / f'{M.name}.fbx')
     surfaces.model_meta(OUT / f'{M.name}.fbx')
     tris[M.name] = sum(len(f) - 2 for f in M.f)
-    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam', 'Country'):
+    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam', 'Country', 'Bridge', 'Tunnel'):
         assert max(o.dimensions) < 60, (M.name, o.dimensions)
 
 
@@ -87,10 +98,12 @@ if old.get('people') != new['people']:
         surfaces.mat(n, c)
     export(people.extras(surfaces.blender), OUT / 'Extras.fbx')
     surfaces.model_meta(OUT / 'Extras.fbx')
-if old.get('icons') != new['icons']:
+if '--fast' in sys.argv:
+    new['icons'] = old.get('icons')  # le icone si rifanno a parte
+elif old.get('icons') != new['icons']:
     icons.render(surfaces.OUT / 'Icons')
 L = plan.compose(S)
-data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes(), pads=[dict(x0=a, z0=c, x1=b, z1=d) for a, c, b, d in plan.PADS], shore=[dict(x=round(a, 2), y=0, z=round(b, 2)) for a, b in plan.SHORE], signals=[{k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()} for s in plan.signals()])
+data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes(), pads=[dict(x0=a, z0=c, x1=b, z1=d) for a, c, b, d in plan.PADS], signals=[{k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()} for s in plan.signals()])
 (surfaces.OUT / 'Layout.json').write_text(json.dumps(data, separators=(',', ':')))
 (surfaces.OUT / 'Layout.json.meta').write_text('fileFormatVersion: 2\nguid: %s\nTextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % surfaces.guid('Layout.json'))
 cache.write_text(json.dumps(new))

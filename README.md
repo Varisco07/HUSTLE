@@ -1,4 +1,4 @@
-# HUSTLE 0.7
+# HUSTLE 0.8
 Per provare l'ultima versione su Windows: chiudi Unity e fai doppio clic su PROVA_HUSTLE.bat. Scarica le modifiche, crea Builds/v0.4/HUSTLE v0.4.exe e lo avvia. Richiede Unity 6000.6.12f1 e Git.
 
 Aprire in Unity 6000.6.12f1, scena Assets/Scenes/Prototype_Street.unity, Play. La prima apertura importa circa 110 modelli.
@@ -24,4 +24,6 @@ Segui il dado. Tieni premuto il sinistro su un bicchiere e rilascia sopra un alt
 A Editor chiuso, da PowerShell dove l'esecuzione di script locali è consentita, usare .\Tools\verify_project.ps1 e aggiungere -Build per il player. -ArtOnly limita il lavoro a Blender. Log, report e XML in Logs. La politica Restricted può impedire il lancio diretto. In alternativa usare Test Runner in Unity, prima EditMode poi PlayMode, quindi Build Profiles per Windows. Per la verifica grafica usare "HUSTLE v0.3.exe" -hustleQA -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 con logFile indirizzato a Logs/player03.log tramite l’opzione -logFile. Il player si chiude da solo.
 HUSTLE/Generate Street ricostruisce la scena e i prefab dal catalogo FBX e sovrascrive le modifiche manuali. Usarlo solo per ricostruzioni intenzionali e poi eseguire HUSTLE/Apply 0.2 details e HUSTLE/District 0.3. Le acquisizioni automatiche sono in Logs/v03/<larghezza>.
 
-In compagnia: con Steam aperto scegli Ospita la partita e premi Invita accanto a un amico. Finché il gioco non ha un AppID proprio, su Steam risulta come Spacewar. Senza Steam si entra con l'indirizzo, sulla stessa rete.
+V passa dalla prima alla terza persona.
+
+In compagnia: con Steam aperto scegli Ospita la partita, poi Invita accanto a un amico oppure detta il codice stanza: chi entra lo scrive al posto dell'indirizzo. Finché il gioco non ha un AppID proprio, su Steam risulta come Spacewar. Senza Steam si entra con l'indirizzo, sulla stessa rete.

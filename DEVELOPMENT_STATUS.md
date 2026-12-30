@@ -1,3 +1,13 @@
+# HUSTLE 0.8 | Correzioni dalla prima prova in Unity
+- Causa principale | Facce rovesciate e facce doppie sugli stessi vertici: acqua, parabrezza, colline, grotta e giacche invisibili o bucate. kit.py separa le facce doppie, i provini scartano le facce viste da dietro come Unity.
+- Mondo | Due zone compatte, Borgo Grotta e Riva d'Oro, unite da ponte (z 22) e galleria (z 66). Royal, club e Palace a Riva. Auto in sosta solo negli stalli. plan.prune toglie gli arredi sovrapposti o sui percorsi.
+- Botteghe | Osteria, lotto, robivecchi, farmacia e barbiere con interno. Vetrine finte rimosse. Interni arredati in plan.INSIDE.
+- Aspetto | Capelli, barbe e pellicce scolpiti in un pezzo solo. Busti piu' asciutti sotto i capispalla. Prova addosso da Eleganza e dal barbiere, prezzi in Shelves.cs.
+- Gioco | Terza persona (V), animazione dell'impulso, prodotti con effetti, passanti che si scansano.
+- Interfaccia | Caratteri Nunito e Lilita One, menu di pausa nuovo, simboli della mappa (glyphs.py), minimappa con shader MapDisc, schermo intero all'avvio.
+- Rete | runInBackground attivo: prima il gioco si fermava senza la finestra in primo piano. Stanza con codice di cinque lettere, inviti dentro il gioco, ingresso dagli amici in partita.
+- Verificato | Compilazione DLL 6000.6.12f1 e Steamworks.NET, 47 test logici, percorsi, traffico, provini. **Da riaprire in Unity, multiplayer da provare fra due account.**
+
 # HUSTLE 0.7 | La scalata
 - Mondo | Quattro cittadine attorno al Lago Specchio: Borgo Grotta, Porto Ruggine, Collefiore, Riva d'Oro. Anello stradale, campagna, circa 420 x 380 m. Autobus fra le cittadine.
 - Attività | Venues.cs. Lavanderia, officina, pizzeria, palestra, club, poi Fortuna Palace su tre piani con scale e insegna col nome scelto. Ogni retro ha giochi, posti e colori propri.

@@ -35,6 +35,7 @@ public class Walker : MonoBehaviour {
   eye.transform.localPosition=Vector3.up*Mathf.Lerp(1.65f,.42f,fall);eye.transform.localRotation=Quaternion.Euler(pitch*(1-fall)-18*fall,0,62*fall);
   if(down>1.95f){down=-1;body.height=1.8f;body.center=Vector3.up*.9f;}return true;
  }
+ float rise=1.65f;public float pace=1;public bool Grounded{get;private set;}=true;public float Pitch=>pitch;
  public float Speed=>new Vector2(velocity.x,velocity.z).magnitude;
  void Start(){body=GetComponent<CharacterController>();body.minMoveDistance=0;}
  public System.Func<Controls> Read=Controls.Read;
@@ -45,7 +46,7 @@ public class Walker : MonoBehaviour {
   Cursor.visible=free;
   if(paused||seated||busy)return;
   if(Tumble(Time.deltaTime))return;
-  if(transform.position.y<-4)Teleport(new Vector3(0,.2f,-3),0);
+  if(transform.position.y<-4)Teleport(new Vector3(0,.2f,-20),0);
   if(returnAge>=0){
    returnAge+=Time.deltaTime;
    float t=Mathf.SmoothStep(0,1,returnAge/.33f);
@@ -63,8 +64,9 @@ public class Walker : MonoBehaviour {
   body.center=Vector3.up*body.height/2;
   }
   float dt=Time.deltaTime;
-  eye.transform.localPosition=Vector3.MoveTowards(eye.transform.localPosition,Vector3.up*(body.height-.15f),dt*4);
-  Vector3 wish=transform.TransformDirection(new Vector3(input.move.x,0,input.move.y)).normalized*(low?2:input.sprint?6:3.6f);
+  rise=Mathf.MoveTowards(rise,body.height-.15f,dt*4);eye.transform.localPosition=Vector3.up*rise;
+  Grounded=body.isGrounded;
+  Vector3 wish=transform.TransformDirection(new Vector3(input.move.x,0,input.move.y)).normalized*(low?2:input.sprint?6:3.6f)*pace;
   float vy=body.isGrounded?(input.jump&&!low?5:-3):velocity.y;
   velocity.y=0; velocity=Vector3.MoveTowards(velocity,wish,23*dt);
   if(body.isGrounded&&(step-=velocity.magnitude*dt)<0){sound?.Invoke(0);step=1.65f;}

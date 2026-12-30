@@ -10,13 +10,13 @@ public class Life:MonoBehaviour {
  float R(float a,float b)=>a+(float)random.NextDouble()*(b-a);
  public void Begin(City c,Transform player){
   city=c;me=player;
-  foreach(var p in new[]{new Vector3(-22,0,45.6f),new Vector3(-29,0,52),new Vector3(7,0,72.6f),new Vector3(-9,0,72.8f),new Vector3(.6f,0,-20),new Vector3(30,0,28),new Vector3(-20,0,16),new Vector3(22,0,248),new Vector3(17,0,262),new Vector3(262,0,30),new Vector3(284,0,216),new Vector3(250,0,218)})
+  foreach(var p in new[]{new Vector3(-22,0,45.6f),new Vector3(-29,0,52),new Vector3(7,0,72.6f),new Vector3(-9,0,72.8f),new Vector3(.6f,0,-20),new Vector3(30,0,28),new Vector3(-20,0,16),new Vector3(194,0,76),new Vector3(137,0,8),new Vector3(172,0,-6),new Vector3(4,0,73.6f)})
    for(int i=0;i<5;i++){
     var at=p+new Vector3(R(-2.4f,2.4f),0,R(-1.2f,1.2f));at.y=City.Ground(at.x,at.z);var b=new Bird{t=c.Spawn("Pigeon",transform,at,R(0,360),1.15f).transform,home=at,goal=at,wait=R(0,4),phase=R(0,9)};
     for(int k=0;k<2;k++){var w=new GameObject("Ala").transform;w.SetParent(b.t,false);w.localPosition=new Vector3((k*2-1)*.045f,.165f,.01f);var q=c.Spawn("PigeonWing",w,Vector3.zero,0).transform;q.localScale=new Vector3(k*2-1,1,1);b.wings[k]=w;}
     birds.Add(b);
    }
-  for(int i=0;i<2;i++){var b=c.Spawn("Beam",transform,new Vector3(i==0?-12:12,12.5f,88),0).transform;b.localScale=Vector3.one;foreach(var r in b.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}beams.Add(b);}
+  for(int i=0;i<2;i++){var b=c.Spawn("Beam",transform,new Vector3(i==0?182:206,12.5f,88),0).transform;b.localScale=Vector3.one;foreach(var r in b.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}beams.Add(b);}
   beacon=c.Spawn("Beacon",transform,Vector3.zero,0).transform;arrow=c.Spawn("Arrow",transform,Vector3.zero,0).transform;Mark(null,false);
  }
  /// <summary>Freccia sospesa sulla destinazione, con anello se bisogna fermarsi lì.</summary>
@@ -25,11 +25,19 @@ public class Life:MonoBehaviour {
   var p=at.Value;p.y=City.Ground(p.x,p.z);float far=Mathf.Clamp((p-me.position).magnitude/26,1,4);beacon.position=p;beacon.localScale=Vector3.one*(1.3f+.12f*Mathf.Sin(Time.time*3));
   arrow.position=p+Vector3.up*(ring?1.9f:4.2f)+Vector3.up*(.22f*Mathf.Sin(Time.time*2.6f));arrow.rotation=Quaternion.Euler(0,Time.time*80,0);arrow.localScale=Vector3.one*far;
  }
+ class Ripple {public LineRenderer line;public float age;public Vector3 at;public Color tone;}
+ readonly List<Ripple> ripples=new List<Ripple>();Material glow;
+ /// <summary>Onda luminosa che si allarga sul tavolo: è l'impulso che parte.</summary>
+ public void Wave(Vector3 at,Color tone){
+  if(!glow){glow=new Material(city.Mat("Beam"));glow.SetColor("_BaseColor",new Color(1,1,1,.8f));}
+  for(int k=0;k<3;k++){var o=new GameObject("Onda");o.transform.SetParent(transform,false);var l=o.AddComponent<LineRenderer>();l.material=glow;l.material.SetColor("_EmissionColor",tone*2.2f);l.material.SetColor("_BaseColor",new Color(tone.r,tone.g,tone.b,.8f));l.useWorldSpace=true;l.loop=true;l.positionCount=40;l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;ripples.Add(new Ripple{line=l,age=-k*.09f,at=at,tone=tone});}
+ }
+ void Ripples(float dt){for(int i=ripples.Count-1;i>=0;i--){var r=ripples[i];r.age+=dt;float t=r.age/.55f;if(t>1){Destroy(r.line.material);Destroy(r.line.gameObject);ripples.RemoveAt(i);continue;}r.line.enabled=t>0;if(t<=0)continue;float e=1-(1-t)*(1-t),q=.05f+.5f*e;r.line.widthMultiplier=.022f*(1-t);for(int k=0;k<40;k++){float a=k*Mathf.PI*2/40;r.line.SetPosition(k,r.at+new Vector3(Mathf.Cos(a)*q,.006f+.03f*Mathf.Sin(a*6+t*9)*(1-t),Mathf.Sin(a)*q));}}}
  public void Burst(Vector3 at,int coins,int bills){
   for(int i=0;i<coins+bills&&bits.Count<90;i++){bool bill=i>=coins;var t=city.Spawn(bill?"Bill":"Coin",transform,at,R(0,360),bill?1:.42f).transform;bits.Add(new Bit{t=t,speed=new Vector3(R(-1.3f,1.3f),R(1.7f,3.4f)*(bill?.75f:1),R(-.9f,1.1f)),spin=new Vector3(R(-500,500),R(-300,300),R(-500,500)),life=bill?R(1.8f,2.8f):R(1,1.7f)});}
  }
  void Update(){
-  if(!city)return;float dt=Time.deltaTime;flutter-=dt;
+  if(!city)return;float dt=Time.deltaTime;flutter-=dt;Ripples(dt);
   for(int i=bits.Count-1;i>=0;i--){
    var b=bits[i];b.age+=dt;if(b.age>b.life){Destroy(b.t.gameObject);bits.RemoveAt(i);continue;}
    bool bill=b.life>1.75f;b.speed+=Vector3.down*(bill?2.6f:8.5f)*dt;if(bill)b.speed*=1-1.6f*dt;b.t.position+=b.speed*dt;b.t.Rotate(b.spin*dt,Space.Self);if(b.age>b.life-.25f)b.t.localScale*=1-6*dt;

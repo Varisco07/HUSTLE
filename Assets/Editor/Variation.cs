@@ -112,7 +112,7 @@ public static partial class StreetMaker {
   string dir="Builds/v0.3-Vicolo";System.IO.Directory.CreateDirectory(dir);
   var result=BuildPipeline.BuildPlayer(new[]{scene},dir+"/HUSTLE v0.3.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
   if(result.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Build failed");
-  System.IO.File.Copy("Assets/Fonts/OFL.txt",dir+"/Lato-LICENSE.txt",true);
+  System.IO.File.Copy("Assets/Fonts/OFL-nunito.txt",dir+"/Nunito-LICENSE.txt",true);
  }
 }
 

@@ -1,0 +1,29 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+namespace Hustle {
+/// <summary>Un prodotto sul bancone: prezzo in dollari ed effetto spiegato in chiaro.</summary>
+public sealed class Product {public string Id,Name,Text,Icon;public int Price;public bool Once;}
+/// <summary>Cosa vende ogni negozio, e quanto costa cambiare aspetto.</summary>
+public static class Shelves {
+ static Product P(string id,string name,string text,int price,string icon,bool once=false)=>new Product{Id=id,Name=name,Text=text,Price=price,Icon=icon,Once=once};
+ public static readonly Product[] All={
+  P("coffee","Caffè da asporto","Nella borsa: premi 2, il sospetto cala",3,"coffee"),P("cornetto","Cornetto caldo","Il sospetto cala un po', subito",4,"cornetto"),P("spritz","Spritz del Luna","I prossimi 3 clienti puntano il 15% in più",12,"spritz"),
+  P("energy","Bibita energetica","Corri il 30% più veloce per due minuti",8,"energy"),P("panino","Panino imbottito","Esperienza e buon umore",6,"panino"),P("gomme","Gomme alla menta","Mani ferme: impulso più facile per 5 mani",5,"gomme"),
+  P("giornale","Il giornale di domani","Dice la notizia del giorno dopo",4,"news"),P("gratta","Gratta e vinci","Si gratta subito. Massimo $200",5,"gratta"),
+  P("fiori","Fiori per l'ispettrice","Anonimi. Il sospetto cala del 10%",18,"fiori"),P("kit","Kit di pronto soccorso","Il prossimo incidente non costa niente",14,"kit"),P("camomilla","Camomilla forte","Il sospetto cala del 6%",9,"camomilla"),
+  P("deck","Mazzo segnato","Tre carte: trucco più facile, per sempre",140,"mazzo",true),P("magnet","Dado calamitato","Tre bicchieri: impulso più facile, per sempre",160,"magnet",true),P("horn","Corno portafortuna","La polizia chiede il 12% in meno, per sempre",220,"horn",true),
+  P("pasta","Piatto del giorno","Esperienza, e il sospetto cala",11,"pasta")};
+ public static readonly Dictionary<string,string[]> Shops=new Dictionary<string,string[]>{
+  {"market",new[]{"coffee","energy","panino","gomme","giornale","kit"}},{"cafe",new[]{"coffee","cornetto","spritz","camomilla","giornale"}},{"osteria",new[]{"pasta","panino","spritz","coffee"}},
+  {"lotto",new[]{"gratta","giornale","gomme","horn"}},{"robi",new[]{"deck","magnet","horn"}},{"farmacia",new[]{"camomilla","kit","gomme","energy"}}};
+ public static Product Find(string id)=>All.FirstOrDefault(p=>p.Id==id);
+ // --- aspetto: s stile, h testa, x accessorio, f barba, c scarpe, t colore sopra, p colore sotto, d tinta
+ static readonly int[] styles={45,30,480,40,45,60,55,220,95,110,25,70,190,140,120},heads={25,25,15,20,20,18,15,180,25,18,350,60,40,90,55,45,30,15,20,22,25,22},extras={0,45,90,60,340,60};
+ /// <summary>Tagli che fa il barbiere; gli altri numeri sono copricapi venduti da Eleganza.</summary>
+ public static readonly int[] Cuts={2,3,4,5,6,8,9,17,18,19,20,21},Hats={0,1,7,10,11,12,13,14,15,16};
+ /// <summary>Capi che non si possono avere alla creazione del personaggio.</summary>
+ public static bool Premium(char kind,int i)=>kind=='s'&&(i==2||i==7||i==12)||kind=='h'&&(i==7||i==10)||kind=='x'&&(i==4||i==2);
+ public static int Cost(char kind,int i)=>kind switch{'s'=>styles[Math.Min(i,styles.Length-1)],'h'=>heads[Math.Min(i,heads.Length-1)],'x'=>extras[i],'f'=>10,'c'=>35,_=>12};
+}
+}

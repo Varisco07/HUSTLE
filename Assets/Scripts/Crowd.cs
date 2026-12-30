@@ -25,7 +25,7 @@ public class Crowd:MonoBehaviour {
    w.clerk=true;w.post=s;w.t.rotation=Quaternion.Euler(0,s.r+180,0);w.body.pose=Puppet.Pose.Use;
   }
   for(int i=0;i<count;i++){
-   int z0=zone[0];int n=nodesIn[z0][random.Next(nodesIn[z0].Count)];
+   int z0=zone[0];int n;do n=nodesIn[z0][random.Next(nodesIn[z0].Count)];while(nodes[n].x>74);
    var w=Make(i%13==5?Look.Role("Polizia",random):Look.Any(random),nodes[n],i%13==5?"Polizia":"");w.at=n;
   }
  }
@@ -96,8 +96,8 @@ public class Crowd:MonoBehaviour {
  void Plan(Walker w){
   if(w.spot>=0){taken[w.spot]=false;w.spot=-1;}
   int goal=-1;
-  for(int k=0;k<14&&goal<0;k++){var pool=spotsIn[zone[w.at]];if(pool.Count==0)break;int i=pool[random.Next(pool.Count)];if(Useful(i)&&(city.plan.spots[i].kind!="home"||k>5||random.Next(3)==0)){w.spot=i;goal=city.plan.spots[i].node;}}
-  if(goal<0){var pool=nodesIn[zone[w.at]];goal=pool.Count>0?pool[random.Next(pool.Count)]:w.at;}else taken[w.spot]=true;
+  for(int k=0;k<14&&goal<0;k++){var pool=spotsIn[zone[w.at]];if(pool.Count==0)break;int i=pool[random.Next(pool.Count)];if((nodes[city.plan.spots[i].node]-w.t.position).sqrMagnitude>85*85)continue;if(Useful(i)&&(city.plan.spots[i].kind!="home"||k>5||random.Next(3)==0)){w.spot=i;goal=city.plan.spots[i].node;}}
+  if(goal<0){var pool=nodesIn[zone[w.at]];goal=w.at;for(int k=0;k<20;k++){int n=pool[random.Next(pool.Count)];if((nodes[n]-w.t.position).sqrMagnitude<80*80){goal=n;break;}}}else taken[w.spot]=true;
   Route(w.at,goal,w.path);w.step=0;
   if(w.path.Count==0&&w.at!=goal){if(w.spot>=0)taken[w.spot]=false;w.spot=-1;w.wait=1;}
  }
@@ -119,8 +119,8 @@ public class Crowd:MonoBehaviour {
  void Herd(Vector3 eye){
   int best=-1;float score=110*110;for(int i=0;i<nodes.Length;i+=3){float d=(nodes[i]-eye).sqrMagnitude;if(d<score&&nodesIn[zone[i]].Count>20){score=d;best=zone[i];}}if(best<0)return;int moved=0;
   foreach(var w in people){
-   if(w.clerk||w.watch>=0||(w.t.position-eye).sqrMagnitude<120*120&&zone[w.at]==best)continue;if(moved++>5)break;
-   for(int k=0;k<12;k++){int n=nodesIn[best][random.Next(nodesIn[best].Count)];float d=(nodes[n]-eye).magnitude;var look=nodes[n]-eye;look.y=0;if(d<18||d<45&&Vector3.Dot(look.normalized,player.forward)>.3f)continue;
+   if(w.clerk||w.watch>=0||(w.t.position-eye).sqrMagnitude<105*105)continue;if(moved++>5)break;
+   for(int k=0;k<12;k++){int n=nodesIn[best][random.Next(nodesIn[best].Count)];float d=(nodes[n]-eye).magnitude;var look=nodes[n]-eye;look.y=0;if(d<18||d>95||d<45&&Vector3.Dot(look.normalized,player.forward)>.3f)continue;
     if(w.spot>=0){taken[w.spot]=false;w.spot=-1;}w.path.Clear();w.step=0;w.at=n;w.wait=.1f;if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);}w.body.pose=Puppet.Pose.Stand;var p=nodes[n];p.y=City.Ground(p.x,p.z);w.t.position=p;break;}
   }
  }
@@ -163,6 +163,8 @@ public class Crowd:MonoBehaviour {
    if(here>.1f&&ahead<.05f&&Mathf.Abs(pos.x)>5.2f&&traffic.Danger(pos+dir*3)){w.body.speed=0;continue;}
    var gap=eye-pos;gap.y=0;
    if(gap.sqrMagnitude<.9f&&Vector3.Dot(gap,dir)>0){dir=(dir+Vector3.Cross(Vector3.up,dir)*1.3f).normalized;w.stuck+=dt;if(w.stuck<.8f)speed*=.3f;}
+   // si scansano fra loro: chi viene incontro passa a destra, chi segue rallenta
+   foreach(var o in people){if(o==w||o.inside||!o.t.gameObject.activeSelf)continue;var g=o.t.position-pos;g.y=0;float q=g.sqrMagnitude;if(q>1.1f||q<.0001f)continue;float ahead1=Vector3.Dot(g,dir);if(ahead1>0){var right=Vector3.Cross(Vector3.up,dir);float s=Vector3.Dot(g,right)>.05f?-1:1;dir=(dir+right*s*(1.15f-Mathf.Sqrt(q))*1.2f).normalized;if(q<.3f&&o.body.speed>.1f&&Vector3.Dot(o.t.forward,dir)>.3f)speed*=.35f;}if(q<.2f)pos-=g.normalized*Mathf.Min(.5f*dt,.45f-Mathf.Sqrt(q));}
    pos+=dir*speed*dt;pos.y=Mathf.MoveTowards(pos.y,City.Ground(pos.x,pos.z),dt*1.1f);
    w.t.position=pos;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-8*dt));
    w.body.speed=speed;

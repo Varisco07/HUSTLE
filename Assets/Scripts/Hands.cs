@@ -46,10 +46,13 @@ public partial class Street {
  readonly Transform[] notes=new Transform[10];
  HandPair pair;
  int heldCup=-1,gripSide;
- float scrape;
+ float scrape,snap=9;readonly Quaternion[] cupRest=new Quaternion[3];
+ /// <summary>Fa partire lo scatto delle mani e l'onda sul tavolo.</summary>
+ void Snap(bool caught){snap=0;if(town)town.life.Wave(cups[game.Die].position-Vector3.up*.02f,caught?new Color(1,.32f,.28f):new Color(.35f,1,.6f));}
  Vector3 lastCup;
  void SetTable(){
   if(town)pair=new HandPair(transform,town.city);
+  for(int c=0;c<3;c++)cupRest[c]=cups[c].localRotation;
   stake.position=new Vector3(-.535f,.782f,.116f);notes[0]=stake;
   for(int j=1;j<notes.Length;j++){
    var note=Instantiate(stake,stake.position+new Vector3(.003f*Mathf.Sin(j),.0082f*j,0),Quaternion.Euler(0,-19+j%3*3,0));
@@ -62,6 +65,9 @@ public partial class Street {
   bool show=player.seated&&!hideHud&&game.State>=Phase.PlaceBet&&game.State<=Phase.ReactToResult;
   pair.Show(show);if(!show)return;
   int a=drag>=0?drag:busy?heldCup:-1;
+  // impulso: le dita si caricano, poi uno scatto fra i due bicchieri e un'onda sul tavolo
+  snap+=Time.deltaTime;float kick=snap<.6f?snap/.6f:-1;
+  for(int c=0;c<3;c++){float hop=kick>=0?Mathf.Sin(kick*Mathf.PI*5)*(1-kick)*9:armed>=0?Mathf.Sin(Time.time*46+c*2)*.7f:0;cups[c].localRotation=cupRest[c]*Quaternion.Euler(hop,0,hop*.7f);}
   bool reveal=game.State==Phase.ReactToResult||game.State==Phase.FollowCups&&age<1.1f;
   if(reveal)a=game.Die;
   for(int i=0;i<2;i++){
@@ -71,7 +77,8 @@ public partial class Street {
    if(i==primary&&a>=0){target=cups[a].position+Vector3.up*.118f;grip=HandPair.Grip.Cup;}
    else if(other>=0&&a>=0&&other!=a){target=cups[other].position+Vector3.up*.118f;grip=HandPair.Grip.Cup;}
    else if(reveal&&game.State==Phase.FollowCups&&age<.8f){target=die.position+new Vector3(side*.02f,.045f,-.03f);grip=HandPair.Grip.Point;}
-   else if(armed>=0){target=new Vector3(.17f*side,.835f,-.2f);grip=HandPair.Grip.Pinch;}
+   else if(kick>=0){float dart=Mathf.Sin(Mathf.Clamp01(kick*1.5f)*Mathf.PI);var hot=cups[game.Die].position;target=i==1?Vector3.Lerp(new Vector3(.2f,.84f,-.2f),hot+new Vector3(.05f,.09f,-.06f),dart):Vector3.Lerp(new Vector3(-.2f,.84f,-.2f),new Vector3(-.1f,.98f,-.1f),dart);grip=i==1?(kick<.35f?HandPair.Grip.Pinch:HandPair.Grip.Point):HandPair.Grip.Rest;}
+   else if(armed>=0){float load=Mathf.Clamp01((Time.time-armed)/game.window),shake=.004f+.006f*load;target=new Vector3((.17f-.05f*load)*side+Mathf.Sin(Time.time*41+i)*shake,.835f+.03f*load+Mathf.Sin(Time.time*53+i*2)*shake,-.2f+.05f*load);grip=HandPair.Grip.Pinch;}
    pair.Drive(i,target,grip,shoulder,Time.deltaTime,grip==HandPair.Grip.Cup?34:13);
   }
   if(drag>=0&&!lifted&&Time.time>scrape&&Vector3.Distance(lastCup,cups[drag].position)>.038f){

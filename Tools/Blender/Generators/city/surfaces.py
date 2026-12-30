@@ -157,7 +157,9 @@ for n, c in dict(SignalGreen='58F08A', SignalAmber='FFB52E', SignalRed='FF3B30')
 mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
 for _i in range(6):
     mat(f'HallWall{_i}', '8E7A66', 'Plaster', 3, .16); mat(f'HallFloor{_i}', '7A6A58', 'Wood', 1, .55)
-mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55); mat('Sand', 'D8C08C', None, 1, .1); mat('Lake', '2F7F98', None, 1, .93, .04)
+mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55); mat('Sand', 'D8C08C', None, 1, .1); mat('Lake', '2C86A6', None, 1, .9, .02, .06); mat('Foam', 'E9F6F8', None, 1, .3, 0, .15)
+mat('CaveWall', '8A7058', None, 1, .06); mat('CaveDark', '7D6650', None, 1, .05); mat('CaveFloor', '7A5F48', None, 1, .04)
+mat('Vine', '5C8A3A', None, 1, .1); mat('VineDark', '456F30', None, 1, .1); mat('Hay', 'D9B24C', None, 1, .05); mat('HayDark', 'B98F36', None, 1, .05); mat('Feather', '8F9BAA', None, 1, .2); mat('FeatherDark', '5D6878', None, 1, .2); mat('FeatherNeck', '4E8F86', None, 1, .55, .2)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
 
 
@@ -293,4 +295,14 @@ def blender(name):
             nn = n.new('ShaderNodeNormalMap')
             l.new(nm.outputs[0], nn.inputs[1])
             l.new(nn.outputs[0], b.inputs['Normal'])
+    # come in Unity: una faccia vista da dietro non si disegna
+    out = n['Material Output']
+    geo, clear_, pick = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeBsdfTransparent'), n.new('ShaderNodeMixShader')
+    l.new(geo.outputs['Backfacing'], pick.inputs[0]); l.new(b.outputs[0], pick.inputs[1]); l.new(clear_.outputs[0], pick.inputs[2])
+    if name in ('Beam', 'Pane'):
+        thin = n.new('ShaderNodeMixShader')
+        thin.inputs[0].default_value = .86
+        l.new(pick.outputs[0], thin.inputs[1]); l.new(clear_.outputs[0], thin.inputs[2]); l.new(thin.outputs[0], out.inputs[0])
+    else:
+        l.new(pick.outputs[0], out.inputs[0])
     return mt

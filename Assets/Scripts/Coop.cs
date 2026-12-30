@@ -53,7 +53,7 @@ public static class Guard {
 public class Coop:MonoBehaviour {
  class Ghost {public Puppet body;public Vector3 goal;public float yaw;public string look="",name="";public float seen;}
  Town town;TcpListener listener;readonly List<Link> wires=new List<Link>();Link host;readonly Dictionary<int,Ghost> ghosts=new Dictionary<int,Ghost>();
- float next,state;int ids=1,me;volatile string failed;volatile TcpClient dialed;bool dialing;
+ float next,state,beat;int ids=1,me;volatile string failed;volatile TcpClient dialed;bool dialing;
  public string Error{get;private set;}
  public bool Guest=>host!=null;public bool Hosting{get;private set;}public bool Online=>Hosting||host!=null;
  public Steam steam{get;private set;}public bool Ready{get;private set;}
@@ -61,14 +61,16 @@ public class Coop:MonoBehaviour {
  public string LocalAddress{get{
   try{using var s=new Socket(AddressFamily.InterNetwork,SocketType.Dgram,0);s.Connect("192.0.2.1",9);return ((IPEndPoint)s.LocalEndPoint).Address.ToString();}catch(SocketException){return "127.0.0.1";}}}
  public void Begin(Town t){
-  town=t;if(Capture.Enabled||Town.SkipLobby)return;steam=new Steam();steam.Arrived=l=>{if(wires.Count>=3){l.Dispose();return;}l.Id=ids++;wires.Add(l);};
+  town=t;Application.runInBackground=true;if(Capture.Enabled||Town.SkipLobby)return;steam=new Steam();steam.Arrived=l=>{if(wires.Count>=3){l.Dispose();return;}l.Id=ids++;wires.Add(l);};
   steam.Leaving=()=>Stop();steam.Reached=l=>{host=l;Error=null;host.Send("H;"+town.nick+";"+town.look.Pack());town.Joined();};steam.Failed=s=>{Error=s;town.Tell(s);};
  }
  public IEnumerable<string> Names(){yield return town.nick+" (tu)";if(Hosting)foreach(var w in wires)if(w.Greeted)yield return w.Name;if(host!=null)foreach(var g in ghosts.Values)yield return g.name;}
  public void Host(){
   Stop();Error=null;Hosting=true;steam?.Host();try{listener=new TcpListener(IPAddress.Any,Wire.Port);listener.Start(4);}catch(SocketException e){listener=null;if(steam==null||!steam.On){Hosting=false;Error="Porta "+Wire.Port+" non disponibile: "+e.SocketErrorCode;}}
  }
+ /// <summary>Cinque lettere sono un codice stanza Steam, il resto è un indirizzo di rete.</summary>
  public void Join(string address){
+  address=(address??"").Trim();if(steam!=null&&steam.On&&address.Length==5&&address.IndexOf('.')<0){Error="Cerco la stanza…";steam.Find(address);return;}
   if(dialing)return;Stop();Error=null;failed=null;dialed=null;dialing=true;
   new Thread(()=>{var c=new TcpClient();try{if(!c.ConnectAsync(address.Trim(),Wire.Port).Wait(5000))throw new TimeoutException();dialed=c;}
    catch(Exception e) when(e is AggregateException||e is SocketException||e is TimeoutException||e is ArgumentException||e is FormatException){c.Close();failed="Nessuna partita a questo indirizzo";}}){IsBackground=true}.Start();
@@ -80,7 +82,7 @@ public class Coop:MonoBehaviour {
  public void Command(string c)=>host?.Send("C;"+c);
  public void Announce(string s){foreach(var w in wires)if(w.Greeted)w.Send("N;"+s);}
  public void Positions(List<Vector3> list){foreach(var g in ghosts.Values)if(g.body)list.Add(g.body.transform.position);}
- public void Pins(List<Chart.Pin> list){foreach(var g in ghosts.Values)if(g.body)list.Add(new Chart.Pin{at=g.body.transform.position,color=new Color32(186,130,240,255),label=g.name});}
+ public void Pins(List<Chart.Pin> list){foreach(var g in ghosts.Values)if(g.body)list.Add(new Chart.Pin{at=g.body.transform.position,icon="m_socio",rank=2,color=new Color32(170,92,230,255),label=g.name});}
  static string F(float v)=>v.ToString("F2",CultureInfo.InvariantCulture);
  string Me(int id){var p=town.player.transform;return "P;"+id+";"+F(p.position.x)+";"+F(p.position.y)+";"+F(p.position.z)+";"+F(p.eulerAngles.y)+";"+town.look.Pack()+";"+town.nick;}
  void Place(string[] a){
@@ -119,7 +121,7 @@ public class Coop:MonoBehaviour {
   }
   float now=Time.unscaledTime;
   if(Online&&now>next){
-   next=now+.08f;
+   next=now+.08f;if(host!=null&&!town.Lobbying&&now>beat){beat=now+2;host.Send("K;");}
    if(host!=null&&!town.Lobbying)host.Send(Me(me));
    if(Hosting){if(!town.Lobbying){string p=Me(0);foreach(var w in wires)if(w.Greeted)w.Send(p);}if(now>state){state=now+.5f;string s="S;"+town.sim.Save();foreach(var w in wires)if(w.Greeted)w.Send(s);}}
   }

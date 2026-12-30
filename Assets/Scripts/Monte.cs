@@ -27,7 +27,7 @@ public class Monte:MonoBehaviour {
  }
  void Deal(){
   client=town.sim.Draw(draw);var npc=town.sim.Observe(client,draw.Next());
-  game=new Round(new Ledger(town.sim.Cash,npc.stake*3),npc,draw.Next()){window=1.05f*town.sim.Window};game.Enter();game.Next();game.Next();
+  game=new Round(new Ledger(town.sim.Cash,npc.stake*3),npc,draw.Next()){window=1.05f*town.sim.Window*(town.sim.Has("deck")?1.15f:1)};game.Enter();game.Next();game.Next();
   for(int i=0;i<3;i++)slots[i]=i;
   side=new Punters(draw);town.crowd.Gather(origin,Mathf.Min(12,town.sim.Audience-1+hype++));
   age=0;armed=-1;first=-1;busy=false;flash=0;face.Build(Look.Any(draw));face.gameObject.SetActive(true);guest.localPosition=new Vector3(1.9f,0,1.6f);
@@ -72,7 +72,7 @@ public class Monte:MonoBehaviour {
   float focus=game.npc.Focus(age);
   if(armed>=0){
    if(input.pulse){armed=-1;return;}
-   if(input.fire||Time.time-armed>game.window){game.Pulse(Time.time-armed,focus);armed=-1;flash=1.3f;feedback=game.Caught?"Ti ha visto la mano":"Lancio truccato riuscito";
+   if(input.fire||Time.time-armed>game.window){game.Pulse(Time.time-armed,focus);armed=-1;town.life.Wave(origin+new Vector3(0,.79f,0),game.Caught?new Color(1,.32f,.28f):new Color(.35f,1,.6f));flash=1.3f;feedback=game.Caught?"Ti ha visto la mano":"Lancio truccato riuscito";
     if(!game.Caught)MoveAce();else age=0;}
    return;
   }

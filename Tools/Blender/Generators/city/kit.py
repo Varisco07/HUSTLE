@@ -230,7 +230,7 @@ class Mesh:
         """Scritta estrusa leggibile da chi guarda verso +z."""
         c = bpy.data.curves.new('t', 'FONT')
         c.body, c.size, c.extrude, c.align_x, c.align_y = s, size, depth / 2, 'CENTER', 'CENTER'
-        c.resolution_u = 3
+        c.resolution_u = 6
         if font:
             c.font = font
         o = bpy.data.objects.new('t', c)
@@ -243,6 +243,25 @@ class Mesh:
 
     # --- uscita ------------------------------------------------------------------
     def build(self, mats):
+        # due facce opposte sugli stessi punti: la seconda riceve punti propri, appena scostati verso il suo lato
+        seen, twin, push = set(), {}, {}
+        for i, f in enumerate(self.f):
+            k = frozenset(tuple(round(c, 5) for c in self.v[v]) for v in f)
+            if k in seen and len(k) > 2:
+                q = [np.array(self.v[v]) for v in f[:3]]
+                nn = np.cross(q[2] - q[0], q[1] - q[0])
+                nn = nn / (np.linalg.norm(nn) or 1)
+                for v in f:
+                    if v not in twin:
+                        twin[v] = len(self.v)
+                        self.v.append(self.v[v])
+                        push[v] = np.zeros(3)
+                    push[v] = push[v] + nn
+                self.f[i] = tuple(twin[v] for v in f)
+            seen.add(k)
+        size = max(1e-3, max((max(p[i] for p in self.v) - min(p[i] for p in self.v) for i in range(3)), default=1)) if self.v else 1
+        for v, n in push.items():
+            self.v[twin[v]] = tuple(np.array(self.v[v]) + n / (np.linalg.norm(n) or 1) * min(.004, .0012 + size * .0002))
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([to_blender(p) for p in self.v], [], self.f)
         for s in self.slots:

@@ -570,22 +570,22 @@ def casino_royal():
 
 STY = [
     dict(wall='Wall0', frame='FrameGreen', shutters='FrameGreen', roof='hip', quoins=True),
-    dict(wall='Brick', frame='Frame', roof='flat', bay=True, shop=('LIBRERIA', 'Gold', 'FabricGreen'), base='Stone'),
+    dict(wall='Brick', frame='Frame', roof='flat', bay=True, base='Stone'),
     dict(wall='Wall2', frame='FrameBrown', shutters='FrameBrown', roof='gable', balcony=True),
-    dict(wall='Wall5', frame='Frame', roof='mansard', arch=.35, balcony=True, shop=('FIORI & CO', 'Red', 'FabricRed'), quoins=True),
-    dict(wall='BrickPale', frame='FrameBlue', roof='curve', arch=.4, shop=('TRATTORIA', 'Gold', 'FabricRed')),
+    dict(wall='Wall5', frame='Frame', roof='mansard', arch=.35, balcony=True, quoins=True),
+    dict(wall='BrickPale', frame='FrameBlue', roof='curve', arch=.4),
     dict(wall='Wall4', frame='Frame', roof='mansard', turret=1, arch=.3),
-    dict(wall='BrickDark', frame='Frame', roof='flat', balcony=True, shop=('BARBIERE', 'NeonRed', 'FabricBlue')),
+    dict(wall='BrickDark', frame='Frame', roof='flat', balcony=True),
     dict(wall='Wall3', frame='Frame', shutters='Teal', roof='hip', bay=True, tile='RoofTile'),
     dict(wall='Wall6', frame='FrameBrown', roof='curve', balcony=True, shutters='WoodDark'),
     dict(wall='Wall1', frame='Frame', shutters='FrameBlue', roof='gable', arch=.35),
     dict(wall='Wall7', frame='FrameBlue', shutters='FrameBlue', roof='gable'),
     dict(wall='Wall8', frame='Frame', roof='hip', shutters='Frame'),
     # i quattro del vicolo: stretti, vissuti, con bottega
-    dict(wall='Wall1', frame='FrameGreen', shutters='FrameGreen', roof='gable', balcony=True, base='Stone', shop=('OSTERIA', 'Gold', 'FabricRed')),
-    dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, arch=.35, shop=('LOTTO', 'NeonGold', 'FabricGreen')),
-    dict(wall='Wall3', frame='FrameBrown', shutters='WoodDark', roof='mansard', arch=.3, quoins=True, shop=('ROBIVECCHI', 'Cream', 'FabricBlue')),
-    dict(wall='BrickPale', frame='FrameGreen', roof='curve', balcony=True, shop=('FARMACIA', 'NeonGreen', 'FabricCream')),
+    dict(wall='Wall1', frame='FrameGreen', shutters='FrameGreen', roof='gable', balcony=True, base='Stone'),
+    dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, arch=.35),
+    dict(wall='Wall3', frame='FrameBrown', shutters='WoodDark', roof='mansard', arch=.3, quoins=True),
+    dict(wall='BrickPale', frame='FrameGreen', roof='curve', balcony=True),
 ]
 
 
@@ -775,6 +775,19 @@ def letters():
 
 def locali():
     out = venues()
+    # botteghe: tutte con interno vero
+    for name, w, d, fl, st, title, neon, floor, inner, seed, cloth in (
+            ('Osteria', 8, 8, 2, dict(wall='Wall1', frame='FrameGreen', shutters='FrameGreen', roof='gable', balcony=True, base='Stone'), 'OSTERIA', 'NeonGold', 'Parquet', 'Wall2', 31, 'FabricRed'),
+            ('Lotto', 8, 8, 2, dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, arch=.35), 'LOTTO', 'NeonGold', 'Tiles', 'Wall5', 32, 'FabricGreen'),
+            ('Robi', 8, 8, 2, dict(wall='Wall3', frame='FrameBrown', shutters='WoodDark', roof='mansard', arch=.3, quoins=True), 'ROBIVECCHI', 'Bulb', 'Parquet', 'Wall8', 33, 'FabricBlue'),
+            ('Farmacia', 8, 8, 2, dict(wall='BrickPale', frame='FrameGreen', roof='curve', balcony=True), 'FARMACIA', 'NeonGreen', 'Marble', 'Wall9', 34, 'FabricCream'),
+            ('Barber', 9, 9, 1, dict(wall='Wall7', frame='Frame', roof='flat', shutters='FrameBlue'), 'BARBIERE', 'NeonRed', 'TilesDark', 'Wall6', 35, 'FabricBlue')):
+        s = shell(name, w, d, fl, st, seed, floor=floor, inner=inner, doorw=1.5, dx=0)
+        signboard(s, title, 3.18, min(w - 1.2, len(title) * .52 + .6), neon, size=.5)
+        for q in (-1, 1):
+            awning(s, q * (w / 4 + .35), 2.8, w / 2 - 1.4, cloth, 'FabricCream', 1.0)
+        lamps(s, [(-w * .22, 2.6), (w * .22, 2.6), (0, 5.6)], 3.5)
+        out.append(s)
     for name, w, d, fl, st, title, neon, floor, inner, seed in (
             ('Market', 10, 10, 2, dict(wall='Wall6', frame='Green', roof='flat'), 'MINIMARKET', 'NeonGreen', 'Tiles', 'Wall9', 7),
             ('Cafe', 10.5, 10, 2, dict(wall='Wall0', frame='FrameBrown', roof='hip', shutters='FrameBrown', balcony=True), 'CAFFÈ LUNA', 'Bulb', 'Parquet', 'Wall2', 8),
