@@ -46,7 +46,9 @@ public sealed class Flow {
     if(Vector3.Dot(a,h)<=0&&Vector3.Dot(b,h)>0&&side>.6f&&side<3.8f&&(b-a).sqrMagnitude<9)u.Stops.Add(new Stop{S=i,Cross=g.cross,Phase=g.phase});
    }
   }
-  Units.Add(u);Place(u);return u;
+  // si parte dal primo tratto libero dell'anello
+  Place(u);for(int k=0;k<path.Length;k+=2){bool free=true;foreach(var o in Units)if((o.Position-u.Position).sqrMagnitude<(o.Length+u.Length)*(o.Length+u.Length)*.42f){free=false;break;}if(free)break;u.S=(u.S+2)%path.Length;Place(u);}
+  Units.Add(u);return u;
  }
  public static Vector3 At(Vector3[] p,float s){s%=p.Length;if(s<0)s+=p.Length;int i=(int)s;Vector3 a=p[i%p.Length];return a+(p[(i+1)%p.Length]-a)*(s-i);}
  void Place(Unit u){float h=u.Length*.3f;Vector3 a=At(u.Path,u.S+h),b=At(u.Path,u.S-h),d=a-b;u.Position=(a+b)*.5f;if(d.sqrMagnitude>.01f)u.Forward=d*(1/d.magnitude);}

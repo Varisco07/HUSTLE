@@ -43,3 +43,24 @@ Packages/com.rlabrecque.steamworks.net 2025.162.1, licenza MIT, dal repository u
 Marketing/TikTok/HUSTLE_trailer_tiktok.mp4 e HUSTLE_profilo.png: originali, generati da Tools/Video con modelli, città, musica ed effetti già registrati qui sopra. Sono scene costruite in Blender, non riprese dall'eseguibile. Font delle scritte [Bowlby One](https://fontsource.org/fonts/bowlby-one), copyright Vernon Adams, SIL OFL 1.1, in Tools/Video/Fonts con licenza. File fuori da Assets, Unity non li importa.
 Tools/Video/Voce: narratore sintetico, voci am_puck, am_fenrir, am_michael, af_bella, im_nicola e if_sara di Kokoro-82M, recitazione con pyworld (MIT) in recita.py, licenza Apache 2.0. Il modello non è incluso.
 Tools/Video/Fonts/TikTokSans.ttf: TikTok Sans, copyright TikTok Inc., SIL OFL 1.1, licenza accanto. Musica delle cartoline originale, scritta in cartoline_montaggio.py con gli strumenti di score.py.
+
+## 0.8
+Nuovi modelli originali: ponte, galleria, grotta, cinque botteghe, venticinque arredi d'interno, icone dei prodotti, simboli della mappa. Caratteri Nunito e Lilita One, licenza OFL, da google/fonts: testi in Assets/Fonts. Lato rimosso.
+
+## 0.9
+Rifatti: ponte, galleria, grotta, cascata, gru, yacht, edera, alberi, cespugli, parcheggio, porta, banconi, scaffali, divani, tavoli, stender. Nuovi: aiuole, gradini, schiuma. Tutti originali.
+
+## 0.10
+Nuovi o rifatti: ruota panoramica in tre pezzi, lavatrice col cestello, vetrina, pensilina, peschereccio, vaso, nuvole, scogliera, mano col telefono, sei gioielli, cibi da tenere in mano. Tutti originali.
+
+## 0.11
+Nuovi o rifatti: mazzo, ruota, panno e rulli stampati (felts.py), fiche, dado, leva, rotore, banchetto col nome, urna del lotto, edicola, abitacoli delle auto, sperone della galleria, presa della mano. Tutti originali. Caratteri Barlow Condensed e Semi Condensed, licenza OFL in Assets/Fonts/OFL-barlow.txt.
+
+## 0.12
+Nuovi o rifatti: scogliera con grotta, cascata, tre nuvole, lettino, magazzini della banchina, bougainvillea, baracconi e pennoni del luna park, barattolo, martello, zucchero filato, mela caramellata, mano in formato proprio, tre shader. Tutti originali.
+
+## 0.13
+Nuovi o rifatti: sperone roccioso in un solo volume, quattro bancarelle, oggetti da tenere in mano per ogni prodotto, tre pose della mano. Tutti originali.
+
+## 0.14
+Nuovi o rifatti: quattro bancarelle, cartone, carretto col telo, lattine piegate e schiacciate, sigaretta, pacchetto, aiuole, prati, galleria, muri e scale. Tutti originali.

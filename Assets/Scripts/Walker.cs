@@ -6,6 +6,8 @@ public class Walker : MonoBehaviour {
  public Camera eye;
  public float sensitivity=.11f;
  public bool seated,paused,driving;
+ /// <summary>Fermi ma liberi di guardarsi attorno: seduti, in cabina, a letto.</summary>
+ public bool gazing;
  bool held;
  /// <summary>Fotogramma in cui un pannello ha restituito il controllo: lo stesso Esc non apre la pausa.</summary>
  public int Released{get;private set;}=-1;
@@ -35,17 +37,20 @@ public class Walker : MonoBehaviour {
   eye.transform.localPosition=Vector3.up*Mathf.Lerp(1.65f,.42f,fall);eye.transform.localRotation=Quaternion.Euler(pitch*(1-fall)-18*fall,0,62*fall);
   if(down>1.95f){down=-1;body.height=1.8f;body.center=Vector3.up*.9f;}return true;
  }
+ /// <summary>Accovacciati, e altezza attuale degli occhi.</summary>
+ public bool Low{get;private set;}public float Height=>rise;
+ float rise=1.65f;public float pace=1;public bool Grounded{get;private set;}=true;public float Pitch=>pitch;
  public float Speed=>new Vector2(velocity.x,velocity.z).magnitude;
  void Start(){body=GetComponent<CharacterController>();body.minMoveDistance=0;}
  public System.Func<Controls> Read=Controls.Read;
  void Update(){
   var input=Read();
-  bool free=paused||seated||busy&&!driving;
+  bool free=paused||seated||busy&&!driving&&!gazing;
   Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;
   Cursor.visible=free;
   if(paused||seated||busy)return;
   if(Tumble(Time.deltaTime))return;
-  if(transform.position.y<-4)Teleport(new Vector3(0,.2f,-3),0);
+  if(transform.position.y<-4)Teleport(new Vector3(0,.2f,-20),0);
   if(returnAge>=0){
    returnAge+=Time.deltaTime;
    float t=Mathf.SmoothStep(0,1,returnAge/.33f);
@@ -57,14 +62,15 @@ public class Walker : MonoBehaviour {
   pitch=Mathf.Clamp(pitch-look.y,-85,85);
   eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
   bool low=input.low||Physics.CheckSphere(transform.position+Vector3.up*1.52f,.26f,1);
-  float height=low?1.16f:1.8f;
+  Low=low;float height=low?1.16f:1.8f;
   if(body.height!=height){
   body.height=height;
   body.center=Vector3.up*body.height/2;
   }
   float dt=Time.deltaTime;
-  eye.transform.localPosition=Vector3.MoveTowards(eye.transform.localPosition,Vector3.up*(body.height-.15f),dt*4);
-  Vector3 wish=transform.TransformDirection(new Vector3(input.move.x,0,input.move.y)).normalized*(low?2:input.sprint?6:3.6f);
+  rise=Mathf.MoveTowards(rise,body.height-.15f,dt*4);eye.transform.localPosition=Vector3.up*rise;
+  Grounded=body.isGrounded;
+  Vector3 wish=transform.TransformDirection(new Vector3(input.move.x,0,input.move.y)).normalized*(low?2:input.sprint?6:3.6f)*pace;
   float vy=body.isGrounded?(input.jump&&!low?5:-3):velocity.y;
   velocity.y=0; velocity=Vector3.MoveTowards(velocity,wish,23*dt);
   if(body.isGrounded&&(step-=velocity.magnitude*dt)<0){sound?.Invoke(0);step=1.65f;}

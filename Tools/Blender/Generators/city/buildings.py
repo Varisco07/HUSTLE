@@ -59,8 +59,12 @@ def window(M, cx, y0, w, h, frame, pane='Glass', trim='Stone', ar=0, shutters=No
                 M.box((x, y0 + .09 + i * .13, -.068), (w * .4, .035, .025), shutters, tilt=(24, 0))
     if box:
         M.box((cx, y0 + .1, -.26), (w * .92, .2, .22), 'WoodDark', .02)
-        for i in range(6):
-            M.ball((cx + (i - 2.5) * w * .15, y0 + .25 + rng.random() * .05, -.27), .11, rng.choice(['Leaf0', 'Leaf1', 'Pink', 'Red', 'Yellow']), 7, 5, .3, i)
+        # verde continuo e gerani tondi, non palline spigolose
+        L = w * .84
+        M.loft([[(cx + x, y0 + .19 + k * (.085 + .02 * m.sin(x * 23)) * m.sin(a) + .02, -.26 + k * .1 * m.cos(a)) for a in [q * TAU / 8 for q in range(8)]] for x, k in [(-L / 2 + L * i / 8, .35 if i in (0, 8) else 1) for i in range(9)]], 'Leaf0')
+        c = rng.choice(['Pink', 'Red', 'Yellow', 'White'])
+        for i in range(5):
+            M.ball((cx + (i - 2) * L * .21, y0 + .3 + .02 * (i % 2), -.3 - .03 * (i % 2)), (.055, .045, .055), c, 8, 6)
 
 
 def balcony(M, cx, y, w, rail='Iron', d=.95):
@@ -360,7 +364,8 @@ def house(name, w, d, floors, st, seed, sides='LR'):
     door(M, dx, dw, 2.5, st.get('door', 'WoodDark'), tr)
     with M.at(0, 0, d, 180):
         wall(M, w, g, [(0, 0, 1, 2.2, 0)], wm)
-        M.box((0, 1.1, .15), (1, 2.2, .08), 'Rust')
+        door(M, 0, 1, 2.2, 'WoodDark', tr, 1)
+        M.cyl((0, 2.75, -.05), (0, 2.75, -.28), .03, 'Iron', n=8); M.lathe((0, 2.52, -.28), [(.13, 0), (.1, .1), (.03, .2)], 'Iron', 14); M.ball((0, 2.53, -.28), .06, 'Bulb', 10, 7)
     for s in (-1, 1):
         with M.at(s * w / 2, 0, d / 2, -90 * s):
             holes = [(k * 3, 1.1, 1.1, 1.5, 0) for k in (-1, 0, 1)] if ('L' if s < 0 else 'R') in sides and d > 9 else []
@@ -372,10 +377,11 @@ def house(name, w, d, floors, st, seed, sides='LR'):
     M.box((0, g, -.02), (w + .1, .22, .2), tr, .04)
     upper(M, w, d, floors, g, st, rng, sides)
     M.solid((0, 4, d / 2), (w, 8, d))
+    M.box((0, -.9, d / 2), (w - .04, 1.8, d - .04), 'StoneDark')
     return M
 
 
-def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor='Tiles', inner='Wall9', parts=(), glass=True, dx=0):
+def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor='Tiles', inner='Wall9', parts=(), glass=True, dx=0, panel='WoodDark'):
     """Locale accessibile: pianterreno cavo con varco, pavimento, soffitto e tramezzi.
 
     parts: tramezzi (z, x del varco, larghezza del varco).
@@ -421,6 +427,22 @@ def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor
         M.box((s * (w / 2 - .26), height / 2, d / 2 + t / 2), (.12, height, d - t), inner)
         M.box((s * (w / 2 - .33), .1, d / 2), (.04, .2, d - .7), tr, .01)
         M.solid((s * (w / 2 - .16), height / 2, d / 2), (.32, height, d))
+    # fianchi e retro: zoccolo, lesene, finestre cieche con persiane e lampade a muro, non pareti vuote
+    lat = st.get('shutters') or 'WoodDark'
+    n = max(1, round((d - 1.6) / 3.4))
+    for s in (-1, 1):
+        with M.at(s * w / 2, 0, d / 2 + t / 2, -90 * s):
+            M.box((0, .3, -.03), (d - t, .6, .1), tr, .02); M.box((0, height - .3, -.03), (d - t, .16, .1), tr, .02)
+            for i in range(n + 1):
+                M.box((-(d - .9) / 2 + i * (d - .9) / n, height / 2, -.03), (.34, height - .1, .1), tr, .02)
+            for i in range(n):
+                x = -(d - .9) / 2 + (i + .5) * (d - .9) / n
+                M.box((x, 1.95, -.02), (1.3, 1.7, .06), tr, .02)
+                for q in (-1, 1):
+                    M.box((x + q * .29, 1.95, -.065), (.54, 1.5, .05), lat, .012)
+                    for k in range(9):
+                        M.box((x + q * .29, 1.32 + k * .155, -.1), (.44, .05, .02), lat)
+                M.box((x, 2.86, -.1), (1.5, .1, .24), tr, .02); M.box((x, 1.06, -.1), (1.44, .08, .22), tr, .02)
     M.box((0, height / 2, d - .1), (w, height, .2), wm)
     M.box((0, height / 2, d - .26), (w - .5, height, .12), inner)
     M.solid((0, height / 2, d - .16), (w, height, .32))
@@ -433,6 +455,31 @@ def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor
                 M.solid(((a + b) / 2, height / 2, .08), (b - a, height, .16))
             M.box((cx, 2.35, .08), (cw + .2, .1, .22), 'WoodDark', .015)
             M.solid((cx, 3, .08), (cw, 1.3, .16))
+    # boiserie, cimasa e cornice: lo stesso disegno in ogni locale, cambia solo il colore
+    end = parts[0][0] if parts else d - .32
+    if panel:
+        X = w / 2 - .32
+        for s in (-1, 1):
+            skin_ = lambda x, y, z, a, b, c, mt, q=0: M.box((s * (X - x), y, z), (a, b, c), mt, q)
+            L_ = end - .5
+            skin_(.02, .5, .42 + L_ / 2, .04, 1.0, L_, panel); skin_(.035, 1.02, .42 + L_ / 2, .07, .06, L_, panel, .018); skin_(.03, .09, .42 + L_ / 2, .06, .18, L_, panel, .015)
+            n = max(2, round(L_ / .8))
+            for i in range(n):
+                skin_(.045, .56, .42 + (i + .5) * L_ / n, .018, .66, L_ / n - .2, panel, .008)
+            skin_(.05, height - .27, .42 + L_ / 2, .1, .14, L_, 'Cream', .03)
+        gaps = [(-w / 2 + .34, w / 2 - .34)]
+        if parts:
+            _, cx, cw = parts[0]
+            gaps = [(-w / 2 + .34, cx - cw / 2 - .12), (cx + cw / 2 + .12, w / 2 - .34)]
+        for a, b in gaps:
+            if b - a < .3:
+                continue
+            c, L_ = (a + b) / 2, b - a
+            M.box((c, .5, end - .02), (L_, 1.0, .04), panel); M.box((c, 1.02, end - .035), (L_, .06, .07), panel, .018); M.box((c, .09, end - .03), (L_, .18, .06), panel, .015)
+            n = max(1, round(L_ / .8))
+            for i in range(n):
+                M.box((a + (i + .5) * L_ / n, .56, end - .045), (L_ / n - .2, .66, .018), panel, .008)
+        M.box((0, height - .27, end - .05), (w - .7, .14, .1), 'Cream', .03)
     M.box((0, height, -.02), (w + .12, .24, .22), tr, .04)
     if floors:
         upper(M, w, d, floors, height, st, rng, sides)
@@ -570,22 +617,22 @@ def casino_royal():
 
 STY = [
     dict(wall='Wall0', frame='FrameGreen', shutters='FrameGreen', roof='hip', quoins=True),
-    dict(wall='Brick', frame='Frame', roof='flat', bay=True, shop=('LIBRERIA', 'Gold', 'FabricGreen'), base='Stone'),
+    dict(wall='Brick', frame='Frame', roof='flat', bay=True, base='Stone'),
     dict(wall='Wall2', frame='FrameBrown', shutters='FrameBrown', roof='gable', balcony=True),
-    dict(wall='Wall5', frame='Frame', roof='mansard', arch=.35, balcony=True, shop=('FIORI & CO', 'Red', 'FabricRed'), quoins=True),
-    dict(wall='BrickPale', frame='FrameBlue', roof='curve', arch=.4, shop=('TRATTORIA', 'Gold', 'FabricRed')),
+    dict(wall='Wall5', frame='Frame', roof='mansard', arch=.35, balcony=True, quoins=True),
+    dict(wall='BrickPale', frame='FrameBlue', roof='curve', arch=.4),
     dict(wall='Wall4', frame='Frame', roof='mansard', turret=1, arch=.3),
-    dict(wall='BrickDark', frame='Frame', roof='flat', balcony=True, shop=('BARBIERE', 'NeonRed', 'FabricBlue')),
+    dict(wall='BrickDark', frame='Frame', roof='flat', balcony=True),
     dict(wall='Wall3', frame='Frame', shutters='Teal', roof='hip', bay=True, tile='RoofTile'),
     dict(wall='Wall6', frame='FrameBrown', roof='curve', balcony=True, shutters='WoodDark'),
     dict(wall='Wall1', frame='Frame', shutters='FrameBlue', roof='gable', arch=.35),
     dict(wall='Wall7', frame='FrameBlue', shutters='FrameBlue', roof='gable'),
     dict(wall='Wall8', frame='Frame', roof='hip', shutters='Frame'),
     # i quattro del vicolo: stretti, vissuti, con bottega
-    dict(wall='Wall1', frame='FrameGreen', shutters='FrameGreen', roof='gable', balcony=True, base='Stone', shop=('OSTERIA', 'Gold', 'FabricRed')),
-    dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, arch=.35, shop=('LOTTO', 'NeonGold', 'FabricGreen')),
-    dict(wall='Wall3', frame='FrameBrown', shutters='WoodDark', roof='mansard', arch=.3, quoins=True, shop=('ROBIVECCHI', 'Cream', 'FabricBlue')),
-    dict(wall='BrickPale', frame='FrameGreen', roof='curve', balcony=True, shop=('FARMACIA', 'NeonGreen', 'FabricCream')),
+    dict(wall='Wall1', frame='FrameGreen', shutters='FrameGreen', roof='gable', balcony=True, base='Stone'),
+    dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, arch=.35),
+    dict(wall='Wall3', frame='FrameBrown', shutters='WoodDark', roof='mansard', arch=.3, quoins=True),
+    dict(wall='BrickPale', frame='FrameGreen', roof='curve', balcony=True),
 ]
 
 
@@ -609,14 +656,14 @@ def back(M, w, z0, z1, n, h=3.7, neon='NeonPink'):
 def venues():
     """Attivita' di copertura: facciata pulita davanti, retro sempre piu' grande."""
     out = []
-    s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='Wall9', parts=[(8, 4.3, 1.05)])
+    s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='In7', parts=[(8, 4.3, 1.05)], panel='Teal')
     signboard(s, 'LAVANDERIA', 3.2, 6.4, 'NeonCyan', 'White', size=.6)
     s.cyl((4.6, 4.3, -.55), (4.6, 4.3, -.7), .75, 'White', n=28)
     s.cyl((4.6, 4.3, -.7), (4.6, 4.3, -.74), .52, 'NeonCyan', n=28)
     back(s, 12, 8.2, 13, 0, neon='NeonCyan')
     lamps(s, [(-3, 3), (3, 3), (-3, 6), (3, 6), (-2.5, 10.4), (2, 10.4)], 3.5)
     out.append(s)
-    s = shell('Garage', 14, 16, 0, dict(wall='BrickDark', frame='Yellow', roof='flat', base='BrickDark', trim='StoneDark'), 21, floor='TilesDark', inner='Wall9', parts=[(8, 5.2, 1.05)], height=4.4, doorw=3.4)
+    s = shell('Garage', 14, 16, 0, dict(wall='BrickDark', frame='Yellow', roof='flat', base='BrickDark', trim='StoneDark'), 21, floor='TilesDark', inner='In0', parts=[(8, 5.2, 1.05)], height=4.4, doorw=3.4, panel='Blue')
     s.box((0, 4.55, 8), (14.4, .3, 16.4), 'Tar', .05)
     for k in range(5):
         s.prism([(-7.1, 0), (-7.1 + .0, 1.5), (-4.3, 0)], 1 + k * 3, 3.6 + k * 3, 'Rust', 'z') if False else s.box((0, 4.95, 1.8 + k * 3), (13.6, .55, 1.2), 'Window' if k % 2 else 'Steel', .06)
@@ -625,21 +672,21 @@ def venues():
     back(s, 14, 8.2, 16, 1, 4.4, 'NeonGold')
     lamps(s, [(-3.5, 4), (3.5, 4), (-3.5, 11), (3, 11), (0, 14)], 4.2)
     out.append(s)
-    s = shell('Pizzeria', 15, 18, 1, dict(wall='Wall0', frame='FrameGreen', roof='hip', shutters='FrameGreen', balcony=True, arch=.3, base='Stone'), 22, floor='Tiles', inner='Wall3', parts=[(8, 5.6, 1.05)])
+    s = shell('Pizzeria', 15, 18, 1, dict(wall='Wall0', frame='FrameGreen', roof='hip', shutters='FrameGreen', balcony=True, arch=.3, base='Stone'), 22, floor='Tiles', inner='In1', parts=[(8, 5.6, 1.05)], panel='FrameGreen')
     signboard(s, 'PIZZERIA DA ALFIO', 3.2, 8.8, 'NeonRed', 'Cream', size=.62)
     for q in (-1, 1):
         awning(s, q * 4.1, 2.8, 5.4, 'FabricRed', 'FabricCream', 1.2)
     back(s, 15, 8.2, 18, 2, neon='NeonRed')
     lamps(s, [(-4, 3), (0, 3), (4, 3), (-4, 11), (0, 11), (4, 11), (-4, 15), (3, 15)], 3.5)
     out.append(s)
-    s = shell('Gym', 20, 17, 1, dict(wall='BrickPale', frame='Black', roof='curve', arch=.4, trim='StoneDark'), 23, height=4.6, floor='Parquet', inner='Wall5', parts=[(7, 8, 1.05)], doorw=2.4)
+    s = shell('Gym', 20, 17, 1, dict(wall='BrickPale', frame='Black', roof='curve', arch=.4, trim='StoneDark'), 23, height=4.6, floor='Parquet', inner='In0', parts=[(7, 8, 1.05)], doorw=2.4, panel='FabricRed')
     signboard(s, 'PALESTRA DEL CORSO', 3.75, 10, 'NeonRed', size=.72, h=.95)
     for x in (-8.6, 8.6):
         s.ball((x, 3.5, -.45), (.42, .5, .36), 'Red', 18, 12); s.cyl((x, 3.0, -.45), (x, 2.8, -.45), .3, 'White', n=16)
     back(s, 20, 7.2, 17, 3, 4.6, 'NeonGreen')
     lamps(s, [(-6, 3.5), (0, 3.5), (6, 3.5), (-6, 10), (0, 10), (6, 10), (-6, 14), (0, 14), (6, 14)], 4.4)
     out.append(s)
-    s = shell('Club', 20, 22, 1, dict(wall='Purple', frame='Gold', roof='flat', base='MarbleDark', trim='StoneDark'), 24, height=4.8, floor='MarbleDark', inner='Black', parts=[(8, 8, 1.05)], doorw=2.4)
+    s = shell('Club', 20, 22, 1, dict(wall='Purple', frame='Gold', roof='flat', base='MarbleDark', trim='StoneDark'), 24, height=4.8, floor='MarbleDark', inner='Black', parts=[(8, 8, 1.05)], doorw=2.4, panel=None)
     signboard(s, 'CLUB LUNA ROSSA', 3.9, 10.4, 'NeonPink', size=.82, h=1.1)
     s.cyl((0, 8.4, -.5), (0, 8.4, -.75), 1.6, 'NeonRed', n=40); s.cyl((.65, 8.65, -.5), (.65, 8.65, -.8), 1.35, 'Purple', n=40)
     for x in (-9.4, 9.4):
@@ -773,15 +820,31 @@ def letters():
     return out
 
 
+PANEL = dict(Osteria='Wood', Lotto='FrameBlue', Robi='WoodDark', Farmacia='Cream', Barber='Cream', Market='FrameGreen', Cafe='WoodDark', Pawn='WoodDark', Fashion='Cream', Jewel='Cream')
+
+
 def locali():
     out = venues()
+    # botteghe: tutte con interno vero
+    for name, w, d, fl, st, title, neon, floor, inner, seed, cloth in (
+            ('Osteria', 8, 8, 2, dict(wall='Wall1', frame='FrameGreen', shutters='FrameGreen', roof='gable', balcony=True, base='Stone'), 'OSTERIA', 'NeonGold', 'Parquet', 'In5', 31, 'FabricRed'),
+            ('Lotto', 8, 8, 2, dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, arch=.35), 'LOTTO', 'NeonGold', 'Tiles', 'In0', 32, 'FabricGreen'),
+            ('Robi', 8, 8, 2, dict(wall='Wall3', frame='FrameBrown', shutters='WoodDark', roof='mansard', arch=.3, quoins=True), 'ROBIVECCHI', 'Bulb', 'Parquet', 'In6', 33, 'FabricBlue'),
+            ('Farmacia', 8, 8, 2, dict(wall='BrickPale', frame='FrameGreen', roof='curve', balcony=True), 'FARMACIA', 'NeonGreen', 'Marble', 'In7', 34, 'FabricCream'),
+            ('Barber', 9, 9, 1, dict(wall='Wall7', frame='Frame', roof='flat', shutters='FrameBlue'), 'BARBIERE', 'NeonRed', 'TilesDark', 'In8', 35, 'FabricBlue')):
+        s = shell(name, w, d, fl, st, seed, floor=floor, inner=inner, doorw=1.5, dx=0, panel=PANEL[name])
+        signboard(s, title, 3.18, min(w - 1.2, len(title) * .52 + .6), neon, size=.5)
+        for q in (-1, 1):
+            awning(s, q * (w / 4 + .35), 2.8, w / 2 - 1.4, cloth, 'FabricCream', 1.0)
+        lamps(s, [(-w * .22, 2.6), (w * .22, 2.6), (0, 5.6)], 3.5)
+        out.append(s)
     for name, w, d, fl, st, title, neon, floor, inner, seed in (
-            ('Market', 10, 10, 2, dict(wall='Wall6', frame='Green', roof='flat'), 'MINIMARKET', 'NeonGreen', 'Tiles', 'Wall9', 7),
-            ('Cafe', 10.5, 10, 2, dict(wall='Wall0', frame='FrameBrown', roof='hip', shutters='FrameBrown', balcony=True), 'CAFFÈ LUNA', 'Bulb', 'Parquet', 'Wall2', 8),
-            ('Pawn', 10.5, 10, 2, dict(wall='BrickPale', frame='Black', roof='flat', arch=.35), 'BANCO DEI PEGNI', 'NeonGold', 'Parquet', 'Wall8', 9),
-            ('Fashion', 10, 10, 3, dict(wall='Wall7', frame='Black', roof='mansard', arch=.35, quoins=True), 'ELEGANZA', 'NeonPink', 'Marble', 'Wall9', 10),
-            ('Jewel', 8, 10, 3, dict(wall='Wall5', frame='Gold', roof='curve', balcony=True), 'GIOIELLI', 'NeonCyan', 'MarbleDark', 'Wall5', 11)):
-        s = shell(name, w, d, fl, st, seed, floor=floor, inner=inner, parts=[(7.6, w * .28, 1)] if name in ('Market', 'Cafe') else ())
+            ('Market', 10, 10, 2, dict(wall='Wall6', frame='Green', roof='flat'), 'MINIMARKET', 'NeonGreen', 'Tiles', 'In0', 7),
+            ('Cafe', 10.5, 10, 2, dict(wall='Wall0', frame='FrameBrown', roof='hip', shutters='FrameBrown', balcony=True), 'CAFFÈ LUNA', 'Bulb', 'Parquet', 'In1', 8),
+            ('Pawn', 10.5, 10, 2, dict(wall='BrickPale', frame='Black', roof='flat', arch=.35), 'BANCO DEI PEGNI', 'NeonGold', 'Parquet', 'In2', 9),
+            ('Fashion', 10, 10, 3, dict(wall='Wall7', frame='Black', roof='mansard', arch=.35, quoins=True), 'ELEGANZA', 'NeonPink', 'Marble', 'In3', 10),
+            ('Jewel', 8, 10, 3, dict(wall='Wall5', frame='Gold', roof='curve', balcony=True), 'GIOIELLI', 'NeonCyan', 'MarbleDark', 'In4', 11)):
+        s = shell(name, w, d, fl, st, seed, floor=floor, inner=inner, parts=[(7.6, w * .28, 1)] if name in ('Market', 'Cafe') else (), panel=PANEL[name])
         signboard(s, title, 3.18, min(w - 1.5, len(title) * .52 + .6), neon, size=.5)
         if name in ('Cafe', 'Market', 'Fashion'):
             c = {'Cafe': 'FabricGreen', 'Market': 'FabricRed', 'Fashion': 'FabricDark'}[name]
@@ -790,7 +853,7 @@ def locali():
         lamps(s, [(a * w * .24, b) for a in (-1, 1) for b in (2.8, 6)], 3.5)
         out.append(s)
     # concessionaria: salone basso con pensilina curva
-    s = shell('Cars', 17, 12, 0, dict(wall='White', frame='Steel', roof='flat'), 12, height=4.4, floor='TilesDark', inner='Wall9', doorw=3.6)
+    s = shell('Cars', 17, 12, 0, dict(wall='White', frame='Steel', roof='flat'), 12, height=4.4, floor='TilesDark', inner='In0', doorw=3.6, panel=None)
     s.box((0, 4.5, 6), (17.3, .3, 12.3), 'White', .1)
     prof = [(-3, 4.7), (-2.6, 5.2), (-1, 5.5), (2, 5.3), (6, 4.9), (12, 4.6), (12, 4.45), (-2.6, 4.45)]
     s.prism(prof, -9, 9, 'Red', 'x')

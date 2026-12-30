@@ -62,7 +62,7 @@ public static class Fate {
   new Dilemma{Id="valigia",Who=Tale.Gino,Title="La valigia",Text="Un tipo mi ha lasciato una valigia e non è più tornato. È pesante. Fa tic tac, ma piano.",A="Aprila",B="Nel fiume",When=s=>s.Day>2,
    Left=(s,r)=>{int k=r.Next(3);s.Give(k==0?"cash":k==1?"loot":"heat",k==0?350:k==1?200:12);return k==0?"Contanti e una sveglia. Il tipo doveva alzarsi presto.":k==1?"Orologi. Centinaia di orologi.":"Era dell'ispettrice. Un test. Non l'avete passato.";},Right=(s,r)=>{s.Give("heat",-3);return "Galleggia. Naturalmente galleggia.";}}};
  public static readonly Dare[] Dares={
-  new Dare{Key="won",Need=4,Money=60,Text="Vinci 4 mani"},new Dare{Key="won",Need=8,Money=140,Text="Vinci 8 mani"},new Dare{Key="streak3",Need=1,Money=90,Text="Vinci 3 mani di fila"},new Dare{Key="side",Need=150,Money=80,Text="Incassa $150 dalla folla"},
+  new Dare{Key="won",Need=4,Money=60,Text="Vinci 4 mani"},new Dare{Key="won",Need=8,Money=140,Text="Vinci 8 mani"},new Dare{Key="streak3",Need=1,Money=90,Text="Vinci 3 mani di fila"},new Dare{Key="side",Need=60,Money=50,Text="Incassa $60 dalla folla"},
   new Dare{Key="can",Need=8,Money=30,Text="Raccogli 8 lattine"},new Dare{Key="job",Need=2,Money=110,Text="Completa 2 consegne"},new Dare{Key="taxi",Need=2,Money=140,Text="Porta a destinazione 2 clienti"},new Dare{Key="coffee",Need=2,Money=25,Text="Bevi 2 caffè"},
   new Dare{Key="rob",Need=1,Money=120,Text="Metti a segno un colpo"},new Dare{Key="luck",Need=3,Money=90,Text="Vinci 3 puntate al Royal"},new Dare{Key="rich",Need=1,Money=130,Text="Spenna un riccone"},new Dare{Key="clean",Need=5,Money=100,Text="Vinci 5 mani senza farti scoprire"}};
  public static readonly District[] Districts={

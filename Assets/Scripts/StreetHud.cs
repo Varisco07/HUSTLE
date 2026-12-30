@@ -9,7 +9,7 @@ public partial class Street {
   if(player.paused||fade>.01f){Menu(w,h);return;}
   if(!player.seated){
    if(!player.busy&&!player.Down){Ui.Panel(c-3.5f,h/2-3.5f,7,7,new Color(0,0,0,.35f),4);Ui.Panel(c-2.5f,h/2-2.5f,5,5,Ui.Ivory,3);}
-   if(near&&!player.busy)Screens.Prompt("E","Apri il banco: raduna gente");return;
+   if(near&&!player.busy)Screens.Prompt("E","Apri il carretto: raduna gente");return;
   }
   var p=game.State;bool lost=game.Caught||game.Pick==game.Die,end=p==Phase.ReactToResult,choosing=p==Phase.ChooseCup,play=p==Phase.FollowCups;
   // chi hai davanti e quanto c'è sul tavolo
@@ -34,7 +34,7 @@ public partial class Street {
   }
   if(p==Phase.PlaceBet){
    if(game.Bet==0)Say("Servono contanti: raccogli lattine in giro, poi torna",Ui.Amber);
-   else{Say(npc.stake>Offer?GuestName+" ci pensa, poi annuisce":GuestName+" mette sul tavolo "+Ui.Money(game.Bet),Ui.Ivory);Row(("A",none),("D","Tratta"),("S","Un altro cliente"),("E","Accetta "+Ui.Money(game.Bet)));}
+   else{Say(npc.stake>Offer?GuestName+" ci pensa, poi annuisce":GuestName+" mette sul tavolo "+Ui.Money(game.Bet),Ui.Ivory);if(Pitched)Row(("A",none),("D","Tratta"),("E","Accetta "+Ui.Money(game.Bet)));else Row(("A",none),("D","Tratta"),("S","Un altro cliente"),("E","Accetta "+Ui.Money(game.Bet)));}
   }
   if(play){
    if(age<1.1f)Say("Guarda bene dov'è il dado",Ui.Ivory);

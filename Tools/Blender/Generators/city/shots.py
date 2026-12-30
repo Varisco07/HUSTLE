@@ -3,15 +3,27 @@
 python shots.py assemble /percorso/citta.blend
 python shots.py /percorso/citta.blend nome [nome...]
 """
-import json, math as m, pathlib, sys
+import json, math as m, os, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bpy
-import preview, surfaces
+from mathutils import Vector
+import preview, surfaces, terrain
 from kit import to_blender
 
 P = surfaces.P
 OUT = P / 'Tools/Blender/Previews/City'
-VIEWS = {  # occhio, mira, campo, sole/notte
+VIEWS = {'n_prato': ((-18, 5.9, 49.5), (-30, 4.6, 58), 74, 0), 'n_appr': ((101, 6.6, 27), (101, 5, 40), 60, 0), 'n_belv': ((180, 6.8, 6), (188, 5.6, -6), 74, 0), 'k_ruota': ((198.4, 6.8, 41.5), (203.4, 5.6, 45), 74, 0), 'n_tunnel': ((84, 5.9, 63.5), (112, 6.4, 67), 70, 1),
+         'm_parco': ((-7, 1.8, 37), (-12, 2.6, 47), 74, 0), 'm_parco2': ((-6, 5.8, 50), (-11, 3, 42), 74, 0), 'm_belv': ((184.5, 1.8, -17), (191, 2.6, -6), 74, 0), 'm_belv2': ((185, 6.8, -2), (190.5, 3.4, -9), 74, 0),
+         'm_canale': ((133.6, 1.8, 41), (139.6, 2.4, 32), 74, 0), 'm_canale2': ((143, 6.8, 33), (138, 3.4, 30), 74, 0), 'm_quay': ((137.4, 1.8, -20), (140.4, 1.2, -9), 74, 0), 'm_quay2': ((137, 1.8, 44), (139, 3, 52), 74, 0), 't_ovest': ((66, 6, 65), (80, 7.4, 66), 66, 0),
+         'c_piazza': ((193.6, 6.9, 33), (193.6, 7.4, 50), 80, 0), 'c_alto': ((176, 26, 28), (196, 6, 47), 66, 0), 'c_merc': ((194.5, 6.85, 50.5), (190.5, 6.3, 57), 74, 0), 'c_royal': ((200.5, 6.9, 63), (190, 7, 42), 80, 0),
+         'z0': ((-45.242, 1.7600000000000002, -10.489), (-45.952000000000005, 1.8399999999999999, -8.652000000000001), 74, 0), 'z1': ((-31.6, 1.7600000000000002, 37.62), (-31.59, 1.8399999999999999, 37.629999999999995), 74, 0), 'z2': ((37.1, 1.7600000000000002, -8.0), (37.91, 1.8399999999999999, -7.99), 74, 0), 'z3': ((50.099, 5.747, 59.901), (50.108999999999995, 5.756, 58.223), 74, 0), 'z4': ((154.1, 4.666, -0.274), (154.10999999999999, 3.8529999999999998, -6.264), 74, 0), 'z5': ((228.27, 2.9400000000000004, -11.868), (226.00799999999998, 2.05, -19.121), 74, 0), 'z6': ((241.863, 6.76, 41.806), (240.553, 6.84, 44.562999999999995), 74, 0), 'z7': ((161.5, 6.76, 72.1), (187.41, 6.84, 72.10900000000001), 74, 0),
+         'r_grotta': ((104, 5.2, 25.5), (101, 1.2, 40), 62, 0), 'r_archi': ((133.4, 1.75, 5), (140, 1.6, 8.5), 70, 0), 'r_giostra': ((190.2, 6.8, -4), (192.6, 6.7, 8), 74, 0),
+         'r_scala': ((-10.6, 2.6, 39.4), (-6.5, 3.6, 46), 70, 0), 'r_cascata': ((86, 3.2, -30), (87, 5, -62), 62, 0), 'r_cascata2': ((100, 1.7, -40), (88, 4, -60), 66, 0), 'r_baia': ((118, 6.6, 20), (92, 6, 47), 74, 0), 'r_terrazza': ((190, 6.8, -3), (190, 7.4, 14), 78, 0), 'r_terrazza2': ((190, 6.8, 20), (190, 7, 4), 78, 0), 'r_molo': ((133, 1.7, -14), (138, 1.2, 0), 74, 0), 'r_cielo': ((30, 2, 22), (60, 14, 30), 80, 0),
+         'q_club': ((179, 6.6, 36), (180, 8, 34), 80, 0), 'q_rupe': ((72.4, 3.9, 44), (84, 3.4, 47), 78, 0), 'q_rupe2': ((66, 6, 58), (76, 8, 56), 82, 0), 'q_auto': ((-15.5, 1.7, 21.5), (-12, 1, 24), 50, 0), 'q_lotto': ((-9.6, 1.75, -7.4), (-11.4, 1.1, -5.6), 62, 0), 'q_est': ((141, 6.6, 58), (127, 8, 72), 78, 0), 'q_ponteR': ((146, 6.5, 24), (120, 4.4, 21), 60, 0), 'q_edicola': ((132.6, 1.7, 42), (136, 1.4, 42), 62, 0), 'q_vicolo': ((0, 1.7, -7), (0, 1.5, 3), 62, 0), 'q_royal': ((188.6, 6.9, 84.6), (189, 6.2, 90), 74, 0),
+         'n_club': ((157, 6.8, 40), (163, 7.6, 46), 74, 0), 'n_ponte': ((118, 5.6, 21), (142, 6.6, 23), 66, 0), 'n_bus': ((-24, 1.75, 22), (-19.6, 1.4, 17), 56, 0), 'n_jewel': ((32, 1.75, 31.2), (32, 1.1, 37), 84, 0), 'n_gym': ((18, 1.75, 31.4), (19, 1.2, 36), 84, 0), 'n_scoglio': ((104, 1, 30), (96, 4, 48), 70, 0), 'n_scala': ((197, 1.75, -14), (190, 3, -8), 62, 0), 'n_van': ((175, 1.7, 22), (182, 1.2, 30), 60, 0), 'n_retro': ((20, 1.75, -4), (18.4, 2.4, 4), 66, 0), 'n_ruota': ((131, 1.75, -4), (137, 7, 8.6), 76, 0),
+         'volo_borgo': ((-70, 62, -62), (10, 0, 36), 56, 0), 'volo_riva': ((92, 62, -74), (196, 0, 22), 60, 0), 'volo_collina': ((214, 50, -30), (292, 8, 36), 56, 0), 'cascata': ((97, 2.6, -30), (90, 4, -62), 60, 0), 'gru': ((131, 1.8, -12), (121, 8, -27), 74, 0), 'yacht': ((131, 3, 18), (117, .6, 12), 52, 0), 'corso2': ((-34, 1.75, 21), (-10, 3, 20), 66, 0), 'viale2': ((1.5, 1.75, 30), (0, 9, 80), 66, 0), 'grotta': ((4, 1.75, -24), (0, 2.6, -40), 66, 0), 'grotta_in': ((0, 1.75, -41), (0, 1.5, -50), 80, 0), 'avenue': ((152, 6.8, 20), (190, 7.5, 27), 66, 0), 'belvedere': ((199, 8.6, 10), (150, 1, -40), 66, 0), 'porto2': ((160, 1.75, -32), (188, 4, -20), 66, 0), 'passeggiata': ((134, 1.75, 45), (134, 3, 10), 66, 0), 'colle2': ((276, 8.4, 6), (292, 17, 30), 64, 0), 'parco2': ((-6, 5.8, 63), (-26, 4.4, 52), 66, 0), 'scale': ((-11, 1.75, 35), (-13, 5, 52), 66, 0),
+         'i_market': ((-29, 1.75, 11.6), (-31.6, 1.2, 7), 84, 0), 'i_cafe': ((-9.6, 1.75, 11.8), (-11.6, 1.2, 7), 84, 0), 'i_pawn': ((10.7, 1.75, 11.8), (10.9, 1.2, 6), 84, 0), 'i_fashion': ((30.6, 1.75, 11.8), (30.8, 1.2, 6), 84, 0), 'i_osteria': ((-7, 1.75, .6), (-12, 1.1, 0), 84, 0), 'i_laundry': ((-28, 1.75, 31.6), (-31, 1.1, 36), 84, 0),
+           # occhio, mira, campo, sole/notte
     'banco': ((0, 1.39, -1.1), (0, 1.17, -.1), 55, 0), 'aerea': ((-95, 74, -70), (4, 0, 34), 50, 0), 'porto': ((226, 9, 60), (276, 2, 24), 62, 0), 'riva': ((214, 7, 190), (276, 7, 238), 62, 0), 'colle': ((4, 3.4, 226), (24, 6, 262), 66, 0), 'palace': ((293, 5, 212), (293, 7.6, 246), 60, 1), 'strada': ((130, 2.6, 21), (232, 4, 24), 58, 0), 'lago': ((70, 26, 20), (190, 0, 140), 62, 0), 'palace1': ((281, 6.4, 262), (302, 5.2, 246), 74, 0), 'officina': ((250, 1.75, 5.2), (259, .9, -1), 74, 0), 'vicolo': ((-1.2, 1.75, -8.6), (.4, 2.9, 12), 64, 0),
     'corso': ((-41, 1.75, 17), (0, 3, 25), 62, 0), 'royal': ((-5.6, 1.75, 50), (0, 7, 80), 60, 0),
     'parco': ((-9, 1.8, 58.5), (-24, 1.5, 50), 62, 0), 'caverna': ((0, 1.75, -40.5), (0, 1.3, -50), 70, 0),
@@ -97,9 +109,19 @@ if sys.argv[1] == 'assemble':
         if i['model']:
             put(i['model'], i['x'], i['y'] + (4.3 if i['model'] == 'Chandelier' else 0), i['z'], i['r'])
     for i, l in enumerate(d['loops']):
-        for k, n in enumerate(('CarSedan', 'CarTaxi', 'CarSport', 'CarClassic')[:4 if i in (8, 9) else 2]):
+        for k, n in enumerate(('CarSedan', 'CarTaxi', 'CarClassic')[:2]):
             a, b = l['p'][(k * 37 + i * 11) % len(l['p'])], l['p'][(k * 37 + i * 11 + 1) % len(l['p'])]
-            put(n, a['x'], 0, a['z'], m.degrees(m.atan2(b['x'] - a['x'], b['z'] - a['z'])))
+            put(n, a['x'], terrain.base(a['x'], a['z']), a['z'], m.degrees(m.atan2(b['x'] - a['x'], b['z'] - a['z'])))
+    for i in d['items']:
+        if i['m'] == 'FerrisWheel':
+            put('FerrisRim', i['x'], i['y'] + 13 * i['s'], i['z'], i['r'], i['s'])
+            for k in range(12):
+                a, q = m.radians(k * 30 + 8), m.radians(i['r'])
+                u = 11 * i['s'] * m.cos(a)
+                put('FerrisCabin', i['x'] + u * m.cos(q), i['y'] + (13 + 11 * m.sin(a)) * i['s'], i['z'] - u * m.sin(q), i['r'], i['s'])
+        elif i['m'] == 'Washer':
+            q = m.radians(i['r'])
+            put('Drum', i['x'] - .27 * m.sin(q), i['y'] + .47, i['z'] - .27 * m.cos(q), i['r'])
     # moduli del vicolo gia' in scena
     for i in (-1, 1):
         for j in range(-2, 3):
@@ -119,6 +141,12 @@ if sys.argv[1] == 'assemble':
         o = bpy.data.objects.new('night' if l['night'] else 'room', q)
         o.location = to_blender((l['x'], l['y'], l['z']))
         bpy.context.scene.collection.objects.link(o)
+    use, one = {}, {}
+    for i in d['items'] + d['parked'] + [q for q in ({'m': k['model']} for k in d['mounts']) if q['m']]:
+        if i['m'] not in one:
+            one[i['m']] = sum(len(p.vertices) - 2 for o in bpy.data.collections[i['m']].objects if o.type == 'MESH' for p in o.data.polygons)
+        use[i['m']] = use.get(i['m'], 0) + one[i['m']]
+    print('TRIANGOLI', sum(use.values()), [(k, v, one[k]) for k, v in sorted(use.items(), key=lambda q: -q[1])[:26]])
     bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2], compress=False)
     sys.exit(0)
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
@@ -130,8 +158,16 @@ for n in sys.argv[2:]:
             bpy.data.objects.remove(o)
         elif o.name.startswith('night'):
             o.hide_render = not night
-    if night:
-        preview.stage((30, 40), .12, (.05, .07, .16), .55, 20)
+    # BOZZA=raggio: provini rapidi, si disegna solo cio' che sta entro quella distanza
+    draft = float(os.environ.get('BOZZA', 0))
+    if draft:
+        eye = Vector(to_blender(e))
+        for o in bpy.data.objects:
+            if o.type in ('EMPTY', 'MESH') and not o.name.startswith(('Ground', 'Country', 'Tunnel', 'Mountains')):
+                o.hide_render = (o.matrix_world.translation - eye).length > draft and o.matrix_world.translation.length > .1
+        preview.stage((33, 38), 3.4, samples=5, size=(720, 405))
+    elif night:
+        preview.stage((30, 40), .12, (.05, .07, .16), .55, 12, (960, 540))
     else:
-        preview.stage((33, 38), 3.4, samples=14)
+        preview.stage((33, 38), 3.4, samples=9, size=(960, 540))
     preview.shot(OUT / f'{n}.png', e, t, f)

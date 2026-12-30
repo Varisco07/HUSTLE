@@ -21,6 +21,8 @@ class Mesh:
         self.v, self.f, self.mat, self.smooth, self.uv = [], [], [], [], []
         self.slots = []
         self.solids = []
+        self.ghosts = []
+        self.skin, self.hull = False, []   # facce che fanno anche da collisione
         self.stack = [(0, 0, 0, 0, 1)]
 
     # --- trasformazioni locali -------------------------------------------------
@@ -73,6 +75,8 @@ class Mesh:
         s = self.slot(mat)
         for k, f in enumerate(faces):
             self.f.append(tuple(base + i for i in f))
+            if self.skin:
+                self.hull.append(self.f[-1])
             self.mat.append(s)
             self.smooth.append(smooth if isinstance(smooth, bool) else smooth[k])
             self.uv.append(uvs[k] if uvs else None)
@@ -176,10 +180,46 @@ class Mesh:
                    for c, q in ((a, r), (b, r2))], mat, caps=caps)
 
     def tube(self, pts, r, mat, n=8):
-        for a, b in zip(pts, pts[1:]):
-            self.cyl(a, b, r, mat, n=n)
-        for p in pts[1:-1]:
-            self.ball(p, r * 1.04, mat, 8, 5)
+        """Superficie continua lungo una spezzata: niente giunture a vista."""
+        P = [np.array(p, float) for p in pts]
+        P = [p for i, p in enumerate(P) if i == 0 or np.linalg.norm(p - P[i - 1]) > 1e-5]
+        if len(P) < 2:
+            return
+        loop = len(P) > 3 and np.linalg.norm(P[0] - P[-1]) < 1e-4
+        D = [(b - a) / np.linalg.norm(b - a) for a, b in zip(P, P[1:])]
+        T, W = [], []
+        for i in range(len(P)):
+            a, b = D[i - 1] if i else D[-1] if loop else D[0], D[i] if i < len(D) else D[0] if loop else D[-1]
+            t = a + b
+            k = np.linalg.norm(t)
+            t = t / k if k > .2 else b
+            T.append(t); W.append(min(1.5, 1 / max(.5, float(np.dot(t, b)))))
+        u = np.cross(T[0], [0, 1, 0] if abs(T[0][1]) < .9 else [1, 0, 0])
+        u /= np.linalg.norm(u)
+        rings = []
+        for p, t, w in zip(P, T, W):
+            u = u - t * np.dot(u, t)
+            u /= np.linalg.norm(u) or 1
+            v = np.cross(t, u)
+            rings.append([tuple(p + r * w * (u * m.cos(i * TAU / n) + v * m.sin(i * TAU / n))) for i in range(n)])
+        if loop:
+            # il giro si chiude sullo stesso anello: si sceglie lo sfasamento che torce di meno
+            a, b = np.array(rings[0]), np.array(rings[-1])
+            k = min(range(n), key=lambda s: ((np.roll(a, -s, 0) - b) ** 2).sum())
+            rings[-1] = [tuple(q) for q in np.roll(a, -k, 0)]
+        self.loft(rings, mat, caps=not loop)
+
+    def soft(self, p, size, mat, e=.32, n=30, k=16, tilt=0):
+        """Volume imbottito: cuscini, sedute, elettrodomestici. e = quanto e' squadrato (1 = ovale)."""
+        f = lambda c, q: m.copysign(abs(c) ** q, c)
+        v, c0, s0 = [], m.cos(m.radians(tilt)), m.sin(m.radians(tilt))
+        for j in range(k + 1):
+            a = -m.pi / 2 + m.pi * j / k
+            for i in range(n):
+                b = i * TAU / n
+                x, y, z = size[0] / 2 * f(m.cos(a), e) * f(m.cos(b), e), size[1] / 2 * f(m.sin(a), e), size[2] / 2 * f(m.cos(a), e) * f(m.sin(b), e)
+                v.append((p[0] + x, p[1] + y * c0 - z * s0, p[2] + y * s0 + z * c0))
+        self.add(v, [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(k) for i in range(n)], mat, True)
 
     def lathe(self, p, prof, mat, n=20, arc=TAU):
         """prof: (raggio, altezza) dal basso. Verticale."""
@@ -230,7 +270,7 @@ class Mesh:
         """Scritta estrusa leggibile da chi guarda verso +z."""
         c = bpy.data.curves.new('t', 'FONT')
         c.body, c.size, c.extrude, c.align_x, c.align_y = s, size, depth / 2, 'CENTER', 'CENTER'
-        c.resolution_u = 3
+        c.resolution_u = 6
         if font:
             c.font = font
         o = bpy.data.objects.new('t', c)
@@ -242,7 +282,67 @@ class Mesh:
         bpy.data.meshes.remove(me)
 
     # --- uscita ------------------------------------------------------------------
+    def part(self, gap=.0065, near=.0045):
+        """Due facce di materiali diversi sullo stesso piano sfarfallano: la piu' piccola viene rialzata di pochi millimetri."""
+        if len(self.f) > 40000 or len(self.slots) < 2:
+            return
+        from shapely.geometry import Polygon
+        V = np.array(self.v)
+        bins = {}
+        for i, f in enumerate(self.f):
+            q = V[list(f)]
+            n = np.cross(q[1] - q[0], q[2] - q[0]) if len(f) < 5 else sum(np.cross(q[k] - q[0], q[k + 1] - q[0]) for k in range(1, len(f) - 1))
+            a = np.linalg.norm(n)
+            if a < 2e-3:
+                continue
+            n = -n / a          # verso l'esterno, in assi Unity
+            k = int(np.argmax(abs(n)))
+            bins.setdefault((*np.round(n, 2), round(float(n @ q.mean(0)) / .03)), []).append((i, float(n @ q.mean(0)), q, k, a, n, q.min(0) + .001, q.max(0) - .001))
+        push = {}
+        for key, L in bins.items():
+            R = L + bins.get((*key[:3], key[3] + 1), [])
+            for x, A in enumerate(L):
+                for B in R[x + 1:]:
+                    if self.mat[A[0]] == self.mat[B[0]] or abs(A[1] - B[1]) > near or (A[7] < B[6]).any() and any(A[7][c] < B[6][c] for c in range(3) if c != A[3]) or any(B[7][c] < A[6][c] for c in range(3) if c != A[3]):
+                        continue
+                    ax = [c for c in range(3) if c != A[3]]
+                    try:
+                        if Polygon(A[2][:, ax]).buffer(0).intersection(Polygon(B[2][:, ax]).buffer(0)).area < .0015:
+                            continue
+                    except Exception:
+                        continue
+                    up, low = (A, B) if A[4] < B[4] * .999 else (B, A)
+                    k = low[1] + gap - up[1]
+                    if k > push.get(up[0], (0,))[0]:
+                        push[up[0]] = (k, up[5])
+        moved = {}
+        for i, (k, n) in push.items():
+            for v in self.f[i]:
+                if k > moved.get(v, 0):
+                    moved[v] = k
+                    self.v[v] = tuple(V[v] + n * k)
+
     def build(self, mats):
+        self.part(); self.part(.0052, .0035)
+        # due facce opposte sugli stessi punti: la seconda riceve punti propri, appena scostati verso il suo lato
+        seen, twin, push = set(), {}, {}
+        for i, f in enumerate(self.f):
+            k = frozenset(tuple(round(c, 5) for c in self.v[v]) for v in f)
+            if k in seen and len(k) > 2:
+                q = [np.array(self.v[v]) for v in f[:3]]
+                nn = np.cross(q[2] - q[0], q[1] - q[0])
+                nn = nn / (np.linalg.norm(nn) or 1)
+                for v in f:
+                    if v not in twin:
+                        twin[v] = len(self.v)
+                        self.v.append(self.v[v])
+                        push[v] = np.zeros(3)
+                    push[v] = push[v] + nn
+                self.f[i] = tuple(twin[v] for v in f)
+            seen.add(k)
+        size = max(1e-3, max((max(p[i] for p in self.v) - min(p[i] for p in self.v) for i in range(3)), default=1)) if self.v else 1
+        for v, n in push.items():
+            self.v[twin[v]] = tuple(np.array(self.v[v]) + n / (np.linalg.norm(n) or 1) * min(.004, .0012 + size * .0002))
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([to_blender(p) for p in self.v], [], self.f)
         for s in self.slots:

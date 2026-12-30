@@ -7,9 +7,9 @@ public class Weather:MonoBehaviour {
  public enum Sky{Sereno,Nuvoloso,Pioggia,Temporale,Nebbia}
  public Sky sky;
  public float rain,cloud,fog,wet;
- City city;Light sun;Material dome,drop;Transform cam;Transform[] clouds;Transform shower;AudioSource sound,thunder;
+ City city;Light sun;Material dome,drop;Transform cam;Transform[] clouds;float[] puffs;Transform shower;AudioSource sound,thunder;
  float flash,nextFlash=8,applied=-1;
- static readonly string[] soaked={"Asphalt","Paving","Cobble","Curb","Tar","Line","RoofTile","RoofSlate","Soil"};
+ static readonly string[] soaked={"Asphalt","Paving","Cobble","Curb","Tar","Line","RoofTile","RoofSlate","Soil","Lot","Path"};
  readonly Dictionary<string,(Color color,float gloss)> dry=new Dictionary<string,(Color,float)>();
  readonly string[] glow={"Window","Bulb","NeonPink","NeonCyan","NeonGold","NeonGreen","NeonRed","HeadLamp"};
  readonly Dictionary<string,Color> emission=new Dictionary<string,Color>();
@@ -19,17 +19,18 @@ public class Weather:MonoBehaviour {
   RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;
   foreach(var k in soaked){var m=c.Mat(k);dry[k]=(m.GetColor("_BaseColor"),m.GetFloat("_Smoothness"));}
   foreach(var k in glow)emission[k]=c.Mat(k).GetColor("_EmissionColor");
-  var r=new System.Random(9);clouds=new Transform[16];
+  var r=new System.Random(9);clouds=new Transform[22];puffs=new float[22];
   for(int i=0;i<clouds.Length;i++){
-   clouds[i]=c.Spawn("Cloud",transform,new Vector3(r.Next(-190,190),104+r.Next(46),r.Next(-170,220)),r.Next(-25,25),2.6f+(float)r.NextDouble()*3.4f).transform;
+   clouds[i]=c.Spawn(new[]{"Cloud","CloudB","CloudC"}[i%3],transform,new Vector3(r.Next(-190,330),92+r.Next(52),r.Next(-190,240)),r.Next(-30,30),2.8f+(float)r.NextDouble()*2.6f).transform;
+   puffs[i]=clouds[i].localScale.x;
    foreach(var q in clouds[i].GetComponentsInChildren<Renderer>())q.shadowCastingMode=ShadowCastingMode.Off;
   }
   // gocce: sottili prismi verticali in un volume che segue la camera
   var v=new List<Vector3>();var tri=new List<int>();var nrm=new List<Vector3>();
   for(int i=0;i<1500;i++){
-   float x=(float)r.NextDouble()*26-13,y=(float)r.NextDouble()*12,z=(float)r.NextDouble()*26-13,h=.22f+(float)r.NextDouble()*.3f;
+   float x=(float)r.NextDouble()*26-13,y=(float)r.NextDouble()*12,z=(float)r.NextDouble()*26-13,h=.2f+(float)r.NextDouble()*.22f;if(x*x+z*z<6.2f)continue; // niente gocce addosso alla camera
    for(int k=0;k<3;k++){
-    float a=k*2.094f,b=a+2.094f;const float w=.0055f;int n=v.Count;
+    float a=k*2.094f,b=a+2.094f;const float w=.0042f;int n=v.Count;
     v.Add(new Vector3(x+w*Mathf.Cos(a),y,z+w*Mathf.Sin(a)));v.Add(new Vector3(x+w*Mathf.Cos(b),y,z+w*Mathf.Sin(b)));
     v.Add(new Vector3(x+w*Mathf.Cos(b)+.03f,y+h,z+w*Mathf.Sin(b)));v.Add(new Vector3(x+w*Mathf.Cos(a)+.03f,y+h,z+w*Mathf.Sin(a)));
     for(int q=0;q<4;q++)nrm.Add(Vector3.up);
@@ -38,7 +39,7 @@ public class Weather:MonoBehaviour {
   }
   var mesh=new Mesh{name="Pioggia",indexFormat=IndexFormat.UInt32};mesh.SetVertices(v);mesh.SetNormals(nrm);mesh.SetTriangles(tri,0);mesh.bounds=new Bounds(Vector3.up*6,Vector3.one*40);
   shower=new GameObject("Pioggia",typeof(MeshFilter),typeof(MeshRenderer)).transform;shower.SetParent(transform,false);
-  drop=new Material(c.Mat("White")){name="Goccia"};drop.SetColor("_BaseColor",new Color(.72f,.8f,.9f));drop.SetFloat("_Smoothness",.1f);
+  drop=new Material(c.Mat("Pane")){name="Goccia"};drop.SetColor("_BaseColor",new Color(.8f,.87f,.96f,.34f));drop.SetFloat("_Smoothness",.1f);
   for(int i=0;i<2;i++){
    var t=i==0?shower:Instantiate(shower,shower);if(i==1)t.localPosition=Vector3.up*12;
    t.GetComponent<MeshFilter>().sharedMesh=mesh;var mr=t.GetComponent<MeshRenderer>();mr.sharedMaterial=drop;mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;
@@ -77,13 +78,13 @@ public class Weather:MonoBehaviour {
   flash=Mathf.MoveTowards(flash,0,dt*4);
   if(sky==Sky.Temporale&&(nextFlash-=dt)<0){nextFlash=Random.Range(7f,19f);flash=1;thunder.volume=Sound.Effects;thunder.PlayDelayed(Random.Range(.4f,1.8f));}
   if(dark){sun.transform.rotation=Quaternion.Euler(48,140,0);sun.color=new Color(.55f,.68f,1);sun.intensity=.32f*(1-cloud*.6f)+flash*2.4f;}
-  else{sun.transform.rotation=Quaternion.Euler(Mathf.Lerp(7,58,height),Mathf.Lerp(-70,110,arc/180),0);
-   sun.color=Color.Lerp(new Color(1,.93f,.82f),new Color(1,.62f,.38f),dusk);sun.intensity=Mathf.Lerp(.35f,1.75f,Mathf.Clamp01(height*2.4f))*(1-cloud*.72f)+flash*2;}
+  else{sun.transform.rotation=Quaternion.Euler(Mathf.Lerp(7,46,height),Mathf.Lerp(-70,110,arc/180),0);
+   sun.color=Color.Lerp(new Color(1,.89f,.72f),new Color(1,.52f,.26f),dusk);sun.intensity=Mathf.Lerp(.4f,2.05f,Mathf.Clamp01(height*2.4f))*(1-cloud*.72f)+flash*2;}
   sun.shadowStrength=Mathf.Lerp(.86f,.35f,cloud);
   var grey=new Color(.44f,.48f,.53f)*(.16f+.84f*day);
-  var top=Color.Lerp(Mix(new Color(.09f,.12f,.24f),new Color(.56f,.69f,.9f),new Color(.6f,.52f,.62f),day,dusk),grey,cloud*.7f);
-  var mid=Color.Lerp(Mix(new Color(.10f,.11f,.18f),new Color(.58f,.6f,.62f),new Color(.66f,.48f,.42f),day,dusk),grey,cloud*.6f);
-  RenderSettings.ambientSkyColor=top+Color.white*flash*.6f;RenderSettings.ambientEquatorColor=mid;RenderSettings.ambientGroundColor=mid*.55f;
+  var top=Color.Lerp(Mix(new Color(.055f,.085f,.2f),new Color(.44f,.56f,.78f),new Color(.5f,.4f,.56f),day,dusk),grey,cloud*.7f);
+  var mid=Color.Lerp(Mix(new Color(.075f,.075f,.15f),new Color(.47f,.47f,.48f),new Color(.6f,.38f,.32f),day,dusk),grey,cloud*.6f);
+  RenderSettings.ambientSkyColor=top+Color.white*flash*.6f;RenderSettings.ambientEquatorColor=mid;RenderSettings.ambientGroundColor=mid*new Color(.5f,.44f,.4f);
   var air=Color.Lerp(Mix(new Color(.05f,.07f,.14f),new Color(.66f,.76f,.87f),new Color(.9f,.62f,.46f),day,dusk),grey*1.25f,Mathf.Max(cloud*.8f,fog));
   RenderSettings.fogColor=air;RenderSettings.fogStartDistance=Mathf.Lerp(Mathf.Lerp(55,25,rain),3,fog);RenderSettings.fogEndDistance=Mathf.Lerp(Mathf.Lerp(330,150,rain),46,fog);
   if(dome){
@@ -91,10 +92,11 @@ public class Weather:MonoBehaviour {
    dome.SetFloat("_Exposure",Mathf.Lerp(.12f,1.2f,day)*(1-cloud*.45f)+flash*.8f);
   }
   var puff=city.Mat("Cloud");puff.SetColor("_BaseColor",Color.Lerp(Color.white,new Color(.48f,.51f,.57f),cloud)*(.22f+.78f*day));puff.SetColor("_EmissionColor",air*.22f);
-  foreach(var c in clouds){var p=c.localPosition;p.x+=dt*(1.1f+rain*2);if(p.x>210)p.x=-210;c.localPosition=p;}
-  if(Mathf.Abs(applied-wet)>.01f){applied=wet;foreach(var k in soaked){var m=city.Mat(k);var (color,gloss)=dry[k];m.SetColor("_BaseColor",color*Mathf.Lerp(1,.62f,wet)+new Color(0,0,0,1));m.SetFloat("_Smoothness",Mathf.Lerp(gloss,.86f,wet));}}
+  // il vento le porta verso est; ai bordi del cielo nascono e svaniscono piano
+  for(int i=0;i<clouds.Length;i++){var c=clouds[i];var p=c.localPosition;p.x+=dt*(4.2f+i%4*.9f+rain*5);if(p.x>390)p.x=-250;c.localPosition=p;c.localScale=Vector3.one*puffs[i]*Mathf.SmoothStep(.02f,1,Mathf.Min(p.x+250,390-p.x)/70);}
+  if(Mathf.Abs(applied-wet)>.01f){applied=wet;foreach(var k in soaked){var m=city.Mat(k);var (color,gloss)=dry[k];m.SetColor("_BaseColor",color*Mathf.Lerp(1,.66f,wet)+new Color(0,0,0,1));m.SetFloat("_Smoothness",Mathf.Lerp(gloss,.5f,wet));if(m.HasProperty("_BumpScale"))m.SetFloat("_BumpScale",Mathf.Lerp(1,.35f,wet));}}
   float lit=city.night?1:Mathf.Lerp(.16f,.55f,1-day);
-  foreach(var k in glow)city.Mat(k).SetColor("_EmissionColor",emission[k]*(k=="Window"?lit*3.4f:k=="Bulb"||k=="HeadLamp"?Mathf.Lerp(.35f,1.5f,lit):Mathf.Lerp(.7f,1.35f,lit)));
+  foreach(var k in glow)city.Mat(k).SetColor("_EmissionColor",emission[k]*(k=="Window"?lit*3.4f:k=="Bulb"||k=="HeadLamp"?Mathf.Lerp(.35f,1.5f,lit):Mathf.Lerp(.7f,1.9f,lit)));
   // sotto un tetto o in caverna non piove
   bool cover=Physics.Raycast(cam.position,Vector3.up,24,1,QueryTriggerInteraction.Ignore);
   bool fall=rain>.02f&&!cover;if(shower.gameObject.activeSelf!=fall)shower.gameObject.SetActive(fall);

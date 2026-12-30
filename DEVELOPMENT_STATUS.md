@@ -9,6 +9,75 @@
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
 
+# HUSTLE 0.14 | Si parte da un cartone
+- Inizio | Street.Pitch/Room/Fold: ci si propone ai passanti (Town.Hawk, Propose) e si gioca su `Cartone`. Il carretto nel vicolo costa 500 (`buy cart`), sta sotto `CarrettoTelo` e poi raduna gente. Salvataggi vecchi: chiave `ed`, il carretto è già loro.
+- Tre bicchieri | Punters.Limit = 50 per mano, cliente e curiosi insieme; si vince o si perde ciò che c'è sul tavolo. Tetto applicato anche da Sim e Guard.
+- Economia | Consegne e taxi circa un quinto di prima, locali circa il doppio. Bot: carretto a 19 min, lavanderia a 52, storia in circa 11 ore.
+- Skate | Spazio salta anche in corsa: Town.Ollie/Fly/Ledge, Motion.leap/brace/tilt/Touch.
+- Auto | Traffic.Shoulder spinge fuori chi finisce nella carrozzeria.
+- Muri | terrain.parapet: un muro solo da terra alla copertina, pilastrini, spalle delle scale. Galleria anonima in conci di pietra.
+- Natura | plan.meadows (erba e fiori a riquadri), FlowerBed, FlowerRound; plan.litter sparge lattine, sigarette e pacchetti (1 o 2 dollari).
+- Scanner nuovi | drops.py (cadute senza ringhiera), floating.py (arredi sospesi), loose.py (pezzi staccati nei modelli).
+- **Da provare in Unity.** Shader, salto, cartone e prestazioni dei prati non sono verificabili qui.
+
+# HUSTLE 0.13 | Il centro di Riva, una presa per ogni oggetto
+- Prese | HandPair.Styles (dita, orientamento, spalla) e HandPair.Ways (un oggetto, una presa). Panino, giornale e collana a due mani. Gadgets.Present mostra ciò che si compra o si sceglie dalla barra.
+- Centro | Riva allargata di 18 m (terrain.N, City.East 286, Chart.X1 366). plan.centre: fontana, ruota, luna park, cinque bancarelle usabili.
+- Costa | props.mountain scolpisce sperone, grotta e galleria in un volume unico: niente pareti separate.
+- Banchina | Via i contrafforti davanti ai portoni.
+- Verificato | Compilazione, test logici, traffico, storia, percorsi, scanner, provini di ogni presa. **Da provare in Unity.**
+
+# HUSTLE 0.12 | Costa, luna park, mani vere
+- Mani | Hand.bytes: punti per posa scritti da people.raw_hand, miscelati in Hands.cs. Non si usano più le forme dell'importatore, in gioco la mano restava aperta.
+- Costa | Scogliera a terrazze con grotta e molo (props.coast), cascata fino all'acqua, muri senza triangoli scoperti, roccia a strati orizzontali, pietra senza crepe nere.
+- Acqua, cascata, nuvole | Acqua.shader, Cascata.shader, Nuvola.shader in Resources. City.Mat li usa solo se supportati, altrimenti resta il materiale normale. **Mai compilati fuori da Unity: guardare la Console alla prima apertura.**
+- Luna park | Ruota con ingombro pieno nella piazza del Royal, martello e barattoli (Fair.cs), dolci (negozio "fiera"). Banchina: lettini verso il mare, magazzini, fiori.
+- Pose | Lounge per i lettini, inviata agli amici come "=lounge".
+- Interfaccia | Niente campiture rosse, solo contorni (Ui.Rim).
+- Verificato | Compilazione, 51 test logici, traffico, storia, percorsi, scanner. **Da provare in Unity: shader, fisica dei barattoli, prestazioni.**
+
+# HUSTLE 0.11 | Corpo vero, casinò dal vivo, identità grafica
+- Movimento | Motion.cs calcola tutte le pose (solo numeri, provate fuori da Unity): mani e piedi raggiungono punti reali. Skate con spinte, accovacciata, sedute, sonno, guida, motorino, bere.
+- Casinò | Casino.cs (regia), Felt.cs (carte, fiche, dadi, ruota, rulli). Nessuna finestra: Games.cs decide l'esito, il tavolo lo mostra. Vale anche quando il giocatore fa il croupier.
+- Rete | Coop invia posizione reale del corpo e posa (=sit, =stool, =lie:quota, =low, =eat:cibo, =deal). Messaggio T con i nomi per i banchetti. Host e ospiti devono avere la stessa versione.
+- Mezzi | Abitacoli scavati, Traffic.Seat mette un omino al volante; V alterna il posto di guida.
+- Interfaccia | Barlow Condensed (OFL), forme oblique in Ui.Slab, angoli vivi con Ui.Sharp.
+- Mondo | seethrough.py lancia raggi dai punti calpestabili e segnala facce viste da dietro, vuoti e gradini.
+- Verificato | Compilazione, 50 test logici, traffico, storia, percorsi, scanner. **Da provare in Unity: tavoli, multiplayer con pose, prestazioni.**
+
+# HUSTLE 0.10 | Oggetti che servono, prove dal vivo
+- Corretti | Terza persona (l'omino veniva nascosto prima di spostare la camera), negozi in salita, arredi sul ponte, lampioni sospesi, pensilina, fondo della grotta, furgone, fari del Royal rimossi, clacson raro.
+- Oggetti | Uses.cs elenca le azioni, Sim "use" applica costi, effetti e limite giornaliero, Gadgets.cs trova l'oggetto davanti al giocatore. Slot giocabili ovunque, gettoniera nei propri locali.
+- Cibo | Resta nella borsa e si consuma con i tasti 1-9, con animazione in prima e terza persona. Barra: solo oggetti posseduti.
+- Sonno, sedute, ruota panoramica | Gadgets.cs. Chi cade in acqua si risveglia nella grotta.
+- Banchetti | Street.Lay: un tavolino per ogni persona in partita. Tre carte rimosse.
+- Rete | Campo codice stanza separato dall'indirizzo, Steam riprovato ogni 3 secondi dalla schermata iniziale.
+- Controlli | check.py segnala locali in salita, arredi in strada o sospesi; hullcheck.py verifica il suolo.
+- Verificato | Compilazione DLL 6000.6.12f1 e Steamworks.NET, 49 test logici, percorsi, traffico, provini. **Da riaprire in Unity, multiplayer da provare fra due account.**
+
+# HUSTLE 0.9 | Città a più livelli, forme uniche, dettagli
+- Mappa | terrain.py: strade come linee libere, isolati, marciapiedi, corsie, strisce e semafori derivati (serve `pip install shapely`). Borgo sale di 4 m verso il Palace, baia con costa irregolare e molo, porto a quota 0, citta' alta a 5 m, collina a est con strada bianca. Quote uguali in `terrain.base` e `City.Ground`/`City.Road`.
+- Casino' | Palace a Borgo in fondo al viale, Royal a Riva: rive opposte.
+- Collisioni | Il suolo arriva da Layout.hulls (MeshCollider), muri e arredi restano scatole.
+- Sfarfallii | kit.part separa le superfici complanari di materiali diversi: porte, telai, muri, tetti.
+- Forme | kit.tube e' una superficie continua, kit.soft per gli imbottiti, bordi sempre smussati, alberi e volti scolpiti in un pezzo.
+- Interni | Tinte pulite, boiserie e cornici comuni, banconi curvi, merci in file ordinate.
+- Omini | Gait.cs: appoggio reale del piede, caviglia, corsa distinta dal passo, salto.
+- Porte | Si aprono dal lato opposto a chi arriva, entrando e uscendo.
+- Interfaccia | Testo su velo, niente riquadri colorati: oggetti, avvisi, pausa, pannelli.
+- Rete | Gli amici si vedono seduti, in salto e sul loro mezzo. Quattro posti: host e tre ospiti.
+- Verificato | Compilazione DLL 6000.6.12f1 e Steamworks.NET, 47 test logici, percorsi, traffico, provini. **Da riaprire in Unity, multiplayer da provare fra due account.**
+
+# HUSTLE 0.8 | Correzioni dalla prima prova in Unity
+- Causa principale | Facce rovesciate e facce doppie sugli stessi vertici: acqua, parabrezza, colline, grotta e giacche invisibili o bucate. kit.py separa le facce doppie, i provini scartano le facce viste da dietro come Unity.
+- Mondo | Due zone compatte, Borgo Grotta e Riva d'Oro, unite da ponte (z 22) e galleria (z 66). Royal, club e Palace a Riva. Auto in sosta solo negli stalli. plan.prune toglie gli arredi sovrapposti o sui percorsi.
+- Botteghe | Osteria, lotto, robivecchi, farmacia e barbiere con interno. Vetrine finte rimosse. Interni arredati in plan.INSIDE.
+- Aspetto | Capelli, barbe e pellicce scolpiti in un pezzo solo. Busti piu' asciutti sotto i capispalla. Prova addosso da Eleganza e dal barbiere, prezzi in Shelves.cs.
+- Gioco | Terza persona (V), animazione dell'impulso, prodotti con effetti, passanti che si scansano.
+- Interfaccia | Caratteri Nunito e Lilita One, menu di pausa nuovo, simboli della mappa (glyphs.py), minimappa con shader MapDisc, schermo intero all'avvio.
+- Rete | runInBackground attivo: prima il gioco si fermava senza la finestra in primo piano. Stanza con codice di cinque lettere, inviti dentro il gioco, ingresso dagli amici in partita.
+- Verificato | Compilazione DLL 6000.6.12f1 e Steamworks.NET, 47 test logici, percorsi, traffico, provini. **Da riaprire in Unity, multiplayer da provare fra due account.**
+
 # HUSTLE 0.7 | La scalata
 - Mondo | Quattro cittadine attorno al Lago Specchio: Borgo Grotta, Porto Ruggine, Collefiore, Riva d'Oro. Anello stradale, campagna, circa 420 x 380 m. Autobus fra le cittadine.
 - Attività | Venues.cs. Lavanderia, officina, pizzeria, palestra, club, poi Fortuna Palace su tre piani con scale e insegna col nome scelto. Ogni retro ha giochi, posti e colori propri.

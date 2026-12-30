@@ -6,18 +6,17 @@ public partial class Street {
  int resolution;
  bool full;
  string feedback;
- readonly Vector2Int[] sizes={new(1280,720),new(1600,900),new(1920,1080),new(2560,1440)};
+ readonly Vector2Int[] sizes={Vector2Int.zero,new(1280,720),new(1600,900),new(1920,1080)};
  void Preferences(){
     player.sensitivity=PlayerPrefs.GetFloat("aim",.11f);field=PlayerPrefs.GetFloat("fov",60);
   AudioListener.volume=PlayerPrefs.GetFloat("master",.85f);fx=PlayerPrefs.GetFloat("fx",.88f);
-  full=PlayerPrefs.GetInt("full",Screen.fullScreen?1:0)==1;
-  resolution=PlayerPrefs.GetInt("size",Screen.width<1500?0:Screen.width<1800?1:2);
+  full=PlayerPrefs.GetInt("full8",1)==1;resolution=Mathf.Clamp(PlayerPrefs.GetInt("size8",0),0,sizes.Length-1);
   if(PlayerPrefs.HasKey("quality"))QualitySettings.SetQualityLevel(PlayerPrefs.GetInt("quality"));
-  if(PlayerPrefs.HasKey("size")&&!Application.isEditor&&!Capture.Enabled)ApplySize();
+  if(!Application.isEditor&&!Capture.Enabled)ApplySize();
  }
  void ApplySize(){
-  var size=sizes[resolution];Screen.SetResolution(size.x,size.y,full?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
-  PlayerPrefs.SetInt("size",resolution);PlayerPrefs.SetInt("full",full?1:0);PlayerPrefs.Save();
+  var size=sizes[resolution];if(size.x==0){size=new Vector2Int(Display.main.systemWidth,Display.main.systemHeight);if(!full)size=new Vector2Int(size.x*4/5,size.y*4/5);}Screen.SetResolution(size.x,size.y,full?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
+  PlayerPrefs.SetInt("size8",resolution);PlayerPrefs.SetInt("full8",full?1:0);PlayerPrefs.Save();
  }
  void Pause(bool value){
   player.paused=value;menuPage=0;Time.timeScale=value?0:1;AudioListener.pause=value;
@@ -39,7 +38,7 @@ public partial class Street {
    Range("aim","Sensibilità del mouse",0,ref player.sensitivity,.03f,.3f,Mathf.RoundToInt(player.sensitivity*1000)/10f+"");Range("fov","Campo visivo",1,ref field,52,90,Mathf.RoundToInt(field)+"°");
    float vol=AudioListener.volume;Range("master","Volume generale",2,ref vol,0,1,Mathf.RoundToInt(vol*100)+"%");AudioListener.volume=vol;Range("fx","Effetti",3,ref fx,0,1,Mathf.RoundToInt(fx*100)+"%");Sound.Effects=fx;Range("music","Musica",4,ref Sound.Music,0,1,Mathf.RoundToInt(Sound.Music*100)+"%");
    if(!player.seated&&!player.busy)cam.fieldOfView=field;y+=250;
-   Ui.Text(x,y,"Risoluzione",18,Ui.Ivory,true);y+=36;for(int i=0;i<sizes.Length;i++)if(Ui.Chip(x+i*(k/4),y,k/4-10,42,sizes[i].x+" × "+sizes[i].y,resolution==i)){resolution=i;ApplySize();}y+=64;
+   Ui.Text(x,y,"Risoluzione",18,Ui.Ivory,true);y+=36;for(int i=0;i<sizes.Length;i++)if(Ui.Chip(x+i*(k/4),y,k/4-10,42,i==0?"Del monitor":sizes[i].x+" × "+sizes[i].y,resolution==i)){resolution=i;ApplySize();}y+=64;
    Ui.Text(x,y,"Schermo",18,Ui.Ivory,true);Ui.Text(x+half+40,y,"Qualità",18,Ui.Ivory,true);y+=36;
    if(Ui.Chip(x,y,half/2-6,42,"Finestra",!full)){full=false;ApplySize();}if(Ui.Chip(x+half/2+4,y,half/2-6,42,"Intero",full)){full=true;ApplySize();}
    int level=QualitySettings.GetQualityLevel();float qx=x+half+40;if(Ui.Chip(qx,y,half/2-6,42,"Leggera",level==0))SetQuality(0);if(Ui.Chip(qx+half/2+4,y,half/2-6,42,"Alta",level!=0))SetQuality(1);

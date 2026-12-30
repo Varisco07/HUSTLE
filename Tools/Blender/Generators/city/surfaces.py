@@ -57,16 +57,16 @@ def recipe():
     fine, soft, broad = haze(.6, 20), haze(2.4, 2), haze(3, 1, 12)
     crack = np.clip(1 - np.abs(haze(2.2, 2, 60) - .5) * 60, 0, 1) * (broad > .56)
     t = {}
-    t['Plaster'] = (.86 + .16 * (soft - .5) + .12 * (fine - .5) - .14 * np.clip(broad - .55, 0, 1) * 2 - .25 * crack, soft * .5 + fine * .3 - crack * .5, 2.2)
+    t['Plaster'] = (.86 + .16 * (soft - .5) + .12 * (fine - .5) - .14 * np.clip(broad - .55, 0, 1) * 2 - .05 * crack, soft * .5 + fine * .3 - crack * .1, 1.8)
     d, tone = bricks(4, 12, .12)
     t['Brick'] = ((.55 + .45 * d) * (.78 + .26 * tone) + .1 * (fine - .5), d * .8 + .2 * fine, 4)
     peb, pid = cells(900, 3)
-    t['Asphalt'] = (.74 + .2 * (pid - .5) + .22 * (fine - .5) + .2 * (broad - .5) - .3 * crack, np.clip(peb * 28, 0, 1) * .4 + fine * .4 - crack, 2.4)
+    t['Asphalt'] = (.74 + .2 * (pid - .5) + .22 * (fine - .5) + .2 * (broad - .5) - .12 * crack, np.clip(peb * 28, 0, 1) * .4 + fine * .4 - crack * .3, 2.2)
     d, tone = bricks(4, 4, .035, .5)
     t['Paving'] = ((.62 + .38 * d) * (.86 + .2 * tone) + .12 * (soft - .5) + .1 * (fine - .5), d * .8 + .15 * fine, 3.5)
     e, pid = cells(120, 7)
     s = np.clip(e * 26, 0, 1)
-    t['Cobble'] = ((.5 + .5 * s) * (.76 + .34 * pid) + .08 * (fine - .5), np.sqrt(s) + .12 * fine, 6)
+    t['Cobble'] = ((.68 + .32 * s) * (.8 + .26 * pid) + .08 * (fine - .5), np.sqrt(s) + .12 * fine, 6)
     rows, cols = 8, 10
     u = (xx * cols) % 1
     w = (yy * rows) % 1
@@ -79,12 +79,16 @@ def recipe():
     edge = np.clip(np.minimum(plank, 1 - plank) / .03, 0, 1)
     t['Wood'] = ((.45 + .55 * edge) * (.72 + .22 * pid) + .42 * (grain - .5), edge * .6 + grain * .4, 3)
     t['Metal'] = (.85 + .2 * (haze(1, 4, 220, 6, .3) - .5) - .22 * np.clip(broad - .6, 0, 1) * 2, soft * .3 + fine * .15, 1)
-    strata = haze(2, 2, 90, .5, 2.4)
+    strata = haze(2.2, 2, 60, 3.2, .7)
     ridge = 1 - np.abs(haze(2.2, 2, 80) - .5) * 4
-    t['Rock'] = (.8 + .4 * (strata - .5) + .1 * (ridge - .5) + .15 * (fine - .5), strata * .7 + ridge * .25 + fine * .12, 5)
+    t['Rock'] = (.86 + .3 * (strata - .5) + .08 * (ridge - .5) + .07 * (fine - .5), strata * .6 + ridge * .2 + fine * .05, 2.6)
     blade = haze(.7, 30, 250, 2.4, .8)
+    # velo d'acqua: lingue verticali chiare e scure, si ripete in altezza
+    s_ = sum(a * np.sin(2 * np.pi * (f_ * xx + p_ + .035 * np.sin(2 * np.pi * (yy * q_ + p_)))) for f_, p_, a, q_ in ((3, .1, .5, 1), (7, .6, .35, 2), (13, .3, .3, 1), (29, .8, .2, 3)))
+    s_ = np.clip(.72 + .3 * s_, 0, 1)
+    t['Fall'] = (np.stack([.42 + .58 * s_, .7 + .3 * s_, .8 + .2 * s_], -1), s_, 3)
     t['Grass'] = (.72 + .5 * (blade - .5) + .4 * (soft - .5), blade, 4)
-    t['Concrete'] = (.84 + .22 * (soft - .5) + .1 * (fine - .5) - .3 * crack, soft * .3 + fine * .3 - crack, 1.7)
+    t['Concrete'] = (.86 + .2 * (soft - .5) + .1 * (fine - .5) + .08 * (broad - .5) - .03 * crack, soft * .3 + fine * .25 - crack * .08, 1.3)
     weave = .5 + .25 * np.sin(xx * 2 * np.pi * 64) + .25 * np.sin(yy * 2 * np.pi * 64)
     t['Fabric'] = (.8 + .16 * (weave - .5) + .1 * (soft - .5), weave, 1.6)
     d, tone = bricks(4, 4, .025, 0)
@@ -115,7 +119,7 @@ mat('Stone', 'BDB4A3', 'Concrete', 2, .18); mat('StoneDark', '6E6A68', 'Concrete
 mat('Paving', 'A9A298', 'Paving', 1.6, .25); mat('Cobble', '8E8780', 'Cobble', 1.8, .3)
 mat('Curb', 'C9C3B6', 'Concrete', 2, .22); mat('Asphalt', '55565E', 'Asphalt', 2.4, .22)
 mat('Line', 'E8E2D0', 'Concrete', 1, .25); mat('LineGold', 'E0A93E', 'Concrete', 1, .25)
-mat('Grass', '6E8A4A', 'Grass', 2.2, .06); mat('GrassDry', '9A9355', 'Grass', 2.2, .06)
+mat('Grass', '7C9E4E', 'Grass', 2.2, .06); mat('GrassDry', '9A9355', 'Grass', 2.2, .06)
 mat('Soil', '6B4F3A', 'Rock', 2, .06)
 mat('RoofTile', 'B55F42', 'RoofTile', 2, .2); mat('RoofSlate', '59616E', 'RoofTile', 2, .3)
 mat('Tar', '4A4A50', 'Asphalt', 3, .12)
@@ -127,12 +131,13 @@ mat('Chrome', 'D6DADF', None, 1, .9, .9)
 mat('Frame', 'EFE6D2', None, 1, .35); mat('FrameGreen', '2F5D50', None, 1, .35)
 mat('FrameBrown', '5A3A2A', None, 1, .35); mat('FrameBlue', '35577A', None, 1, .35)
 mat('Glass', '24424F', None, 1, .93, .1); mat('Window', 'FFC97A', None, 1, .8, 0, .35)
-mat('Rock', '9A8E82', 'Rock', 6, .1); mat('RockDark', '5F5A5A', 'Rock', 4, .16)
+mat('Rock', 'A3968A', 'Rock', 7, .08); mat('RockWarm', 'BFA281', 'Rock', 7, .08); mat('RockDark', '6B6567', 'Rock', 6, .16)
 mat('Snow', 'F2F5FA', 'Plaster', 6, .3); mat('Alpine', '5F7449', 'Grass', 5, .05)
 mat('CaveRock', '6A625C', 'Rock', 3, .5)
 mat('Bark', '5C4637', 'Wood', .7, .08)
 for i, c in enumerate(['5E8A3E', '7FA04A', '3F6E45', 'C28A3A']):
     mat(f'Leaf{i}', c, 'Grass', 1.4, .1)
+mat('Leaf3', 'C77A2E', 'Grass', 1.4, .1); mat('Leaf4', 'E0A040', 'Grass', 1.4, .1)
 mat('Pine', '34573F', 'Grass', 1.2, .08)
 mat('Red', 'C4362C', None, 1, .4); mat('Cream', 'F3E7CF', None, 1, .35); mat('Green', '2F7D5B', None, 1, .4)
 mat('Blue', '2F6DA8', None, 1, .45); mat('Yellow', 'F0B93A', None, 1, .4); mat('Pink', 'E58AA0', None, 1, .4)
@@ -144,20 +149,25 @@ mat('FabricDark', '35323A', 'Fabric', .5, .12); mat('Leather', '6A3328', 'Plaste
 mat('Felt', '1F7A4F', 'Fabric', .3, .05); mat('FeltRed', '8E2430', 'Fabric', .3, .05)
 mat('Carpet', 'FFFFFF', 'Carpet', 2.4, .06); mat('Tiles', 'E4E0D4', 'Tiles', 1.2, .6)
 mat('TilesTeal', '7DB0AC', 'Tiles', 1.2, .6); mat('TilesDark', '4C4A52', 'Tiles', 1.2, .65)
-mat('Marble', 'F0EAE0', 'Marble', 2.5, .8); mat('MarbleDark', '3A3436', 'Marble', 2.5, .8)
+mat('Marble', 'F0EAE0', 'Marble', 2.5, .8); mat('MarbleDark', '3A3436', 'Marble', 2.5, .34)
 mat('Rubber', '222226', None, 1, .2)
 for n, c in dict(CarA='C4362C', CarB='F0B93A', CarC='3C7BA6', CarD='EDE8DC', CarE='2B2C33', CarF='4E8A62', CarG='D9772F').items():
     mat(n, c, None, 1, .82, .25)
 mat('Bulb', 'FFD9A0', None, 1, .5, 0, 2.4); mat('NeonPink', 'FF4F8B', None, 1, .5, 0, 3); mat('NeonCyan', '46E0E8', None, 1, .5, 0, 2.6)
 mat('NeonGold', 'FFB52E', None, 1, .5, 0, 3); mat('NeonGreen', '58F08A', None, 1, .5, 0, 2.4); mat('NeonRed', 'FF3B30', None, 1, .5, 0, 3)
 mat('Screen', '3FB6FF', None, 1, .8, 0, 1.4); mat('HeadLamp', 'FFE08A', None, 1, .8, 0, .75); mat('TailLamp', 'E3231B', None, 1, .7, 0, 1)
-mat('Skin', 'BD805F', None, 1, .28); mat('Nail', 'E3B196', None, 1, .5); mat('Sleeve', '394249', 'Fabric', .3, .1)
+mat('Skin', 'BD805F', None, 1, .28); mat('Nail', 'E3B196', None, 1, .5); mat('Sleeve', '394249', None, 1, .1)
 for n, c in dict(SignalGreen='58F08A', SignalAmber='FFB52E', SignalRed='FF3B30').items():
     mat(n, c, None, 1, .5, 0, 3)
-mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
+mat('CarGlass', '3A5560', None, 1, .94, .1); mat('Interior', '2A2528', None, 1, .22); mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
 for _i in range(6):
     mat(f'HallWall{_i}', '8E7A66', 'Plaster', 3, .16); mat(f'HallFloor{_i}', '7A6A58', 'Wood', 1, .55)
-mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55); mat('Sand', 'D8C08C', None, 1, .1); mat('Lake', '2F7F98', None, 1, .93, .04)
+mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55); mat('Sand', 'D8C08C', None, 1, .1); mat('Lake', '2C86A6', None, 1, .9, .02, .06); mat('Foam', 'E9F6F8', None, 1, .3, 0, .15)
+for _i, _c in enumerate(('EDE3D0', 'EBCF9C', '5E8068', 'E6C3BC', '3F5478', 'E2A27E', 'A9B894', 'D3E8DF', 'B9D3E4')):
+    mat(f'In{_i}', _c, None, 1, .08)   # tinte pulite degli interni
+mat('CaveWall', '8A7058', None, 1, .06); mat('CaveDark', '7D6650', None, 1, .05); mat('CaveFloor', '7A5F48', None, 1, .04)
+mat('Vine', '5C8A3A', None, 1, .1); mat('VineDark', '456F30', None, 1, .1); mat('Cardboard', 'B48A5E', 'Concrete', 1, .08); mat('CardboardDark', '9A7350', 'Concrete', 1, .08); mat('Crust', 'C48A4A', None, 1, .2); mat('Wicker', 'A07440', 'Fabric', .2, .12); mat('Hay', 'D9B24C', None, 1, .05); mat('HayDark', 'B98F36', None, 1, .05); mat('Feather', '8F9BAA', None, 1, .2); mat('FeatherDark', '5D6878', None, 1, .2); mat('FeatherNeck', '4E8F86', None, 1, .55, .2)
+mat('Fall', 'E4F4F8', 'Fall', 1, .5, 0, .12); mat('Path', 'B79A72', 'Asphalt', 3, .05); mat('Lot', '4A4C52', 'Asphalt', 4, .08)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
 
 
@@ -228,8 +238,8 @@ def materials():
         t = t.replace('_Smoothness: 0.22', f'_Smoothness: {gloss}').replace('_Metallic: 0\n', f'_Metallic: {metal}\n').replace('_SmoothnessTextureChannel: 1', '_SmoothnessTextureChannel: 0')
         if glow:
             t = t.replace('m_LightmapFlags: 4', 'm_LightmapFlags: 2')
-        if name in ('Beam', 'Pane'):
-            t = clear(t, *(('0.05', True) if name == 'Beam' else ('0.14', False)))
+        if name in ('Beam', 'Pane', 'CarGlass'):
+            t = clear(t, *(('0.05', True) if name == 'Beam' else ('0.38', False) if name == 'CarGlass' else ('0.14', False)))
         (OUT / 'Mats' / f'{name}.mat').write_text(t)
         (OUT / 'Mats' / f'{name}.mat.meta').write_text(re.sub(r'guid: \w+', 'guid: ' + guid(f'Mats/{name}.mat'), meta))
 
@@ -293,4 +303,14 @@ def blender(name):
             nn = n.new('ShaderNodeNormalMap')
             l.new(nm.outputs[0], nn.inputs[1])
             l.new(nn.outputs[0], b.inputs['Normal'])
+    # come in Unity: una faccia vista da dietro non si disegna
+    out = n['Material Output']
+    geo, clear_, pick = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeBsdfTransparent'), n.new('ShaderNodeMixShader')
+    l.new(geo.outputs['Backfacing'], pick.inputs[0]); l.new(b.outputs[0], pick.inputs[1]); l.new(clear_.outputs[0], pick.inputs[2])
+    if name in ('Beam', 'Pane', 'CarGlass'):
+        thin = n.new('ShaderNodeMixShader')
+        thin.inputs[0].default_value = .86
+        l.new(pick.outputs[0], thin.inputs[1]); l.new(clear_.outputs[0], thin.inputs[2]); l.new(thin.outputs[0], out.inputs[0])
+    else:
+        l.new(pick.outputs[0], out.inputs[0])
     return mt

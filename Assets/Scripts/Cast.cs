@@ -11,7 +11,7 @@ public partial class Street {
  /// <summary>Un cliente nuovo a ogni giro. Il nome resta quello del turno.</summary>
  public void Dress(Outfit variant){
   outfit=variant;if(body03){body03.gameObject.SetActive(false);Destroy(body03.gameObject);}foreach(Transform old in milo)old.gameObject.SetActive(false);
-  var dice=new System.Random(++served*7919+(int)variant);var look=Look.Any(dice,variant==Outfit.Nora?1:variant==Outfit.Elia||variant==Outfit.Milo?0:dice.Next(2));if(client==Client.Riccone){look.style=2;look.top=13;look.pants=4;look.extra=look.sex==0?5:4;look.shoe=1;if(look.sex==0)look.hair=7;}
+  var dice=new System.Random(++served*7919+(int)variant);var look=Look.Any(dice,variant==Outfit.Nora?1:variant==Outfit.Elia||variant==Outfit.Milo?0:dice.Next(2));if(guise.HasValue)look=guise.Value;else if(client==Client.Riccone){look.style=2;look.top=13;look.pants=4;look.extra=look.sex==0?5:4;look.shoe=1;if(look.sex==0)look.hair=7;}
   var g=Puppet.Assemble(milo,look);body03=g.body;spine03=g.spine;head=g.head;eyes03=g.eyes;lips03=g.mouth;for(int i=0;i<2;i++){brows[i]=g.brows[i];legs[i]=g.hips[i];arms[i]=g.arms[i];elbows[i]=g.elbows[i];}
  }
  void Expression(float t,float beat,float gaze,float walk,bool won){

@@ -25,6 +25,8 @@ public sealed class Phone {
  public void Draw(Sim sim,Func<string,bool> send){
   if(!Open)return;float t=Mathf.Clamp01((Time.unscaledTime-opened)*5),ease=1-(1-t)*(1-t);x=Ui.W-W-60;y=(Ui.H-Mathf.Min(H,Ui.H-40))/2+(1-ease)*120;
   float k=Mathf.Min(1,(Ui.H-40)/H);var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.identity,new Vector3(k,k,1));x=0;y=0;
+  // la mano sta dietro, le dita davanti: 100 punti per unità del modello, stessi colori dell'omino
+  Ui.Sharp=80;float sway=3*Mathf.Sin(Time.unscaledTime*1.3f);GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(0,sway,0));Hand("mano_manica",Sleeve);Hand("mano_dietro",Skin);
   for(int i=3;i>0;i--)Ui.Panel(-i*7,-i*4+10,W+i*14,H+i*8,new Color(0,0,0,.1f),60+i*6);
   Ui.Panel(-9,-9,W+18,H+18,new Color32(58,60,74,255),62);Ui.Panel(-7,-7,W+14,H+14,new Color32(8,9,14,255),60);
   Ui.Panel(0,0,W,H,App<0?new Color32(44,34,66,255):new Color32(22,24,34,255),53);
@@ -38,8 +40,10 @@ public sealed class Phone {
    }
   }
   Ui.Panel(W/2-62,H-15,124,5,Ui.A(Ui.Ivory,.75f),3);if(Ui.Tap(W/2-90,H-28,180,28)&&App>=0){App=-1;page=0;}
-  GUI.matrix=old;
+  Hand("mano_davanti",Skin);GUI.matrix=old;Ui.Sharp=Ui.Square;
  }
+ public Color Skin=Color.white,Sleeve=Color.white;
+ static void Hand(string layer,Color tone){var p=Ui.Icon(layer);if(!p)return;var c=GUI.color;GUI.color=tone;GUI.DrawTexture(new Rect(-120,H-600,920,920),p);GUI.color=c;}
  static void Glyph(int app,float x,float y,float d){
   var c=Ui.Ivory;
   if(app==0){Ui.Panel(x+d*.2f,y+d*.26f,d*.6f,d*.4f,c,d*.15f);Ui.Diamond(x+d*.36f,y+d*.66f,d*.07f,c);for(int i=0;i<3;i++)Ui.Panel(x+d*(.33f+i*.14f),y+d*.43f,d*.07f,d*.07f,new Color32(60,140,88,255),d*.04f);}
@@ -95,7 +99,7 @@ int last=Mathf.Min(sim.Story,Tale.Missions.Length-1);if(thread<0||thread>last)th
   if(kind==2){int cost=150+v.Price/50;for(int i=0;i<Venues.ThemeNames.Length;i++){float ay=208+i*86;bool ok=i<v.Themes,on=sim.Theme(v)==i;Ui.Panel(In,ay,W-2*In,78,new Color(1,1,1,ok?.05f:.02f),18);Ui.Panel(In+10,ay+10,96,36,ok?Look.Tone(Venues.Walls[i]):Ui.A(Ui.Ivory,.1f),9);Ui.Panel(In+10,ay+48,96,20,ok?Look.Tone(Venues.Floors[i]):Ui.A(Ui.Ivory,.07f),6);Ui.Text(In+122,ay+10,Venues.ThemeNames[i],17,ok?Ui.Ivory:Ui.Soft,true);if(!ok)Ui.Text(In+122,ay+38,"Nei locali più grandi",13,Ui.Soft);else if(on)Ui.Text(In+122,ay+38,"In uso",15,Ui.Mint,true);else if(Ui.Button(W-In-116,ay+20,102,38,Ui.Money(cost),sim.Cash>=cost,Ui.Gold,15))send("style "+v.Id+" "+i);}return;}
   var list=v.Room.Keys.Where(g=>Venues.Goods[g].Hour>0==(kind==0)).ToList();int per=5,pages=(list.Count+per-1)/per;page=Mathf.Clamp(page,0,Mathf.Max(0,pages-1));
   for(int i=0;i<per&&page*per+i<list.Count;i++){var g=Venues.Goods[list[page*per+i]];int have=sim.Number(v,g.Id),room=v.Room[g.Id];if(Item(206+i*99,g.Icon,g.Name,g.Text,have+"/"+room,g.Price,have<room&&sim.Cash>=g.Price,have>=room))send("fit "+v.Id+" "+g.Id);}
-  if(pages>1)Pages(pages);else Ui.Text(In,H-66,sim.Has("Van")?"Al magazzino del porto costa il 25% in meno":"Consegna e montaggio compresi",14,Ui.Soft);
+  if(pages>1)Pages(pages);else Ui.Text(In,H-66,sim.Has("Van")?"Al magazzino sul molo costa il 25% in meno":"Consegna e montaggio compresi",14,Ui.Soft);
  }
  static Color Mood(Worker w)=>w.Trait=="Pigro"||w.Trait=="Mano lesta"?Ui.Loss:Ui.Mint;
  static readonly Dictionary<string,string> traits=new Dictionary<string,string>{{"Veloce","+25% al suo tavolo"},{"Carismatico","+15% al suo tavolo"},{"Discreto","il sospetto cala prima"},{"Onesto","nessuna sorpresa"},{"Pigro","−25% al suo tavolo"},{"Mano lesta","ruba dalla cassa"}};
@@ -144,7 +148,7 @@ int last=Mathf.Min(sim.Story,Tale.Missions.Length-1);if(thread<0||thread>last)th
   }
  }
  void Empire(Sim sim,Func<string,bool> send){
-  if(!sim.Has("palace")){Ui.Block(In,120,"I quartieri si conquistano uno alla volta, ma prima serve una reggia: il Fortuna Palace, a Riva d'Oro.",17,Ui.Soft,W-2*In);return;}
+  if(!sim.Has("palace")){Ui.Block(In,120,"I quartieri si conquistano uno alla volta, ma prima serve una reggia: il Fortuna Palace, in cima al viale di Borgo.",17,Ui.Soft,W-2*In);return;}
   Ui.Text(In,106,sim.Turf.Count+" quartieri su 6",18,Ui.Gold,true);
   for(int i=0;i<Fate.Districts.Length;i++){
    var d=Fate.Districts[i];float ay=144+i*92;int rank=sim.Turf.TryGetValue(d.Id,out int n)?n:0;bool lost=sim.Lost==i&&rank>0;Ui.Panel(In,ay,W-2*In,84,lost?new Color(1,.45f,.38f,.13f):new Color(1,1,1,rank>0?.085f:.045f),20);

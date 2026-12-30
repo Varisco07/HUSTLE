@@ -24,10 +24,10 @@ git merge-base --is-ancestor FETCH_HEAD HEAD
 if not errorlevel 1 goto pulled
 rem Unity riscrive da solo i file di impostazioni: li metto da parte, recuperabili con git stash list.
 rem Le modifiche ad altri file non si toccano: se sono in conflitto git si ferma.
-git diff --quiet HEAD -- ProjectSettings Assets/Settings
+git diff --quiet HEAD -- ProjectSettings Assets/Settings Packages/packages-lock.json
 if not errorlevel 1 goto clean
 echo Metto da parte le impostazioni modificate da Unity.
-git stash push -m "Impostazioni Unity prima dell'aggiornamento" -- ProjectSettings Assets/Settings
+git stash push -m "Impostazioni Unity prima dell'aggiornamento" -- ProjectSettings Assets/Settings Packages/packages-lock.json
 if errorlevel 1 goto nopull
 :clean
 git merge --ff-only FETCH_HEAD
