@@ -225,6 +225,8 @@ PLAZA = [box(181.6, 31, 207.4, 59.4).intersection(unary_union(RIVA).buffer(-SIDE
 RIVA_GREEN = [q for g in RIVA_GREEN for q in parts(g.difference(unary_union(PLAZA)))]
 GARDEN = [q for g in (UPPER.difference(PLAZA[2].buffer(.6)).intersection(box(140, TERRACE + .6, 260, 4.6)),) for q in parts(soften(g, 1))]
 GREEN += RIVA_GREEN + GARDEN
+# vialetti e piazzole posati sopra il prato: li' non cresce niente
+PAVED = unary_union([box(-23.2, 47.8, -20.8, 58), box(-31, 51.8, -8.2, 54.2), Point(-22, 53).buffer(5, 12), box(-12.8, 47.4, -9.2, 54), box(-18, 71, 18, 80)] + PLAZA + [g[0].buffer(.6) for g in STAIRS.values()])
 green = unary_union(GREEN + [box(EAST, -60, 358, 120)])
 
 
@@ -362,7 +364,7 @@ def dash(M, x, z, dx, dz, along, wide, mat='Line', y=None):
     n = (-dz, dx)
     p = [(x + dx * a + n[0] * b, z + dz * a + n[1] * b) for a, b in ((-along / 2, -wide / 2), (along / 2, -wide / 2), (along / 2, wide / 2), (-along / 2, wide / 2))]
     h = y or base
-    M.add([(a, h(a, b) + .009, b) for a, b in p], [(0, 1, 2, 3)], mat, False, orient=False)
+    M.add([(a, h(a, b) + .02, b) for a, b in p], [(0, 1, 2, 3)], mat, False, orient=False)
 
 
 def arms(name, streets):
@@ -456,7 +458,7 @@ def lawn(M, some):
     for q in some:
         c = q.representative_point()
         lot = next((y for p, k, y in PADS if k == 0 and p.contains(c)), None)
-        h = (lambda x, z: road(x, z) + WALK + .014) if lot is None else (lambda x, z: lot + WALK + .014)
+        h = (lambda x, z: road(x, z) + WALK + .024) if lot is None else (lambda x, z: lot + WALK + .024)
         lay(M, q, h, 'Grass', lot is None)
         for ring in (q.exterior, *q.interiors):
             skirt(M, list(ring.coords), lambda x, z: h(x, z) - .1, h, 'Soil')
@@ -541,7 +543,7 @@ def ground():
     pads(M, [q for q in PADS if q[0].bounds[0] < 60])
     M.solid((-22, -.5, -10), (188, 1, 74))
     lawn(M, [q for q in GREEN if q.bounds[0] < 80])
-    g = WALK + .014
+    g = WALK + .024
     for q, y in ((box(-23.2, 47.8, -20.8, 58), .012), (box(-31, 51.8, -8.2, 54.2), .016), (Point(-22, 53).buffer(5, 12), .02), (box(-12.8, 47.4, -9.2, 54), .012)):
         for s in parts(q.intersection(PARK)):
             lay(M, s, lambda x, z: BH + g + y, 'Cobble')
@@ -603,7 +605,7 @@ def country():
             p, q = L.interpolate(max(0, k * 1.1 - .4)), L.interpolate(k * 1.1 + .4)
             u = np.array((q.x - p.x, q.y - p.y)); u /= np.linalg.norm(u) or 1
             c = L.interpolate(k * 1.1)
-            g.append([(c.x - u[1] * w * s, (hill(c.x - u[1] * w * s, c.y + u[0] * w * s) if c.x > EAST else slope(c.y) + WALK) + (.07 if abs(s) < 1 else -.02), c.y + u[0] * w * s) for s in (1, .8, .3, -.3, -.8, -1)])
+            g.append([(c.x - u[1] * w * s, (hill(c.x - u[1] * w * s, c.y + u[0] * w * s) + (.05 if abs(s) < 1 else -.02) if c.x - u[1] * w * s > EAST else slope(c.y + u[0] * w * s) + WALK + (.03 if abs(s) < 1 else .004)), c.y + u[0] * w * s) for s in (1, .8, .3, -.3, -.8, -1)])
         M.sheet(g, mt, True)
     M.skin = False
     return M

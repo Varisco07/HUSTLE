@@ -106,6 +106,8 @@ public sealed class Sim {
  public bool DareTaken(int i)=>(DaresDone&1<<i)!=0;
  public float Offers=>(tipsy>0?1.15f:1)*(Has("orologio")?1.1f:1)*Paper.Offer*(1+.12f*Rank("voce"));
  /// <summary>Senza carretto si gioca su un cartone: si fermano in pochi e puntano meno.</summary>
+ /// <summary>Quanto si può mettere in gioco in una mano, curiosi compresi.</summary>
+ public int Cap=>Has("cart")?Punters.Limit:Punters.Street;
  public int Audience=>!Has("cart")?1+Rank("voce"):Math.Max(3,(int)((4+Math.Min(5,Done("won")/4)+2*Rank("voce"))*Paper.Crowd));
  public float Window=>(1+.14f*Rank("mano"))*(chew>0?1.12f:1)*(Has("magnet")?1.1f:1);
  /// <summary>Effetti degli imprevisti: solo voci previste, mai valori fuori scala.</summary>
@@ -259,9 +261,9 @@ public sealed class Sim {
   switch(a[0]){
    case "can":{int v=Arg(1)==""?2:Num(1);if(v<1||v>2)return false;Gain(v);Mark("can");return true;}
    case "hand":{ // hand <importo con segno> <scoperto> <in borghese>
-    int v=Math.Max(-Punters.Limit,Math.Min(Punters.Limit,Num(1)));if(-v>Cash)v=-Cash;Gain(v);
+    int v=Math.Max(-Cap,Math.Min(Cap,Num(1)));if(-v>Cash)v=-Cash;Gain(v);
     bool caught=Num(2)==1,cop=Num(3)==1;Mark("hand");if(chew>0)chew--;if(tipsy>0)tipsy--;if(v>0)Mark("won");if(caught)Mark("caught");
-    bool rich=Num(3)==2;int crowd=Math.Min(Punters.Limit,Num(4));
+    bool rich=Num(3)==2;int crowd=Math.Min(Cap,Num(4));
     if(caught)Streak=0;else if(v>0){Streak++;Stat["best"]=Math.Max(Done("best"),Streak);if(Streak%3==0)Mark("streak3");Mark("clean");if(cop)Mark("cop");if(rich)Mark("rich");if(crowd>0)Mark("side",crowd);Learn(9+Math.Min(40,v/12)+Math.Min(20,Streak*2));}else{Streak=0;Learn(3);}
     if(caught)Learn(2);
     Warm(caught?(cop?.34f:.13f)*(Has("dente")?.8f:1)*(1-.2f*Rank("bronzo")):v>0?(cop?.05f:.013f):-.01f);
@@ -432,9 +434,8 @@ public sealed class Sim {
   o.attention=Math.Max(.1f,o.attention+Math.Min(.1f,Done("won")*.0012f)-.055f*Rank("bronzo"));
   // chi si siede ha in tasca più del minimo: la puntata massima cresce con la fama del banco
   int fame=Math.Min(10,Done("won")/3);
-  float v=c switch{Client.Distratto=>10+random.Next(4)*5,Client.Curioso=>10+random.Next(5)*5,Client.Attento=>15+random.Next(5)*5,Client.Riccone=>40+random.Next(3)*5,_=>20+random.Next(5)*5}+fame;
-  v*=Offers;if(Has("compare"))v*=1.5f;o.stake=Math.Min(Punters.Limit,Math.Max(5,(int)(v/5)*5));
-  if(!Has("cart"))o.stake=Math.Max(5,(int)(o.stake*.6f/5)*5);
+  float v=c switch{Client.Distratto=>4+random.Next(5),Client.Curioso=>5+random.Next(6),Client.Attento=>7+random.Next(7),Client.Riccone=>18+random.Next(9),_=>9+random.Next(7)}+fame*.4f;
+  v*=Offers;if(Has("compare"))v*=1.5f;if(!Has("cart"))v*=.6f;o.stake=Math.Min(Cap,Math.Max(2,(int)v));
   return o;
  }
 }

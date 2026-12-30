@@ -8,7 +8,7 @@ public class SimTest {
  [Test] public void StartsFromNothing(){
   var s=new Sim(1);Assert.AreEqual(0,s.Cash);Assert.False(s.Execute("bet 5"));Assert.False(s.Execute("venue laundry"));
   for(int i=0;i<5;i++)Assert.True(s.Execute("can"));Assert.AreEqual(10,s.Cash);
-  Assert.That(new Round(new Ledger(s.Cash,300),s.Observe(Client.Distratto,3)).Bet,Is.InRange(5,10));
+  Assert.That(new Round(new Ledger(s.Cash,300),s.Observe(Client.Distratto,3)).Bet,Is.InRange(2,10));
  }
  [Test] public void MoneyNeverNegative(){
   var s=new Sim(2);s.Execute("can");Assert.True(s.Execute("hand -50 0 0"));Assert.AreEqual(0,s.Cash);
@@ -97,11 +97,12 @@ public class SimTest {
   var old=Rich(5000);old.Execute("hand 5 0 0");string text=old.Save().Replace(";ed=14","").Replace(";story=0",";story=6");var t=new Sim(1);Assert.True(t.Load(text));Assert.True(t.Has("cart"));Assert.AreEqual(7,t.Story);
   Assert.AreEqual("Il carretto dello zio",Tale.Missions[Tale.CartStep].Title);var again=new Sim(1);Assert.True(again.Load(t.Save()));Assert.AreEqual(7,again.Story);
  }
- [Test] public void ThreeCupsNeverPayMoreThanFifty(){
+ [Test] public void ThreeCupsStayCheap(){
   // cliente e curiosi stanno sotto lo stesso tetto: si vince ciò che c'è sul tavolo, né più né meno
-  var s=Rich(5000);s.Execute("buy cart");for(int i=0;i<60;i++)s.Execute("hand 5 0 0");var r=new Random(8);
-  foreach(Client c in Enum.GetValues(typeof(Client)))for(int i=0;i<80;i++){int main=s.Observe(c,i).stake;Assert.That(main,Is.InRange(5,Punters.Limit));var p=new Punters(r);for(int k=0;k<12;k++)p.Join(Punters.Limit-main,8);int all=main+p.Total;Assert.LessOrEqual(all,50);Assert.AreEqual(p.Total,p.Settle(0,1,false));Assert.AreEqual(-p.Total,p.Settle(1,1,false));}
-  int cash=s.Cash;s.Execute("hand 325 0 0");Assert.AreEqual(cash+50,s.Cash);Assert.False(Guard.Allow("hand 325 0 0"));
+  var r=new Random(8);foreach(bool cart in new[]{false,true}){var s=Rich(5000);if(cart)s.Execute("buy cart");Assert.AreEqual(cart?30:15,s.Cap);for(int i=0;i<60;i++)s.Execute("hand 5 0 0");
+   foreach(Client c in Enum.GetValues(typeof(Client)))for(int i=0;i<80;i++){int main=s.Observe(c,i).stake;Assert.That(main,Is.InRange(2,s.Cap));var p=new Punters(r);for(int k=0;k<12;k++)p.Join(s.Cap-main,8);Assert.LessOrEqual(main+p.Total,s.Cap);Assert.AreEqual(p.Total,p.Settle(0,1,false));Assert.AreEqual(-p.Total,p.Settle(1,1,false));}
+   int cash=s.Cash;s.Execute("hand 325 0 0");Assert.AreEqual(cash+s.Cap,s.Cash);}
+  Assert.False(Guard.Allow("hand 325 0 0"));
  }
  [Test] public void LitterPaysWholeDollars(){var s=new Sim(1);Assert.True(s.Execute("can 1"));Assert.True(s.Execute("can 2"));Assert.False(s.Execute("can 50"));Assert.AreEqual(3,s.Cash);Assert.AreEqual(2,s.Done("can"));}
  [Test] public void ErrandsPayPocketMoney(){var s=new Sim(1);Assert.False(s.Execute("job 400"));Assert.True(s.Execute("job 20"));Assert.AreEqual(20,s.Cash);}
@@ -150,7 +151,7 @@ public class SimTest {
  [Test] public void ProgressionIsReachable(){
   // un giorno di banchetti a risultati medi porta alla lavanderia senza regalarla
   var s=new Sim(11);var r=new Random(4);for(int i=0;i<10;i++)s.Execute("can");int hands=0;
-  while(s.Cash<400&&hands<400){if(s.Cash<10)s.Execute("can");var o=s.Observe(s.Draw(r),r.Next());int b=Math.Min(o.stake,s.Cash);s.Execute("hand "+(r.NextDouble()<.62?b:-b)+" 0 0");hands++;s.Tick(1);}
+  while(s.Cash<150&&hands<400){if(s.Cash<10)s.Execute("can");var o=s.Observe(s.Draw(r),r.Next());int b=Math.Min(o.stake,s.Cash);s.Execute("hand "+(r.NextDouble()<.62?b:-b)+" 0 0");hands++;s.Tick(1);}
   Assert.That(hands,Is.InRange(5,120));
  }
  [Test] public void EveryShopSellsSomethingThatWorks(){
@@ -201,7 +202,7 @@ public class SimTest {
   var l=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);l.Start();
   var c=new System.Net.Sockets.TcpClient();c.Connect(System.Net.IPAddress.Loopback,((System.Net.IPEndPoint)l.LocalEndpoint).Port);
   using var a=new Wire(l.AcceptTcpClient());using var b=new Wire(c);l.Stop();
-  var host=Rich(1000);b.Send("C;venue laundry");string got=null;for(int i=0;i<100&&(got=a.Take())==null;i++)System.Threading.Thread.Sleep(10);
+  var host=Rich(800);b.Send("C;venue laundry");string got=null;for(int i=0;i<100&&(got=a.Take())==null;i++)System.Threading.Thread.Sleep(10);
   Assert.AreEqual("C;venue laundry",got);host.Execute(got.Substring(2));a.Send("S;"+host.Save());got=null;
   for(int i=0;i<100&&(got=b.Take())==null;i++)System.Threading.Thread.Sleep(10);
   var guest=new Sim(0);Assert.True(guest.Load(got.Substring(2)));Assert.AreEqual(100,guest.Cash);Assert.True(guest.Has("laundry"));

@@ -163,17 +163,17 @@ public partial class Street:MonoBehaviour {
   if(p==Phase.Observe&&age>1.65f)game.Next();
   if(p==Phase.PlaceBet){
    // A e D trattano la puntata, fino al doppio dell'offerta
-   float push=input.move.x;if(Mathf.Abs(push)>.5f&&Mathf.Abs(lean)<.5f){npc.stake=Mathf.Clamp(npc.stake+(push>0?5:-5),5,Mathf.Min(Offer*2,Punters.Limit));Play(2);}lean=push;
+   float push=input.move.x;if(Mathf.Abs(push)>.5f&&Mathf.Abs(lean)<.5f){int cap=town?town.sim.Cap:Punters.Limit,unit=Offer>=12?5:1;npc.stake=Mathf.Clamp(npc.stake+(push>0?unit:-unit),1,Mathf.Min(Offer*2,cap));Play(2);}lean=push;
    if(input.move.y<-.5f&&!waved&&town&&!Pitched){waved=true;Again();return;}waved=input.move.y<-.5f;
   }
   if(p==Phase.PlaceBet&&input.use&&game.Accept()){
-   side.Clear();if(town)for(int i=0;i<town.crowd.Watching;i++)if(draw.Next(4)>0)side.Join(Mathf.Min(town.sim.Cash,Punters.Limit)-game.Stake,Fame);
+   side.Clear();if(town)for(int i=0;i<town.crowd.Watching;i++)if(draw.Next(4)>0)side.Join(Mathf.Min(town.sim.Cash,town.sim.Cap)-game.Stake,Fame);
    age=0;die.gameObject.SetActive(true);Play(2);StartCoroutine(DieTap());
   }
   if(p==Phase.ChooseCup&&age>.85f){game.Next();age=0;Result();}
   if(p==Phase.ReactToResult){
    int i=game.Die;cups[i].position=Vector3.MoveTowards(cups[i].position,Seat(i)+Vector3.up*.195f+Vector3.forward*.065f,dt*.7f);
-   if(age>.6f&&input.use){if(Pitched&&draw.NextDouble()<.3){town.Tell("Il cliente ringrazia e se ne va: trovane un altro");Exit();}else if(town&&town.sim.Cash>=5)Again();else Exit();}
+   if(age>.6f&&input.use){if(Pitched&&draw.NextDouble()<.3){town.Tell("Il cliente ringrazia e se ne va: trovane un altro");Exit();}else if(town&&town.sim.Cash>=2)Again();else Exit();}
   }
   if(p!=Phase.FollowCups)return;
   if(age<1.1f){

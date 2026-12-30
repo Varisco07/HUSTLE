@@ -288,7 +288,7 @@ def upper(M, w, d, floors, base, st, rng, sides):
                     M.box((0, .92, -.045), (.5, 1.66, .02), 'Window' if (f + i) % 5 == 0 else 'Glass')
                     M.box((0, .92, -.06), (.5, .045, .02), fr)
         M.loft([[(p * a, y + h - .15 + b, q * a) for p, q in half] for a, b in ((1.1, 0), (1.12, .12), (.7, .55), (.1, .8))], 'RoofSlate')
-        M.loft([[(p * a, y + .1 - b, q * a) for p, q in half] for a, b in ((1, 0), (.8, .3), (.2, .7))], tr)
+        M.loft([[(p * a, y + .1 - b, q * a) for p, q in half] for a, b in (((1, 0), (.96, .07)) if st.get('short') else ((1, 0), (.8, .3), (.2, .7)))], tr)
     for s in (-1, 1):
         if st.get('quoins'):
             for i in range(int(h / .5)):
@@ -828,12 +828,13 @@ def locali():
     # botteghe: tutte con interno vero
     for name, w, d, fl, st, title, neon, floor, inner, seed, cloth in (
             ('Osteria', 8, 8, 2, dict(wall='Wall1', frame='FrameGreen', shutters='FrameGreen', roof='gable', balcony=True, base='Stone'), 'OSTERIA', 'NeonGold', 'Parquet', 'In5', 31, 'FabricRed'),
-            ('Lotto', 8, 8, 2, dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, arch=.35), 'LOTTO', 'NeonGold', 'Tiles', 'In0', 32, 'FabricGreen'),
+            ('Lotto', 8, 8, 2, dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, short=True, arch=.35), 'LOTTO', 'NeonGold', 'Tiles', 'In0', 32, 'FabricGreen'),
             ('Robi', 8, 8, 2, dict(wall='Wall3', frame='FrameBrown', shutters='WoodDark', roof='mansard', arch=.3, quoins=True), 'ROBIVECCHI', 'Bulb', 'Parquet', 'In6', 33, 'FabricBlue'),
             ('Farmacia', 8, 8, 2, dict(wall='BrickPale', frame='FrameGreen', roof='curve', balcony=True), 'FARMACIA', 'NeonGreen', 'Marble', 'In7', 34, 'FabricCream'),
             ('Barber', 9, 9, 1, dict(wall='Wall7', frame='Frame', roof='flat', shutters='FrameBlue'), 'BARBIERE', 'NeonRed', 'TilesDark', 'In8', 35, 'FabricBlue')):
         s = shell(name, w, d, fl, st, seed, floor=floor, inner=inner, doorw=1.5, dx=0, panel=PANEL[name])
-        signboard(s, title, 3.18, min(w - 1.2, len(title) * .52 + .6), neon, size=.5)
+        # l'insegna sta fra le mensole dei balconi, mai dietro
+        signboard(s, title, 3.18, min(3.7 if st.get('balcony') else w - 1.2, len(title) * .52 + .6), neon, size=.5)
         for q in (-1, 1):
             awning(s, q * (w / 4 + .35), 2.8, w / 2 - 1.4, cloth, 'FabricCream', 1.0)
         lamps(s, [(-w * .22, 2.6), (w * .22, 2.6), (0, 5.6)], 3.5)

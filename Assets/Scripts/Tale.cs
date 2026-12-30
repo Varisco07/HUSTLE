@@ -21,11 +21,11 @@ public static class Tale {
  public const string Rosa="Zia Rosa",Bruni="Ispettrice Bruni",Baron="Il Barone",Gino="Gino il Lesto",Nives="Nives";
  public const int CartStep=5;
  public static readonly Mission[] Missions={
-  M(Rosa,"Dal fondo","Raccogli 5 lattine o sigarette in giro","",10,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),
-  M(Rosa,"Mani veloci","Proponi 3 mani ai passanti: basta un cartone","",20,3,s=>s.Done("hand"),"Tre bicchieri e un dado: tuo zio ha cominciato così, su uno scatolone. Vai dalla gente e proponiti, qualcuno dirà di no. Mostra il dado, mescola, lasciali guardare. E ricorda: il banco sorride sempre."),
-  M(Gino,"Il trucco","Vinci 4 mani in totale","",30,4,s=>s.Done("won"),"Ti ho visto lavorare, socio. Premi Q al momento giusto e il dado cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente."),
+  M(Rosa,"Dal fondo","Raccogli 5 lattine o sigarette in giro","",15,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),
+  M(Rosa,"Mani veloci","Proponi 3 mani ai passanti: basta un cartone","",40,3,s=>s.Done("hand"),"Tre bicchieri e un dado: tuo zio ha cominciato così, su uno scatolone. Vai dalla gente e proponiti, qualcuno dirà di no. Mostra il dado, mescola, lasciali guardare. E ricorda: il banco sorride sempre."),
+  M(Gino,"Il trucco","Vinci 4 mani in totale","",60,4,s=>s.Done("won"),"Ti ho visto lavorare, socio. Premi Q al momento giusto e il dado cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente."),
   M(Rosa,"Un filo col mondo","Riscatta il telefono dello zio al banco dei pegni","pawn",10,1,s=>Yes(s.HasPhone),"Il telefono di tuo zio è ancora al banco dei pegni. Venticinque dollari e torna in famiglia. Dentro ci sono i numeri di mezza città, e l'altra metà gli deve dei soldi."),
-  M(Rosa,"Una notte asciutta","Dormi nella caverna","cave",15,1,s=>s.Done("slept"),"Torna a dormire quando fa buio. Chi lavora stanco si fa beccare. Col sonno si calma anche la voce che gira su di te."),
+  M(Rosa,"Una notte asciutta","Dormi nella caverna","cave",40,1,s=>s.Done("slept"),"Torna a dormire quando fa buio. Chi lavora stanco si fa beccare. Col sonno si calma anche la voce che gira su di te."),
   M(Gino,"Il carretto dello zio","Metti da parte $500 e rimetti in sesto il carretto nel vicolo","alley",40,1,s=>Yes(s.Has("cart")),"Socio, basta rincorrere la gente. Nel vicolo c'è il carretto di tuo zio sotto un telo: cinquecento dollari e torna nuovo. Con quello sono loro che vengono da te, e si portano gli amici."),
   M(Rosa,"Panni puliti","Compra la lavanderia","laundry",100,1,s=>Yes(s.Has("laundry")),"La vecchia lavanderia sul Corso è in vendita. Davanti le vecchiette fanno il bucato, dietro… dietro c'è uno sgabuzzino. Tuo zio diceva che ogni impero comincia da uno sgabuzzino."),
   M(Bruni,"Occhi addosso","Compra un caffè al Luna e bevilo dalla barra","cafe",20,1,s=>s.Done("coffee"),"Sono l'ispettrice Bruni. In quel vicolo passa troppa gente contenta quando arriva e troppo poca quando se ne va. La tengo d'occhio. Si rilassi, beva un caffè. Io ne bevo sei."),
@@ -60,7 +60,7 @@ public static class Tale {
   X(Gino,"Spesa notturna","Svaligia il minimarket dopo la chiusura","market",80,1,s=>s.Done("rob"),s=>s.Held("crowbar")>0),
   X(Rosa,"Dall'altra parte","Attraversa la baia e visita Riva d'Oro","",60,1,s=>s.Done("t_riva"),s=>s.HasPhone),
   X(Gino,"Due ruote","Compra il motorino da Auto Sprint","cars",80,1,s=>Yes(s.Has("Scooter")),s=>s.Has("laundry")),
-  X(Nives,"Sorrisi","Incassa $120 dai curiosi","alley",60,120,s=>s.Done("side"),s=>s.Done("won")>6),
+  X(Nives,"Sorrisi","Incassa $60 dai curiosi","alley",60,60,s=>s.Done("side"),s=>s.Done("won")>6),
   X(Nives,"Fuori di qui","Butta fuori un cliente molesto","",120,1,s=>s.Done("bounce"),s=>s.Back(Venues.All[0])),
   X(Rosa,"A quattro ruote","Compra la tua prima auto","cars",150,1,s=>Yes(s.Car),s=>s.Has("Scooter")),
   X(Gino,"Dove la porto?","Completa 3 corse in taxi","",90,3,s=>s.Done("taxi"),s=>s.Car),
