@@ -1,24 +1,31 @@
 """Montaggio del corto "Laundry" con narratore, parole a schermo e musica del gioco.
 
-python corto_montaggio.py cartella_fotogrammi uscita.mp4 [--voce cartella_kokoro] [--senza-musica] [--fogli t,t cartella]
+python corto_montaggio.py cartella_fotogrammi uscita.mp4 [--it] [--voce cartella_kokoro] [--senza-musica] [--fogli t,t cartella]
 La voce e' sintetica (Kokoro-82M, Apache 2.0). Le frasi gia' registrate stanno in Voce, --voce le rifa'.
 cartella_kokoro contiene k.onnx (kokoro-q8-shards unito) e i file voices/*.bin di kokoro-js.
 """
 import montaggio as M
 from montaggio import *
 B = BEAT
-QUADRI = [('casino', 19), ('moneta', 4), ('sguardo', 3), ('occhi', 2), ('piano', 6), ('finale', 10)]
+IT = '--it' in sys.argv
+# si entra a festa gia' iniziata: allarme dopo mezzo secondo, trasformazione entro due (meta' del pubblico se ne va prima)
+SALTO = 5
+QUADRI = [('casino', 19 - SALTO), ('moneta', 4), ('sguardo', 3), ('occhi', 2), ('piano', 6), ('finale', 10)]
 CUT, AT, q = [], {}, 0
 for nome, n in QUADRI:
     CUT.append((nome, q)); AT[nome] = q; q += n * B
 FINE = q
-ALLARME, CAMBIO, CONTROLLO = 6 * B, 8 * B, 12 * B
+ALLARME, CAMBIO, CONTROLLO = (6 - SALTO) * B, (8 - SALTO) * B, (12 - SALTO) * B
 # istante, frase, velocita'
-FRASI = [(.06, 'So, me and my friends opened an illegal casino.', 1.12), (ALLARME + .04, 'Cops!', .95), (CAMBIO, "But flip the walls, and it's a laundromat.", 1.15),
-         (CONTROLLO + .22, 'An officer walks in.', 1.12), (CONTROLLO + 1.36, 'Nobody breathes.', 1.05), (CONTROLLO + 2.32, 'Just laundry, officer.', 1.2),
-         (AT['moneta'] + .42, 'No, no, no, no, no.', 1.1), (AT['occhi'] + .4, 'Run.', .95), (AT['piano'] + .1, 'Plan B. Grab the slot machine, and run!', 1.0),
-         (AT['finale'] + .25, 'This is Hustle!', .85), (AT['finale'] + 1.45, 'Build a casino with three friends.', 1.1), (AT['finale'] + 3.25, 'Coming soon to PC.', 1.05)]
-FORTI = {'illegal': ROSSO, 'casino': GIALLO, 'cops': ROSSO, 'laundromat': (88, 224, 255), 'officer': (120, 170, 255), 'laundry': (88, 224, 255), 'no': ROSSO, 'run': ROSSO, 'hustle': GIALLO, 'slot': GIALLO, 'machine': GIALLO, 'pc': VERDE}
+INGLESE = [('Cops!', .95), ("Flip the walls, and it's a laundromat.", 1.12), ('An officer walks in.', 1.12), ('Nobody breathes.', 1.05), ('Just laundry, officer.', 1.2), ('No, no, no, no, no.', 1.1), ('Run.', .95),
+           ('Plan B. Grab the slot machine, and run!', 1.0), ('This is Hustle!', .85), ('Build a casino with three friends.', 1.1), ('Coming soon to PC.', 1.05)]
+ITALIANO = [('Polizia!', 1.05), ('Giriamo tutto, ed è una lavanderia!', 1.2), ('Entra la poliziotta.', 1.32), ('Nessuno respira.', 1.36), ('Solo bucato, agente.', 1.25), ('No, no, no, no, no.', 1.15), ('Via!', 1.0),
+            ('Piano B. Prendi la slot, e corri!', 1.08), ('Questo è Hustle!', 1.0), ('Apri un casinò con tre amici.', 1.22), ('Presto su PC.', 1.0)]
+QUANDO = [ALLARME, CAMBIO, CONTROLLO + .14, CONTROLLO + 1.32, CONTROLLO + 2.32, AT['moneta'] + .42, AT['occhi'] + .4, AT['piano'] + .1, AT['finale'] + .25, AT['finale'] + 1.45, AT['finale'] + 3.25]
+FRASI = [(t, *x) for t, x in zip(QUANDO, ITALIANO if IT else INGLESE)]
+VOCI = QUI / ('Voce/it' if IT else 'Voce/en')
+FORTI = {'illegal': ROSSO, 'casino': GIALLO, 'cops': ROSSO, 'laundromat': (88, 224, 255), 'officer': (120, 170, 255), 'laundry': (88, 224, 255), 'no': ROSSO, 'run': ROSSO, 'hustle': GIALLO, 'slot': GIALLO, 'machine': GIALLO, 'pc': VERDE,
+         'polizia': ROSSO, 'lavanderia': (88, 224, 255), 'poliziotta': (120, 170, 255), 'bucato': (88, 224, 255), 'agente': (120, 170, 255), 'via': ROSSO, 'corri': ROSSO, 'casinò': GIALLO}
 
 
 def registra(kokoro):
@@ -26,21 +33,23 @@ def registra(kokoro):
     from kokoro_onnx.tokenizer import Tokenizer
     kokoro = pathlib.Path(kokoro)
     ses, tok = ort.InferenceSession(str(kokoro / 'k.onnx')), Tokenizer()
-    v = np.fromfile(next(kokoro.rglob('am_puck.bin')), np.float32).reshape(-1, 1, 256)
-    (QUI / 'Voce').mkdir(exist_ok=True)
+    v = np.fromfile(next(kokoro.rglob('im_nicola.bin' if IT else 'am_puck.bin')), np.float32).reshape(-1, 1, 256)
+    VOCI.mkdir(parents=True, exist_ok=True)
     for i, (_, s, vel) in enumerate(FRASI):
-        t = tok.tokenize(tok.phonemize(s, 'en-us'))
+        a, nome, c = s.partition('Hustle')  # il nome si pronuncia sempre all'inglese
+        fon = tok.phonemize(s, 'en-us') if not IT else tok.phonemize(a or s, 'it') + (' ' + tok.phonemize(nome, 'en-us') + c if nome else '')
+        t = tok.tokenize(fon)
         y = ses.run(None, {'input_ids': np.array([[0, *t, 0]], np.int64), 'style': v[len(t)], 'speed': np.array([vel], np.float32)})[0].squeeze()
         n = np.where(np.abs(y) > .012)[0]
         y = y[max(0, n[0] - 200):n[-1] + 1000]
         y = y / np.abs(y).max() * .9
-        with wave.open(str(QUI / f'Voce/{i:02d}.wav'), 'wb') as f:
+        with wave.open(str(VOCI / f'{i:02d}.wav'), 'wb') as f:
             f.setnchannels(1), f.setsampwidth(2), f.setframerate(24000)
             f.writeframes((y * 32767).astype('<i2').tobytes())
 
 
 def voce(i):
-    with wave.open(str(QUI / f'Voce/{i:02d}.wav')) as f:
+    with wave.open(str(VOCI / f'{i:02d}.wav')) as f:
         y = np.frombuffer(f.readframes(f.getnframes()), '<i2') / 32768
     return np.interp(np.arange(0, len(y) / 24000, 1 / SR), np.arange(len(y)) / 24000, y)
 
@@ -115,9 +124,9 @@ def audio(path, musica=True):
     # festa
     ripresa(0, ALLARME, 0)
     fx('giro_folla', 0, .35, dur=ALLARME)
-    fx('slot', .2, .35, -.4), fx('slot', 1.5, .3, .4)
-    for i in range(6):
-        fx('moneta', .15 + i * .44, .3, (-1) ** i * .5)
+    fx('slot', 0, .35, -.4, dur=ALLARME + .1)
+    for i in range(3):
+        fx('moneta', .04 + i * .15, .3, (-1) ** i * .5)
     # il disco si ferma
     g = np.arange(int(SR * .32)) / SR
     put(fxs, ALLARME - .03, z.band(rng.standard_normal(len(g)), 400, 3500) * np.abs(np.sin(2 * np.pi * (5 * g + 14 * g * g))) * .5, .6)
@@ -179,7 +188,7 @@ def audio(path, musica=True):
         f.writeframes((x.T * 32767).astype('<i2').tobytes())
 
 
-PAROLE = parole() if (QUI / 'Voce/00.wav').exists() else []
+PAROLE = parole() if (VOCI / '00.wav').exists() else []
 
 
 def quadro(cartella, f):
@@ -187,14 +196,14 @@ def quadro(cartella, f):
     i = max(j for j, c in enumerate(CUT) if round(c[1] * FPS) <= f)
     nome, s = CUT[i]
     files = M.quadro.lista.setdefault(nome, sorted((cartella / nome).glob('*.jpg')))
-    im = Image.open(files[min(f - round(s * FPS), len(files) - 1)]).convert('RGB').resize((W, H), Image.LANCZOS)
+    im = Image.open(files[min(f - round(s * FPS) + (round(SALTO * B * FPS) if nome == 'casino' else 0), len(files) - 1)]).convert('RGB').resize((W, H), Image.LANCZOS)
     im = im.filter(ImageFilter.UnsharpMask(2.0, 65, 2))
     im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.15)).enhance(1.05)
     if nome in ('finale', 'piano', 'moneta'):
         im = ImageEnhance.Brightness(im).enhance(1.15)
     zoom = 1 + (.05 * m.exp(-(t - s) * 11) if i else 0)
-    if t < ALLARME or t >= AT['piano']:
-        zoom += .014 * m.exp(-(t % B if t < ALLARME else (t - AT['piano']) % B) * 12)
+    if t >= AT['piano']:
+        zoom += .014 * m.exp(-((t - AT['piano']) % B) * 12)
     if nome == 'sguardo':  # stretta sugli occhi a tempo con i fiati
         zoom += .10 * (t - s > .45) + .16 * (t - s > .85)
     if zoom > 1.001:
@@ -208,17 +217,17 @@ def quadro(cartella, f):
     if luce > .03:
         im = Image.blend(im, Image.new('RGB', (W, H), (255, 244, 224)), luce)
     d = ImageDraw.Draw(im)
-    if t < ALLARME:
-        M.incolla(im, M.cartello([('HOW TO HIDE', BIANCO), ('A CASINO', GIALLO)], 92, False), W / 2, 285)
+    if t < CONTROLLO - .1:
+        M.incolla(im, M.cartello([('COME NASCONDERE', BIANCO), ('UN CASINÒ', GIALLO)] if IT else [('HOW TO HIDE', BIANCO), ('A CASINO', GIALLO)], 92, False), W / 2, 285)
     for a, b, w, c in PAROLE:
         if a <= t < b and a >= s - .01 and t < AT['finale'] + 3.25:
             u = t - a
-            grande = w in ('COPS!', 'RUN')
+            grande = w in ('COPS!', 'RUN', 'POLIZIA!', 'VIA!')
             y = 1010 if nome == 'finale' else 1610 if nome in ('sguardo', 'occhi', 'moneta') else 1420
             M.incolla(im, M.cartello([(w, c)], 210 if grande else 132, False), W / 2 + (14 * m.sin(u * 95) * m.exp(-u * 4) if grande else 0), y, 1 + .28 * m.exp(-u * 20), -2)
     if t >= AT['finale'] + 3.25:
-        M.incolla(im, M.cartello([('COMING SOON TO PC', VERDE)], 66, False), W / 2, 1125)
-        d.text((W / 2, 1190), '1-4 player co-op  |  In development', font=font(38, True), anchor='mm', fill=BIANCO, stroke_width=4, stroke_fill=(16, 12, 20))
+        M.incolla(im, M.cartello([('PRESTO DISPONIBILE SU PC' if IT else 'COMING SOON TO PC', VERDE)], 66, False), W / 2, 1125)
+        d.text((W / 2, 1190), 'Co-op 1-4 giocatori  |  In sviluppo' if IT else '1-4 player co-op  |  In development', font=font(38, True), anchor='mm', fill=BIANCO, stroke_width=4, stroke_fill=(16, 12, 20))
     return im
 
 

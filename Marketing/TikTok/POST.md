@@ -39,3 +39,12 @@ Would you leave the slot machine behind? 🎰🏃
 
 **Cover**
 0:05, "LAUNDROMAT".
+
+# Post 2, versione italiana (HUSTLE_lavanderia_IT.mp4)
+
+**Didascalia**
+Chi dei tuoi amici è quello con la cesta in testa? 😂 Taggalo. HUSTLE: apri un casinò segreto con 3 amici. Presto su PC 🎰
+
+#videogiochi #gamingitalia #giochipc #coop #hustlegame
+
+Per l'inglese usare HUSTLE_laundry_v2_EN.mp4: il primo montaggio partiva con tre secondi di festa. Dati del primo trailer (21 visualizzazioni): metà del pubblico persa entro 2 secondi, 6,4 secondi di visione media.
