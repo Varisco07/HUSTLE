@@ -26,3 +26,16 @@ The die is gone BEFORE I ask "where is it?". Can you find the exact moment witho
 
 **Bio**
 Start with $0. Own the casino. 🎲 1-4 player co-op, coming soon to PC
+
+# English post 2 (HUSTLE_laundry_EN.mp4)
+
+**Caption**
+Which one of your friends is the guy with the basket on his head? 😂 Tag them. HUSTLE: run an illegal casino with 3 friends. Coming soon to PC 🎰
+
+#indiegame #coopgame #pcgaming #funnygames #hustlegame
+
+**Pinned comment**
+Would you leave the slot machine behind? 🎰🏃
+
+**Cover**
+0:05, "LAUNDROMAT".

@@ -211,10 +211,10 @@ def quadro(cartella, f):
     if t < ALLARME:
         M.incolla(im, M.cartello([('HOW TO HIDE', BIANCO), ('A CASINO', GIALLO)], 92, False), W / 2, 285)
     for a, b, w, c in PAROLE:
-        if a <= t < b:
+        if a <= t < b and a >= s - .01 and t < AT['finale'] + 3.25:
             u = t - a
             grande = w in ('COPS!', 'RUN')
-            y = 1010 if nome == 'finale' else 1545 if nome == 'sguardo' else 1420
+            y = 1010 if nome == 'finale' else 1610 if nome in ('sguardo', 'occhi', 'moneta') else 1420
             M.incolla(im, M.cartello([(w, c)], 210 if grande else 132, False), W / 2 + (14 * m.sin(u * 95) * m.exp(-u * 4) if grande else 0), y, 1 + .28 * m.exp(-u * 20), -2)
     if t >= AT['finale'] + 3.25:
         M.incolla(im, M.cartello([('COMING SOON TO PC', VERDE)], 66, False), W / 2, 1125)
