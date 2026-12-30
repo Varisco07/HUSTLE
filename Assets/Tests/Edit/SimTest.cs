@@ -8,7 +8,7 @@ public class SimTest {
  [Test] public void StartsFromNothing(){
   var s=new Sim(1);Assert.AreEqual(0,s.Cash);Assert.False(s.Execute("bet 5"));Assert.False(s.Execute("buy laundry"));
   for(int i=0;i<5;i++)Assert.True(s.Execute("can"));Assert.AreEqual(10,s.Cash);
-  Assert.AreEqual(10,new Round(new Ledger(s.Cash,30),s.Observe(Client.Distratto,3)).Bet);
+  Assert.AreEqual(10,new Round(new Ledger(s.Cash,300),s.Observe(Client.Distratto,3)).Bet);
  }
  [Test] public void MoneyNeverNegative(){
   var s=new Sim(2);s.Execute("can");Assert.True(s.Execute("hand -50 0 0"));Assert.AreEqual(0,s.Cash);
@@ -37,11 +37,42 @@ public class SimTest {
   Assert.True(hit);Assert.False(s.BackroomOpen);Assert.That(s.Heat,Is.InRange(0,1));
  }
  [Test] public void RobberyAndFence(){
-  var s=new Sim(4);Assert.True(s.Execute("rob market"));Assert.False(s.Execute("rob market"));Assert.False(s.Execute("rob cave"));int l=s.Loot;Assert.Greater(l,0);
+  var s=new Sim(4);Assert.False(s.Execute("rob jewel"));Assert.True(s.Execute("rob market"));Assert.False(s.Execute("rob market"));Assert.False(s.Execute("rob cave"));int l=s.Loot;Assert.Greater(l,0);
   Assert.True(s.Execute("fence"));Assert.AreEqual((int)(l*.7f),s.Cash);Assert.False(s.Execute("fence"));
  }
+ [Test] public void JewelIsLateGame(){
+  var s=Rich(60000);while(!s.Night)s.Tick(10);Assert.False(s.CanRob("market"),"di notte serve il piede di porco");
+  Assert.False(s.Execute("buy cutter"));Assert.True(s.Execute("buy crowbar"));Assert.False(s.Execute("buy crowbar"));
+  Assert.False(s.CanRob("fashion"));Assert.True(s.Execute("rob market"));Assert.True(s.Execute("rob fashion"));Assert.False(s.CanRob("jewel"));
+  s.Execute("buy laundry");s.Execute("buy backroom");Assert.False(s.CanRob("jewel"));Assert.True(s.Execute("buy cutter"));Assert.True(s.CanRob("jewel"));
+  s.Execute("sleep");s.Tick(3*60);Assert.False(s.CanRob("jewel"),"di giorno no");
+ }
+ [Test] public void StoryRunsToTheEnd(){
+  var s=Rich(90000);Assert.False(s.Execute("claim"));int guard=0;var seen=new HashSet<string>();
+  while(s.Current!=null&&guard++<400){
+   Assert.True(s.Current.Text.Length>40&&s.Current.Task.Length>5);seen.Add(s.Current.Title);
+   foreach(var c in new[]{"can","hand 5 0 0","win 1","buy crowbar","buy laundry","buy coffee","drink","buy backroom","buy cutter","buy fortuna","buy slot","buy palm","theme 1","buy CarSport","hire 0"})s.Execute(c);
+   if(s.Cash<26000)s.Execute("win 26000");
+   if(s.Night){s.Execute("rob market");s.Execute("rob fashion");s.Execute("rob jewel");s.Execute("bribe");}
+   s.Execute("claim");s.Tick(180);if(guard%7==0)s.Execute("sleep");
+  }
+  Assert.Null(s.Current,"ferma a: "+s.Current?.Title);Assert.AreEqual(Tale.Missions.Length,seen.Count);Assert.False(s.Execute("claim"));
+  var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Story,t.Story);
+ }
+ [Test] public void CoffeeAndHospital(){
+  var s=Rich(100);s.Execute("hand 1 1 0");float h=s.Heat;Assert.False(s.Execute("drink"));Assert.True(s.Execute("buy coffee"));Assert.True(s.Execute("drink"));Assert.Less(s.Heat,h);Assert.AreEqual(0,s.Held("coffee"));
+  int c=s.Cash;s.Execute("hurt");Assert.That(c-s.Cash,Is.InRange(1,15));
+ }
+ [Test] public void CrowdBetsAreCovered(){
+  var r=new Random(3);double bank=0;
+  for(int i=0;i<4000;i++){
+   var p=new Punters(r);for(int k=0;k<6;k++)p.Join(90,8);Assert.LessOrEqual(p.Total,90);
+   int d=p.Settle(i%3,i%5==0?i%3:(i+1)%3,false);Assert.That(d,Is.InRange(-90,90));bank+=d;Assert.AreEqual(-p.Total,p.Settle(0,0,true));
+  }
+  Assert.Greater(bank,0);
+ }
  [Test] public void SaveRoundTrip(){
-  var s=Rich(30000);foreach(var c in new[]{"buy laundry","buy fortuna","buy slot","buy slot","hire 0","rob jewel","shift 1"})s.Execute(c);s.Tick(333);
+  var s=Rich(30000);foreach(var c in new[]{"buy laundry","buy fortuna","buy slot","buy slot","hire 0","theme 2","buy coffee","rob market","shift 1"})s.Execute(c);s.Tick(333);
   var t=new Sim(9);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Save(),t.Save());Assert.AreEqual(2,t.Number("slot"));Assert.AreEqual(1,t.Staff.Count);
  }
  [TestCase("")] [TestCase("v1;cash=5")] [TestCase("v1;cash=-5;day=1;min=5;heat=0;loot=0;shift=0;raid=0;sum=0;inc=0")] [TestCase("rotto")]
@@ -73,7 +104,7 @@ public class SimTest {
   Assert.That(sum[0]/n,Is.InRange(.975,1));Assert.That(sum[1]/n,Is.InRange(.975,1));Assert.That(sum[2]/n,Is.InRange(.80,.92));
  }
  [Test] public void GuestCommandsAreFiltered(){
-  Assert.True(Guard.Allow("buy slot"));Assert.True(Guard.Allow("hand -20 0 0"));Assert.False(Guard.Allow("hand 999999 0 0"));Assert.False(Guard.Allow("cash 5"));Assert.False(Guard.Allow(new string('a',200)));Assert.False(Guard.Allow(null));
+  Assert.True(Guard.Allow("buy slot"));Assert.True(Guard.Allow("theme 2"));Assert.True(Guard.Allow("hand -20 0 0"));Assert.False(Guard.Allow("hand 999999 0 0"));Assert.False(Guard.Allow("cash 5"));Assert.False(Guard.Allow(new string('a',200)));Assert.False(Guard.Allow(null));
  }
  [Test] public void WireDeliversBothWays(){
   var l=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);l.Start();

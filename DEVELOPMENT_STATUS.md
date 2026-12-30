@@ -1,3 +1,15 @@
+# HUSTLE 0.5 | Storia, telefono, traffico vero
+Primo avvio in Unity 6000.6.12f1 riuscito con la 0.4 (schermate dell'utente). La 0.5 **non è ancora stata aperta in Unity**.
+- Corretto | Asfalto, pavimento della caverna e montagne avevano facce rovesciate e in Unity non si vedevano. city04.py ora si ferma se succede di nuovo. Colore del testo falsato in spazio lineare.
+- Interfaccia | Screens.cs, Phone.cs, Chart.cs, Ui.cs. HUD senza riquadri, orologio a quadrante, barra oggetti, minimappa e mappa (M), telefono (T) con otto app, creazione dell'omino, ingresso, pausa.
+- Storia | Tale.cs, 17 missioni con cinque personaggi. Riscossione automatica.
+- Traffico | Flow.cs, semafori a turno su quattro incroci, frenata d'emergenza, clacson, investimento con caduta e fino a $15 di pronto soccorso.
+- Banco | Curiosi che si radunano e puntano (Punters.cs), puntata trattabile con A e D, mani consecutive senza alzarsi.
+- Colpi | Requisiti in Sim.Needs. La gioielleria chiede attrezzi, due colpi riusciti, notte e sala sul retro.
+- Modelli | Volti, busti e spalle fusi, nuovi abiti e acconciature, auto con sezioni interpolate e cerchi, arredi per la sala, icone.
+- Verificato | Compilazione con le DLL 6000.6.12f1, 32 test logici, 15 minuti di traffico simulato senza ingorghi o sovrapposizioni, percorsi, schermate dell'interfaccia disegnate fuori dall'Editor.
+- Da verificare in Unity | PlayMode, resa, prestazioni, presa delle mani, camera della creazione, folla al banco, rete fra due computer.
+
 # HUSTLE 0.4 | Città aperta
 Base 084a19b. Lavoro svolto fuori dall'Editor: la 0.4 **non è ancora stata aperta né giocata in Unity**.
 - Mondo | Town crea la città all'avvio sopra Prototype_Street, la scena resta invariata. Montagne e barriera, tre viali, Corso, parco, distributore, concessionaria, Royal, Sala Fortuna, lavanderia, caverna. Planimetria unica in Assets/Resources/City/Layout.json.

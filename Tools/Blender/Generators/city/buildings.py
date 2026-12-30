@@ -597,7 +597,7 @@ def locali():
     s.cyl((4.6, 4.3, -.7), (4.6, 4.3, -.74), .52, 'NeonCyan', n=28)
     lamps(s, [(-3, 3), (3, 3), (-3, 6), (3, 6), (-2.5, 10.4), (2, 10.4)], 3.5)
     out.append(s)
-    s = shell('Fortuna', 20, 17, 1, dict(wall='BrickDark', frame='FrameBrown', roof='curve', arch=.4, trim='StoneDark'), 6, height=4.4, floor='Parquet', inner='Wall4', doorw=2.4)
+    s = shell('Fortuna', 20, 17, 1, dict(wall='BrickDark', frame='FrameBrown', roof='curve', arch=.4, trim='StoneDark'), 6, height=4.4, floor='HallFloor', inner='HallWall', doorw=2.4)
     signboard(s, 'SALA FORTUNA', 3.55, 9.5, 'NeonGold', size=.8, h=1)
     for x in (-3, 3):
         s.lathe((x, 0, -.5), [(.3, 0), (.3, .3), (.16, .4), (.14, 2.6), (.25, 2.8)], 'MarbleDark', 14)

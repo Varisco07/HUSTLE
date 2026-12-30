@@ -37,7 +37,7 @@ public sealed class Wire:IDisposable {
 }
 /// <summary>Comandi che un ospite può inviare all'host. Le vincite restano limitate.</summary>
 public static class Guard {
- static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","rob","fence","coffee","bribe","shift","sleep"};
+ static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","rob","fence","drink","hurt","theme","claim","bribe","shift","sleep"};
  public static bool Allow(string line){
   if(string.IsNullOrEmpty(line)||line.Length>64)return false;var a=line.Split(' ');if(!known.Contains(a[0]))return false;
   if(a[0]=="win"||a[0]=="hand"||a[0]=="bet")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>-20000&&v<=(a[0]=="hand"?2000:30000);
@@ -71,6 +71,7 @@ public class Coop:MonoBehaviour {
  public void Command(string c)=>host?.Send("C;"+c);
  public void Announce(string s){foreach(var w in wires)if(w.Greeted)w.Send("N;"+s);}
  public void Positions(List<Vector3> list){foreach(var g in ghosts.Values)if(g.body)list.Add(g.body.transform.position);}
+ public void Pins(List<Chart.Pin> list){foreach(var g in ghosts.Values)if(g.body)list.Add(new Chart.Pin{at=g.body.transform.position,color=new Color32(186,130,240,255),label=g.name});}
  static string F(float v)=>v.ToString("F2",CultureInfo.InvariantCulture);
  string Me(int id){var p=town.player.transform;return "P;"+id+";"+F(p.position.x)+";"+F(p.position.y)+";"+F(p.position.z)+";"+F(p.eulerAngles.y)+";"+town.look.Pack()+";"+town.nick;}
  void Place(string[] a){

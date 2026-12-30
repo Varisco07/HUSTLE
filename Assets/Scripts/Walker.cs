@@ -25,6 +25,16 @@ public class Walker : MonoBehaviour {
   if(!body)body=GetComponent<CharacterController>();
   body.enabled=false;transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));body.enabled=true;velocity=Vector3.zero;pitch=0;
  }
+ float down=-1;Vector3 shove;
+ public bool Down=>down>=0;
+ /// <summary>Urto: il giocatore viene spinto via, cade e si rialza.</summary>
+ public void Knock(Vector3 push){if(down>=0||busy||seated)return;down=0;shove=push;velocity=Vector3.zero;sound?.Invoke(8);}
+ bool Tumble(float dt){
+  if(down<0)return false;down+=dt;shove=Vector3.Lerp(shove,Vector3.zero,1-Mathf.Exp(-3.2f*dt));body.height=1.16f;body.center=Vector3.up*.58f;
+  body.Move((shove+Vector3.down*4)*dt);float fall=Mathf.SmoothStep(0,1,down*3.4f)*(1-Mathf.SmoothStep(0,1,(down-1.25f)*1.7f));
+  eye.transform.localPosition=Vector3.up*Mathf.Lerp(1.65f,.42f,fall);eye.transform.localRotation=Quaternion.Euler(pitch*(1-fall)-18*fall,0,62*fall);
+  if(down>1.95f){down=-1;body.height=1.8f;body.center=Vector3.up*.9f;}return true;
+ }
  public float Speed=>new Vector2(velocity.x,velocity.z).magnitude;
  void Start(){body=GetComponent<CharacterController>();body.minMoveDistance=0;}
  public System.Func<Controls> Read=Controls.Read;
@@ -34,6 +44,7 @@ public class Walker : MonoBehaviour {
   Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;
   Cursor.visible=free;
   if(paused||seated||busy)return;
+  if(Tumble(Time.deltaTime))return;
   if(transform.position.y<-4)Teleport(new Vector3(0,.2f,-3),0);
   if(returnAge>=0){
    returnAge+=Time.deltaTime;

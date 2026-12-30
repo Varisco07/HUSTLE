@@ -1,79 +1,50 @@
 using UnityEngine;
 namespace Hustle {
 public partial class Street {
- public bool hideHud;
- static Color ivory=>Ui.Ivory;static Color mint=>Ui.Mint;static Color amber=>Ui.Amber;static Color loss=>Ui.Loss;static Color ink=>Ui.Ink;
- static void Panel(float x,float y,float width,float height,Color color,float radius=8)=>Ui.Panel(x,y,width,height,color,radius);
- static void TextAt(float x,float y,string value,int size,Color color,bool strong=false,TextAnchor anchor=TextAnchor.MiddleLeft,float width=420)=>Ui.Text(x,y,value,size,color,strong,anchor,width);
- static void Key(float x,float y,string key,string text)=>Ui.Key(x,y,key,text);
+  public bool hideHud;
+ const string none="";
+ string GuestLine=>ClientName;
  void OnGUI(){
-  if(game==null||hideHud)return;
-  float scale=Ui.Begin();
-  float w=Screen.width/scale,h=Screen.height/scale,c=w/2;
-  var p=game.State;
-  bool end=p==Phase.ReactToResult,choosing=p==Phase.ChooseCup,play=p==Phase.FollowCups;
-  float bottom=h-77;
+  if(game==null||hideHud||town&&town.Lobbying)return;Ui.Begin();float w=Ui.W,h=Ui.H,c=w/2;
   if(player.paused||fade>.01f){Menu(w,h);return;}
-  if(town&&town.Lobbying)return;
   if(!player.seated){
-   if(!player.busy)Panel(c-3,h/2-3,6,6,ivory,3);
-   if(near&&!player.busy){Panel(c-150,bottom-9,300,45,ink);Key(c-130,bottom,"E","Apri il banco  ·  "+GuestName);}
-   return;
+   if(!player.busy&&!player.Down){Ui.Panel(c-3.5f,h/2-3.5f,7,7,new Color(0,0,0,.35f),4);Ui.Panel(c-2.5f,h/2-2.5f,5,5,Ui.Ivory,3);}
+   if(near&&!player.busy)Screens.Prompt("E","Apri il banco: raduna gente");return;
   }
-  bool lost=game.Caught||game.Pick==game.Die;
-  string state=p switch{
-   Phase.PlaceBet=>"Offerta",Phase.FollowCups=>age<1.1f?"Osserva il dado":"Mescolamento",
-   Phase.ChooseCup=>game.Caught?"Irregolarità":"Scelta",Phase.ReactToResult=>"Risultato",_=>"In arrivo"};
-  float right=w-286;
-  Panel(right,28,256,109,ink,15);
-  TextAt(right+17,35,GuestName,23,ivory,true);
-  TextAt(right+17,67,ClientName+"  ·  "+state,15,ivory);
-  TextAt(right+163,36,"$"+(play||choosing||end?game.Stake:game.Bet),22,amber,true,TextAnchor.MiddleRight,74);
-  TextAt(right+17,97,"Sospetto",14,ivory);
-  Panel(right+93,107,143,5,new Color(1,1,1,.22f));
-  Panel(right+93,107,143*npc.suspicion,5,npc.suspicion>.7f?loss:amber);
+  var p=game.State;bool lost=game.Caught||game.Pick==game.Die,end=p==Phase.ReactToResult,choosing=p==Phase.ChooseCup,play=p==Phase.FollowCups;
+  // chi hai davanti e quanto c'è sul tavolo
+  Ui.Veil(w-560,-150,760,480,.66f);Ui.Text(w-420,18,GuestName,34,Ui.Ivory,true,TextAnchor.MiddleRight,386);Ui.Text(w-420,60,ClientName,16,client==Client.InBorghese||client==Client.Attento?Ui.Amber:Ui.Soft,true,TextAnchor.MiddleRight,386);
+  Ui.Text(w-420,88,"Attenzione",13,Ui.Soft,false,TextAnchor.MiddleRight,220);Ui.Bar(w-188,98,154,6,npc.suspicion,npc.suspicion>.7f?Ui.Loss:Ui.Amber);
+  int people=town?town.crowd.Watching:0,extra=side!=null?side.Total:0,main=play||choosing||end?game.Stake:game.Bet;
+  Ui.Text(w-420,118,Ui.Money(main+extra),40,Ui.Gold,true,TextAnchor.MiddleRight,386);Ui.Text(w-420,164,extra>0?Ui.Money(main)+" al tavolo, "+Ui.Money(extra)+" dalla folla":people>0?people+" curiosi attorno":"sul tavolo",15,Ui.Soft,true,TextAnchor.MiddleRight,386);
   int marked=end?game.Die:choosing&&!game.Caught?npc.Choose():play&&!busy&&age>=1.1f&&armed<0?(drag>=0?drag:current):-1;
   if(marked>=0){
-   Vector3 screen=cam.WorldToScreenPoint(cups[marked].position+Vector3.up*.16f);
-   float x=screen.x/scale,y=h-screen.y/scale;
-   Panel(x-15,y-4,30,5,choosing?amber:mint);
-   if(choosing||end){Panel(x-60,y-41,120,31,ink);TextAt(x-60,y-40,end?"Dado":GuestName,16,ivory,true,TextAnchor.MiddleCenter,120);}
+   Vector3 q=cam.WorldToScreenPoint(cups[marked].position+Vector3.up*.16f);float x=q.x/Ui.Scale,y=h-q.y/Ui.Scale;Ui.Diamond(x,y-8,6,choosing?Ui.Amber:Ui.Mint);
+   if(choosing||end){string s=end?"Il dado":GuestName;float k=Ui.Measure(s,15,true)+26;Ui.Panel(x-k/2,y-50,k,30,Ui.Ink,15);Ui.Text(x-k/2,y-48,s,15,Ui.Ivory,true,TextAnchor.MiddleCenter,k);}
   }
-  void Hint(string text,Color color){
-   Panel(c-289,bottom-48,578,43,ink,11);
-   TextAt(c-289,bottom-43,text,19,color,true,TextAnchor.MiddleCenter,578);
-  }
-  void Single(string key,string label){
-   Panel(c-137,bottom-9,274,45,ink,10);Key(c-117,bottom,key,label);
+  void Say(string s,Color tone){float k=Ui.Measure(s,20,true)+56;Ui.Panel(c-k/2,h-158,k,48,Ui.Ink,24);Ui.Text(c-k/2,h-149,s,20,tone,true,TextAnchor.MiddleCenter,k);}
+  void Row(params (string key,string text)[] keys){
+   float k=24;foreach(var (a,b) in keys)k+=Mathf.Max(26,14+a.Length*9)+Ui.Measure(b,17,true)+42;float x=c-k/2+18;Ui.Panel(c-k/2,h-94,k,52,Ui.Ink,26);
+   foreach(var (a,b) in keys){Ui.Key(x,h-81,a,b);x+=Mathf.Max(26,14+a.Length*9)+Ui.Measure(b,17,true)+42;}
   }
   if(p==Phase.PlaceBet){
-   if(game.Bet==0)Hint("Servono contanti: raccogli lattine in giro, poi torna al banco",amber);
-   else Single("E","Accetta  $"+game.Bet);
+   if(game.Bet==0)Say("Servono contanti: raccogli lattine in giro, poi torna",Ui.Amber);
+   else{Say(npc.stake>Offer?GuestName+" ci pensa, poi annuisce":GuestName+" mette sul tavolo "+Ui.Money(game.Bet),Ui.Ivory);Row(("A",none),("D","Tratta la puntata"),("E","Accetta "+Ui.Money(game.Bet)));}
   }
   if(play){
-   if(age<1.1f)Hint("Memorizza il bicchiere con il dado",ivory);
-   else if(armed>=0){
-    Gauge(c,bottom);Key(40,h-60,"Q","Annulla");
-   }else if(!busy){
-    if(drag>=0){
-     Single("DX",lifted?"Abbassa al rilascio":"Tieni per sollevare");
-     }else if(game.Moves==0){Single("SX","Trascina su un altro");if(flash>0)Hint(feedback,amber);}
-    else{
-     if(game.Used)Single("Spazio","Termina");
-     else{
-      Panel(c-199,bottom-9,398,45,ink);
-      Key(c-178,bottom,"Q","Impulso");Key(c-3,bottom,"Spazio","Termina");
-     }
-     if(flash>0)Hint(feedback,game.Used?mint:amber);
-    }
+   if(age<1.1f)Say("Guarda bene dov'è il dado",Ui.Ivory);
+   else if(armed>=0){Gauge(c,h-77);}
+   else if(!busy){
+    if(drag>=0)Row(("DX",lifted?"Abbassa":"Solleva"));
+    else if(game.Moves==0){Row(("SX","Trascina un bicchiere su un altro"));if(flash>0)Say(feedback,Ui.Amber);}
+    else{if(game.Used)Row(("Spazio","Fai scegliere"));else Row(("Q","Prepara il trucco"),("Spazio","Fai scegliere"));if(flash>0)Say(feedback,game.Used?Ui.Mint:Ui.Amber);}
    }
   }
-  if(choosing)Hint(game.Caught?"Impulso fallito · "+GuestName+" se n’è accorto.":GuestName+" punta sul bicchiere "+(slots[npc.Choose()]+1),amber);
+  if(choosing)Say(game.Caught?"Ti ha visto la mano":GuestName+" indica il bicchiere "+(slots[npc.Choose()]+1),Ui.Amber);
   if(end){
-   Hint((game.Caught?"Impulso scoperto":lost?GuestName+" ha trovato il dado":GuestName+" ha sbagliato")+(lost?"   −$"+game.Stake:"   +$"+game.Stake),lost?loss:mint);
-   if(age>.6f)Single("E","Torna al vicolo");
-  }
-  if(armed<0){Panel(30,h-67,208,41,ink);Key(40,h-60,"Esc",game.funds.Pot>0?"Cedi la puntata":"Esci");}
+   int total=delta+SideDelta;Say(game.Caught?"Trucco scoperto: pagate tutti":total>=0?"Il banco incassa "+Ui.Money(total):"Il banco paga "+Ui.Money(-total),total>=0?Ui.Mint:Ui.Loss);
+   if(age>.6f)Row(("E",town&&town.sim.Cash>=5?"Un'altra mano":"Lascia il tavolo"),("Esc","Alzati"));
+  }else if(armed<0)Ui.Key(34,h-60,"Esc",game.funds.Pot>0?"Cedi la puntata":"Alzati");
  }
 }
 }

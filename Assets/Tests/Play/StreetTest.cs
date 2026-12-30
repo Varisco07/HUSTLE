@@ -32,7 +32,7 @@ public class StreetTest {
    c=new Controls{pulse=true};yield return null;c=default;yield return null;
    Assert.False(s.game.Used);Assert.AreEqual(Phase.FollowCups,s.game.State);
    c=new Controls{jump=true};yield return null;c=default;yield return new WaitForSeconds(1.6f);
-   Assert.AreEqual(s.game.funds.Bank,s.town.sim.Cash);Assert.AreNotEqual(100,s.town.sim.Cash);
+   Assert.AreEqual(s.game.funds.Bank+s.SideDelta,s.town.sim.Cash);
    Assert.AreEqual(Phase.ReactToResult,s.game.State);Assert.AreEqual(0,s.game.funds.Pot);
    c=new Controls{escape=true};yield return null;c=default;yield return new WaitForSeconds(1.5f);
    Assert.AreEqual(Phase.Idle,s.game.State);
@@ -49,7 +49,7 @@ public class StreetTest {
  }
  [UnityTest] public IEnumerator CityWorks(){
   Town.SkipLobby=true;yield return SceneManager.LoadSceneAsync("Prototype_Street");yield return new WaitForSeconds(.5f);
-  var s=Object.FindAnyObjectByType<Street>();var t=s.town;Controls c=default;s.player.Read=()=>c;
+  var s=Object.FindAnyObjectByType<Street>();var t=s.town;Controls c=default;t.traffic.struck=null;s.player.Read=()=>c;
   foreach(var r in t.GetComponentsInChildren<Renderer>(true))foreach(var m in r.sharedMaterials)Assert.NotNull(m,r.name);
   foreach(var i in t.city.plan.items)Assert.NotNull(Resources.Load<GameObject>("City/Models/"+i.m),i.m);
   // dal vicolo al Royal a piedi, senza ostacoli invisibili
@@ -65,6 +65,13 @@ public class StreetTest {
   var cars=t.traffic.cars.ConvertAll(k=>k.root.position);var walk=t.crowd.people.ConvertAll(k=>k.t.position);yield return new WaitForSeconds(3);
   int moved=0,went=0;for(int i=0;i<cars.Count;i++)if((cars[i]-t.traffic.cars[i].root.position).magnitude>1)moved++;for(int i=0;i<walk.Count;i++)if((walk[i]-t.crowd.people[i].t.position).magnitude>.5f)went++;
   Assert.Greater(moved,cars.Count/2);Assert.Greater(went,8);
+  // il telefono si apre e si chiude, la mappa anche
+  c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.True(t.phone.Open);Assert.True(s.player.busy);
+  for(int a=0;a<7;a++){t.phone.App=a;yield return null;}c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.False(t.phone.Open);Assert.False(s.player.busy);
+  // un urto fa cadere e rialzare
+  s.player.Knock(Vector3.forward*4);yield return new WaitForSeconds(.5f);Assert.True(s.player.Down);yield return new WaitForSeconds(2);Assert.False(s.player.Down);
+  // i curiosi arrivano al banco
+  t.crowd.Gather(Vector3.zero,6);yield return new WaitForSeconds(22);Assert.Greater(t.crowd.Watching,2);t.crowd.Disperse();
   t.Send("win 5000");t.Send("buy fortuna");t.Send("buy slot");Assert.AreEqual(1,t.sim.Number("slot"));Assert.AreNotEqual(Vector3.zero,t.city.MountAt("slot"));
  }
 }

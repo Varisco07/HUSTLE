@@ -6,7 +6,7 @@ public class Monte:MonoBehaviour {
  Town town;Transform table,guest,shill,ace;Puppet face,friend;readonly Transform[] cards=new Transform[3];readonly int[] slots={0,1,2};
  HandPair pair;Round game;Client client;readonly System.Random draw=new System.Random();
  static readonly Vector3 origin=new Vector3(0,0,14.6f);
- int first=-1,moving=-1,partner=-1,delta;float age,armed=-1,flash,cool;bool busy;string feedback;Vector3 home;Quaternion look;bool seated;
+ Punters side;int hype,total;int first=-1,moving=-1,partner=-1,delta;float age,armed=-1,flash,cool;bool busy;string feedback;Vector3 home;Quaternion look;bool seated;
  public bool Ready=>!seated&&cool<=0&&game==null;
  public bool Seated=>seated;
  public void Begin(Town t){
@@ -23,17 +23,18 @@ public class Monte:MonoBehaviour {
  }
  Vector3 Seat(int i)=>new Vector3((slots[i]-1)*.24f,.785f,.02f);
  public void Sit(){
-  seated=true;town.player.busy=true;home=town.player.eye.transform.position;look=town.player.eye.transform.rotation;Deal();
+  seated=true;town.player.busy=true;home=town.player.eye.transform.position;look=town.player.eye.transform.rotation;hype=0;Deal();
  }
  void Deal(){
   client=town.sim.Draw(draw);var npc=town.sim.Observe(client,draw.Next());
   game=new Round(new Ledger(town.sim.Cash,npc.stake*3),npc,draw.Next()){window=1.05f};game.Enter();game.Next();game.Next();
   for(int i=0;i<3;i++)slots[i]=i;
+  side=new Punters(draw);town.crowd.Gather(origin,Mathf.Min(12,4+hype+++town.sim.Done("won")/4));
   age=0;armed=-1;first=-1;busy=false;flash=0;face.Build(Look.Any(draw));face.gameObject.SetActive(true);guest.localPosition=new Vector3(1.9f,0,1.6f);
  }
  void Stand(){
-  if(game!=null&&game.funds.Pot>0){town.Send("hand "+-game.Stake+" 0 0");game.Exit();}
-  StopAllCoroutines();game=null;seated=false;busy=false;cool=1;pair.Show(false);
+  if(game!=null&&game.funds.Pot>0){town.Send("hand "+-(game.Stake+side.Total)+" 0 0");game.Exit();}
+  town.crowd.Disperse();StopAllCoroutines();game=null;seated=false;busy=false;cool=1;pair.Show(false);
   var p=town.player;p.busy=false;p.ReturnView(home,look,p.eye.fieldOfView);
  }
  void Update(){
@@ -53,7 +54,7 @@ public class Monte:MonoBehaviour {
   var cam=town.player.eye.transform;float t=1-Mathf.Exp(-6*dt);
   cam.position=Vector3.Lerp(cam.position,origin+new Vector3(0,1.42f,-.98f),t);cam.rotation=Quaternion.Slerp(cam.rotation,Quaternion.Euler(20,0,0),t);
   if(game.State==Phase.PlaceBet&&!walking&&input.use&&game.Accept()){
-   MoveAce();age=0;
+   MoveAce();age=0;for(int i=0;i<town.crowd.Watching;i++)if(draw.Next(4)>0)side.Join(town.sim.Cash-game.Stake,town.sim.Done("won")/3);
   }
   bool show=game.State==Phase.PlaceBet||game.State==Phase.FollowCups&&age<1.5f||game.State==Phase.ReactToResult;
   for(int i=0;i<3;i++){
@@ -62,8 +63,8 @@ public class Monte:MonoBehaviour {
    if(moving!=i&&partner!=i)cards[i].localPosition=Vector3.MoveTowards(cards[i].localPosition,Seat(i)+Vector3.up*(first==i?.03f:up?0:.003f),dt*.7f);
   }
   if(game.State==Phase.ChooseCup&&age>1){
-   game.Next();age=0;bool lost=game.Caught||game.Pick==game.Die;delta=lost?-game.Stake:game.Stake;
-   town.Send("hand "+delta+" "+(game.Caught?1:0)+" "+(client==Client.InBorghese?1:0));
+   game.Next();age=0;bool lost=game.Caught||game.Pick==game.Die;delta=lost?-game.Stake:game.Stake;total=delta+side.Settle(game.Die,game.Pick,game.Caught);town.crowd.React(total<0);
+   town.Send("hand "+total+" "+(game.Caught?1:0)+" "+(client==Client.InBorghese?1:0));
   }
   if(game.State==Phase.ReactToResult&&age>.6f&&input.use){Deal();return;}
   Hands(dt);
@@ -110,25 +111,22 @@ public class Monte:MonoBehaviour {
   }
  }
  void OnGUI(){
-  if(!seated||game==null||town.player.paused||town.street.hideHud)return;Ui.Begin();float c=Ui.W/2,bottom=Ui.H-77;
-  void Hint(string s,Color k){Ui.Panel(c-289,bottom-56,578,43,Ui.Ink,11);Ui.Text(c-289,bottom-51,s,19,k,true,TextAnchor.MiddleCenter,578);}
-  void One(string k,string s){Ui.Panel(c-150,bottom-9,300,45,Ui.Ink,10);Ui.Key(c-130,bottom,k,s);}
-  Ui.Panel(Ui.W-286,150,256,82,Ui.Ink,15);Ui.Text(Ui.W-268,158,"Tre carte",21,Ui.Ivory,true);
-  Ui.Text(Ui.W-268,190,client==Client.InBorghese?"Sguardo fisso":client.ToString(),16,Ui.Ivory);Ui.Text(Ui.W-126,158,"$"+(game.State==Phase.PlaceBet?game.Bet:game.Stake),22,Ui.Amber,true,TextAnchor.MiddleRight,80);
-  if(game.State==Phase.PlaceBet){if(game.Bet==0)Hint("Servono contanti per aprire il banco",Ui.Amber);else One("E","Accetta  $"+game.Bet);}
+  if(!seated||game==null||town.player.paused||town.street.hideHud)return;Ui.Begin();float c=Ui.W/2;
+  void Hint(string s,Color k){float q=Ui.Measure(s,20,true)+56;Ui.Panel(c-q/2,Ui.H-158,q,48,Ui.Ink,24);Ui.Text(c-q/2,Ui.H-149,s,20,k,true,TextAnchor.MiddleCenter,q);}
+  void Keys(params (string key,string text)[] keys){float k=24;foreach(var (a,b) in keys)k+=Mathf.Max(26,14+a.Length*9)+Ui.Measure(b,17,true)+42;float x=c-k/2+18;Ui.Panel(c-k/2,Ui.H-94,k,52,Ui.Ink,26);foreach(var (a,b) in keys){Ui.Key(x,Ui.H-81,a,b);x+=Mathf.Max(26,14+a.Length*9)+Ui.Measure(b,17,true)+42;}}
+  int main=game.State==Phase.PlaceBet?game.Bet:game.Stake;Ui.Veil(Ui.W-560,-150,760,480,.66f);Ui.Text(Ui.W-420,18,"Tre carte",34,Ui.Ivory,true,TextAnchor.MiddleRight,386);
+  Ui.Text(Ui.W-420,60,client==Client.InBorghese?"Sguardo fisso":client.ToString(),16,client==Client.InBorghese?Ui.Amber:Ui.Soft,true,TextAnchor.MiddleRight,386);Ui.Text(Ui.W-420,92,Ui.Money(main+side.Total),40,Ui.Gold,true,TextAnchor.MiddleRight,386);
+  Ui.Text(Ui.W-420,138,side.Total>0?Ui.Money(side.Total)+" dalla folla":town.crowd.Watching+" curiosi attorno",15,Ui.Soft,true,TextAnchor.MiddleRight,386);
+  if(game.State==Phase.PlaceBet){if(game.Bet==0)Hint("Servono contanti per aprire il banco",Ui.Amber);else Keys(("E","Accetta "+Ui.Money(game.Bet)));}
   else if(game.State==Phase.FollowCups){
    if(age<1.7f)Hint("Mostra l'asso, poi copri",Ui.Ivory);
    else if(armed>=0){
     float t=Mathf.Clamp01((Time.time-armed)/game.window);bool safe=game.npc.Focus(age)<=game.npc.Limit;
-    Ui.Panel(c-200,bottom-50,400,22,Ui.Ink,11);Ui.Panel(c-200+88,bottom-46,308,14,safe?new Color32(86,186,98,255):new Color32(203,134,54,255),7);Ui.Panel(c-203+400*t,bottom-56,6,34,Ui.Ivory,3);
-    One("F",!safe?"Aspetta il verde":t<.22f?"Preparati":"Lancia");
-   }else{
-    if(flash>0)Hint(feedback,Ui.Amber);else if(game.Moves==0)Hint("Clicca una carta, poi quella con cui scambiarla",Ui.Ivory);
-    if(game.Moves>0){Ui.Panel(c-199,bottom-9,398,45,Ui.Ink,10);Ui.Key(c-178,bottom,"Q",game.Used?"Usato":"Trucco");Ui.Key(c-3,bottom,"Spazio","Termina");}
-   }
+    Ui.Panel(c-210,Ui.H-150,420,26,Ui.Ink,13);Ui.Panel(c-206+91,Ui.H-146,321,18,safe?new Color32(86,196,108,255):new Color32(213,144,54,255),9);Ui.Panel(c-209+412*t,Ui.H-156,7,38,Ui.Ivory,3);Keys(("F",!safe?"Aspetta il verde":t<.22f?"Preparati":"Lancia"),("Q","Annulla"));
+   }else{if(flash>0)Hint(feedback,Ui.Amber);else if(game.Moves==0)Hint("Clicca una carta, poi quella con cui scambiarla",Ui.Ivory);if(game.Moves>0){if(game.Used)Keys(("Spazio","Fai scegliere"));else Keys(("Q","Trucco"),("Spazio","Fai scegliere"));}}
   }else if(game.State==Phase.ChooseCup)Hint(game.Caught?"Trucco scoperto":"Il cliente indica la carta "+(slots[game.npc.Choose()]+1),Ui.Amber);
-  else if(game.State==Phase.ReactToResult){Hint((game.Caught?"Trucco scoperto":delta<0?"Ha trovato l'asso":"Ha indicato una donna")+(delta<0?"   −$":"   +$")+Mathf.Abs(delta),delta<0?Ui.Loss:Ui.Mint);One("E","Prossimo cliente");}
-  Ui.Panel(30,Ui.H-67,190,41,Ui.Ink,8);Ui.Key(40,Ui.H-60,"Esc",game.funds.Pot>0?"Cedi la puntata":"Alzati");
+  else if(game.State==Phase.ReactToResult){Hint(game.Caught?"Trucco scoperto: pagate tutti":total>=0?"Il banco incassa "+Ui.Money(total):"Il banco paga "+Ui.Money(-total),total<0?Ui.Loss:Ui.Mint);Keys(("E","Un'altra mano"),("Esc","Alzati"));}
+  if(game.State!=Phase.ReactToResult)Ui.Key(34,Ui.H-60,"Esc",game.funds.Pot>0?"Cedi la puntata":"Alzati");
  }
 }
 }

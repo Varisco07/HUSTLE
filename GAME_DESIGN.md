@@ -10,3 +10,8 @@ Allenamento con fondi separati. La partita reale blocca due quote uguali e il vi
 
 ## v0.4
 Partenza da $0. Un secondo reale vale un minuto. Clienti: Distratto, Curioso, Attento, Riccone, agente in borghese (mostrato come "Sguardo fisso"). Il sospetto sale con trucchi scoperti, furti e sala sul retro; cala con tempo, sonno, lavanderia e bodyguard. Oltre 0,55 arrivano controlli, oltre 0,82 retate. I tavoli rendono solo con un croupier ciascuno. Paghe a mezzanotte. Prezzi e rese in Sim.cs.
+
+
+## v0.5
+Storia: Zia Rosa affida al nipote la grotta e il tavolino dello zio, rovinato al Royal. Gino insegna i trucchi, l'ispettrice Bruni tiene d'occhio, Nives apre la sala, il Barone aspetta al varco. Testi e condizioni in Tale.cs.
+La folla punta di lato: ogni curioso ha il 45% di probabilità di seguire il cliente, altrimenti sceglie a caso. L'esposizione totale non supera mai la cassa. Arredi con bonus percentuale in Sim.Charm, quattro temi per la sala.

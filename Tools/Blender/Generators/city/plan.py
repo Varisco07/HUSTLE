@@ -10,6 +10,18 @@ WALK = .14
 BLOCKS = {'SW': (-39.5, -25.5, -5, 17.5), 'SE': (5, -25.5, 39.5, 17.5), 'NW': (-39.5, 26.5, -4.5, 61.5), 'NE': (4.5, 26.5, 39.5, 61.5)}
 
 
+def signals():
+    """Un semaforo per ogni ingresso dei quattro incroci: r = direzione di marcia, (lx, lz) = arresto a centro strada."""
+    out = []
+    for k, (x, z, arms) in enumerate(((XL, ZM, 'NSE'), (0, ZM, 'WEN'), (XR, ZM, 'NSW'), (0, ZN, 'WES'))):
+        for phase, a in enumerate(arms):
+            hx, hz = {'N': (0, -1), 'S': (0, 1), 'E': (-1, 0), 'W': (1, 0)}[a]  # chi arriva da nord va verso sud
+            lx, lz = x - hx * 8.4, z - hz * 8.4
+            # palo a destra della corsia, oltre il cordolo
+            out.append(dict(cross=k, phase=phase, cx=x, cz=z, hx=hx, hz=hz, lx=lx, lz=lz, x=lx + hz * 5.1, z=lz - hx * 5.1, r=m.degrees(m.atan2(hx, hz))))
+    return out
+
+
 def ground():
     M = Mesh('Ground')
     x0, z0, x1, z1 = -72, -58, 72, 110
@@ -20,7 +32,7 @@ def ground():
         for c, d in zip(zs, zs[1:]):
             if (a, c, b, d) == hole:
                 continue
-            M.sheet([[(a, 0, c), (b, 0, c)], [(a, 0, d), (b, 0, d)]], 'Asphalt', False, flip=True)
+            M.sheet([[(a, 0, c), (b, 0, c)], [(a, 0, d), (b, 0, d)]], 'Asphalt', False)
     for n, (a, c, b, d) in BLOCKS.items():
         M.prism(rounded(a, c, b, d, 2.6, 8), -.1, WALK - .012, 'Curb')
         M.prism(rounded(a + .2, c + .2, b - .2, d - .2, 2.4, 8), -.1, WALK, 'Paving')
@@ -76,6 +88,11 @@ def ground():
     for z in (28.1, 59.9):
         zebra(0, z, 'x')
     zebra(0, ZS, 'z')
+    for s in signals():
+        h = m.radians(s['r'])
+        sx, sz = m.sin(h), m.cos(h)
+        c = (s['lx'] + sz * 2.2, s['lz'] - sx * 2.2)
+        paint(*c, 3.9 if abs(sz) > .5 else .38, .38 if abs(sz) > .5 else 3.9)
     r = random.Random(3)
     for i in range(26):
         x, z = r.choice([(XL + r.uniform(-3, 3), r.uniform(-28, 64)), (XR + r.uniform(-3, 3), r.uniform(-28, 64)), (r.uniform(-40, 40), r.choice([ZS, ZM, ZN]) + r.uniform(-3, 3))])
@@ -303,9 +320,11 @@ def compose(models):
         L.mount('roulette', x, z, 0, 'RouletteTable')
     L.mount('baccarat', 0, 14.2, 0, 'BaccaratTable'); L.mount('baccarat', 6.7, 3, 0, 'BaccaratTable')
     L.mount('bar', -5.6, 14.9 + .2, 0, 'Bar')
-    for x in (-3, 3):
-        L.mount('decor', x, 1.1, 0, 'Palm')
-    L.mount('decor', 5.6, 15.9, 0, 'Sofa'); L.mount('decor', 0, 8.3, 0, 'Chandelier')
+    for x, z in ((-3, 1.1), (3, 1.1), (9.1, 16), (-9.1, 16)):
+        L.mount('palm', x, z, 0, 'Palm')
+    L.mount('sofa', 5.6, 15.9, 0, 'Sofa'); L.mount('sofa', 8.8, 5, 90, 'Sofa')
+    L.mount('chandelier', 0, 8.3, 0, 'Chandelier'); L.mount('chandelier', 0, 13, 0, 'Chandelier')
+    L.mount('jukebox', 3.2, 16.2, 0, 'Jukebox'); L.mount('statue', 0, 7.3, 0, 'Statue'); L.mount('aquarium', -8.9, 14.6, -90, 'Aquarium')
     mid = L.node(0, 5); low = L.node(0, 10)
     P.link(h, mid); P.link(mid, low)
     for x, z, f in ((-1.6, 5.4, -90), (1.5, 5.3, 90), (-1.6, 9.9, -90), (1.4, 9.9, 90)):
@@ -460,8 +479,6 @@ def compose(models):
         P.put('Bush', x, z)
     for x, z in ((30, -24.4), (-15.4, -24.4), (-47.6 - 1.2, 69.6 + 1), (49, 69.8 + 1)):
         P.put('Pole', x, z)
-    for x, z, q in ((-39, 17, 45), (39, 17, -45), (-39, 27, 135), (39, 27, -135), (-5.1, 27.1, 45), (5.1, 27.1, -45), (-5.1, 60.9, 135), (5.1, 60.9, -135)):
-        P.put('TrafficLight', x, z, q + 180)
     # auto in sosta (colore variato nel gioco)
     for n, x, z, q in (('CarCity', -28, 18.75, 90), ('CarClassic', 26, 18.75, 90), ('CarSedan', -18, 25.25, -90), ('Van', -32, -33.2, -90), ('CarCity', 12, -26.8, 90), ('CarSedan', 28, 62.75, 90), ('CarTaxi', 10.5, 69.2, -90), ('CarPolice', -47.2, 10.5, 0), ('CarPolice', -47.2, 3.5, 0), ('CarClassic', 40.8, -6, 180), ('CarSedan', 40.8, 46, 180), ('CarCity', -40.8, 40, 0), ('Scooter', -9, 18.4, 60), ('Scooter', -10.2, 18.4, 60)):
         P.parked.append(dict(m=n, x=x, y=0, z=z, r=q))

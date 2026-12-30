@@ -9,7 +9,7 @@ public class Weather:MonoBehaviour {
  public float rain,cloud,fog,wet;
  City city;Light sun;Material dome,drop;Transform cam;Transform[] clouds;Transform shower;AudioSource sound,thunder;
  float flash,nextFlash=8,applied=-1;
- static readonly string[] soaked={"Asphalt","Paving","Cobble","Curb","Tar","Line","LineGold","RoofTile","RoofSlate","Soil"};
+ static readonly string[] soaked={"Asphalt","Paving","Cobble","Curb","Tar","Line","RoofTile","RoofSlate","Soil"};
  readonly Dictionary<string,(Color color,float gloss)> dry=new Dictionary<string,(Color,float)>();
  readonly string[] glow={"Window","Bulb","NeonPink","NeonCyan","NeonGold","NeonGreen","NeonRed","HeadLamp"};
  readonly Dictionary<string,Color> emission=new Dictionary<string,Color>();

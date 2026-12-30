@@ -25,58 +25,28 @@ public partial class Street {
   if(!value)PlayerPrefs.Save();
  }
  void Menu(float w,float h){
-  float x=w*.105f-50*(1-fade),y=h*.335f;
-  GUI.color=new Color(1,1,1,fade);
-  Panel(0,0,w,h,new Color(.024f,.033f,.042f,.63f),0);
-  Panel(0,0,w*.46f,h,new Color(.027f,.036f,.045f,.46f),0);
-  TextAt(x,h*.095f,"HUSTLE",90,ivory,true);
-  TextAt(x+4,h*.095f+103,"START WITH NOTHING.   OWN EVERYTHING.",15,mint,true);
-  bool Row(string title,int i,string value=""){
-   float top=y+i*57;
-   Rect box=new Rect(x,top,490,49);
-   bool over=box.Contains(Event.current.mousePosition);
-   if(over){Panel(x-15,top+6,4,36,mint);Panel(x-6,top,495,49,new Color(1,1,1,.065f));}
-   TextAt(x+6,top+5,title,menuPage==0?28:21,over?mint:ivory,true);
-   TextAt(x+224,top+6,value,20,mint,true,TextAnchor.MiddleRight,250);
-   return player.paused&&GUI.Button(box,GUIContent.none,GUIStyle.none);
-  }
-  void Range(string key,string title,int i,ref float val,float min,float max){
-   float top=y+i*57;TextAt(x+6,top+5,title,21,ivory,true);
-   float u=Mathf.InverseLerp(min,max,val);
-   Panel(x+234,top+22,158,5,new Color(1,1,1,.25f));Panel(x+234,top+22,158*u,5,mint);
-   Panel(x+227+158*u,top+17,14,15,ivory);
-   TextAt(x+396,top+6,key=="aim"?val.ToString("F2"):key=="fov"?Mathf.RoundToInt(val)+"°":Mathf.RoundToInt(val*100)+"%",19,mint,true,TextAnchor.MiddleRight,78);
-   var ev=Event.current;
-   if(player.paused&&new Rect(x+222,top,183,48).Contains(ev.mousePosition)&&(ev.type==EventType.MouseDown||ev.type==EventType.MouseDrag)){
-    val=Mathf.Lerp(min,max,(ev.mousePosition.x-x-234)/158);PlayerPrefs.SetFloat(key,val);ev.Use();
+  int pick=Screens.PauseMenu(menuPage,fade,town?town.sim:null);
+  if(player.paused&&pick>=0){if(pick==0)Pause(false);else if(pick==3){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}else menuPage=menuPage==pick?0:pick;}
+  if(menuPage==0)return;var before=GUI.color;GUI.color=new Color(1,1,1,fade);
+  const float pw=720;float ph=menuPage==1?600:470,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
+  Ui.Text(x,y,menuPage==1?"Impostazioni":"Comandi",30,Ui.Ivory,true);y+=66;
+  if(menuPage==2)Screens.Controls(x,y);
+  else{
+   float half=(k-40)/2;
+   void Range(string key,string title,int i,ref float val,float min,float max,string show){
+    float u=Screens.Slider(x+i%2*(half+40),y+i/2*78,half,title,show,Mathf.InverseLerp(min,max,val)),v=Mathf.Lerp(min,max,u);if(Mathf.Abs(v-val)>.0001f&&player.paused){val=v;PlayerPrefs.SetFloat(key,val);}
    }
+   Range("aim","Sensibilità del mouse",0,ref player.sensitivity,.03f,.3f,Mathf.RoundToInt(player.sensitivity*1000)/10f+"");Range("fov","Campo visivo",1,ref field,52,90,Mathf.RoundToInt(field)+"°");
+   float vol=AudioListener.volume;Range("master","Volume generale",2,ref vol,0,1,Mathf.RoundToInt(vol*100)+"%");AudioListener.volume=vol;Range("fx","Effetti",3,ref fx,0,1,Mathf.RoundToInt(fx*100)+"%");
+   if(!player.seated&&!player.busy)cam.fieldOfView=field;y+=176;
+   Ui.Text(x,y,"Risoluzione",18,Ui.Ivory,true);y+=36;for(int i=0;i<sizes.Length;i++)if(Ui.Chip(x+i*(k/4),y,k/4-10,42,sizes[i].x+" × "+sizes[i].y,resolution==i)){resolution=i;ApplySize();}y+=64;
+   Ui.Text(x,y,"Schermo",18,Ui.Ivory,true);Ui.Text(x+half+40,y,"Qualità",18,Ui.Ivory,true);y+=36;
+   if(Ui.Chip(x,y,half/2-6,42,"Finestra",!full)){full=false;ApplySize();}if(Ui.Chip(x+half/2+4,y,half/2-6,42,"Intero",full)){full=true;ApplySize();}
+   int level=QualitySettings.GetQualityLevel();float qx=x+half+40;if(Ui.Chip(qx,y,half/2-6,42,"Leggera",level==0))SetQuality(0);if(Ui.Chip(qx+half/2+4,y,half/2-6,42,"Alta",level!=0))SetQuality(1);
   }
-  if(menuPage==0){
-   if(Row("Riprendi partita",0))Pause(false);
-   if(Row("Impostazioni",1))menuPage=1;
-   if(Row("Comandi",2))menuPage=2;
-   if(Row("Esci dal gioco",3)){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}
-  }else if(menuPage==1){
-   Range("aim","Sensibilità mouse",0,ref player.sensitivity,.03f,.3f);
-   float vol=AudioListener.volume;Range("master","Volume generale",1,ref vol,0,1);AudioListener.volume=vol;
-   Range("fx","Effetti",2,ref fx,0,1);
-   Range("fov","Campo visivo",3,ref field,52,90);
-   if(!player.seated)cam.fieldOfView=field;
-   if(Row("Risoluzione",4,sizes[resolution].x+" × "+sizes[resolution].y+"   ›")){resolution=(resolution+1)%sizes.Length;ApplySize();}
-   if(Row("Schermo",5,full?"Intero   ›":"Finestra   ›")){full=!full;ApplySize();}
-   if(Row("Qualità",6,QualitySettings.GetQualityLevel()==0?"Economica   ›":"Alta   ›")){
-    int q=1-QualitySettings.GetQualityLevel();QualitySettings.SetQualityLevel(q);PlayerPrefs.SetInt("quality",q);
-   }
-   if(Row("Indietro",7))menuPage=0;
-  }else{
-   string[] keys={"WASD","Shift","Ctrl","E","SX","DX","Q / F","Spazio"};
-   string[] labels={"Muoviti","Corri","Abbassati","Interagisci o conferma","Trascina un bicchiere","Solleva durante la presa","Prepara / attiva impulso","Salta o termina il giro"};
-   for(int i=0;i<keys.Length;i++)Key(x,y+42*i,keys[i],labels[i]);
-   if(Row("Indietro",7))menuPage=0;
-  }
-  TextAt(x,h-72,menuPage==0?"ESC    Riprendi":"ESC    Indietro",16,ivory,true);
-  GUI.color=Color.white;
+  GUI.color=before;
  }
+ static void SetQuality(int q){QualitySettings.SetQualityLevel(q);PlayerPrefs.SetInt("quality",q);}
  Texture2D safeArc,waitArc;
  Texture2D Arc(bool safe){
   const int width=1000,height=150;
@@ -97,16 +67,9 @@ public partial class Street {
   bool safe=focus<=npc.Limit;
   if(!safeArc){safeArc=Arc(true);waitArc=Arc(false);}
   GUI.DrawTexture(new Rect(c-250,bottom-91,500,75),safe?safeArc:waitArc);
-  float angle=Mathf.Lerp(-24,24,t)*Mathf.Deg2Rad;
-  float x=c+575*Mathf.Sin(angle),y=bottom-73+575*(1-Mathf.Cos(angle));
-  var before=GUI.matrix;
-  GUI.matrix=before*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.Euler(0,0,angle*Mathf.Rad2Deg),Vector3.one);
-  Panel(-5,-22,10,44,Color.black,4);Panel(-3,-20,6,40,ivory,3);
-  GUI.matrix=before;
-  Panel(c-133,bottom-7,266,47,ink);
-  Panel(c-117,bottom+3,22,22,ivory,4);
-  for(int j=0;j<3;j++)Panel(c-114+j*6,bottom+6+j*6,4,4,Color.black);
-  Key(c-80,bottom,"F",!safe?"Attendi il verde":t<.22f?"Preparati":"Attiva impulso");
+  float angle=Mathf.Lerp(-24,24,t)*Mathf.Deg2Rad;float x=c+575*Mathf.Sin(angle),y=bottom-73+575*(1-Mathf.Cos(angle));var before=GUI.matrix;
+  GUI.matrix=before*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.Euler(0,0,angle*Mathf.Rad2Deg),Vector3.one);Ui.Panel(-5,-22,10,44,Color.black,4);Ui.Panel(-3,-20,6,40,Ui.Ivory,3);GUI.matrix=before;
+  string s=!safe?"Aspetta il verde":t<.22f?"Preparati":"Adesso!";float k=Ui.Measure(s,19,true)+250;Ui.Panel(c-k/2,bottom-12,k,50,Ui.Ink,25);Ui.Key(c-k/2+18,bottom,"F",s);Ui.Key(c+k/2-122,bottom,"Q","Annulla");
  }
 }
 }

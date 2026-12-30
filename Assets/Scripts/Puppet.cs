@@ -2,29 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 namespace Hustle {
-/// <summary>Aspetto personale: indici compatti, trasmissibili come testo.</summary>
-[Serializable] public struct Look {
- public int skin,hair,shade,top,pants,style,extra,face;
- public static readonly string[] Skins={"BD805F","89563E","D69D74","AA6E51","E8B892","5F3B2B"};
- public static readonly string[] Shades={"322323","5A3826","A5703A","C9B8A4","1D1B1E","8E3B2A"};
- public static readonly string[] Tops={"394249","784339","435E54","A68B60","5B4A7A","B0572F","2E5E86","C9BBA0","7A2F3B","2A2A30"};
- public static readonly string[] Bottoms={"394352","393439","5C4B3C","26282E","6B6A5E","4A5A44"};
- public static readonly string[] HairNames={"Berretto","Cappellino","Corti","Lunghi","Chignon","Ricci","Stempiato","Fedora"};
- public static readonly string[] Styles={"Felpa","Maglia","Completo","Grembiule","Gonna","Gonna e felpa"};
- public static readonly string[] Extras={"Niente","Occhiali","Occhiali scuri","Borsa"};
- public static readonly string[] Faces={"Rasato","Baffi","Barba"};
- public string Pack()=>skin+"."+hair+"."+shade+"."+top+"."+pants+"."+style+"."+extra+"."+face;
- public static Look Unpack(string s){
-  var l=new Look();var a=(s??"").Split('.');int At(int i,int n)=>a.Length>i&&int.TryParse(a[i],out int v)?Mathf.Clamp(v,0,n-1):0;
-  l.skin=At(0,Skins.Length);l.hair=At(1,HairNames.Length);l.shade=At(2,Shades.Length);l.top=At(3,Tops.Length);l.pants=At(4,Bottoms.Length);
-  l.style=At(5,Styles.Length);l.extra=At(6,Extras.Length);l.face=At(7,Faces.Length);return l;
- }
- public static Look Any(System.Random r){
-  bool skirt=r.Next(4)==0;
-  return new Look{skin=r.Next(Skins.Length),hair=skirt?3+r.Next(3):r.Next(HairNames.Length),shade=r.Next(Shades.Length),top=r.Next(Tops.Length),pants=r.Next(Bottoms.Length),
-   style=skirt?4+r.Next(2):r.Next(7) switch{0=>2,1=>2,2=>1,3=>1,4=>1,_=>0},extra=r.Next(8) switch{0=>1,1=>2,2=>3,3=>3,_=>0},face=skirt?0:r.Next(5) switch{0=>1,1=>2,_=>0}};
- }
-}
 /// <summary>Personaggio articolato, stessa costruzione del cliente ai tre bicchieri.</summary>
 public class Puppet:MonoBehaviour {
  static Transform cast,extras;
@@ -32,7 +9,7 @@ public class Puppet:MonoBehaviour {
  static readonly Dictionary<string,Material> paints=new Dictionary<string,Material>();
  public Look look;
  public string uniform="";
- Transform body,spine,head,eyes,mouth;
+ Transform body,spine,head,mouth,lids;
  readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],brows=new Transform[2];
  float phase,blink,sit,girth=1;
  public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave}
@@ -58,7 +35,7 @@ public class Puppet:MonoBehaviour {
    string id=list[i].name.Split('.')[0];
    list[i]=Paint(id switch{
     "Skin"=>Look.Skins[look.skin],"Nail"=>"D9A78C","Cloth"=>uniform!=""?uniform:Look.Tops[look.top],"Pants"=>uniform!=""?"26282E":Look.Bottoms[look.pants],
-    "Hair"=>Look.Shades[look.shade],"Trim"=>key=="Skirt"?Look.Bottoms[look.pants]:"24262B","Ink"=>"231B1C","Eye"=>"F1E3D0","Sole"=>"C9C0AC","Lip"=>key=="Suit"?"9A2F2F":"6B3A30","Leather"=>"6A3328",_=>"292729"});
+    "Hair"=>Look.Shades[look.shade],"Trim"=>key=="Skirt"?Look.Bottoms[look.pants]:"24262B","Ink"=>"231B1C","Iris"=>Look.Irises[look.iris],"Shine"=>"FFFFFF","GoldTrim"=>"E2AE4A","Ember"=>"FF6A2A","Eye"=>"F6EFE2","Sole"=>"C9C0AC","Lip"=>key=="Suit"?"9A2F2F":"6B3A30","Leather"=>"6A3328",_=>"292729"});
   }
   r.sharedMaterials=list;return holder;
  }
@@ -71,20 +48,25 @@ public class Puppet:MonoBehaviour {
   if(l.style==0||l.style==5)Part("Hood",spine,low);
   if(l.style==2)Part("Suit",spine,low);
   if(l.style==3)Part("Apron",spine,low);
-  if(l.style>=4)Part("Skirt",spine,low);
+  if(l.style==4||l.style==5)Part("Skirt",spine,low);
+  if(l.style==6)Part("Shirt",spine,low);
+  if(l.style==7)Part("Jacket",spine,low);
+  if(l.style==8)Part("Stripes",spine,low);
+  if(l.extra==4)Part("Chain",spine,low);
   if(l.extra==3)Part("Bag",spine,low);
   // corporature diverse dalla stessa base
   girth=.94f+(l.top*7+l.skin*3+l.shade)%5*.045f;
-  if((l.top+l.pants)%5==0&&l.style!=2&&l.style<4)Part("Belly",spine,low);
+  if((l.top+l.pants)%5==0&&(l.style==1||l.style==3))Part("Belly",spine,low);
   var pivot=Vector3.up*1.455f;head=Joint(spine,"Collo",pivot-Vector3.up*.83f);
   Part("Face",head,-pivot);
-  Part(uniform=="2C3E63"?"PoliceCap":new[]{"Beanie","Cap","Crop","LongHair","Bun","Curly","Balding","Fedora"}[l.hair],head,-pivot);
+  Part(uniform=="2C3E63"?"PoliceCap":new[]{"Beanie","Cap","Crop","LongHair","Bun","Curly","Balding","Fedora","Mohawk","Ponytail","TopHat"}[l.hair],head,-pivot);
   if(l.extra==1)Part("Glasses",head,-pivot);
   if(l.extra==2)Part("Shades",head,-pivot);
+  if(l.extra==5)Part("Cigar",head,-pivot);
   if(l.face==1)Part("Moustache",head,-pivot);
   if(l.face==2)Part("Beard",head,-pivot);
   Transform Feature(string key,Vector3 p){var t=Joint(head,key+" perno",p-pivot);Part(key,t,-p);return t;}
-  eyes=Feature("Pupils",new Vector3(0,1.626f,.175f));mouth=Feature("Mouth",new Vector3(0,1.492f,.17f));
+  Feature("Pupils",new Vector3(0,1.626f,.175f));lids=Part("Blink",head,-pivot);mouth=Feature("Mouth",new Vector3(0,1.492f,.17f));
   for(int i=0;i<2;i++){
    int side=i*2-1;
    brows[i]=Feature("Brow"+side,new Vector3(-side*.073f,1.673f,.171f));
@@ -122,7 +104,7 @@ public class Puppet:MonoBehaviour {
    elbows[i].localRotation=Quaternion.Slerp(elbows[i].localRotation,Quaternion.Euler(bend,0,0),k);
   }
   blink-=dt;if(blink<-.11f)blink=UnityEngine.Random.Range(1.6f,5);
-  eyes.localScale=new Vector3(1,blink<0?.12f:1,1);
+  if(lids&&lids.gameObject.activeSelf!=blink<0)lids.gameObject.SetActive(blink<0);
   mouth.localScale=pose==Pose.Cheer?new Vector3(1.1f,4,1):Vector3.one;
  }
 }

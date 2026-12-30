@@ -8,7 +8,7 @@ import hashlib, json, pathlib, sys
 H = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(H / 'city'))
 import bpy
-import buildings, kit, people, plan, preview, props, surfaces
+import buildings, icons, kit, people, plan, preview, props, surfaces
 from kit import to_blender
 
 P = surfaces.P
@@ -29,7 +29,7 @@ def export(objs, path):
 
 
 old = json.loads(cache.read_text()) if cache.exists() else {}
-new = dict(surf=digest('surfaces.py'), build=digest('kit.py', 'buildings.py'), prop=digest('kit.py', 'props.py', 'plan.py'), people=digest('kit.py', 'people.py'), solids=old.get('solids', {}))
+new = dict(surf=digest('surfaces.py'), build=digest('kit.py', 'buildings.py'), prop=digest('kit.py', 'props.py', 'plan.py'), people=digest('kit.py', 'people.py'), icons=digest('kit.py', 'icons.py'), solids=old.get('solids', {}))
 surfaces.folder_metas()
 if old.get('surf') != new['surf'] or not (surfaces.OUT / 'Mats/Wall0.mat').exists():
     surfaces.textures()
@@ -38,9 +38,21 @@ S = new['solids']
 tris = {}
 
 
+def faces_up(name):
+    """Unity scarta le facce viste da dietro: suolo e montagne devono guardare in alto."""
+    for o in bpy.data.objects:
+        for i, s in enumerate(o.data.materials):
+            q = [p.normal.z * p.area for p in o.data.polygons if p.material_index == i]
+            if s.name in ('Asphalt', 'Soil', 'Alpine', 'Snow') or name == 'Mountains':
+                assert sum(q) > 0, (name, s.name, 'facce rovesciate')
+
+
+
 def bake(M):
     preview.clear()
     o = M.build(surfaces.blender)
+    if M.name in ('Ground', 'Cave', 'Mountains'):
+        faces_up(M.name)
     S[M.name] = [[round(q, 4) for q in s] for s in M.solids]
     export([o], OUT / f'{M.name}.fbx')
     surfaces.model_meta(OUT / f'{M.name}.fbx')
@@ -66,12 +78,14 @@ if old.get('people') != new['people']:
     export([people.forearm(surfaces.blender)], OUT / 'Forearm.fbx')
     surfaces.model_meta(OUT / 'Forearm.fbx')
     preview.clear()
-    for n, c in dict(Cloth='394249', Trim='24262B', Ink='231B1C', Eye='F1E3D0', Pants='394352', Sole='BDB5A1', Hair='4A3020', Lip='7F2F27').items():
+    for n, c in dict(Cloth='394249', Trim='24262B', Ink='231B1C', Eye='F1E3D0', Pants='394352', Sole='BDB5A1', Hair='4A3020', Lip='9A4F42', Iris='5E7F8C', Shine='FFFFFF', GoldTrim='E2AE4A', Ember='FF6A2A').items():
         surfaces.mat(n, c)
     export(people.extras(surfaces.blender), OUT / 'Extras.fbx')
     surfaces.model_meta(OUT / 'Extras.fbx')
+if old.get('icons') != new['icons']:
+    icons.render(surfaces.OUT / 'Icons')
 L = plan.compose(S)
-data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes())
+data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes(), signals=[{k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()} for s in plan.signals()])
 (surfaces.OUT / 'Layout.json').write_text(json.dumps(data, separators=(',', ':')))
 (surfaces.OUT / 'Layout.json.meta').write_text('fileFormatVersion: 2\nguid: %s\nTextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % surfaces.guid('Layout.json'))
 cache.write_text(json.dumps(new))

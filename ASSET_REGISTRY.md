@@ -28,3 +28,6 @@ Variation.cs | ClosedFront, Wear, Ripple, toni Urban, contatore e cassetta posta
 
 ## 0.4 | Città
 Modelli, texture, materiali e planimetria originali, generati da Tools/Blender/Generators/city04.py e dalla cartella city. FBX, PNG e .mat in Assets/Resources/City. Extras.fbx amplia Cast03 con capelli, cappelli, abiti, gambe con ginocchio e mano modellata. Hand.fbx ha quattro forme: Rest, Grip, Point, Pinch. Le insegne usano il font incorporato in Blender convertito in mesh. Nessuna risorsa scaricata. ART PASS fino alla verifica in Unity.
+
+## 0.5
+Icone in Assets/Resources/City/Icons, provini dei modelli originali da city/icons.py. Nuovi Jukebox, Statue, Aquarium, ruote, volti e abiti originali. Dusk03 riprende i valori di CityDusk dal branch feature/city-slice. ART PASS.

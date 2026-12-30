@@ -3,22 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 namespace Hustle {
-/// <summary>Planimetria generata da Tools/Blender/Generators/city04.py.</summary>
-[Serializable] public class Layout {
- [Serializable] public class Item {public string m,tint;public float x,y,z,r,s=1;}
- [Serializable] public class Solid {public float x,y,z,sx,sy,sz,r;}
- [Serializable] public class Point {public float x,y,z;public Vector3 Pos=>new Vector3(x,y,z);}
- [Serializable] public class Link {public int a,b;}
- [Serializable] public class Place {public string id,title;public float x,z,r,w,cx,cz;}
- [Serializable] public class Act {public string kind,place;public float x,y,z,reach;public Vector3 Pos=>new Vector3(x,y,z);}
- [Serializable] public class Spot {public int node;public string kind,place;public float r;}
- [Serializable] public class Glow {public float x,y,z,range,power;public string color;public int night;}
- [Serializable] public class Mount {public string kind,place,model;public float x,y,z,r;}
- [Serializable] public class Loop {public Point[] p;}
- public Item[] items,parked;public Solid[] solids;public Point[] nodes,cans;public Link[] links;public Place[] places;public Act[] acts;
- public Spot[] spots;public Glow[] lights;public Mount[] mounts;public Loop[] loops;
- public static Layout Read()=>JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>("City/Layout").text);
-}
 /// <summary>Istanzia la città dai prefab FBX, crea collisioni, porte, luci e arredi acquistati.</summary>
 public class City:MonoBehaviour {
  public Layout plan;
@@ -93,7 +77,7 @@ public class City:MonoBehaviour {
     o=Spawn("Door",transform,new Vector3(m.x,m.y,m.z),m.r,1);o.transform.localScale=new Vector3(1.45f,.93f,1);o.transform.localPosition-=o.transform.right*.525f;
     Box(o.transform,new Vector3(.365f,1.2f,0),new Vector3(.75f,2.5f,.2f));
    }else{
-    o=Spawn(m.model,transform,new Vector3(m.x,m.kind=="decor"&&m.model=="Chandelier"?m.y+4.2f:m.y,m.z),m.r);
+    o=Spawn(m.model,transform,new Vector3(m.x,m.model=="Chandelier"?m.y+4.2f:m.y,m.z),m.r);
     var size=Vector3.zero;var renderers=o.GetComponentsInChildren<Renderer>();
     if(m.model!="Chandelier"&&m.model!="Mattress"&&renderers.Length>0){
      var mesh=o.GetComponentInChildren<MeshFilter>();var b=mesh.sharedMesh.bounds;size=Vector3.Min(b.size,new Vector3(3.4f,2.2f,1.7f));
@@ -117,6 +101,7 @@ public class City:MonoBehaviour {
  }
  /// <summary>Aggiorna gli arredi visibili secondo gli acquisti.</summary>
  public void Furnish(Sim sim){
+  Mat("HallWall").SetColor("_BaseColor",Look.Tone(Phone.ThemeWalls[sim.Theme]));Mat("HallFloor").SetColor("_BaseColor",Look.Tone(Phone.ThemeFloors[sim.Theme]));
   var used=new Dictionary<string,int>();
   foreach(var (m,o) in mounts){
    bool show;

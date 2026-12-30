@@ -152,6 +152,9 @@ mat('Bulb', 'FFD9A0', None, 1, .5, 0, 2.4); mat('NeonPink', 'FF4F8B', None, 1, .
 mat('NeonGold', 'FFB52E', None, 1, .5, 0, 3); mat('NeonGreen', '58F08A', None, 1, .5, 0, 2.4); mat('NeonRed', 'FF3B30', None, 1, .5, 0, 3)
 mat('Screen', '3FB6FF', None, 1, .8, 0, 1.4); mat('HeadLamp', 'FFF3D6', None, 1, .8, 0, 1.6); mat('TailLamp', 'E3231B', None, 1, .7, 0, 1)
 mat('Skin', 'BD805F', None, 1, .28); mat('Nail', 'E3B196', None, 1, .5); mat('Sleeve', '394249', 'Fabric', .3, .1)
+for n, c in dict(SignalGreen='58F08A', SignalAmber='FFB52E', SignalRed='FF3B30').items():
+    mat(n, c, None, 1, .5, 0, 3)
+mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
 
 
@@ -217,6 +220,12 @@ def materials():
         (OUT / 'Mats' / f'{name}.mat.meta').write_text(re.sub(r'guid: \w+', 'guid: ' + guid(f'Mats/{name}.mat'), meta))
 
 
+def icon_meta(path):
+    t = (P / 'Assets/TutorialInfo/Icons/URP.png.meta').read_text()
+    t = re.sub(r'guid: \w+', 'guid: ' + guid('Icons/' + path.name), t).replace('enableMipMap: 0', 'enableMipMap: 1').replace('filterMode: 0', 'filterMode: 2').replace('nPOTScale: 0', 'nPOTScale: 0')
+    path.with_name(path.name + '.meta').write_text(t)
+
+
 def model_meta(path):
     t = (P / 'Assets/Resources/Cast03.fbx.meta').read_text()
     t = re.sub(r'guid: \w+', 'guid: ' + guid('Models/' + path.name), t)
@@ -226,7 +235,7 @@ def model_meta(path):
 
 
 def folder_metas():
-    for d in (OUT, OUT / 'Mats', OUT / 'Tex', OUT / 'Models'):
+    for d in (OUT, OUT / 'Mats', OUT / 'Tex', OUT / 'Models', OUT / 'Icons'):
         d.mkdir(parents=True, exist_ok=True)
         d.with_name(d.name + '.meta').write_text('fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % guid('dir/' + d.name))
 
