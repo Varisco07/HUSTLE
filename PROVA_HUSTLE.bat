@@ -16,11 +16,23 @@ set "LOG=%CD%\Logs\Windows.log"
 if not exist "%UNITY%" goto nounity
 
 echo [1/3] Scarico le modifiche...
-rem Se ci sono modifiche locali in conflitto git si ferma e non cambia nulla.
 git switch main
 if errorlevel 1 goto nopull
-git pull --ff-only origin main
+git fetch origin main
 if errorlevel 1 goto nopull
+git merge-base --is-ancestor FETCH_HEAD HEAD
+if not errorlevel 1 goto pulled
+rem Unity riscrive da solo i file di impostazioni: li metto da parte, recuperabili con git stash list.
+rem Le modifiche ad altri file non si toccano: se sono in conflitto git si ferma.
+git diff --quiet HEAD -- ProjectSettings Assets/Settings
+if not errorlevel 1 goto clean
+echo Metto da parte le impostazioni modificate da Unity.
+git stash push -m "Impostazioni Unity prima dell'aggiornamento" -- ProjectSettings Assets/Settings
+if errorlevel 1 goto nopull
+:clean
+git merge --ff-only FETCH_HEAD
+if errorlevel 1 goto nopull
+:pulled
 
 echo [2/3] Creo l'exe. La prima volta serve parecchio tempo, non chiudere...
 if not exist Logs mkdir Logs

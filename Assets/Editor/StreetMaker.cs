@@ -81,7 +81,8 @@ public static partial class StreetMaker {
   EditorSceneManager.SaveScene(level,scene);AssetDatabase.SaveAssets();
  }
  public static void Build(){
-  PlayerSettings.bundleVersion="0.7"; Directory.CreateDirectory("Builds/v0.4");
+  // la versione sta in ProjectSettings: scriverla qui sporcherebbe il file a ogni build
+  Directory.CreateDirectory("Builds/v0.4");
   var report=BuildPipeline.BuildPlayer(new[]{scene},"Builds/v0.4/HUSTLE v0.4.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
   File.WriteAllText("Builds/v0.4/steam_appid.txt","480");File.Copy("Packages/com.rlabrecque.steamworks.net/LICENSE.md","Builds/v0.4/Steamworks.NET-LICENSE.txt",true);
   File.Copy("Assets/Fonts/OFL.txt","Builds/v0.4/Lato-LICENSE.txt",true);
