@@ -105,9 +105,9 @@ public partial class Street:MonoBehaviour {
   if(player.paused)return;
   float dt=Time.deltaTime;age+=dt;flash-=dt;
   Phase p=game.State;
-  Vector3 goal=player.seated?new Vector3(0,0,.925f):new Vector3(2,0,2);
+  Vector3 goal=player.seated?new Vector3(0,0,.925f):new Vector3(2.4f,0,10);
   // nessuno aspetta fermo: il cliente esce dalla gente che si raduna
-  if(town){bool shown=player.seated||p==Phase.Leave;if(milo.gameObject.activeSelf!=shown)milo.gameObject.SetActive(shown);}
+  if(town){bool shown=player.seated||milo.position.z<9;if(milo.gameObject.activeSelf!=shown)milo.gameObject.SetActive(shown);}
   milo.position=Vector3.MoveTowards(milo.position,goal,dt*2);
   AnimateMilo(goal,p,dt);
   stake.gameObject.SetActive(game.funds.Pot>0);
