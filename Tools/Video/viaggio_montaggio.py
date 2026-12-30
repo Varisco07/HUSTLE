@@ -17,7 +17,7 @@ FINE = q
 CIANO, ROSA = (90, 230, 255), (255, 110, 215)
 # scena, battito di entrata e di uscita, altezza, corpo, righe
 TESTI = [(0, 0, 4.6, 330, 108, [('YOU START', BIANCO), ('WITH $0', VERDE)]), (1, .2, 5, 300, 116, [('SCAM', BIANCO), ('STRANGERS', GIALLO)]), (2, .2, 4.4, 1620, 108, [('BUY A', BIANCO), ('LAUNDROMAT', CIANO)]),
-         (3, .2, 4.4, 320, 112, [('HIDE A CLUB', BIANCO), ('INSIDE IT', ROSA)]), (4, .2, 4.4, 1560, 124, [('DODGE', BIANCO), ('THE COPS', ROSSO)]), (5, .2, 4.6, 1000, 120, [('OWN', BIANCO), ('THE CASINO', GIALLO)]),
+         (3, .2, 4.4, 320, 112, [('HIDE A CLUB', BIANCO), ('INSIDE IT', ROSA)]), (4, .2, 4.4, 1600, 116, [('DODGE', BIANCO), ('THE COPS', ROSSO)]), (5, .2, 4.6, 1000, 120, [('OWN', BIANCO), ('THE CASINO', GIALLO)]),
          (6, .2, 3.6, 330, 124, [('NOW BET', BIANCO), ('IT ALL', GIALLO)]), (6, 4, 7.2, 330, 170, [('ALL IN.', ROSSO)])]
 CASSA = [(0, 0), (0, 400), (400, 9500), (9500, 60000), (60000, 48000), (48000, 1000000), (1000000, 1000000)]
 
