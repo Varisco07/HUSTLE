@@ -1,3 +1,9 @@
+# Trailer TikTok
+- Tools/Video | troupe.py (personaggi, mani e luci con le formule di Puppet.cs e Hands.cs), trailer.py (dieci inquadrature e profilo), montaggio.py (musica, scritte, codifica). Serve il pacchetto bpy 5.3.1.
+- Uscita | Marketing/TikTok. Verticale 1080x1920, 24 fotogrammi al secondo, circa 34 secondi.
+- Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
+- Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
+
 # HUSTLE 0.7 | La scalata
 - Mondo | Quattro cittadine attorno al Lago Specchio: Borgo Grotta, Porto Ruggine, Collefiore, Riva d'Oro. Anello stradale, campagna, circa 420 x 380 m. Autobus fra le cittadine.
 - Attività | Venues.cs. Lavanderia, officina, pizzeria, palestra, club, poi Fortuna Palace su tre piani con scale e insegna col nome scelto. Ogni retro ha giochi, posti e colori propri.

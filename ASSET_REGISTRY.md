@@ -38,3 +38,6 @@ Musica ed effetti in Assets/Resources/City/Audio, originali, sintetizzati da Too
 ## 0.7
 Personaggi (Extras.fbx), veicoli, locali, casse, porto, campagna, lungolago, ritratti e Map.png: originali, generati in Tools/Blender/Generators. Personaggi e veicoli seguono lo stile di un'immagine fornita dal proprietario del progetto, rimodellati da zero. ART PASS da confermare in Unity.
 Packages/com.rlabrecque.steamworks.net 2025.162.1, licenza MIT, dal repository ufficiale rlabrecque/Steamworks.NET. Include le librerie redistribuibili Steam di Valve.
+
+## Marketing
+Marketing/TikTok/HUSTLE_trailer_tiktok.mp4 e HUSTLE_profilo.png: originali, generati da Tools/Video con modelli, città, musica ed effetti già registrati qui sopra. Sono scene costruite in Blender, non riprese dall'eseguibile. Font delle scritte [Bowlby One](https://fontsource.org/fonts/bowlby-one), copyright Vernon Adams, SIL OFL 1.1, in Tools/Video/Fonts con licenza. File fuori da Assets, Unity non li importa.
