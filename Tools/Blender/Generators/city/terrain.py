@@ -277,23 +277,56 @@ def skirt(M, ring, lo, hi, mat, step=2., both=True, skin=False):
     return pts
 
 
-def parapet(M, pts, mat='Stone', h=.95, w=.34, skip=()):
-    """Muretto continuo sul lato alto, con copertina; skip = aree lasciate aperte."""
-    for a, b in zip(pts, pts[1:]):
-        c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        if any(s.contains(Point(c)) for s in skip):
+def parapet(M, pts, mat='Stone', h=.95, w=.34, skip=(), lo=None, solid=True):
+    """Muro continuo da terra alla copertina: niente blocchi appoggiati. pts = (x, z, quota); skip = varchi tagliati di netto."""
+    line_ = [p for k, p in enumerate(pts) if k == 0 or m.dist(p[:2], pts[k - 1][:2]) > .02]
+    if len(line_) < 2:
+        return
+    g = LineString([(float(a), float(b), float(c)) for a, b, c in line_])
+    if skip:
+        g = g.difference(unary_union(list(skip)))
+    for q in (g.geoms if hasattr(g, 'geoms') else [g]):
+        P = [c for c in q.coords]
+        if q.is_empty or q.length < .35:
             continue
-        L = m.hypot(b[0] - a[0], b[1] - a[1])
-        if L < .05:
-            continue
-        yaw = m.degrees(m.atan2(b[0] - a[0], b[1] - a[1]))
-        y0, y1 = a[2], b[2]
-        for off, ww, t0, t1, mt in ((0, w, -.4, h, mat), (0, w + .12, h, h + .1, 'StoneDark')):
-            u = ((b[1] - a[1]) / L * ww / 2, -(b[0] - a[0]) / L * ww / 2)
-            v = [(p[0] + s * u[0], y + t, p[1] + s * u[1]) for p, y in ((a, y0), (b, y1)) for s in (-1, 1) for t in (t0, t1)]
-            M.add(v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], mt)
-        with M.at(c[0], 0, c[1], yaw):
-            M.solid((0, (y0 + y1) / 2 + .6, 0), (w, 2.0, L + .1))
+        N_ = []
+        for k in range(len(P)):
+            d = [np.array((b[0] - a[0], b[1] - a[1])) / m.dist(a[:2], b[:2]) for a, b in zip(P[max(0, k - 1):k + 1], P[max(1, k):k + 2]) if m.dist(a[:2], b[:2]) > 1e-6]
+            n = [np.array((-e[1], e[0])) for e in d]
+            s = sum(n); s = s / (np.linalg.norm(s) or 1)
+            N_.append(s / max(.62, float(np.dot(s, n[0]))))
+            if len(d) == 2 and float(np.dot(*d)) < .8:
+                pier(M, P[k][0], P[k][1], lo, P[k][2], h)
+        under = [min(P[k][2] - .3, (lo(P[k][0], P[k][1]) if lo else P[k][2] - .3)) - .12 for k in range(len(P))]
+        for a, b, na, nb, ua, ub in zip(P, P[1:], N_, N_[1:], under, under[1:]):
+            for ww, bot, top, mt in ((w, 0, h, mat), (w + .12, h, h + .1, 'StoneDark')):
+                v = [(p[0] + s * n[0] * ww / 2, (u if bot == 0 else p[2] + bot) if k == 0 else p[2] + top, p[1] + s * n[1] * ww / 2) for p, n, u in ((a, na, ua), (b, nb, ub)) for s in (-1, 1) for k in (0, 1)]
+                M.add(v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], mt)
+            if solid:
+                L = m.dist(a[:2], b[:2])
+                with M.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, m.degrees(m.atan2(b[0] - a[0], b[1] - a[1]))):
+                    M.solid((0, (a[2] + b[2]) / 2 + .6, 0), (w, 2.0, L + .1))
+        for k in (0, -1):
+            pier(M, P[k][0], P[k][1], lo, P[k][2], h)
+
+
+def pier(M, x, z, lo, y, h):
+    """Pilastrino d'angolo o di testa: si disegnano tutti insieme alla fine, uno solo per punto."""
+    if h > .5:
+        M.__dict__.setdefault('piers', []).append((float(x), float(z), min(y - .3, lo(x, z) if lo else y - .3) - .12, y + h))
+
+
+def piers(M):
+    done = []
+    for x, z, a, b in M.__dict__.get('piers', []):
+        q = next((k for k in done if m.dist(k[:2], (x, z)) < .5), None)
+        if q:
+            q[2], q[3] = min(q[2], a), max(q[3], b)
+        else:
+            done.append([x, z, a, b])
+    for x, z, a, b in done:
+        M.box((x, (a + b + .06) / 2, z), (.5, b + .06 - a, .5), 'Stone', .02); M.box((x, b + .12, z), (.64, .12, .64), 'StoneDark', .03)
+        M.solid((x, (a + b) / 2, z), (.5, b - a + .4, .5))
 
 
 def flight(M, g, za, zb, H, mat='StoneDark'):
@@ -310,12 +343,16 @@ def flight(M, g, za, zb, H, mat='StoneDark'):
     s = 1 if zb < za else -1
     q = [(x0, H + WALK, za), (x1, H + WALK, za), (x1, WALK, zb), (x0, WALK, zb)]
     M.ghosts.append((q, (0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)))   # rampa di sola collisione sotto i gradini
-    for x in (x0 + .12, x1 - .12):
-        a, b = (x, H + WALK, za), (x, WALK, zb)
+    for x in (x0, x1):
+        # spalla piena che accompagna la rampa, con copertina e pilastrini in cima e in fondo
+        parapet(M, [(x, za + (zb - za) * k / 6, H + WALK + (0 - H) * k / 6) for k in range(7)], h=.12, w=.3, lo=lambda a, b: -.1, solid=False)
+        if abs(x - QUAY) > .1:   # contro il muraglione basta la copertina
+            pier(M, x, za, lambda a, b: -.1, H + WALK, .95); pier(M, x, zb, lambda a, b: -.1, WALK, .95)
+        a, b = (x, H + WALK + .1, za), (x, WALK + .1, zb)
         for t in np.linspace(0, 1, 7):
             p = [a[i] + (b[i] - a[i]) * t for i in range(3)]
-            M.cyl(p, (p[0], p[1] + .95, p[2]), .03, 'Iron', n=8)
-        for h in (.5, .95):
+            M.cyl(p, (p[0], p[1] + .85, p[2]), .03, 'Iron', n=8)
+        for h in (.45, .85):
             M.cyl((a[0], a[1] + h, a[2]), (b[0], b[1] + h, b[2]), .035, 'Iron', n=8)
         M.solid((x, H / 2 + .6, (za + zb) / 2), (.14, H + 1.2, abs(za - zb)))
 
@@ -442,20 +479,25 @@ def walls(M, lots, gate):
         c = list(lot.exterior.coords)
         ramp = unary_union([q[0] for q in STAIRS.values()]).buffer(.08)
         far = lambda x, z: oth if abs(z - at) < .05 else y if ramp.contains(Point(x, z)) else road(x, z)
-        pts = skirt(M, c, lambda x, z: min(y, far(x, z)) - .1, lambda x, z: max(y, far(x, z)) + WALK, 'Stone', .3 if ramp.intersects(lot) else 2., skin=True)
+        skirt(M, c, lambda x, z: min(y, far(x, z)) - .1, lambda x, z: max(y, far(x, z)) + WALK, 'Stone', .3 if ramp.intersects(lot) else 2., skin=True)
+        low = lambda x, z: min(y, road(x, z), oth if abs(z - at) < .3 else 9)
+        ring = [q[:2] for q in LineString(c).segmentize(.3).coords][:-1]
+        need = [abs(far(x, z) - y) > .45 and not (oth > y and abs(z - at) < .05) for x, z in ring]
+        k0 = need.index(False) if False in need else 0
         run = []
-        for x, z in pts:
-            o = far(x, z)
-            if abs(o - y) > .45 and not any(g.contains(Point(x, z)) for g in gate) and not (oth > y and abs(z - at) < .05):
-                run.append((x, z, max(o, y) + WALK))
-            else:
-                parapet(M, thin(run), skip=gate); run = []
-        parapet(M, thin(run), skip=gate)
+        for k in list(range(k0, len(ring))) + list(range(k0 + 1)):
+            x, z = ring[k]
+            if need[k]:
+                run.append((x, z, max(far(x, z), y) + WALK))
+            elif run:
+                parapet(M, thin(run), skip=gate, lo=low); run = []
+        if run:
+            parapet(M, thin(run), skip=gate, lo=low)
         if y > oth:
             x0, _, x1, _ = lot.bounds
             for x in np.arange(x0 + 3, x1 - 2, 6.5):
                 if not any(g.buffer(1).contains(Point(x, at)) for g in gate):
-                    M.box((x, y / 2, at - .2), (.8, y, .5), 'StoneDark', .06)
+                    M.box((x, y / 2, at - .2), (.8, y, .5), 'Stone', .06)
 
 
 def bank(M, pts, lo=-1.8):
@@ -507,9 +549,9 @@ def ground():
     for a, c, b, d in ((-3.33, -13, 3.33, 13), (-4.9, 13, 4.9, 17.4), (-4.9, -25.4, 4.9, -13)):
         lay(M, box(a, c, b, d), lambda x, z: .012, 'Cobble')
     lay(M, box(-2.6, -39.6, 2.6, -34.6), lambda x, z: g + .02, 'Soil')
-    gate = [STAIRS['parco'][0].buffer(.1).union(box(-12.7, STEP - 1, -9.3, STEP + 1))]
+    gate = [box(-12.6, STEP - 1, -9.4, STEP + 1), STAIRS['parco'][0].buffer(-.02)]
     walls(M, [q for q in LOTS if q[0].bounds[0] < 60], gate)
-    flight(M, *STAIRS['parco'])
+    flight(M, *STAIRS['parco']); piers(M)
     paint(M, ('EA', 'AC', 'ED', 'DC', 'DF', 'EF', 'FG', 'CG', 'CH', 'GT'), lambda x, z: x > 70)
     return M
 
@@ -526,26 +568,26 @@ def country():
     for q in PLAZA:
         for p in parts(q):
             lay(M, p, lambda x, z: HI + WALK + .018, 'Cobble')
-    gate = [STAIRS['belvedere'][0].buffer(.1), box(187.9, TERRACE - 1, 192.1, TERRACE + 1), box(137, 28, 144, 30.1)]
+    gate = [STAIRS['belvedere'][0].buffer(-.02), box(188, TERRACE - 1, 192, TERRACE + 1), box(139, 28.3, 144, 30)]
     walls(M, [q for q in LOTS if q[0].bounds[0] > 60], gate)
     # ai lati del ponte il muro arriva al marciapiede, sotto la carreggiata si ferma prima dell'asfalto
     for za, zb, top in ((-24, 15.9, lambda x, z: slope(z) + WALK), (15.9, 28.2, lambda x, z: HI - .08), (28.2, 47.5, lambda x, z: slope(z) + WALK)):
         skirt(M, [(QUAY, z) for z in np.linspace(za, zb, 2 + int((zb - za) / 1.5))], lambda x, z: -.1, top, 'Stone', skin=True)
-    for a, b in ((-14.5, 15.6), (28.4, 47.4)):
-        parapet(M, [(QUAY, z, slope(z) + WALK) for z in np.arange(a, b, 1.5)] + [(QUAY, b, slope(b) + WALK)], skip=gate)
-    skirt(M, [(127.4, 47.5), (QUAY, 47.5)], lambda x, z: -1.8, lambda x, z: HI + WALK, 'Stone', skin=True); parapet(M, [(127.6, 47.5, HI + WALK), (QUAY, 47.5, HI + WALK)])
+    foot = lambda x, z: -.1
+    parapet(M, [(138.2, 15.7, HI + WALK), (QUAY, 15.7, HI + WALK)], lo=lambda x, z: HI - .4)
+    for a, b, h in ((-20, -17, .06), (-17, 15.7, .95), (28.3, 47.5, .95)):
+        parapet(M, [(QUAY, z, slope(z) + WALK) for z in np.arange(a, b, 1.5)] + [(QUAY, b, slope(b) + WALK)], skip=gate, h=h, lo=foot, solid=h > .5)
+    skirt(M, [(127.4, 47.5), (QUAY, 47.5)], lambda x, z: -1.8, lambda x, z: HI + WALK, 'Stone', skin=True); parapet(M, [(127.6, 47.5, HI + WALK), (QUAY, 47.5, HI + WALK)], lo=foot)
     x0, z0, x1, z1 = LANDING.bounds
-    skirt(M, [(x1, z0), (x0, z0), (x0, z1)], lambda x, z: -.1, lambda x, z: HI + WALK, 'Stone', skin=True); parapet(M, [(x1, z0, HI + WALK), (x0, z0, HI + WALK), (x0, z1, HI + WALK)])
+    skirt(M, [(x1, z0), (x0, z0), (x0, z1)], lambda x, z: -.1, lambda x, z: HI + WALK, 'Stone', skin=True); parapet(M, [(x1, z0, HI + WALK), (x0, z0, HI + WALK), (x0, z1, HI + WALK)], lo=foot)
     for n in ('belvedere', 'lungocanale'):
         q, a, b, h = STAIRS[n]
         flight(M, q, a, b, h)
-        x0, _, x1, _ = q.bounds
-        for x in (x0, x1):
-            skirt(M, [(x, a), (x, b)], lambda x, z: -.1, lambda x, z: stair_y(x, z) + WALK, 'Stone')
     for z in np.arange(-6, 46, 6.5):
         h = slope(z)
         if h > 1.4 and z > 40:
             M.box((QUAY - .2, h / 2, z), (.5, h, .9), 'StoneDark', .06)
+    piers(M)
     paint(M, ('HT', 'HK', 'KL', 'KR', 'TR', 'RL', 'HS', 'SL', 'GT', 'CH'), lambda x, z: x < 128 or x < QUAY and z < 47)
     # collina
     xs, zs = np.arange(EAST, 352.1, 2.2), np.arange(-60, 112.1, 2.2)

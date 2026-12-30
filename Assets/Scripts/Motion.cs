@@ -8,6 +8,10 @@ public sealed class Motion {
  public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Lounge,Skate,Ride,Wheel}
  // ingressi
  public Pose pose;public float speed,eating,steer,push,seat=.46f;public bool air,phoning,low;
+ /// <summary>Skate: fase del salto da 0 a 1 (-1 a terra), carica sulle ginocchia, inclinazione della tavola in gradi.</summary>
+ public float leap=-1,brace,tilt;float shock,squash,rise;
+ /// <summary>Le ruote toccano terra: il corpo assorbe il colpo.</summary>
+ public void Touch(float force){shock=Mathf.Max(.35f,force);}
  /// <summary>Punti da raggiungere con le mani, nello spazio dell'omino; il peso va da 0 a 1.</summary>
  public readonly Vector3[] grab=new Vector3[2];public readonly float[] hold=new float[2];
  public float shorten=1,seed;public Vector3 cabin=new Vector3(-.38f,.33f,-.02f);public float rim=.4f;
@@ -126,15 +130,18 @@ public sealed class Motion {
  void Board(float dt,float t,float breath,float k){
   const float deck=.135f,cycle=.92f;
   weight=Mathf.MoveTowards(weight,push,dt*3.2f);if(push>0||stroke>.02f)stroke+=dt/cycle;if(stroke>=1)stroke=push>0?stroke-1:0;float w=Mathf.SmoothStep(0,1,weight),u=stroke;
+  // salto: si schiaccia, stende le gambe allo stacco, raccoglie le ginocchia in alto e ammortizza
+  shock=Mathf.MoveTowards(shock,0,dt*2.6f);squash=Mathf.Lerp(squash,Mathf.Max(brace,Mathf.Sin(shock*Mathf.PI)*shock),Soft(24,dt));rise=Mathf.Lerp(rise,leap>=0?1:0,Soft(leap>=0?20:12,dt));
+  float tuck=leap>=0?Mathf.Sin(Mathf.Clamp01(leap)*Mathf.PI)*rise:0,nose=-Mathf.Sin(tilt*Mathf.Deg2Rad)*.21f;if(leap>=0||brace>0)weight=Mathf.MoveTowards(weight,0,dt*12);
   // spinta: 0-.45 il piede scorre a terra all'indietro, poi torna in alto accanto alla tavola
   bool ground=u<.45f;float sweep=ground?Mathf.Lerp(.3f,-.42f,u/.45f):Mathf.Lerp(-.42f,.3f,Mathf.SmoothStep(0,1,(u-.45f)/.55f)),lift=ground?0:.17f*Mathf.Sin((u-.45f)/.55f*Mathf.PI),drive=ground?Mathf.Sin(u/.45f*Mathf.PI):0;
-  float yaw=Mathf.Lerp(66,14,w),bob=Mathf.Sin(t*2.1f)*.008f,hipY=Mathf.Lerp(.505f,.6f-.075f*drive,w)+deck+bob-Hip,tilt=-steer*15;
-  Settle(new Vector3(Mathf.Lerp(-.015f+steer*.05f,.02f,w),hipY,Mathf.Lerp(0,.09f,w)),Quaternion.Euler(0,yaw,0)*Quaternion.identity,k);body=Quaternion.Slerp(body,Quaternion.AngleAxis(tilt,Vector3.forward)*Quaternion.Euler(0,yaw,0),k);
-  Trunk(Mathf.Lerp(13,20+10*drive,w)+breath*.5f,Mathf.Lerp(-14,0,w),0,Mathf.Lerp(-46,-10,w),Mathf.Lerp(-5,-16,w),k);
-  Plant(0,new Vector3(-.01f,deck+Ankle,.2f),Mathf.Lerp(58,8,w),0,k);
-  Plant(1,Vector3.Lerp(new Vector3(.0f,deck+Ankle,-.21f),new Vector3(.21f,Ankle+lift+.02f*(1-drive),sweep),w),Mathf.Lerp(82,0,w),Mathf.Lerp(0,ground?26*Mathf.Clamp01(u/.45f*1.6f-.5f):22,w),Mathf.Max(k,w>.5f?Soft(30,dt):0));
+  float yaw=Mathf.Lerp(66,14,w),bob=Mathf.Sin(t*2.1f)*.008f,hipY=Mathf.Lerp(.505f,.6f-.075f*drive,w)+deck+bob-Hip-.17f*squash-.13f*tuck+.05f*rise*(1-tuck),lean=-steer*15;
+  Settle(new Vector3(Mathf.Lerp(-.015f+steer*.05f,.02f,w),hipY,Mathf.Lerp(0,.09f,w)),Quaternion.Euler(0,yaw,0)*Quaternion.identity,k);body=Quaternion.Slerp(body,Quaternion.AngleAxis(lean,Vector3.forward)*Quaternion.Euler(0,yaw,0),k);
+  Trunk(Mathf.Lerp(13,20+10*drive,w)+20*squash+12*tuck+breath*.5f,Mathf.Lerp(-14,0,w),0,Mathf.Lerp(-46,-10,w),Mathf.Lerp(-5,-16,w),k);
+  Plant(0,new Vector3(-.01f,deck+Ankle+nose,.2f),Mathf.Lerp(58,8,w),0,k);
+  Plant(1,Vector3.Lerp(new Vector3(.0f,deck+Ankle-nose,-.21f),new Vector3(.21f,Ankle+lift+.02f*(1-drive),sweep),w),Mathf.Lerp(82,0,w),Mathf.Lerp(0,ground?26*Mathf.Clamp01(u/.45f*1.6f-.5f):22,w),Mathf.Max(k,w>.5f?Soft(30,dt):0));
   for(int i=0;i<2;i++){int s=i*2-1;float opp=i==0?drive:-drive;
-   var balance=Quaternion.Euler(-10+breath+(i==0?-8:6),0,s*(44+7*Mathf.Sin(t*2.3f+i*2)+steer*s*16));var pump=Quaternion.Euler(-24*opp-8,0,s*12);
+   var balance=Quaternion.Euler(-10+breath+(i==0?-8:6)+26*squash-30*rise*(1-tuck),0,s*(44-20*squash+38*rise+7*Mathf.Sin(t*2.3f+i*2)+steer*s*16));var pump=Quaternion.Euler(-24*opp-8,0,s*12);
    arm[i]=Quaternion.Slerp(arm[i],Quaternion.Slerp(balance,pump,w),k);elbow[i]=Quaternion.Slerp(elbow[i],Quaternion.Euler(Mathf.Lerp(-34,-48,w),0,0),k);}
  }
 }

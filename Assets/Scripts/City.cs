@@ -12,6 +12,8 @@ public class City:MonoBehaviour {
  readonly List<Door> doors=new List<Door>();
  readonly List<(Layout.Mount data,GameObject view)> mounts=new List<(Layout.Mount,GameObject)>();
  public readonly List<Transform> cans=new List<Transform>();
+ /// <summary>Quanto vale ciò che si raccoglie da terra: solo dollari interi.</summary>
+ public static int Worth(string model)=>model=="Can"||model=="Pacchetto"?2:1;
  /// <summary>Oggetti piccoli: livello con distanza di disegno ridotta.</summary>
  const int Small=1;
  public bool night;readonly Light[] cast=new Light[2];
@@ -75,6 +77,7 @@ public class City:MonoBehaviour {
    var o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
    if(i.m=="Splash")splash=o.transform;if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
    if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
+   if(i.m.StartsWith("Meadow")){Layer(o,Small);foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
    if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
   string[] paint={"CarA","CarB","CarC","CarD","CarE","CarF","CarG"};
@@ -116,7 +119,7 @@ public class City:MonoBehaviour {
    Layer(o,Small);o.SetActive(false);mounts.Add((m,o));
   }
   Letters("FORTUNA");
-  foreach(var c in plan.cans){var o=Spawn("Can",transform,c.Pos,c.x*31,1.5f);Layer(o,Small);cans.Add(o.transform);}
+  foreach(var c in plan.cans){var o=Spawn(string.IsNullOrEmpty(c.m)?"Can":c.m,transform,c.Pos,c.x*31,c.m=="Cicca"?1.7f:1.5f);Layer(o,Small);cans.Add(o.transform);}
  }
  static BoxCollider Box(Transform t,Vector3 center,Vector3 size){var b=t.gameObject.AddComponent<BoxCollider>();b.center=center;b.size=size;return b;}
  Door Hang(Layout.Place p){

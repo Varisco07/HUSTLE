@@ -1,3 +1,14 @@
+# HUSTLE 0.14 | Si parte da un cartone
+- Inizio | Street.Pitch/Room/Fold: ci si propone ai passanti (Town.Hawk, Propose) e si gioca su `Cartone`. Il carretto nel vicolo costa 500 (`buy cart`), sta sotto `CarrettoTelo` e poi raduna gente. Salvataggi vecchi: chiave `ed`, il carretto è già loro.
+- Tre bicchieri | Punters.Limit = 50 per mano, cliente e curiosi insieme; si vince o si perde ciò che c'è sul tavolo. Tetto applicato anche da Sim e Guard.
+- Economia | Consegne e taxi circa un quinto di prima, locali circa il doppio. Bot: carretto a 19 min, lavanderia a 52, storia in circa 11 ore.
+- Skate | Spazio salta anche in corsa: Town.Ollie/Fly/Ledge, Motion.leap/brace/tilt/Touch.
+- Auto | Traffic.Shoulder spinge fuori chi finisce nella carrozzeria.
+- Muri | terrain.parapet: un muro solo da terra alla copertina, pilastrini, spalle delle scale. Galleria anonima in conci di pietra.
+- Natura | plan.meadows (erba e fiori a riquadri), FlowerBed, FlowerRound; plan.litter sparge lattine, sigarette e pacchetti (1 o 2 dollari).
+- Scanner nuovi | drops.py (cadute senza ringhiera), floating.py (arredi sospesi), loose.py (pezzi staccati nei modelli).
+- **Da provare in Unity.** Shader, salto, cartone e prestazioni dei prati non sono verificabili qui.
+
 # HUSTLE 0.13 | Il centro di Riva, una presa per ogni oggetto
 - Prese | HandPair.Styles (dita, orientamento, spalla) e HandPair.Ways (un oggetto, una presa). Panino, giornale e collana a due mani. Gadgets.Present mostra ciò che si compra o si sceglie dalla barra.
 - Centro | Riva allargata di 18 m (terrain.N, City.East 286, Chart.X1 366). plan.centre: fontana, ruota, luna park, cinque bancarelle usabili.

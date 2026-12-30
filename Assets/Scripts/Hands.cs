@@ -112,7 +112,7 @@ public partial class Street {
   bool reveal=game.State==Phase.ReactToResult||game.State==Phase.FollowCups&&age<1.1f;
   if(reveal)a=game.Die;
   for(int i=0;i<2;i++){
-   int side=i*2-1,primary=reveal?(a>=0&&cups[a].position.x<-.09f?0:1):gripSide;
+   int side=i*2-1,primary=reveal?(a>=0&&cups[a].position.x<Desk.x-.09f?0:1):gripSide;
    var shoulder=Desk+new Vector3(.46f*side,.9f,-1.08f);
    var target=Desk+new Vector3(.27f*side,.822f+.003f*Mathf.Sin(Time.time*2+i),-.30f);var grip=HandPair.Grip.Rest;
    if(i==primary&&a>=0){target=cups[a].position+Vector3.up*.118f;grip=HandPair.Grip.Cup;}

@@ -3,15 +3,19 @@
 python shots.py assemble /percorso/citta.blend
 python shots.py /percorso/citta.blend nome [nome...]
 """
-import json, math as m, pathlib, sys
+import json, math as m, os, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bpy
+from mathutils import Vector
 import preview, surfaces, terrain
 from kit import to_blender
 
 P = surfaces.P
 OUT = P / 'Tools/Blender/Previews/City'
-VIEWS = {'c_piazza': ((193.6, 6.9, 33), (193.6, 7.4, 50), 80, 0), 'c_alto': ((176, 26, 28), (196, 6, 47), 66, 0), 'c_merc': ((194.5, 6.85, 50.5), (190.5, 6.3, 57), 74, 0), 'c_royal': ((200.5, 6.9, 63), (190, 7, 42), 80, 0),
+VIEWS = {'n_prato': ((-18, 5.9, 49.5), (-30, 4.6, 58), 74, 0), 'n_appr': ((101, 6.6, 27), (101, 5, 40), 60, 0), 'n_belv': ((180, 6.8, 6), (188, 5.6, -6), 74, 0), 'k_ruota': ((198.4, 6.8, 41.5), (203.4, 5.6, 45), 74, 0), 'n_tunnel': ((84, 5.9, 63.5), (112, 6.4, 67), 70, 1),
+         'm_parco': ((-7, 1.8, 37), (-12, 2.6, 47), 74, 0), 'm_parco2': ((-6, 5.8, 50), (-11, 3, 42), 74, 0), 'm_belv': ((184.5, 1.8, -17), (191, 2.6, -6), 74, 0), 'm_belv2': ((185, 6.8, -2), (190.5, 3.4, -9), 74, 0),
+         'm_canale': ((133.6, 1.8, 41), (139.6, 2.4, 32), 74, 0), 'm_canale2': ((143, 6.8, 33), (138, 3.4, 30), 74, 0), 'm_quay': ((137.4, 1.8, -20), (140.4, 1.2, -9), 74, 0), 'm_quay2': ((137, 1.8, 44), (139, 3, 52), 74, 0), 't_ovest': ((66, 6, 65), (80, 7.4, 66), 66, 0),
+         'c_piazza': ((193.6, 6.9, 33), (193.6, 7.4, 50), 80, 0), 'c_alto': ((176, 26, 28), (196, 6, 47), 66, 0), 'c_merc': ((194.5, 6.85, 50.5), (190.5, 6.3, 57), 74, 0), 'c_royal': ((200.5, 6.9, 63), (190, 7, 42), 80, 0),
          'z0': ((-45.242, 1.7600000000000002, -10.489), (-45.952000000000005, 1.8399999999999999, -8.652000000000001), 74, 0), 'z1': ((-31.6, 1.7600000000000002, 37.62), (-31.59, 1.8399999999999999, 37.629999999999995), 74, 0), 'z2': ((37.1, 1.7600000000000002, -8.0), (37.91, 1.8399999999999999, -7.99), 74, 0), 'z3': ((50.099, 5.747, 59.901), (50.108999999999995, 5.756, 58.223), 74, 0), 'z4': ((154.1, 4.666, -0.274), (154.10999999999999, 3.8529999999999998, -6.264), 74, 0), 'z5': ((228.27, 2.9400000000000004, -11.868), (226.00799999999998, 2.05, -19.121), 74, 0), 'z6': ((241.863, 6.76, 41.806), (240.553, 6.84, 44.562999999999995), 74, 0), 'z7': ((161.5, 6.76, 72.1), (187.41, 6.84, 72.10900000000001), 74, 0),
          'r_grotta': ((104, 5.2, 25.5), (101, 1.2, 40), 62, 0), 'r_archi': ((133.4, 1.75, 5), (140, 1.6, 8.5), 70, 0), 'r_giostra': ((190.2, 6.8, -4), (192.6, 6.7, 8), 74, 0),
          'r_scala': ((-10.6, 2.6, 39.4), (-6.5, 3.6, 46), 70, 0), 'r_cascata': ((86, 3.2, -30), (87, 5, -62), 62, 0), 'r_cascata2': ((100, 1.7, -40), (88, 4, -60), 66, 0), 'r_baia': ((118, 6.6, 20), (92, 6, 47), 74, 0), 'r_terrazza': ((190, 6.8, -3), (190, 7.4, 14), 78, 0), 'r_terrazza2': ((190, 6.8, 20), (190, 7, 4), 78, 0), 'r_molo': ((133, 1.7, -14), (138, 1.2, 0), 74, 0), 'r_cielo': ((30, 2, 22), (60, 14, 30), 80, 0),
@@ -154,7 +158,15 @@ for n in sys.argv[2:]:
             bpy.data.objects.remove(o)
         elif o.name.startswith('night'):
             o.hide_render = not night
-    if night:
+    # BOZZA=raggio: provini rapidi, si disegna solo cio' che sta entro quella distanza
+    draft = float(os.environ.get('BOZZA', 0))
+    if draft:
+        eye = Vector(to_blender(e))
+        for o in bpy.data.objects:
+            if o.type in ('EMPTY', 'MESH') and not o.name.startswith(('Ground', 'Country', 'Tunnel', 'Mountains')):
+                o.hide_render = (o.matrix_world.translation - eye).length > draft and o.matrix_world.translation.length > .1
+        preview.stage((33, 38), 3.4, samples=5, size=(720, 405))
+    elif night:
         preview.stage((30, 40), .12, (.05, .07, .16), .55, 12, (960, 540))
     else:
         preview.stage((33, 38), 3.4, samples=9, size=(960, 540))

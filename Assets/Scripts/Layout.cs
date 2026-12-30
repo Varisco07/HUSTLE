@@ -5,7 +5,7 @@ namespace Hustle {
 [Serializable] public class Layout {
  [Serializable] public class Item {public string m,tint;public float x,y,z,r,s=1;}
  [Serializable] public class Solid {public float x,y,z,sx,sy,sz,r;}
- [Serializable] public class Point {public float x,y,z;public Vector3 Pos=>new Vector3(x,y,z);}
+ [Serializable] public class Point {public string m;public float x,y,z;public Vector3 Pos=>new Vector3(x,y,z);}
  [Serializable] public class Link {public int a,b;}
  [Serializable] public class Place {public string id,title;public float x,y,z,r,w,cx,cz;}
  [Serializable] public class Act {public string kind,place;public float x,y,z,reach;public Vector3 Pos=>new Vector3(x,y,z);}

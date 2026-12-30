@@ -22,6 +22,8 @@ public class Traffic:MonoBehaviour {
  public System.Action<Vector3,float> struck;
  /// <summary>Auto guidata dal giocatore: gli altri la vedono come un ingombro in movimento.</summary>
  public Transform ride;Vector3 rideAt;
+ /// <summary>Mezzo personale parcheggiato: solido anche lui.</summary>
+ public Car mine;CharacterController legs;
  readonly Dictionary<Transform,Vector3> last=new Dictionary<Transform,Vector3>();
  readonly List<(Layout.Signal data,Renderer view,int[] slots,int state)> lights=new List<(Layout.Signal,Renderer,int[],int)>();
  Material[] lit=new Material[3],dark=new Material[3];
@@ -95,12 +97,26 @@ public class Traffic:MonoBehaviour {
    // un colpetto ogni tanto, e solo se è il giocatore a bloccare la strada
    if(c.unit.Honk&&ear<0&&(c.unit.Position-me.position).sqrMagnitude<90){ear=16;Sound.At("clacson",c.unit.Position,me.position,.16f,20);}
   }
+  Shoulder();
   grace-=dt;
   if(grace<0&&me.gameObject.activeInHierarchy){var hit=Mathf.Abs(me.position.y-City.Road(me.position.x,me.position.z))<1.6f?flow.Striking(me.position):null;if(hit!=null){grace=2.5f;struck?.Invoke(hit.Forward,hit.Speed);hit.Speed=0;hit.Panic=1;}}
   for(int i=0;i<lights.Count;i++){
    var (s,view,slots,state)=lights[i];int now=flow.Light(s.cross,s.phase);if(now==state)continue;
    var m=view.sharedMaterials;for(int k=0;k<3;k++)m[slots[k]]=k==now?lit[k]:dark[k];view.sharedMaterials=m;lights[i]=(s,view,slots,now);
   }
+ }
+ /// <summary>Nessuno finisce dentro un'auto: chi si trova nella carrozzeria viene spinto fuori dal lato più vicino.</summary>
+ void Shoulder(){
+  if(!legs)legs=me.GetComponent<CharacterController>();if(!legs||!legs.enabled)return;
+  void Out(Car c){
+   if(c==null||!c.root||c.root==ride)return;var p=me.position;var d=p-c.root.position;if(d.sqrMagnitude>64||Mathf.Abs(d.y)>1.7f)return;
+   var push=Slip(Quaternion.Inverse(c.root.rotation)*d,frame[c.model][5]*.5f+legs.radius,c.length*.5f+legs.radius);if(push!=Vector3.zero)legs.Move(Vector3.ProjectOnPlane(c.root.rotation*push,Vector3.up));
+  }
+  foreach(var c in cars)Out(c);Out(mine);
+ }
+ /// <summary>Spinta minima per uscire da un rettangolo: zero se si è già fuori.</summary>
+ public static Vector3 Slip(Vector3 p,float half,float along){
+  float x=half-Mathf.Abs(p.x),z=along-Mathf.Abs(p.z);if(x<=0||z<=0)return Vector3.zero;return x<z?new Vector3(p.x<0?-x:x,0,0):new Vector3(0,0,p.z<0?-z:z);
  }
  void OnDestroy(){foreach(var m in dark)if(m)Destroy(m);}
 }

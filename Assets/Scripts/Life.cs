@@ -75,6 +75,8 @@ public class Life:MonoBehaviour {
   for(int k=0;k<3;k++){var o=new GameObject("Onda");o.transform.SetParent(transform,false);var l=o.AddComponent<LineRenderer>();l.material=glow;l.material.SetColor("_EmissionColor",tone*2.2f);l.material.SetColor("_BaseColor",new Color(tone.r,tone.g,tone.b,.8f));l.useWorldSpace=true;l.loop=true;l.positionCount=40;l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;ripples.Add(new Ripple{line=l,age=-k*.09f,at=at,tone=tone});}
  }
  void Ripples(float dt){for(int i=ripples.Count-1;i>=0;i--){var r=ripples[i];r.age+=dt;float t=r.age/.55f;if(t>1){Destroy(r.line.material);Destroy(r.line.gameObject);ripples.RemoveAt(i);continue;}r.line.enabled=t>0;if(t<=0)continue;float e=1-(1-t)*(1-t),q=.05f+.5f*e;r.line.widthMultiplier=.022f*(1-t);for(int k=0;k<40;k++){float a=k*Mathf.PI*2/40;r.line.SetPosition(k,r.at+new Vector3(Mathf.Cos(a)*q,.006f+.03f*Mathf.Sin(a*6+t*9)*(1-t),Mathf.Sin(a)*q));}}}
+ /// <summary>Una moneta lanciata ad arco da un punto a un altro.</summary>
+ public void Toss(Vector3 from,Vector3 to){const float time=.85f;var c=city.Spawn("Coin",transform,from,0,.42f).transform;bits.Add(new Bit{t=c,speed=(to-from)/time+Vector3.up*(8.5f*time*.5f),spin=new Vector3(720,90,0),life=time});}
  public void Burst(Vector3 at,int coins,int bills){
   for(int i=0;i<coins+bills&&bits.Count<90;i++){bool bill=i>=coins;var t=city.Spawn(bill?"Bill":"Coin",transform,at,R(0,360),bill?1:.42f).transform;bits.Add(new Bit{t=t,speed=new Vector3(R(-1.3f,1.3f),R(1.7f,3.4f)*(bill?.75f:1),R(-.9f,1.1f)),spin=new Vector3(R(-500,500),R(-300,300),R(-500,500)),life=bill?R(1.8f,2.8f):R(1,1.7f)});}
  }

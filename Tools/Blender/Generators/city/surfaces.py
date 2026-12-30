@@ -119,7 +119,7 @@ mat('Stone', 'BDB4A3', 'Concrete', 2, .18); mat('StoneDark', '6E6A68', 'Concrete
 mat('Paving', 'A9A298', 'Paving', 1.6, .25); mat('Cobble', '8E8780', 'Cobble', 1.8, .3)
 mat('Curb', 'C9C3B6', 'Concrete', 2, .22); mat('Asphalt', '55565E', 'Asphalt', 2.4, .22)
 mat('Line', 'E8E2D0', 'Concrete', 1, .25); mat('LineGold', 'E0A93E', 'Concrete', 1, .25)
-mat('Grass', '6E8A4A', 'Grass', 2.2, .06); mat('GrassDry', '9A9355', 'Grass', 2.2, .06)
+mat('Grass', '7C9E4E', 'Grass', 2.2, .06); mat('GrassDry', '9A9355', 'Grass', 2.2, .06)
 mat('Soil', '6B4F3A', 'Rock', 2, .06)
 mat('RoofTile', 'B55F42', 'RoofTile', 2, .2); mat('RoofSlate', '59616E', 'RoofTile', 2, .3)
 mat('Tar', '4A4A50', 'Asphalt', 3, .12)
@@ -166,7 +166,7 @@ mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood',
 for _i, _c in enumerate(('EDE3D0', 'EBCF9C', '5E8068', 'E6C3BC', '3F5478', 'E2A27E', 'A9B894', 'D3E8DF', 'B9D3E4')):
     mat(f'In{_i}', _c, None, 1, .08)   # tinte pulite degli interni
 mat('CaveWall', '8A7058', None, 1, .06); mat('CaveDark', '7D6650', None, 1, .05); mat('CaveFloor', '7A5F48', None, 1, .04)
-mat('Vine', '5C8A3A', None, 1, .1); mat('VineDark', '456F30', None, 1, .1); mat('Hay', 'D9B24C', None, 1, .05); mat('HayDark', 'B98F36', None, 1, .05); mat('Feather', '8F9BAA', None, 1, .2); mat('FeatherDark', '5D6878', None, 1, .2); mat('FeatherNeck', '4E8F86', None, 1, .55, .2)
+mat('Vine', '5C8A3A', None, 1, .1); mat('VineDark', '456F30', None, 1, .1); mat('Cardboard', 'B48A5E', 'Concrete', 1, .08); mat('CardboardDark', '9A7350', 'Concrete', 1, .08); mat('Crust', 'C48A4A', None, 1, .2); mat('Wicker', 'A07440', 'Fabric', .2, .12); mat('Hay', 'D9B24C', None, 1, .05); mat('HayDark', 'B98F36', None, 1, .05); mat('Feather', '8F9BAA', None, 1, .2); mat('FeatherDark', '5D6878', None, 1, .2); mat('FeatherNeck', '4E8F86', None, 1, .55, .2)
 mat('Fall', 'E4F4F8', 'Fall', 1, .5, 0, .12); mat('Path', 'B79A72', 'Asphalt', 3, .05); mat('Lot', '4A4C52', 'Asphalt', 4, .08)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
 

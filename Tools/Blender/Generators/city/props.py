@@ -850,7 +850,7 @@ def CafeSet():
                 M.tube([(a * .19, 0, z - .16), (a * .165, .3, z - .13), (a * .15, .44, z - .12)], .015, 'WoodDark', 9)
             M.tube([(-.2, 0, z + .21), (-.175, .44, z + .15), (-.18, .7, z + .19)] + [(-.18 * m.cos(q), .78 + .2 * m.sin(q), z + .2 + .035 * m.sin(q)) for q in np.linspace(.15, m.pi - .15, 13)] + [(.18, .7, z + .19), (.175, .44, z + .15), (.2, 0, z + .21)], .016, 'WoodDark', 10)
             M.tube([(-.1, .47, z + .155), (-.105, .7, z + .19)] + [(-.105 * m.cos(q), .74 + .12 * m.sin(q), z + .195 + .02 * m.sin(q)) for q in np.linspace(.2, m.pi - .2, 9)] + [(.105, .7, z + .19), (.1, .47, z + .155)], .011, 'WoodDark', 8)
-            M.tube([(.16 * m.cos(q), .2, z + .16 * m.sin(q)) for q in np.linspace(0, TAU, 25)], .01, 'WoodDark', 7)
+            M.tube([(.19 * m.cos(q), .2, z + .17 * m.sin(q)) for q in np.linspace(0, TAU, 25)], .01, 'WoodDark', 7)
     M.solid((0, .4, 0), (.7, .8, .7))
     return M
 
@@ -882,7 +882,9 @@ def Fountain():
     for i in range(10):
         a = i * TAU / 10
         M.tube([(q * m.cos(a), y, q * m.sin(a)) for q, y in ((1.24, 1.86), (1.42, 1.8), (1.56, 1.4), (1.62, .56))], .02, 'Water', 5)
-    M.solid((0, .4, 0), (5.2, .8, 5.2))
+    for a in range(0, 180, 30):   # vasca tonda: ci si appoggia al bordo senza finirci dentro
+        with M.at(yaw=a):
+            M.solid((0, .4, 0), (6.1, .8, 1.65))
     return M
 
 
@@ -1594,7 +1596,7 @@ def PigeonWing():
 @prop
 def Clothesline():
     M = Mesh('Clothesline')
-    w = 10
+    w = 12.4   # entra nei muri del vicolo da entrambe le parti
     f = lambda x: -.5 * (1 - (2 * x / w) ** 2)
     M.tube([(-w / 2 + i * w / 16, f(-w / 2 + i * w / 16), 0) for i in range(17)], .008, 'White', 5)
     r = random.Random(4)
@@ -1653,6 +1655,7 @@ def Ivy():
 @prop
 def Posters():
     M = Mesh('Posters')
+    M.box((0, .03, .08), (2.95, 1.06, .13), 'WoodPale', .01); M.box((0, .03, .09), (3.05, 1.16, .13), 'WoodDark', .02)
     for i, (c, s, a) in enumerate((('Red', 'STASERA\nBOXE', 3), ('Cream', 'CIRCO\nORFEI', -4), ('Teal', 'GRAN\nBALLO', 2), ('Yellow', 'LOTTO\n$1000', -2))):
         with M.at(-1.05 + i * .7, .06 * (i % 2), 0):
             M.box((0, 0, 0), (.58, .84, .012), c, tilt=(0, a))
@@ -2277,7 +2280,7 @@ def BoxingRing():
 @prop
 def PunchBag():
     M = Mesh('PunchBag')
-    M.cyl((0, 3.3, 0), (0, 2.05, 0), .02, 'Iron', n=6)
+    M.cyl((0, 3.62, 0), (0, 2.05, 0), .02, 'Iron', n=6)
     M.lathe((0, .8, 0), [(.02, 0), (.19, .04), (.21, .3), (.21, 1.05), (.17, 1.2), (.03, 1.26)], 'Red', 22)
     for y in (1.0, 1.75):
         M.lathe((0, y, 0), [(.215, 0), (.218, .05), (.215, .1)], 'Black', 22)
@@ -2686,7 +2689,7 @@ def FerrisWheel():
     for z in (-2.15, 2.15):
         M.lathe((0, c, z), [(0.01, 0), (.01, .01)], 'Gold', 8) if False else M.ball((0, c, z), (.5, .5, .16), 'Gold', 24, 12)
     # pedana con gradini, cancelletto e biglietteria
-    M.prism(rounded(-3.4, -2.2, 3.4, 2.2, .6, 6), 0, .34, 'WoodPale'); M.box((0, .1, -2.45), (2.4, .2, .5), 'Wood', .03)
+    M.prism(rounded(-3.4, -2.2, 3.4, 2.2, .6, 6), 0, .34, 'WoodPale'); M.box((0, .085, -2.42), (2.5, .17, .56), 'WoodDark', .03); M.box((0, .185, -2.42), (2.56, .04, .6), 'Wood', .015); M.prism(rounded(-3.46, -2.26, 3.46, 2.26, .6, 6), 0, .1, 'WoodDark')
     for s in (-1, 1):
         M.tube([(s * 1.3, .34, -2.1), (s * 1.3, 1.3, -2.1), (s * 3.3, 1.3, -2.1), (s * 3.3, .34, -2.1)], .04, 'Gold', 10); M.tube([(s * 1.3, .85, -2.1), (s * 3.3, .85, -2.1)], .025, 'Gold', 8)
     # ingombro pieno: si entra solo dal cancelletto davanti
@@ -2935,8 +2938,10 @@ def mountain(M, top, f):
     T_.loft([[(x, y + f(min(124, max(78, x))), z) for z, y in prof] for x in np.linspace(70, 132, 12)], 'Rock')
     P_ = []
     for x0, x1, o_ in ((70, 76.6, 74.05), (125.3, 132, 127.9)):
+        # la roccia arriva fino ai conci: si toglie solo lo spazio dell'arco
         B_ = Mesh('portale')
-        B_.box(((x0 + x1) / 2, f(o_) + 4.4, 66), (x1 - x0, 11.2, 14.3), 'Rock')
+        pr = [(66 + 6.5 * m.cos(a), 2.1 + 4.9 * m.sin(a)) for a in np.linspace(0, m.pi, 15)]
+        B_.loft([[(x, y + f(o_), z) for z, y in [(72.5, -.6)] + pr + [(59.5, -.6)]] for x in (x0, x1)], 'Rock')
         P_.append(B_)
     cut = []
     for q in [C_, T_] + P_:
@@ -2963,8 +2968,8 @@ def mountain(M, top, f):
         side = min(x - 74.3, 127.6 - x)
         if side < 1.4:
             w = -abs(w) * .5
-        if 57 < z < 75 and (side < 5 or y < 11.5):
-            w *= .12
+        if m.hypot((z - 66) / 8.2, (y - 5.5) / 7) < 1:
+            w *= .1
         C0[i] += N0[i] * w * .8
     me.vertices.foreach_set('co', C0.ravel())
     me.update()
@@ -2986,8 +2991,30 @@ def mountain(M, top, f):
         inside = c[2] > 40.5 and abs(c[0] - cx) < hw + 1.5 and c[1] < 4 and c[2] < 60
         mt = 'Alpine' if up > .8 and c[1] > 2.4 and not inside and not (58 < c[2] < 74 and c[1] < 11) else 'RockDark' if c[1] < -1.45 or inside else 'Rock'
         group[mt].append(tuple(q.vertices))
-        if mt == 'Alpine' and c[2] < 47:
-            ledge.append(tuple(c))
+    # il prato resta solo dove forma un ripiano vero; le schegge tornano roccia
+    link = {}
+    for k, F in enumerate(group['Alpine']):
+        for i in F:
+            link.setdefault(i, []).append(k)
+    seen, keep_ = set(), []
+    for k in range(len(group['Alpine'])):
+        if k in seen:
+            continue
+        todo, isle = [k], []
+        seen.add(k)
+        while todo:
+            j = todo.pop(); isle.append(j)
+            for i in group['Alpine'][j]:
+                for h in link[i]:
+                    if h not in seen:
+                        seen.add(h); todo.append(h)
+        T3 = [np.array([V[i] for i in group['Alpine'][j][:3]]) for j in isle]
+        if sum(np.linalg.norm(np.cross(q[1] - q[0], q[2] - q[0])) / 2 for q in T3) > 5:
+            keep_ += isle
+            ledge += [tuple(q.mean(0)) for q in T3 if q.mean(0)[2] < 47 and np.linalg.norm(np.cross(q[1] - q[0], q[2] - q[0])) > .12]
+    ks = set(keep_)
+    group['Rock'] += [F for k, F in enumerate(group['Alpine']) if k not in ks]
+    group['Alpine'] = [group['Alpine'][k] for k in keep_]
     for mt, F in group.items():
         used = sorted({i for q in F for i in q})
         ix = {i: k for k, i in enumerate(used)}
@@ -3017,8 +3044,11 @@ def coast(M, top, f, r):
         elif w < .74 and abs(c[0] - cx) > 6.5 and c[1] < 12:
             paste(M, pine('p', r.uniform(2.8, 5), r.randrange(99)), (c[0], c[1] - .15, c[2] + .3), r.uniform(0, 360))
         else:
-            for i in range(4):
-                M.ball((c[0] + r.uniform(-.5, .5), c[1] + .08, c[2] + r.uniform(-.4, .4)), (.16, .2, .16), r.choice(['Leaf0', 'Pink', 'Yellow', 'Leaf2']), 8, 6, .15, i)
+            # ciuffo fiorito raccolto e piantato nella roccia
+            M.ball((c[0], c[1] + .02, c[2]), (.42, .26, .36), 'Leaf0', 12, 8, .18, len(done))
+            for i in range(7):
+                a, q = i * 2.4, .3 * (i / 7) ** .5
+                M.ball((c[0] + q * m.cos(a), c[1] + .27 - q * .35, c[2] + q * m.sin(a)), (.07, .06, .07), ['Pink', 'Yellow', 'White'][len(done) % 3], 8, 6)
     for i in range(13):
         x, z = r.uniform(78, 124), r.uniform(49.5, 56.5)
         paste(M, pine('p', r.uniform(4.5, 8), r.randrange(99)), (x, top(x, z) - .5, z), r.uniform(0, 360))
@@ -3038,7 +3068,9 @@ def coast(M, top, f, r):
     zf = SIGN_Z
     M.box((cx, 4.3, zf), (4.8, .8, .12), 'WoodDark', .05); M.box((cx, 4.3, zf - .07), (4.5, .58, .04), 'Wood', .02); M.text('APPRODO DELLO ZIO', (cx, 4.29, zf - .1), .38, 'NeonGold', .03)
     for s in (-1, 1):
-        M.tube([(cx + s * 2.0, 4.65, zf), (cx + s * 1.9, 5.6, zf + .9)], .03, 'Iron', 7)
+        # mensole di ferro che entrano nella roccia, catene corte: l'insegna pende da qualcosa
+        M.cyl((cx + s * 1.9, 5.25, zf - .12), (cx + s * 1.9, 5.25, zf + 3.4), .06, 'Iron', n=10); M.ball((cx + s * 1.9, 5.25, zf - .14), .085, 'Iron', 12, 8)
+        M.cyl((cx + s * 1.9, 4.6, zf), (cx + s * 1.9, 5.25, zf), .022, 'Iron', n=7); M.tube([(cx + s * 1.9, 4.72, zf + 2.6), (cx + s * 1.9, 5.22, zf + .9)], .035, 'Iron', 7)
         M.cyl((cx + s * 5.9, -1.6, 35.6), (cx + s * 5.9, .9, 35.6), .1, 'WoodDark', n=10); M.lathe((cx + s * 5.9, .9, 35.6), [(.13, 0), (.13, .22), (.16, .24), (.02, .36)], 'Iron', 12); M.ball((cx + s * 5.9, 1.02, 35.6), .1, 'NeonRed' if s < 0 else 'NeonGreen', 12, 9)
     w = [(cx - hw - 1.6, -1.5, 36), (cx + hw + 1.6, -1.5, 36), (cx + hw + 1.6, -1.5, 58), (cx - hw - 1.6, -1.5, 58)]
     M.add(w, [(0, 1, 2, 3), (3, 2, 1, 0)], 'Lake', False, orient=False)
@@ -3066,33 +3098,57 @@ def Tunnel():
         return max(f(x) + 11.6, lip) + (6 + 7 * q) * min(1, d / 9) ** .7 + max(0, z - 74) * .75 * min(1, d / 9)
 
     coast(M, top, f, random.Random(12))
-    arch_ = [(66 + 5.9 * m.cos(a), 2.1 + 4.3 * m.sin(a)) for a in np.linspace(0, m.pi, 17)]
-    face = [(58.6, -.6), (58.6, 9.6), (73.4, 9.6), (73.4, -.6), (71.9, -.6)] + arch_ + [(60.1, -.6)]
-    for a, b, o in ((74, 77.4, 74.05), (124.6, 127.9, 127.9)):
+    arch_ = [(66 + 5.9 * m.cos(a), 2.1 + 4.3 * m.sin(a)) for a in np.linspace(0, m.pi, 33)]
+    rock_ = random.Random(31)
+    for a, b, o in ((73.9, 77.4, 74.05), (124.6, 128.0, 127.9)):
         with M.at(0, f(o), 0):
-            M.prism(face, a, b, 'Stone', 'x')
-            M.prism([(58.6, 9.6), (73.4, 9.6), (72.6, 10.5), (59.4, 10.5)], a - .2, b + .2, 'StoneDark', 'x')
-            for i in range(1, 16):
-                z, y = arch_[i]
-                M.box((o + (-.1 if o < 100 else .1), y + .2 * m.sin(m.pi * i / 16), z + .2 * m.cos(m.pi * i / 16)), (.34, .62, 1.16), 'StoneDark', .06)
-            M.text('GALLERIA DEL BANCO', (o + (-.12 if o < 100 else .12), 8.2, 66), .8, 'NeonGold', .06, yaw=90 if o < 100 else -90)
+            n = 19
+            for i in range(n):
+                q0, q1 = m.pi * i / n + .006, m.pi * (i + 1) / n - .006
+                key = i == n // 2
+                out = 1.25 if key else rock_.uniform(.82, 1.05)
+                d = .2 if key else rock_.uniform(0, .08)
+                ring_ = [(66 + (5.88 + e) * m.cos(q), 2.1 + (4.28 + e) * m.sin(q)) for q, e in ((q0, 0), ((q0 + q1) / 2, 0), (q1, 0), (q1, out), ((q0 + q1) / 2, out + .02), (q0, out))]
+                M.prism(ring_, a - (d if o < 100 else 0), b + (0 if o < 100 else d), 'StoneDark' if key else 'Stone', 'x')
+            for s in (-1, 1):
+                y = -.5
+                for k, h in enumerate((.72, .62, .66, .58)):
+                    w = 1.3 if k % 2 == 0 else 1.0
+                    c = 66 + s * (5.88 + w / 2)
+                    M.box(((a + b) / 2, y + h / 2, c), (b - a + (.12 if k == 0 else 0), h - .02, w), 'StoneDark' if k == 0 else 'Stone', .04)
+                    y += h + .005
     prof = [(71.9, 0)] + arch_ + [(60.1, 0)]
     ys = list(np.linspace(77.2, 124.8, 25))
     g = [[(x, y + f(x), z) for z, y in prof] for x in ys]
     M.sheet(g, 'Wall9', True); M.sheet(g, 'Wall9', True, flip=True)
-    for i in range(12):
-        x = 78.5 + i * 4.1
-        M.box((x, 6.2 + f(x), 66), (1.9, .1, .4), 'Bulb', .02)
+    # costoloni in pietra, zoccolo chiaro con filo scuro, lampade alternate e canalina dei cavi
+    for x in np.arange(79.6, 124, 6.2):
+        rib = [[(x + dx, 2.1 + (4.3 - e) * m.sin(q) + f(x), 66 + (5.9 - e) * m.cos(q)) for q in np.linspace(0, m.pi, 25)] for dx, e in ((-.3, 0), (-.26, .16), (.26, .16), (.3, 0))]
+        M.sheet(rib, 'Stone', True); M.sheet(rib, 'Stone', True, flip=True)
         for s in (-1, 1):
-            M.box((x, 1.1 + f(x), 66 + s * 5.82), (.5, .16, .05), 'Orange')
-    ys = list(np.linspace(72, 127.6, 30))
+            M.box((x, 1.05 + f(x), 66 + s * 5.86), (.6, 2.1, .3), 'Stone', .03)
+    for s in (-1, 1):
+        for x0, x1 in zip(ys, ys[1:]):
+            for y0, y1, mt, e in ((.14, 1.35, 'Tiles', 5.875), (1.35, 1.47, 'TilesTeal', 5.86)):
+                v = [(x0, y0 + f(x0), 66 + s * e), (x1, y0 + f(x1), 66 + s * e), (x1, y1 + f(x1), 66 + s * e), (x0, y1 + f(x0), 66 + s * e)]
+                M.add(v, [(0, 1, 2, 3)], mt, False, orient=False); M.add(v, [(3, 2, 1, 0)], mt, False, orient=False)
+        M.tube([(x, 3.62 + f(x), 66 + s * 5.42) for x in ys], .035, 'Iron', 7); M.tube([(x, 3.76 + f(x), 66 + s * 5.36) for x in ys], .022, 'Rust', 6)
+    for i in range(14):
+        x = 78.2 + i * 3.45
+        s = 1 if i % 2 else -1
+        y = 4.15 + f(x)
+        M.box((x, y, 66 + s * 5.06), (.95, .2, .16), 'Iron', .04); M.box((x, y - .03, 66 + s * 4.96), (.82, .13, .1), 'Bulb', .04)
+        for k in (-1, 1):
+            M.box((x, .62 + f(x), 66 + k * 5.85), (.26, .12, .04), 'Orange', .02)
+    ys = list(np.linspace(72, 129.8, 31))
     M.skin = True
-    M.sheet([[(x, f(x), 61.4) for x in ys], [(x, f(x), 70.6) for x in ys]], 'Asphalt', True)
+    road_ = [x for x in ys if x < 127.7]
+    M.sheet([[(x, f(x), 61.4) for x in road_], [(x, f(x), 70.6) for x in road_]], 'Asphalt', True)
     for s in (-1, 1):
         a, b = sorted((66 + s * 4.55, 66 + s * 5.95))
-        q = [x for x in ys if 74 < x]
-        M.sheet([[(x, f(x) + .14, a) for x in q], [(x, f(x) + .14, b) for x in q]], 'Paving', True)
-        k = [[(x, f(x), 66 + s * 4.55) for x in q], [(x, f(x) + .14, 66 + s * 4.55) for x in q]]
+        q = [71.6] + [x for x in ys if 72 < x]
+        M.sheet([[(x, f(x) + .146, a) for x in q], [(x, f(x) + .146, b) for x in q]], 'Paving', True)
+        k = [[(x, f(x), 66 + s * 4.55) for x in q], [(x, f(x) + .146, 66 + s * 4.55) for x in q]]
         M.sheet(k, 'Curb', True); M.sheet(k, 'Curb', True, flip=True)
     M.skin = False
     for i in range(24):
@@ -3105,6 +3161,7 @@ def Tunnel():
 
 def framed(name, tone, draw):
     M = Mesh(name)
+    M.box((0, 0, .05), (.5, .4, .15), 'WoodDark')   # attacco al muro
     M.box((0, 0, -.02), (1.1, .82, .05), 'WoodDark', .02); M.box((0, 0, -.05), (.96, .68, .02), 'Cream')
     draw(M)
     return M
@@ -3140,6 +3197,8 @@ def Rug():
 @prop
 def WallShelf():
     M = Mesh('WallShelf')
+    for s in (-.7, .7):
+        M.box((s, .42, .05), (.05, 1.3, .14), 'WoodDark', .01)
     r = random.Random(6)
     for y in (0, .5, 1.0):
         M.box((0, y, -.16), (1.7, .045, .32), 'Wood', .015); M.tube([(-.84, y + .07, -.3), (.84, y + .07, -.3)], .008, 'Gold', 8)
@@ -3263,6 +3322,7 @@ def BoxStack():
 @prop
 def WallClock():
     M = Mesh('WallClock')
+    M.cyl((0, 0, 0), (0, 0, .14), .1, 'WoodDark', n=18)
     M.cyl((0, 0, 0), (0, 0, -.06), .26, 'Black', n=32); M.cyl((0, 0, -.06), (0, 0, -.066), .22, 'White', n=32)
     for i in range(12):
         a = i * TAU / 12
@@ -3274,6 +3334,8 @@ def WallClock():
 @prop
 def OpenSign():
     M = Mesh('OpenSign')
+    for s in (-1, 1):   # staffe fino al muro
+        M.cyl((s * .38, .06, 0), (s * .38, .06, .24), .018, 'Iron', n=8)
     M.box((0, 0, 0), (1.1, .42, .05), 'Black', .04); M.text('APERTO', (0, 0, -.035), .26, 'NeonGreen', .02); M.tube([(x, y, -.03) for x, y in ((-.5, -.16), (.5, -.16), (.5, .16), (-.5, .16), (-.5, -.16))], .012, 'NeonPink', 6)
     return M
 
@@ -3282,9 +3344,9 @@ def OpenSign():
 def BarberChair():
     M = Mesh('BarberChair')
     M.lathe((0, 0, 0), [(.34, 0), (.3, .06), (.08, .1), (.07, .45)], 'Chrome', 24)
-    M.box((0, .52, 0), (.62, .16, .58), 'FeltRed', .06); M.box((0, .98, .3), (.58, .86, .14), 'FeltRed', .06, tilt=(-8, 0)); M.box((0, 1.5, .36), (.32, .2, .1), 'FeltRed', .04)
+    M.box((0, .52, 0), (.62, .16, .58), 'FeltRed', .06); M.box((0, .98, .3), (.58, .86, .14), 'FeltRed', .06, tilt=(-8, 0)); M.box((0, .6, .27), (.4, .2, .16), 'Chrome', .02); M.cyl((0, 1.3, .33), (0, 1.5, .36), .05, 'Chrome', n=10); M.box((0, 1.5, .36), (.32, .2, .1), 'FeltRed', .04)
     for s in (-1, 1):
-        M.tube([(s * .36, .55, .22), (s * .36, .78, .18), (s * .36, .78, -.24)], .035, 'Chrome', 8); M.box((s * .36, .81, -.03), (.1, .05, .4), 'Black', .02)
+        M.tube([(s * .36, .55, .22), (s * .36, .78, .18), (s * .36, .78, -.24)], .035, 'Chrome', 8); M.box((s * .36, .81, -.03), (.1, .05, .4), 'Black', .02); M.box((s * .335, .55, .1), (.09, .07, .3), 'Chrome', .02)
     M.box((0, .16, -.48), (.5, .05, .28), 'Chrome', .02); M.tube([(0, .45, -.2), (0, .2, -.4)], .04, 'Chrome', 8)
     M.solid((0, .7, 0), (.8, 1.4, .9))
     return M
@@ -3293,6 +3355,7 @@ def BarberChair():
 @prop
 def BarberMirror():
     M = Mesh('BarberMirror')
+    M.box((0, 1.25, .11), (1.3, 1.6, .18), 'WoodDark', .02)
     M.box((0, 1.55, 0), (1.5, 1.15, .06), 'WoodDark', .03); M.box((0, 1.55, -.035), (1.34, 1, .015), 'Chrome')
     for i in range(6):
         M.ball((-.62 + i * .248, 2.2, -.04), .05, 'Bulb', 12, 8)
@@ -3553,7 +3616,7 @@ def FairShoot():
         mt = 'Yellow' if i % 2 else 'Blue'
         for g in ([[(x0, 2.95, 1.1), (x0 + .3, 2.95, 1.1)], [(x0, 2.75, -1.15), (x0 + .3, 2.75, -1.15)]], [[(x0, 2.75, -1.15), (x0 + .3, 2.75, -1.15)], [(x0 + .04, 2.5, -1.16), (x0 + .26, 2.5, -1.16)]]):
             M.sheet(g, mt, False); M.sheet(g, mt, False, flip=True)
-    M.box((0, 1.05, .7), (3.2, .06, .4), 'Wood', .01); M.box((0, 1.75, .75), (3.2, .06, .3), 'Wood', .01)
+    M.box((0, 1.05, .74), (3.36, .06, .48), 'Wood', .01); M.box((0, 1.75, .79), (3.36, .06, .38), 'Wood', .01)
     for i in range(6):
         x = -1.35 + i * .54
         c = ['Pink', 'Orange', 'Teal', 'Purple', 'Yellow', 'Red'][i]
@@ -3576,89 +3639,420 @@ def FairCan():
     return M
 
 
-def stall_(name, a, b, goods, sign):
-    """Bancarella: due ruote, piano inclinato, tenda a righe bombata, insegna dipinta."""
+def stall_(name, a, b, goods, sign, roof='tenda', tone='WoodDark'):
+    """Bancarella di mercato: banco a doghe, espositore, retro con mensola, copertura diversa per ognuna, insegna intagliata."""
     M = Mesh(name)
-    M.prism(rounded(-1.35, -.5, 1.35, .55, .08, 4), .78, .88, 'Wood')
+    r = random.Random(name)
+    # banco: doghe verticali irregolari, cornice, piano spesso
+    for i in range(15):
+        x = -1.45 + i * 2.9 / 14
+        M.box((x, .43, -.52), (.195, .78 + r.uniform(-.015, .015), .045), 'WoodPale' if i % 3 else 'Wood', .008)
     for s in (-1, 1):
-        for z in (-.42, .48):
-            M.cyl((s * 1.25, 0, z), (s * 1.25, 2.3 if z > 0 else 2.12, z), .035, 'WoodDark', n=10)
-        M.cyl((s * 1.38, .36, .1), (s * 1.44, .36, .1), .36, 'WoodDark', n=26); M.cyl((s * 1.37, .36, .1), (s * 1.455, .36, .1), .09, 'Iron', n=14)
-    M.box((0, .55, -.46), (2.5, .42, .05), 'WoodPale', .015)
-    n = 11
-    for i in range(n):
-        x0, x1 = -1.5 + i * 3 / n, -1.5 + (i + 1) * 3 / n
-        mt = a if i % 2 else b
-        g = [[(x, y, z) for x in (x0, (x0 + x1) / 2, x1)] for y, z in ((2.42, .72), (2.5, .35), (2.42, -.2), (2.2, -.78))]
-        M.sheet(g, mt, True); M.sheet(g, mt, True, flip=True)
-        e = [[(x0, 2.2, -.78), ((x0 + x1) / 2, 2.2, -.78), (x1, 2.2, -.78)], [(x0, 2.08, -.79), ((x0 + x1) / 2, 2.0, -.79), (x1, 2.08, -.79)]]
-        M.sheet(e, mt, True); M.sheet(e, mt, True, flip=True)
-    M.box((0, .55, -.5), (1.5, .3, .03), 'Black', .02); M.text(sign, (0, .55, -.52), .2, 'Yellow', .012)
+        for i in range(5):
+            M.box((s * 1.54, .43, -.42 + i * .2), (.045, .78, .185), 'Wood' if i % 2 else 'WoodPale', .008)
+    M.box((0, .07, -.545), (3.1, .1, .06), tone, .012); M.box((0, .8, -.545), (3.1, .09, .07), tone, .012)
+    M.box((0, .875, .02), (3.24, .07, 1.2), tone, .02)
+    # quattro pali torniti con piedino, traverse e saette
     for s in (-1, 1):
-        M.cyl((s * .6, 2.3, -.2), (s * .6, 1.98, -.2), .008, 'Black', n=5); M.ball((s * .6, 1.92, -.2), .07, 'Bulb', 14, 10)
-    goods(M, random.Random(name))
-    M.solid((0, .7, .05), (2.9, 1.4, 1.2))
+        for z, h in ((-.56, 2.28), (1.2, 2.5)):
+            M.box((s * 1.6, h / 2, z), (.085, h, .085), tone, .012); M.box((s * 1.6, .06, z), (.15, .12, .15), 'Iron', .02)
+        M.box((s * 1.6, 2.26, .32), (.06, .08, 1.84), tone, .01)
+        M.tube([(s * 1.58, 1.9, -.54), (s * 1.3, 2.2, -.54)], .025, tone, 7)
+    M.box((0, 2.22, -.56), (3.2, .08, .06), tone, .01); M.box((0, 2.46, 1.2), (3.2, .08, .06), tone, .01)
+    # retro: mensola con barattoli e cassette sotto
+    M.box((0, 1.5, 1.17), (3.24, .045, .3), 'Wood', .01); M.box((0, 1.98, 1.17), (3.24, .045, .26), 'Wood', .01)
+    if roof == 'tenda':
+        n = 14
+        for i in range(n):
+            x0, x1 = -1.86 + i * 3.72 / n, -1.86 + (i + 1) * 3.72 / n
+            mt = a if i % 2 else b
+            g = [[(x, y, z) for x in (x0, (x0 + x1) / 2, x1)] for y, z in ((2.56, 1.46), (2.68, .95), (2.66, .35), (2.5, -.35), (2.2, -1.02))]
+            M.sheet(g, mt, True); M.sheet(g, mt, True, flip=True)
+            for y, z, k in ((2.2, -1.02, 1), (2.56, 1.46, -1)):
+                e = [[(x0 + (x1 - x0) * u, y, z) for u in np.linspace(0, 1, 6)], [(x0 + (x1 - x0) * u, y - .1 - .1 * m.sin(m.pi * u), z - .012 * k) for u in np.linspace(0, 1, 6)]]
+                M.sheet(e, mt, True); M.sheet(e, mt, True, flip=True)
+        M.cyl((-1.86, 2.2, -1.02), (1.86, 2.2, -1.02), .016, 'Gold', n=8)
+    else:
+        # gazebo a padiglione: otto spicchi, pinnacolo dorato, mantovana smerlata
+        cz, n = .32, 24
+        P_ = [(1.95 * max(-1, min(1, 1.35 * m.cos(q))), cz + 1.32 * max(-1, min(1, 1.35 * m.sin(q)))) for q in np.linspace(0, TAU, n + 1)]
+        for i in range(n):
+            mt = a if i // 2 % 2 else b
+            g = [[(p[0] * k, y, cz + (p[1] - cz) * k) for p in (P_[i], ((P_[i][0] + P_[i + 1][0]) / 2, (P_[i][1] + P_[i + 1][1]) / 2), P_[i + 1])] for k, y in ((.03, 3.5), (.22, 3.12), (.55, 2.72), (.82, 2.5), (1, 2.34))]
+            M.sheet(g, mt, True); M.sheet(g, mt, True, flip=True)
+            q0, q1 = P_[i], P_[i + 1]
+            e = [[(q0[0] + (q1[0] - q0[0]) * u, 2.34, q0[1] + (q1[1] - q0[1]) * u) for u in np.linspace(0, 1, 5)], [(q0[0] + (q1[0] - q0[0]) * u, 2.22 - .1 * m.sin(m.pi * u), q0[1] + (q1[1] - q0[1]) * u) for u in np.linspace(0, 1, 5)]]
+            M.sheet(e, mt, True); M.sheet(e, mt, True, flip=True)
+        M.lathe((0, 3.44, cz), [(.09, 0), (.05, .08), (.1, .16), (.02, .34)], 'Gold', 16)
+    # insegna di legno sagomata appesa davanti, lampadine a globo
+    zs, dy = (-1.06, -.16) if roof == 'tenda' else (-1.06, -.02)
+    M.prism([(x, y + dy) for x, y in ((-.86, 1.9), (.86, 1.9), (.92, 2.02), (.86, 2.14), (.5, 2.17), (0, 2.23), (-.5, 2.17), (-.86, 2.14), (-.92, 2.02))], zs - .025, zs + .025, 'Wood', 'z'); M.text(sign, (0, 2.03 + dy, zs - .04), .19, 'Cream', .014)
+    for s in (-1, 1):
+        M.cyl((s * .7, 2.1 + dy, zs), (s * .7, 2.36, zs + .02), .01, 'Iron', n=6)
+    for s in (-1, 1):
+        M.cyl((s * 1.22, 2.24, -.5), (s * 1.22, 2.0, -.5), .009, 'Black', n=5); M.lathe((s * 1.22, 1.93, -.5), [(.1, 0), (.03, .08), (.015, .12)], 'Iron', 14); M.ball((s * 1.22, 1.91, -.5), .055, 'Bulb', 14, 10)
+    goods(M, r)
+    M.solid((0, .6, .02), (3.24, 1.2, 1.24)); M.solid((0, 1.2, 1.18), (3.2, 2.4, .2))
     return M
 
 
-def crate_(M, x, z, w=.56, d=.44):
-    M.box((x, .93, z), (w, .1, d), 'WoodPale', .01)
+def crate_(M, x, z, w=.56, d=.44, y=.91, tilt=0):
+    """Cassetta di listelli, inclinata verso il cliente."""
+    c, s = m.cos(tilt), m.sin(tilt)
+    at_ = lambda a, b, e: (x + a, y + b * c + (e + d / 2) * s, z + e * c - b * s)
+    def slab(p, size, mt='WoodPale'):
+        v = [at_(p[0] + i * size[0] / 2, p[1] + j * size[1] / 2, p[2] + k * size[2] / 2) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
+        M.add(v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], mt)
+    slab((0, .01, 0), (w, .02, d))
+    for k in (-1, 1):
+        for h in (.05, .125):
+            slab((0, h, k * d / 2), (w, .055, .018)); slab((k * w / 2, h, 0), (.018, .055, d))
+        for q in (-1, 1):
+            slab((k * (w / 2 - .02), .08, q * (d / 2 - .02)), (.03, .15, .03), 'Wood')
+    return at_
+
+
+def heap_(M, at_, r, w, d, size, tones, shape=(1, 1, 1), stem=None):
+    """Frutta ammucchiata a file sfalsate, piu' alta al centro."""
+    nx, nz = max(2, int(w / size / 2.05)), max(2, int(d / size / 2.05))
+    for j in range(nz):
+        for i in range(nx + (j % 2) * -1):
+            a = (i - (nx - 1 - (j % 2)) / 2) * size * 2.05; b = (j - (nz - 1) / 2) * size * 2.0
+            M.ball(at_(a, .045 + size * .9 + r.uniform(0, .012), b), tuple(size * k for k in shape), r.choice(tones), 11, 8)
+    for i in range(max(1, nx * nz // 4)):
+        a, b = r.uniform(-w * .28, w * .28), r.uniform(-d * .26, d * .26)
+        p = at_(a, .045 + size * 2.4, b)
+        M.ball(p, tuple(size * k for k in shape), r.choice(tones), 11, 8)
+        if stem:
+            M.ball((p[0], p[1] + size * shape[1], p[2]), (size * .35, size * .12, size * .2), stem, 6, 4)
+
+
+def basket_(M, p, rad, h, mt='Wicker'):
+    M.lathe(p, [(rad * .7, 0), (rad * .8, .02), (rad, h * .9), (rad * 1.06, h), (rad * .94, h), (rad * .7, .05), (.01, .04)], mt, 22)
+    for k in range(3):
+        M.lathe((p[0], p[1] + h * (.25 + .25 * k), p[2]), [(rad * (.84 + .07 * k) + .012, 0), (rad * (.86 + .07 * k) + .018, h * .08), (rad * (.85 + .07 * k), h * .16)], 'WoodPale', 22)
+
+
+def board_(M, x, z, lines, tone='White'):
+    """Lavagnetta a cavalletto col prezzo del giorno."""
     for s in (-1, 1):
-        M.box((x, .99, z + s * d / 2), (w, .14, .025), 'WoodPale', .006); M.box((x + s * w / 2, .99, z), (.025, .14, d), 'WoodPale', .006)
+        v = [(x - .27, 0, z + s * .2), (x + .27, 0, z + s * .2), (x + .23, .95, z + s * .02), (x - .23, .95, z + s * .02)]
+        M.add(v + [(a, b, c + s * .03) for a, b, c in v], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], 'Wood')
+    v = [(x - .215, .12, z - .215), (x + .215, .12, z - .215), (x + .185, .87, z - .075), (x - .185, .87, z - .075)]
+    M.add(v, [(0, 1, 2, 3)], 'Black', False, orient=False); M.add(v, [(3, 2, 1, 0)], 'Black', False, orient=False)
+    for i, q in enumerate(lines):
+        M.text(q, (x, .68 - i * .2, z - .118 - i * .037), .11, tone if i else 'Yellow', .008)
 
 
 @prop
 def StallFruit():
     def goods(M, r):
-        for i, c in enumerate(('Red', 'Orange', 'Yellow', 'Vine')):
-            for j in range(2):
-                x, z = -.95 + i * .63, -.24 + j * .5
-                crate_(M, x, z)
-                for k in range(11):
-                    M.ball((x + r.uniform(-.2, .2), 1.04 + r.uniform(0, .09), z + r.uniform(-.14, .14)), .068, c if j == 0 else ['Vine', 'Red', 'Purple', 'Orange'][i], 11, 8)
+        ripe = [('Red', 'Red', 'FabricRed'), ('Orange', 'Orange', 'Yellow'), ('Vine', 'Leaf1', 'Vine'), ('Yellow', 'Yellow', 'Orange')]
+        for i in range(4):
+            x = -1.17 + i * .78
+            q = crate_(M, x, -.28, .7, .46, .915, .32); heap_(M, q, r, .62, .38, (.052, .058, .055, .05)[i], ripe[i], stem='Vine' if i < 2 else None)
+            q = crate_(M, x, .3, .7, .5, 1.1, .38); heap_(M, q, r, .62, .42, (.07, .05, .06, .075)[i], [('Purple', 'Purple', 'FabricRed'), ('Red', 'FabricRed'), ('Leaf3', 'Orange'), ('Leaf0', 'Vine')][i], (1, 1, 1) if i != 3 else (1.05, .95, 1.05))
+        # caschi di banane e trecce d'aglio alla traversa, angurie a terra, cesti sulla mensola
+        for x in (-.95, .1, .95):
+            for k in range(7):
+                a = (k - 3) * .24
+                M.tube([(x + .02 * a, 2.12, -.42), (x + .16 * m.sin(a), 2.0, -.42 - .05 * m.cos(a)), (x + .2 * m.sin(a), 1.82 + .02 * abs(k - 3), -.45 - .06 * m.cos(a)), (x + .13 * m.sin(a), 1.68 + .02 * abs(k - 3), -.43)], .026, 'Yellow', 8)
+        for x in (-.45, .55):
+            M.cyl((x, 2.2, -.42), (x, 1.62, -.42), .012, 'Hay', n=6)
+            for k in range(9):
+                M.ball((x + .05 * (-1) ** k, 1.68 + k * .055, -.44), (.045, .04, .045), 'Cream', 10, 7)
+        for x, z, s in ((-1.05, -.95, .2), (-.68, -1.0, .17), (-.88, -1.24, .18)):
+            M.ball((x, s * .92, z), (s * 1.12, s, s), 'VineDark', 20, 13)
+            for k in range(6):
+                a = k * TAU / 6
+                M.tube([(x + s * 1.125 * m.cos(u), s * .92 + s * 1.01 * m.sin(u) * m.cos(a), z + s * 1.01 * m.sin(u) * m.sin(a)) for u in np.linspace(.35, m.pi - .35, 7)], .011, 'Leaf1', 4)
+        for i, c in enumerate(('Orange', 'Red', 'Yellow', 'Purple', 'Vine')):
+            basket_(M, (-1.2 + i * .6, 1.525, 1.15), .15, .16)
+            for k in range(8):
+                a = k * 2.4; M.ball((-1.2 + i * .6 + .09 * (k / 8) ** .5 * m.cos(a), 1.7 + .03 * (k % 2), 1.15 + .09 * (k / 8) ** .5 * m.sin(a)), .045, c, 9, 7)
+        # bilancia
+        M.lathe((1.45, .91, -.35), [(.1, 0), (.1, .03), (.03, .06), (.03, .2), (.15, .22), (.15, .235), (.01, .235)], 'Steel', 20)
+        board_(M, 1.05, -1.1, ('OGGI', 'MELE 4', 'UVA 5'))
     return stall_('StallFruit', 'FrameGreen', 'FabricCream', goods, 'FRUTTA')
 
 
 @prop
 def StallCheese():
     def goods(M, r):
-        for i in range(3):
-            x = -.95 + i * .5
-            M.cyl((x, .88, -.15), (x, 1.02, -.15), .2, 'Yellow', n=26); M.cyl((x, 1.02, -.15), (x, 1.13, -.15), .16, 'Cream', n=24)
-            M.cyl((x, .88, .3), (x, 1.12, .3), .19, 'WoodPale', n=24)
-        for i in range(7):
-            M.cyl((.45 + i * .13, 1.95, .2), (.45 + i * .13, 1.5 + .06 * (i % 3), .2), .04, 'FabricRed', n=12); M.ball((.45 + i * .13, 1.5 + .06 * (i % 3), .2), .04, 'FabricRed', 9, 6)
-        M.cyl((.4, 1.96, .2), (1.3, 1.96, .2), .015, 'Iron', n=6); M.box((.82, .92, -.1), (.8, .06, .5), 'WoodPale', .02)
-        for i in range(4):
-            M.ball((.55 + i * .18, 1.0, -.1 + .1 * (i % 2)), (.1, .07, .17), 'Orange', 14, 9)
-    return stall_('StallCheese', 'Red', 'FabricCream', goods, 'SAPORI')
+        for x, y, rad, h, mt in ((-1.2, .91, .23, .15, 'Yellow'), (-1.2, 1.06, .2, .13, 'Hay'), (-1.18, 1.19, .15, .1, 'Cream'), (-.68, .91, .21, .2, 'HayDark'), (-.68, 1.11, .17, .11, 'Yellow')):
+            M.lathe((x, y, .12), [(rad - .02, 0), (rad, .02), (rad, h - .02), (rad - .02, h), (.001, h)], mt, 30)
+        for k, x in enumerate((-1.25, -.95)):
+            v = [(x, .915, -.42), (x + .24, .915, -.42), (x + .12, .915, -.2)]
+            M.prism([(a, c) for a, _, c in v], .915, 1.03, 'Yellow'); M.prism([(x - .008, -.43), (x + .248, -.43), (x + .24, -.415), (x, -.415)], .914, 1.032, 'Orange')
+        # tagliere con affettato e pane in cesta
+        M.prism(rounded(-.62, -.5, -.02, -.18, .06, 5), .912, .94, 'Wood')
+        for i in range(9):
+            M.cyl((-.54 + i * .055, .95 + .012 * (i % 2), -.36), (-.53 + i * .055, .956 + .012 * (i % 2), -.35), .06, 'FabricRed' if i % 2 else 'Pink', n=16)
+        basket_(M, (.4, .912, -.12), .33, .2)
+        for i in range(8):
+            a = i * 2.1
+            M.ball((.4 + .16 * m.cos(a), 1.12 + .05 * (i % 3), -.12 + .13 * m.sin(a)), (.085, .062, .16), 'Crust' if i % 2 else 'WoodPale', 14, 9)
+        for i in range(5):
+            M.tube([(.9 + i * .09, .93, .32), (.92 + i * .09, 1.2, .22), (.94 + i * .09, 1.46, .1 + .02 * i)], .035, 'Crust', 9)
+        basket_(M, (1.08, .912, .3), .22, .3)
+        # vasetti di miele e olio
+        for i in range(6):
+            M.lathe((.86 + i % 3 * .16, .912, -.44 + i // 3 * .16), [(.05, 0), (.055, .01), (.055, .11), (.045, .125), (.05, .13), (.05, .16), (.001, .16)], 'Orange' if i % 2 else 'Hay', 16)
+        for i in range(8):
+            M.lathe((-1.35 + i * .39, 1.525, 1.15), [(.05, 0), (.055, .02), (.055, .2), (.018, .27), (.018, .35), (.001, .36)], ['VineDark', 'FrameGreen', 'Hay'][i % 3], 14)
+        # prosciutti e salami appesi
+        for i, x in enumerate((-1.0, -.68)):
+            M.cyl((x, 2.2, -.35), (x, 2.02, -.35), .008, 'Hay', n=5); M.lathe((x, 1.5, -.35), [(.001, 0), (.1, .04), (.13, .16), (.1, .3), (.045, .44), (.03, .53)], 'FabricRed' if i else 'Leather', 18)
+        for i in range(6):
+            x = .3 + i * .14
+            h = .3 + .06 * (i % 3)
+            M.cyl((x, 2.2, -.35), (x, 2.04, -.35), .006, 'Hay', n=5); M.lathe((x, 2.04 - h, -.35), [(.001, 0), (.036, .03), (.04, h / 2), (.036, h - .03), (.001, h)], 'Leather' if i % 2 else 'FabricRed', 12)
+        board_(M, -1.15, -1.12, ('ASSAGGI', 'GRATIS', 'O QUASI'))
+    return stall_('StallCheese', 'Red', 'FabricCream', goods, 'SAPORI', 'gazebo')
+
+
+def bouquet_(M, x, y, z, tone, r, n=11, rad=.17, h=.3, heart='Yellow'):
+    """Mazzo in secchio: steli, foglie, corolle con cinque petali."""
+    for k in range(n):
+        a, q = k * 2.4, rad * (k / n) ** .5
+        p = (x + q * m.cos(a), y + h + r.uniform(-.03, .05) - q * .35, z + q * m.sin(a))
+        M.cyl((x + q * .35 * m.cos(a), y, z + q * .35 * m.sin(a)), p, .006, 'Vine', n=4)
+        corolla_(M, *p, tone, 1.15, k % 2 if tone in ('Red', 'Orange') else 0, k)
+    for k in range(5):
+        a = k * TAU / 5
+        M.ball((x + rad * .75 * m.cos(a), y + h * .45, z + rad * .75 * m.sin(a)), (.06, .09, .05), 'Leaf0', 8, 6)
 
 
 @prop
 def StallFlower():
     def goods(M, r):
-        for i in range(9):
-            x, z = -1.05 + i % 5 * .52 + (i // 5) * .26, -.22 + i // 5 * .5
-            M.lathe((x, .88, z), [(.11, 0), (.15, .24), (.135, .24)], 'Steel', 16)
-            c = ['Pink', 'Yellow', 'White', 'Red', 'Purple'][i % 5]
-            for k in range(12):
-                a, q = k * 2.4, .16 * (k / 12) ** .5
-                M.cyl((x, 1.05, z), (x + q * m.cos(a), 1.36 + .05 * (k % 3), z + q * m.sin(a)), .007, 'Leaf0', n=4); M.ball((x + q * m.cos(a), 1.38 + .05 * (k % 3), z + q * m.sin(a)), (.055, .045, .055), c, 9, 6)
-    return stall_('StallFlower', 'Pink', 'White', goods, 'FIORI')
+        tones = ['Pink', 'Yellow', 'White', 'Red', 'Purple', 'Orange', 'NeonPink']
+        for j, (y, z) in enumerate(((.91, -.33), (1.08, .02), (1.25, .37))):
+            if j:
+                M.box((0, y - .03, z), (3.0, .05, .32), 'Wood', .01); M.box((0, (y + .88) / 2 - .02, z + .13), (2.9, y - .9, .03), 'WoodPale', .006)
+            for i in range(6):
+                x = -1.25 + i * .5 + (.1 if j % 2 else 0)
+                M.lathe((x, y, z), [(.085, 0), (.115, .2), (.125, .21), (.105, .21), (.08, .03)], ['Steel', 'RoofTile', 'Teal'][(i + j) % 3], 18)
+                bouquet_(M, x, y + .16, z, tones[(i * 2 + j) % 6], r, 10, .16, .24)
+        # secchi a terra e cesti appesi
+        for x, z, c in ((-1.2, -.95, 'Yellow'), (-.8, -1.0, 'Purple'), (-1.02, -1.28, 'Red'), (.98, -.95, 'Pink'), (1.32, -1.05, 'White')):
+            M.lathe((x, 0, z), [(.13, 0), (.18, .34), (.195, .35), (.165, .35), (.12, .05)], 'Steel' if c != 'White' else 'RoofTile', 20); bouquet_(M, x, .26, z, c, r, 14, .22, .36)
+        for x in (-.72, .72):
+            M.cyl((x, 2.2, -.45), (x, 1.86, -.45), .008, 'Iron', n=5); basket_(M, (x, 1.62, -.45), .16, .14); bouquet_(M, x, 1.7, -.45, 'Pink' if x < 0 else 'Orange', r, 12, .2, .12)
+            for k in range(7):
+                a = k * TAU / 7
+                M.tube([(x + .15 * m.cos(a), 1.74, -.45 + .15 * m.sin(a)), (x + .22 * m.cos(a), 1.64, -.45 + .22 * m.sin(a)), (x + .21 * m.cos(a), 1.46 + .05 * (k % 3), -.45 + .21 * m.sin(a))], .01, 'Vine', 4)
+    return stall_('StallFlower', 'Pink', 'White', goods, 'FIORI', 'gazebo', 'FrameGreen')
 
 
 @prop
 def StallBooks():
     def goods(M, r):
-        for j in range(2):
-            x = -1.15
-            while x < 1.1:
-                w, h = r.uniform(.035, .07), r.uniform(.22, .32)
-                M.box((x + w / 2, .89 + h / 2, -.15 + j * .45), (w * .94, h, .2), r.choice(['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Cream', 'Teal', 'FabricDark']), .006)
-                x += w
-        for i in range(5):
-            cover(M, -.9 + i * .45, 1.42, .3, .3, .38, 200 + i)
+        tones = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Cream', 'Teal', 'FabricDark', 'Leather', 'Orange']
+
+        def row(x0, x1, y, z, d=.2, top=.3):
+            x = x0
+            while x < x1 - .07:
+                w, h = r.uniform(.028, .062), r.uniform(top * .68, top)
+                mt = r.choice(tones)
+                M.box((x + w / 2, y + h / 2, z), (w * .94, h, d), mt, .006); M.box((x + w / 2, y + h / 2 + .002, z + .008), (w * .7, h - .012, d - .012), 'Paper')
+                if r.random() < .5:
+                    M.box((x + w / 2, y + h * .72, z - d / 2 - .001), (w * .9, .02, .003), 'Gold')
+                x += w + (.05 if r.random() < .06 else 0)
+        # libreria a due ripiani sul banco, casse di fumetti, pile e un mappamondo
+        for y, z in ((.91, .3), (1.24, .3)):
+            M.box((-.5, y + .315, z), (1.9, .03, .26), 'Wood', .006); row(-1.42, .42, y, z)
+        for x in (-1.45, .45):
+            M.box((x, 1.24, .3), (.035, .66, .27), 'Wood', .006)
+        for x, c in ((-1.12, 0), (-.5, 1), (.12, 2)):
+            q = crate_(M, x, -.3, .54, .42, .915, .2)
+            for k in range(11):
+                p = q(0, .12, -.17 + k * .034); M.box((p[0] + r.uniform(-.02, .02), p[1] + .015, p[2]), (.42, .2, .02), r.choice(tones), .004)
+        for x, z, n in ((.8, -.3, 6), (1.2, -.34, 4), (1.1, .05, 7)):
+            y = .912
+            for k in range(n):
+                h = r.uniform(.03, .055)
+                with M.at(x, y + h / 2, z, r.uniform(-16, 16)):
+                    M.box((0, 0, 0), (.27, h, .2), r.choice(tones), .006); M.box((.004, 0, -.004), (.268, h * .7, .2), 'Paper')
+                y += h
+        M.lathe((.95, .912, .42), [(.11, 0), (.1, .02), (.025, .05), (.02, .12)], 'Gold', 18); M.ball((.95, 1.19, .42), .155, 'Blue', 24, 16); M.ball((.98, 1.22, .39), (.13, .1, .13), 'Vine', 12, 8, .2, 4)
+        row(-1.5, 1.5, 1.525, 1.17, .18, .32); row(-1.5, .6, 2.005, 1.17, .16, .24)
+        for i in range(6):
+            cover(M, -1.2 + i * .48, 1.93, -.38, .3, .4, 200 + i)
+        for x, z in ((-1.1, -.98), (-.55, -1.02)):
+            q = crate_(M, x, z, .5, .4, .02)
+            row(x - .22, x + .22, .05, z, .24, .27)
+        board_(M, 1.1, -1.12, ('USATI', '3 A 5', 'GIALLI'))
     return stall_('StallBooks', 'Blue', 'FabricCream', goods, 'LIBRI')
+
+
+# ---------------------------------------------------------------- 0.14: prati, aiuole, cartone, carretto coperto, cose da raccattare
+def corolla_(M, x, y, z, tone, s=1., kind=0, a0=0.):
+    """Fiore di campo leggero: margherita, papavero o spiga."""
+    if kind == 2:
+        for k in range(4):
+            M.ball((x, y + k * .028 * s, z), (.02 * s * (1.1 - k * .2), .02 * s, .02 * s * (1.1 - k * .2)), tone, 5, 4)
+        return
+    n = 6 if kind == 0 else 4
+    c = [(x, y + .012 * s, z)]
+    for i in range(n * 2):
+        a = a0 + i * m.pi / n
+        q = (.055 if i % 2 == 0 else .024) * s * (1 if kind == 0 else 1.15)
+        c.append((x + q * m.cos(a), y + (.0 if kind == 0 else .03 * s * (i % 2 == 0)), z + q * m.sin(a)))
+    M.add(c, [(0, i + 1, (i + 1) % (n * 2) + 1) for i in range(n * 2)] + [(0, (i + 1) % (n * 2) + 1, i + 1) for i in range(n * 2)], tone, False, orient=False)
+    M.ball((x, y + .014 * s, z), (.017 * s, .012 * s, .017 * s), 'Yellow' if kind == 0 else 'Black', 5, 4)
+
+
+def tuft_(M, x, y, z, r, h=.26, n=7, mt='Vine'):
+    """Ciuffo: lame ricurve a sezione triangolare, visibili da ogni lato."""
+    for k in range(n):
+        a = r.uniform(0, TAU); l = h * r.uniform(.6, 1.15); d = l * r.uniform(.25, .6)
+        bx, bz = x + r.uniform(-.06, .06), z + r.uniform(-.06, .06)
+        u, v = (m.cos(a), m.sin(a)), (-m.sin(a) * .013, m.cos(a) * .013)
+        mx, mz = bx + u[0] * d * .35, bz + u[1] * d * .35
+        p = [(bx - v[0], y - .02, bz - v[1]), (bx + v[0], y - .02, bz + v[1]), (mx - v[0] * .8, y + l * .62, mz - v[1] * .8), (mx + v[0] * .8, y + l * .62, mz + v[1] * .8), (bx + u[0] * d, y + l, bz + u[1] * d)]
+        M.add(p, [(0, 1, 3, 2), (2, 3, 4), (2, 3, 1, 0), (4, 3, 2)], mt, True, orient=False)
+
+
+WILD = (('White', 0), ('Yellow', 0), ('Red', 1), ('Purple', 2), ('Pink', 0), ('Blue', 2))
+
+
+def meadow(name, spots, seed=1):
+    """Erba alta e fiori a macchie su una zona di prato; spots = (x, y, z, forza)."""
+    M = Mesh(name)
+    r = random.Random(seed)
+    for x, y, z, k in spots:
+        q = noise.noise(Vector((x * .11, z * .11, 3)))
+        tuft_(M, x, y, z, r, .15 + .13 * k + .08 * max(0, q), 6 + int(3 * k), r.choice(['Vine', 'Vine', 'VineDark', 'Leaf1']))
+        if q > -.02:   # macchia: erba piu' fitta attorno ai fiori
+            for i in range(2):
+                tuft_(M, x + r.uniform(-.5, .5), y, z + r.uniform(-.5, .5), r, .14 + .1 * r.random(), 5, r.choice(['Vine', 'Leaf1', 'VineDark']))
+        if q > -.02 and r.random() < .62 + q or r.random() < .06:
+            c, kind = WILD[int((noise.noise(Vector((x * .05, z * .05, 21))) + 1) * 3 * .999) % 6 if r.random() < .75 else r.randrange(6)]
+            for i in range(r.randint(2, 5)):
+                fx, fz, h = x + r.uniform(-.42, .42), z + r.uniform(-.42, .42), r.uniform(.14, .28)
+                M.cyl((fx, y - .02, fz), (fx, y + h, fz), .005, 'Vine', n=3, caps=False); corolla_(M, fx, y + h, fz, c, r.uniform(.9, 1.35), kind, r.random())
+    return M
+
+
+def bed_(name, w, d, seed, curved=False):
+    """Aiuola in pietra piena di fiori: cordolo, terra bombata, fiori alti dietro e bassi sul bordo."""
+    M = Mesh(name)
+    r = random.Random(seed)
+    poly = rounded(-w / 2, -d / 2, w / 2, d / 2, min(w, d) * (.49 if curved else .22), 8)
+    M.prism(poly, 0, .3, 'Stone'); M.prism([(x * 1.03, z * 1.05) for x, z in poly], .26, .34, 'Curb'); M.prism([(x * .9, z * (.8 if d < 1.5 else .9)) for x, z in poly], .3, .375, 'Soil')
+    n = int(w * d * 62)
+    for i in range(n):
+        x, z = r.uniform(-w / 2, w / 2), r.uniform(-d / 2, d / 2)
+        e = max(abs(x) / (w / 2), abs(z) / (d / 2)) if not curved else m.hypot(x / (w / 2), z / (d / 2))
+        if e > .82:
+            continue
+        h = .16 + .3 * (1 - e) + r.uniform(0, .08)
+        if i % 3 == 0:
+            tuft_(M, x, .37, z, r, h * .8, 6, r.choice(['Vine', 'Leaf0', 'VineDark']))
+            continue
+        c, kind = WILD[(int((x + w / 2) / max(.6, w / 5)) + seed) % 6]
+        M.cyl((x, .36, z), (x, .37 + h, z), .006, 'Vine', n=3, caps=False); corolla_(M, x, .37 + h, z, c, 1.75, kind, r.random())
+    M.solid((0, .25, 0), (w, .5, d))
+    return M
+
+
+@prop
+def FlowerBed():
+    return bed_('FlowerBed', 2.6, 1.0, 3)
+
+
+@prop
+def FlowerRound():
+    return bed_('FlowerRound', 2.2, 2.2, 8, True)
+
+
+@prop
+def Cartone():
+    """Il primo banco: uno scatolone in piedi con sopra un cartone piatto, nastro e falde aperte."""
+    M = Mesh('Cartone')
+    M.box((0, .36, 0), (.78, .72, .5), 'CardboardDark', .012)
+    for s in (-1, 1):
+        # falde piegate in giu' sui fianchi, nastro adesivo
+        v = [(s * .39, .72, -.24), (s * .39, .72, .24), (s * .52, .5, .25), (s * .52, .5, -.25)]
+        M.add(v, [(0, 1, 2, 3)], 'Cardboard', False, orient=False); M.add(v, [(3, 2, 1, 0)], 'Cardboard', False, orient=False)
+    M.box((0, .36, -.2515), (.07, .72, .004), 'Cream'); M.box((0, .36, .2515), (.07, .72, .004), 'Cream')
+    M.prism([(-.56, -.33), (-.2, -.345), (.3, -.33), (.57, -.34), (.555, .1), (.57, .335), (.1, .33), (-.55, .345), (-.565, 0)], .752, .7805, 'Cardboard'); M.box((0, .737, 0), (.72, .034, .46), 'CardboardDark', .008)
+    M.text('FRAGILE', (0, .4, -.255), .12, 'Red', .003); M.text('ALTO', (.26, .6, -.255), .06, 'FabricDark', .003)
+    for s in (-1, 1):
+        M.tube([(-.3 + s * .04, .56, -.254), (-.3 + s * .04, .64, -.254)], .006, 'FabricDark', 4)
+    return M
+
+
+@prop
+def CarrettoTelo():
+    """Il carretto dello zio sotto un telo: in attesa di essere rimesso in sesto."""
+    M = Mesh('CarrettoTelo')
+    r = random.Random(4)
+
+    def edge(u, k):
+        a = u * TAU
+        x, z = max(-1, min(1, 1.32 * m.cos(a))), max(-1, min(1, 1.32 * m.sin(a)))
+        w = 1 + (.05 * m.sin(a * 9) + .035 * m.sin(a * 14 + 1)) * k
+        return x * w, z * w
+    rings = []
+    for y, sx, sz, k in ((.12, 1.02, .66, 1), (.35, .98, .62, .9), (.62, .92, .56, .6), (.8, .87, .5, .25), (.86, .8, .44, .1), (.93, .5, .3, .0), (1.02, .22, .16, 0), (1.03, .02, .02, 0)):
+        rings.append([(edge(u, k)[0] * sx, y + .03 * k * m.sin(u * TAU * 5), edge(u, k)[1] * sz) for u in np.linspace(0, 1, 49)])
+    M.sheet(rings, 'FabricGreen', True, flip=True)
+    for s in (-1, 1):
+        M.tube([(s * .55, y, z) for y, z in ((.2, -.7), (.6, -.63), (.86, -.5), (.95, 0), (.86, .5), (.6, .63), (.2, .7))], .012, 'Hay', 6)
+        for z in (-.42, .42):
+            M.box((s * .8, .08, z), (.07, .16, .07), 'WoodDark')
+    with M.at(.05, 0, -.68, 0):
+        M.box((0, .5, 0), (.62, .3, .025), 'CardboardDark', .01); M.text('VENDESI 500', (0, .5, -.018), .1, 'FabricDark', .006)
+    M.solid((0, .5, 0), (1.9, 1.0, 1.25))
+    return M
+
+
+@prop
+def CanFlat():
+    """Lattina schiacciata col piede."""
+    M = Mesh('CanFlat')
+    rings = []
+    for k, (y, s) in enumerate(((0, .9), (.004, 1.06), (.012, .94), (.017, 1.08), (.024, .95), (.03, 1.02), (.034, .86))):
+        rings.append([((.036 * s + .003 * m.sin(a * 3 + k)) * m.cos(a) + .004 * k, y + .003 * m.sin(a * 2 + k), (.031 * s + .003 * m.cos(a * 4 + k * 2)) * m.sin(a)) for a in [i * TAU / 20 for i in range(21)]])
+    M.sheet(rings, 'Blue', True); M.sheet(rings, 'Blue', True, flip=True)
+    M.lathe((.024, .031, 0), [(.031, 0), (.03, .004), (.001, .004)], 'Chrome', 16); M.ball((.02, .036, .004), (.01, .002, .006), 'Steel', 8, 5)
+    return M
+
+
+@prop
+def CanBent():
+    """Lattina piegata in due, stesa a terra."""
+    M = Mesh('CanBent')
+    rings = []
+    for k in range(9):
+        u = k / 8
+        s = 1 - .55 * m.exp(-((u - .5) / .16) ** 2)
+        b = .5 - abs(u - .5)
+        rings.append([((u - .5) * .112, .031 + .031 * s * m.sin(a) - .006 * (s < .7), .033 * m.cos(a) + b * .05) for a in [i * TAU / 18 for i in range(19)]])
+    M.sheet(rings, 'Green', True); M.sheet(rings, 'Green', True, flip=True)
+    for q, z in ((-1, 0), (1, 0)):
+        M.cyl((q * .056, .031, z), (q * .059, .031, z), .029, 'Chrome', n=16)
+    return M
+
+
+@prop
+def Cicca():
+    """Sigaretta quasi intera, persa sul marciapiede."""
+    M = Mesh('Cicca')
+    M.cyl((-.042, .009, 0), (.014, .009, 0), .0085, 'White', n=12); M.cyl((.014, .009, 0), (.042, .009, 0), .0088, 'Orange', n=12); M.cyl((.013, .009, 0), (.0155, .009, 0), .0091, 'Gold', n=12); M.cyl((-.0425, .009, 0), (-.042, .009, 0), .0075, 'HayDark', n=10)
+    return M
+
+
+@prop
+def Pacchetto():
+    """Pacchetto mezzo pieno, accartocciato."""
+    M = Mesh('Pacchetto')
+    M.box((0, .013, 0), (.058, .024, .088), 'Red', .004); M.box((0, .0135, .026), (.0585, .0245, .02), 'White', .002); M.box((0, .026, -.012), (.03, .002, .026), 'Gold', .003)
+    for i in range(3):
+        M.cyl((-.016 + i * .016, .013, .04), (-.016 + i * .016, .013, .06 + .008 * (i % 2)), .0042, 'Orange', n=8)
+    return M
 
 
 @prop

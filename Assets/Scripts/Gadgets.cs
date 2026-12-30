@@ -17,7 +17,7 @@ public partial class Town {
  void Reach(Vector3 p,Transform eye){
   thing=null;if(Perched||nap>=0||near!=null||hot!=null||canAt)return;float best=2.6f;var head=p+Vector3.up*1.5f;var view=eye.forward;view.y=0;view.Normalize();
   void Try(Thing t){
-   var d=t.at-p;if(Mathf.Abs(d.y)>1.7f)return;d.y=0;float m=d.magnitude;if(m>best||m>.6f&&Vector3.Dot(view,d/m)<.55f)return;
+   var d=t.at-p;if(Mathf.Abs(d.y)>1.7f)return;d.y=0;float far=d.magnitude,m=Mathf.Max(.01f,far-(t.model=="Fountain"?3.2f*t.size:0));if(m>best||m>1.9f&&t.model=="Fountain"||far>.6f&&Vector3.Dot(view,d/far)<.55f)return;
    if(t.use=="!shop"&&!Shelves.Shops.ContainsKey(t.place)||t.use[0]=='!'&&t.use!="!slot"&&t.use!="!bus"&&!sim.ShopOpen(t.use=="!barber"?"barber":t.use=="!fashion"?"fashion":t.place))return;best=m;thing=t;
   }
   foreach(var t in things)Try(t);
@@ -33,7 +33,7 @@ public partial class Town {
   if(!Send("use "+t.use))return;useAge=0;useText=t.use;
   switch(t.use){
    case "punch":Sound.Play("urto",.5f);break;case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
-   case "coin":Sound.Play("moneta",.7f);life.Burst(t.at+Vector3.up*1.1f,2,0);break;case "coins":Sound.Play("cassa",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
+   case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "coins":Sound.Play("cassa",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
  }
  float party;
  // ---------------------------------------------------------------- appoggiati a qualcosa: panchina, divano, cabina

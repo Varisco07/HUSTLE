@@ -31,7 +31,7 @@ public partial class Town {
    loaded=true;total=left=job==Job.Parcel?16+distance/(ride!=null?4.2f:2.9f):16+distance/5.2f;Sound.Play("striscio",.8f);
    if(box)box.gameObject.SetActive(false);if(fare){fare.gameObject.SetActive(false);fareLine=talk[dice.Next(talk.Length)];Tell("«"+fareLine+"»");}else Tell("Preso! Hai "+Mathf.CeilToInt(left)+" secondi");return;
   }
-  float quick=Mathf.Clamp01(left/total);int pay=(int)(job==Job.Parcel?22+distance*.42f+quick*30:34+distance*.62f+quick*46);
+  float quick=Mathf.Clamp01(left/total);int pay=(int)(job==Job.Parcel?6+distance*.08f+quick*6:12+distance*.15f+quick*12);
   Send((job==Job.Parcel?"job ":"taxi ")+pay);Sound.Play("cassa",.8f);life.Burst(me+Vector3.up*1.2f,10,3);Quit(null);
  }
  public string JobLine()=>job==Job.None?null:!loaded?(job==Job.Parcel?"Ritira il pacco":"Raggiungi il cliente e fermati"):(job==Job.Parcel?"Consegna entro ":"Arriva entro ")+Mathf.CeilToInt(left)+" s";

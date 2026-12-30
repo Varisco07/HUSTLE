@@ -56,3 +56,6 @@ Nuovi o rifatti: scogliera con grotta, cascata, tre nuvole, lettino, magazzini d
 
 ## 0.13
 Nuovi o rifatti: sperone roccioso in un solo volume, quattro bancarelle, oggetti da tenere in mano per ogni prodotto, tre pose della mano. Tutti originali.
+
+## 0.14
+Nuovi o rifatti: quattro bancarelle, cartone, carretto col telo, lattine piegate e schiacciate, sigaretta, pacchetto, aiuole, prati, galleria, muri e scale. Tutti originali.

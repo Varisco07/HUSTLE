@@ -46,7 +46,7 @@ public sealed class Sim {
  float carry,clock;bool asleep;
 
  public static readonly Dictionary<string,int> Price=new Dictionary<string,int>{
-  {"bed1",150},{"light1",120},{"safe1",250},  {"coffee",3},{"crowbar",120},{"cutter",900},{"phone",25},{"skate",60},
+  {"bed1",150},{"light1",120},{"safe1",250},  {"coffee",3},{"crowbar",120},{"cutter",900},{"phone",25},{"skate",60},{"cart",500},
   {"Scooter",550},{"CarCity",1900},{"CarClassic",4800},{"Van",3600},{"CarSport",26000},{"compare",20}};
  /// <summary>Oggetti nella borsa comune, nell'ordine della barra.</summary>
  public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela","skate","crowbar","cutter","kit","loot","key"};
@@ -105,7 +105,8 @@ public sealed class Sim {
  public int DareMoney(Dare d)=>d.Money+Level*12;
  public bool DareTaken(int i)=>(DaresDone&1<<i)!=0;
  public float Offers=>(tipsy>0?1.15f:1)*(Has("orologio")?1.1f:1)*Paper.Offer*(1+.12f*Rank("voce"));
- public int Audience=>Math.Max(3,(int)((4+Math.Min(5,Done("won")/4)+2*Rank("voce"))*Paper.Crowd));
+ /// <summary>Senza carretto si gioca su un cartone: si fermano in pochi e puntano meno.</summary>
+ public int Audience=>!Has("cart")?1+Rank("voce"):Math.Max(3,(int)((4+Math.Min(5,Done("won")/4)+2*Rank("voce"))*Paper.Crowd));
  public float Window=>(1+.14f*Rank("mano"))*(chew>0?1.12f:1)*(Has("magnet")?1.1f:1);
  /// <summary>Effetti degli imprevisti: solo voci previste, mai valori fuori scala.</summary>
  public void Give(string what,int n){
@@ -256,11 +257,11 @@ public sealed class Sim {
   int Num(int i)=>a.Length>i&&int.TryParse(a[i],NumberStyles.Integer,CultureInfo.InvariantCulture,out int n)?n:0;
   string Arg(int i)=>a.Length>i?a[i]:"";
   switch(a[0]){
-   case "can":Gain(2);Mark("can");return true;
+   case "can":{int v=Arg(1)==""?2:Num(1);if(v<1||v>2)return false;Gain(v);Mark("can");return true;}
    case "hand":{ // hand <importo con segno> <scoperto> <in borghese>
-    int v=Num(1);if(-v>Cash)v=-Cash;Gain(v);
+    int v=Math.Max(-Punters.Limit,Math.Min(Punters.Limit,Num(1)));if(-v>Cash)v=-Cash;Gain(v);
     bool caught=Num(2)==1,cop=Num(3)==1;Mark("hand");if(chew>0)chew--;if(tipsy>0)tipsy--;if(v>0)Mark("won");if(caught)Mark("caught");
-    bool rich=Num(3)==2;int crowd=Num(4);
+    bool rich=Num(3)==2;int crowd=Math.Min(Punters.Limit,Num(4));
     if(caught)Streak=0;else if(v>0){Streak++;Stat["best"]=Math.Max(Done("best"),Streak);if(Streak%3==0)Mark("streak3");Mark("clean");if(cop)Mark("cop");if(rich)Mark("rich");if(crowd>0)Mark("side",crowd);Learn(9+Math.Min(40,v/12)+Math.Min(20,Streak*2));}else{Streak=0;Learn(3);}
     if(caught)Learn(2);
     Warm(caught?(cop?.34f:.13f)*(Has("dente")?.8f:1)*(1-.2f*Rank("bronzo")):v>0?(cop?.05f:.013f):-.01f);
@@ -335,7 +336,7 @@ public sealed class Sim {
    case "talent":{string id=Arg(1);if(!Fate.Talents.Any(q=>q.Id==id)||Points<1||Rank(id)>=3)return false;Gifts[id]=Rank(id)+1;return true;}
    case "dare":{int i=Num(1);if(i<0||i>2||DareTaken(i))return false;var d=Today()[i];if(DareProgress(d)<d.Need)return false;DaresDone|=1<<i;int m=DareMoney(d);Gain(m);Learn(45);Mark("dare");Say("Sfida completata: "+d.Text+"  ·  +$"+m);return true;}
    case "choose":{var d=Pending;if(d==null)return false;Trouble="";Mark("choice");Mark("d_"+d.Id);Say((Num(1)==0?d.Left:d.Right)(this,random));return true;}
-   case "job":case "taxi":{int v=Num(1);if(v<=0||v>600)return false;v=(int)(v*(1+.2f*Rank("volante")));Gain(v);Learn(28);Mark(a[0]);Say(a[0]=="job"?"Consegna fatta  ·  +$"+v:"Corsa pagata  ·  +$"+v);return true;}
+   case "job":case "taxi":{int v=Num(1);if(v<=0||v>150)return false;v=(int)(v*(1+.2f*Rank("volante")));Gain(v);Learn(28);Mark(a[0]);Say(a[0]=="job"?"Consegna fatta  ·  +$"+v:"Corsa pagata  ·  +$"+v);return true;}
    case "turf":{string id=Arg(1);var d=Fate.Districts.FirstOrDefault(q=>q.Id==id);if(d==null||!Has("palace"))return false;int l=Turf.TryGetValue(id,out int n)?n:0;if(l>=3||!Pay(TurfPrice(d)))return false;Turf[id]=l+1;Learn(150);Say(l==0?d.Name+" è vostro":d.Name+" sale al livello "+(l+1));return true;}
    case "bribe":{if(!Pay(BribeCost))return false;Warm(-.3f);Mark("bribe");Say("Qualcuno ha chiuso un occhio.");return true;}
    case "side":{int i=Num(1);var q=Tale.Sides.ElementAtOrDefault(i);if(q==null||Sides.Contains(q.Title)||!q.Met(this))return false;Sides.Add(q.Title);Gain(q.Reward);Learn(40);Say("Secondaria completata: "+q.Title+"  ·  +$"+q.Reward);return true;}
@@ -368,7 +369,7 @@ public sealed class Sim {
 
  static string F(float v)=>v.ToString("R",CultureInfo.InvariantCulture);
  public string Save(){
-  var b=new StringBuilder("v2");
+  var b=new StringBuilder("v2");b.Append(";ed=14");
   b.Append(";cash=").Append(Cash).Append(";day=").Append(Day).Append(";min=").Append(F(Minute)).Append(";heat=").Append(F(Heat));
   b.Append(";loot=").Append(Loot).Append(";sum=").Append(Earned).Append(";inc=").Append(LastIncome);
   string Join(Dictionary<string,int> q)=>string.Join("|",q.Select(p=>p.Key+","+p.Value));
@@ -404,6 +405,8 @@ public sealed class Sim {
    int story=d.ContainsKey("story")?I("story"):0;
    var gifts=Map("gifts");var turf=Map("turf");var morning=Map("dawn");var cups=List("won");int xp=d.ContainsKey("xp")?I("xp"):0,run=d.ContainsKey("run")?I("run"):0,dares=d.ContainsKey("dares")?I("dares"):0,lost=d.ContainsKey("lost")?I("lost"):-1;float k=d.ContainsKey("boost")?R("boost"):1,rest=d.ContainsKey("calm")?R("calm"):8;string trouble=d.TryGetValue("trouble",out var q)?q:"";
    if(turf.Keys.Any(id=>!Fate.Districts.Any(z=>z.Id==id))||xp<0)return false;
+   // partite iniziate prima del carretto: chi aveva già il banco se lo tiene, la storia scala di una tappa
+   if(!d.ContainsKey("ed")){if(stat.ContainsKey("hand")||own.Length>0)own=own.Append("cart").Distinct().ToArray();if(story>=Tale.CartStep)story++;}
    if(story<0||story>Tale.Missions.Length)return false;
    if(cash<0||day<1||min<0||min>=1440)return false;
    Cash=cash;Day=day;Loot=loot;Earned=sum;LastIncome=inc;Raid=raid;Brawl=brawl;BrawlLeft=brawlLeft;Sign=sign;Minute=min;Heat=Math.Max(0,Math.Min(1,heat));
@@ -429,8 +432,9 @@ public sealed class Sim {
   o.attention=Math.Max(.1f,o.attention+Math.Min(.1f,Done("won")*.0012f)-.055f*Rank("bronzo"));
   // chi si siede ha in tasca più del minimo: la puntata massima cresce con la fama del banco
   int fame=Math.Min(10,Done("won")/3);
-  float v=c switch{Client.Distratto=>15+random.Next(6)*5,Client.Curioso=>20+random.Next(8)*5,Client.Attento=>35+random.Next(8)*5,Client.Riccone=>140+random.Next(8)*40,_=>50+random.Next(6)*10}+fame*(c==Client.Riccone?45:11);
-  v*=Offers;if(Has("compare"))v*=1.5f;o.stake=Math.Max(5,(int)(v/5)*5);
+  float v=c switch{Client.Distratto=>10+random.Next(4)*5,Client.Curioso=>10+random.Next(5)*5,Client.Attento=>15+random.Next(5)*5,Client.Riccone=>40+random.Next(3)*5,_=>20+random.Next(5)*5}+fame;
+  v*=Offers;if(Has("compare"))v*=1.5f;o.stake=Math.Min(Punters.Limit,Math.Max(5,(int)(v/5)*5));
+  if(!Has("cart"))o.stake=Math.Max(5,(int)(o.stake*.6f/5)*5);
   return o;
  }
 }

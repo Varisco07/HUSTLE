@@ -7,6 +7,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using Hustle;
 public class StreetTest {
+ [Test] public void CarsPushYouOut(){
+  var v=Traffic.Slip(new Vector3(.5f,0,.2f),1.2f,2.3f);Assert.AreEqual(.7f,v.x,.001f);Assert.AreEqual(0,v.z);v=Traffic.Slip(new Vector3(0,0,-2.2f),1.2f,2.3f);Assert.AreEqual(-.1f,v.z,.001f);Assert.AreEqual(0,Traffic.Slip(new Vector3(1.3f,0,0),1.2f,2.3f).sqrMagnitude);
+ }
  [UnityTest] public IEnumerator StreetLoop(){
   Controls c=default;Town.SkipLobby=true; {
    yield return SceneManager.LoadSceneAsync("Prototype_Street");
@@ -15,6 +18,10 @@ public class StreetTest {
    Assert.AreEqual(3,s.cups.Length);Assert.NotNull(s.town);Assert.AreEqual(100,s.town.sim.Cash);var body=s.player.GetComponent<CharacterController>();
    for(int i=0;i<120&&!body.isGrounded;i++)yield return null;
    Assert.True(body.isGrounded,body.transform.position.ToString());
+   // prima il cartone: un passante accetta, si gioca dove si è, poi torna per la sua strada
+   {var cw=s.town.crowd.people.Find(w=>!w.clerk&&!w.inside&&w.body.uniform=="");Assert.NotNull(cw);s.player.Teleport(new Vector3(0,.3f,-20),0);cw.t.position=new Vector3(.4f,0,-18.4f);yield return null;Assert.True(s.Pitch(cw),"cartone");Assert.True(s.Pitched);Assert.False(cw.body.gameObject.activeSelf);
+    c=default;s.player.Read=()=>c;yield return new WaitForSeconds(2);Assert.AreEqual(Phase.PlaceBet,s.game.State);c=new Controls{escape=true};yield return null;c=default;yield return null;Assert.False(s.Pitched);Assert.True(cw.body.gameObject.activeSelf);yield return new WaitForSeconds(1.5f);
+    s.town.Send("win 500");Assert.True(s.town.Send("buy cart"));s.player.Teleport(new Vector3(0,.3f,-4),0);yield return new WaitForSeconds(1);Assert.AreEqual(0,s.Desk.z,.01f);}
    int reads=0;s.player.Read=()=>{reads++;return c;};s.player.transform.rotation=Quaternion.identity;c.move=Vector2.up;yield return null;yield return null;
    yield return new WaitForSeconds(1.2f);
    c=default;yield return null;

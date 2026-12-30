@@ -19,12 +19,14 @@ public static class Tale {
   new Mission{Who=who,Title=title,Task=task,Place=place,Reward=reward,Need=need,Count=count,When=when,Text=task};
  static int Put(Sim s,string venue,params string[] goods)=>goods.Sum(g=>s.Number(Venues.Find(venue),g));
  public const string Rosa="Zia Rosa",Bruni="Ispettrice Bruni",Baron="Il Barone",Gino="Gino il Lesto",Nives="Nives";
+ public const int CartStep=5;
  public static readonly Mission[] Missions={
-  M(Rosa,"Dal fondo","Raccogli 5 lattine in giro","",10,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),
-  M(Rosa,"Mani veloci","Tieni 3 mani ai tre bicchieri nel vicolo","alley",20,3,s=>s.Done("hand"),"Il tavolino di tuo zio è ancora nel vicolo. Mostra il dado, mescola, lasciali guardare. Più gente si ferma, più soldi girano. E ricorda: il banco sorride sempre."),
-  M(Gino,"Il trucco","Vinci 4 mani in totale","alley",30,4,s=>s.Done("won"),"Ti ho visto lavorare, socio. Premi Q al momento giusto e il dado cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente."),
+  M(Rosa,"Dal fondo","Raccogli 5 lattine o sigarette in giro","",10,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),
+  M(Rosa,"Mani veloci","Proponi 3 mani ai passanti: basta un cartone","",20,3,s=>s.Done("hand"),"Tre bicchieri e un dado: tuo zio ha cominciato così, su uno scatolone. Vai dalla gente e proponiti, qualcuno dirà di no. Mostra il dado, mescola, lasciali guardare. E ricorda: il banco sorride sempre."),
+  M(Gino,"Il trucco","Vinci 4 mani in totale","",30,4,s=>s.Done("won"),"Ti ho visto lavorare, socio. Premi Q al momento giusto e il dado cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente."),
   M(Rosa,"Un filo col mondo","Riscatta il telefono dello zio al banco dei pegni","pawn",10,1,s=>Yes(s.HasPhone),"Il telefono di tuo zio è ancora al banco dei pegni. Venticinque dollari e torna in famiglia. Dentro ci sono i numeri di mezza città, e l'altra metà gli deve dei soldi."),
   M(Rosa,"Una notte asciutta","Dormi nella caverna","cave",15,1,s=>s.Done("slept"),"Torna a dormire quando fa buio. Chi lavora stanco si fa beccare. Col sonno si calma anche la voce che gira su di te."),
+  M(Gino,"Il carretto dello zio","Metti da parte $500 e rimetti in sesto il carretto nel vicolo","alley",40,1,s=>Yes(s.Has("cart")),"Socio, basta rincorrere la gente. Nel vicolo c'è il carretto di tuo zio sotto un telo: cinquecento dollari e torna nuovo. Con quello sono loro che vengono da te, e si portano gli amici."),
   M(Rosa,"Panni puliti","Compra la lavanderia","laundry",100,1,s=>Yes(s.Has("laundry")),"La vecchia lavanderia sul Corso è in vendita. Davanti le vecchiette fanno il bucato, dietro… dietro c'è uno sgabuzzino. Tuo zio diceva che ogni impero comincia da uno sgabuzzino."),
   M(Bruni,"Occhi addosso","Compra un caffè al Luna e bevilo dalla barra","cafe",20,1,s=>s.Done("coffee"),"Sono l'ispettrice Bruni. In quel vicolo passa troppa gente contenta quando arriva e troppo poca quando se ne va. La tengo d'occhio. Si rilassi, beva un caffè. Io ne bevo sei."),
   M(Nives,"La porta sul retro","Apri il retro della lavanderia e mettici 2 slot","laundry",200,3,s=>Yes(s.Back(Venues.All[0]))+Math.Min(2,Put(s,"laundry","slot")),"Ciao, sono Nives. Facevo la croupier al Royal, finché il Barone ha deciso che sorridevo troppo ai clienti. Il tuo retro è minuscolo: due slot e una tenda. Ma le slot non dormono, non mangiano e non chiedono ferie."),
@@ -43,25 +45,25 @@ public static class Tale {
   M(Bruni,"Resa dei conti","Batti un agente in borghese con le tue mani","alley",1500,1,s=>s.Done("cop"),"Metto i miei agenti migliori davanti al suo tavolino. Se riesce a ingannare anche loro, le offro io il caffè. Il settimo della giornata."),
   M(Nives,"Luna Rossa","Compra il club a Riva d'Oro","club",2000,1,s=>Yes(s.Has("club")),"Riva d'Oro, viale alto, a due passi dal Royal. Il Club Luna Rossa è in vendita perché il proprietario deve dei soldi al Barone. Prendiamoglielo sotto il naso."),
   M(Nives,"Gira la fortuna","Apri il privé e monta la ruota della fortuna","club",2500,2,s=>Yes(s.Back(Venues.All[4]))+Math.Min(1,Put(s,"club","wheel")),"Quando gira quella ruota si gira tutta la sala. Il Barone la voleva per il Royal. Peccato."),
-  M(Baron,"In cima al viale","Compra il Fortuna Palace","palace",5000,1,s=>Yes(s.Has("palace")),"Tre piani in cima al viale di Borgo Grotta, licenza vera. Lo costruivo per tenervi d'occhio, voi del borgo. Ma lei mi ha svuotato i tavoli e il cantiere costa. Centoquarantamila dollari e non se ne parla più. Suo zio sarebbe insopportabile."),
+  M(Baron,"In cima al viale","Compra il Fortuna Palace","palace",5000,1,s=>Yes(s.Has("palace")),"Tre piani in cima al viale di Borgo Grotta, licenza vera. Lo costruivo per tenervi d'occhio, voi del borgo. Ma lei mi ha svuotato i tavoli e il cantiere costa. Duecentocinquantamila dollari e non se ne parla più. Suo zio sarebbe insopportabile."),
   M(Nives,"Tre piani di luci","Arreda il Palace con 15 pezzi","palace",6000,15,s=>Venues.Goods.Keys.Sum(g=>s.Number(Venues.All[5],g)),"A terra le slot e la ruota, al primo i tavoli, al secondo il poker e la vista. Scegli i colori, il nome sull'insegna, tutto. Niente più tende, niente più retri."),
   M(Nives,"La squadra","Fai lavorare 8 persone al Palace","palace",8000,8,s=>s.Staff.Count(w=>w.Place=="palace"),"Un posto così non si tiene in piedi in due. Croupier, manager, bodyguard: spostali dagli altri locali o assumine di nuovi. E dai un giorno libero a me."),
   M(Baron,"L'ultima mano","Prendi il controllo di 3 quartieri","palace",25000,3,s=>s.Held3(),"Ha la gente, ha la vista, ha persino i miei croupier. Prenda anche i quartieri e la finiamo qui. Suo zio non ha mai capito che non era questione di fortuna: era questione di chi teneva le carte.")};
  /// <summary>Secondarie: compaiono quando hanno senso, al massimo tre alla volta.</summary>
  public static readonly Mission[] Sides={
-  X(Rosa,"Vuoto a rendere","Raccogli 15 lattine","",25,15,s=>s.Done("can")),
+  X(Rosa,"Vuoto a rendere","Raccogli 15 cose da terra","",20,15,s=>s.Done("can")),
   X(Gino,"Due assi e quattro ruote","Compra lo skateboard al banco dei pegni","pawn",20,1,s=>Yes(s.Has("skate")),s=>s.HasPhone),
-  X(Rosa,"Gambe buone","Completa una consegna","",40,1,s=>s.Done("job"),s=>s.HasPhone),
+  X(Rosa,"Gambe buone","Completa una consegna","",15,1,s=>s.Done("job"),s=>s.HasPhone),
   X(Gino,"Serie fortunata","Vinci 3 mani di fila","alley",60,1,s=>s.Done("streak3")),
   X(Rosa,"Un letto vero","Compra il letto per la caverna","cave",60,1,s=>Yes(s.Has("bed1")),s=>s.HasPhone),
   X(Gino,"Ferri del mestiere","Compra il piede di porco ai pegni","pawn",30,1,s=>s.Held("crowbar"),s=>s.HasPhone),
   X(Gino,"Spesa notturna","Svaligia il minimarket dopo la chiusura","market",80,1,s=>s.Done("rob"),s=>s.Held("crowbar")>0),
   X(Rosa,"Dall'altra parte","Attraversa la baia e visita Riva d'Oro","",60,1,s=>s.Done("t_riva"),s=>s.HasPhone),
   X(Gino,"Due ruote","Compra il motorino da Auto Sprint","cars",80,1,s=>Yes(s.Has("Scooter")),s=>s.Has("laundry")),
-  X(Nives,"Sorrisi","Incassa $300 dai curiosi","alley",90,300,s=>s.Done("side"),s=>s.Done("won")>6),
+  X(Nives,"Sorrisi","Incassa $120 dai curiosi","alley",60,120,s=>s.Done("side"),s=>s.Done("won")>6),
   X(Nives,"Fuori di qui","Butta fuori un cliente molesto","",120,1,s=>s.Done("bounce"),s=>s.Back(Venues.All[0])),
   X(Rosa,"A quattro ruote","Compra la tua prima auto","cars",150,1,s=>Yes(s.Car),s=>s.Has("Scooter")),
-  X(Gino,"Dove la porto?","Completa 3 corse in taxi","",200,3,s=>s.Done("taxi"),s=>s.Car),
+  X(Gino,"Dove la porto?","Completa 3 corse in taxi","",90,3,s=>s.Done("taxi"),s=>s.Car),
   X(Nives,"Un tocco di stile","Cambia i colori di un retro","",120,1,s=>s.Done("theme"),s=>s.Back(Venues.All[0])),
   X(Gino,"Prestigio","Nascondi tutto durante una visita della polizia","",400,1,s=>s.Done("hidden"),s=>s.Done("raid")>0),
   X(Rosa,"Alza la voce","Assumi un palo","",150,1,s=>s.Hired("Palo"),s=>s.Has("garage")),
