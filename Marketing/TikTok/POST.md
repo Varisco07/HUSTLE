@@ -9,7 +9,7 @@ A che secondo sparisce il dado? 👀 Scrivilo nei commenti. HUSTLE: parti da zer
 Il dado se ne va durante gli scambi, prima della domanda. Chi trova il momento esatto senza guardare il replay?
 
 **Copertina**
-Il fotogramma a 4,8 secondi ("DOV'È?").
+Il fotogramma a 1,5 secondi ("APRITE UN CASINÒ"): dice subito che gioco è.
 
 **Impostazioni**
 Contenuto promozionale: attivare "Il tuo marchio". Il gioco usa solo denaro virtuale: scriverlo se qualcuno lo chiede.

@@ -12,41 +12,42 @@ FPS, SR, W, H = 24, 44100, 1080, 1920
 BEAT = 60 / 126
 BAR = 4 * BEAT
 GIOCO, REPLAY = 170 / 24, 55 / 24
-S0 = GIOCO + REPLAY
-HIT = S0 + BAR
-M0 = HIT + BAR
-CUT = [('gioco', 0), ('replay', GIOCO), ('stampa', S0)]
-q = M0
-INIZIO = {}
-for nome, lung in (('grotta', 1), ('lavanderia', 2), ('club', 1), ('fuga', 1.5), ('roulette', 1), ('sala', 1), ('finale', 3.5)):
-    CUT.append((nome, q))
-    q += lung * BAR
+# prima si capisce il gioco, poi si gioca: (inquadratura, durata, primo fotogramma)
+SCALETTA = [('sala', BAR, 0), ('fuga', BAR / 2, 0), ('grotta', BAR, 0), ('gioco', GIOCO, 0), ('replay', REPLAY, 0), ('lavanderia', BAR * 2, 0),
+            ('roulette', BAR, 0), ('club', BAR, 0), ('fuga', BAR, 23), ('stampa', BAR * 2, 0), ('finale', BAR * 3.5, 0)]
+CUT, AT, q = [], {}, 0
+for nome, lung, primo in SCALETTA:
+    CUT.append((nome, q, primo))
+    AT['retata' if primo else nome] = q
+    q += lung
 FINE = q
-AT = dict(CUT)
+G, R0, DROP, S0 = AT['gioco'], AT['replay'], AT['lavanderia'], AT['stampa']
+HIT = S0 + BAR
 GIALLO, ROSSO, BIANCO, VERDE = (255, 205, 60), (255, 74, 62), (255, 255, 255), (96, 232, 150)
 a = AT
 # inizio, fine, altezza, corpo, righe (testo, colore), animazione
 SCRITTE = [
-    (.0, 1.05, 285, 118, [('SEGUI', BIANCO), ('IL DADO', GIALLO)], 'pop'),
-    (1.15, 4.25, 235, 84, [('TANTO SBAGLI.', BIANCO)], 'pop'),
-    (4.32, 5.08, 285, 170, [("DOV'È?", GIALLO)], 'pop'),
-    (5.14, 5.98, 285, 118, [('SBAGLIATO!', ROSSO)], 'botta'),
-    (6.12, GIOCO, 285, 108, [('IL BANCO', BIANCO), ('SEI TU.', GIALLO)], 'pop'),
-    (GIOCO + .75, S0, 1560, 74, [('VISTO IL TRUCCO?', GIALLO)], 'pop'),
-    (S0 + .12, HIT - .3, 330, 74, [("C'È CHI STAMPA", (190, 194, 196)), ('SOLDI FALSI.', (190, 194, 196))], 'piatto'),
-    (HIT, HIT + BEAT * 1.5, 330, 118, [('NOI APRIAMO', BIANCO)], 'botta'),
-    (HIT + BEAT * 1.5, M0, 330, 150, [('UN CASINÒ.', GIALLO)], 'botta'),
-    (a['grotta'], a['lavanderia'], 340, 118, [('SI PARTE', BIANCO), ('DA $0', VERDE)], 'botta'),
-    (a['lavanderia'], a['lavanderia'] + BAR, 340, 112, [('FACCIATA', BIANCO), ('PULITA', BIANCO)], 'botta'),
-    (a['lavanderia'] + BAR, a['club'], 340, 112, [('RETRO', BIANCO), ('MOLTO MENO', ROSSO)], 'botta'),
-    (a['club'], a['fuga'], 340, 106, [('SEMPRE PIÙ', BIANCO), ('IN GRANDE', GIALLO)], 'botta'),
-    (a['fuga'], a['fuga'] + BAR * .75, 1500, 150, [('RETATA!', ROSSO)], 'botta'),
-    (a['fuga'] + BAR * .75, a['roulette'], 1450, 96, [('PAGHI O', BIANCO), ('NASCONDI TUTTO?', GIALLO)], 'botta'),
-    (a['roulette'], a['sala'], 340, 112, [('IL BANCO', BIANCO), ('VINCE SEMPRE', GIALLO)], 'botta'),
-    (a['sala'], a['finale'], 340, 112, [('DA SOLO', BIANCO), ('O IN 4', GIALLO)], 'botta'),
+    (0, BEAT * 2, 320, 112, [('TU E', BIANCO), ('3 AMICI', GIALLO)], 'pop'),
+    (BEAT * 2, a['fuga'], 320, 112, [('APRITE', BIANCO), ('UN CASINÒ', GIALLO)], 'botta'),
+    (a['fuga'], a['grotta'], 1480, 160, [('ILLEGALE.', ROSSO)], 'botta'),
+    (a['grotta'], G, 340, 104, [('PARTITE DA', BIANCO), ('UNA GROTTA', GIALLO)], 'botta'),
+    (G, G + 1.05, 285, 108, [('FREGHI', BIANCO), ('I PASSANTI', GIALLO)], 'pop'),
+    (G + 1.12, G + 4.25, 235, 96, [('SEGUI IL DADO', BIANCO)], 'pop'),
+    (G + 4.32, G + 5.08, 285, 170, [("DOV'È?", GIALLO)], 'pop'),
+    (G + 5.14, G + 5.98, 285, 118, [('SBAGLIATO!', ROSSO)], 'botta'),
+    (G + 6.12, R0, 285, 108, [('IL BANCO', BIANCO), ('SEI TU', GIALLO)], 'pop'),
+    (a['lavanderia'], a['lavanderia'] + BAR, 340, 104, [('COMPRI UNA', BIANCO), ('COPERTURA', GIALLO)], 'botta'),
+    (a['lavanderia'] + BAR, a['roulette'], 340, 100, [('NEL RETRO', BIANCO), ('METTI LE SLOT', GIALLO)], 'botta'),
+    (a['roulette'], a['club'], 340, 112, [('ASSUMI', BIANCO), ('I CROUPIER', GIALLO)], 'botta'),
+    (a['club'], a['retata'], 340, 112, [('TI PRENDI', BIANCO), ('LA CITTÀ', GIALLO)], 'botta'),
+    (a['retata'], a['retata'] + BEAT * 1.5, 1480, 150, [('RETATA!', ROSSO)], 'botta'),
+    (a['retata'] + BEAT * 1.5, S0, 1450, 96, [('PAGHI O', BIANCO), ('NASCONDI TUTTO?', GIALLO)], 'botta'),
+    (S0 + .12, HIT - .3, 330, 74, [('GLI ALTRI STAMPANO', (190, 194, 196)), ('SOLDI FALSI.', (190, 194, 196))], 'piatto'),
+    (HIT, HIT + BEAT * 1.5, 330, 150, [('NOI', BIANCO)], 'botta'),
+    (HIT + BEAT * 1.5, a['finale'], 330, 128, [('IL CASINÒ.', GIALLO)], 'botta'),
     (a['finale'] + BEAT * 4, a['finale'] + BEAT * 8, 960, 92, [('PARTI DA ZERO.', BIANCO), ('PRENDITI TUTTO.', GIALLO)], 'botta'),
     (a['finale'] + BEAT * 8, FINE, 940, 100, [('TAGGA I TUOI', BIANCO), ('3 SOCI', GIALLO)], 'botta')]
-CASSA = [(a['grotta'], 0, 0), (a['lavanderia'], 0, 0), (a['lavanderia'] + BAR * 1.1, 0, 2200), (a['club'], 2200, 40000), (a['fuga'], 40000, 31500), (a['roulette'], 31500, 98000), (a['sala'], 98000, 140000), (a['finale'], 140000, 140000)]
+CASSA = [(a['grotta'], 0, 0), (G, None, 0), (G + 6.15, 0, 60), (R0, None, 0), (DROP, 400, 0), (DROP + BAR * 1.05, 0, 2200), (a['roulette'], 2200, 9500), (a['club'], 9500, 60000), (a['retata'], 60000, 48000), (S0, None, 0)]
 
 
 def suono(nome):
@@ -88,40 +89,40 @@ def audio(path):
     for i in range(int(4.3 / BEAT * 2)):
         t = i * BEAT / 2
         if i % 2 == 0:
-            put(mus, t, z.bass([38, 41, 43, 44, 45, 44, 43, 41][i // 2 % 8], .4, 1), .85)
-            put(mus, t, z.kick(1), .5)
-        put(mus, t, z.hat(1.2), .5 if i % 2 else .9)
+            put(mus, G + t, z.bass([38, 41, 43, 44, 45, 44, 43, 41][i // 2 % 8], .4, 1), .85)
+            put(mus, G + t, z.kick(1), .5)
+        put(mus, G + t, z.hat(1.2), .5 if i % 2 else .9)
         if i % 4 == 2:
-            put(mus, t, z.snare(.7, True), .5)
+            put(mus, G + t, z.snare(.7, True), .5)
     for i in range(12):
-        put(mus, 3.2 + 1.1 * (i / 12) ** .8, z.snare(.25 + i * .05), .5)
+        put(mus, G + 3.2 + 1.1 * (i / 12) ** .8, z.snare(.25 + i * .05), .5)
     for i, t in enumerate((4.35, 4.6, 4.85)):
-        fx('tocco', t, 1.6)
-        put(mus, t, z.kick(1), .9)
+        fx('tocco', G + t, 1.6)
+        put(mus, G + t, z.kick(1), .9)
     # il gioco
     sw = [1.05, 1.52, 1.96, 2.38, 2.78, 3.17, 3.57, 3.96]
-    fx('dado', .1, .8)
-    fx('bicchiere', .84, 1.1)
+    fx('dado', G + .1, .8)
+    fx('bicchiere', G + .84, 1.1)
     for i, t in enumerate(sw):
-        fx('striscio', t, 1.0, -.3 if i % 2 else .3, 1.1 + i * .05)
-        fx('bicchiere', t + .3, .4, .3 if i % 2 else -.3, 1.2)
-    fx('giro_folla', 0, .30)
+        fx('striscio', G + t, 1.0, -.3 if i % 2 else .3, 1.1 + i * .05)
+        fx('bicchiere', G + t + .3, .4, .3 if i % 2 else -.3, 1.2)
+    fx('giro_folla', G + 0, .30)
     cache['giro_folla'] = cache['giro_folla'][:, :int(SR * 7)]
-    fx('bicchiere', 5.08, .9)
-    fx('sconfitta', 5.15, .9)
-    fx('delusione', 5.2, .7)
-    fx('bicchiere', 6.03, .9)
-    fx('vittoria', 6.12, .8)
-    fx('cassa', 6.2, .8)
-    fx('esulta', 6.1, .8)
+    fx('bicchiere', G + 5.08, .9)
+    fx('sconfitta', G + 5.15, .9)
+    fx('delusione', G + 5.2, .7)
+    fx('bicchiere', G + 6.03, .9)
+    fx('vittoria', G + 6.12, .8)
+    fx('cassa', G + 6.2, .8)
+    fx('esulta', G + 6.1, .8)
     # replay: nastro che rallenta
     t = np.arange(int(SR * REPLAY)) / SR
     drone = sum(np.sin(2 * np.pi * f * t + k) for k, f in enumerate((55, 55.4, 82.5, 110.3))) * .08 * np.minimum(1, t * 6)
-    put(mus, GIOCO, drone * np.minimum(1, (REPLAY - t) * 8), 1.2)
-    fx('striscio', GIOCO + .1, 1, 0, .45)
-    fx('striscio', GIOCO + .85, 1.2, .2, .35)
-    fx('dado', GIOCO + .95, 1.3, 0, .5)
-    fx('livello', GIOCO + 1.15, .5)
+    put(mus, R0, drone * np.minimum(1, (REPLAY - t) * 8), 1.2)
+    fx('striscio', R0 + .1, 1, 0, .45)
+    fx('striscio', R0 + .85, 1.2, .2, .35)
+    fx('dado', R0 + .95, 1.3, 0, .5)
+    fx('livello', R0 + 1.15, .5)
     # la stampante degli altri: motorino e due note tristi, poi il vuoto
     t = np.arange(int(SR * (BAR - .30))) / SR
     mot = np.sign(np.sin(2 * np.pi * 47 * t)) * .05 + z.band(rng.standard_normal(len(t)), 500, 2600) * .10 * (np.sin(2 * np.pi * 3.85 * t) > 0)
@@ -135,49 +136,58 @@ def audio(path):
     boom = np.sin(2 * np.pi * (38 * k + 7 * (1 - np.exp(-k * 22)))) * np.exp(-k * 3.6) + z.lowpass(rng.standard_normal(len(k)), 1800) * np.exp(-k * 16) * .8
     put(mix, HIT, boom, 1.0)
     fx('urto', HIT, 1.2, 0, .6)
-    # il pezzo: lo swing del casino' del gioco con cassa dritta e basso
+    # il pezzo: lo swing del casino' del gioco con cassa dritta e basso, in tre riprese
     swing = suono('musica_casino')
-    parte = int(8 * BAR * SR)
-    lun = int((FINE - HIT) * SR)
-    giro = np.concatenate([swing[:, :4 * int(BAR * SR)], swing[:, parte:parte + lun]], 1)[:, :lun]
-    put(mus, HIT, giro, .72)
     pompa = np.ones(mus.shape[1])
-    battute = int(round((FINE - HIT) / BEAT))
-    radici = [34, 31, 36, 29] + [39, 40, 41, 43, 36, 29, 34, 34]
-    for b in range(battute):
-        t = HIT + b * BEAT
-        pieno = not (AT['fuga'] - BEAT <= t < AT['fuga'] - .01)
-        r = radici[b // 4 % len(radici)]
-        if pieno:
+    radici = [34, 31, 36, 29, 34, 31, 36, 29, 39, 40, 41, 43, 36, 29, 34, 34]
+
+    def ripresa(da, al, battuta):
+        lun, i0 = int((al - da) * SR), int(battuta * BAR * SR)
+        y = swing[:, i0:i0 + lun].copy()
+        y[:, -400:] *= np.linspace(1, 0, 400)
+        put(mus, da, y, .72)
+        for b in range(int(round((al - da) / BEAT))):
+            t, r = da + b * BEAT, radici[(battuta + b // 4) % 16]
             put(mix, t, z.kick(1.1), .75)
             i = int(t * SR)
             e = np.arange(int(SR * .2)) / (SR * .2)
             pompa[i:i + len(e)] = np.minimum(pompa[i:i + len(e)], .45 + .55 * e)
-        put(mus, t + BEAT * .5, z.hat(1.6, True), .8)
-        if b % 2:
-            put(mus, t, z.snare(1.1), .7)
-            put(mus, t + .012, z.snare(.8), .4)
-        s = np.arange(int(SR * BEAT * .42)) / SR
-        f = z.hz(r + 12)
-        onda = sum(np.sin(2 * np.pi * f * h * s) / h for h in range(1, 9)) * np.exp(-s * 4) * np.minimum(1, s * 200) * np.minimum(1, (BEAT * .42 - s) * 80)
-        put(mus, t + BEAT * .5, onda, .34)
-        put(mus, t + BEAT * .75, onda, .2)
-    for nome, t in CUT[3:]:
+            put(mus, t + BEAT * .5, z.hat(1.6, True), .8 if (b + 1) * BEAT < al - da - .01 else .3)
+            if b % 2:
+                put(mus, t, z.snare(1.1), .7)
+                put(mus, t + .012, z.snare(.8), .4)
+            s = np.arange(int(SR * BEAT * .42)) / SR
+            f = z.hz(r + 12)
+            onda = sum(np.sin(2 * np.pi * f * h * s) / h for h in range(1, 9)) * np.exp(-s * 4) * np.minimum(1, s * 200) * np.minimum(1, (BEAT * .42 - s) * 80)
+            put(mus, t + BEAT * .5, onda, .34)
+            put(mus, t + BEAT * .75, onda, .2)
+    ripresa(0, a['grotta'], 0)
+    ripresa(DROP, S0, 0)
+    ripresa(HIT, FINE, 8)
+    put(mix, 0, boom, .6)
+    put(mix, DROP, boom, .8)
+    for nome, t, _ in CUT[1:]:
         put(mix, t - .16, z.highpass(rng.standard_normal(int(SR * .2)), 2500) * np.linspace(0, 1, int(SR * .2)) ** 2, .16)
+    # la grotta: gocce e contrabbasso solo
+    for i in range(4):
+        put(mus, a['grotta'] + i * BEAT, z.bass([38, 36, 33, 31][i], .4, 1), .9)
+    cache['sirena2'] = suono('sirena')[:, :int(SR * 1.9)]
+    cache['sirena1'] = cache['sirena2'][:, :int(SR * .95)]
+    fx('sirena1', a['fuga'], .6)
     fx('giro_goccia', a['grotta'], .5)
     fx('porta', a['lavanderia'] + .85, .8)
     fx('slot', a['lavanderia'] + BAR * 1.05, .75)
     for i in range(7):
         fx('moneta', a['lavanderia'] + BAR * 1.15 + i * .2, .4, (-1) ** i * .4, 1 + i * .05)
     fx('esulta', a['club'], .5)
-    fx('sirena', a['fuga'], .75)
-    fx('frenata', a['fuga'] + .1, .6)
-    fx('clacson', a['fuga'] + BAR * .75, .5)
+    fx('sirena2', a['retata'], .75)
+    fx('frenata', a['retata'] + .1, .6)
     cache['roulette'] = np.array([z.lowpass(c, 4200) for c in suono('roulette')])[:, :int(SR * 1.9)]
     fx('roulette', a['roulette'] - .1, .4)
     fx('cassa', a['roulette'] + 2 * BEAT, .8)
     fx('esulta', a['roulette'] + 2 * BEAT, .6)
     fx('esulta', a['sala'], .4)
+    fx('cassa', DROP + .1, .6)
     for i in range(6):
         fx('tocco', a['finale'] + i * BEAT / 2, 1.8, (i - 2.5) * .2, .7 + i * .06)
     fx('missione', a['finale'] + 3 * BEAT, .6)
@@ -234,9 +244,9 @@ def incolla(img, el, cx, cy, s=1, rot=0, alfa=1):
 
 def quadro(cartella, f):
     t = f / FPS
-    i = max(j for j, (_, s) in enumerate(CUT) if round(s * FPS) <= f)
-    nome, s = CUT[i]
-    k = f - round(s * FPS)
+    i = max(j for j, c in enumerate(CUT) if round(c[1] * FPS) <= f)
+    nome, s, primo = CUT[i]
+    k = f - round(s * FPS) + primo
     files = quadro.lista.setdefault(nome, sorted((cartella / nome).glob('*.jpg')))
     im = Image.open(files[min(k, len(files) - 1)]).convert('RGB').resize((W, H), Image.LANCZOS)
     im = im.filter(ImageFilter.UnsharpMask(2.2, 70, 2))
@@ -247,8 +257,8 @@ def quadro(cartella, f):
     if nome in ('finale', 'club'):
         im = ImageEnhance.Brightness(im).enhance(1.18)
     # colpo di zoom a ogni taglio, dentro il pezzo
-    if t >= HIT:
-        z = 1 + .055 * m.exp(-(t - s if nome != 'stampa' else t - HIT) * 11) + .012 * m.exp(-((t - HIT) % BEAT) * 12)
+    if t < G or t >= DROP and not S0 <= t < HIT:
+        z = 1 + .055 * m.exp(-(t - s if nome != 'stampa' else t - HIT) * 11) + .012 * m.exp(-((t if t < G else t - DROP) % BEAT) * 12)
         w, h = W / z, H / z
         im = im.resize((W, H), Image.BICUBIC, box=((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2))
         lampo = .55 * m.exp(-(t - s if nome != 'stampa' else t - HIT) * 22)
@@ -259,19 +269,26 @@ def quadro(cartella, f):
         d.rectangle((0, 0, W, 150), fill=(0, 0, 0)), d.rectangle((0, H - 150, W, H), fill=(0, 0, 0))
         if k % 12 < 8:
             d.ellipse((90, 222, 130, 262), fill=ROSSO)
+        # il comando vero del gioco
+        giu = 10 if .75 < t - s < 1.15 else 0
+        d.rounded_rectangle((300, 1462, 440, 1602), 26, fill=(120, 120, 128))
+        d.rounded_rectangle((300, 1444 + giu, 440, 1584 + giu), 26, fill=GIALLO if giu else BIANCO, outline=(16, 12, 20), width=7)
+        d.text((370, 1512 + giu), 'Q', font=font(84), anchor='mm', fill=(16, 12, 20))
+        d.text((474, 1520), 'SPOSTI', font=font(64), anchor='ls', fill=BIANCO, stroke_width=8, stroke_fill=(16, 12, 20))
+        d.text((474, 1592), 'IL DADO', font=font(64), anchor='ls', fill=GIALLO, stroke_width=8, stroke_fill=(16, 12, 20))
         d.text((150, 242), 'REPLAY  x0,15', font=font(48), anchor='lm', fill=BIANCO, stroke_width=6, stroke_fill=(16, 12, 20))
-    if 4.32 <= t < 5.08:
+    if G + 4.32 <= t < G + 5.08:
         for j, x in enumerate((.152, .493, .84)):
-            r = 46 * min(1, (t - 4.30 - j * .07) * 14)
+            r = 46 * min(1, (t - G - 4.30 - j * .07) * 14)
             if r > 4:
                 cx, cy = x * W, 1535
                 d.ellipse((cx - r - 7, cy - r - 7, cx + r + 7, cy + r + 7), fill=(16, 12, 20)), d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=GIALLO)
                 d.text((cx, cy - 2), str(j + 1), font=font(max(8, int(r * 1.15))), anchor='mm', fill=(16, 12, 20))
-    if CASSA[0][0] <= t < a['finale']:
-        s, v0, v1 = [c for c in CASSA if c[0] <= t][-1]
+    s, v0, v1 = ([c for c in CASSA if c[0] <= t] or [(0, None, 0)])[-1]
+    if v0 is not None:
         v = v0 + (v1 - v0) * min(1, (t - s) / (BAR * .7)) ** .6
         testo = '$' + f'{int(v):,}'.replace(',', '.')
-        y = 1290 if nome == 'fuga' else 1500
+        y = 1290 if nome == 'fuga' else 1640 if nome == 'gioco' else 1500
         fo = font(64)
         w = fo.getlength(testo) / 2 + 44
         d.rounded_rectangle((W / 2 - w, y - 54, W / 2 + w, y + 54), 54, fill=(16, 12, 20))
