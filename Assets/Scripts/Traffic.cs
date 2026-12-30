@@ -18,7 +18,7 @@ public class Traffic:MonoBehaviour {
  readonly Dictionary<Transform,Vector3> last=new Dictionary<Transform,Vector3>();
  readonly List<(Layout.Signal data,Renderer view,int[] slots,int state)> lights=new List<(Layout.Signal,Renderer,int[],int)>();
  Material[] lit=new Material[3],dark=new Material[3];
- City city;Transform me;float grace,ear;AudioSource voice;AudioClip skid,horn,thump;
+ City city;Transform me;float grace,ear;
  public static Car Dress(City city,string model,Transform parent,string paint){
   var f=frame[model];var root=new GameObject(model).transform;root.SetParent(parent,false);
   var shell=city.Spawn(model,root,Vector3.zero,0,1,paint).transform;
@@ -45,16 +45,7 @@ public class Traffic:MonoBehaviour {
    }
   }
   Signals();
-  voice=gameObject.AddComponent<AudioSource>();voice.spatialBlend=0;
-  skid=Sound("Frenata",.75f,(t,r)=>(Mathf.Sin(t*5200+Mathf.Sin(t*190)*3)*.35f+r*.4f)*Mathf.Exp(-t*2.6f)*.5f);
-  horn=Sound("Clacson",.5f,(t,r)=>(Mathf.Sign(Mathf.Sin(t*2640))+Mathf.Sign(Mathf.Sin(t*3320)))*.09f*Mathf.Clamp01(t*60)*Mathf.Clamp01((.5f-t)*30));
-  thump=Sound("Urto",.4f,(t,r)=>(Mathf.Sin(t*420*Mathf.Exp(-t*7))+r*.5f)*Mathf.Exp(-t*13)*.9f);
  }
- static AudioClip Sound(string name,float seconds,System.Func<float,float,float> wave){
-  var d=new float[(int)(22050*seconds)];var r=new System.Random(3);for(int i=0;i<d.Length;i++)d[i]=wave(i/22050f,(float)r.NextDouble()*2-1);
-  var c=AudioClip.Create(name,d.Length,1,22050,false);c.SetData(d,0);return c;
- }
- void Say(AudioClip c,Vector3 p,float volume){float d=(p-me.position).magnitude;if(d<45)voice.PlayOneShot(c,volume*Mathf.Clamp01(1.15f-d/45));}
  void Signals(){
   string[] keys={"SignalRed","SignalAmber","SignalGreen"};
   for(int i=0;i<3;i++){lit[i]=city.Mat(keys[i]);dark[i]=new Material(lit[i]);dark[i].SetColor("_EmissionColor",Color.black);dark[i].SetColor("_BaseColor",lit[i].GetColor("_BaseColor")*.16f);}
@@ -92,11 +83,11 @@ public class Traffic:MonoBehaviour {
   ear-=dt;
   foreach(var c in cars){
    Pose(c,dt);
-   if(c.unit.Panic>.95f&&!c.skid){c.skid=true;Say(skid,c.unit.Position,.75f);Say(horn,c.unit.Position,.4f);}else if(c.unit.Panic<.1f)c.skid=false;
-   if(c.unit.Honk&&ear<0){ear=1.2f;Say(horn,c.unit.Position,.5f);}
+   if(c.unit.Panic>.95f&&!c.skid){c.skid=true;Sound.At("frenata",c.unit.Position,me.position,.8f);Sound.At("clacson",c.unit.Position,me.position,.5f);}else if(c.unit.Panic<.1f)c.skid=false;
+   if(c.unit.Honk&&ear<0){ear=1.2f;Sound.At("clacson",c.unit.Position,me.position,.6f);}
   }
   grace-=dt;
-  if(grace<0&&me.gameObject.activeInHierarchy){var hit=flow.Striking(me.position);if(hit!=null){grace=2.5f;Say(thump,hit.Position,1);struck?.Invoke(hit.Forward,hit.Speed);hit.Speed=0;hit.Panic=1;}}
+  if(grace<0&&me.gameObject.activeInHierarchy){var hit=flow.Striking(me.position);if(hit!=null){grace=2.5f;struck?.Invoke(hit.Forward,hit.Speed);hit.Speed=0;hit.Panic=1;}}
   for(int i=0;i<lights.Count;i++){
    var (s,view,slots,state)=lights[i];int now=flow.Light(s.cross,s.phase);if(now==state)continue;
    var m=view.sharedMaterials;for(int k=0;k<3;k++)m[slots[k]]=k==now?lit[k]:dark[k];view.sharedMaterials=m;lights[i]=(s,view,slots,now);

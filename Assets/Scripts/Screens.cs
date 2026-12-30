@@ -34,6 +34,21 @@ public static class Screens {
   if(m==null)return;Ui.Diamond(42,132,6,Ui.Gold);Ui.Text(60,116,m.Title,18,Ui.Gold,true);Ui.Text(60,141,m.Task,16,Ui.Ivory);
   if(m.Need>1){Ui.Bar(60,176,150,5,progress/(float)m.Need,Ui.Gold);Ui.Text(220,163,progress.ToString("N0",System.Globalization.CultureInfo.InvariantCulture).Replace(',','.')+" / "+m.Need.ToString("N0",System.Globalization.CultureInfo.InvariantCulture).Replace(',','.'),13,Ui.Soft,true);}
  }
+ public static void Errand(string text,float part){var c=(Color)new Color32(96,214,232,255);Ui.Diamond(42,208,6,c);Ui.Text(60,192,text,17,c,true);if(part<1)Ui.Bar(60,224,190,5,part,part<.25f?Ui.Loss:c);}
+ /// <summary>Livello ed esperienza, sotto la barra oggetti.</summary>
+ public static void Growth(Sim sim,float age){
+  float w=417,x=Ui.W/2-w/2,y=Ui.H-14;int l=sim.Level;float a=Sim.Need(l),b=Sim.Need(l+1);Ui.Bar(x,y,w,5,(sim.Xp-a)/(b-a),Ui.Gold);Ui.Panel(x-46,y-15,38,26,Ui.Ink,13);Ui.Text(x-46,y-17,l.ToString(),16,Ui.Gold,true,TextAnchor.MiddleCenter,38);
+  if(sim.Points>0)Ui.Text(x+w+12,y-15,sim.Points+(sim.Points>1?" talenti":" talento")+" da scegliere",14,Ui.Gold,true);
+  if(age<3.4f){float k=Mathf.Clamp01(age*4)*Mathf.Clamp01((3.4f-age)*2);Ui.Veil(Ui.W/2-360,Ui.H*.56f,720,240,.7f*k);Ui.Text(Ui.W/2-400,Ui.H*.62f,"Livello "+l,40,Ui.A(Ui.Gold,k),true,TextAnchor.MiddleCenter,800);Ui.Text(Ui.W/2-400,Ui.H*.62f+52,sim.Title,20,Ui.A(Ui.Ivory,k),true,TextAnchor.MiddleCenter,800);}
+ }
+ /// <summary>Titoli di coda della storia, poi si continua a giocare.</summary>
+ public static void Finale(Sim s,float age){
+  float a=Mathf.Clamp01(age*.7f)*Mathf.Clamp01((22-age)*.8f);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.03f,.03f,.05f,.93f*a),0);float c=Ui.W/2-500;
+  void Say(float at,float y,string t,int size,Color tone,bool strong=true){float k=Mathf.Clamp01((age-at)*.9f)*a;Ui.Text(c,y,t,size,Ui.A(tone,k),strong,TextAnchor.MiddleCenter,1000);}
+  Say(1,Ui.H*.2f,"Siete il banco",74,Ui.Ivory);Say(3,Ui.H*.2f+104,"Il Barone posa le chiavi del Royal sul tavolo dello zio e, per la prima volta, perde sorridendo.",19,Ui.Soft);
+  Say(6,Ui.H*.46f,s.Day+(s.Day==1?" giorno   ·":" giorni   ·")+"    "+s.Done("won")+" mani vinte   ·   "+Ui.Money(s.Earned)+" incassati",24,Ui.Gold);Say(8,Ui.H*.46f+44,s.Done("can")+" lattine raccolte, "+s.Done("coffee")+" caffè, "+s.Done("caught")+" figuracce",18,Ui.Soft);
+  Say(11,Ui.H*.66f,"«Te l'avevo detto che gocciolava.»",24,Ui.Ivory);Say(11.6f,Ui.H*.66f+40,"Zia Rosa",16,Ui.Soft);Say(15,Ui.H*.84f,"La città resta aperta. Buon divertimento.",18,Ui.Gold);
+ }
  public static readonly string[] SlotNames={"Kit del banco","Caffè da asporto","Piede di porco","Tagliavetro","Refurtiva","Chiavi dell'auto"};
  /// <summary>Barra oggetti in basso al centro.</summary>
  public static void Belt(Sim sim,int selected,float age){

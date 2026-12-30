@@ -1,3 +1,13 @@
+# HUSTLE 0.6 | Un gioco da tenere
+Analisi con bot su 200 partite della 0.5: storia finita in meno di due ore, clienti equivalenti (65-71% di mani vinte), nessuna crescita. Interventi:
+- Profondità | Fate.cs. Livelli e 8 talenti, 3 sfide al giorno, 10 notizie con effetti, 14 imprevisti a due vie, 6 quartieri a 3 livelli contesi dal Barone, 24 traguardi. Storia da 20 missioni con finale. Mediana del bot circa 6 ore.
+- Clienti | Memoria, attenzione e rischio distinti per tipo. L'agente in borghese scopre il trucco più spesso degli altri. S chiama un altro cliente, serie di vittorie.
+- Lavoretti | Errands.cs, consegne e corse in taxi a tempo con mancia.
+- Audio | Tools/Audio/score.py. Quattro brani e oltre trenta effetti originali, Sound.cs con dissolvenze per luogo e ora.
+- Atmosfera | Life.cs con piccioni, monete, fasci sul Royal, segnali. Battute dei passanti. Vicolo rifatto con quattro palazzetti e acciottolato, vetri alle vetrine.
+- Verificato | Compilazione DLL 6000.6.12f1, 38 test logici, percorsi, riferimenti a suoni, modelli, icone e materiali. **Non ancora aperta in Unity.**
+- Da verificare | PlayMode, volumi della musica, trasparenze di Pane e Beam, prestazioni con i nuovi modelli.
+
 # HUSTLE 0.5 | Storia, telefono, traffico vero
 Primo avvio in Unity 6000.6.12f1 riuscito con la 0.4 (schermate dell'utente). La 0.5 **non è ancora stata aperta in Unity**.
 - Corretto | Asfalto, pavimento della caverna e montagne avevano facce rovesciate e in Unity non si vedevano. city04.py ora si ferma se succede di nuovo. Colore del testo falsato in spazio lineare.

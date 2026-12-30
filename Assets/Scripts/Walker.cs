@@ -28,7 +28,7 @@ public class Walker : MonoBehaviour {
  float down=-1;Vector3 shove;
  public bool Down=>down>=0;
  /// <summary>Urto: il giocatore viene spinto via, cade e si rialza.</summary>
- public void Knock(Vector3 push){if(down>=0||busy||seated)return;down=0;shove=push;velocity=Vector3.zero;sound?.Invoke(8);}
+ public void Knock(Vector3 push){if(down>=0||busy||seated)return;down=0;shove=push;velocity=Vector3.zero;sound?.Invoke(10);}
  bool Tumble(float dt){
   if(down<0)return false;down+=dt;shove=Vector3.Lerp(shove,Vector3.zero,1-Mathf.Exp(-3.2f*dt));body.height=1.16f;body.center=Vector3.up*.58f;
   body.Move((shove+Vector3.down*4)*dt);float fall=Mathf.SmoothStep(0,1,down*3.4f)*(1-Mathf.SmoothStep(0,1,(down-1.25f)*1.7f));

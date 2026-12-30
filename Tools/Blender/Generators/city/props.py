@@ -1092,6 +1092,168 @@ def Chandelier():
 
 
 @prop
+def Coin():
+    M = Mesh('Coin')
+    M.cyl((-.0, -.008, 0), (0, .008, 0), .085, 'Gold', n=22)
+    M.lathe((0, -.011, 0), [(.07, 0), (.088, 0), (.088, .022), (.07, .022)], 'Gold', 22)
+    return M
+
+
+@prop
+def Bill():
+    M = Mesh('Bill')
+    g = [[(-.11 + i * .044, .012 * m.sin(i * 1.3), -.05 + j * .1) for i in range(6)] for j in range(2)]
+    M.sheet(g, 'Green', True)
+    M.sheet(g, 'Green', True, flip=True)
+    return M
+
+
+@prop
+def Pigeon():
+    M = Mesh('Pigeon')
+    M.ball((0, .13, 0), (.062, .065, .115), 'StoneDark', 14, 10)
+    M.ball((0, .19, .085), (.036, .055, .036), 'Teal', 12, 8)
+    M.ball((0, .245, .1), (.034, .034, .04), 'StoneDark', 12, 8)
+    M.cyl((0, .242, .13), (0, .236, .165), .009, 'Paper', .002, 6)
+    M.prism([(-.035, -.1), (.035, -.1), (.055, -.21), (-.055, -.21)], .125, .14, 'Iron')
+    for s in (-1, 1):
+        M.ball((s * .029, .25, .112), .007, 'Orange', 6, 4)
+        M.cyl((s * .025, 0, .01), (s * .025, .08, 0), .006, 'Orange', n=5)
+    return M
+
+
+@prop
+def PigeonWing():
+    """Perno sul corpo, ala verso +x."""
+    M = Mesh('PigeonWing')
+    M.prism([(0, .06), (.12, .075), (.23, .02), (.2, -.05), (.1, -.09), (0, -.08)], -.006, .006, 'Stone')
+    M.prism([(.12, .03), (.23, .015), (.2, -.05), (.11, -.085)], .006, .009, 'Iron')
+    return M
+
+
+@prop
+def Clothesline():
+    M = Mesh('Clothesline')
+    w = 10
+    f = lambda x: -.5 * (1 - (2 * x / w) ** 2)
+    M.tube([(-w / 2 + i * w / 16, f(-w / 2 + i * w / 16), 0) for i in range(17)], .008, 'White', 5)
+    r = random.Random(4)
+    for i in range(9):
+        x = -3.7 + i * .92
+        c = ['FabricRed', 'FabricCream', 'FabricBlue', 'White', 'FabricGreen', 'Yellow'][i % 6]
+        y = f(x)
+        k = r.uniform(.5, .8)
+        if i % 3 == 0:
+            M.prism([(x - .22, y), (x - .34, y - .16), (x - .24, y - .22), (x - .2, y - .16), (x - .2, y - k), (x + .2, y - k), (x + .2, y - .16), (x + .24, y - .22), (x + .34, y - .16), (x + .22, y)], -.012, .012, c, 'z')
+        elif i % 3 == 1:
+            M.prism([(x - .3, y), (x + .3, y), (x + .28, y - k), (x - .3, y - k - .05)], -.01, .01, c, 'z')
+        else:
+            for q in (-.1, .1):
+                M.prism([(x + q - .05, y), (x + q + .05, y), (x + q + .05, y - .3), (x + q + .12, y - .38), (x + q - .04, y - .4)], -.01, .01, c, 'z')
+    return M
+
+
+@prop
+def Ivy():
+    """Rampicante da appoggiare a una parete rivolta a -z."""
+    M = Mesh('Ivy')
+    r = random.Random(9)
+    for i in range(5):
+        x = -1 + i * .5
+        p = [(x + .12 * m.sin(j * 1.4 + i), j * .55, -.03) for j in range(3 + i % 3 + 2)]
+        M.tube(p, .014, 'Bark', 5)
+        for a in p:
+            for k in range(6):
+                M.ball((a[0] + r.uniform(-.24, .24), a[1] + r.uniform(-.28, .28), -.05 - r.random() * .05), (.085, .075, .03), ['Leaf0', 'Leaf2', 'Leaf1'][k % 3], 6, 4)
+    return M
+
+
+@prop
+def Posters():
+    M = Mesh('Posters')
+    for i, (c, s, a) in enumerate((('Red', 'STASERA\nBOXE', 3), ('Cream', 'CIRCO\nORFEI', -4), ('Teal', 'GRAN\nBALLO', 2), ('Yellow', 'LOTTO\n$1000', -2))):
+        with M.at(-1.05 + i * .7, .06 * (i % 2), 0):
+            M.box((0, 0, 0), (.58, .84, .012), c, tilt=(0, a))
+            M.text(s, (0, .12, -.012), .15, 'Black' if c in ('Cream', 'Yellow') else 'White', .006)
+            M.cyl((0, -.24, -.004), (0, -.24, -.012), .11, 'White' if c == 'Red' else 'Red', n=20)
+    return M
+
+
+@prop
+def Graffiti():
+    M = Mesh('Graffiti')
+    M.text('IL BANCO', (0, .3, 0), .78, 'NeonPink', .008)
+    M.text('RIDE SEMPRE', (.1, -.36, 0), .5, 'Teal', .008)
+    for i in range(5):
+        M.cyl((-1.3 + i * .6, -.62, 0), (-1.3 + i * .6, -.85 - .1 * (i % 3), 0), .012, 'Teal', n=5)
+    M.tube([(-1.75, .85, 0), (-1.45, 1.15, 0), (-1.2, .8, 0), (-.95, 1.15, 0), (-.65, .85, 0), (-1.75, .85, 0)], .03, 'Yellow', 5)
+    return M
+
+
+@prop
+def Bicycle():
+    M = Mesh('Bicycle')
+    for z in (-.52, .52):
+        M.tube([(0, .33 + .32 * m.sin(i * TAU / 24), z + .32 * m.cos(i * TAU / 24)) for i in range(25)], .018, 'Rubber', 7)
+        for i in range(8):
+            a = i * TAU / 8
+            M.cyl((0, .33, z), (0, .33 + .31 * m.sin(a), z + .31 * m.cos(a)), .003, 'Chrome', n=4)
+    for a, b in (((0, .33, -.52), (0, .36, -.05)), ((0, .33, -.52), (0, .78, -.18)), ((0, .36, -.05), (0, .8, -.2)), ((0, .36, -.05), (0, .74, .36)), ((0, .72, -.17), (0, .78, .35)), ((0, .33, .52), (0, .95, .33))):
+        M.cyl(a, b, .018, 'Teal', n=8)
+    M.ball((0, .86, -.22), (.07, .035, .13), 'Leather', 12, 7)
+    M.tube([(-.26, .98, .22), (-.14, 1.0, .33), (.14, 1.0, .33), (.26, .98, .22)], .014, 'Chrome', 7)
+    M.box((0, .86, .5), (.3, .2, .24), 'WoodPale', .02)
+    return M
+
+
+@prop
+def Boat():
+    """Barchetta di carta gigante: scultura del parco."""
+    M = Mesh('Boat')
+    M.loft([[(x * a, y, z * b) for x, z in ((1.6, 0), (.4, .5), (-.4, .5), (-1.6, 0), (-.4, -.5), (.4, -.5))] for y, a, b in ((0, .55, .5), (.75, 1, 1), (.78, .96, .92))], 'White', False)
+    M.prism([(-.8, .7), (.8, .7), (0, 2.1)], -.06, .06, 'Cream', 'z')
+    M.lathe((0, -.4, 0), [(1.1, 0), (1, .4)], 'StoneDark', 24)
+    M.solid((0, .5, 0), (2.6, 1.4, 1))
+    return M
+
+
+@prop
+def Beacon():
+    """Segnale di missione: anello a terra e freccia sospesa."""
+    M = Mesh('Beacon')
+    M.lathe((0, .02, 0), [(.62, 0), (.74, 0), (.74, .05), (.62, .05), (.62, 0)], 'NeonGold', 36)
+    return M
+
+
+@prop
+def Arrow():
+    M = Mesh('Arrow')
+    M.lathe((0, 0, 0), [(.01, 0), (.26, .36), (.1, .36), (.1, .74), (.01, .75)], 'NeonGold', 4)
+    return M
+
+
+@prop
+def Beam():
+    """Fascio dei proiettori, dal vertice verso +y."""
+    M = Mesh('Beam')
+    n = 20
+    for a, b in ((0, 60),):
+        ring = lambda y, r: [(r * m.cos(i * TAU / n), y, r * m.sin(i * TAU / n)) for i in range(n + 1)]
+        M.sheet([ring(a, .35), ring(b, 5.2)], 'Beam', True)
+        M.sheet([ring(a, .35), ring(b, 5.2)], 'Beam', True, flip=True)
+    return M
+
+
+@prop
+def Parcel2():
+    M = Mesh('Parcel2')
+    M.box((0, .17, 0), (.5, .34, .38), 'WoodPale', .02)
+    M.box((0, .17, 0), (.07, .35, .39), 'Red', .004)
+    M.box((0, .17, 0), (.51, .35, .07), 'Red', .004)
+    return M
+
+
+@prop
 def Jukebox():
     M = Mesh('Jukebox')
     M.prism(arch(0, 0, 1, 1.62, 16), -.32, .3, 'WoodDark', 'z')

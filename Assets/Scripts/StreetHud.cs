@@ -17,6 +17,11 @@ public partial class Street {
   Ui.Text(w-420,88,"Attenzione",13,Ui.Soft,false,TextAnchor.MiddleRight,220);Ui.Bar(w-188,98,154,6,npc.suspicion,npc.suspicion>.7f?Ui.Loss:Ui.Amber);
   int people=town?town.crowd.Watching:0,extra=side!=null?side.Total:0,main=play||choosing||end?game.Stake:game.Bet;
   Ui.Text(w-420,118,Ui.Money(main+extra),40,Ui.Gold,true,TextAnchor.MiddleRight,386);Ui.Text(w-420,164,extra>0?Ui.Money(main)+" al tavolo, "+Ui.Money(extra)+" dalla folla":people>0?people+" curiosi attorno":"sul tavolo",15,Ui.Soft,true,TextAnchor.MiddleRight,386);
+  if(town){
+   int rank=town.sim.Rank("occhio");string read=rank<1?"":client==Client.InBorghese?"Scarpe lucide, sguardo fermo: è un agente":client==Client.Riccone?"Orologio vero, risata facile: portafoglio gonfio":rank>1?(npc.recall>.95f?"Non perde un movimento":npc.recall>.8f?"Segue, ma si distrae":"Ha già la testa altrove"):"";
+   if(read!="")Ui.Text(w-520,188,read,15,Ui.Amber,true,TextAnchor.MiddleRight,486);
+   if(town.sim.Streak>1){Ui.Text(w-420,210,town.sim.Streak+" di fila",22,Ui.Gold,true,TextAnchor.MiddleRight,386);for(int i=0;i<Mathf.Min(10,town.sim.Streak);i++)Ui.Diamond(w-42-i*17,252,5,Ui.Gold);}
+  }
   int marked=end?game.Die:choosing&&!game.Caught?npc.Choose():play&&!busy&&age>=1.1f&&armed<0?(drag>=0?drag:current):-1;
   if(marked>=0){
    Vector3 q=cam.WorldToScreenPoint(cups[marked].position+Vector3.up*.16f);float x=q.x/Ui.Scale,y=h-q.y/Ui.Scale;Ui.Diamond(x,y-8,6,choosing?Ui.Amber:Ui.Mint);
@@ -29,7 +34,7 @@ public partial class Street {
   }
   if(p==Phase.PlaceBet){
    if(game.Bet==0)Say("Servono contanti: raccogli lattine in giro, poi torna",Ui.Amber);
-   else{Say(npc.stake>Offer?GuestName+" ci pensa, poi annuisce":GuestName+" mette sul tavolo "+Ui.Money(game.Bet),Ui.Ivory);Row(("A",none),("D","Tratta la puntata"),("E","Accetta "+Ui.Money(game.Bet)));}
+   else{Say(npc.stake>Offer?GuestName+" ci pensa, poi annuisce":GuestName+" mette sul tavolo "+Ui.Money(game.Bet),Ui.Ivory);Row(("A",none),("D","Tratta"),("S","Un altro cliente"),("E","Accetta "+Ui.Money(game.Bet)));}
   }
   if(play){
    if(age<1.1f)Say("Guarda bene dov'è il dado",Ui.Ivory);

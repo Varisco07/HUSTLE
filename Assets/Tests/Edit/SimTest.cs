@@ -51,14 +51,34 @@ public class SimTest {
   var s=Rich(90000);Assert.False(s.Execute("claim"));int guard=0;var seen=new HashSet<string>();
   while(s.Current!=null&&guard++<400){
    Assert.True(s.Current.Text.Length>40&&s.Current.Task.Length>5);seen.Add(s.Current.Title);
-   foreach(var c in new[]{"can","hand 5 0 0","win 1","buy crowbar","buy laundry","buy coffee","drink","buy backroom","buy cutter","buy fortuna","buy slot","buy palm","theme 1","buy CarSport","hire 0"})s.Execute(c);
-   if(s.Cash<26000)s.Execute("win 26000");
+   foreach(var c in new[]{"can","hand 5 0 0","win 1","buy crowbar","buy laundry","buy coffee","drink","buy backroom","buy cutter","buy fortuna","buy slot","buy palm","theme 1","buy CarSport","hire 0","hand 9 0 1","turf mercato","turf stazione","turf porto","turf universita","turf lungolago","turf collina"})s.Execute(c);
+   if(s.Cash<41000)s.Execute("win 90000");
    if(s.Night){s.Execute("rob market");s.Execute("rob fashion");s.Execute("rob jewel");s.Execute("bribe");}
    s.Execute("claim");s.Tick(180);if(guard%7==0)s.Execute("sleep");
   }
   Assert.Null(s.Current,"ferma a: "+s.Current?.Title);Assert.AreEqual(Tale.Missions.Length,seen.Count);Assert.False(s.Execute("claim"));
   var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Story,t.Story);
  }
+ [Test] public void TalentsAndLevels(){
+  var s=new Sim(3);Assert.False(s.Execute("talent mano"));for(int i=0;i<40;i++)s.Execute("hand 30 0 0 10");Assert.Greater(s.Level,3);int p=s.Points;Assert.True(s.Execute("talent mano"));Assert.AreEqual(p-1,s.Points);Assert.Greater(s.Window,1.1f);
+  s.Execute("talent mano");s.Execute("talent mano");Assert.False(s.Execute("talent mano"));Assert.False(s.Execute("talent volare"));Assert.AreEqual(40,s.Streak);Assert.AreEqual(400,s.Done("side"));
+ }
+ [Test] public void DaresPayOncePerDay(){
+  var s=new Sim(6);s.Tick(1440);var l=s.Today();Assert.AreEqual(3,l.Select(d=>d.Key).Distinct().Count());Assert.False(s.Execute("dare 0"));
+  for(int i=0;i<10;i++){s.Execute("hand 40 0 2 200");s.Execute("can");s.Execute("win 1");s.Execute("job 10");s.Execute("buy coffee");s.Execute("drink");}
+  Assert.True(s.Execute("dare 0"));Assert.False(s.Execute("dare 0"));Assert.False(s.Execute("dare 7"));s.Tick(1440);Assert.AreEqual(0,s.DareProgress(s.Today()[0]));
+ }
+ [Test] public void EveryDilemmaResolves(){
+  foreach(var d in Fate.Dilemmas)for(int side=0;side<2;side++)for(int seed=0;seed<12;seed++){
+   var s=new Sim(seed);s.Execute("win 9000");s.Execute("buy laundry");s.Execute("buy backroom");s.Execute("buy fortuna");Assert.True(s.Load(s.Save().Replace(";trouble=",";trouble="+d.Id)));Assert.AreEqual(d.Id,s.Pending.Id);
+   Assert.True(s.Execute("choose "+side));string said=null,n;while((n=s.Notice())!=null)said=n;Assert.True(said.Length>10);Assert.Null(s.Pending);Assert.False(s.Execute("choose 0"));Assert.GreaterOrEqual(s.Cash,0);Assert.That(s.Heat,Is.InRange(0,1));}
+ }
+ [Test] public void DilemmasAppear(){var s=Rich(3000);s.Execute("buy laundry");int n=0;for(int i=0;i<24*12;i++){s.Tick(60);if(s.Pending!=null){n++;s.Execute("choose 1");}}Assert.That(n,Is.InRange(5,22));}
+ [Test] public void EmpirePaysAndIsContested(){
+  var s=Rich(400000);Assert.False(s.Execute("turf porto"));s.Execute("buy fortuna");float a=s.Rate();Assert.True(s.Execute("turf porto"));Assert.Greater(s.Rate(),a+90);Assert.True(s.Execute("turf porto"));Assert.True(s.Execute("turf porto"));Assert.False(s.Execute("turf porto"));
+  int lost=0;for(int i=0;i<40;i++){s.Tick(1440);if(s.Lost>=0)lost++;}Assert.That(lost,Is.InRange(2,25));var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Save(),t.Save());
+ }
+ [Test] public void TrophiesUnlockOnce(){var s=new Sim(2);Assert.Null(s.Unlock());s.Execute("can");Assert.AreEqual("Il primo dollaro",s.Unlock());Assert.Null(s.Unlock());Assert.AreEqual(Fate.Trophies.Length,Fate.Trophies.Select(q=>q.Name).Distinct().Count());}
  [Test] public void CoffeeAndHospital(){
   var s=Rich(100);s.Execute("hand 1 1 0");float h=s.Heat;Assert.False(s.Execute("drink"));Assert.True(s.Execute("buy coffee"));Assert.True(s.Execute("drink"));Assert.Less(s.Heat,h);Assert.AreEqual(0,s.Held("coffee"));
   int c=s.Cash;s.Execute("hurt");Assert.That(c-s.Cash,Is.InRange(1,15));

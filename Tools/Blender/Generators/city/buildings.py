@@ -405,6 +405,7 @@ def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor
             M.box((cx - hw / 2 + i * hw / n, y0 + hh / 2, .14), (.07, hh, .1), st['frame'], .012)
         for q in (0, hh * .76, hh):
             M.box((cx, y0 + q, .14), (hw, .07, .1), st['frame'], .012)
+        M.box((cx, y0 + hh / 2, .15), (hw, hh, .012), 'Pane')
         M.box((cx, .3, -.05), (hw + .1, .5, .12), st['frame'], .03)
         M.box((cx, y0 - .02, .3), (hw + .1, .06, .5), 'WoodPale', .015)
     for s in (-1, 1):
@@ -580,11 +581,16 @@ STY = [
     dict(wall='Wall1', frame='Frame', shutters='FrameBlue', roof='gable', arch=.35),
     dict(wall='Wall7', frame='FrameBlue', shutters='FrameBlue', roof='gable'),
     dict(wall='Wall8', frame='Frame', roof='hip', shutters='Frame'),
+    # i quattro del vicolo: stretti, vissuti, con bottega
+    dict(wall='Wall1', frame='FrameGreen', shutters='FrameGreen', roof='gable', balcony=True, base='Stone', shop=('OSTERIA', 'Gold', 'FabricRed')),
+    dict(wall='BrickDark', frame='Frame', roof='flat', bay=True, arch=.35, shop=('LOTTO', 'NeonGold', 'FabricGreen')),
+    dict(wall='Wall3', frame='FrameBrown', shutters='WoodDark', roof='mansard', arch=.3, quoins=True, shop=('ROBIVECCHI', 'Cream', 'FabricBlue')),
+    dict(wall='BrickPale', frame='FrameGreen', roof='curve', balcony=True, shop=('FARMACIA', 'NeonGreen', 'FabricCream')),
 ]
 
 
 def palazzi():
-    size = [(10, 10, 3), (10, 10, 3), (9, 10, 2), (12, 11, 3), (11, 10, 2), (12, 12, 3), (10, 10, 4), (10, 11, 2), (9, 10, 3), (10, 10, 3), (8, 8, 1), (9, 8, 1)]
+    size = [(10, 10, 3), (10, 10, 3), (9, 10, 2), (12, 11, 3), (11, 10, 2), (12, 12, 3), (10, 10, 4), (10, 11, 2), (9, 10, 3), (10, 10, 3), (8, 8, 1), (9, 8, 1), (8, 8, 2), (8, 8, 2), (8, 8, 2), (8, 8, 2)]
     return [house(f'House{i}', *size[i], st, 40 + i) for i, st in enumerate(STY)]
 
 

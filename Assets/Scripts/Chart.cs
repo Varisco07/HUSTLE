@@ -14,7 +14,7 @@ public sealed class Chart {
   Fill(-35.5f,44.5f,-8.5f,57.5f,Park);Fill(-25.5f,-11,-14,3.2f,Park);Fill(14,-11,25.5f,3.2f,Park);Disc(-22,51,2.7f,Water);
   foreach(var i in plan.items){
    bool shop=System.Array.IndexOf(shops,i.m)>=0;float bw=0,bd=0;
-   if(shop){int k=System.Array.IndexOf(shops,i.m);bw=size[k*2];bd=size[k*2+1];}else if(i.m.StartsWith("House")||i.m=="Police"||i.m=="Infill"){bw=i.m=="Infill"?16:i.m=="House3"||i.m=="House5"?12:i.m=="Police"?13:9.6f;bd=i.m=="Infill"?8:10;}
+   if(shop){int k=System.Array.IndexOf(shops,i.m);bw=size[k*2];bd=size[k*2+1];}else if(i.m.StartsWith("House")||i.m=="Police"||i.m=="Infill"){bw=i.m=="Infill"?16:i.m=="House3"||i.m=="House5"?12:i.m=="Police"?13:i.m=="House12"||i.m=="House13"||i.m=="House14"||i.m=="House15"||i.m=="House10"?8:9.6f;bd=bw==8?8:10;}
    if(bw>0)Slab(i,bw,bd,shop?Shop:House);else if(i.m.StartsWith("Tree"))Disc(i.x,i.z,1.5f*i.s,new Color32(58,96,66,255));
   }
   for(int z=-56;z<104;z++)for(int s=-1;s<=1;s+=2)for(float x=64;x<66;x+=Step)Dot(s*x,z,Rim);

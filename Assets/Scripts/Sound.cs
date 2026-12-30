@@ -1,0 +1,33 @@
+using System.Collections.Generic;
+using UnityEngine;
+namespace Hustle {
+/// <summary>Effetti, ambienti e colonna sonora con dissolvenza. I brani escono da Tools/Audio/score.py.</summary>
+public class Sound:MonoBehaviour {
+ static Sound me;static readonly Dictionary<string,AudioClip> clips=new Dictionary<string,AudioClip>();
+ readonly AudioSource[] deck=new AudioSource[2];readonly Dictionary<string,(AudioSource source,float aim)> loops=new Dictionary<string,(AudioSource,float)>();
+ AudioSource voice;int live;string song="";public static float Effects=.88f,Music=.5f;
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){me=null;clips.Clear();}
+ public static AudioClip Clip(string name){if(!clips.TryGetValue(name,out var c)){c=Resources.Load<AudioClip>("City/Audio/"+name);if(!c)Debug.LogWarning("Suono mancante: "+name);clips[name]=c;}return c;}
+ public void Begin(){
+  me=this;voice=gameObject.AddComponent<AudioSource>();voice.spatialBlend=0;
+  for(int i=0;i<2;i++){deck[i]=gameObject.AddComponent<AudioSource>();deck[i].loop=true;deck[i].volume=0;deck[i].ignoreListenerPause=true;}
+  Effects=PlayerPrefs.GetFloat("fx",.88f);Music=PlayerPrefs.GetFloat("music",.5f);
+ }
+ public static void Play(string name,float volume=1,float jitter=.05f){if(!me)return;var c=Clip(name);if(!c)return;me.voice.pitch=Random.Range(1-jitter,1+jitter);me.voice.PlayOneShot(c,volume*Effects);}
+ /// <summary>Volume che cala con la distanza da chi ascolta.</summary>
+ public static void At(string name,Vector3 where,Vector3 ear,float volume=1,float reach=45){float d=(where-ear).magnitude/reach;if(d<1)Play(name,volume*(1-d)*(1-d));}
+ public static void Loop(string name,float volume){
+  if(!me)return;if(!me.loops.TryGetValue(name,out var l)){if(volume<=.001f)return;var s=me.gameObject.AddComponent<AudioSource>();s.clip=Clip("giro_"+name);s.loop=true;s.volume=0;if(s.clip)s.Play();l=(s,0);}
+  me.loops[name]=(l.source,volume);
+ }
+ public static void Pitch(string name,float pitch){if(me&&me.loops.TryGetValue(name,out var l))l.source.pitch=pitch;}
+ public static void Song(string name){
+  if(!me||me.song==name)return;me.song=name;me.live=1-me.live;var d=me.deck[me.live];d.clip=Clip("musica_"+name);if(d.clip)d.Play();
+ }
+ readonly List<string> keys=new List<string>();
+ void Update(){
+  float dt=Time.unscaledDeltaTime;for(int i=0;i<2;i++){deck[i].volume=Mathf.MoveTowards(deck[i].volume,i==live?Music*.42f:0,dt*.22f);if(i!=live&&deck[i].volume<=0&&deck[i].isPlaying)deck[i].Stop();}
+  keys.Clear();keys.AddRange(loops.Keys);foreach(var k in keys){var (s,aim)=loops[k];s.volume=Mathf.MoveTowards(s.volume,aim*Effects,dt*.6f);}
+ }
+}
+}

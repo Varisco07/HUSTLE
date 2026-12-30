@@ -67,7 +67,9 @@ public class StreetTest {
   Assert.Greater(moved,cars.Count/2);Assert.Greater(went,8);
   // il telefono si apre e si chiude, la mappa anche
   c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.True(t.phone.Open);Assert.True(s.player.busy);
-  for(int a=0;a<7;a++){t.phone.App=a;yield return null;}c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.False(t.phone.Open);Assert.False(s.player.busy);
+  for(int a=0;a<12;a++){t.phone.App=a;yield return null;}c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.False(t.phone.Open);Assert.False(s.player.busy);
+  // una consegna completa: ritiro, arrivo, paga
+  Assert.True(t.StartJob(Town.Job.Parcel));int before=t.sim.Done("job");for(int leg=0;leg<2;leg++){yield return new WaitForSeconds(.7f);foreach(var q in t.Markers)if(q.big)s.player.Teleport(q.at+Vector3.up*.3f,0);yield return new WaitForSeconds(.7f);}Assert.AreEqual(before+1,t.sim.Done("job"));
   // un urto fa cadere e rialzare
   s.player.Knock(Vector3.forward*4);yield return new WaitForSeconds(.5f);Assert.True(s.player.Down);yield return new WaitForSeconds(2);Assert.False(s.player.Down);
   // i curiosi arrivano al banco

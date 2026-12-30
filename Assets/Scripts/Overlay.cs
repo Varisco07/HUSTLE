@@ -28,7 +28,7 @@ public partial class Street {
   int pick=Screens.PauseMenu(menuPage,fade,town?town.sim:null);
   if(player.paused&&pick>=0){if(pick==0)Pause(false);else if(pick==3){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}else menuPage=menuPage==pick?0:pick;}
   if(menuPage==0)return;var before=GUI.color;GUI.color=new Color(1,1,1,fade);
-  const float pw=720;float ph=menuPage==1?600:470,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
+  const float pw=720;float ph=menuPage==1?670:470,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
   Ui.Text(x,y,menuPage==1?"Impostazioni":"Comandi",30,Ui.Ivory,true);y+=66;
   if(menuPage==2)Screens.Controls(x,y);
   else{
@@ -37,8 +37,8 @@ public partial class Street {
     float u=Screens.Slider(x+i%2*(half+40),y+i/2*78,half,title,show,Mathf.InverseLerp(min,max,val)),v=Mathf.Lerp(min,max,u);if(Mathf.Abs(v-val)>.0001f&&player.paused){val=v;PlayerPrefs.SetFloat(key,val);}
    }
    Range("aim","Sensibilità del mouse",0,ref player.sensitivity,.03f,.3f,Mathf.RoundToInt(player.sensitivity*1000)/10f+"");Range("fov","Campo visivo",1,ref field,52,90,Mathf.RoundToInt(field)+"°");
-   float vol=AudioListener.volume;Range("master","Volume generale",2,ref vol,0,1,Mathf.RoundToInt(vol*100)+"%");AudioListener.volume=vol;Range("fx","Effetti",3,ref fx,0,1,Mathf.RoundToInt(fx*100)+"%");
-   if(!player.seated&&!player.busy)cam.fieldOfView=field;y+=176;
+   float vol=AudioListener.volume;Range("master","Volume generale",2,ref vol,0,1,Mathf.RoundToInt(vol*100)+"%");AudioListener.volume=vol;Range("fx","Effetti",3,ref fx,0,1,Mathf.RoundToInt(fx*100)+"%");Sound.Effects=fx;Range("music","Musica",4,ref Sound.Music,0,1,Mathf.RoundToInt(Sound.Music*100)+"%");
+   if(!player.seated&&!player.busy)cam.fieldOfView=field;y+=250;
    Ui.Text(x,y,"Risoluzione",18,Ui.Ivory,true);y+=36;for(int i=0;i<sizes.Length;i++)if(Ui.Chip(x+i*(k/4),y,k/4-10,42,sizes[i].x+" × "+sizes[i].y,resolution==i)){resolution=i;ApplySize();}y+=64;
    Ui.Text(x,y,"Schermo",18,Ui.Ivory,true);Ui.Text(x+half+40,y,"Qualità",18,Ui.Ivory,true);y+=36;
    if(Ui.Chip(x,y,half/2-6,42,"Finestra",!full)){full=false;ApplySize();}if(Ui.Chip(x+half/2+4,y,half/2-6,42,"Intero",full)){full=true;ApplySize();}

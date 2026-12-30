@@ -17,8 +17,6 @@ public partial class Street:MonoBehaviour {
  bool busy,near;
  Vector3 home;
  Quaternion look;
- AudioSource audioOut;
- AudioClip[] clips=new AudioClip[10];
  public Observer.Tier profile;
  public Client client;
  Ledger wallet;
@@ -35,52 +33,37 @@ public partial class Street:MonoBehaviour {
   if(sim!=null){client=sim.Draw(draw);npc=sim.Observe(client,seed);wallet=new Ledger(sim.Cash,npc.stake*3);}
   else{npc=new Observer(profile,seed);wallet=new Ledger(capital,guest);}
   Offer=npc.stake;SideDelta=0;side=new Punters(draw);
-  game=new Round(wallet,npc){window=pulseSeconds+(client==Client.Distratto?.3f:0)};
+  game=new Round(wallet,npc){window=(pulseSeconds+(client==Client.Distratto?.3f:0))*(sim!=null?sim.Window:1)};
  }
  /// <summary>Il saldo comune cambia una sola volta per mano, a piatto chiuso.</summary>
  public Punters side;public int SideDelta{get;private set;}public int Offer{get;private set;}
- int hype;float lean;
+ int hype;float lean;bool waved;
  int Fame=>town?Mathf.Min(8,town.sim.Done("won")/3):0;
  void Commit(int value,bool caught){
-  if(town)town.Send("hand "+value+" "+(caught?1:0)+" "+(client==Client.InBorghese?1:0));
+  if(town)town.Send("hand "+value+" "+(caught?1:0)+" "+(client==Client.InBorghese?1:client==Client.Riccone?2:0)+" "+Mathf.Max(0,SideDelta));
  }
  void Result(){
   bool lost=game.Caught||game.Die==game.Pick;
-  delta=lost?-game.Stake:game.Stake;SideDelta=side!=null?side.Settle(game.Die,game.Pick,game.Caught):0;Commit(delta+SideDelta,game.Caught);if(town)town.crowd.React(delta+SideDelta<0);hype++;
-  Play(lost?8:3);StartCoroutine(React(lost));
- }
- IEnumerator React(bool lost){
-  yield return new WaitForSeconds(.23f);
-  Play(game.Caught?8:lost?9:6);
+  delta=lost?-game.Stake:game.Stake;SideDelta=side!=null?side.Settle(game.Die,game.Pick,game.Caught):0;Commit(delta+SideDelta,game.Caught);if(town){int won=delta+SideDelta;town.crowd.React(won<0);if(won>0)town.life.Burst(new Vector3(-.3f,.9f,.1f),Mathf.Clamp(6+won/8,8,40),Mathf.Clamp(won/20,1,14));Sound.Play(won<0?"esulta":"delusione",.55f);}hype++;
+  Play(lost?8:3);if(!lost)Sound.Play("vittoria",.7f);
  }
  void Start(){
   cam=player.eye;NewHand();
   stake=GameObject.Find("Stake").transform;Dress(outfit);SetTable();
   Preferences();cam.fieldOfView=field;
-  audioOut=gameObject.AddComponent<AudioSource>();player.sound=Play;
-  for(int j=0;j<clips.Length;j++){
-   var data=new float[j==4?176400:9600];float noise=0;
-   float frequency=new float[]{0,1260,2250,4100,0,450,790,2770,1020,1520}[j];
-   for(int i=0;i<data.Length;i++){
-    float t=i/22050f;noise=.97f*noise+Random.Range(-.025f,.025f);
-    float wave=Mathf.Sin(t*frequency*(1+(j==8?-.93f:.14f)*t));
-    float tail=Mathf.Exp(-t*(j==5?8:j==1?34:14));
-    data[i]=j==4?noise*.175f+.009f*Mathf.Sin(314.159f*t)+.028f*Mathf.Sin(542*t)*Mathf.Pow(Mathf.Sin(t*.7854f),12):
-     tail*(j==0?noise*.94f:j==5?noise*.58f:wave*.104f+noise*.31f+(j==3?.079f*Mathf.Sin(t*6283):0));
-   }
-   clips[j]=AudioClip.Create("Street"+j,data.Length,1,22050,false);clips[j].SetData(data,0);
-  }
-  audioOut.clip=clips[4];audioOut.loop=true;audioOut.Play();
+  player.sound=Play;
  }
  IEnumerator DieTap(){
   yield return new WaitForSeconds(.32f);Play(7);
   yield return new WaitForSeconds(.77f);Play(1);
  }
- void Play(int i)=>audioOut.PlayOneShot(clips[i],fx*Random.Range(.63f,.94f));
+ // indici storici: passo, tocco del bicchiere, conferma, incasso, —, presa, alzata, dado, scoperto, delusione, urto
+ static readonly string[] names={"passo0","bicchiere","tocco","cassa","tocco","striscio","striscio","dado","sconfitta","delusione","urto"};
+ void Play(int i)=>Sound.Play(i==0?"passo"+Random.Range(0,3):names[i],i==0?.32f:i==5||i==6?.45f:.8f);
  Vector3 Seat(int i)=>new Vector3((slots[i]-1)*.28f,.781f,0);
  void Exit(){
   if(game.funds.Pot>0){delta=-game.Stake;SideDelta=side!=null?-side.Total:0;Commit(delta+SideDelta,false);Play(8);}
-  if(town)town.crowd.Disperse();
+  if(town)town.crowd.Disperse();hype=0;
   StopAllCoroutines();game.Exit();flash=0;current=other=-1;progress=0;lifted=false;age=0;drag=-1;armed=-1;busy=false;
   for(int i=0;i<3;i++){slots[i]=i;cups[i].position=Seat(i);}
   die.gameObject.SetActive(false);player.ReturnView(home,look,field);player.seated=false;
@@ -90,7 +73,7 @@ public partial class Street:MonoBehaviour {
   StopAllCoroutines();game.Exit();game.Next();flash=0;current=other=-1;progress=0;lifted=false;drag=-1;armed=-1;busy=false;age=0;
   for(int i=0;i<3;i++){slots[i]=i;cups[i].position=Seat(i);}die.gameObject.SetActive(false);
   NewHand();Dress((Outfit)(((int)outfit+1)%4));milo.position=new Vector3(hype%2==0?2.4f:-2.4f,0,2.2f);game.Enter();game.Next();
-  if(town)town.crowd.Gather(Vector3.zero,Mathf.Min(12,5+Fame+hype));
+  if(town)town.crowd.Gather(Vector3.zero,Mathf.Min(12,town.sim.Audience+hype));
  }
  void Update(){
   fade=Mathf.MoveTowards(fade,player.paused?1:0,Time.unscaledDeltaTime*7);
@@ -116,7 +99,7 @@ public partial class Street:MonoBehaviour {
    near=p==Phase.Idle&&!player.busy&&player.transform.position.magnitude<2&&player.transform.position.z<-.4f;
    if(near&&input.use&&player.GetComponent<CharacterController>().isGrounded){
     NewHand();home=cam.transform.position;look=cam.transform.rotation;age=0;player.seated=true;game.Enter();Play(2);
-    if(town){milo.position=new Vector3(2.5f,0,2.3f);town.crowd.Gather(Vector3.zero,Mathf.Min(12,5+Fame+hype));}
+    if(town){milo.position=new Vector3(2.5f,0,2.3f);town.crowd.Gather(Vector3.zero,Mathf.Min(12,town.sim.Audience+hype));}
    }
    return;
   }
@@ -130,6 +113,7 @@ public partial class Street:MonoBehaviour {
   if(p==Phase.PlaceBet){
    // A e D trattano la puntata, fino al doppio dell'offerta
    float push=input.move.x;if(Mathf.Abs(push)>.5f&&Mathf.Abs(lean)<.5f){int unit=Offer>=100?25:5;npc.stake=Mathf.Clamp(npc.stake+(push>0?unit:-unit),5,Offer*2);Play(2);}lean=push;
+   if(input.move.y<-.5f&&!waved&&town){waved=true;Again();return;}waved=input.move.y<-.5f;
   }
   if(p==Phase.PlaceBet&&input.use&&game.Accept()){
    side.Clear();if(town)for(int i=0;i<town.crowd.Watching;i++)if(draw.Next(4)>0)side.Join(town.sim.Cash-game.Stake,Fame);

@@ -75,7 +75,7 @@ public class Weather:MonoBehaviour {
   float day=Mathf.Clamp01(height*3.2f+.12f),dusk=Mathf.Clamp01(1-Mathf.Abs(height-.12f)*4.5f)*(1-cloud*.75f);
   bool dark=height<.07f;city.night=dark||cloud>.95f&&height<.3f;
   flash=Mathf.MoveTowards(flash,0,dt*4);
-  if(sky==Sky.Temporale&&(nextFlash-=dt)<0){nextFlash=Random.Range(7f,19f);flash=1;thunder.PlayDelayed(Random.Range(.4f,1.8f));}
+  if(sky==Sky.Temporale&&(nextFlash-=dt)<0){nextFlash=Random.Range(7f,19f);flash=1;thunder.volume=Sound.Effects;thunder.PlayDelayed(Random.Range(.4f,1.8f));}
   if(dark){sun.transform.rotation=Quaternion.Euler(48,140,0);sun.color=new Color(.55f,.68f,1);sun.intensity=.32f*(1-cloud*.6f)+flash*2.4f;}
   else{sun.transform.rotation=Quaternion.Euler(Mathf.Lerp(7,58,height),Mathf.Lerp(-70,110,arc/180),0);
    sun.color=Color.Lerp(new Color(1,.93f,.82f),new Color(1,.62f,.38f),dusk);sun.intensity=Mathf.Lerp(.35f,1.75f,Mathf.Clamp01(height*2.4f))*(1-cloud*.72f)+flash*2;}

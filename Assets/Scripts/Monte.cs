@@ -27,9 +27,9 @@ public class Monte:MonoBehaviour {
  }
  void Deal(){
   client=town.sim.Draw(draw);var npc=town.sim.Observe(client,draw.Next());
-  game=new Round(new Ledger(town.sim.Cash,npc.stake*3),npc,draw.Next()){window=1.05f};game.Enter();game.Next();game.Next();
+  game=new Round(new Ledger(town.sim.Cash,npc.stake*3),npc,draw.Next()){window=1.05f*town.sim.Window};game.Enter();game.Next();game.Next();
   for(int i=0;i<3;i++)slots[i]=i;
-  side=new Punters(draw);town.crowd.Gather(origin,Mathf.Min(12,4+hype+++town.sim.Done("won")/4));
+  side=new Punters(draw);town.crowd.Gather(origin,Mathf.Min(12,town.sim.Audience-1+hype++));
   age=0;armed=-1;first=-1;busy=false;flash=0;face.Build(Look.Any(draw));face.gameObject.SetActive(true);guest.localPosition=new Vector3(1.9f,0,1.6f);
  }
  void Stand(){
@@ -64,7 +64,7 @@ public class Monte:MonoBehaviour {
   }
   if(game.State==Phase.ChooseCup&&age>1){
    game.Next();age=0;bool lost=game.Caught||game.Pick==game.Die;delta=lost?-game.Stake:game.Stake;total=delta+side.Settle(game.Die,game.Pick,game.Caught);town.crowd.React(total<0);
-   town.Send("hand "+total+" "+(game.Caught?1:0)+" "+(client==Client.InBorghese?1:0));
+   town.Send("hand "+total+" "+(game.Caught?1:0)+" "+(client==Client.InBorghese?1:client==Client.Riccone?2:0)+" "+Mathf.Max(0,total-delta));Sound.Play(total<0?"sconfitta":"cassa",.8f);Sound.Play(total<0?"esulta":"delusione",.5f);if(total>0)town.life.Burst(origin+new Vector3(-.3f,.9f,.1f),Mathf.Clamp(6+total/8,8,40),Mathf.Clamp(total/20,1,14));
   }
   if(game.State==Phase.ReactToResult&&age>.6f&&input.use){Deal();return;}
   Hands(dt);
@@ -91,7 +91,7 @@ public class Monte:MonoBehaviour {
   var other=cards[game.Die];cards[game.Die]=ace;cards[at]=other;(ace.localPosition,other.localPosition)=(other.localPosition,ace.localPosition);
  }
  IEnumerator Throw(int a,int b){
-  busy=true;moving=a;partner=b;Vector3 from=Seat(a),to=Seat(b);float started=Time.time;
+  busy=true;moving=a;partner=b;Sound.Play("carta",.7f);Vector3 from=Seat(a),to=Seat(b);float started=Time.time;
   for(float t=0;t<1;t+=Time.deltaTime*(3.1f+Mathf.Min(2.2f,game.Moves*.35f))){
    float s=Mathf.SmoothStep(0,1,t),h=Mathf.Sin(t*Mathf.PI);
    cards[a].localPosition=Vector3.Lerp(from,to,s)+new Vector3(0,.13f*h,-.05f*h);cards[b].localPosition=Vector3.Lerp(to,from,s)+new Vector3(0,.03f*h,.09f*h);yield return null;

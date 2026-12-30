@@ -76,7 +76,42 @@ def cash():
     return M
 
 
-THINGS = ['SlotMachine', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport']
+def trophy():
+    M = Mesh('trophy')
+    M.lathe((0, 0, 0), [(.5, 0), (.5, .16), (.36, .2), (.12, .34), (.1, .62), (.3, .74), (.56, 1.1), (.62, 1.62), (.55, 1.62), (.48, 1.12), (.05, .8)], 'Gold', 36)
+    for s in (-1, 1):
+        M.tube([(s * (.58 + .3 * m.sin(i * m.pi / 8)), 1.5 - i * .075, 0) for i in range(9)], .05, 'Gold', 8)
+    M.text('1', (0, 1.28, -.6), .5, 'Red', .05)
+    M.box((0, .02, 0), (1.1, .12, 1.1), 'WoodDark', .03)
+    return M
+
+
+def news():
+    M = Mesh('news')
+    for i in range(3):
+        M.box((.03 * i, i * .05, .02 * i), (1.5, .05, 1.9), 'White', .01)
+    M.box((.06, .14, .72), (1.2, .012, .24), 'Black')
+    M.box((-.24, .14, .2), (.6, .012, .6), 'Red')
+    for i in range(5):
+        M.box((.4, .14, .42 - i * .13), (.5, .01, .05), 'StoneDark')
+        M.box((.06, .14, -.3 - i * .13), (1.2, .01, .05), 'StoneDark')
+    return M
+
+
+def crown():
+    M = Mesh('crown')
+    M.lathe((0, 0, 0), [(.66, 0), (.72, .05), (.72, .28), (.66, .33)], 'Gold', 36)
+    for i in range(8):
+        a = i * TAU / 8
+        x, z = .69 * m.cos(a), .69 * m.sin(a)
+        M.cyl((x, .3, z), (x * 1.14, .95, z * 1.14), .15, 'Gold', .02, 8)
+        M.ball((x * 1.15, .98, z * 1.15), .075, ['Red', 'Blue'][i % 2], 12, 8)
+        M.ball((x * 1.06, .17, z * 1.06), .06, ['Green', 'Red'][i % 2], 10, 7)
+    M.ball((0, .32, 0), (.6, .36, .6), 'FeltRed', 22, 12)
+    return M
+
+
+THINGS = ['SlotMachine', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport']
 
 
 def thing(name):
@@ -87,7 +122,7 @@ def thing(name):
 def render(out):
     out.mkdir(parents=True, exist_ok=True)
     s = bpy.context.scene
-    for f, yaw in ((cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22)):
+    for f, yaw in ((cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10)):
         preview.clear()
         M = f()
         o = M.build(surfaces.blender)
@@ -97,7 +132,7 @@ def render(out):
         ys = [p[1] for p in M.v]
         c = (min(ys) + max(ys)) / 2
         r = max(max(ys) - c, max(abs(p[0]) for p in M.v), .8)
-        preview.shot(out / f'{f.__name__}.png', (0, c + r * 1.7, -r * 5.4), (0, c, 0), 24)
+        preview.shot(out / f'{f.__name__}.png', (0, c + r * (4.6 if f is news else 1.7), -r * (3.4 if f is news else 5.4)), (0, c, 0), 24)
         surfaces.icon_meta(out / f'{f.__name__}.png')
     # miniature del catalogo: gli stessi modelli che compaiono in sala
     for n in THINGS:

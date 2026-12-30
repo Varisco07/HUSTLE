@@ -37,7 +37,7 @@ public sealed class Wire:IDisposable {
 }
 /// <summary>Comandi che un ospite può inviare all'host. Le vincite restano limitate.</summary>
 public static class Guard {
- static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","rob","fence","drink","hurt","theme","claim","bribe","shift","sleep"};
+ static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","rob","fence","talent","dare","choose","job","taxi","turf","drink","hurt","theme","claim","bribe","shift","sleep"};
  public static bool Allow(string line){
   if(string.IsNullOrEmpty(line)||line.Length>64)return false;var a=line.Split(' ');if(!known.Contains(a[0]))return false;
   if(a[0]=="win"||a[0]=="hand"||a[0]=="bet")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>-20000&&v<=(a[0]=="hand"?2000:30000);

@@ -50,6 +50,7 @@ def ground():
     M.prism(rounded(-35.6, 49.8, -8.2, 52.2, .3), .03, g + .016, 'Cobble')
     M.prism([(-22 + 5.4 * m.cos(i * m.tau / 40), 51 + 5.4 * m.sin(i * m.tau / 40)) for i in range(40)], .03, g + .02, 'Cobble')
     M.prism(rounded(-19, 71.5, 19, 82, 1, 4), .03, g + .004, 'Cobble')
+    M.prism(rounded(-3.33, -13, 3.33, 13, .1, 2), -.05, .012, 'Cobble')
     M.prism(rounded(-4.9, 13, 4.9, 17.4, .1, 2), -.05, .012, 'Cobble')
     M.prism(rounded(-4.9, -25.4, 4.9, -13, .1, 2), -.05, .012, 'Cobble')
     M.prism(rounded(-2.4, -40, 2.4, -34.6, .1, 2), .03, g + .02, 'Soil')
@@ -389,7 +390,7 @@ def compose(models):
     for n, x, t in (('House8', -31, 'Wall0'), ('House10', -20.8, 'Wall5'), ('House9', -11, 'Wall3'), ('House4', 11.5, ''), ('House11', 22.5, ''), ('House6', 32, '')):
         house(n, x, -22, 0, t)
     house('House2', -36, -5, 90, 'Wall9'); house('House8', 36, -5, -90, 'Wall1')
-    P.put('Infill', -13.5, -4, 90); P.put('Infill', 13.5, -4, -90)
+    P.put('House12', -5.5, 0, -90); P.put('House13', -5.5, -8, -90); P.put('House14', 5.5, 0, 90); P.put('House15', 5.5, -8, 90)
     # --- caverna
     P.put('Cave', 0, -39.2, 180)
     L = Local(P, 0, -39.2, 180, 'cave')
@@ -421,6 +422,13 @@ def compose(models):
         q = P.node(x, z, 0)
         P.link(prev, q)
         prev = q
+    # --- vita del vicolo e delle strade
+    P.put('Clothesline', 0, 5.6, 0, 6.1); P.put('Clothesline', 0, -5.2, 0, 5.7); P.put('Clothesline', 0, -16.5, 0, 6.6)
+    P.put('Posters', -5.47, 9.4, -90, 1.6); P.put('Posters', 5.47, 11.2, 90, 1.6); P.put('Graffiti', 5.47, 7, 90, 1.8); P.put('Ivy', -5.47, 6, -90);
+    P.put('CafeSet', 4.35, -1.4, 80); P.put('Barrel', -4.7, 3.2); P.put('Barrel', -4.75, 2.45); P.put('Planter', -4.7, -4.1); P.put('Planter', 4.7, -4.2); P.put('Crates', 4.6, -9.8, 95); P.put('Hydrant', -3.75, 9.2); P.put('Lamp1', -3.75, -5.2); P.put('Lamp1', 3.75, 4.6); P.put('TrashCan', 4.7, 5.1); P.put('Graffiti', 5.95, -17.6, 90, 1.7); P.put('Graffiti', -8.05, 38.4, -90, 1.7)
+    P.put('Ivy', -5.95, -17.2, -90); P.put('Ivy', 7.95, 41, 90); P.put('Ivy', 7.95, 44.4, 90); P.put('Ivy', -36.05, -9.4, 90)
+    P.put('Bicycle', -4.85, 11.2, 4, .14); P.put('Bicycle', -14.2, 17, 95); P.put('Bicycle', -26.6, 59.2, 80); P.put('Bicycle', 13.2, 27.1, 100)
+    P.put('Boat', -14.6, 55.6, 25, 0.55)
     # --- parco
     P.put('Fountain', -22, 51, s=1.05)
     k = P.attach(-22, 59.9)

@@ -154,6 +154,7 @@ mat('Screen', '3FB6FF', None, 1, .8, 0, 1.4); mat('HeadLamp', 'FFF3D6', None, 1,
 mat('Skin', 'BD805F', None, 1, .28); mat('Nail', 'E3B196', None, 1, .5); mat('Sleeve', '394249', 'Fabric', .3, .1)
 for n, c in dict(SignalGreen='58F08A', SignalAmber='FFB52E', SignalRed='FF3B30').items():
     mat(n, c, None, 1, .5, 0, 3)
+mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
 mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
 
@@ -188,6 +189,15 @@ def textures():
             path.with_name(path.name + '.meta').write_text(t)
 
 
+def clear(t, alpha, add):
+    """Variante trasparente, con gli stessi campi che scrive l'Editor."""
+    t = t.replace('m_ValidKeywords: []', 'm_ValidKeywords:\n').replace('m_ValidKeywords:\n', 'm_ValidKeywords:\n  - _SURFACE_TYPE_TRANSPARENT\n', 1).replace('TRANSPARENT\n\n', 'TRANSPARENT\n').replace('RenderType: Opaque', 'RenderType: Transparent').replace('m_CustomRenderQueue: -1', 'm_CustomRenderQueue: 3000')
+    t = t.replace('- MOTIONVECTORS', '- DepthOnly\n  - SHADOWCASTER\n  - MOTIONVECTORS').replace('_Surface: 0', '_Surface: 1').replace('_ZWrite: 1', '_ZWrite: 0').replace('_SrcBlend: 1\n', '_SrcBlend: 5\n').replace('_DstBlend: 0\n', '_DstBlend: %d\n' % (1 if add else 10)).replace('_DstBlendAlpha: 0', '_DstBlendAlpha: %d' % (1 if add else 10))
+    if add:
+        t = t.replace('_Blend: 0\n', '_Blend: 2\n')
+    return re.sub(r'(- _(?:Base)?Color: \{[^}]*a: )1\}', r'\g<1>%s}' % alpha, t)
+
+
 def materials():
     base = (P / 'Assets/Art/Materials/Tar.mat').read_text()
     meta = (P / 'Assets/Art/Materials/Tar.mat.meta').read_text()
@@ -216,6 +226,8 @@ def materials():
         t = t.replace('_Smoothness: 0.22', f'_Smoothness: {gloss}').replace('_Metallic: 0\n', f'_Metallic: {metal}\n').replace('_SmoothnessTextureChannel: 1', '_SmoothnessTextureChannel: 0')
         if glow:
             t = t.replace('m_LightmapFlags: 4', 'm_LightmapFlags: 2')
+        if name in ('Beam', 'Pane'):
+            t = clear(t, *(('0.05', True) if name == 'Beam' else ('0.14', False)))
         (OUT / 'Mats' / f'{name}.mat').write_text(t)
         (OUT / 'Mats' / f'{name}.mat.meta').write_text(re.sub(r'guid: \w+', 'guid: ' + guid(f'Mats/{name}.mat'), meta))
 

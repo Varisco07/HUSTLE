@@ -75,7 +75,7 @@ public partial class Street {
    pair.Drive(i,target,grip,shoulder,Time.deltaTime,grip==HandPair.Grip.Cup?34:13);
   }
   if(drag>=0&&!lifted&&Time.time>scrape&&Vector3.Distance(lastCup,cups[drag].position)>.038f){
-   audioOut.PlayOneShot(clips[0],.21f*fx);scrape=Time.time+.076f;lastCup=cups[drag].position;
+   Sound.Play("striscio",.12f);scrape=Time.time+.076f;lastCup=cups[drag].position;
   }
  }
 }

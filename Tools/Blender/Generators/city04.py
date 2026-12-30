@@ -57,7 +57,7 @@ def bake(M):
     export([o], OUT / f'{M.name}.fbx')
     surfaces.model_meta(OUT / f'{M.name}.fbx')
     tris[M.name] = sum(len(f) - 2 for f in M.f)
-    if M.name not in ('Mountains', 'Forest', 'Ground'):
+    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam'):
         assert max(o.dimensions) < 60, (M.name, o.dimensions)
 
 

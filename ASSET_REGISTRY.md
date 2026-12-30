@@ -31,3 +31,6 @@ Modelli, texture, materiali e planimetria originali, generati da Tools/Blender/G
 
 ## 0.5
 Icone in Assets/Resources/City/Icons, provini dei modelli originali da city/icons.py. Nuovi Jukebox, Statue, Aquarium, ruote, volti e abiti originali. Dusk03 riprende i valori di CityDusk dal branch feature/city-slice. ART PASS.
+
+## 0.6
+Musica ed effetti in Assets/Resources/City/Audio, originali, sintetizzati da Tools/Audio/score.py e codificati con ffmpeg. Nuovi modelli originali: palazzetti del vicolo, piccione, panni stesi, rampicante, manifesti, bicicletta, barca del parco, pacco, moneta, banconota, segnali. ART PASS.

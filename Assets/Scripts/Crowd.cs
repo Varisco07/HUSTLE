@@ -57,12 +57,31 @@ public class Crowd:MonoBehaviour {
  }
  public void Disperse(){foreach(var w in people)if(w.watch>=0){w.watch=-1;w.here=false;w.wait=.2f+(float)random.NextDouble()*2.5f;w.path.Clear();w.step=0;}Watching=0;}
  /// <summary>Reazione breve: esultano se il banco perde.</summary>
- public void React(bool cheer){joy=cheer;mood=2.4f;}
+ public void React(bool cheer){joy=cheer;mood=2.4f;Chatter(cheer?3:2);gossip=1.1f;}
  bool Watch(Walker w,float dt){
   if(w.step<w.path.Count)return false;var pos=w.t.position;var d=w.stand-pos;d.y=0;
   if(d.sqrMagnitude>.02f){w.here=false;var dir=d.normalized;pos+=dir*Mathf.Min(d.magnitude,w.pace*1.15f*dt);pos.y=City.Ground(pos.x,pos.z);w.t.position=pos;w.body.speed=w.pace;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),dt*7);return true;}
   w.here=true;w.body.speed=0;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(stage-pos+Vector3.forward*.001f),dt*5);
   w.body.pose=mood>0?(joy==(w.watch%3!=0)?Puppet.Pose.Cheer:Puppet.Pose.Stand):w.watch%4==1?Puppet.Pose.Bar:Puppet.Pose.Stand;return true;
+ }
+ // ---------------------------------------------------------------- voci
+ public class Line {public Transform who;public string text;public float age,life;}
+ public readonly List<Line> lines=new List<Line>();float gossip=3;
+ static readonly string[] arrive={"Che succede?","Fate largo!","Io questo lo conosco","Punta anche lei?","Ah, i tre bicchieri!","Mio cugino ha perso l'auto così","Guarda che mani"},
+  follow={"È a destra. No, a sinistra!","L'ho visto, l'ho visto!","Più piano!","Non sbattete le palpebre","È sempre quello in mezzo","Shhh!","Ma come fa?"},
+  bankWins={"Impossibile!","Ero sicurissimo…","Ancora una e smetto","Mia moglie mi uccide","C'è il trucco!","Bravo, però"},
+  bankPays={"Lo sapevo io!","Offro da bere a tutti!","Paga, paga!","Che occhio, eh?","Stasera bistecca!"},
+  street={"Il Royal? Ci ho lasciato la tredicesima","Hanno riaperto la lavanderia","Che tempo, eh?","Bella giornata per perdere soldi","Ma l'ispettrice Bruni dorme mai?","I piccioni mi giudicano","Una volta qui era tutta campagna","Sai che ore sono? Neanch'io","Dicono che nella grotta ci abiti qualcuno","Il caffè del Luna è peggiorato","Hai visto la nuova Sprint GT?"},
+  wetTalk={"Piove, governo ladro","Avevo steso i panni!","Bel tempo per i funghi"};
+ public void Speak(Walker w,string text,float life=2.8f){lines.RemoveAll(l=>l.who==w.t);if(lines.Count<5)lines.Add(new Line{who=w.t,text=text,life=life});}
+ /// <summary>Una battuta dal gruppo attorno al tavolo.</summary>
+ public void Chatter(int kind){var here=people.FindAll(w=>w.here);if(here.Count==0)return;var set=kind==0?arrive:kind==1?follow:kind==2?bankWins:bankPays;Speak(here[random.Next(here.Count)],set[random.Next(set.Length)]);}
+ void Gossip(float dt,Vector3 eye){
+  for(int i=lines.Count-1;i>=0;i--){lines[i].age+=dt;if(lines[i].age>lines[i].life||!lines[i].who.gameObject.activeInHierarchy)lines.RemoveAt(i);}
+  if((gossip-=dt)>0)return;gossip=Watching>0?1.9f+(float)random.NextDouble()*2:4+(float)random.NextDouble()*6;
+  if(Watching>0){Chatter(mood>0?(joy?3:2):random.Next(4)==0?0:1);return;}
+  Walker near1=null;float best=64;foreach(var w in people){if(w.clerk||w.inside||!w.t.gameObject.activeSelf)continue;float d=(w.t.position-eye).sqrMagnitude;if(d<best&&d>4){best=d;near1=w;}}
+  if(near1!=null)Speak(near1,hurry>1.15f&&random.Next(2)==0?wetTalk[random.Next(wetTalk.Length)]:street[random.Next(street.Length)],3.6f);
  }
  bool Useful(int i){
   var s=city.plan.spots[i];if(taken[i]||s.kind=="clerk")return false;
@@ -92,7 +111,7 @@ public class Crowd:MonoBehaviour {
   if(from[b]<0)return;for(int n=b;n!=a;n=from[n])path.Add(n);path.Reverse();
  }
  void Update(){
-  if(sim==null)return;float dt=Time.deltaTime;var eye=player.position;mood-=dt;int count=0;foreach(var w in people)if(w.here)count++;Watching=count;
+  if(sim==null)return;float dt=Time.deltaTime;var eye=player.position;mood-=dt;int count=0;foreach(var w in people)if(w.here)count++;Watching=count;Gossip(dt,eye);
   foreach(var w in people){
    bool far=(w.t.position-eye).sqrMagnitude>85*85;
    if(w.clerk){

@@ -12,7 +12,7 @@ from kit import to_blender
 P = surfaces.P
 OUT = P / 'Tools/Blender/Previews/City'
 VIEWS = {  # occhio, mira, campo, sole/notte
-    'banco': ((0, 1.39, -1.1), (0, 1.17, -.1), 55, 0), 'aerea': ((-95, 74, -70), (4, 0, 34), 50, 0), 'vicolo': ((0, 1.75, -3), (0, 2.3, 30), 62, 0),
+    'banco': ((0, 1.39, -1.1), (0, 1.17, -.1), 55, 0), 'aerea': ((-95, 74, -70), (4, 0, 34), 50, 0), 'vicolo': ((-1.2, 1.75, -8.6), (.4, 2.9, 12), 64, 0),
     'corso': ((-41, 1.75, 17), (0, 3, 25), 62, 0), 'royal': ((-5.6, 1.75, 50), (0, 7, 80), 60, 0),
     'parco': ((-9, 1.8, 58.5), (-24, 1.5, 50), 62, 0), 'caverna': ((0, 1.75, -40.5), (0, 1.3, -50), 70, 0),
     'covo': ((4.2, 1.75, -34.3), (0, 3, -40), 62, 0), 'fortuna': ((-1, 1.8, 22), (18, 3, 32), 62, 0),
@@ -103,7 +103,6 @@ if sys.argv[1] == 'assemble':
     # moduli del vicolo gia' in scena
     for i in (-1, 1):
         for j in range(-2, 3):
-            put('Front', i * 5, 0, j * 5, -90 * i)
             put('Walk', i * 4.15, 0, j * 5, -90 * i)
     put('Table', 0, 0, 0)
     put('Table', 0, 0, 14.6)

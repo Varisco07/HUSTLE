@@ -1,0 +1,373 @@
+"""Colonna sonora ed effetti originali di HUSTLE, sintetizzati con numpy. Uscita in Assets/Resources/City/Audio (ogg via ffmpeg)."""
+import hashlib, pathlib, subprocess, sys, wave
+import numpy as np
+P = pathlib.Path(__file__).resolve().parents[2]
+OUT = P / 'Assets/Resources/City/Audio'
+SR = 44100
+rng = np.random.default_rng(7)
+
+
+def hz(n):
+    return 440 * 2 ** ((n - 69) / 12)
+
+
+def t_(s):
+    return np.arange(int(SR * s)) / SR
+
+
+def lowpass(x, cut):
+    f = np.fft.rfft(x)
+    k = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(f / np.sqrt(1 + (k / cut) ** 6), len(x))
+
+
+def highpass(x, cut):
+    return x - lowpass(x, cut)
+
+
+def band(x, a, b):
+    return lowpass(highpass(x, a), b)
+
+
+def rhodes(n, s, v=1.):
+    t = t_(s + .9)
+    f = hz(n)
+    mod = np.sin(2 * np.pi * f * t) * (1.5 * v * np.exp(-t * 3.2) + .12)
+    x = np.sin(2 * np.pi * f * t + mod) + .16 * v * np.sin(2 * np.pi * f * 7 * t) * np.exp(-t * 16)
+    env = np.minimum(1, t * 220) * np.exp(-t * (1.1 + n * .008)) * np.where(t > s, np.exp(-(t - s) * 9), 1)
+    return x * env * v * .3 * (1 + .12 * np.sin(2 * np.pi * 4.6 * t))
+
+
+def vibes(n, s, v=1.):
+    t = t_(s + 1.6)
+    f = hz(n)
+    x = np.sin(2 * np.pi * f * t) + .28 * np.sin(2 * np.pi * f * 4 * t) * np.exp(-t * 7) + .06 * np.sin(2 * np.pi * f * 10 * t) * np.exp(-t * 22)
+    return x * np.minimum(1, t * 400) * np.exp(-t * 1.7) * (1 + .28 * np.sin(2 * np.pi * 5.4 * t)) * v * .3
+
+
+def bass(n, s, v=1.):
+    t = t_(s + .12)
+    f = hz(n)
+    x = sum(np.sin(2 * np.pi * f * k * t + k) / k ** 1.5 * np.exp(-t * (1.4 + k * 1.5)) for k in range(1, 7))
+    x += .22 * lowpass(rng.standard_normal(len(t)), 900) * np.exp(-t * 60)
+    return x * np.minimum(1, t * 260) * np.where(t > s, np.exp(-(t - s) * 40), 1) * v * .42
+
+
+def brass(n, s, v=1.):
+    t = t_(s + .1)
+    f = hz(n) * (1 + .004 * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1, t * 3))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    bright = 1.2 + 3.5 * np.minimum(1, t * 14) * np.exp(-t * 2.2)
+    x = sum(np.sin(ph * k) / k * np.exp(-k / (bright * 2.4)) for k in range(1, 13))
+    return x * np.minimum(1, t * 45) * np.where(t > s, np.exp(-(t - s) * 45), 1) * v * .3
+
+
+def pad(notes, s, v=1.):
+    t = t_(s + 1.4)
+    x = sum(np.sin(2 * np.pi * hz(n) * d * t + rng.random() * 6) for n in notes for d in (.997, 1, 1.0035)) / len(notes)
+    return x * np.minimum(1, t / 1.1) * np.where(t > s, np.exp(-(t - s) * 3), 1) * v * .12
+
+
+def kick(v=1.):
+    t = t_(.3)
+    return np.sin(2 * np.pi * (48 * t + 26 * (1 - np.exp(-t * 34)) / 8)) * np.exp(-t * 13) * v * .75
+
+
+def snare(v=1., brush=False):
+    t = t_(.34)
+    n = band(rng.standard_normal(len(t)), 1100, 8200)
+    return (n * np.exp(-t * (13 if brush else 20)) * np.minimum(1, t * (55 if brush else 900)) * .3 + (0 if brush else .32) * np.sin(2 * np.pi * 188 * t) * np.exp(-t * 26)) * v
+
+
+def hat(v=1., open_=False):
+    t = t_(.5 if open_ else .09)
+    return highpass(rng.standard_normal(len(t)), 7200) * np.exp(-t * (8 if open_ else 60)) * v * .14
+
+
+def ride(v=1.):
+    t = t_(1.1)
+    x = sum(np.sin(2 * np.pi * f * t + f) for f in (3127, 4211, 5333, 6871, 8017)) * .0035 * np.exp(-t * 9) + highpass(rng.standard_normal(len(t)), 6500) * .06
+    return x * np.exp(-t * 4.5) * v
+
+
+class Track:
+    def __init__(self, bpm, bars, swing=.5):
+        self.beat = 60 / bpm
+        self.n = int(SR * self.beat * 4 * bars)
+        self.x = np.zeros((2, self.n))
+        self.swing = swing
+
+    def at(self, pos, y, pan=0., g=1.):
+        """pos in quarti; le crome in levare seguono lo swing. La coda rientra dall'inizio: il giro si chiude da solo."""
+        b, f = divmod(pos, 1)
+        if abs(f - .5) < .01:
+            f = self.swing
+        i = int((b + f) * self.beat * SR) % self.n
+        for c, k in ((0, np.cos((pan + 1) * np.pi / 4)), (1, np.sin((pan + 1) * np.pi / 4))):
+            idx = (i + np.arange(len(y))) % self.n
+            np.add.at(self.x[c], idx, y * k * g * 1.3)
+
+    def room(self, mix=.18, size=1.6, dark=3800):
+        out = []
+        for c in range(2):
+            ir = lowpass(rng.standard_normal(int(SR * size)), dark) * np.exp(-t_(size) * 4.2 / size * 1.6)
+            ir /= np.sqrt((ir ** 2).sum())
+            pad_ = np.zeros(self.n)
+            pad_[:min(len(ir), self.n)] = ir[:self.n]
+            out.append(np.fft.irfft(np.fft.rfft(self.x[c]) * np.fft.rfft(pad_), self.n))
+        self.x = self.x + np.array(out) * mix
+        return self
+
+    def master(self, peak=.82):
+        x = np.tanh(self.x * 1.25 / np.percentile(np.abs(self.x), 99.6))
+        return x / np.abs(x).max() * peak
+
+
+def giorno():
+    """Lo-fi funk da mattina di mercato, 92 bpm."""
+    T = Track(92, 32, .6)
+    ch = [((50, 57, 60, 64, 65), 38), ((55, 59, 62, 65, 69), 43), ((48, 55, 59, 62, 64), 36), ((57, 61, 64, 67, 70), 33)] * 2 + [((53, 57, 60, 64, 67), 41), ((52, 58, 62, 65, 67), 40), ((50, 57, 60, 64, 65), 38), ((55, 59, 62, 65, 69), 43)] * 2
+    mel = {2: [(0, 76, .5), (.5, 77, .5), (1.5, 74, 1), (3, 72, .5)], 3: [(0, 73, 1.5), (2, 76, .5), (2.5, 79, 1)], 6: [(0, 74, .5), (1, 76, .5), (1.5, 79, 1.2), (3, 76, .5)], 7: [(.5, 74, .5), (1, 72, .5), (2, 69, 1.5)],
+           8: [(0, 81, 1), (1.5, 79, .5), (2, 76, 1.5)], 9: [(0, 77, .5), (.5, 76, .5), (1, 74, 1), (2.5, 72, 1)], 12: [(0, 84, 1), (1.5, 81, .5), (2, 79, .5), (2.5, 76, 1)], 13: [(0, 77, 1), (1.5, 79, .5), (2, 74, 1.5)], 15: [(1, 79, .5), (1.5, 77, .5), (2, 74, .5), (2.5, 71, 1)]}
+    for b, (c, r) in enumerate(ch * 2):
+        q = b * 4
+        for p, l, v in ((0, 1.2, .8), (1.5, .4, .55), (2.5, 1.1, .7)):
+            for i, n in enumerate(c):
+                T.at(q + p + i * .012, rhodes(n, l * T.beat, v), -.25 + i * .12, .62)
+        nx = ch[(b + 1) % len(ch)][1]
+        for p, n, l in ((0, r, .7), (.75, r, .2), (1.5, r + 7, .45), (2, r + 12, .4), (2.5, r + 10, .4), (3.5, nx + (1 if nx < r else -1), .4)):
+            T.at(q + p, bass(n, l * T.beat, .95), 0, 1.05)
+        for p in () if 16 <= b < 20 else (0, 1.75, 2.5):
+            T.at(q + p, kick(.95 if p == 0 else .7))
+        for p in (1, 3):
+            T.at(q + p, snare(.8), .05)
+        for k in range(8):
+            T.at(q + k / 2, hat(.55 + .4 * (k % 2 == 0), k == 7 and b % 4 == 3), .35)
+        # seconda meta': il tema passa al piano, un'ottava sotto, e la batteria respira
+        for p, n, l in mel.get(b if b < 16 else (b + 8) % 16, ()):
+            T.at(q + p, vibes(n, l * T.beat, .8) if b < 16 else rhodes(n - 12, l * T.beat, 1.1), .3, .9)
+    return T.room(.16, 1.2).master()
+
+
+def notte():
+    """Noir lento con contrabbasso che cammina, 72 bpm."""
+    T = Track(72, 32, .66)
+    ch = [((60, 63, 67, 70, 74), [36, 39, 43, 46]), ((60, 63, 67, 69, 74), [48, 46, 43, 41]), ((56, 60, 63, 67), [44, 43, 41, 39]), ((55, 59, 65, 68), [43, 47, 50, 44])] * 2 + [((53, 56, 60, 63, 67), [41, 44, 48, 51]), ((58, 62, 65, 68), [46, 50, 53, 47]), ((51, 55, 58, 62), [39, 43, 46, 50]), ((55, 59, 65, 68), [43, 41, 38, 37])] * 2
+    mel = {0: [(1, 79, 1.5), (3, 77, .5), (3.5, 75, .5)], 1: [(0, 74, 2.5)], 2: [(1, 75, .5), (1.5, 77, .5), (2, 79, 1.5)], 3: [(0, 80, 1), (1.5, 79, .5), (2, 74, 2)], 5: [(1.5, 72, .5), (2, 74, .5), (2.5, 75, 1.2)], 7: [(0, 77, 1), (1, 75, .5), (1.5, 74, .5), (2, 71, 2)],
+           8: [(0, 80, 1.5), (2, 84, 1.5)], 9: [(0, 82, 1), (1.5, 80, .5), (2, 77, 2)], 10: [(0, 79, 1.5), (2, 82, 1.5)], 11: [(0, 80, .5), (.5, 79, .5), (1, 77, 1), (2, 74, 2)], 13: [(1, 74, .5), (1.5, 77, .5), (2, 80, 1.5)], 14: [(0, 79, 3)]}
+    for b, (c, w) in enumerate(ch * 2):
+        q = b * 4
+        T.at(q, pad(c, 4 * T.beat, .8), 0, .8)
+        for p, l in ((.5, .3), (2.5, .9)):
+            for i, n in enumerate(c):
+                T.at(q + p + i * .015, rhodes(n, l * T.beat, .5), -.3 + i * .1, .5)
+        for i, n in enumerate(w):
+            T.at(q + i, bass(n, .92 * T.beat, .9), 0, 1.1)
+        for p in (0, 1, 1.5, 2, 3, 3.5):
+            T.at(q + p, ride(.8 if p in (1, 3) else .55), .4)
+        for p in (1, 3):
+            T.at(q + p, snare(.4, True), -.2)
+        if b % 2 == 0:
+            T.at(q, kick(.4))
+        for p, n, l in mel.get(b if b < 16 else (b + 5) % 16, ()):
+            T.at(q + p, vibes(n, l * T.beat, .95) if b < 16 else brass(n - 12, l * T.beat, .42), .15, 1)
+            T.at(q + p + .02, vibes(n - 12, l * T.beat, .3), -.3, .6)
+    return T.room(.34, 2.4, 3000).master(.78)
+
+
+def casino():
+    """Swing brillante per il Royal e Sala Fortuna, 126 bpm."""
+    T = Track(126, 32, .64)
+    ch = [((58, 62, 65, 67), [46, 50, 53, 55]), ((55, 59, 65, 68), [43, 47, 50, 53]), ((60, 63, 67, 70), [48, 51, 55, 54]), ((53, 57, 63, 67), [41, 45, 48, 51])] * 2 + [((51, 55, 58, 60), [39, 43, 46, 48]), ((52, 55, 58, 61), [40, 43, 46, 49]), ((53, 58, 62, 65), [41, 46, 50, 53]), ((55, 59, 65, 68), [43, 47, 50, 47]), ((60, 63, 67, 70), [48, 46, 43, 42]), ((53, 57, 63, 67), [41, 43, 45, 47]), ((58, 62, 65, 67), [46, 43, 48, 41]), ((58, 62, 65, 67), [46, 53, 50, 45])]
+    riff = {0: [(0, 74, .4), (.5, 77, .4), (1.5, 79, .9), (3, 77, .4)], 1: [(.5, 74, .4), (1, 71, .8), (2.5, 68, .9)], 2: [(0, 70, .4), (.5, 72, .4), (1.5, 75, .9), (3, 74, .4)], 3: [(.5, 72, .4), (1, 69, .8), (2.5, 65, 1.1)],
+            8: [(0, 79, 1.4), (2, 82, .4), (2.5, 84, 1)], 9: [(0, 82, 1.4), (2, 79, .4), (2.5, 76, 1)], 10: [(0, 77, .4), (1, 77, .4), (1.5, 79, .4), (2, 82, 1.4)], 11: [(0, 83, 1), (1.5, 80, .4), (2, 77, 1.4)], 14: [(0, 82, .4), (1, 82, .4), (2, 82, .4), (2.5, 77, .4), (3, 74, .8)], 15: [(0, 70, 1.6)]}
+    for k in (0, 1, 2, 3):
+        riff[k + 4] = riff[k]
+    for b, (c, w) in enumerate(ch * 2):
+        q = b * 4
+        for i, n in enumerate(w):
+            T.at(q + i, bass(n, .85 * T.beat, .9), 0, 1.05)
+        for p in ((.5, 2.5) if b % 2 else (0, 1.5, 3.5)):
+            for i, n in enumerate(c):
+                T.at(q + p, rhodes(n + 12, .25 * T.beat, .75), -.35 + i * .1, .42)
+        for p in (0, 1, 1.5, 2, 3, 3.5):
+            T.at(q + p, ride(.9 if p in (1, 3) else .6), .35)
+        for p in (1, 3):
+            T.at(q + p, hat(.9), .3)
+            T.at(q + p, snare(.45, True), 0)
+        for p in (0, 2):
+            T.at(q + p, kick(.5))
+        if b % 4 == 3:
+            for p in (2.5, 3, 3.5):
+                T.at(q + p, snare(.5 + p * .06), 0)
+        for p, n, l in riff.get(b if b < 16 else (b + 8) % 16, ()) if not 20 <= b < 24 else ():
+            for d, g, pan in ((0, .6, .2), (-5, .34, -.25), (-9, .3, .45)):
+                T.at(q + p, brass(n + d, l * T.beat, g), pan, .6)
+    return T.room(.2, 1.4, 4500).master(.8)
+
+
+def grotta():
+    """Lobby e caverna: tappeto scuro, vibrafono rado, gocce."""
+    T = Track(60, 12)
+    for b, (c, r) in enumerate([((48, 55, 60, 63, 67), 36), ((44, 51, 56, 60, 63), 32), ((41, 48, 53, 56, 60), 29), ((43, 50, 55, 59, 65), 31)] * 3):
+        q = b * 4
+        T.at(q, pad(c, 4 * T.beat, 1.3), 0, 1)
+        T.at(q, bass(r, 3 * T.beat, .5), 0, .8)
+        for p, i in ((0, 4), (1.5, 2), (2.5, 3)) if b % 2 == 0 else ((.5, 4), (3, 1)):
+            T.at(q + p, vibes(c[i] + 12, T.beat, .55), (-.4, .4)[i % 2], .8)
+        for _ in range(3):
+            t = t_(.25)
+            f = rng.uniform(900, 1900)
+            T.at(q + rng.uniform(0, 4), np.sin(2 * np.pi * (f * t + 900 * t * t)) * np.exp(-t * 24) * .16, rng.uniform(-.9, .9))
+    return T.room(.7, 3.2, 2600).master(.7)
+
+
+def loop(x, fade=.5):
+    """Chiude un rumore continuo con dissolvenza incrociata."""
+    n = int(SR * fade)
+    k = np.linspace(0, 1, n)
+    y = x[..., :-n].copy()
+    y[..., :n] = x[..., :n] * np.sqrt(k) + x[..., -n:] * np.sqrt(1 - k)
+    return y
+
+
+def voice(s, f0, v=1., shape=(700, 1150)):
+    """Voce indistinta: impulso glottale filtrato da due formanti che si spostano."""
+    t = t_(s)
+    f = f0 * (1 + .06 * np.sin(2 * np.pi * rng.uniform(1.5, 3) * t + rng.random() * 6) + .02 * np.sin(2 * np.pi * 6 * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(ph * k) / k * (np.exp(-((f0 * k - shape[0]) / 210) ** 2) + .6 * np.exp(-((f0 * k - shape[1]) / 260) ** 2) + .05) for k in range(1, 26))
+    syl = np.clip(np.sin(2 * np.pi * rng.uniform(2.6, 4.4) * t + rng.random() * 6) * .8 + .5, 0, 1)
+    return x * syl * v
+
+
+def murmur(s, n):
+    x = np.zeros((2, int(SR * s)))
+    for _ in range(n):
+        l = rng.uniform(1.2, 3)
+        y = voice(l, rng.choice([rng.uniform(95, 140), rng.uniform(170, 240)]), .1, (rng.uniform(420, 800), rng.uniform(950, 1700))) * np.hanning(int(SR * l))
+        i = rng.integers(0, x.shape[1])
+        p = rng.random()
+        idx = (i + np.arange(len(y))) % x.shape[1]
+        np.add.at(x[0], idx, y * np.sqrt(p))
+        np.add.at(x[1], idx, y * np.sqrt(1 - p))
+    return x
+
+
+def env(t, a, d):
+    return np.minimum(1, t / a) * np.exp(-t * d)
+
+
+def bell(f, s, v=1., d=5):
+    t = t_(s)
+    return sum(np.sin(2 * np.pi * f * k * t) * a * np.exp(-t * d * (1 + i * .7)) for i, (k, a) in enumerate(((1, 1), (2.76, .5), (5.4, .25), (8.9, .12)))) * v
+
+
+def mix(s, *parts):
+    x = np.zeros(int(SR * s))
+    for at, y in parts:
+        i = int(at * SR)
+        y = y[:max(0, len(x) - i)]
+        x[i:i + len(y)] += y
+    return x
+
+
+def noise(s):
+    return rng.standard_normal(int(SR * s))
+
+
+def effects():
+    o = {}
+    o['moneta'] = mix(.6, (0, bell(2350, .5, .4, 9)), (.05, bell(3140, .5, .35, 8)))
+    o['cassa'] = mix(1.3, (0, lowpass(noise(.05), 3000) * .5), (.09, bell(2093, 1, .4, 5)), (.12, bell(2637, 1.1, .4, 4.5)), (.02, band(noise(.2), 900, 5000) * np.exp(-t_(.2) * 18) * .3))
+    o['vittoria'] = mix(1.6, *[(i * .085, rhodes(n, .3, 1) * 1.3) for i, n in enumerate((67, 71, 74, 79, 83))], (.45, vibes(91, .6, .8)))
+    o['sconfitta'] = mix(1.3, *[(i * .2, brass(n, .22 if i < 2 else .5, .8)) for i, n in enumerate((62, 60, 56))])
+    o['missione'] = mix(2.8, *[(a, brass(n, l, .55)) for a, ns, l in ((0, (62, 65, 70), .16), (.2, (62, 65, 70), .16), (.4, (65, 70, 74), .16), (.6, (67, 72, 77), .9)) for n in ns], (.6, vibes(89, .8, .7)), (.6, snare(.7)), (.0, snare(.5)), (.2, snare(.5)))
+    o['livello'] = mix(1.8, *[(i * .07, vibes(n, .5, .8)) for i, n in enumerate((72, 76, 79, 84, 88, 91))])
+    t = t_(.55)
+    o['telefono'] = np.sin(2 * np.pi * 168 * t) * (np.sin(2 * np.pi * 26 * t) > -.2) * np.where((t < .2) | (t > .3), 1, 0) * .4 + mix(.55, (.02, vibes(88, .2, .4)), (.14, vibes(93, .3, .4)))
+    o['tocco'] = np.sin(2 * np.pi * 1350 * t_(.05)) * np.exp(-t_(.05) * 90) * .4
+    o['striscio'] = band(noise(.3), 300, 2600) * np.hanning(int(SR * .3)) * .35
+    o['bicchiere'] = mix(.22, (0, lowpass(noise(.03), 1800) * .8), (0, np.sin(2 * np.pi * 210 * t_(.2)) * np.exp(-t_(.2) * 34) * .7), (.004, np.sin(2 * np.pi * 640 * t_(.1)) * np.exp(-t_(.1) * 60) * .3))
+    o['dado'] = mix(.5, *[(a, bell(rng.uniform(1700, 2600), .08, v, 60) + highpass(noise(.08), 2000) * np.exp(-t_(.08) * 120) * v * .5) for a, v in ((0, .5), (.09, .4), (.16, .3), (.21, .22), (.25, .15))])
+    o['carta'] = band(noise(.16), 1500, 9000) * env(t_(.16), .02, 26) * .5
+    o['slot'] = mix(2.1, *[(i * .06, bell(900 + (i * 7 % 5) * 140, .05, .16, 70)) for i in range(34)])
+    o['roulette'] = mix(4.6, *[(4.5 * (1 - (1 - i / 60) ** .55), bell(3300, .05, .2 * (.4 + i / 100), 80)) for i in range(58)])
+    for i in range(3):
+        o[f'passo{i}'] = mix(.18, (0, lowpass(noise(.12), 700 + i * 160) * np.exp(-t_(.12) * 42) * .9), (.03, band(noise(.1), 1500, 4200) * np.exp(-t_(.1) * 60) * .16))
+    o['porta'] = mix(.9, (0, np.sin(2 * np.pi * np.cumsum(260 + 60 * np.sin(np.arange(int(SR * .35)) / SR * 21)) / SR) * np.hanning(int(SR * .35)) * .1), (.4, lowpass(noise(.2), 500) * np.exp(-t_(.2) * 22) * .9), (.4, bell(2600, .3, .08, 14)))
+    o['esulta'] = murmurs = None
+    def shout(up, s=2.2, n=26):
+        x = np.zeros(int(SR * s))
+        for _ in range(n):
+            f = rng.uniform(150, 330)
+            l = rng.uniform(.7, 1.5)
+            t = t_(l)
+            g = f * (1 + (.35 if up else -.3) * np.minimum(1, t * 2.2))
+            ph = 2 * np.pi * np.cumsum(g) / SR
+            y = sum(np.sin(ph * k) / k * np.exp(-((f * k - (850 if up else 480)) / 420) ** 2) for k in range(1, 18)) * np.sin(np.pi * np.minimum(1, t / l)) ** .6
+            i = int(rng.uniform(0, .5) * SR)
+            x[i:i + len(y)] += y[:len(x) - i] * .11
+        if up:
+            for _ in range(70):
+                i = int(rng.uniform(.1, s - .1) * SR)
+                c = band(noise(.03), 900, 5200) * np.exp(-t_(.03) * 130) * .22
+                x[i:i + len(c)] += c
+        return x
+    o['esulta'] = shout(True)
+    o['delusione'] = shout(False, 1.7, 18)
+    o['clacson'] = sum(np.sign(np.sin(2 * np.pi * f * t_(.55))) for f in (415, 523)) * .1 * np.minimum(1, np.minimum(t_(.55) * 60, (.55 - t_(.55)) * 30))
+    s = t_(.9)
+    o['frenata'] = (np.sin(2 * np.pi * np.cumsum(880 + 60 * np.sin(s * 160) + 40 * lowpass(noise(.9), 50) * 20) / SR) * .22 + band(noise(.9), 1400, 5000) * .22) * np.minimum(1, s * 30) * np.exp(-s * 2.8)
+    o['urto'] = mix(.7, (0, np.sin(2 * np.pi * (70 * t_(.4) + 6 * (1 - np.exp(-t_(.4) * 20)))) * np.exp(-t_(.4) * 9)), (0, lowpass(noise(.3), 1500) * np.exp(-t_(.3) * 16) * .8), (.12, band(noise(.4), 2000, 7000) * np.exp(-t_(.4) * 12) * .14))
+    o['ali'] = mix(1.1, *[(i * .075, band(noise(.09), 500, 3200) * np.hanning(int(SR * .09)) * .4 * (1 - i / 14)) for i in range(13)])
+    o['sirena'] = np.sin(2 * np.pi * np.cumsum(np.where((t_(3) * 1.4) % 1 < .5, 660, 880)) / SR) * .22 * np.minimum(1, (3 - t_(3)) * 2)
+    o['grimaldello'] = mix(1.2, *[(a, bell(rng.uniform(1900, 3300), .06, .22, 70)) for a in np.sort(rng.uniform(0, 1.1, 13))])
+    # anelli ambientali
+    n = int(SR * 14)
+    city = np.array([lowpass(noise(14.5), 260) * 2.2 + band(noise(14.5), 300, 1200) * .06 for _ in range(2)])
+    for _ in range(9):
+        i = rng.integers(0, n - SR * 2)
+        c = sum(np.sin(2 * np.pi * np.cumsum(f * (1 + .15 * np.sin(np.arange(int(SR * .16)) / SR * 90))) / SR * np.ones(int(SR * .16))) for f in [np.full(int(SR * .16), rng.uniform(2600, 4300))]) * np.hanning(int(SR * .16)) * .035
+        for k in range(3):
+            j = i + int(k * .21 * SR)
+            city[rng.integers(0, 2), j:j + len(c)] += c
+    o['~citta'] = loop(city)
+    night = np.array([lowpass(noise(12.5), 200) * 1.6 for _ in range(2)])
+    tt = t_(12.5)
+    for c in range(2):
+        night[c] += np.sin(2 * np.pi * (4150 + c * 90) * tt) * (np.sin(2 * np.pi * 21 * tt) > .2) * (np.sin(2 * np.pi * (.9 + c * .13) * tt) > .1) * .012
+    o['~grilli'] = loop(night)
+    o['~folla'] = murmur(12, 95)
+    hall = murmur(12, 120) * .7
+    for _ in range(46):
+        i = rng.integers(0, hall.shape[1] - SR)
+        y = bell(rng.choice([1047, 1319, 1568, 2093]), .5, .035, 7)
+        hall[rng.integers(0, 2), i:i + len(y)] += y
+    o['~sala'] = hall
+    k = t_(2.02)
+    ph = 2 * np.pi * 55 * k
+    o['~motore'] = loop(sum(np.sin(ph * q + q) / q ** .8 for q in range(1, 12)) * .16 * (1 + .3 * np.sin(ph / 2)) + lowpass(noise(2.02), 500) * .4, .02)
+    o['~goccia'] = mix(7, *[(a, np.sin(2 * np.pi * (f * t_(.2) + 1300 * t_(.2) ** 2)) * np.exp(-t_(.2) * 26) * .3) for a, f in ((.4, 900), (1.9, 1250), (2.2, 1100), (4.1, 820), (5.6, 1400), (5.75, 1300))])
+    return o
+
+
+def save(name, x, peak=None, rate=5):
+    x = np.atleast_2d(x)
+    if peak:
+        x = x / (np.abs(x).max() or 1) * peak
+    raw = (np.clip(x.T, -1, 1) * 32767).astype('<i2').tobytes()
+    path = OUT / f'{name}.ogg'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', str(x.shape[0]), '-i', '-', '-c:a', 'libvorbis', '-q:a', str(rate), str(path)], input=raw, check=True)
+    path.with_name(path.name + '.meta').write_text('fileFormatVersion: 2\nguid: %s\n' % hashlib.md5(('hustle05/audio/' + name).encode()).hexdigest())
+
+
+OUT.mkdir(parents=True, exist_ok=True)
+OUT.with_name('Audio.meta').write_text('fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % hashlib.md5(b'hustle05/audio').hexdigest())
+which = sys.argv[1:] or ['giorno', 'notte', 'casino', 'grotta', 'effetti']
+for f in (giorno, notte, casino, grotta):
+    if f.__name__ in which:
+        save('musica_' + f.__name__, f(), None, 5)
+if 'effetti' in which:
+    for n, x in effects().items():
+        save(('giro_' + n[1:]) if n[0] == '~' else n, x, .5 if n[0] == '~' else .85, 4)
