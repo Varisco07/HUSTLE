@@ -36,7 +36,7 @@ public partial class Town:MonoBehaviour {
   crowd=gameObject.AddComponent<Crowd>();crowd.Begin(city,traffic,player.transform,34);crowd.Attach(sim);
   var sun=RenderSettings.sun;if(!sun)foreach(var l in FindObjectsByType<Light>())if(l.type==LightType.Directional)sun=l;
   weather=gameObject.AddComponent<Weather>();weather.Begin(city,sun,player.eye.transform);
-  Catalogue();
+  Catalogue();RaiseFair();
   coop=gameObject.AddComponent<Coop>();coop.Begin(this);
   var cam=player.eye;cam.farClipPlane=700;cam.nearClipPlane=.05f;
   var cull=new float[32];cull[1]=95;cam.layerCullDistances=cull;cam.layerCullSpherical=true;
@@ -107,7 +107,7 @@ public partial class Town:MonoBehaviour {
   if(player.paused)return;
   var input=player.Read();if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
   if(NapTick(dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
-  if(game!=null){GameTick(input,dt);return;}
+  if(game!=null){GameTick(input,dt);return;}if(fair!=null){FairTick(input,dt);return;}
   if(map){if(input.map||input.escape){map=false;player.busy=driving;}return;}
   if(phone.Open){if(input.phone||input.escape){if(input.phone)phone.Toggle();else phone.Back();if(!phone.Open)player.busy=false;}return;}
   if(input.map&&panel==null&&!player.seated){map=true;player.busy=true;return;}
@@ -192,6 +192,7 @@ public partial class Town:MonoBehaviour {
   foreach(var c in city.cans)if(c.gameObject.activeSelf&&(c.position-p).sqrMagnitude<2.6f)canAt=c;
  }
  string Prompt(){
+  if(Perched||nap>=0||fair!=null)return null;
   if(canAt)return "Raccogli la lattina  ·  $2";
   if(ride!=null&&Vector3.Distance(ride.root.position,player.transform.position)<3)return ride.model=="Scooter"?"Sali sul motorino":ride.model=="Van"?"Sali sul furgone":"Sali in auto";if(hotText!=null)return hotText;
   if(near==null)return ThingText();if(near.place==target)target=null;
@@ -205,14 +206,14 @@ public partial class Town:MonoBehaviour {
    case "jewel":return open?"Gioielleria  ·  vetrina":"Svaligia la gioielleria";
    case "fashion":return open?"Vestiti":"Svaligia il negozio";
    case "pawn":return "Banco dei pegni";case "cafe":return "Caffè Luna  ·  ordina";
-   case "cars":return "Scegli un mezzo";case "ferris":return Uses.All["ferris"].Verb;
+   case "cars":return "Scegli un mezzo";case "ferris":return Uses.All["ferris"].Verb;case "fiera":return "Dolcezze  ·  scegli";case "forza":return "Prova la tua forza  ·  $3";case "tiro":return "Tiro ai barattoli  ·  $4";
    case "slot":return "Gioca alle slot";case "blackjack":return "Siediti al blackjack";case "roulette":return "Gioca alla roulette";case "baccarat":return "Gioca a baccarat";
   }
   return null;
  }
  void Use(Layout.Act a){
   switch(a.kind){
-   case "bed":Sleep();break;case "ferris":Ride();break;
+   case "bed":Sleep();break;case "ferris":Ride();break;case "fiera":Show("shop:fiera");break;case "forza":case "tiro":Attend(a.kind,a);break;
    case "cafe":case "osteria":case "lotto":case "robi":case "farmacia":if(sim.ShopOpen(a.place))Show("shop:"+a.place);break;case "barber":if(sim.ShopOpen("barber"))Fit("barber");break;
    case "venue":Show("venue:"+a.place);break;case "dock":if(sim.Has(a.place))Show("dock:"+a.place);break;case "depot":Show("dock:depot");break;case "bus":Show("bus:"+a.place);break;
    case "market":case "jewel":if(sim.ShopOpen(a.place))Show("shop:"+a.place);else Show("rob:"+a.place);break;
@@ -244,7 +245,7 @@ public partial class Town:MonoBehaviour {
  float layIn;
  float rideSlope,stroll;bool cockpit;
  /// <summary>Cosa vedono gli amici: mezzo guidato, seduto, in salto.</summary>
- public string Mode=>driving&&ride!=null?ride.model:nap>=0?"=lie:"+(sim.Has("bed1")?"66":"24"):perchSit&&Perched?"=sit":game!=null?game=="slot"?"=use":game=="deal"?"=deal":"=stool":player.seated?"=use":phone.Open?"=phone":snack!=null?"=eat:"+snack:!player.Grounded?"=air":player.Low?"=low":"";
+ public string Mode=>driving&&ride!=null?ride.model:nap>=0?"=lie:"+(sim.Has("bed1")?"66":"24"):perchSit&&Perched?(lounging?"=lounge":"=sit"):game!=null?game=="slot"?"=use":game=="deal"?"=deal":"=stool":player.seated?"=use":phone.Open?"=phone":snack!=null?"=eat:"+snack:!player.Grounded?"=air":player.Low?"=low":"";
  /// <summary>Dove sta davvero il corpo: sulla panchina, nel letto, sullo sgabello.</summary>
  public Vector3 BodyAt=>nap>=0?napBed:perchSit&&Perched?perchFeet:game!=null&&place?W(Chair):player.transform.position;
  public float Facing=>driving&&ride!=null?ride.root.eulerAngles.y:nap>=0?napYaw:perchSit&&Perched?perchBase:game!=null&&place?place.eulerAngles.y+(game=="deal"?180:0):Third&&self?self.transform.eulerAngles.y:player.transform.eulerAngles.y;

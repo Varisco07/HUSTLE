@@ -15,7 +15,7 @@ public partial class Town {
  }
  /// <summary>L'oggetto più vicino davanti al giocatore, arredi montati compresi.</summary>
  void Reach(Vector3 p,Transform eye){
-  thing=null;if(near!=null||hot!=null||canAt)return;float best=2.6f;var head=p+Vector3.up*1.5f;var view=eye.forward;view.y=0;view.Normalize();
+  thing=null;if(Perched||nap>=0||near!=null||hot!=null||canAt)return;float best=2.6f;var head=p+Vector3.up*1.5f;var view=eye.forward;view.y=0;view.Normalize();
   void Try(Thing t){
    var d=t.at-p;if(Mathf.Abs(d.y)>1.7f)return;d.y=0;float m=d.magnitude;if(m>best||m>.6f&&Vector3.Dot(view,d/m)<.55f)return;
    if(t.use=="!shop"&&!Shelves.Shops.ContainsKey(t.place)||t.use[0]=='!'&&t.use!="!slot"&&t.use!="!bus"&&!sim.ShopOpen(t.use=="!barber"?"barber":t.use=="!fashion"?"fashion":t.place))return;best=m;thing=t;
@@ -39,7 +39,9 @@ public partial class Town {
  // ---------------------------------------------------------------- appoggiati a qualcosa: panchina, divano, cabina
  System.Func<Vector3> perch;float perchYaw,perchPitch,perchBase,perchAge,perchEnd;bool perchSit;Vector3 perchFeet;
  public bool Perched=>perch!=null;
+ bool lounging;
  void Sit(Thing t){
+  lounging=t.model=="Sunbed";if(lounging){var bed=t.at;Hold(()=>bed+t.turn*new Vector3(0,.99f,-.62f),t.turn.eulerAngles.y,0);perchPitch=6;perchSit=true;perchFeet=bed;Send("use sit");Tell("E o un passo per alzarti");return;}
   // le sedute hanno lo schienale verso +z; ai tavolini si prende la sedia più vicina
   var local=new Vector3(0,0,-.06f);float yaw=180;var me=Quaternion.Inverse(t.turn)*(player.transform.position-t.at);
   if(t.model=="CafeSet"){float s=me.x>0?1:-1;local=new Vector3(.74f*s,0,0);yaw=s>0?-90:90;}else if(t.model=="PizzaTable"){float s=me.z>0?1:-1;local=new Vector3(0,0,.98f*s);yaw=s>0?180:0;}
@@ -56,7 +58,7 @@ public partial class Town {
  bool PerchView(){
   if(perch==null)return false;var eye=player.eye.transform;var look=Quaternion.Euler(perchPitch,perchBase+perchYaw,0);
   if(Third&&perchSit){
-   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(look0);}self.Reveal(true);self.transform.SetPositionAndRotation(perchFeet,Quaternion.Euler(0,perchBase,0));self.speed=0;self.low=false;self.pose=Motion.Pose.Sit;self.move.seat=.46f;
+   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.Build(look0);}self.Reveal(true);self.transform.SetPositionAndRotation(perchFeet,Quaternion.Euler(0,perchBase,0));self.speed=0;self.low=false;self.pose=lounging?Motion.Pose.Lounge:Motion.Pose.Sit;self.move.seat=lounging?.4f:.46f;
    var pivot=perchFeet+Vector3.up*1.15f;var want=pivot-look*Vector3.forward*2.5f;if(Physics.SphereCast(pivot,.18f,want-pivot,out var hit,(want-pivot).magnitude,1,QueryTriggerInteraction.Ignore))want=pivot+(want-pivot).normalized*hit.distance;eye.SetPositionAndRotation(want,look);return true;
   }
   if(self){Destroy(self.gameObject);self=null;}eye.SetPositionAndRotation(Vector3.Lerp(eye.position,perch(),perchAge<.6f?1-Mathf.Exp(-9*Time.deltaTime):1),look);return true;

@@ -31,6 +31,8 @@ public static class Ui {
  public static Matrix4x4 Lean(float middle,float k=-.2f){var old=GUI.matrix;var m=Matrix4x4.identity;m.m01=k;m.m03=-k*middle;GUI.matrix=old*m;return old;}
  /// <summary>Striscia obliqua piena.</summary>
  public static void Slab(float x,float y,float w,float h,Color c,float k=-.2f){var old=Lean(y+h/2,k);Panel(x,y,w,h,c,0);GUI.matrix=old;}
+ /// <summary>Solo il contorno, inclinato: evidenzia senza riempire.</summary>
+ public static void Rim(float x,float y,float w,float h,Color c,float line=2,float k=-.2f){var old=Lean(y+h/2,k);Panel(x,y,w,line,c,0);Panel(x,y+h-line,w,line,c,0);Panel(x,y,line,h,c,0);Panel(x+w-line,y,line,h,c,0);GUI.matrix=old;}
  /// <summary>Superficie principale: vetro scuro, la città resta visibile dietro.</summary>
  public static void Sheet(float x,float y,float w,float h,float radius=22){
   Veil(x-w*.22f,y-h*.22f,w*1.44f,h*1.44f,.5f);Panel(x,y,w,h,new Color(.04f,.03f,.045f,.78f),2);Panel(x,y,w,2,A(Ivory,.16f),0);Slab(x+14,y-3,Mathf.Min(120,w*.3f),6,Gold);Slab(x+Mathf.Min(120,w*.3f)+20,y-3,16,6,Blood);
@@ -49,7 +51,7 @@ public static class Ui {
  public static float Measure(string value,int size,bool strong=false){if(strong&&size>=24)value=value.ToUpperInvariant();type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);return type.CalcSize(new GUIContent(value)).x;}
  public static void Over(float x,float y,string label,Color? c=null)=>Text(x,y,label.ToUpperInvariant(),12,c??Soft,true,TextAnchor.MiddleLeft,400,false);
  public static void Cap(float x,float y,string key,float size=26){
-  float k=Mathf.Max(size,14+key.Length*9);Panel(x+2,y+3,k,size,Blood,2);Panel(x,y,k,size,Ivory,2);Text(x,y+(size-24)/2,key,14,Night,true,TextAnchor.MiddleCenter,k,false);
+  float k=Mathf.Max(size,14+key.Length*9);Panel(x+2,y+3,k,size,new Color(0,0,0,.6f),2);Panel(x,y,k,size,Ivory,2);Text(x,y+(size-24)/2,key,14,Night,true,TextAnchor.MiddleCenter,k,false);
  }
  public static void Key(float x,float y,string key,string text){
   if(key=="SX"||key=="DX"){
@@ -60,7 +62,7 @@ public static class Ui {
  static bool Click(float x,float y,float w,float h)=>GUI.Button(new Rect(x,y,w,h),GUIContent.none,GUIStyle.none);
  /// <summary>Azione principale: oro pieno, senza rilievi.</summary>
  public static bool Primary(float x,float y,float w,float h,string label,bool enabled=true,int size=19){
-  bool over=enabled&&Hover(x,y,w,h);if(enabled)Slab(x+(over?9:5),y+(over?8:5),w,h,over?Blood:new Color(0,0,0,.55f),-.12f);Slab(x,y,w,h,!enabled?new Color(1,1,1,.06f):over?(Color)new Color32(255,214,112,255):Gold,-.12f);
+  bool over=enabled&&Hover(x,y,w,h);if(enabled){Slab(x+5,y+5,w,h,new Color(0,0,0,.55f),-.12f);if(over)Rim(x-4,y-4,w+8,h+8,Ivory,2,-.12f);}Slab(x,y,w,h,!enabled?new Color(1,1,1,.06f):over?(Color)new Color32(255,214,112,255):Gold,-.12f);
   Text(x,y+(h-size-10)/2,label,size,enabled?new Color32(40,28,10,255):A(Ivory,.35f),true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y,w,h);
  }
  /// <summary>Azione secondaria: trasparente, il tono colora solo scritta e filo.</summary>
@@ -73,7 +75,7 @@ public static class Ui {
  }
  /// <summary>Voce di menu: solo testo, con un rombo d'oro su quella scelta.</summary>
  public static bool Entry(float x,float y,float w,string label,bool on,int size=34){
-  bool over=Hover(x-30,y,w+30,size+22);float k=on||over?1:0;if(k>0){Slab(x-34,y+4,Measure(label,size,true)+74,size+8,Blood);Slab(x-52,y+4,10,size+8,Gold);}Text(x+k*8,y,label,size,on||over?Ivory:A(Ivory,.86f),true,TextAnchor.MiddleLeft,w);return Click(x-30,y,w+30,size+22);
+  bool over=Hover(x-30,y,w+30,size+22);float k=on||over?1:0;if(k>0){Slab(x-34,y+4,Measure(label,size,true)+74,size+8,new Color(.04f,.03f,.045f,.6f));Rim(x-34,y+4,Measure(label,size,true)+74,size+8,Gold);Slab(x-52,y+4,10,size+8,Gold);}Text(x+k*8,y,label,size,on||over?Ivory:A(Ivory,.86f),true,TextAnchor.MiddleLeft,w);return Click(x-30,y,w+30,size+22);
  }
  public static bool Swatch(float x,float y,float d,Color c,bool on){
   bool over=Hover(x,y,d,d);if(on)Frame(x-5,y-5,d+10,d+10,Gold,(d+10)/2,3);else if(over)Frame(x-4,y-4,d+8,d+8,Soft,(d+8)/2,1.5f);Panel(x,y,d,d,c,d/2);Panel(x+d*.2f,y+d*.12f,d*.45f,d*.22f,new Color(1,1,1,.16f),d*.1f);return !on&&Click(x,y,d,d);

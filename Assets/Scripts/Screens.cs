@@ -52,13 +52,13 @@ public static class Screens {
  public static void Belt(Sim sim,int selected,float age){
   var own=sim.Belt;int n=Mathf.Min(9,own.Count);if(n==0)return;const float d=52,gap=12;float x=Ui.W/2-(n*d+(n-1)*gap)/2,y=Ui.H-d-32;Ui.Veil(x-130,y-60,n*(d+gap)+260,d+190,.5f);
   for(int i=0;i<n;i++){
-   string id=own[i];int held=sim.Held(id);float q=x+i*(d+gap);bool on=i==selected&&age<2.4f;float up=on?9:0;Ui.Slab(q,y-up,d,d,on?Ui.Blood:new Color(.05f,.04f,.05f,.5f),-.12f);Ui.Slab(q-3,y-up+d-2,d,2,on?Ui.Gold:Ui.A(Ui.Ivory,.3f),0);
-   Ui.Picture(q+4,y-up+3,d-8,d-8,id=="skate"?"Skateboard":id,on?1:.92f);Ui.Text(q+3,y-up-13,(i+1).ToString(),15,on?Ui.Gold:Ui.Ivory,true,TextAnchor.MiddleLeft,20);
+   string id=own[i];int held=sim.Held(id);float q=x+i*(d+gap);bool on=i==selected&&age<2.4f;float up=on?9:0;Ui.Slab(q,y-up,d,d,new Color(.05f,.04f,.05f,on?.78f:.5f),-.12f);if(on)Ui.Rim(q-2,y-up-2,d+4,d+4,Ui.Gold,2,-.12f);else Ui.Slab(q-3,y-up+d-2,d,2,Ui.A(Ui.Ivory,.3f),0);
+   bool deck=id=="skate";Ui.Picture(q+(deck?-12:4),y-up+(deck?-12:3),deck?d+24:d-8,deck?d+24:d-8,deck?"Skateboard":id,on?1:.94f);Ui.Text(q+3,y-up-13,(i+1).ToString(),15,on?Ui.Gold:Ui.Ivory,true,TextAnchor.MiddleLeft,20);
    if(held>1)Ui.Text(q+d-32,y-up+d-24,"×"+held,15,Ui.Ivory,true,TextAnchor.MiddleRight,28);
   }
   if(selected>=0&&selected<n&&age<2.4f)Ui.Text(Ui.W/2-200,y-54,ItemName(own[selected]),24,Ui.A(Ui.Ivory,Mathf.Clamp01((2.4f-age)*3)),true,TextAnchor.MiddleCenter,400);
  }
- public static void Prompt(string key,string text,float lift=0){float w=Ui.Measure(text,20,true)+62,y=Ui.H-190-lift,x=Ui.W/2-w/2;Ui.Slab(x+4,y+5,w,40,Ui.A(Ui.Blood,.9f));Ui.Slab(x,y,w,40,new Color(.04f,.03f,.045f,.86f));Ui.Cap(x+13,y+7,key);Ui.Text(x+49,y+5,text,20,Ui.Ivory,true);}
+ public static void Prompt(string key,string text,float lift=0){float w=Ui.Measure(text,20,true)+62,y=Ui.H-190-lift,x=Ui.W/2-w/2;Ui.Slab(x,y,w,40,new Color(.04f,.03f,.045f,.82f));Ui.Slab(x-4,y+38,w,2,Ui.Gold,0);Ui.Cap(x+13,y+7,key);Ui.Text(x+49,y+5,text,20,Ui.Ivory,true);}
  public static void Toast(string text,float age){
   float k=1-Mathf.Pow(1-Mathf.Clamp01(age*4.5f),3),a=Mathf.Clamp01((4.8f-age)*3),w=Ui.Measure(text,20,true)+56,x=(Ui.W-w)/2-70*(1-k),y=132;if(a*k<=0)return;Ui.Slab(x+5,y+6,w*k,40,Ui.A(Ui.Gold,a));Ui.Slab(x,y,w*k,40,new Color(.05f,.035f,.05f,.94f*a));if(k>.6f)Ui.Text(x,y+5,text,20,Ui.A(Ui.Ivory,a*(k-.6f)*2.5f),true,TextAnchor.MiddleCenter,w);
  }
@@ -75,14 +75,14 @@ public static class Screens {
  public static void Curtain(string big,string small,float age){
   // una lama rossa taglia lo schermo, il titolo entra dal lato opposto
   float k=1-Mathf.Pow(1-Mathf.Clamp01(age*2.6f),4),o=Mathf.Clamp01((age-3.5f)*2.4f),a=1-o;if(a<=0)return;float y=Ui.H*.33f,w=Ui.W+300,x=-150-w*(1-k)+w*o*o,q=Ui.W/2-700+500*(1-k)-600*o*o;
-  Ui.Slab(x+30,y+18,w,130,Ui.A(Ui.Gold,.95f));Ui.Slab(x,y,w,130,Ui.Blood);Ui.Slab(x,y+118,w,4,Ui.A(Ui.Ivory,.35f));for(int i=0;i<4;i++)Ui.SuitAt(Ui.W-330+i*66+400*(1-k),y+38,54,i,new Color(0,0,0,.24f));
+  Ui.Slab(x,y,w,130,new Color(.045f,.03f,.045f,.93f));Ui.Slab(x,y-6,w,4,Ui.Gold);Ui.Slab(x,y+132,w,4,Ui.Gold);Ui.Slab(x+60,y+140,w,2,Ui.Blood);for(int i=0;i<4;i++)Ui.SuitAt(Ui.W-330+i*66+400*(1-k),y+38,54,i,Ui.A(Ui.Ivory,.07f));
   Ui.Text(q,y+4,"Missione compiuta",24,Ui.Gold,true,TextAnchor.MiddleCenter,1400);Ui.Text(q,y+32,big,70,Ui.Ivory,true,TextAnchor.MiddleCenter,1400);
   if(small!=""){float s=Mathf.Clamp01((age-.55f)*5);Ui.Slab(Ui.W/2-110,y+158,220,48,new Color(.04f,.03f,.045f,.94f*s*a));Ui.Text(Ui.W/2-200,y+161,small,34,Ui.A(Ui.Mint,s*a),true,TextAnchor.MiddleCenter,400);}
  }
  public static void Curtain2(string s,float a){Ui.Panel(0,0,Ui.W,Ui.H,new Color(.35f,.05f,.04f,.28f),0);Ui.Text(Ui.W/2-500,Ui.H*.4f,s,46,Ui.Ivory,true,TextAnchor.MiddleCenter,1000);Ui.Text(Ui.W/2-500,Ui.H*.4f+62,"Guarda a destra, a sinistra e ancora a destra",17,Ui.Soft,true,TextAnchor.MiddleCenter,1000);}
  // ---------------------------------------------------------------- creazione dell'omino
  static void Title(float x,float y,float k=1){
-  float w=Ui.Measure("HUSTLE",(int)(118*k),true);Ui.Slab(x-90,y+78*k,w+128*k,40*k,Ui.Blood);Ui.Slab(x+w+46*k,y+78*k,14*k,40*k,Ui.Gold);Ui.Text(x,y-6*k,"HUSTLE",(int)(118*k),Ui.Ivory,true,TextAnchor.MiddleLeft,900);
+  float w=Ui.Measure("HUSTLE",(int)(118*k),true);Ui.Slab(x-90,y+104*k,w+128*k,9*k,Ui.Blood);Ui.Slab(x+w+44*k,y+104*k,16*k,9*k,Ui.Gold);Ui.Text(x,y-6*k,"HUSTLE",(int)(118*k),Ui.Ivory,true,TextAnchor.MiddleLeft,900);
   Ui.Text(x+4*k,y+124*k,"Parti da zero. Diventi il banco.",(int)(24*k)<24?18:(int)(24*k),Ui.Gold,true,TextAnchor.MiddleLeft,700);
  }
  static readonly string[] tabs={"Volto","Capelli","Vestiti","Accessori"};
@@ -114,7 +114,7 @@ public static class Screens {
   float y=Mathf.Max(230,Ui.H*.3f),x=66,cw=Mathf.Min(384,(Ui.W-132-48)/3),ch=430;
   if(!online){
    bool has=save!=null;
-   void Head(float cx,string icon,string title,string text,bool on){bool over=Ui.Hover(cx,y,cw,ch)&&on;Ui.Sheet(cx,y,cw,ch,26);Ui.Slab(cx+cw/2-92,y+44,184,96,over?Ui.Blood:new Color(1,1,1,.05f));Ui.Picture(cx+cw/2-70,y+30,140,120,icon,on?1:.25f);Ui.Text(cx,y+158,title,36,on?Ui.Ivory:Ui.Soft,true,TextAnchor.MiddleCenter,cw);Ui.Block(cx+34,y+218,text,16,Ui.Soft,cw-68);}
+   void Head(float cx,string icon,string title,string text,bool on){bool over=Ui.Hover(cx,y,cw,ch)&&on;Ui.Sheet(cx,y,cw,ch,26);Ui.Slab(cx+cw/2-92,y+44,184,96,new Color(1,1,1,over?.09f:.05f));if(over){Ui.Rim(cx+cw/2-92,y+44,184,96,Ui.Gold);Ui.Frame(cx,y,cw,ch,Ui.A(Ui.Gold,.55f),2,1.5f);}Ui.Picture(cx+cw/2-70,y+30,140,120,icon,on?1:.25f);Ui.Text(cx,y+158,title,36,on?Ui.Ivory:Ui.Soft,true,TextAnchor.MiddleCenter,cw);Ui.Block(cx+34,y+218,text,16,Ui.Soft,cw-68);}
    Head(x,"cash","Continua",has?save:"Nessun salvataggio. La prima partita si salva da sola.",has);if(Ui.Primary(x+30,y+ch-80,cw-60,52,"Riprendi",has))r=1;
    float x2=x+cw+24;Head(x2,"cups","Nuova partita",has?"Si riparte dalla grotta con zero dollari. Il salvataggio attuale viene sostituito.":"Una grotta che gocciola, un tavolino pieghevole e zero dollari in tasca.",true);if(has?Ui.Button(x2+30,y+ch-80,cw-60,52,"Ricomincia",true,Ui.Gold,19):Ui.Primary(x2+30,y+ch-80,cw-60,52,"Comincia"))r=2;
    float x3=x2+cw+24;Head(x3,"key","In compagnia",steam?"Fino a quattro via Internet. Chi ospita detta il codice, gli altri lo scrivono qui.":"Steam è chiuso. Aprilo: il gioco lo riconosce da solo in pochi secondi.",true);float cx3=x3+30,cwid=cw-60;

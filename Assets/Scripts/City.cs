@@ -22,7 +22,22 @@ public class City:MonoBehaviour {
   if(mats.TryGetValue(key,out var m))return m;
   var source=Resources.Load<Material>("City/Mats/"+key);
   if(!source){Debug.LogError("Materiale mancante: "+key);source=Resources.Load<Material>("City/Mats/Stone");}
-  m=new Material(source){name=key};mats[key]=m;return m;
+  var special=key=="Lake"?"Acqua":key=="Fall"?"Cascata":key=="Cloud"?"Nuvola":null;var shader=special!=null?Resources.Load<Shader>(special):null;
+  m=shader&&shader.isSupported?new Material(shader){name=key}:new Material(source){name=key};if(key=="Lake"&&shader&&shader.isSupported){m.SetTexture("_Shore",Shore());m.SetVector("_Area",new Vector4(55,-64,90,128));}
+  mats[key]=m;return m;
+ }
+/// <summary>Distanza dalla riva, 0-14 metri, per bassi fondali e schiuma. Area x 55..145, z -64..64.</summary>
+ Texture2D Shore(){
+  const int w=180,h=256;var t=new Texture2D(w,h,TextureFormat.RGBA32,false,true){name="Riva",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};var px=new Color32[w*h];var p=plan!=null?plan.water:null;
+  for(int j=0;j<h;j++)for(int i=0;i<w;i++){
+   float x=55+(i+.5f)/w*90,z=-64+(j+.5f)/h*128,best=196;bool inside=false;
+   if(p!=null)for(int a=0,b=p.Length-2;a<p.Length;b=a,a+=2){
+    float ax=p[b],az=p[b+1],bx=p[a],bz=p[a+1],dx=bx-ax,dz=bz-az,k=Mathf.Clamp01(((x-ax)*dx+(z-az)*dz)/Mathf.Max(1e-5f,dx*dx+dz*dz)),ex=x-ax-dx*k,ez=z-az-dz*k;best=Mathf.Min(best,ex*ex+ez*ez);if(bz>z!=az>z&&x<(ax-bx)*(z-bz)/(az-bz)+bx)inside=!inside;
+   }
+   if(plan!=null&&plan.piers!=null)for(int q=0;q+3<plan.piers.Length;q+=4){float ex=Mathf.Max(0,Mathf.Max(plan.piers[q]-x,x-plan.piers[q+2])),ez=Mathf.Max(0,Mathf.Max(plan.piers[q+1]-z,z-plan.piers[q+3]));best=Mathf.Min(best,ex*ex+ez*ez);}
+   byte v=(byte)(inside||p==null?Mathf.Clamp01(Mathf.Sqrt(best)/14)*255:0);px[j*w+i]=new Color32(v,v,v,255);
+  }
+  t.SetPixels32(px);t.Apply();return t;
  }
  public GameObject Spawn(string model,Transform parent,Vector3 position,float yaw,float size=1,string tint=null){
   if(!models.TryGetValue(model,out var source)){source=Resources.Load<GameObject>("City/Models/"+model);models[model]=source;}
@@ -58,7 +73,7 @@ public class City:MonoBehaviour {
   var world=new GameObject("Città").transform;world.SetParent(transform,false);
   foreach(var i in plan.items){
    var o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
-   if(i.m=="Splash")splash=o.transform;
+   if(i.m=="Splash")splash=o.transform;if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
    if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
    if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
@@ -162,10 +177,11 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
   }
   Stream(dt);
  }
- Transform splash;float flow;
+ Transform splash;float flow;/// <summary>Barche e boe: dondolano sull'acqua.</summary>
+ public readonly List<Transform> afloat=new List<Transform>();
  /// <summary>La cascata scorre e la schiuma respira.</summary>
  void Stream(float dt){
-  flow=Mathf.Repeat(flow+dt*.55f,1);Mat("Fall").SetTextureOffset("_BaseMap",new Vector2(0,flow));if(splash)splash.localScale=new Vector3(1+.05f*Mathf.Sin(Time.time*2.1f),1+.3f*Mathf.Sin(Time.time*3.3f),1+.06f*Mathf.Sin(Time.time*2.7f+1));
+  flow=Mathf.Repeat(flow+dt*.55f,1);var fall=Mat("Fall");if(fall.shader.name!="Hustle/Cascata")fall.SetTextureOffset("_BaseMap",new Vector2(0,flow));if(splash)splash.localScale=new Vector3(1+.05f*Mathf.Sin(Time.time*2.1f),1+.3f*Mathf.Sin(Time.time*3.3f),1+.06f*Mathf.Sin(Time.time*2.7f+1));
  }
  public void Lights(Vector3 eye,float dt,Sim sim){
   tick-=dt;if(tick>0)return;tick=.35f;

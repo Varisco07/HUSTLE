@@ -5,7 +5,7 @@ namespace Hustle {
 /// Solo calcolo: riceve lo stato e restituisce le rotazioni delle giunture. Mani e piedi seguono punti reali.
 /// </summary>
 public sealed class Motion {
- public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Skate,Ride,Wheel}
+ public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Lounge,Skate,Ride,Wheel}
  // ingressi
  public Pose pose;public float speed,eating,steer,push,seat=.46f;public bool air,phoning,low;
  /// <summary>Punti da raggiungere con le mani, nello spazio dell'omino; il peso va da 0 a 1.</summary>
@@ -47,7 +47,7 @@ public sealed class Motion {
  public Vector3 Eyes=>at+body*(up*Hip+spine*(up*(Puppet.Neck-Hip)+head*new Vector3(0,.26f,.1f)));
  public void Step(float dt,float yaw,float time){
   if(dt<=0)return;float t=time+seed;if(pose!=last){last=pose;settle=0;}settle+=dt;float snap=first?1:0;first=false;
-  bool planted=pose==Pose.Sit||pose==Pose.Stool||pose==Pose.Lie||pose==Pose.Skate||pose==Pose.Ride||pose==Pose.Wheel||pose==Pose.Drive;
+  bool planted=pose==Pose.Sit||pose==Pose.Stool||pose==Pose.Lie||pose==Pose.Lounge||pose==Pose.Skate||pose==Pose.Ride||pose==Pose.Wheel||pose==Pose.Drive;
   bool going=speed>.08f&&!planted;pace=Mathf.Lerp(pace,going?speed:0,Soft(9,dt));
   walk=Mathf.MoveTowards(walk,going?1:0,dt*(going?6:4.5f));fall=Mathf.MoveTowards(fall,air?1:0,dt*(air?5:9));
   if(wasAir&&!air)landed=1;wasAir=air;landed=Mathf.MoveTowards(landed,0,dt*3.4f);
@@ -107,6 +107,11 @@ public sealed class Motion {
     Settle(new Vector3(0,seat+.125f+.006f*breath,Hip+.18f),Quaternion.Euler(-90,0,0),k);Trunk(0,0,0,14,-6,k);
     for(int i=0;i<2;i++){int s=i*2-1;hip[i]=Quaternion.Slerp(hip[i],Quaternion.Euler(i==0?-15:3,0,7*s),k);knee[i]=Quaternion.Slerp(knee[i],Quaternion.Euler(i==0?30:7,0,0),k);foot[i]=Quaternion.Slerp(foot[i],Quaternion.Euler(24,14*s,0),k);}
     arm[0]=Quaternion.Slerp(arm[0],Quaternion.Euler(4,0,-24),k);elbow[0]=Quaternion.Slerp(elbow[0],Quaternion.Euler(-16,0,0),k);arm[1]=Quaternion.Slerp(arm[1],Quaternion.Euler(-10,0,16),k);elbow[1]=Quaternion.Slerp(elbow[1],Quaternion.Euler(-78,-62,0),k);break;}
+   case Pose.Lounge:{
+    // sul lettino: gambe stese verso +z, busto appoggiato allo schienale, una mano dietro la nuca
+    Settle(new Vector3(0,seat+.13f,Hip-.22f),Quaternion.Euler(-90,0,0),k);Trunk(46+breath*.6f,0,0,10+gaze*.6f,-8,k);
+    for(int i=0;i<2;i++){int s=i*2-1;hip[i]=Quaternion.Slerp(hip[i],Quaternion.Euler(i==0?-20:-2,0,6*s),k);knee[i]=Quaternion.Slerp(knee[i],Quaternion.Euler(i==0?38:5,0,0),k);foot[i]=Quaternion.Slerp(foot[i],Quaternion.Euler(20,12*s,0),k);}
+    arm[0]=Quaternion.Slerp(arm[0],Quaternion.Euler(6,0,-22),k);elbow[0]=Quaternion.Slerp(elbow[0],Quaternion.Euler(-20,0,0),k);arm[1]=Quaternion.Slerp(arm[1],Quaternion.Euler(-150,-20,34),k);elbow[1]=Quaternion.Slerp(elbow[1],Quaternion.Euler(-108,-30,0),k);break;}
    case Pose.Wheel:{
     Settle(new Vector3(cabin.x,cabin.y-Hip,cabin.z-.04f),Quaternion.identity,k);Trunk(3+breath*.4f,steer*5,-steer*4,steer*24+gaze*.4f,1,k);
     for(int i=0;i<2;i++){int s=i*2-1;Plant(i,new Vector3(cabin.x+.1f*s,cabin.y-.05f,cabin.z+.45f),0,-20,k);float a=(-steer*62+(s>0?12:168))*Mathf.Deg2Rad;Reach(i,new Vector3(cabin.x+.17f*Mathf.Cos(a),cabin.y+.68f+.13f*Mathf.Sin(a),cabin.z+rim),k);}break;}

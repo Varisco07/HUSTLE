@@ -425,21 +425,32 @@ def lawn(M, some):
             skirt(M, list(ring.coords), lambda x, z: h(x, z) - .1, h, 'Soil')
 
 
+def thin(run, gap=1.6):
+    """Toglie i punti fitti sui tratti dritti: un muretto e un ostacolo ogni metro e mezzo."""
+    out = run[:1]
+    for a, b in zip(run[1:], run[2:] + [None]):
+        far_ = m.dist(out[-1][:2], a[:2])
+        turn = b is not None and far_ > .01 and abs((a[0] - out[-1][0]) * (b[1] - a[1]) - (a[1] - out[-1][1]) * (b[0] - a[0])) > .02 * far_
+        if b is None or turn or far_ >= gap:
+            out.append(a)
+    return out
+
+
 def walls(M, lots, gate):
     """Muri fra quote diverse, con parapetto dove si puo' cadere."""
     for lot, y, at, oth in lots:
         c = list(lot.exterior.coords)
         ramp = unary_union([q[0] for q in STAIRS.values()]).buffer(.08)
         far = lambda x, z: oth if abs(z - at) < .05 else y if ramp.contains(Point(x, z)) else road(x, z)
-        pts = skirt(M, c, lambda x, z: min(y, far(x, z)) - .1, lambda x, z: max(y, far(x, z)) + WALK, 'Stone', skin=True)
+        pts = skirt(M, c, lambda x, z: min(y, far(x, z)) - .1, lambda x, z: max(y, far(x, z)) + WALK, 'Stone', .3 if ramp.intersects(lot) else 2., skin=True)
         run = []
         for x, z in pts:
             o = far(x, z)
             if abs(o - y) > .45 and not any(g.contains(Point(x, z)) for g in gate) and not (oth > y and abs(z - at) < .05):
                 run.append((x, z, max(o, y) + WALK))
             else:
-                parapet(M, run, skip=gate); run = []
-        parapet(M, run, skip=gate)
+                parapet(M, thin(run), skip=gate); run = []
+        parapet(M, thin(run), skip=gate)
         if y > oth:
             x0, _, x1, _ = lot.bounds
             for x in np.arange(x0 + 3, x1 - 2, 6.5):
@@ -449,14 +460,14 @@ def walls(M, lots, gate):
 
 def bank(M, pts, lo=-1.8):
     """Argine: muro in pietra, copertina e ringhiera; aperto su ponte e pontili."""
-    skirt(M, pts, lambda x, z: lo, lambda x, z: -.25 if x < 90 and 15 < z < 29 else shore_y(x, z) + WALK, 'Stone')
+    skirt(M, pts, lambda x, z: lo, lambda x, z: -.25 if x < 90 and 15 < z < 29 else -1.55 if abs(x - FALL) < 9 and z < -45 else shore_y(x, z) + WALK, 'Stone')
     L = LineString(pts)
     for i in range(int(L.length / 2)):
         a, b = L.interpolate(i * 2), L.interpolate(min(L.length, i * 2 + 2))
         ya, yb = shore_y(a.x, a.y) + WALK, shore_y(b.x, b.y) + WALK
         yaw = m.degrees(m.atan2(b.x - a.x, b.y - a.y))
         c = ((a.x + b.x) / 2, (a.y + b.y) / 2)
-        if c[1] < -57 or c[1] > 47.4 or c[0] < 90 and 15.4 < c[1] < 28.6:
+        if c[1] < -57 or c[1] > 47.4 or c[0] < 90 and 15.4 < c[1] < 28.6 or abs(c[0] - FALL) < 10 and c[1] < -45:
             continue
         d = np.array((b.x - a.x, b.y - a.y)); d /= np.linalg.norm(d) or 1
         n = (-d[1] * .3, d[0] * .3)

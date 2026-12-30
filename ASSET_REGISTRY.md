@@ -50,3 +50,6 @@ Nuovi o rifatti: ruota panoramica in tre pezzi, lavatrice col cestello, vetrina,
 
 ## 0.11
 Nuovi o rifatti: mazzo, ruota, panno e rulli stampati (felts.py), fiche, dado, leva, rotore, banchetto col nome, urna del lotto, edicola, abitacoli delle auto, sperone della galleria, presa della mano. Tutti originali. Caratteri Barlow Condensed e Semi Condensed, licenza OFL in Assets/Fonts/OFL-barlow.txt.
+
+## 0.12
+Nuovi o rifatti: scogliera con grotta, cascata, tre nuvole, lettino, magazzini della banchina, bougainvillea, baracconi e pennoni del luna park, barattolo, martello, zucchero filato, mela caramellata, mano in formato proprio, tre shader. Tutti originali.

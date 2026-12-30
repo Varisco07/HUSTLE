@@ -28,7 +28,7 @@ public partial class Town {
   if(sim.Cash!=lastCash){int d=sim.Cash-lastCash;cashDelta=cashAge<1.2f&&Mathf.Sign(d)==Mathf.Sign(cashDelta)?cashDelta+d:d;lastCash=sim.Cash;cashAge=0;}
   if(Event.current.type==EventType.Repaint){cashAge+=Time.unscaledDeltaTime;shown=Mathf.MoveTowards(shown,sim.Cash,Mathf.Max(40,Mathf.Abs(sim.Cash-shown)*4)*Time.unscaledDeltaTime);}
   if(map){int seen=0;for(int i=0;i<townIds.Length;i++)if(sim.Done("t_"+townIds[i])>0)seen|=1<<i;if(chart.Full(Here,driving?ride.root.eulerAngles.y:player.transform.eulerAngles.y,pins,sim.Goal(),seen,way,out var pick1)){way=way.HasValue&&(way.Value-pick1).sqrMagnitude<150?(Vector3?)null:pick1;pinIn=0;Sound.Play("tocco",.6f);}return;}
-  Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated||game!=null;
+  Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated||game!=null||fair!=null;
   if(!table&&!phone.Open)Screens.Clock(sim.Day,sim.Minute,weather.sky.ToString(),sim.Night,coop.Online?coop.Label:"");
   if(!table&&panel==null){
    if(!phone.Open)Screens.Task(sim.Current,sim.Current!=null?sim.Current.Progress(sim):0,sim.Raid!=null?null:sim.Extra(),sim);if(job!=Job.None)Screens.Errand(JobLine(),loaded?left/total:1);float yaw=driving?ride.root.eulerAngles.y:player.eye.transform.eulerAngles.y;
@@ -41,7 +41,7 @@ public partial class Town {
    }
   }
   Voices();if(!phone.Open&&panel==null&&!table)Banner();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
-  if(game!=null&&!phone.Open&&!map)GameHud();
+  if(game!=null&&!phone.Open&&!map)GameHud();if(fair!=null&&!phone.Open&&!map)FairHud();
   if(player.Down)Screens.Curtain2("Ti hanno investito",Mathf.Clamp01(cashAge));
   if(panel!=null)Page();if(panel!=null&&Fitting){if(note!=null&&noteAge<4.8f)Screens.Toast(note,noteAge);return;}
   phone.Draw(sim,Send);

@@ -49,7 +49,7 @@ def faces_up(name):
 
 
 
-AIR = ('LottoDrum', 'RouletteHub', 'Chip', 'Dado', 'SlotLever', 'Stall', 'Drum', 'FerrisRim', 'FerrisCabin', *('Food_' + k for k in icons.FOOD), 'Waterfall', 'Splash', 'TreeBed', 'Stoop', 'Bush', 'Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
+AIR = ('FairCan', 'CloudB', 'CloudC', 'QuayArch', 'QuayArchB', 'QuayArchC', 'FairMallet', 'FairPuck', 'Bougainvillea', 'LottoDrum', 'RouletteHub', 'Chip', 'Dado', 'SlotLever', 'Stall', 'Drum', 'FerrisRim', 'FerrisCabin', *('Food_' + k for k in icons.FOOD), 'Waterfall', 'Splash', 'TreeBed', 'Stoop', 'Bush', 'Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
 
 
 def bake(M):
@@ -119,6 +119,7 @@ if old.get('people') != new['people']:
     preview.clear()
     export([people.bank_hand(surfaces.blender)], OUT / 'Hand.fbx')
     surfaces.model_meta(OUT / 'Hand.fbx')
+    people.raw_hand(OUT.parent / 'Hand.bytes'); (OUT.parent / 'Hand.bytes.meta').write_text((surfaces.OUT / 'Layout.json.meta').read_text().replace(surfaces.guid('Layout.json'), surfaces.guid('Hand.bytes')))
     preview.clear()
     export([people.forearm(surfaces.blender)], OUT / 'Forearm.fbx')
     surfaces.model_meta(OUT / 'Forearm.fbx')
@@ -135,6 +136,11 @@ elif old.get('icons') != new['icons']:
     icons.render(surfaces.OUT / 'Icons')
 L = plan.compose(S)
 data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes(), pads=[dict(k=k, y=y, p=[round(c, 2) for q in g.exterior.coords[:-1] for c in q], h=[round(c, 2) for r in g.interiors for q in r.coords[:-1] for c in q]) for g, k, y in plan.PADS], stairs=[dict(x0=g.bounds[0], z0=g.bounds[1], x1=g.bounds[2], z1=g.bounds[3], a=a, b=b, h=h) for g, a, b, h in terrain.STAIRS.values()], hulls=[HULL[k] for k in ('Ground', 'Country', 'Bridge', 'Tunnel')], signals=[{k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()} for s in plan.signals()])
+from shapely.geometry import box
+_sea = terrain.WATER.union(box(96, 38.6, 106, 57)).difference(terrain.unary_union([box(80, 38.6, 95.8, 60), box(106.2, 38.6, 122, 60), box(74, 43.5, 82, 60), box(120, 43.5, 128, 60), terrain.MOLE] + [box(x - 1.8, 15.8, x + 1.8, 28.2) for x in (86, 114)]))
+_sea = max(terrain.parts(_sea), key=lambda g: g.area).simplify(.15)
+data['water'] = [round(c, 2) for q in _sea.exterior.coords[:-1] for c in q]
+data['piers'] = [round(c, 2) for h in _sea.interiors for c in h.bounds]
 (surfaces.OUT / 'Layout.json').write_text(json.dumps(data, separators=(',', ':')))
 (surfaces.OUT / 'Layout.json.meta').write_text('fileFormatVersion: 2\nguid: %s\nTextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % surfaces.guid('Layout.json'))
 cache.write_text(json.dumps(new))

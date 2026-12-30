@@ -145,6 +145,9 @@ public class SimTest {
   int total=0;foreach(var c in new[]{"rosso","nero","pari","dispari","d1","d2","d3"}){int back=0;for(int n=0;n<37;n++)back+=Games.Roulette(c,n);Assert.AreEqual(36,back,c);total++;}
   for(int k=0;k<37;k++){int back=0;for(int n=0;n<37;n++)back+=Games.Roulette("n"+k,n);Assert.AreEqual(36,back);}Assert.AreEqual(7,total);
  }
+ [Test] public void FairSweetsAreFoodYouCanEat(){
+  foreach(var id in Shelves.Shops["fiera"]){Assert.True(Sim.Food.Contains(id),id);Assert.True(Sim.Slots.Contains(id),id);var s=Rich(50);Assert.True(s.Execute("buy "+id),id);Assert.True(s.Execute("eat "+id),id);Assert.AreEqual(0,s.Held(id),id);}
+ }
  [Test] public void FoodStaysInTheBagUntilEaten(){
   foreach(var id in Sim.Food){var s=Rich(500);Assert.False(s.Execute("eat "+id),id);for(int i=0;i<5;i++)Assert.True(s.Execute("buy "+id),id);Assert.False(s.Execute("buy "+id),id);Assert.AreEqual(5,s.Held(id));Assert.True(s.Belt.Contains(id));Assert.True(s.Execute("eat "+id));Assert.AreEqual(4,s.Held(id));}
   Assert.False(Rich(50).Execute("eat crowbar"));

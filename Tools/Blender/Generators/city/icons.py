@@ -20,8 +20,8 @@ def cups():
 def coffee():
     M = Mesh('coffee')
     M.lathe((0, 0, 0), [(.42, 0), (.58, 1.35), (.6, 1.38)], 'Cream', 32)
-    M.lathe((0, .38, 0), [(.485, 0), (.545, .52)], 'WoodDark', 32)
-    M.lathe((0, 1.36, 0), [(.64, 0), (.64, .08), (.56, .16), (.54, .24), (.05, .25)], 'WoodDark', 32)
+    M.lathe((0, .38, 0), [(.485, 0), (.545, .52)], 'FrameBrown', 32)
+    M.lathe((0, 1.36, 0), [(.64, 0), (.64, .08), (.56, .16), (.54, .24), (.05, .25)], 'Black', 32)
     M.ball((0, .64, -.53), (.15, .19, .05), 'Cream', 16, 10)
     return M
 
@@ -326,7 +326,23 @@ def grip(out):
         surfaces.icon_meta(out / f'{name}.png')
 
 
-FOOD = dict(coffee='coffee', cornetto='cornetto', spritz='spritz', energy='energy', panino='panino', gomme='gomme', camomilla='camomilla', telefono='telefono')
+def filato():
+    M = Mesh('filato')
+    M.cyl((0, 0, 0), (0, 1.5, 0), .035, 'Cream', n=10)
+    r = random.Random(2)
+    for i in range(16):
+        a = i * 2.4
+        M.ball((.2 * m.cos(a), 1.25 + i * .055, .2 * m.sin(a)), (.34, .28, .34), 'Pink', 16, 11, .1, i)
+    return M
+
+
+def mela():
+    M = Mesh('mela')
+    M.cyl((0, 0, 0), (0, 1.0, 0), .05, 'Cream', n=10); M.ball((0, 1.25, 0), (.48, .44, .48), 'Red', 28, 18); M.lathe((0, .84, 0), [(.12, 0), (.3, .03), (.42, .14)], 'Orange', 24)
+    return M
+
+
+FOOD = dict(filato='filato', mela='mela', coffee='coffee', cornetto='cornetto', spritz='spritz', energy='energy', panino='panino', gomme='gomme', camomilla='camomilla', telefono='telefono')
 
 
 def telefono():
@@ -388,7 +404,7 @@ def render(out):
     grip(out)
     out.mkdir(parents=True, exist_ok=True)
     s = bpy.context.scene
-    for f, yaw in ((cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10), (telefono, -18), (cornetto, 0), (spritz, 0), (energy, 0), (panino, 24), (gomme, 14), (gratta, 8), (fiori, 0), (kit, 20), (camomilla, 12), (mazzo, 0), (magnet, 12), (horn, 0), (pasta, 0), (orologio, 14), (anello, 24), (gemelli, 14), (collana, 0), (dente, 16), (spilla, 0)):
+    for f, yaw in ((filato, 0), (mela, 0), (cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10), (telefono, -18), (cornetto, 0), (spritz, 0), (energy, 0), (panino, 24), (gomme, 14), (gratta, 8), (fiori, 0), (kit, 20), (camomilla, 12), (mazzo, 0), (magnet, 12), (horn, 0), (pasta, 0), (orologio, 14), (anello, 24), (gemelli, 14), (collana, 0), (dente, 16), (spilla, 0)):
         preview.clear()
         M = f()
         o = M.build(surfaces.blender)

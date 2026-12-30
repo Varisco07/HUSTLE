@@ -53,6 +53,20 @@ public class Life:MonoBehaviour {
   var p=at.Value;p.y=City.Ground(p.x,p.z);float far=Mathf.Clamp((p-me.position).magnitude/26,1,4);beacon.position=p;beacon.localScale=Vector3.one*(1.3f+.12f*Mathf.Sin(Time.time*3));
   arrow.position=p+Vector3.up*(ring?1.9f:4.2f)+Vector3.up*(.22f*Mathf.Sin(Time.time*2.6f));arrow.rotation=Quaternion.Euler(0,Time.time*80,0);arrow.localScale=Vector3.one*far;
  }
+ class Gull {public Transform t;public Transform[] wings=new Transform[2];public Vector3 center;public float radius,high,speed,phase;}
+ readonly List<Gull> gulls=new List<Gull>();readonly List<(Transform t,Vector3 at,Quaternion turn,float k)> hulls=new List<(Transform,Vector3,Quaternion,float)>();readonly Transform[] mist=new Transform[14];
+ /// <summary>Barche che dondolano, gabbiani in volo sulla baia, vapore ai piedi della cascata.</summary>
+ void Sea(float dt){
+  if(hulls.Count==0&&city.afloat.Count>0){
+   foreach(var a in city.afloat)hulls.Add((a,a.position,a.rotation,a.name=="NoteBuoy"?2.2f:1));
+   for(int i=0;i<9;i++){var g=new Gull{t=city.Spawn("Pigeon",transform,Vector3.zero,0,1.9f,null).transform,center=new Vector3(R(82,122),0,R(-34,30)),radius=R(9,24),high=R(9,22),speed=R(5,8)*(i%2==0?1:-1),phase=R(0,6.28f)};foreach(var r in g.t.GetComponentsInChildren<Renderer>())Pale(r);for(int k=0;k<2;k++){var w=new GameObject("Ala").transform;w.SetParent(g.t,false);w.localPosition=new Vector3((k*2-1)*.045f,.165f,.01f);var q=city.Spawn("PigeonWing",w,Vector3.zero,0).transform;q.localScale=new Vector3((k*2-1)*1.7f,1,1.15f);foreach(var r in q.GetComponentsInChildren<Renderer>())Pale(r);g.wings[k]=w;}gulls.Add(g);}
+   for(int i=0;i<mist.Length;i++){var o=GameObject.CreatePrimitive(PrimitiveType.Sphere);Destroy(o.GetComponent<Collider>());o.name="Vapore";o.transform.SetParent(transform,false);var r=o.GetComponent<Renderer>();r.sharedMaterial=city.Mat("Cloud");r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;mist[i]=o.transform;}
+  }
+  float t=Time.time;foreach(var (h,at,turn,k) in hulls){if(!h||(at-me.position).sqrMagnitude>150*150)continue;float p=at.x*.7f+at.z;h.position=at+Vector3.up*(.07f*k*Mathf.Sin(t*1.05f+p)+.03f*Mathf.Sin(t*2.3f+p));h.rotation=turn*Quaternion.Euler(1.5f*k*Mathf.Sin(t*.8f+p),1.2f*Mathf.Sin(t*.31f+p),2.6f*k*Mathf.Sin(t*.95f+p*1.7f));}
+  foreach(var g in gulls){g.phase+=g.speed/g.radius*dt;var p=g.center+new Vector3(Mathf.Cos(g.phase)*g.radius,g.high+1.6f*Mathf.Sin(t*.5f+g.radius),Mathf.Sin(g.phase)*g.radius*.7f);var d=p-g.t.position;if(d.sqrMagnitude>1e-6f&&d.sqrMagnitude<9)g.t.rotation=Quaternion.LookRotation(d)*Quaternion.Euler(0,0,g.speed>0?16:-16);g.t.position=p;float beat=Mathf.Sin(t*.9f+g.radius)>.1f?Mathf.Sin(t*11+g.phase*3)*30:7;for(int k=0;k<2;k++)g.wings[k].localRotation=Quaternion.Euler(0,0,(k*2-1)*beat);}
+  for(int i=0;i<mist.Length;i++){if(!mist[i])continue;float u=Mathf.Repeat(t*.16f+i/(float)mist.Length,1),x=90.8f+5.4f*Mathf.Sin(i*2.4f);mist[i].position=new Vector3(x+Mathf.Sin(t*.4f+i)*.5f,-1.3f+u*3.4f,-55.2f+1.3f*Mathf.Cos(i*1.7f)+u*2.2f);mist[i].localScale=new Vector3(1.6f,1.1f,1.4f)*(1.1f*Mathf.Sin(u*Mathf.PI)+.05f);}
+ }
+ Material plume;void Pale(Renderer r){if(!plume){plume=new Material(city.Mat("White"));plume.SetColor("_BaseColor",new Color(.93f,.94f,.96f));}var l=r.sharedMaterials;for(int i=0;i<l.Length;i++)if(l[i]&&l[i].name.StartsWith("Feather"))l[i]=plume;r.sharedMaterials=l;}
  class Ripple {public LineRenderer line;public float age;public Vector3 at;public Color tone;}
  readonly List<Ripple> ripples=new List<Ripple>();Material glow;
  /// <summary>Onda luminosa che si allarga sul tavolo: è l'impulso che parte.</summary>
@@ -65,7 +79,7 @@ public class Life:MonoBehaviour {
   for(int i=0;i<coins+bills&&bits.Count<90;i++){bool bill=i>=coins;var t=city.Spawn(bill?"Bill":"Coin",transform,at,R(0,360),bill?1:.42f).transform;bits.Add(new Bit{t=t,speed=new Vector3(R(-1.3f,1.3f),R(1.7f,3.4f)*(bill?.75f:1),R(-.9f,1.1f)),spin=new Vector3(R(-500,500),R(-300,300),R(-500,500)),life=bill?R(1.8f,2.8f):R(1,1.7f)});}
  }
  void Update(){
-  if(!city)return;float dt=Time.deltaTime;flutter-=dt;Ripples(dt);Wheel(dt);
+  if(!city)return;float dt=Time.deltaTime;flutter-=dt;Ripples(dt);Wheel(dt);Sea(dt);
   for(int i=bits.Count-1;i>=0;i--){
    var b=bits[i];b.age+=dt;if(b.age>b.life){Destroy(b.t.gameObject);bits.RemoveAt(i);continue;}
    bool bill=b.life>1.75f;b.speed+=Vector3.down*(bill?2.6f:8.5f)*dt;if(bill)b.speed*=1-1.6f*dt;b.t.position+=b.speed*dt;b.t.Rotate(b.spin*dt,Space.Self);if(b.age>b.life-.25f)b.t.localScale*=1-6*dt;

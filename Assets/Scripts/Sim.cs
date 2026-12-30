@@ -49,10 +49,10 @@ public sealed class Sim {
   {"bed1",150},{"light1",120},{"safe1",250},  {"coffee",3},{"crowbar",120},{"cutter",900},{"phone",25},{"skate",60},
   {"Scooter",550},{"CarCity",1900},{"CarClassic",4800},{"Van",3600},{"CarSport",26000},{"compare",20}};
  /// <summary>Oggetti nella borsa comune, nell'ordine della barra.</summary>
- public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","skate","crowbar","cutter","kit","loot","key"};
+ public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela","skate","crowbar","cutter","kit","loot","key"};
  /// <summary>Oggetti posseduti, nell'ordine dei tasti numerici.</summary>
  public List<string> Belt=>Slots.Where(s=>Held(s)>0).ToList();
- public static readonly HashSet<string> Food=new HashSet<string>{"coffee","cornetto","panino","energy","spritz","camomilla","gomme"};
+ public static readonly HashSet<string> Food=new HashSet<string>{"coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela"};
  public int Used(string id)=>Done("u_"+id)-(dawn.TryGetValue("u_"+id,out int n)?n:0);
  public int Story{get;private set;}
  public readonly Dictionary<string,int> Bag=new Dictionary<string,int>();
@@ -318,7 +318,7 @@ public sealed class Sim {
    case "fence":if(Loot<=0)return false;{int paid=(int)(Loot*FenceShare);Gain(paid);Say("Ricettato per $"+paid);}Loot=0;Mark("fence");return true;
    case "drink":return Execute("eat coffee");
    case "eat":{string id=Arg(1);if(!Food.Contains(id)||Held(id)<1)return false;Bag[id]--;Mark("ate");
-    switch(id){case "coffee":Warm(-.04f);Mark("coffee");Say("Un sorso, un respiro. Il sospetto cala");break;case "cornetto":Warm(-.025f);Say("Zucchero a velo ovunque, pensieri zero");break;case "camomilla":Warm(-.06f);Say("Respiri. Anche la questura respira");break;case "panino":Learn(8);Say("Con lo stomaco pieno si pensa meglio");break;case "energy":Say("Le gambe vanno da sole per due minuti");break;case "gomme":chew=5;Say("Menta forte: mani ferme per 5 mani");break;case "spritz":tipsy=3;Say("I prossimi tre clienti puntano di più");break;}return true;}
+    switch(id){case "coffee":Warm(-.04f);Mark("coffee");Say("Un sorso, un respiro. Il sospetto cala");break;case "cornetto":Warm(-.025f);Say("Zucchero a velo ovunque, pensieri zero");break;case "camomilla":Warm(-.06f);Say("Respiri. Anche la questura respira");break;case "filato":Learn(6);Warm(-.02f);Say("Appiccica le dita, scioglie i pensieri");break;case "mela":Learn(4);Warm(-.03f);Say("Croccante fuori, dolce dentro. Come Zia Rosa, al contrario");break;case "panino":Learn(8);Say("Con lo stomaco pieno si pensa meglio");break;case "energy":Say("Le gambe vanno da sole per due minuti");break;case "gomme":chew=5;Say("Menta forte: mani ferme per 5 mani");break;case "spritz":tipsy=3;Say("I prossimi tre clienti puntano di più");break;}return true;}
    case "use":{ // oggetti dei locali: rendono qualcosa solo un certo numero di volte al giorno
     string id=Arg(1);if(!Uses.All.TryGetValue(id,out var c))return false;bool fresh=Used(id)<c.Max;if(!fresh&&id!="sit"){Say("Per oggi basta così");return false;}if(!Pay(c.Price))return false;Mark("u_"+id);if(!fresh)return true;
     switch(id){

@@ -163,6 +163,28 @@ def bank_hand(mats):
     return o
 
 
+def raw_hand(path):
+    """Mano in formato proprio: triangoli e una serie di punti per posa. Il gioco miscela le pose da solo."""
+    M, owner = hand_mesh('Hand', 5200)
+    keys = ['Rest', 'Grip', 'Point', 'Pinch', 'Hold']
+    v0 = np.array(M.v, float)
+    tri = {}
+    for f, k in zip(M.f, M.mat):
+        for i in range(1, len(f) - 1):
+            tri.setdefault(M.slots[k], []).append((f[0], f[i], f[i + 1]))
+    # Unity mostra la faccia con cross(b-a, c-a) uscente: la pelle si decide dal volume
+    a, b, c = (v0[[t[i] for t in tri['Skin']]] for i in range(3))
+    if np.sum(a * np.cross(b, c)) < 0:
+        tri['Skin'] = [t[::-1] for t in tri['Skin']]
+    import struct
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<iiii', len(v0), len(keys), len(tri['Skin']) * 3, len(tri['Nail']) * 3))
+        for k in keys:
+            f.write(np.array(pose(M.v, owner, POSES[k]), '<f4').tobytes())
+        for s in ('Skin', 'Nail'):
+            f.write(np.array(tri[s], '<i4').tobytes())
+
+
 def forearm(mats):
     """Manica con polsino a coste e pieghe, dal polso verso -z."""
     M = Mesh('Forearm')

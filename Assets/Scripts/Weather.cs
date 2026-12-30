@@ -19,9 +19,9 @@ public class Weather:MonoBehaviour {
   RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;
   foreach(var k in soaked){var m=c.Mat(k);dry[k]=(m.GetColor("_BaseColor"),m.GetFloat("_Smoothness"));}
   foreach(var k in glow)emission[k]=c.Mat(k).GetColor("_EmissionColor");
-  var r=new System.Random(9);clouds=new Transform[16];
+  var r=new System.Random(9);clouds=new Transform[22];
   for(int i=0;i<clouds.Length;i++){
-   clouds[i]=c.Spawn("Cloud",transform,new Vector3(r.Next(-190,190),104+r.Next(46),r.Next(-170,220)),r.Next(-25,25),2.6f+(float)r.NextDouble()*3.4f).transform;
+   clouds[i]=c.Spawn(new[]{"Cloud","CloudB","CloudC"}[i%3],transform,new Vector3(r.Next(-190,330),92+r.Next(52),r.Next(-190,240)),r.Next(-30,30),2.8f+(float)r.NextDouble()*2.6f).transform;
    foreach(var q in clouds[i].GetComponentsInChildren<Renderer>())q.shadowCastingMode=ShadowCastingMode.Off;
   }
   // gocce: sottili prismi verticali in un volume che segue la camera
@@ -91,7 +91,7 @@ public class Weather:MonoBehaviour {
    dome.SetFloat("_Exposure",Mathf.Lerp(.12f,1.2f,day)*(1-cloud*.45f)+flash*.8f);
   }
   var puff=city.Mat("Cloud");puff.SetColor("_BaseColor",Color.Lerp(Color.white,new Color(.48f,.51f,.57f),cloud)*(.22f+.78f*day));puff.SetColor("_EmissionColor",air*.22f);
-  foreach(var c in clouds){var p=c.localPosition;p.x+=dt*(1.1f+rain*2);if(p.x>210)p.x=-210;c.localPosition=p;}
+  foreach(var c in clouds){var p=c.localPosition;p.x+=dt*(1.1f+rain*2);if(p.x>350)p.x=-210;c.localPosition=p;}
   if(Mathf.Abs(applied-wet)>.01f){applied=wet;foreach(var k in soaked){var m=city.Mat(k);var (color,gloss)=dry[k];m.SetColor("_BaseColor",color*Mathf.Lerp(1,.66f,wet)+new Color(0,0,0,1));m.SetFloat("_Smoothness",Mathf.Lerp(gloss,.5f,wet));if(m.HasProperty("_BumpScale"))m.SetFloat("_BumpScale",Mathf.Lerp(1,.35f,wet));}}
   float lit=city.night?1:Mathf.Lerp(.16f,.55f,1-day);
   foreach(var k in glow)city.Mat(k).SetColor("_EmissionColor",emission[k]*(k=="Window"?lit*3.4f:k=="Bulb"||k=="HeadLamp"?Mathf.Lerp(.35f,1.5f,lit):Mathf.Lerp(.7f,1.9f,lit)));

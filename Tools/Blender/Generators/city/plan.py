@@ -220,7 +220,7 @@ def compose(models):
     P.put('Ground', 0, 0, y=0)
     P.put('Country', 0, 0, y=0)
     P.put('Bridge', 0, 0, y=0); P.put('Tunnel', 0, 0, y=0)
-    P.put('Waterfall', 0, 0, y=0); P.put('Splash', terrain.FALL + .9 * m.sin(-59 * .32), -57.6, y=-1.5, up=0)
+    P.put('Waterfall', 0, 0, y=0); P.put('Splash', terrain.FALL + .9 * m.sin(-56 * .32), -54.4, y=-1.5, up=0)
     P.put('Mountains', 0, 0, y=0)
     P.put('Forest', 0, 0, y=0)
     P.never = terrain.box(59, 63, 62, 69).union(terrain.box(45.6, 19, 47.4, 25))
@@ -731,15 +731,36 @@ def towns(P, house, shop):
         P.put('ParkBench', x, z, q)
     for x, z in ((184, 48.4), (190.6, 48.6), (181.6, 52)):
         P.put('Palm', x, z, s=1.7)
-    for x, z, q in ((184.8, -3, 0), (195.2, -3, 0), (185.4, 9, 90), (194.6, 9, -90)):
+    for x, z, q in ((184.8, -3.4, 0), (195.2, -3.4, 0)):
         P.put('ParkBench', x, z, q)
-    for x, z in ((184.4, 13.2), (195.6, 13.2), (184.4, 4), (195.6, 4)):
-        P.put('Planter', x, z, s=1.1)
+    # luna park in piazza: ruota da un lato, baracconi dall'altro, luci sopra la testa
+    P.put('FerrisWheel', 185.9, 8, -90, s=.62); P.acts.append(dict(kind='ferris', place='riva', x=188.9, y=1.2, z=8, reach=2.4))
+    P.put('FairShoot', 195.4, 14.6, 90); P.put('FairCandy', 195.4, 9.2, 90); P.put('FairHammer', 195.2, 4.4, 90)
+    P.acts.append(dict(kind='fiera', place='fiera', x=194.2, y=1.2, z=9.2, reach=2.4)); P.acts.append(dict(kind='forza', place='fiera', x=194.4, y=1.2, z=4.4, reach=2.4)); P.acts.append(dict(kind='tiro', place='fiera', x=194.2, y=1.2, z=14.6, reach=2.6))
+    for z in (-1.2, 17.6):
+        P.put('FairPole', 191.6, z); P.put('Planter', 193.4 if z > 0 else 196, z)
+    for i, z in enumerate((-1.2, 5.1, 11.3, 17.6)):
+        if i % 3:
+            P.put('FairPole', 191.7, z)
+    for i in range(3):
+        P.put('StringLights', 191.65, 1.9 + i * 6.27, 90, 4.55, .78)
+    for x, z in ((187.6, 1), (192.8, 6.8), (192.8, 12.2), (187.6, 15.6)):
+        P.lights.append(dict(x=x, y=base(x, z) + 4, z=z, range=13, power=20, color='FFC27A' if x < 190 else 'FF9AC4', night=1))
+    h = P.node(190, 6)
+    for x, z, q, kind in ((193.4, 9.0, 90, 'buy'), (192.9, 10.1, 100, 'queue'), (193.3, 14.2, 90, 'buy'), (193.2, 15.4, 80, 'queue'), (192.8, 4.0, 90, 'queue'), (192.9, 5.4, 110, 'queue'), (189.4, 9.6, -90, 'queue'), (189.5, 6.2, -80, 'queue'), (189.3, 11.2, -100, 'queue')):
+        # si gira attorno ai pennoni: ogni posto si raggiunge dal corridoio centrale
+        way = h if abs(z - 9) < 3.5 or x < 190 else P.node(190.3, round(z, 1)); P.link(h, way)
+        n_ = P.node(x, z); P.link(way, n_); P.spots.append(dict(node=n_, kind=kind, place='fiera', r=q))
     # ------------------------------------------------ passeggiata sotto il ponte
     P.quay = True
-    P.put('FerrisWheel', 137.2, 8.6, 90, s=.62); P.acts.append(dict(kind='ferris', place='riva', x=133.9, y=1.2, z=8.6, reach=2.6)); P.lights.append(dict(x=133, y=8, z=8.6, range=20, power=30, color='FF9AC4', night=1))
-    for z in (-14, -1.4, 15):
-        P.put('Palm', 138.9, z, 0, s=1.7)
+    # magazzini dei pescatori nel muro, fiori che scendono dalla strada
+    for i, z in enumerate((3.75, 10.25)):
+        P.put(('QuayArch', 'QuayArchB')[i], 140.22, z, 90); P.lights.append(dict(x=139.6, y=2.8, z=z, range=7, power=9, color='FFC27A', night=1))
+    for z in (.5, 7, 12.6):
+        P.put('Bougainvillea', 140.2 if z < 20 else 140.2, z, 90, (terrain.slope(z) if z < 16 else 5) + .5) if z < 16 else None
+    P.put('Crates', 137.6, 5.5, 14); P.put('Barrel', 138.6, 9.8)
+    for z in (-14, .6, 14.6):
+        P.put('Palm', 138.4, z, 0, s=1.7)
     for x, z in ((132.4, -7.5), (132.2, 35), (130.8, 42.4)):
         P.put('ParkBench', x, z, -90)
     for x, z in ((132.4, -10.4), (132.2, 31.4), (130.8, 39.4)):
@@ -748,7 +769,7 @@ def towns(P, house, shop):
     for z in (17, 28):
         P.lights.append(dict(x=135, y=3.6, z=z, range=13, power=16, color='FFB870', night=1))
     for i in range(3):
-        P.put('Sunbed', 138.4, -9 + i * 1.9, 90)
+        P.put('Sunbed', 137.6, -10.4 + i * 3.1, -90); P.put('Umbrella', 138.5, -8.9 + i * 3.1) if i < 3 else None
     for x, z in ((128.6, -20), (132.6, -4), (131.6, 33.4), (130.4, 45)):
         P.put('Lamp1', x, z, -90)
     P.quay = False
@@ -756,7 +777,7 @@ def towns(P, house, shop):
         for i in range(2):
             P.put('Pier', x + k * i * 10, z, 90 if k > 0 else -90, WALK - .1, up=0)
         P.owner.append(-1); P.solids.append(dict(x=x + k * 20.2, y=1, z=z, sx=.4, sy=2.6, sz=3.4, r=0))
-    for n, x, z, q, s in (('FishingBoat', 85, -1.6, 90, 1), ('FishingBoat', 87, -8.6, -88, 1), ('FishingBoat', 98, 38, 20, 1), ('Yacht', 117, 12.4, 88, 1), ('Yacht', 111, -29.4, 238, 1), ('FishingBoat', 77, 11, 4, .8), ('NoteBuoy', 100, -36, 0, 1), ('NoteBuoy', 96, 14, 0, 1)):
+    for n, x, z, q, s in (('FishingBoat', 85, -1.6, 90, 1), ('FishingBoat', 87, -8.6, -88, 1), ('FishingBoat', 100.4, 33.6, 0, 1), ('Yacht', 117, 12.4, 88, 1), ('Yacht', 111, -29.4, 238, 1), ('FishingBoat', 77, 11, 4, .8), ('NoteBuoy', 100, -36, 0, 1), ('NoteBuoy', 96, 14, 0, 1)):
         P.put(n, x, z, q, -1.5 if n == 'NoteBuoy' else -1.35, s, up=0)
     for x, z, k in PIERS:
         for s in (-1, 1):

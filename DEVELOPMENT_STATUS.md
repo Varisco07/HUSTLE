@@ -1,3 +1,12 @@
+# HUSTLE 0.12 | Costa, luna park, mani vere
+- Mani | Hand.bytes: punti per posa scritti da people.raw_hand, miscelati in Hands.cs. Non si usano più le forme dell'importatore, in gioco la mano restava aperta.
+- Costa | Scogliera a terrazze con grotta e molo (props.coast), cascata fino all'acqua, muri senza triangoli scoperti, roccia a strati orizzontali, pietra senza crepe nere.
+- Acqua, cascata, nuvole | Acqua.shader, Cascata.shader, Nuvola.shader in Resources. City.Mat li usa solo se supportati, altrimenti resta il materiale normale. **Mai compilati fuori da Unity: guardare la Console alla prima apertura.**
+- Luna park | Ruota con ingombro pieno nella piazza del Royal, martello e barattoli (Fair.cs), dolci (negozio "fiera"). Banchina: lettini verso il mare, magazzini, fiori.
+- Pose | Lounge per i lettini, inviata agli amici come "=lounge".
+- Interfaccia | Niente campiture rosse, solo contorni (Ui.Rim).
+- Verificato | Compilazione, 51 test logici, traffico, storia, percorsi, scanner. **Da provare in Unity: shader, fisica dei barattoli, prestazioni.**
+
 # HUSTLE 0.11 | Corpo vero, casinò dal vivo, identità grafica
 - Movimento | Motion.cs calcola tutte le pose (solo numeri, provate fuori da Unity): mani e piedi raggiungono punti reali. Skate con spinte, accovacciata, sedute, sonno, guida, motorino, bere.
 - Casinò | Casino.cs (regia), Felt.cs (carte, fiche, dadi, ruota, rulli). Nessuna finestra: Games.cs decide l'esito, il tavolo lo mostra. Vale anche quando il giocatore fa il croupier.

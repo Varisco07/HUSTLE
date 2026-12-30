@@ -26,7 +26,8 @@ namespace Hustle {
  [Serializable] public class Stair {public float x0,z0,x1,z1,a,b,h;}
  /// <summary>Superficie di collisione del terreno.</summary>
  [Serializable] public class Hull {public float[] v;public int[] t;}
- public Signal[] signals;public Pad[] pads;public Stair[] stairs;public Hull[] hulls;
+ /// <summary>Contorno dello specchio d'acqua e ingombri dei piloni.</summary>
+ public float[] water,piers;public Signal[] signals;public Pad[] pads;public Stair[] stairs;public Hull[] hulls;
  public Item[] items,parked;public Solid[] solids;public Point[] nodes,cans;public Link[] links;public Place[] places;public Act[] acts;
  public Spot[] spots;public Glow[] lights;public Mount[] mounts;public Loop[] loops;
  public static Layout Read(){var l=JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>("City/Layout").text);foreach(var p in l.pads)p.Fit();return l;}
