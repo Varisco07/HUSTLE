@@ -1,3 +1,16 @@
+# HUSTLE 0.9 | Città a più livelli, forme uniche, dettagli
+- Mappa | terrain.py: strade come linee libere, isolati, marciapiedi, corsie, strisce e semafori derivati (serve `pip install shapely`). Borgo sale di 4 m verso il Palace, baia con costa irregolare e molo, porto a quota 0, citta' alta a 5 m, collina a est con strada bianca. Quote uguali in `terrain.base` e `City.Ground`/`City.Road`.
+- Casino' | Palace a Borgo in fondo al viale, Royal a Riva: rive opposte.
+- Collisioni | Il suolo arriva da Layout.hulls (MeshCollider), muri e arredi restano scatole.
+- Sfarfallii | kit.part separa le superfici complanari di materiali diversi: porte, telai, muri, tetti.
+- Forme | kit.tube e' una superficie continua, kit.soft per gli imbottiti, bordi sempre smussati, alberi e volti scolpiti in un pezzo.
+- Interni | Tinte pulite, boiserie e cornici comuni, banconi curvi, merci in file ordinate.
+- Omini | Gait.cs: appoggio reale del piede, caviglia, corsa distinta dal passo, salto.
+- Porte | Si aprono dal lato opposto a chi arriva, entrando e uscendo.
+- Interfaccia | Testo su velo, niente riquadri colorati: oggetti, avvisi, pausa, pannelli.
+- Rete | Gli amici si vedono seduti, in salto e sul loro mezzo. Quattro posti: host e tre ospiti.
+- Verificato | Compilazione DLL 6000.6.12f1 e Steamworks.NET, 47 test logici, percorsi, traffico, provini. **Da riaprire in Unity, multiplayer da provare fra due account.**
+
 # HUSTLE 0.8 | Correzioni dalla prima prova in Unity
 - Causa principale | Facce rovesciate e facce doppie sugli stessi vertici: acqua, parabrezza, colline, grotta e giacche invisibili o bucate. kit.py separa le facce doppie, i provini scartano le facce viste da dietro come Unity.
 - Mondo | Due zone compatte, Borgo Grotta e Riva d'Oro, unite da ponte (z 22) e galleria (z 66). Royal, club e Palace a Riva. Auto in sosta solo negli stalli. plan.prune toglie gli arredi sovrapposti o sui percorsi.

@@ -95,7 +95,7 @@ int last=Mathf.Min(sim.Story,Tale.Missions.Length-1);if(thread<0||thread>last)th
   if(kind==2){int cost=150+v.Price/50;for(int i=0;i<Venues.ThemeNames.Length;i++){float ay=208+i*86;bool ok=i<v.Themes,on=sim.Theme(v)==i;Ui.Panel(In,ay,W-2*In,78,new Color(1,1,1,ok?.05f:.02f),18);Ui.Panel(In+10,ay+10,96,36,ok?Look.Tone(Venues.Walls[i]):Ui.A(Ui.Ivory,.1f),9);Ui.Panel(In+10,ay+48,96,20,ok?Look.Tone(Venues.Floors[i]):Ui.A(Ui.Ivory,.07f),6);Ui.Text(In+122,ay+10,Venues.ThemeNames[i],17,ok?Ui.Ivory:Ui.Soft,true);if(!ok)Ui.Text(In+122,ay+38,"Nei locali più grandi",13,Ui.Soft);else if(on)Ui.Text(In+122,ay+38,"In uso",15,Ui.Mint,true);else if(Ui.Button(W-In-116,ay+20,102,38,Ui.Money(cost),sim.Cash>=cost,Ui.Gold,15))send("style "+v.Id+" "+i);}return;}
   var list=v.Room.Keys.Where(g=>Venues.Goods[g].Hour>0==(kind==0)).ToList();int per=5,pages=(list.Count+per-1)/per;page=Mathf.Clamp(page,0,Mathf.Max(0,pages-1));
   for(int i=0;i<per&&page*per+i<list.Count;i++){var g=Venues.Goods[list[page*per+i]];int have=sim.Number(v,g.Id),room=v.Room[g.Id];if(Item(206+i*99,g.Icon,g.Name,g.Text,have+"/"+room,g.Price,have<room&&sim.Cash>=g.Price,have>=room))send("fit "+v.Id+" "+g.Id);}
-  if(pages>1)Pages(pages);else Ui.Text(In,H-66,sim.Has("Van")?"Al magazzino di Riva costa il 25% in meno":"Consegna e montaggio compresi",14,Ui.Soft);
+  if(pages>1)Pages(pages);else Ui.Text(In,H-66,sim.Has("Van")?"Al magazzino sul molo costa il 25% in meno":"Consegna e montaggio compresi",14,Ui.Soft);
  }
  static Color Mood(Worker w)=>w.Trait=="Pigro"||w.Trait=="Mano lesta"?Ui.Loss:Ui.Mint;
  static readonly Dictionary<string,string> traits=new Dictionary<string,string>{{"Veloce","+25% al suo tavolo"},{"Carismatico","+15% al suo tavolo"},{"Discreto","il sospetto cala prima"},{"Onesto","nessuna sorpresa"},{"Pigro","−25% al suo tavolo"},{"Mano lesta","ruba dalla cassa"}};
@@ -144,7 +144,7 @@ int last=Mathf.Min(sim.Story,Tale.Missions.Length-1);if(thread<0||thread>last)th
   }
  }
  void Empire(Sim sim,Func<string,bool> send){
-  if(!sim.Has("palace")){Ui.Block(In,120,"I quartieri si conquistano uno alla volta, ma prima serve una reggia: il Fortuna Palace, a Riva d'Oro.",17,Ui.Soft,W-2*In);return;}
+  if(!sim.Has("palace")){Ui.Block(In,120,"I quartieri si conquistano uno alla volta, ma prima serve una reggia: il Fortuna Palace, in cima al viale di Borgo.",17,Ui.Soft,W-2*In);return;}
   Ui.Text(In,106,sim.Turf.Count+" quartieri su 6",18,Ui.Gold,true);
   for(int i=0;i<Fate.Districts.Length;i++){
    var d=Fate.Districts[i];float ay=144+i*92;int rank=sim.Turf.TryGetValue(d.Id,out int n)?n:0;bool lost=sim.Lost==i&&rank>0;Ui.Panel(In,ay,W-2*In,84,lost?new Color(1,.45f,.38f,.13f):new Color(1,1,1,rank>0?.085f:.045f),20);

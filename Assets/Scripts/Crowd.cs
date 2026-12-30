@@ -30,7 +30,7 @@ public class Crowd:MonoBehaviour {
   }
  }
  Walker Make(Look look,Vector3 p,string livery=""){
-  var o=new GameObject("Passante");o.transform.SetParent(transform,false);p.y=City.Ground(p.x,p.z);o.transform.position=p;
+  var o=new GameObject("Passante");o.transform.SetParent(transform,false);p.y=City.Near(p);o.transform.position=p;
   var w=new Walker{t=o.transform,body=o.AddComponent<Puppet>(),side=(float)random.NextDouble()*1.1f-.55f,pace=1.05f+(float)random.NextDouble()*.6f};
   w.body.Build(look,livery);
   var c=o.AddComponent<CapsuleCollider>();c.radius=.24f;c.height=1.8f;c.center=Vector3.up*.9f;o.layer=1;
@@ -58,14 +58,14 @@ public class Crowd:MonoBehaviour {
  void Bring(Walker w,Vector3 center){
   int best=-1;float score=99;for(int i=0;i<nodes.Length;i++){
    if(near[i].Count<2)continue;float d=(nodes[i]-center).magnitude;if(d<13||d>30)continue;var look=nodes[i]-player.position;look.y=0;float q=Mathf.Abs(d-17)+(Vector3.Dot(look.normalized,player.forward)>.35f?14:0)+(float)random.NextDouble()*6;if(q<score){score=q;best=i;}}
-  if(best<0)return;w.at=best;var p=nodes[best];p.y=City.Ground(p.x,p.z);w.t.position=p;if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);w.body.Build(Look.Any(random));}w.body.enabled=true;
+  if(best<0)return;w.at=best;var p=nodes[best];p.y=City.Near(p);w.t.position=p;if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);w.body.Build(Look.Any(random));}w.body.enabled=true;
  }
  public void Disperse(){foreach(var w in people)if(w.watch>=0){w.watch=-1;w.here=false;w.wait=.2f+(float)random.NextDouble()*2.5f;w.path.Clear();w.step=0;}Watching=0;}
  /// <summary>Reazione breve: esultano se il banco perde.</summary>
  public void React(bool cheer){joy=cheer;mood=2.4f;Chatter(cheer?3:2);gossip=1.1f;}
  bool Watch(Walker w,float dt){
   if(w.step<w.path.Count)return false;var pos=w.t.position;var d=w.stand-pos;d.y=0;
-  if(d.sqrMagnitude>.02f){w.here=false;var dir=d.normalized;pos+=dir*Mathf.Min(d.magnitude,w.pace*1.15f*dt);pos.y=City.Ground(pos.x,pos.z);w.t.position=pos;w.body.speed=w.pace;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),dt*7);return true;}
+  if(d.sqrMagnitude>.02f){w.here=false;var dir=d.normalized;pos+=dir*Mathf.Min(d.magnitude,w.pace*1.15f*dt);pos.y=City.Near(pos);w.t.position=pos;w.body.speed=w.pace;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),dt*7);return true;}
   w.here=true;w.body.speed=0;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(stage-pos+Vector3.forward*.001f),dt*5);
   w.body.pose=mood>0?(joy==(w.watch%3!=0)?Puppet.Pose.Cheer:Puppet.Pose.Stand):w.watch%4==1?Puppet.Pose.Bar:Puppet.Pose.Stand;return true;
  }
@@ -121,7 +121,7 @@ public class Crowd:MonoBehaviour {
   foreach(var w in people){
    if(w.clerk||w.watch>=0||(w.t.position-eye).sqrMagnitude<105*105)continue;if(moved++>5)break;
    for(int k=0;k<12;k++){int n=nodesIn[best][random.Next(nodesIn[best].Count)];float d=(nodes[n]-eye).magnitude;var look=nodes[n]-eye;look.y=0;if(d<18||d>95||d<45&&Vector3.Dot(look.normalized,player.forward)>.3f)continue;
-    if(w.spot>=0){taken[w.spot]=false;w.spot=-1;}w.path.Clear();w.step=0;w.at=n;w.wait=.1f;if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);}w.body.pose=Puppet.Pose.Stand;var p=nodes[n];p.y=City.Ground(p.x,p.z);w.t.position=p;break;}
+    if(w.spot>=0){taken[w.spot]=false;w.spot=-1;}w.path.Clear();w.step=0;w.at=n;w.wait=.1f;if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);}w.body.pose=Puppet.Pose.Stand;var p=nodes[n];p.y=City.Near(p);w.t.position=p;break;}
   }
  }
  void Update(){
@@ -159,13 +159,13 @@ public class Crowd:MonoBehaviour {
    var step=target-pos;step.y=0;
    if(step.magnitude<.22f){w.at=next;w.step++;w.stuck=0;continue;}
    var dir=step.normalized;float speed=w.pace*hurry*(w.watch>=0?1.55f:1);
-   float here=City.Ground(pos.x,pos.z),ahead=City.Ground(pos.x+dir.x*1.1f,pos.z+dir.z*1.1f);
-   if(here>.1f&&ahead<.05f&&Mathf.Abs(pos.x)>5.2f&&traffic.Danger(pos+dir*3)){w.body.speed=0;continue;}
+   bool kerb=City.Walk(pos.x,pos.z)&&!City.Walk(pos.x+dir.x*1.1f,pos.z+dir.z*1.1f);
+   if(kerb&&Mathf.Abs(pos.x)>5.2f&&traffic.Danger(pos+dir*3)){w.body.speed=0;continue;}
    var gap=eye-pos;gap.y=0;
    if(gap.sqrMagnitude<.9f&&Vector3.Dot(gap,dir)>0){dir=(dir+Vector3.Cross(Vector3.up,dir)*1.3f).normalized;w.stuck+=dt;if(w.stuck<.8f)speed*=.3f;}
    // si scansano fra loro: chi viene incontro passa a destra, chi segue rallenta
    foreach(var o in people){if(o==w||o.inside||!o.t.gameObject.activeSelf)continue;var g=o.t.position-pos;g.y=0;float q=g.sqrMagnitude;if(q>1.1f||q<.0001f)continue;float ahead1=Vector3.Dot(g,dir);if(ahead1>0){var right=Vector3.Cross(Vector3.up,dir);float s=Vector3.Dot(g,right)>.05f?-1:1;dir=(dir+right*s*(1.15f-Mathf.Sqrt(q))*1.2f).normalized;if(q<.3f&&o.body.speed>.1f&&Vector3.Dot(o.t.forward,dir)>.3f)speed*=.35f;}if(q<.2f)pos-=g.normalized*Mathf.Min(.5f*dt,.45f-Mathf.Sqrt(q));}
-   pos+=dir*speed*dt;pos.y=Mathf.MoveTowards(pos.y,City.Ground(pos.x,pos.z),dt*1.1f);
+   pos+=dir*speed*dt;pos.y=Mathf.MoveTowards(pos.y,City.Near(pos),dt*1.6f);
    w.t.position=pos;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-8*dt));
    w.body.speed=speed;
    if(w.body.enabled==far)w.body.enabled=!far;

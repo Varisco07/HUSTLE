@@ -10,13 +10,13 @@ public class Life:MonoBehaviour {
  float R(float a,float b)=>a+(float)random.NextDouble()*(b-a);
  public void Begin(City c,Transform player){
   city=c;me=player;
-  foreach(var p in new[]{new Vector3(-22,0,45.6f),new Vector3(-29,0,52),new Vector3(7,0,72.6f),new Vector3(-9,0,72.8f),new Vector3(.6f,0,-20),new Vector3(30,0,28),new Vector3(-20,0,16),new Vector3(194,0,76),new Vector3(137,0,8),new Vector3(172,0,-6),new Vector3(4,0,73.6f)})
+  foreach(var p in new[]{new Vector3(-22,0,45.6f),new Vector3(-29,0,52),new Vector3(7,0,72.6f),new Vector3(-9,0,72.8f),new Vector3(.6f,0,-20),new Vector3(30,0,28),new Vector3(-20,0,16),new Vector3(194,0,76),new Vector3(135,0,-12),new Vector3(190,0,12),new Vector3(4,0,73.6f)})
    for(int i=0;i<5;i++){
     var at=p+new Vector3(R(-2.4f,2.4f),0,R(-1.2f,1.2f));at.y=City.Ground(at.x,at.z);var b=new Bird{t=c.Spawn("Pigeon",transform,at,R(0,360),1.15f).transform,home=at,goal=at,wait=R(0,4),phase=R(0,9)};
     for(int k=0;k<2;k++){var w=new GameObject("Ala").transform;w.SetParent(b.t,false);w.localPosition=new Vector3((k*2-1)*.045f,.165f,.01f);var q=c.Spawn("PigeonWing",w,Vector3.zero,0).transform;q.localScale=new Vector3(k*2-1,1,1);b.wings[k]=w;}
     birds.Add(b);
    }
-  for(int i=0;i<2;i++){var b=c.Spawn("Beam",transform,new Vector3(i==0?182:206,12.5f,88),0).transform;b.localScale=Vector3.one;foreach(var r in b.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}beams.Add(b);}
+  for(int i=0;i<2;i++){var b=c.Spawn("Beam",transform,new Vector3(i==0?182:206,17.5f,88),0).transform;b.localScale=Vector3.one;foreach(var r in b.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}beams.Add(b);}
   beacon=c.Spawn("Beacon",transform,Vector3.zero,0).transform;arrow=c.Spawn("Arrow",transform,Vector3.zero,0).transform;Mark(null,false);
  }
  /// <summary>Freccia sospesa sulla destinazione, con anello se bisogna fermarsi lì.</summary>

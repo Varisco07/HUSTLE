@@ -51,7 +51,7 @@ public static class Guard {
 }
 /// <summary>Cooperativa locale da 1 a 4: l'host esegue Sim, gli altri inviano comandi e ricevono lo stato.</summary>
 public class Coop:MonoBehaviour {
- class Ghost {public Puppet body;public Vector3 goal;public float yaw;public string look="",name="";public float seen;}
+ class Ghost {public Traffic.Car car;public string mode="";public Puppet body;public Vector3 goal;public float yaw;public string look="",name="";public float seen;}
  Town town;TcpListener listener;readonly List<Link> wires=new List<Link>();Link host;readonly Dictionary<int,Ghost> ghosts=new Dictionary<int,Ghost>();
  float next,state,beat;int ids=1,me;volatile string failed;volatile TcpClient dialed;bool dialing;
  public string Error{get;private set;}
@@ -76,7 +76,7 @@ public class Coop:MonoBehaviour {
    catch(Exception e) when(e is AggregateException||e is SocketException||e is TimeoutException||e is ArgumentException||e is FormatException){c.Close();failed="Nessuna partita a questo indirizzo";}}){IsBackground=true}.Start();
  }
  public void Stop(){
-  listener?.Stop();listener=null;Hosting=false;steam?.Quit();foreach(var w in wires)w.Dispose();wires.Clear();host?.Dispose();host=null;Ready=false;foreach(var g in ghosts.Values)if(g.body)Destroy(g.body.gameObject);ghosts.Clear();
+  listener?.Stop();listener=null;Hosting=false;steam?.Quit();foreach(var w in wires)w.Dispose();wires.Clear();host?.Dispose();host=null;Ready=false;foreach(var g in ghosts.Values){if(g.body)Destroy(g.body.gameObject);if(g.car!=null)Destroy(g.car.root.gameObject);}ghosts.Clear();
  }
  void OnDestroy(){Stop();steam?.Dispose();}
  public void Command(string c)=>host?.Send("C;"+c);
@@ -84,13 +84,20 @@ public class Coop:MonoBehaviour {
  public void Positions(List<Vector3> list){foreach(var g in ghosts.Values)if(g.body)list.Add(g.body.transform.position);}
  public void Pins(List<Chart.Pin> list){foreach(var g in ghosts.Values)if(g.body)list.Add(new Chart.Pin{at=g.body.transform.position,icon="m_socio",rank=2,color=new Color32(170,92,230,255),label=g.name});}
  static string F(float v)=>v.ToString("F2",CultureInfo.InvariantCulture);
- string Me(int id){var p=town.player.transform;return "P;"+id+";"+F(p.position.x)+";"+F(p.position.y)+";"+F(p.position.z)+";"+F(p.eulerAngles.y)+";"+town.look.Pack()+";"+town.nick;}
+ string Me(int id){var p=town.player.transform;return "P;"+id+";"+F(p.position.x)+";"+F(p.position.y)+";"+F(p.position.z)+";"+F(town.Facing)+";"+town.look.Pack()+";"+town.nick+";"+town.Mode;}
  void Place(string[] a){
   if(a.Length<8||!int.TryParse(a[1],out int id)||id==me&&host!=null)return;
   float N(int i)=>float.TryParse(a[i],NumberStyles.Float,CultureInfo.InvariantCulture,out float v)&&!float.IsNaN(v)&&!float.IsInfinity(v)?Mathf.Clamp(v,-400,400):0;
   if(!ghosts.TryGetValue(id,out var g)){if(ghosts.Count>=3)return;g=new Ghost{body=new GameObject("Socio "+id).AddComponent<Puppet>()};ghosts[id]=g;town.traffic.obstacles.Add(g.body.transform);}
   g.goal=new Vector3(N(2),N(3),N(4));g.yaw=N(5);g.name=a[7].Length>14?a[7].Substring(0,14):a[7];g.seen=Time.unscaledTime;
+  Travel(g,a.Length>8?a[8]:"");
   if(g.look!=a[6]){g.look=a[6];g.body.Build(Look.Unpack(a[6]));g.body.transform.position=g.goal;}
+ }
+ /// <summary>L'amico alla guida si vede col suo mezzo; in auto l'omino resta dentro.</summary>
+ void Travel(Ghost g,string mode){
+  if(g.mode==mode)return;g.mode=mode;if(g.car!=null){Destroy(g.car.root.gameObject);g.car=null;}bool open=mode=="Scooter"||mode=="Skateboard";
+  if(Traffic.Known(mode)){g.car=Traffic.Dress(town.city,mode,transform,"CarB");g.car.root.SetPositionAndRotation(g.goal,Quaternion.Euler(0,g.yaw,0));}
+  if(g.body){g.body.Reveal(g.car==null||open);g.body.pose=mode=="Scooter"?Puppet.Pose.Drive:mode=="=sit"?Puppet.Pose.Bar:Puppet.Pose.Stand;}
  }
  void Update(){
   if(town==null)return;steam?.Tick();
@@ -106,7 +113,7 @@ public class Coop:MonoBehaviour {
      else if(a[0]=="C"&&a.Length>1){if(Guard.Allow(a[1])){town.Send(a[1]);state=0;}}
      else if(a[0]=="P"&&a.Length>7){a[1]=w.Id.ToString();Place(a);string line=string.Join(";",a);foreach(var o in wires)if(o!=w&&o.Greeted)o.Send(line);}
     }
-    if(w.Closed){wires.RemoveAt(i);if(ghosts.TryGetValue(w.Id,out var g)){if(g.body)Destroy(g.body.gameObject);ghosts.Remove(w.Id);}if(w.Greeted)town.Tell(w.Name+" ha lasciato la città");}
+    if(w.Closed){wires.RemoveAt(i);if(ghosts.TryGetValue(w.Id,out var g)){if(g.body)Destroy(g.body.gameObject);if(g.car!=null)Destroy(g.car.root.gameObject);ghosts.Remove(w.Id);}if(w.Greeted)town.Tell(w.Name+" ha lasciato la città");}
    }
   }
   if(host!=null){
@@ -127,7 +134,8 @@ public class Coop:MonoBehaviour {
   }
   foreach(var g in ghosts.Values){
    if(!g.body)continue;var t=g.body.transform;var before=t.position;t.position=Vector3.Distance(before,g.goal)>6?g.goal:Vector3.Lerp(before,g.goal,1-Mathf.Exp(-11*Time.deltaTime));
-   t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,g.yaw,0),1-Mathf.Exp(-11*Time.deltaTime));var d=t.position-before;d.y=0;g.body.speed=Time.deltaTime>0?Mathf.Clamp(d.magnitude/Time.deltaTime,0,6):0;
+   t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,g.yaw,0),1-Mathf.Exp(-11*Time.deltaTime));var d=t.position-before;d.y=0;float pace=Time.deltaTime>0?d.magnitude/Time.deltaTime:0;g.body.speed=g.car!=null?0:Mathf.Clamp(pace,0,6);g.body.air=g.mode=="=air";
+   if(g.car!=null){float s=City.Near(t.position+t.forward)-City.Near(t.position-t.forward);g.car.root.SetPositionAndRotation(t.position,Quaternion.LookRotation(t.forward+Vector3.up*Mathf.Clamp(s*.5f,-.5f,.5f)));Traffic.Spin(g.car,pace*Time.deltaTime,0);t.position+=Vector3.zero;}
   }
  }
 }

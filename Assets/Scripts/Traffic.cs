@@ -29,7 +29,7 @@ public class Traffic:MonoBehaviour {
   }
   return car;
  }
- public static float Width(string model)=>frame[model][5];
+ public static float Width(string model)=>frame[model][5];public static bool Known(string model)=>frame.ContainsKey(model);
  public void Begin(City c,Transform player){
   city=c;me=player;flow=new Flow(c.plan);
   string[] kinds={"CarSedan","CarTaxi","CarCity","Bus","CarClassic","Van","CarSedan","CarPolice","CarCity","CarSport","CarClassic","CarSedan","Pickup","CarCity"};
@@ -56,7 +56,7 @@ public class Traffic:MonoBehaviour {
   }
  }
  void Pose(Car c,float dt){
-  var u=c.unit;var q=u.Position;float a=City.Ground(q.x+u.Forward.x*c.length*.3f,q.z+u.Forward.z*c.length*.3f),b=City.Ground(q.x-u.Forward.x*c.length*.3f,q.z-u.Forward.z*c.length*.3f);if(q.x<69||q.x>133)a=b=0;q.y=(a+b)*.5f;var look=Quaternion.LookRotation(u.Forward+Vector3.up*((a-b)/(c.length*.6f)));
+  var u=c.unit;var q=u.Position;float a=City.Road(q.x+u.Forward.x*c.length*.3f,q.z+u.Forward.z*c.length*.3f),b=City.Road(q.x-u.Forward.x*c.length*.3f,q.z-u.Forward.z*c.length*.3f);q.y=(a+b)*.5f;var look=Quaternion.LookRotation(u.Forward+Vector3.up*((a-b)/(c.length*.6f)));
   var next=Flow.At(u.Path,u.S+c.length*.3f+2)-Flow.At(u.Path,u.S+c.length*.3f);
   float steer=next.sqrMagnitude>.01f?Mathf.DeltaAngle(look.eulerAngles.y,Quaternion.LookRotation(next).eulerAngles.y):0;
   c.pitch=Mathf.Lerp(c.pitch,u.Panic>.5f?3.4f:0,1-Mathf.Exp(-12*dt));
@@ -76,7 +76,7 @@ public class Traffic:MonoBehaviour {
    if(!t||!t.gameObject.activeInHierarchy)continue;var p=t.position;
    if(!last.TryGetValue(t,out var before))before=p;var v=(p-before)/dt;if(v.sqrMagnitude>80)v=Vector3.zero;last[t]=p;
    // chi è fermo sul marciapiede non blocca la strada
-   if(City.Ground(p.x,p.z)>.1f&&v.sqrMagnitude<.3f)continue;flow.Bodies.Add(new Flow.Body{Position=p,Velocity=v});
+   if(Mathf.Abs(p.y-City.Road(p.x,p.z))>1.6f||v.sqrMagnitude<.3f&&City.Walk(p.x,p.z))continue;flow.Bodies.Add(new Flow.Body{Position=p,Velocity=v});
   }
   if(ride){var v=(ride.position-rideAt)/dt;if(v.sqrMagnitude>900)v=Vector3.zero;rideAt=ride.position;for(int k=-1;k<=1;k++)flow.Bodies.Add(new Flow.Body{Position=ride.position+ride.forward*1.35f*k,Velocity=v});}
   for(float left=dt;left>0;left-=.034f)flow.Step(Mathf.Min(.034f,left));
@@ -88,7 +88,7 @@ public class Traffic:MonoBehaviour {
    if(c.unit.Honk&&ear<0){ear=1.2f;Sound.At("clacson",c.unit.Position,me.position,.6f);}
   }
   grace-=dt;
-  if(grace<0&&me.gameObject.activeInHierarchy){var hit=flow.Striking(me.position);if(hit!=null){grace=2.5f;struck?.Invoke(hit.Forward,hit.Speed);hit.Speed=0;hit.Panic=1;}}
+  if(grace<0&&me.gameObject.activeInHierarchy){var hit=Mathf.Abs(me.position.y-City.Road(me.position.x,me.position.z))<1.6f?flow.Striking(me.position):null;if(hit!=null){grace=2.5f;struck?.Invoke(hit.Forward,hit.Speed);hit.Speed=0;hit.Panic=1;}}
   for(int i=0;i<lights.Count;i++){
    var (s,view,slots,state)=lights[i];int now=flow.Light(s.cross,s.phase);if(now==state)continue;
    var m=view.sharedMaterials;for(int k=0;k<3;k++)m[slots[k]]=k==now?lit[k]:dark[k];view.sharedMaterials=m;lights[i]=(s,view,slots,now);

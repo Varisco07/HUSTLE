@@ -19,14 +19,14 @@ public partial class Town {
  void Routes(float dt){
   townAge+=dt;int t=TownAt(Here);if(t>=0&&t!=townNow){townNow=t;townAge=0;if(sim.Done("t_"+townIds[t])==0)Send("see "+townIds[t]);}
   // sirena e lampeggiante sul locale visitato
-  bool on=sim.Raid!=null;if(on){var p=Spot(sim.Raid.Venue);if(!flash){flash=new GameObject("Lampeggiante").AddComponent<Light>();flash.type=LightType.Point;flash.range=22;flash.intensity=40;}flash.transform.position=new Vector3(p.x,3,p.z)+Quaternion.Euler(0,p.r,0)*Vector3.back*3;flash.color=siren[(int)(Time.time*4)%2];if((wail-=dt)<0){wail=2.6f;Sound.Play("sirena",.5f);}}
+  bool on=sim.Raid!=null;if(on){var p=Spot(sim.Raid.Venue);if(!flash){flash=new GameObject("Lampeggiante").AddComponent<Light>();flash.type=LightType.Point;flash.range=22;flash.intensity=40;}flash.transform.position=new Vector3(p.x,City.Ground(p.x,p.z)+3,p.z)+Quaternion.Euler(0,p.r,0)*Vector3.back*3;flash.color=siren[(int)(Time.time*4)%2];if((wail-=dt)<0){wail=2.6f;Sound.Play("sirena",.5f);}}
   else wail=0;if(flash)flash.enabled=on;
  }
  // ---------------------------------------------------------------- irruzione
  void RaidCard(){
   var r=sim.Raid;var v=Venues.Find(r.Venue);const float w=470;float x=26,y=Ui.H*.5f-170;float beat=.5f+.5f*Mathf.Sin(Time.unscaledTime*8);
-  Ui.Panel(x-3,y-3,w+6,322,Color.Lerp(new Color32(200,44,40,255),new Color32(46,96,210,255),beat),24);Ui.Panel(x,y,w,316,Ui.Deep,22);Screens.Avatar(x+20,y+20,62,Tale.Bruni);Ui.Text(x+98,y+18,"Polizia alla porta",25,Ui.Ivory,true);Ui.Text(x+98,y+52,v.Name+"  ·  "+r.Left+" secondi",16,Ui.Amber,true);Ui.Bar(x+20,y+94,w-40,6,Mathf.Clamp01(r.Left/60f),Ui.Loss);
-  void Way(int i,string label,string sub,bool can,string cmd){float q=y+112+i*66;Ui.Panel(x+16,q,w-32,58,new Color(1,1,1,can?.07f:.03f),16);Ui.Cap(x+30,q+16,(i+1).ToString());Ui.Text(x+74,q+5,label,18,can?Ui.Ivory:Ui.Soft,true);Ui.Text(x+74,q+31,sub,14,Ui.Soft);if(can&&(Ui.Tap(x+16,q,w-32,58)||Event.current.type==EventType.Repaint&&player.Read().slot==i+1)){Send("raid "+cmd);floor.Refresh();}}
+  Ui.Sheet(x,y,w,316);Ui.Panel(x,y+24,3,268,Color.Lerp(new Color32(255,70,62,255),new Color32(70,130,255,255),beat),1.5f);Screens.Avatar(x+20,y+20,62,Tale.Bruni);Ui.Text(x+98,y+18,"Polizia alla porta",25,Ui.Ivory,true);Ui.Text(x+98,y+52,v.Name+"  ·  "+r.Left+" secondi",16,Ui.Amber,true);Ui.Bar(x+20,y+94,w-40,6,Mathf.Clamp01(r.Left/60f),Ui.Loss);
+  void Way(int i,string label,string sub,bool can,string cmd){float q=y+112+i*66;Ui.Panel(x+16,q,w-32,58,new Color(1,1,1,can?.06f:.02f),10);Ui.Cap(x+30,q+16,(i+1).ToString());Ui.Text(x+74,q+5,label,18,can?Ui.Ivory:Ui.Soft,true);Ui.Text(x+74,q+31,sub,14,Ui.Soft);if(can&&(Ui.Tap(x+16,q,w-32,58)||Event.current.type==EventType.Repaint&&player.Read().slot==i+1)){Send("raid "+cmd);floor.Refresh();}}
   Way(0,"Paga il silenzio  ·  "+Ui.Money(r.Bribe),"Restate aperti, e lei un po' più ricca",sim.Cash>=r.Bribe,"pay");Way(1,"Abbassa la serranda","Retro chiuso per "+r.Days+(r.Days==1?" giorno":" giorni")+", nessuna multa",true,"close");
   Way(2,"Nascondi tutto  ·  "+sim.HideChance(v)+"%","Se va male: un giorno in più e multa",true,"hide");
  }
@@ -124,7 +124,7 @@ public partial class Town {
  void FitPage(bool barber){
   const float w=560;float h=Mathf.Min(Ui.H-60,800);px=Ui.W-w-40;py=(Ui.H-h)/2;Ui.Sheet(px,py,w,h,26);float x=px+28,y=py+20,k=w-56;Ui.Text(x,y,barber?"Barbiere":"Eleganza",32,Ui.Ivory,true);if(Ui.Button(px+w-100,y+4,72,34,"Esc",true,null,14)){Close();return;}y+=54;
   string[] tabs=barber?new[]{"Tagli","Tinta","Barba"}:new[]{"Capi","Cappelli","Colori","Accessori"};for(int i=0;i<tabs.Length;i++)if(Ui.Chip(x+i*(k/tabs.Length),y,k/tabs.Length-7,38,tabs[i],closet==i))closet=i;y+=54;bool changed=false;
-  void Grid(char kind,IEnumerable<int> ids,string[] names,int per){int n=0;float cw=k/per;foreach(int i in ids){float cx=x+n%per*cw,cy=y+n/per*62;bool on=Part(trial,kind)==i,over=Ui.Hover(cx,cy,cw-8,54);int cost=Price(kind,i);Ui.Panel(cx,cy,cw-8,54,on?(Color)new Color32(92,78,150,255):new Color(1,1,1,over?.16f:.07f),13);if(on)Ui.Frame(cx,cy,cw-8,54,Ui.Gold,13,2.5f);Ui.Text(cx,cy+4,names[i],15,Ui.Ivory,true,TextAnchor.MiddleCenter,cw-8,false);Ui.Text(cx,cy+27,cost==0?"tuo":Ui.Money(cost),13,cost==0?Ui.Mint:Ui.Gold,true,TextAnchor.MiddleCenter,cw-8,false);if(Ui.Tap(cx,cy,cw-8,54)&&!on){Set(kind,i);changed=true;}n++;}y+=(n+per-1)/per*62+10;}
+  void Grid(char kind,IEnumerable<int> ids,string[] names,int per){int n=0;float cw=k/per;foreach(int i in ids){float cx=x+n%per*cw,cy=y+n/per*62;bool on=Part(trial,kind)==i,over=Ui.Hover(cx,cy,cw-8,54);int cost=Price(kind,i);Ui.Panel(cx,cy,cw-8,54,on?Ui.A(Ui.Gold,.16f):new Color(1,1,1,over?.16f:.07f),13);if(on)Ui.Frame(cx,cy,cw-8,54,Ui.Gold,13,2.5f);Ui.Text(cx,cy+4,names[i],15,Ui.Ivory,true,TextAnchor.MiddleCenter,cw-8,false);Ui.Text(cx,cy+27,cost==0?"tuo":Ui.Money(cost),13,cost==0?Ui.Mint:Ui.Gold,true,TextAnchor.MiddleCenter,cw-8,false);if(Ui.Tap(cx,cy,cw-8,54)&&!on){Set(kind,i);changed=true;}n++;}y+=(n+per-1)/per*62+10;}
   void Tints(string label,char kind,string[] set){Ui.Over(x,y,label);y+=24;for(int i=0;i<set.Length;i++)if(Ui.Swatch(x+4+i%8*62,y+i/8*56,42,Look.Tone(set[i]),Part(trial,kind)==i)){Set(kind,i);changed=true;}y+=(set.Length+7)/8*56+14;}
   void Set(char kind,int i){switch(kind){case 's':trial.style=i;break;case 'h':trial.hair=i;break;case 'x':trial.extra=i;break;case 'f':trial.face=i;break;case 'c':trial.shoe=i;break;case 't':trial.top=i;break;case 'p':trial.pants=i;break;default:trial.shade=i;break;}Sound.Play("tocco",.4f);}
   if(barber){if(closet==0)Grid('h',Shelves.Cuts,Look.HairNames,3);else if(closet==1)Tints("Colore dei capelli",'d',Look.Shades);else if(look.sex==0)Grid('f',Enumerable.Range(0,3),Look.Faces,3);else Ui.Block(x,y,"Niente barba da sistemare qui: prova tagli e tinta.",17,Ui.Soft,k);}
@@ -150,8 +150,9 @@ public partial class Town {
   }
   var move=feet-lastSelf;move.y=0;lastSelf=feet;float v=dt>0?move.magnitude/dt:0;self.speed=v<8?Mathf.Lerp(self.speed,v,1-Mathf.Exp(-14*dt)):0;self.pose=Puppet.Pose.Stand;
   float to=v>.4f&&v<20?Quaternion.LookRotation(move).eulerAngles.y:player.transform.eulerAngles.y;self.transform.rotation=Quaternion.Slerp(self.transform.rotation,Quaternion.Euler(0,to,0),1-Mathf.Exp(-11*dt));
+  self.air=!player.Grounded;self.Reveal(Third&&(eye.position-(feet+Vector3.up*1.45f)).sqrMagnitude>.95f);
   if(player.busy||player.paused&&panel==null)return;var pivot=feet+Vector3.up*1.62f+player.transform.right*.42f;var turn=Quaternion.Euler(player.Pitch,player.transform.eulerAngles.y,0);var goal=pivot-turn*Vector3.forward*2.9f;
-  if(Physics.SphereCast(feet+Vector3.up*1.5f,.2f,goal-(feet+Vector3.up*1.5f),out var wall,(goal-feet-Vector3.up*1.5f).magnitude,1,QueryTriggerInteraction.Ignore))goal=feet+Vector3.up*1.5f+(goal-feet-Vector3.up*1.5f).normalized*wall.distance;eye.SetPositionAndRotation(goal,turn);
+  if(Physics.SphereCast(feet+Vector3.up*1.5f,.2f,goal-(feet+Vector3.up*1.5f),out var wall,(goal-feet-Vector3.up*1.5f).magnitude,1,QueryTriggerInteraction.Ignore))goal=feet+Vector3.up*1.5f+(goal-feet-Vector3.up*1.5f).normalized*Mathf.Max(.1f,wall.distance-.05f);eye.SetPositionAndRotation(goal,turn);
  }
  // ---------------------------------------------------------------- autobus
  void BusPage(string from){

@@ -9,7 +9,7 @@ public class Weather:MonoBehaviour {
  public float rain,cloud,fog,wet;
  City city;Light sun;Material dome,drop;Transform cam;Transform[] clouds;Transform shower;AudioSource sound,thunder;
  float flash,nextFlash=8,applied=-1;
- static readonly string[] soaked={"Asphalt","Paving","Cobble","Curb","Tar","Line","RoofTile","RoofSlate","Soil"};
+ static readonly string[] soaked={"Asphalt","Paving","Cobble","Curb","Tar","Line","RoofTile","RoofSlate","Soil","Lot","Path"};
  readonly Dictionary<string,(Color color,float gloss)> dry=new Dictionary<string,(Color,float)>();
  readonly string[] glow={"Window","Bulb","NeonPink","NeonCyan","NeonGold","NeonGreen","NeonRed","HeadLamp"};
  readonly Dictionary<string,Color> emission=new Dictionary<string,Color>();
@@ -27,9 +27,9 @@ public class Weather:MonoBehaviour {
   // gocce: sottili prismi verticali in un volume che segue la camera
   var v=new List<Vector3>();var tri=new List<int>();var nrm=new List<Vector3>();
   for(int i=0;i<1500;i++){
-   float x=(float)r.NextDouble()*26-13,y=(float)r.NextDouble()*12,z=(float)r.NextDouble()*26-13,h=.22f+(float)r.NextDouble()*.3f;
+   float x=(float)r.NextDouble()*26-13,y=(float)r.NextDouble()*12,z=(float)r.NextDouble()*26-13,h=.2f+(float)r.NextDouble()*.22f;if(x*x+z*z<6.2f)continue; // niente gocce addosso alla camera
    for(int k=0;k<3;k++){
-    float a=k*2.094f,b=a+2.094f;const float w=.0055f;int n=v.Count;
+    float a=k*2.094f,b=a+2.094f;const float w=.0042f;int n=v.Count;
     v.Add(new Vector3(x+w*Mathf.Cos(a),y,z+w*Mathf.Sin(a)));v.Add(new Vector3(x+w*Mathf.Cos(b),y,z+w*Mathf.Sin(b)));
     v.Add(new Vector3(x+w*Mathf.Cos(b)+.03f,y+h,z+w*Mathf.Sin(b)));v.Add(new Vector3(x+w*Mathf.Cos(a)+.03f,y+h,z+w*Mathf.Sin(a)));
     for(int q=0;q<4;q++)nrm.Add(Vector3.up);
@@ -38,7 +38,7 @@ public class Weather:MonoBehaviour {
   }
   var mesh=new Mesh{name="Pioggia",indexFormat=IndexFormat.UInt32};mesh.SetVertices(v);mesh.SetNormals(nrm);mesh.SetTriangles(tri,0);mesh.bounds=new Bounds(Vector3.up*6,Vector3.one*40);
   shower=new GameObject("Pioggia",typeof(MeshFilter),typeof(MeshRenderer)).transform;shower.SetParent(transform,false);
-  drop=new Material(c.Mat("White")){name="Goccia"};drop.SetColor("_BaseColor",new Color(.72f,.8f,.9f));drop.SetFloat("_Smoothness",.1f);
+  drop=new Material(c.Mat("Pane")){name="Goccia"};drop.SetColor("_BaseColor",new Color(.8f,.87f,.96f,.34f));drop.SetFloat("_Smoothness",.1f);
   for(int i=0;i<2;i++){
    var t=i==0?shower:Instantiate(shower,shower);if(i==1)t.localPosition=Vector3.up*12;
    t.GetComponent<MeshFilter>().sharedMesh=mesh;var mr=t.GetComponent<MeshRenderer>();mr.sharedMaterial=drop;mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;
@@ -92,7 +92,7 @@ public class Weather:MonoBehaviour {
   }
   var puff=city.Mat("Cloud");puff.SetColor("_BaseColor",Color.Lerp(Color.white,new Color(.48f,.51f,.57f),cloud)*(.22f+.78f*day));puff.SetColor("_EmissionColor",air*.22f);
   foreach(var c in clouds){var p=c.localPosition;p.x+=dt*(1.1f+rain*2);if(p.x>210)p.x=-210;c.localPosition=p;}
-  if(Mathf.Abs(applied-wet)>.01f){applied=wet;foreach(var k in soaked){var m=city.Mat(k);var (color,gloss)=dry[k];m.SetColor("_BaseColor",color*Mathf.Lerp(1,.62f,wet)+new Color(0,0,0,1));m.SetFloat("_Smoothness",Mathf.Lerp(gloss,.86f,wet));}}
+  if(Mathf.Abs(applied-wet)>.01f){applied=wet;foreach(var k in soaked){var m=city.Mat(k);var (color,gloss)=dry[k];m.SetColor("_BaseColor",color*Mathf.Lerp(1,.66f,wet)+new Color(0,0,0,1));m.SetFloat("_Smoothness",Mathf.Lerp(gloss,.5f,wet));if(m.HasProperty("_BumpScale"))m.SetFloat("_BumpScale",Mathf.Lerp(1,.35f,wet));}}
   float lit=city.night?1:Mathf.Lerp(.16f,.55f,1-day);
   foreach(var k in glow)city.Mat(k).SetColor("_EmissionColor",emission[k]*(k=="Window"?lit*3.4f:k=="Bulb"||k=="HeadLamp"?Mathf.Lerp(.35f,1.5f,lit):Mathf.Lerp(.7f,1.35f,lit)));
   // sotto un tetto o in caverna non piove

@@ -5,7 +5,7 @@ namespace Hustle {
 public sealed class Chart {
  public struct Pin {public Vector3 at;public Color color;public string label,icon;public int rank;public bool big;}
  /// <summary>Limiti in metri dell'immagine disegnata da atlas.py.</summary>
- const float X0=-84,Z0=-70,X1=282,Z1=122;const int N=184;public const float Wide=X1-X0,High=Z1-Z0;
+ const float X0=-84,Z0=-70,X1=348,Z1=122;const int N=184;public const float Wide=X1-X0,High=Z1-Z0;
  readonly Texture2D full,round;readonly Color32[] ink,small;readonly int w,h;
  float zoom=1,drawn=-9;Vector2 mid;bool drag,moved;Vector2 grab;float opened=-9;
  static readonly Color32 Rim=new Color32(34,44,46,255);
@@ -50,7 +50,7 @@ public sealed class Chart {
   var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.Euler(0,0,angle),Vector3.one*k);
   Ui.Panel(-17,-17,34,34,new Color(1,.78f,.24f,.28f),17);Ui.Panel(-13,-13,26,26,Ui.Ivory,13);Ui.Panel(-11,-11,22,22,new Color32(232,60,66,255),11);Ui.Picture(-8,-9,16,16,"m_freccia");GUI.matrix=old;
  }
- static readonly (string name,float x,float z,Color32 c)[] towns={("BORGO GROTTA",0,116,new Color32(82,140,86,255)),("RIVA D'ORO",194,116,new Color32(130,84,176,255))};
+ static readonly (string name,float x,float z,Color32 c)[] towns={("BORGO GROTTA",0,116,new Color32(82,140,86,255)),("RIVA D'ORO",205,116,new Color32(130,84,176,255))};
  /// <summary>Carta a tutto schermo. Restituisce vero se è stata scelta una destinazione.</summary>
  public bool Full(Vector3 at,float yaw,List<Pin> pins,string task,int visited,Vector3? way,out Vector3 chosen){
   chosen=default;bool picked=false;var ev=Event.current;if(Time.unscaledTime-opened>.5f){zoom=1;mid=new Vector2((X0+X1)/2,(Z0+Z1)/2);}opened=Time.unscaledTime;
@@ -59,7 +59,7 @@ public sealed class Chart {
   float X(float v)=>vw/2+(v-mid.x)*k;float Y(float v)=>vh/2-(v-mid.y)*k;
   Ui.Panel(vx-6,vy-6,vw+12,vh+12,new Color32(60,48,40,255),14);Ui.Panel(vx-2,vy-2,vw+4,vh+4,new Color32(79,107,83,255),8);
   GUI.BeginGroup(new Rect(vx,vy,vw,vh));GUI.DrawTexture(new Rect(X(X0),Y(Z1),Wide*k,High*k),full);
-  Lake(X(101),Y(-22),k);
+  Lake(X(101),Y(4),k);
   for(int i=0;i<towns.Length;i++){var t=towns[i];bool seen=(visited&1<<i)!=0;string s=seen?t.name:"? ? ?";int size=(int)Mathf.Clamp(8.5f*k,17,44);float tw=Ui.Measure(s,size,true)+36,th=size*1.55f;float tx=X(t.x)-tw/2,ty=Y(t.z)-th/2;Ui.Panel(tx,ty+3,tw,th,new Color(0,0,0,.3f),th/2);Ui.Panel(tx,ty,tw,th,seen?(Color)t.c:new Color32(90,92,96,255),th/2);Ui.Panel(tx+3,ty+3,tw-6,th*.4f,new Color(1,1,1,.12f),th*.2f);Ui.Text(tx,ty+(th-size-10)/2,s,size,Ui.Ivory,true,TextAnchor.MiddleCenter,tw,false);}
   if(way.HasValue){Badge(X(way.Value.x),Y(way.Value.z),new Pin{color=new Color32(96,214,232,255),big=true},26);}
   Pin? tip=null;foreach(var p in pins)if(!p.big)Dot(p);foreach(var p in pins)if(p.big)Dot(p);
@@ -73,13 +73,13 @@ public sealed class Chart {
   else if(drag&&ev.type==EventType.MouseDrag){var d=mouse-grab;if(moved||d.sqrMagnitude>25){moved=true;mid.x-=d.x/k;mid.y+=d.y/k;grab=mouse;}ev.Use();}
   else if(drag&&ev.type==EventType.MouseUp){drag=false;if(!moved&&inside){chosen=new Vector3(mid.x+(mouse.x-vw/2)/k,0,mid.y-(mouse.y-vh/2)/k);if(tip.HasValue)chosen=tip.Value.at;picked=true;}ev.Use();}
   GUI.EndGroup();
-  float lx=Ui.W-side+4,ly=30;Ui.Text(lx,ly,"Le due rive",34,Ui.Ivory,true);Ui.Text(lx,ly+44,"Un ponte, una galleria, un canale",15,Ui.Soft);Ui.Panel(lx,ly+78,side-36,2,Ui.Line,0);Ui.Text(lx,ly+92,"Adesso",14,Ui.Gold,true);Ui.Block(lx,ly+116,task,16,Ui.Ivory,side-40);ly+=196;
+  float lx=Ui.W-side+4,ly=30;Ui.Text(lx,ly,"Le due rive",34,Ui.Ivory,true);Ui.Text(lx,ly+44,"Un ponte, una galleria, una baia in mezzo",15,Ui.Soft);Ui.Panel(lx,ly+78,side-36,2,Ui.Line,0);Ui.Text(lx,ly+92,"Adesso",14,Ui.Gold,true);Ui.Block(lx,ly+116,task,16,Ui.Ivory,side-40);ly+=196;
   Ui.Over(lx,ly,"Legenda");ly+=26;foreach(var (c,s) in new[]{((Color)new Color32(38,166,98,255),"Vostro"),((Color)new Color32(232,158,30,255),"Attività in vendita"),((Color)new Color32(66,122,214,255),"Negozio aperto"),(new Color(.45f,.45f,.52f),"Negozio chiuso"),((Color)new Color32(214,62,62,255),"Il rivale"),((Color)new Color32(170,92,230,255),"Amici")}){Ui.Panel(lx+2,ly+6,14,14,c,7);Ui.Text(lx+30,ly,s,16,Ui.Ivory);ly+=28;}
   ly+=12;Ui.Over(lx,ly,"Vicino a te");ly+=24;var near=new List<Pin>(pins);near.RemoveAll(p=>string.IsNullOrEmpty(p.label)||p.big);near.Sort((a,b)=>(a.at-at).sqrMagnitude.CompareTo((b.at-at).sqrMagnitude));
   for(int i=0;i<near.Count&&i<8&&ly<Ui.H-150;i++){var p=near[i];bool over=Ui.Hover(lx-6,ly-2,side-34,30);if(over)Ui.Panel(lx-6,ly-2,side-34,30,new Color(1,1,1,.07f),10);Badge(lx+10,ly+13,p,p.icon!=null?26:13);Ui.Text(lx+32,ly,p.label,15,Ui.Ivory,true);Ui.Text(lx,ly,Mathf.RoundToInt((p.at-at).magnitude)+" m",14,Ui.Soft,false,TextAnchor.MiddleRight,side-46);if(Ui.Tap(lx-6,ly-2,side-34,30)){chosen=p.at;picked=true;}ly+=32;}
   Ui.Text(lx,Ui.H-104,"Rotella per ingrandire, trascina per spostarti",13,Ui.Soft);Ui.Text(lx,Ui.H-84,"Clic su un punto: destinazione",13,Ui.Soft);Ui.Key(lx,Ui.H-54,"M","Chiudi");return picked;
  }
- static void Lake(float x,float y,float k){int s=(int)Mathf.Clamp(7*k,15,36);Ui.Text(x-200,y,"Canale",s,new Color(1,1,1,.62f),true,TextAnchor.MiddleCenter,400,false);}
+ static void Lake(float x,float y,float k){int s=(int)Mathf.Clamp(7*k,15,36);Ui.Text(x-200,y,"Baia",s,new Color(1,1,1,.62f),true,TextAnchor.MiddleCenter,400,false);}
  static void Label(float x,float y,string s){float w=Ui.Measure(s,14,true)+18;Ui.Panel(x-w/2,y,w,24,Ui.Night,9);Ui.Text(x-w/2,y-1,s,14,Ui.Ivory,true,TextAnchor.MiddleCenter,w,false);}
 }
 }

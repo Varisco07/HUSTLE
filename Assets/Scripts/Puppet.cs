@@ -11,13 +11,13 @@ public class Puppet:MonoBehaviour {
  public string uniform="";
  Transform body,spine,head,mouth,lids;
  readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],brows=new Transform[2];
- float phase,blink,sit;
+ float phase,blink,sit,seed,pace;readonly Transform[] feet=new Transform[2];
  public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive}
  public Pose pose;
  public float speed;
  /// <summary>Quote dei perni, uguali a quelle di people.py.</summary>
  public const float Hip=.66f,Neck=1.24f;
- public static readonly Vector3 Eyes=new Vector3(0,1.5f,.23f),Lip=new Vector3(0,1.362f,.23f),Shoulder=new Vector3(.235f,1.12f,0);public const float Elbow=.885f,Knee=.37f,Leg=.112f,Brow=1.572f;
+ public static readonly Vector3 Eyes=new Vector3(0,1.5f,.23f),Lip=new Vector3(0,1.362f,.23f),Shoulder=new Vector3(.235f,1.12f,0);public const float Elbow=.885f,Knee=.37f,Ankle=.095f,Leg=.112f,Brow=1.572f;
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){extras=null;lit=null;paints.Clear();}
  static Material Paint(string hex){
   if(paints.TryGetValue(hex,out var m)&&m)return m;
@@ -51,7 +51,7 @@ public class Puppet:MonoBehaviour {
  static readonly string[] sleeve={"Upper","Upper","Upper","UpperShort","Upper","Upper","Upper","Upper","Upper","Upper","UpperSkin","UpperShort","UpperWhite","UpperShort","UpperSkin","UpperShort","UpperShort","UpperShort"},
   wrist={"Fore","Fore","ForeSuit","ForeBare","Fore","Fore","Fore","Fore","Fore","Fore","ForeBare","ForeGlove","ForeWhite","ForeBare","ForeBare","ForeBare","ForeBare","ForeBare"};
  /// <summary>Ossatura completa: la usano i passanti e il cliente seduto al banco.</summary>
- public sealed class Rig {public Transform body,spine,head,mouth,lids,eyes;public readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],brows=new Transform[2];}
+ public sealed class Rig {public Transform body,spine,head,mouth,lids,eyes;public readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],feet=new Transform[2],brows=new Transform[2];}
  public static Rig Assemble(Transform root,Look l){
   var g=new Rig();g.body=Joint(root,"Corpo",Vector3.zero);g.spine=Joint(g.body,"Busto",Vector3.up*Hip);var low=Vector3.down*Hip;
   void Put(string key,Transform parent,Vector3 offset,float mirror=1)=>Piece(key,parent,offset,l,mirror);
@@ -67,7 +67,7 @@ public class Puppet:MonoBehaviour {
   g.mouth=girl?Feature("LipsF",Lip):l.face==2?Joint(g.head,"Bocca",Lip-pivot):Feature("Mouth",Lip);
   for(int i=0;i<2;i++){
    int side=i*2-1;g.brows[i]=Feature("Brow"+side,new Vector3(-side*.089f,Brow,.21f));if(girl){g.brows[i].localScale=new Vector3(.92f,.6f,1);g.brows[i].localPosition+=Vector3.up*.012f;}
-   g.hips[i]=Joint(g.body,"Anca",new Vector3(side*Leg,Hip,0));Put("Thigh",g.hips[i],low,side);g.knees[i]=Joint(g.hips[i],"Ginocchio",Vector3.up*(Knee-Hip));Put("Shin",g.knees[i],Vector3.down*Knee,side);
+   g.hips[i]=Joint(g.body,"Anca",new Vector3(side*Leg,Hip,0));Put("Thigh",g.hips[i],low,side);g.knees[i]=Joint(g.hips[i],"Ginocchio",Vector3.up*(Knee-Hip));Put("Shin",g.knees[i],Vector3.down*Knee,side);g.feet[i]=Joint(g.knees[i],"Caviglia",Vector3.up*(Ankle-Knee));Put("Foot",g.feet[i],Vector3.down*Ankle,side);
    g.arms[i]=Joint(g.spine,"Spalla",new Vector3(Shoulder.x*side,Shoulder.y-Hip,0));Put(sleeve[l.style],g.arms[i],Vector3.down*Shoulder.y,side);
    g.elbows[i]=Joint(g.arms[i],"Gomito",Vector3.up*(Elbow-Shoulder.y));Put(wrist[l.style],g.elbows[i],Vector3.down*Elbow,-side);
    if(l.style==8){Put("ArmStripe",g.arms[i],Vector3.down*Shoulder.y,side);Put("ForeStripe",g.elbows[i],Vector3.down*Elbow,-side);Put("ThighStripe",g.hips[i],low,side);Put("ShinStripe",g.knees[i],Vector3.down*Knee,side);}
@@ -77,28 +77,44 @@ public class Puppet:MonoBehaviour {
  }
  public void Build(Look l,string livery=""){
   look=l;uniform=livery;if(body)Destroy(body.gameObject);var g=Assemble(transform,l);
-  body=g.body;spine=g.spine;head=g.head;mouth=g.mouth;lids=g.lids;for(int i=0;i<2;i++){arms[i]=g.arms[i];elbows[i]=g.elbows[i];hips[i]=g.hips[i];knees[i]=g.knees[i];brows[i]=g.brows[i];}
+  body=g.body;spine=g.spine;head=g.head;mouth=g.mouth;lids=g.lids;for(int i=0;i<2;i++){arms[i]=g.arms[i];elbows[i]=g.elbows[i];hips[i]=g.hips[i];knees[i]=g.knees[i];feet[i]=g.feet[i];brows[i]=g.brows[i];}
   // corporature diverse dalla stessa base
-  float girth=(l.sex==1?.9f:.95f)+(l.top*7+l.skin*3+l.shade)%5*.028f,tall=(l.sex==1?.93f:.97f)+(l.skin*5+l.hair*3+l.pants)%6*.018f;body.localScale=new Vector3(girth,tall,girth);head.localScale=new Vector3(1/girth,1/tall,1/girth);phase=UnityEngine.Random.value*9;
+  float girth=(l.sex==1?.9f:.95f)+(l.top*7+l.skin*3+l.shade)%5*.028f,tall=(l.sex==1?.93f:.97f)+(l.skin*5+l.hair*3+l.pants)%6*.018f;body.localScale=new Vector3(girth,tall,girth);head.localScale=new Vector3(1/girth,1/tall,1/girth);seed=UnityEngine.Random.value*90;phase=UnityEngine.Random.value;heading=transform.eulerAngles.y;walk=0;
  }
+ float walk,heading,bank,fall;
+ /// <summary>In salto o in caduta: ginocchia raccolte, braccia larghe.</summary>
+ public bool air;
+ /// <summary>Nasconde l'omino senza fermarlo, quando la camera gli finisce addosso.</summary>
+ public void Reveal(bool on){if(body&&body.gameObject.activeSelf!=on)body.gameObject.SetActive(on);}
  void Update(){
   if(!body)return;
-  float dt=Time.deltaTime,t=Time.time+phase;
-  phase+=speed*dt*4.7f;
+  float dt=Time.deltaTime,t=Time.time+seed,k=1-Mathf.Exp(-11*dt);if(dt<=0)return;
   // gonne, vestiti e grembiuli: passo piu' corto, cosi' le gambe non bucano la stoffa
-  float stride=look.style==3||look.style==4||look.style==5||look.style==Look.Dress?.5f:1;
-  float move=Mathf.Clamp01(speed/1.2f),swing=Mathf.Sin(phase),k=1-Mathf.Exp(-9*dt);
-  if(speed<.05f)move=0;
+  float shorten=look.style==3||look.style==4||look.style==5||look.style==Look.Dress?.62f:1;
+  bool going=speed>.08f&&pose!=Pose.Drive&&pose!=Pose.Sit;pace=Mathf.Lerp(pace,going?speed:0,1-Mathf.Exp(-9*dt));
+  walk=Mathf.MoveTowards(walk,going?1:0,dt*(going?6:4.5f));fall=Mathf.MoveTowards(fall,air?1:0,dt*6);
+  float v=Mathf.Max(.3f,pace),run=Gait.Run(v)*walk;phase+=v/(Gait.Stride(v)*shorten)*dt*(walk>.02f?1:0);phase-=Mathf.Floor(phase);
+  float yaw=transform.eulerAngles.y,turn1=Mathf.DeltaAngle(heading,yaw)/dt;heading=yaw;bank=Mathf.Lerp(bank,Mathf.Clamp(-turn1*.035f*Mathf.Clamp01(pace/3),-9,9),1-Mathf.Exp(-6*dt));
   sit=Mathf.MoveTowards(sit,pose==Pose.Sit||pose==Pose.Drive?1:0,dt*2.5f);
-  body.localPosition=new Vector3(0,-.2f*sit+.02f*Mathf.Abs(Mathf.Cos(phase))*move+.003f*Mathf.Sin(t*2.2f),.05f*sit);
-  spine.localRotation=Quaternion.Slerp(spine.localRotation,Quaternion.Euler(3*move+(pose==Pose.Use?9:0)-4*sit,-swing*5*move,swing*1.6f*move),k);
-  head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler((pose==Pose.Use?14:0)+Mathf.Sin(t*.7f)*3,Mathf.Sin(t*.43f)*(speed<.05f?22:7)+swing*3*move,0),k*.5f);
+  float swing=Mathf.Cos(2*Mathf.PI*(phase-.02f)),drop=Gait.Bob(phase,v,walk)-.02f*fall,ease=Mathf.Sin(t*.62f),breath=Mathf.Sin(t*1.9f),still=1-walk;
+  // bacino: oscilla verso la gamba d'appoggio, si piega in curva e in corsa si inclina
+  float sway=-Mathf.Sin(2*Mathf.PI*(phase-.05f))*.016f*walk*(1-run*.6f)+ease*.008f*still*(1-sit);
+  body.localPosition=new Vector3(sway,Mathf.Lerp(drop,-.2f,sit)-.004f*still*(1-sit)*(1+breath*.4f),.05f*sit);
+  body.localRotation=Quaternion.Euler(0,0,bank);
+  float lean=Mathf.Lerp(2.5f*walk,13,run)+(pose==Pose.Use&&!going?9:0)-4*sit+4*fall;
+  spine.localRotation=Quaternion.Slerp(spine.localRotation,Quaternion.Euler(lean+breath*.7f*still,-swing*Mathf.Lerp(5,9,run)*walk+ease*1.6f*still,-sway*150+Mathf.Sin(4*Mathf.PI*phase)*.8f*walk),k*1.4f);
+  // la testa resta stabile: compensa il busto e si guarda attorno da fermo
+  head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler(-lean*.72f+(pose==Pose.Use&&!going?18:0)+Mathf.Sin(t*.7f)*2.4f*(.35f+.65f*still),swing*Mathf.Lerp(3.5f,6,run)*walk+Mathf.Sin(t*.43f)*Mathf.Lerp(20,5,walk),sway*90),k*.7f);
   for(int i=0;i<2;i++){
-   float side=i*2-1,s=swing*side;
-   hips[i].localRotation=Quaternion.Slerp(hips[i].localRotation,Quaternion.Euler(Mathf.Lerp(-s*29*move*stride,-86,sit),0,side*(1.5f+7*sit)),k*1.5f);
-   knees[i].localRotation=Quaternion.Slerp(knees[i].localRotation,Quaternion.Euler(Mathf.Lerp(Mathf.Max(0,Mathf.Cos(phase+(side>0?Mathf.PI:0)))*48*move+3,84,sit),0,0),k*1.5f);
-   float up=s*24*move,bend=-14-10*move,outward=side*(6+3*Mathf.Abs(swing)*move),turn=0,twist=0;
-   if(speed<.05f||pose==Pose.Drive)switch(pose){
+   float side=i*2-1,p=phase+i*.5f,cross=i==0?swing:-swing;
+   var leg=Gait.Leg(p,v,walk,Gait.Bob(phase,v,walk)-.006f*still,shorten);
+   if(fall>0){var tuck=i==0?new Vector3(-52,74,-6):new Vector3(-14,48,20);leg=Vector3.Lerp(leg,tuck,fall*.85f);}
+   if(sit>0)leg=Vector3.Lerp(leg,new Vector3(-86,84,2),sit);
+   hips[i].localRotation=Quaternion.Euler(leg.x,0,side*(1.2f*still+7*sit)-bank*.6f);knees[i].localRotation=Quaternion.Euler(leg.y,0,0);if(feet[i])feet[i].localRotation=Quaternion.Euler(leg.z,side*(6*still*(1-sit)),0);
+   // braccia opposte alle gambe: sciolte nel passo, raccolte nella corsa
+   float forward=Mathf.Max(0,-cross),up=cross*Mathf.Lerp(19,38,run)*walk+6*run+breath*1.2f*still,bend=Mathf.Lerp(-12-10*forward*walk,-84-16*forward,run)-3*still,outward=side*(Mathf.Lerp(5,9,run)+1.2f*still*ease),turn=0,twist=-side*Mathf.Lerp(4,20,run)*walk;
+   if(fall>0){up=Mathf.Lerp(up,-34,fall);outward=Mathf.Lerp(outward,side*46,fall);bend=Mathf.Lerp(bend,-36,fall);}
+   if(!going)switch(pose){
     case Pose.Use:up=-48-10*Mathf.Sin(t*2.6f+i*1.7f);bend=-46-12*Mathf.Sin(t*3.1f+i);break;
     case Pose.Bar:up=i==1?-35-24*Mathf.Max(0,Mathf.Sin(t*.8f)):-26;bend=i==1?-64-42*Mathf.Max(0,Mathf.Sin(t*.8f)):-52;break;
     case Pose.Sit:up=-34;bend=-38;break;
@@ -108,8 +124,8 @@ public class Puppet:MonoBehaviour {
     case Pose.Cheer:up=-150-14*Mathf.Sin(t*9);bend=-22;break;
     case Pose.Wave:if(i==1){up=-150;bend=-30-25*Mathf.Sin(t*8);}break;
    }
-   arms[i].localRotation=Quaternion.Slerp(arms[i].localRotation,Quaternion.Euler(up,turn,outward),k);
-   elbows[i].localRotation=Quaternion.Slerp(elbows[i].localRotation,Quaternion.Euler(bend,twist,0),k);
+   float q=1-Mathf.Exp(-Mathf.Lerp(9,20,run)*dt);arms[i].localRotation=Quaternion.Slerp(arms[i].localRotation,Quaternion.Euler(up,turn,outward),q);
+   elbows[i].localRotation=Quaternion.Slerp(elbows[i].localRotation,Quaternion.Euler(bend,twist,0),q);
   }
   blink-=dt;if(blink<-.11f)blink=UnityEngine.Random.Range(1.6f,5);
   if(lids&&lids.gameObject.activeSelf!=blink<0)lids.gameObject.SetActive(blink<0);

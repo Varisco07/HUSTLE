@@ -496,7 +496,6 @@ def extras(mats):
         for bk in (False, True):
             panel(M, s * .115 - .028, s * .115 + .028, 1.08, 1.18, .012, 'Cloth', n=2, k=5, back=bk)
     M = new('Mohawk')
-    locks(M, around(1.56, 62, 298, 22, -.012), .02)
     for i in range(11):
         a = m.radians(12 + i * 16)
         M.ball((0, 1.6 + .185 * m.sin(a), -.01 + .2 * m.cos(a)), (.062, .1 + .035 * m.sin(a), .06), 'Hair', 14, 10, .04, i)
@@ -810,7 +809,8 @@ def extras(mats):
     M = new('Shin')
     stack(M, [(.095, .09, .1, .0), (.115, .117, .128, .004), (.16, .118, .128, .002), (.24, .108, .118, 0), (.34, .106, .116, 0), (.4, .09, .1, 0), (.43, .04, .05, 0)], 'Pants', 4, 28, .88)
     M.tube(ring(.116, .126, .135, .004, 28, .88) + ring(.116, .126, .135, .004, 28, .88)[:1], .012, 'Pants', 7)
-    # scarpa: suola spessa, puntale, lingua
+    # scarpa: suola spessa, puntale, lingua. Pezzo a parte, col perno alla caviglia
+    M = new('Foot')
     sole = lambda k, y: [(x * k, y, z) for x, z in [(.112 * m.copysign(abs(m.cos(a)) ** .72, m.cos(a)), .062 + (.185 if m.sin(a) > 0 else .16) * m.copysign(abs(m.sin(a)) ** .8, m.sin(a))) for a in np.linspace(0, TAU, 40, endpoint=False)]]
     M.loft([sole(.94, .0), sole(1.03, .008), sole(1.035, .042), sole(1.0, .05)], 'Sole')
     body = []
@@ -834,6 +834,11 @@ def extras(mats):
     for q in out:
         fuse(q, 'Hair', 1500 if q.name in ('Curly', 'Afro', 'LongHair', 'Waves', 'Bob', 'Braid', 'Beard') else 760, .0085, 4 if q.name in ('Curly', 'Afro') else 7) if not q.name.startswith('Brow') else None
         fuse(q, 'Fur', 700, .009, 5)
+        # volto, orecchie, naso e collo sono una pelle sola; cosi' mani e avambracci nudi
+        if q.name == 'Face':
+            fuse(q, 'Skin', 3000, .0085, 4)
+        elif q.name in ('ForeBare', 'ForeGlove'):
+            fuse(q, 'Skin', 1700, .0062, 4)
     return [q.build(mats) for q in out]
 
 

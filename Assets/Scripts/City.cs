@@ -16,7 +16,7 @@ public class City:MonoBehaviour {
  const int Small=1;
  public bool night;
  float tick;
- class Door {public Layout.Place place;public Transform[] leaves;public BoxCollider block;public float open;}
+ class Door {public Layout.Place place;public Transform[] leaves;public BoxCollider block;public float open;public int way=1;}
 
  public Material Mat(string key){
   if(mats.TryGetValue(key,out var m))return m;
@@ -44,14 +44,15 @@ public class City:MonoBehaviour {
  static void Layer(GameObject o,int layer){foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;}
  /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
  const int Wide=4;
- static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Lighthouse"||m=="FerrisWheel"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace";
+ static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace";
  static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
  public void Build(){
-  plan=Layout.Read();
+  plan=Layout.Read();pads=plan.pads;stairs=plan.stairs;
   var world=new GameObject("Città").transform;world.SetParent(transform,false);
   foreach(var i in plan.items){
    var o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
+   if(i.m=="Splash")splash=o.transform;
    if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
    if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
@@ -63,6 +64,10 @@ public class City:MonoBehaviour {
    Box(o,new Vector3(0,.8f,0),p.m=="Scooter"?new Vector3(.6f,1.6f,1.7f):new Vector3(1.8f,1.6f,4.1f));
   }
   var hull=new GameObject("Collisioni").transform;hull.SetParent(transform,false);
+  foreach(var h in plan.hulls){
+   var mesh=new Mesh{name="Suolo",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};var v=new Vector3[h.v.Length/3];for(int i=0;i<v.Length;i++)v[i]=new Vector3(h.v[i*3],h.v[i*3+1],h.v[i*3+2]);mesh.vertices=v;mesh.triangles=h.t;
+   var t=new GameObject("Suolo");t.transform.SetParent(hull,false);t.AddComponent<MeshCollider>().sharedMesh=mesh;
+  }
   foreach(var s in plan.solids){
    var t=new GameObject("Solido").transform;t.SetParent(hull,false);
    t.localPosition=new Vector3(s.x,s.y,s.z);t.localRotation=Quaternion.Euler(0,s.r,0);
@@ -89,13 +94,13 @@ public class City:MonoBehaviour {
    }
    Layer(o,Small);o.SetActive(false);mounts.Add((m,o));
   }
-  pads=plan.pads;Letters("FORTUNA");
+  Letters("FORTUNA");
   foreach(var c in plan.cans){var o=Spawn("Can",transform,c.Pos,c.x*31,1.5f);Layer(o,Small);cans.Add(o.transform);}
  }
  static BoxCollider Box(Transform t,Vector3 center,Vector3 size){var b=t.gameObject.AddComponent<BoxCollider>();b.center=center;b.size=size;return b;}
  Door Hang(Layout.Place p){
   var root=new GameObject("Porta "+p.title).transform;root.SetParent(transform,false);
-  root.localPosition=new Vector3(p.x,.16f,p.z);root.localRotation=Quaternion.Euler(0,p.r,0);
+  root.localPosition=new Vector3(p.x,p.y+.16f,p.z);root.localRotation=Quaternion.Euler(0,p.r,0);
   var d=new Door{place=p,leaves=new Transform[2]};
   for(int i=0;i<2;i++){
    var leaf=Spawn("Door",root,new Vector3((i==0?-1:1)*p.w/2,0,0),0).transform;
@@ -122,37 +127,61 @@ public class City:MonoBehaviour {
  string lettered;Transform sign;
  /// <summary>Scrive il nome del casinò sulla facciata, una lettera alla volta.</summary>
  public void Letters(string text){
-  lettered=text;if(sign)Destroy(sign.gameObject);var p=Array.Find(plan.places,q=>q.id=="palace");if(p==null)return;sign=new GameObject("Insegna").transform;sign.SetParent(transform,false);sign.localPosition=new Vector3(p.x,.14f+3*4.6f+1.75f,p.z);sign.localRotation=Quaternion.Euler(0,p.r,0);
+  lettered=text;if(sign)Destroy(sign.gameObject);var p=Array.Find(plan.places,q=>q.id=="palace");if(p==null)return;sign=new GameObject("Insegna").transform;sign.SetParent(transform,false);sign.localPosition=new Vector3(p.x,p.y+.14f+3*4.6f+1.75f,p.z);sign.localRotation=Quaternion.Euler(0,p.r,0);
   var kit=Resources.Load<GameObject>("City/Models/Letters");if(!kit)return;float x=0;var row=new List<Transform>();
   foreach(char c in text){if(c==' '){x+=.7f;continue;}var source=kit.transform.Find("L_"+c);if(!source)continue;var h=new GameObject(c.ToString()).transform;h.SetParent(sign,false);var o=Instantiate(source,h,false);var r=o.GetComponent<Renderer>();r.sharedMaterial=Mat("NeonGold");var b=o.GetComponent<MeshFilter>().sharedMesh.bounds;float w=Mathf.Max(b.size.x,.3f);h.localPosition=new Vector3(x+w/2,0,-.78f);x+=w+.2f;row.Add(h);}
   float k=Mathf.Min(1,14f/Mathf.Max(1,x));foreach(var h in row)h.localPosition=new Vector3((h.localPosition.x-(x-.2f)/2)*k,0,-.78f);foreach(var h in row)h.localScale=new Vector3(k,Mathf.Max(k,.7f),1);
  }
  public Vector3 MountAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.activeInHierarchy)return o.transform.position;return Vector3.zero;}
- /// <summary>Le porte si aprono da sole; fuori orario restano chiuse.</summary>
+/// <summary>Le porte si spingono: si aprono dal lato opposto a chi arriva, entrando come uscendo.</summary>
  public void Swing(Sim sim,List<Vector3> people,float dt){
   foreach(var d in doors){
-   bool allowed=sim.ShopOpen(d.place.id),near=false;var c=new Vector3(d.place.x,0,d.place.z);
-   foreach(var p in people){float x=p.x-c.x,z=p.z-c.z;if(x*x+z*z<5.5f){near=true;break;}}
-   d.block.enabled=!allowed;
+   bool allowed=sim.ShopOpen(d.place.id);float best=6.2f,front=0;var c=new Vector3(d.place.x,0,d.place.z);var n=Quaternion.Euler(0,d.place.r,0)*Vector3.forward;
+   foreach(var p in people){float x=p.x-c.x,z=p.z-c.z,q=x*x+z*z;if(q<best&&Mathf.Abs(p.y-d.place.y)<2.5f){best=q;front=x*n.x+z*n.z;}}
+   bool near=best<6.2f;d.block.enabled=!allowed;
+   // il verso si sceglie a porta chiusa e resta quello finché non si richiude
+   if(d.open<.02f&&near)d.way=front>0?-1:1;
    d.open=Mathf.MoveTowards(d.open,allowed&&near?1:0,dt*2.6f);
-   float a=Mathf.SmoothStep(0,1,d.open)*96;
+   float a=Mathf.SmoothStep(0,1,d.open)*96*d.way;
    d.leaves[0].localRotation=Quaternion.Euler(0,-a,0);d.leaves[1].localRotation=Quaternion.Euler(0,a,0);
   }
+  Stream(dt);
+ }
+ Transform splash;float flow;
+ /// <summary>La cascata scorre e la schiuma respira.</summary>
+ void Stream(float dt){
+  flow=Mathf.Repeat(flow+dt*.55f,1);Mat("Fall").SetTextureOffset("_BaseMap",new Vector2(0,flow));if(splash)splash.localScale=new Vector3(1+.05f*Mathf.Sin(Time.time*2.1f),1+.3f*Mathf.Sin(Time.time*3.3f),1+.06f*Mathf.Sin(Time.time*2.7f+1));
  }
  public void Lights(Vector3 eye,float dt,Sim sim){
   tick-=dt;if(tick>0)return;tick=.35f;
   foreach(var l in lamps)l.enabled=night&&(l.transform.position-eye).sqrMagnitude<75*75;
   foreach(var l in rooms)l.enabled=(l.transform.position-eye).sqrMagnitude<42*42;
  }
- /// <summary>Asfalto o marciapiede: fuori da qui è prato.</summary>
- public static bool Paved(Vector3 p)=>Ground(p.x,p.z)>.05f||p.x>-73&&p.x<73&&p.z>-59&&p.z<111||p.x>129&&p.x<275||Mathf.Abs(p.z-66)<6;
- /// <summary>Quota del suolo: strade a zero, marciapiedi e lotti a 14 cm.</summary>
-static Layout.Pad[] pads;
+/// <summary>Strade, marciapiedi e lotti; oltre comincia la collina, dove si corre bene solo sulla strada bianca.</summary>
+ public static bool Paved(Vector3 p)=>p.x<East;
+ public const float East=268,Rise=4,Top=5;
+ static Layout.Pad[] pads;static Layout.Stair[] stairs;
+ /// <summary>Rampa quasi lineare con attacchi dolci, uguale a terrain.ease.</summary>
+ static float Ease(float t){const float q=.2f;return t<=0?0:t>=1?1:t<q?t*t/(2*q*(1-q)):t>1-q?1-(1-t)*(1-t)/(2*q*(1-q)):(t-q/2)/(1-q);}
+ /// <summary>Quota della carreggiata: il viale sale verso il Palace, a est la rampa unisce porto e città alta.</summary>
+ public static float Road(float x,float z){
+  if(x>=70&&x<140.3f&&Mathf.Abs(z-22)<6.2f)return Top*Ease((x-70)/72);if(x>74&&x<127.4f&&Mathf.Abs(z-66)<6.2f)return Rise+(Top-Rise)*Ease((x-78)/46);
+  return x<100?Rise*Ease((z-27)/34):Top*Ease((z+24)/42);
+ }
+ static Layout.Pad Lot(float x,float z){if(pads==null)return null;Layout.Pad found=null;foreach(var p in pads)if(p.Holds(x,z)){if(p.k!=1)return p;found=p;}return found;}
+ /// <summary>Vero dove si cammina: marciapiedi, lotti, scale, lati del vicolo.</summary>
+ public static bool Walk(float x,float z){
+  if(Mathf.Abs(x)<5&&z>-25.5f&&z<17.5f)return true;if(x>70&&x<140.3f&&Mathf.Abs(z-22)<6.2f)return Mathf.Abs(z-22)>4.5f;if(x>74&&x<127.4f&&Mathf.Abs(z-66)<6.2f)return Mathf.Abs(z-66)>4.55f;return x>East||Lot(x,z)!=null;
+ }
+ /// <summary>Suolo più vicino alla quota data: distingue l'impalcato del ponte dalla passeggiata sottostante.</summary>
+ public static float Near(Vector3 p){float g=Ground(p.x,p.z);return g-p.y>2.2f&&p.x>125&&p.x<140.3f&&Mathf.Abs(p.z-22)<6.2f?.14f:g;}
+ /// <summary>Quota del suolo sotto un punto, marciapiede compreso.</summary>
  public static float Ground(float x,float z){
   if(Mathf.Abs(x)<5&&z>-25.5f&&z<17.5f)return Mathf.Abs(x)>3.34f&&Mathf.Abs(z)<12.5f?.14f:0;
-  if(x>70&&x<132&&Mathf.Abs(z-22)<6.1f)return 2.4f*(.5f-.5f*Mathf.Cos(Mathf.PI*2*(x-70)/62))+(Mathf.Abs(z-22)>4.5f?.14f:0);
-  if(x>74.5f&&x<127.5f&&Mathf.Abs(z-66)>4.55f&&Mathf.Abs(z-66)<6)return .14f;
-  if(pads==null)return 0;foreach(var p in pads)if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return .14f;return 0;
+  if(x>East)return Physics.Raycast(new Vector3(x,60,z),Vector3.down,out var hit,90,1,QueryTriggerInteraction.Ignore)?hit.point.y:Top;
+  bool bridge=x>=70&&x<140.3f&&Mathf.Abs(z-22)<6.2f,pipe=x>74&&x<127.4f&&Mathf.Abs(z-66)<6.2f;if(bridge||pipe)return Road(x,z)+(Mathf.Abs(z-(bridge?22:66))>4.5f?.14f:0);
+  var p=Lot(x,z);if(p==null)return Road(x,z);if(p.k==1)return Road(x,z)+.14f;if(p.k==0)return p.y+.14f;
+  foreach(var s in stairs)if(x>=s.x0-.05f&&x<=s.x1+.05f&&z>=s.z0-.05f&&z<=s.z1+.05f)return s.h*Mathf.Clamp01((z-s.b)/(s.a-s.b))+.14f;return .14f;
  }
  void OnDestroy(){foreach(var m in mats.Values)if(m)Destroy(m);}
 }

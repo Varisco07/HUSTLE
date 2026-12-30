@@ -83,6 +83,10 @@ def recipe():
     ridge = 1 - np.abs(haze(2.2, 2, 80) - .5) * 4
     t['Rock'] = (.8 + .4 * (strata - .5) + .1 * (ridge - .5) + .15 * (fine - .5), strata * .7 + ridge * .25 + fine * .12, 5)
     blade = haze(.7, 30, 250, 2.4, .8)
+    # velo d'acqua: lingue verticali chiare e scure, si ripete in altezza
+    s_ = sum(a * np.sin(2 * np.pi * (f_ * xx + p_ + .035 * np.sin(2 * np.pi * (yy * q_ + p_)))) for f_, p_, a, q_ in ((3, .1, .5, 1), (7, .6, .35, 2), (13, .3, .3, 1), (29, .8, .2, 3)))
+    s_ = np.clip(.72 + .3 * s_, 0, 1)
+    t['Fall'] = (np.stack([.42 + .58 * s_, .7 + .3 * s_, .8 + .2 * s_], -1), s_, 3)
     t['Grass'] = (.72 + .5 * (blade - .5) + .4 * (soft - .5), blade, 4)
     t['Concrete'] = (.84 + .22 * (soft - .5) + .1 * (fine - .5) - .3 * crack, soft * .3 + fine * .3 - crack, 1.7)
     weave = .5 + .25 * np.sin(xx * 2 * np.pi * 64) + .25 * np.sin(yy * 2 * np.pi * 64)
@@ -133,6 +137,7 @@ mat('CaveRock', '6A625C', 'Rock', 3, .5)
 mat('Bark', '5C4637', 'Wood', .7, .08)
 for i, c in enumerate(['5E8A3E', '7FA04A', '3F6E45', 'C28A3A']):
     mat(f'Leaf{i}', c, 'Grass', 1.4, .1)
+mat('Leaf3', 'C77A2E', 'Grass', 1.4, .1); mat('Leaf4', 'E0A040', 'Grass', 1.4, .1)
 mat('Pine', '34573F', 'Grass', 1.2, .08)
 mat('Red', 'C4362C', None, 1, .4); mat('Cream', 'F3E7CF', None, 1, .35); mat('Green', '2F7D5B', None, 1, .4)
 mat('Blue', '2F6DA8', None, 1, .45); mat('Yellow', 'F0B93A', None, 1, .4); mat('Pink', 'E58AA0', None, 1, .4)
@@ -158,8 +163,11 @@ mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
 for _i in range(6):
     mat(f'HallWall{_i}', '8E7A66', 'Plaster', 3, .16); mat(f'HallFloor{_i}', '7A6A58', 'Wood', 1, .55)
 mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55); mat('Sand', 'D8C08C', None, 1, .1); mat('Lake', '2C86A6', None, 1, .9, .02, .06); mat('Foam', 'E9F6F8', None, 1, .3, 0, .15)
+for _i, _c in enumerate(('EDE3D0', 'EBCF9C', '5E8068', 'E6C3BC', '3F5478', 'E2A27E', 'A9B894', 'D3E8DF', 'B9D3E4')):
+    mat(f'In{_i}', _c, None, 1, .08)   # tinte pulite degli interni
 mat('CaveWall', '8A7058', None, 1, .06); mat('CaveDark', '7D6650', None, 1, .05); mat('CaveFloor', '7A5F48', None, 1, .04)
 mat('Vine', '5C8A3A', None, 1, .1); mat('VineDark', '456F30', None, 1, .1); mat('Hay', 'D9B24C', None, 1, .05); mat('HayDark', 'B98F36', None, 1, .05); mat('Feather', '8F9BAA', None, 1, .2); mat('FeatherDark', '5D6878', None, 1, .2); mat('FeatherNeck', '4E8F86', None, 1, .55, .2)
+mat('Fall', 'E4F4F8', 'Fall', 1, .5, 0, .12); mat('Path', 'B79A72', 'Asphalt', 3, .05); mat('Lot', '4A4C52', 'Asphalt', 4, .08)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
 
 

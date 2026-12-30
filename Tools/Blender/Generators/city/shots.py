@@ -6,13 +6,13 @@ python shots.py /percorso/citta.blend nome [nome...]
 import json, math as m, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bpy
-import preview, surfaces
+import preview, surfaces, terrain
 from kit import to_blender
 
 P = surfaces.P
 OUT = P / 'Tools/Blender/Previews/City'
-VIEWS = {'ponte': ((64, 7, 4), (104, 2, 24), 62, 0), 'galleria': ((58, 2.4, 60), (80, 3.4, 67), 66, 0), 'riva2': ((128, 12, 0), (180, 4, 46), 66, 0), 'royal2': ((194, 3.4, 48), (194, 7, 84), 62, 0), 'palazzo': ((206, 3, 22), (217, 8, 40), 70, 0), 'grotta1': ((0, 1.7, -46), (0, 1.7, -36), 74, 0), 'grotta2': ((0, 1.7, -41), (0, 1.5, -50), 80, 0), 'grotta3': ((3, 1.8, -26), (0, 1.8, -40), 60, 0), 'viale': ((2, 1.75, 52), (0, 4, 80), 66, 0),
-         'i_market': ((-29, 1.75, 11.6), (-31.6, 1.2, 7), 84, 0), 'i_cafe': ((-9.6, 1.75, 11.8), (-11.6, 1.2, 7), 84, 0), 'i_pawn': ((10.7, 1.75, 11.8), (10.9, 1.2, 6), 84, 0), 'i_fashion': ((30.6, 1.75, 11.8), (30.8, 1.2, 6), 84, 0), 'i_osteria': ((-7, 1.75, .6), (-12, 1.1, 0), 84, 0), 'i_lotto': ((-7, 1.75, -7.6), (-12, 1.1, -8), 84, 0), 'i_robi': ((7, 1.75, .6), (12, 1.1, 0), 84, 0), 'i_farmacia': ((7, 1.75, -7.4), (12, 1.1, -8), 84, 0), 'i_barber': ((162.8, 1.75, 11.6), (163.4, 1.1, 6), 84, 0), 'i_jewel': ((32, 1.75, 32), (32, 1.1, 38), 84, 0), 'i_pizzeria': ((1, 1.75, 79), (-1.4, 1.1, 84), 84, 0), 'traffico': ((-6.4, 1.8, 27.6), (6, 2.6, 14), 60, 0),
+VIEWS = {'volo_borgo': ((-70, 62, -62), (10, 0, 36), 56, 0), 'volo_riva': ((92, 62, -74), (196, 0, 22), 60, 0), 'volo_collina': ((214, 50, -30), (292, 8, 36), 56, 0), 'cascata': ((97, 2.6, -30), (90, 4, -62), 60, 0), 'gru': ((131, 1.8, -12), (121, 8, -27), 74, 0), 'yacht': ((131, 3, 18), (117, .6, 12), 52, 0), 'corso2': ((-34, 1.75, 21), (-10, 3, 20), 66, 0), 'viale2': ((1.5, 1.75, 30), (0, 9, 80), 66, 0), 'grotta': ((4, 1.75, -24), (0, 2.6, -40), 66, 0), 'grotta_in': ((0, 1.75, -41), (0, 1.5, -50), 80, 0), 'avenue': ((152, 6.8, 20), (190, 7.5, 27), 66, 0), 'belvedere': ((199, 8.6, 10), (150, 1, -40), 66, 0), 'porto2': ((160, 1.75, -32), (188, 4, -20), 66, 0), 'passeggiata': ((134, 1.75, 45), (134, 3, 10), 66, 0), 'colle2': ((276, 8.4, 6), (292, 17, 30), 64, 0), 'parco2': ((-6, 5.8, 63), (-26, 4.4, 52), 66, 0), 'scale': ((-11, 1.75, 35), (-13, 5, 52), 66, 0),
+         'i_market': ((-29, 1.75, 11.6), (-31.6, 1.2, 7), 84, 0), 'i_cafe': ((-9.6, 1.75, 11.8), (-11.6, 1.2, 7), 84, 0), 'i_pawn': ((10.7, 1.75, 11.8), (10.9, 1.2, 6), 84, 0), 'i_fashion': ((30.6, 1.75, 11.8), (30.8, 1.2, 6), 84, 0), 'i_osteria': ((-7, 1.75, .6), (-12, 1.1, 0), 84, 0), 'i_laundry': ((-28, 1.75, 31.6), (-31, 1.1, 36), 84, 0),
            # occhio, mira, campo, sole/notte
     'banco': ((0, 1.39, -1.1), (0, 1.17, -.1), 55, 0), 'aerea': ((-95, 74, -70), (4, 0, 34), 50, 0), 'porto': ((226, 9, 60), (276, 2, 24), 62, 0), 'riva': ((214, 7, 190), (276, 7, 238), 62, 0), 'colle': ((4, 3.4, 226), (24, 6, 262), 66, 0), 'palace': ((293, 5, 212), (293, 7.6, 246), 60, 1), 'strada': ((130, 2.6, 21), (232, 4, 24), 58, 0), 'lago': ((70, 26, 20), (190, 0, 140), 62, 0), 'palace1': ((281, 6.4, 262), (302, 5.2, 246), 74, 0), 'officina': ((250, 1.75, 5.2), (259, .9, -1), 74, 0), 'vicolo': ((-1.2, 1.75, -8.6), (.4, 2.9, 12), 64, 0),
     'corso': ((-41, 1.75, 17), (0, 3, 25), 62, 0), 'royal': ((-5.6, 1.75, 50), (0, 7, 80), 60, 0),
@@ -99,9 +99,9 @@ if sys.argv[1] == 'assemble':
         if i['model']:
             put(i['model'], i['x'], i['y'] + (4.3 if i['model'] == 'Chandelier' else 0), i['z'], i['r'])
     for i, l in enumerate(d['loops']):
-        for k, n in enumerate(('CarSedan', 'CarTaxi', 'CarSport', 'CarClassic')[:4 if i in (8, 9) else 2]):
+        for k, n in enumerate(('CarSedan', 'CarTaxi', 'CarClassic')[:2]):
             a, b = l['p'][(k * 37 + i * 11) % len(l['p'])], l['p'][(k * 37 + i * 11 + 1) % len(l['p'])]
-            put(n, a['x'], 0, a['z'], m.degrees(m.atan2(b['x'] - a['x'], b['z'] - a['z'])))
+            put(n, a['x'], terrain.base(a['x'], a['z']), a['z'], m.degrees(m.atan2(b['x'] - a['x'], b['z'] - a['z'])))
     # moduli del vicolo gia' in scena
     for i in (-1, 1):
         for j in range(-2, 3):
@@ -121,6 +121,12 @@ if sys.argv[1] == 'assemble':
         o = bpy.data.objects.new('night' if l['night'] else 'room', q)
         o.location = to_blender((l['x'], l['y'], l['z']))
         bpy.context.scene.collection.objects.link(o)
+    use, one = {}, {}
+    for i in d['items'] + d['parked'] + [q for q in ({'m': k['model']} for k in d['mounts']) if q['m']]:
+        if i['m'] not in one:
+            one[i['m']] = sum(len(p.vertices) - 2 for o in bpy.data.collections[i['m']].objects if o.type == 'MESH' for p in o.data.polygons)
+        use[i['m']] = use.get(i['m'], 0) + one[i['m']]
+    print('TRIANGOLI', sum(use.values()), [(k, v, one[k]) for k, v in sorted(use.items(), key=lambda q: -q[1])[:26]])
     bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2], compress=False)
     sys.exit(0)
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1])

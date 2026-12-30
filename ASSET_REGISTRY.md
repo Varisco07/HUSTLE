@@ -41,3 +41,6 @@ Packages/com.rlabrecque.steamworks.net 2025.162.1, licenza MIT, dal repository u
 
 ## 0.8
 Nuovi modelli originali: ponte, galleria, grotta, cinque botteghe, venticinque arredi d'interno, icone dei prodotti, simboli della mappa. Caratteri Nunito e Lilita One, licenza OFL, da google/fonts: testi in Assets/Fonts. Lato rimosso.
+
+## 0.9
+Rifatti: ponte, galleria, grotta, cascata, gru, yacht, edera, alberi, cespugli, parcheggio, porta, banconi, scaffali, divani, tavoli, stender. Nuovi: aiuole, gradini, schiuma. Tutti originali.

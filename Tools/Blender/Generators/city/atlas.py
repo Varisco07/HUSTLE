@@ -1,10 +1,11 @@
 """Mappa illustrata disegnata dalla planimetria: carta grande e minimappa usano la stessa immagine."""
 import json, math as m, pathlib, random, re
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-import plan, surfaces
+import numpy as np
+import plan, surfaces, terrain
 
-S = 6            # pixel per metro
-X0, Z0, X1, Z1 = -84, -70, 282, 122
+S = 5            # pixel per metro
+X0, Z0, X1, Z1 = -84, -70, 348, 122
 Q = 2            # sovracampionamento
 P = surfaces.P
 SIZE = dict(Laundry=(12, 13), Garage=(14, 16), Pizzeria=(15, 18), Gym=(20, 17), Club=(20, 22), Palace=(30, 24), Market=(10, 10), Cafe=(10.5, 10), Pawn=(10.5, 10), Fashion=(10, 10), Jewel=(8, 10), Cars=(17, 12), CasinoRoyal=(34, 20), Cave=(8, 13), Police=(13, 11), Warehouse=(14, 10), Barn=(8, 8),
@@ -14,6 +15,7 @@ SHOP = ('Market', 'Cafe', 'Pawn', 'Fashion', 'Jewel', 'Cars', 'Cave', 'Warehouse
 
 
 def draw(d):
+    hills = np.array([[terrain.hill(terrain.EAST + i * 1.5, -54 + j * 1.5) for j in range(int(160 / 1.5))] for i in range(int((332 - terrain.EAST) / 1.5))])
     W, H = (X1 - X0) * S * Q, (Z1 - Z0) * S * Q
     k = S * Q
     px = lambda x, z: ((x - X0) * k, H - (z - Z0) * k)
@@ -31,34 +33,61 @@ def draw(d):
         a, b, c = px(x - s, z - s * .5), px(x, z + s * .8), px(x + s, z - s * .5)
         g.polygon([a, b, c], fill='#7E8C80'); g.polygon([b, c, px(x + s * .1, z - s * .5)], fill='#66756C')
         g.polygon([b, px(x - s * .28, z + s * .42), px(x, z + s * .3), px(x + s * .28, z + s * .42)], fill='#EEF1EC')
-    # canale con argini, onde e cascata
-    x0, x1, c0, c1 = plan.RIVER
-    rect(x0 - 1.5, c0 - 12, x1 + 1.5, c1, '#8D8676'); rect(x0, c0 - 12, x1, c1 - .8, '#5FB0C4'); rect(x0 + 6, c0 - 12, x1 - 6, c1 - 6, '#4B9DB6'); rect(x0 + 15, c0 - 12, x1 - 15, c1 - 16, '#418FAB')
-    for i in range(30):
-        a = px(r.uniform(x0 + 6, x1 - 10), r.uniform(-48, 40)); g.arc([a[0], a[1], a[0] + 5 * k, a[1] + 2 * k], 200, 340, fill='#8CCEDC', width=k // 2)
+    poly = lambda q, col: g.polygon([px(x, z) for x, z in q.exterior.coords], fill=col)
+    T = terrain
+    # collina: curve di livello
+    for y, col in ((5.6, '#9DBB7D'), (8, '#A9C487'), (10.5, '#B5CD92'), (13, '#C1D69E'), (16, '#CFE0AE')):
+        for i in range(int((332 - T.EAST) / 1.5)):
+            for j in range(int(160 / 1.5)):
+                x, z = T.EAST + i * 1.5, -54 + j * 1.5
+                if hills[i, j] > y:
+                    rect(x - .8, z - .8, x + .8, z + .8, col)
+    for p, kind, y in T.PADS:
+        poly(p, '#D9D2C0' if kind or y else '#C9BFA9')
+    for q in T.GREEN:
+        poly(q, '#93B873')
+    poly(T.WATER.buffer(1.2), '#8D8676'); poly(T.WATER, '#5FB0C4')
+    for b, col in ((4, '#4B9DB6'), (10, '#418FAB')):
+        for q in T.parts(T.WATER.buffer(-b)):
+            poly(q, col)
+    poly(T.MOLE, '#C9BFA9')
+    for i in range(46):
+        a = (r.uniform(64, 126), r.uniform(-52, 44))
+        if T.WATER.buffer(-4).contains(T.Point(a)):
+            a = px(*a); g.arc([a[0], a[1], a[0] + 5 * k, a[1] + 2 * k], 200, 340, fill='#8CCEDC', width=k // 2)
     for i in range(7):
-        a, b = px(97.5 + i * 1.2, -46 - i % 2), px(97.5 + i * 1.2, -66); g.line([a, b], fill='#F2FAFB', width=k)
-    # strade: bordo scuro, asfalto chiaro
-    segs = [((plan.XL, plan.ZS), (plan.XR, plan.ZS)), ((plan.XL, plan.ZM), (238, plan.ZM)), ((plan.XL, plan.ZN), (238, plan.ZN)), ((plan.XL, plan.ZS), (plan.XL, plan.ZN)), ((0, plan.ZM), (0, plan.ZN)), ((plan.XR, plan.ZS), (plan.XR, plan.ZN)), ((150, -30), (238, -30))] + [((x, -30), (x, 66)) for x in (150, 194, 238)]
-    for a, c, b, e in plan.PADS:
-        rect(a, c, b, e, '#D9D2C0', 2.4)
-    for a, c, b, e in ((-35.5, 44.5, -8.5, 57.5), (-25.5, -11, -14, 3.2), (14, -11, 25.5, 3.2), (134, -56, 141.8, 14), (134, 30, 141.8, 58), (134, 74, 142, 108), (246, -56, 273, 109), (143, 90, 170, 109), (218, 90, 244, 109), (158, -13, 163.6, 12), (180.6, -13, 187, 8), (53.6, -52, 66, 12), (53.6, 32, 66, 60), (53.6, 73, 71, 108), (-65.8, -52, -53.6, 108)):
-        rect(a, c, b, e, '#93B873', 1.5)
+        g.line([px(T.FALL - 3 + i, -56 - i % 2), px(T.FALL - 3 + i, -72)], fill='#F2FAFB', width=k)
+    # strade: bordo scuro, asfalto chiaro, mezzeria
+    def way(c, w, col):
+        c = [px(x, z) for x, z in c]
+        g.line(c, fill=col, width=int(w * k), joint='curve')
+        for a in (c[0], c[-1]):
+            s = w * k / 2; g.ellipse([a[0] - s, a[1] - s, a[0] + s, a[1] + s], fill=col)
+    # sentieri della collina
+    for c, w in ((T.LANE, 4.4), (T.FOOT, 2.2)):
+        way(c, w + 1.2, '#8D8676'); way(c, w, '#F1E3C2')
     for w, col in ((11, '#8D8676'), (8.6, '#FFF6DF')):
-        for (a, c), (b, e) in segs:
-            rect(min(a, b) - w / 2, min(c, e) - w / 2, max(a, b) + w / 2, max(c, e) + w / 2, col, 1.4)
-    for (a, c), (b, e) in segs:
-        n = int(max(abs(b - a), abs(e - c)) / 5)
-        for i in range(1, n):
-            t = i / n
-            x, z = a + (b - a) * t, c + (e - c) * t
-            rect(x - (1.1 if a != b else .18), z - (1.1 if c != e else .18), x + (1.1 if a != b else .18), z + (1.1 if c != e else .18), '#E2BE6A')
+        for n, L in T.line.items():
+            way(list(L.segmentize(2).coords), w, col)
+    for L in T.line.values():
+        for i in range(int(L.length / 5)):
+            a, b = L.interpolate(i * 5 + 1.4), L.interpolate(i * 5 + 3.6)
+            g.line([px(a.x, a.y), px(b.x, b.y)], fill='#E2BE6A', width=int(.4 * k))
     rect(-3.3, -25.5, 3.3, 17.5, '#EFE4C8')
+    # muri fra parte alta e bassa, scalinate
+    for lot, y, at, oth in T.LOTS:
+        if y > oth:
+            x0, _, x1, _ = lot.bounds
+            rect(x0, at - .5, x1, at + .5, '#7A7263')
+            for i in range(int((x1 - x0) / 2)):
+                rect(x0 + i * 2, at - 1.4, x0 + i * 2 + .5, at, '#7A7263')
+    for q, a, b, h in T.STAIRS.values():
+        x0, z0, x1, z1 = q.bounds
+        for i in range(int((z1 - z0) / .9)):
+            rect(x0, z0 + i * .9, x1, z0 + i * .9 + .5, '#FFF6DF' if i % 2 else '#A99E88')
     # ponte rosso e roccia sopra la galleria
     for z in (15.6, 28.4):
-        rect(71, z - .9, 131, z + .9, '#C8443A', .8)
-    for i in range(16):
-        rect(73 + i * 3.7, 16.2, 73.5 + i * 3.7, 27.8, '#E0D3B2')
+        rect(71, z - .9, 140, z + .9, '#C8443A', .8)
     rect(74, 48, 128, 118, '#8C9A80', 4)
     for i in range(70):
         x, z, s = r.uniform(77, 125), r.uniform(50, 112), r.uniform(3, 6)

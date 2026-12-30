@@ -103,6 +103,8 @@ public partial class Town:MonoBehaviour {
   city.Swing(sim,people,dt);weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);
   crowd.hurry=1+weather.rain*.35f;
   Tidings(dt);Pins(dt);Errand(dt);Mood(dt);Routes(dt);Cargo();
+  // chi finisse in acqua o fuori dal mondo torna sulla riva più vicina
+  var body=player.transform.position;if(body.y<-1.1f&&!driving){int best=0;var nodes=city.plan.nodes;for(int i=1;i<nodes.Length;i++)if((nodes[i].Pos-body).sqrMagnitude<(nodes[best].Pos-body).sqrMagnitude)best=i;player.Teleport(nodes[best].Pos+Vector3.up*.2f,player.transform.eulerAngles.y);Tell("Bagno fuori stagione: meglio restare all'asciutto");}
   if(player.paused)return;
   var input=player.Read();
   if(map){if(input.map||input.escape){map=false;player.busy=driving;}return;}
@@ -227,17 +229,21 @@ public partial class Town:MonoBehaviour {
   if(id!="Skateboard"){var b=ride.root.gameObject.AddComponent<BoxCollider>();b.center=Vector3.up*.75f;b.size=new Vector3(Traffic.Width(id),1.4f,ride.length);ride.root.gameObject.layer=1;}traffic.ride=null;cargoSeen=-1;
  }
  /// <summary>Skateboard: esce dalla borsa e ci si sale subito.</summary>
- void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=City.Ground(p.x,p.z);Deliver("Skateboard",p,player.transform.eulerAngles.y,0);Enter();}
+ void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=City.Near(p);Deliver("Skateboard",p,player.transform.eulerAngles.y,0);Enter();}
  void Enter(){
   driving=true;traffic.ride=ride.root;player.busy=player.driving=true;player.GetComponent<CharacterController>().enabled=false;chase=player.eye.transform.position;
   if(ride.model=="Skateboard"||ride.model=="Scooter"){rider=new GameObject("Tu").AddComponent<Puppet>();rider.transform.SetParent(ride.root,false);bool board=ride.model=="Skateboard";rider.transform.localPosition=board?new Vector3(0,.13f,0):new Vector3(0,.34f,-.42f);rider.transform.localRotation=Quaternion.Euler(0,board?62:0,0);rider.Build(look);rider.pose=board?Puppet.Pose.Stand:Puppet.Pose.Drive;}
  }
  void Leave(){
-  driving=false;rideSpeed=0;traffic.ride=null;if(rider)Destroy(rider.gameObject);rider=null;bool board=ride.model=="Skateboard";var p=ride.root.position-ride.root.right*(board?.2f:1.9f);p.y=City.Ground(p.x,p.z)+.1f;
+  driving=false;rideSpeed=0;traffic.ride=null;if(rider)Destroy(rider.gameObject);rider=null;bool board=ride.model=="Skateboard";var p=ride.root.position-ride.root.right*(board?.2f:1.9f);p.y=City.Near(p)+.1f;
   if(!board&&Physics.CheckCapsule(p+Vector3.up*.4f,p+Vector3.up*1.5f,.28f,1))p=ride.root.position+ride.root.right*1.9f;
   player.busy=player.driving=false;player.Teleport(p,ride.root.eulerAngles.y);if(board){Destroy(ride.root.gameObject);ride=null;}
   player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);
  }
+ float rideSlope;
+ /// <summary>Cosa vedono gli amici: mezzo guidato, seduto, in salto.</summary>
+ public string Mode=>driving&&ride!=null?ride.model:player.seated||monte&&monte.Seated?"=sit":!player.Grounded?"=air":"";
+ public float Facing=>driving&&ride!=null?ride.root.eulerAngles.y:Third&&self?self.transform.eulerAngles.y:player.transform.eulerAngles.y;
  static float Pace(string m)=>m=="Skateboard"?9:m=="Scooter"?15:m=="Van"?17:m=="CarSport"?30:m=="CarClassic"?22:19;
  void Drive(Controls input,float dt){
   bool board=ride.model=="Skateboard",light=board||ride.model=="Scooter";
@@ -246,12 +252,12 @@ public partial class Town:MonoBehaviour {
   bool road=City.Paved(ride.root.position);float top=Pace(ride.model)*(1+.08f*sim.Rank("volante"))*(road||ride.model=="CarClassic"?1:board?.35f:.55f),wish=input.move.y>0?top:input.move.y<0?-(light?2:5):0;
   rideSpeed=Mathf.MoveTowards(rideSpeed,input.jump?0:wish,dt*(input.move.y==0?(board?1.6f:4):rideSpeed*wish<0?16:rideSpeed>top?9:top*.42f));
   rideSteer=Mathf.MoveTowards(rideSteer,input.move.x,dt*4);
-  var t=ride.root;float turn1=rideSteer*Mathf.Clamp(rideSpeed/(light?3:5),-1,1)*Mathf.Lerp(light?118:88,46,Mathf.Abs(rideSpeed)/Mathf.Max(18,top))*dt;t.Rotate(0,turn1,0);
-  float move=rideSpeed*dt;var dir=t.forward*Mathf.Sign(move);float half=light?.26f:.82f;
-  if(Mathf.Abs(move)>0&&Physics.BoxCast(t.position+Vector3.up*.9f,new Vector3(half,.45f,ride.length*.42f),dir,out var hit,t.rotation,Mathf.Abs(move)+.25f,1,QueryTriggerInteraction.Ignore)){if(Mathf.Abs(rideSpeed)>5)Sound.Play("urto",.7f);move=0;rideSpeed*=-.16f;}
+  var t=ride.root;t.rotation=Quaternion.Euler(0,t.eulerAngles.y,0);float turn1=rideSteer*Mathf.Clamp(rideSpeed/(light?3:5),-1,1)*Mathf.Lerp(light?118:88,46,Mathf.Abs(rideSpeed)/Mathf.Max(18,top))*dt;t.Rotate(0,turn1,0);
+  float move=rideSpeed*dt;var dir=t.forward*Mathf.Sign(move);float half=light?.26f:.82f;var climb=(dir+Vector3.up*rideSlope*Mathf.Sign(move)).normalized;
+  if(Mathf.Abs(move)>0&&Physics.BoxCast(t.position+Vector3.up*.9f,new Vector3(half,.45f,ride.length*.42f),climb,out var hit,Quaternion.LookRotation(t.forward+Vector3.up*rideSlope),Mathf.Abs(move)+.25f,1,QueryTriggerInteraction.Ignore)){if(Mathf.Abs(rideSpeed)>5)Sound.Play("urto",.7f);move=0;rideSpeed*=-.16f;}
   t.position+=t.forward*move;
   foreach(var w in crowd.people){var d=w.t.position-t.position;d.y=0;if(d.sqrMagnitude<(light?2.2f:6.5f)&&Mathf.Abs(rideSpeed)>1&&Vector3.Dot(d,dir)>0)rideSpeed=Mathf.MoveTowards(rideSpeed,0,dt*60);}
-  var p=t.position;p.y=Mathf.MoveTowards(p.y,City.Ground(p.x,p.z),dt*1.6f);t.position=p;Traffic.Spin(ride,rideSpeed*dt,rideSteer*28);ride.shell.localRotation=Quaternion.Slerp(ride.shell.localRotation,Quaternion.Euler(0,0,light?-rideSteer*Mathf.Clamp(rideSpeed,0,14)*1.5f:rideSteer*Mathf.Clamp(rideSpeed,0,20)*.12f),dt*8);
+  var p=t.position;float reach=ride.length*.32f,fy=City.Near(p+t.forward*reach),by=City.Near(p-t.forward*reach);rideSlope=Mathf.Lerp(rideSlope,Mathf.Clamp((fy-by)/(2*reach),-.6f,.6f),1-Mathf.Exp(-12*dt));p.y=Mathf.MoveTowards(p.y,(fy+by)*.5f,dt*(1.8f+Mathf.Abs(rideSpeed)*.6f));t.position=p;t.rotation=Quaternion.LookRotation(t.forward+Vector3.up*rideSlope);Traffic.Spin(ride,rideSpeed*dt,rideSteer*28);ride.shell.localRotation=Quaternion.Slerp(ride.shell.localRotation,Quaternion.Euler(0,0,light?-rideSteer*Mathf.Clamp(rideSpeed,0,14)*1.5f:rideSteer*Mathf.Clamp(rideSpeed,0,20)*.12f),dt*8);
   if(rider){var tilt=Quaternion.Euler(0,0,-rideSteer*Mathf.Clamp(rideSpeed,0,14)*1.4f);rider.transform.localRotation=tilt*Quaternion.Euler(0,board?62:0,0);}
   player.transform.position=p;bool cargoRide=ride.model=="Van";
   var want=p-t.forward*(light?3.7f:cargoRide?7:5.8f)+Vector3.up*(light?2.1f:cargoRide?3.2f:2.6f);var from=p+Vector3.up*1.6f;
