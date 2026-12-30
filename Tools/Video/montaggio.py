@@ -300,8 +300,8 @@ def quadro(cartella, f):
                 incolla(im, cartello(righe, corpo, False), W / 2 + 10 * m.exp(-u * 10) * m.sin(u * 90), y, 1 + .55 * m.exp(-u * 17), -2.5)
     if t >= a['finale'] + BEAT * 8:
         d = ImageDraw.Draw(im)
-        d.text((W / 2, 1105), 'Co-op 1-4 giocatori  |  PC  |  In sviluppo', font=font(38, True), anchor='mm', fill=BIANCO, stroke_width=4, stroke_fill=(16, 12, 20))
-        d.text((W / 2, 1152), 'Scene create con i modelli del gioco', font=font(30, True), anchor='mm', fill=(225, 225, 230), stroke_width=4, stroke_fill=(16, 12, 20))
+        d.text((W / 2, 1112), 'PRESTO DISPONIBILE SU PC', font=font(50), anchor='mm', fill=VERDE, stroke_width=7, stroke_fill=(16, 12, 20))
+        d.text((W / 2, 1172), 'Co-op 1-4 giocatori  |  In sviluppo', font=font(36, True), anchor='mm', fill=BIANCO, stroke_width=4, stroke_fill=(16, 12, 20))
     return im
 
 
