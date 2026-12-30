@@ -13,3 +13,16 @@ Il fotogramma a 1,5 secondi ("APRITE UN CASINÒ"): dice subito che gioco è.
 
 **Impostazioni**
 Contenuto promozionale: attivare "Il tuo marchio". Il gioco usa solo denaro virtuale: scriverlo se qualcuno lo chiede.
+
+# English post (HUSTLE_trailer_tiktok_EN.mp4)
+
+**Caption**
+At what second does the die disappear? 👀 Drop your answer below. HUSTLE: start with $0, open an illegal casino with 3 friends. Coming soon to PC 🎲
+
+#indiegame #coopgame #pcgaming #gamedev #hustlegame
+
+**Pinned comment**
+The die is gone BEFORE I ask "where is it?". Can you find the exact moment without watching the replay? 👇
+
+**Bio**
+Start with $0. Own the casino. 🎲 1-4 player co-op, coming soon to PC

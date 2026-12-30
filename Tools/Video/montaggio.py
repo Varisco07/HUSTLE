@@ -1,6 +1,6 @@
 """Montaggio del trailer: colonna sonora, scritte a tempo e codifica 1080x1920.
 
-python montaggio.py cartella_fotogrammi uscita.mp4 [--audio] [--fogli t,t,t cartella]
+python montaggio.py cartella_fotogrammi uscita.mp4 [--en] [--audio] [--fogli t,t,t cartella]
 """
 import importlib.util, math as m, pathlib, subprocess, sys, wave
 import numpy as np
@@ -43,6 +43,19 @@ SCRITTE = [
     (a['retata'] + BEAT * 1.5, INSEGNA, 1450, 96, [('PAGHI O', BIANCO), ('NASCONDI TUTTO?', GIALLO)], 'botta'),
     (a['finale'] + BEAT * 4, a['finale'] + BEAT * 8, 960, 92, [('PARTI DA ZERO.', BIANCO), ('PRENDITI TUTTO.', GIALLO)], 'botta'),
     (a['finale'] + BEAT * 8, FINE, 940, 100, [('TAGGA I TUOI', BIANCO), ('3 SOCI', GIALLO)], 'botta')]
+INGLESE = {'TU E': 'YOU AND', '3 AMICI': '3 FRIENDS', 'APRITE': 'OPEN', 'UN CASINÒ': 'A CASINO', 'ILLEGALE.': 'ILLEGALLY.', 'PARTITE DA': 'YOU START', 'UNA GROTTA': 'IN A CAVE',
+           'FREGHI': 'YOU SCAM', 'I PASSANTI': 'STRANGERS', 'SEGUI IL DADO': 'FOLLOW THE DIE', "DOV'È?": 'WHERE IS IT?', 'SBAGLIATO!': 'WRONG!', 'IL BANCO': 'YOU ARE', 'SEI TU': 'THE HOUSE',
+           'COMPRI UNA': 'BUY A', 'COPERTURA': 'FRONT BUSINESS', 'NEL RETRO': 'HIDE THE SLOTS', 'METTI LE SLOT': 'IN THE BACK', 'ASSUMI': 'HIRE', 'I CROUPIER': 'DEALERS', 'TI PRENDI': 'TAKE OVER', 'LA CITTÀ': 'THE CITY',
+           'RETATA!': 'POLICE RAID!', 'PAGHI O': 'PAY UP OR', 'NASCONDI TUTTO?': 'HIDE IT ALL?', 'PARTI DA ZERO.': 'START WITH $0.', 'PRENDITI TUTTO.': 'OWN IT ALL.', 'TAGGA I TUOI': 'TAG YOUR', '3 SOCI': '3 PARTNERS',
+           'REPLAY  x0,15': 'REPLAY  x0.15', 'SPOSTI': 'MOVES', 'IL DADO': 'THE DIE', 'PRESTO DISPONIBILE SU PC': 'COMING SOON TO PC', 'Co-op 1-4 giocatori  |  In sviluppo': '1-4 player co-op  |  In development'}
+EN = '--en' in sys.argv
+
+
+def tr(s):
+    return INGLESE[s] if EN else s
+
+
+SCRITTE = [(*x[:4], [(tr(s), c) for s, c in x[4]], x[5]) for x in SCRITTE]
 CASSA = [(a['grotta'], 0, 0), (G, None, 0), (G + 6.15, 0, 60), (R0, None, 0), (DROP, 400, 0), (DROP + BAR * 1.05, 0, 2200), (a['roulette'], 2200, 9500), (a['club'], 9500, 60000), (a['retata'], 60000, 48000), (INSEGNA, None, 0)]
 
 
@@ -270,9 +283,9 @@ def quadro(cartella, f):
         d.rounded_rectangle((300, 1462, 440, 1602), 26, fill=(120, 120, 128))
         d.rounded_rectangle((300, 1444 + giu, 440, 1584 + giu), 26, fill=GIALLO if giu else BIANCO, outline=(16, 12, 20), width=7)
         d.text((370, 1512 + giu), 'Q', font=font(84), anchor='mm', fill=(16, 12, 20))
-        d.text((474, 1520), 'SPOSTI', font=font(64), anchor='ls', fill=BIANCO, stroke_width=8, stroke_fill=(16, 12, 20))
-        d.text((474, 1592), 'IL DADO', font=font(64), anchor='ls', fill=GIALLO, stroke_width=8, stroke_fill=(16, 12, 20))
-        d.text((150, 242), 'REPLAY  x0,15', font=font(48), anchor='lm', fill=BIANCO, stroke_width=6, stroke_fill=(16, 12, 20))
+        d.text((474, 1520), tr('SPOSTI'), font=font(64), anchor='ls', fill=BIANCO, stroke_width=8, stroke_fill=(16, 12, 20))
+        d.text((474, 1592), tr('IL DADO'), font=font(64), anchor='ls', fill=GIALLO, stroke_width=8, stroke_fill=(16, 12, 20))
+        d.text((150, 242), tr('REPLAY  x0,15'), font=font(48), anchor='lm', fill=BIANCO, stroke_width=6, stroke_fill=(16, 12, 20))
     if G + 4.32 <= t < G + 5.08:
         for j, x in enumerate((.152, .493, .84)):
             r = 46 * min(1, (t - G - 4.30 - j * .07) * 14)
@@ -283,7 +296,7 @@ def quadro(cartella, f):
     s, v0, v1 = ([c for c in CASSA if c[0] <= t] or [(0, None, 0)])[-1]
     if v0 is not None:
         v = v0 + (v1 - v0) * min(1, (t - s) / (BAR * .7)) ** .6
-        testo = '$' + f'{int(v):,}'.replace(',', '.')
+        testo = '$' + (f'{int(v):,}' if EN else f'{int(v):,}'.replace(',', '.'))
         y = 1290 if nome == 'fuga' else 1640 if nome == 'gioco' else 1500
         fo = font(64)
         w = fo.getlength(testo) / 2 + 44
@@ -300,8 +313,8 @@ def quadro(cartella, f):
                 incolla(im, cartello(righe, corpo, False), W / 2 + 10 * m.exp(-u * 10) * m.sin(u * 90), y, 1 + .55 * m.exp(-u * 17), -2.5)
     if t >= a['finale'] + BEAT * 8:
         d = ImageDraw.Draw(im)
-        d.text((W / 2, 1112), 'PRESTO DISPONIBILE SU PC', font=font(50), anchor='mm', fill=VERDE, stroke_width=7, stroke_fill=(16, 12, 20))
-        d.text((W / 2, 1172), 'Co-op 1-4 giocatori  |  In sviluppo', font=font(36, True), anchor='mm', fill=BIANCO, stroke_width=4, stroke_fill=(16, 12, 20))
+        d.text((W / 2, 1112), tr('PRESTO DISPONIBILE SU PC'), font=font(50), anchor='mm', fill=VERDE, stroke_width=7, stroke_fill=(16, 12, 20))
+        d.text((W / 2, 1172), tr('Co-op 1-4 giocatori  |  In sviluppo'), font=font(36, True), anchor='mm', fill=BIANCO, stroke_width=4, stroke_fill=(16, 12, 20))
     return im
 
 
