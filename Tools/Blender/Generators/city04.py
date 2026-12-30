@@ -51,24 +51,29 @@ def faces_up(name):
 def bake(M):
     preview.clear()
     o = M.build(surfaces.blender)
-    if M.name in ('Ground', 'Cave', 'Mountains'):
+    if M.name in ('Ground', 'Country', 'Cave', 'Mountains'):
         faces_up(M.name)
     S[M.name] = [[round(q, 4) for q in s] for s in M.solids]
     export([o], OUT / f'{M.name}.fbx')
     surfaces.model_meta(OUT / f'{M.name}.fbx')
     tris[M.name] = sum(len(f) - 2 for f in M.f)
-    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam'):
+    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam', 'Country'):
         assert max(o.dimensions) < 60, (M.name, o.dimensions)
 
 
 if old.get('build') != new['build']:
     for M in buildings.palazzi() + buildings.locali():
         bake(M)
+if old.get('build') != new['build']:
+    preview.clear()
+    export([q.build(surfaces.blender) for q in buildings.letters()], OUT / 'Letters.fbx')
+    surfaces.model_meta(OUT / 'Letters.fbx')
 cache.write_text(json.dumps({**old, 'surf': new['surf'], 'build': new['build'], 'solids': S}))
 if old.get('prop') != new['prop']:
     for f in list(props.ALL.values()):
         bake(f())
     bake(plan.ground())
+    bake(plan.country())
 cache.write_text(json.dumps({**old, 'surf': new['surf'], 'build': new['build'], 'solids': S}))
 if old.get('people') != new['people']:
     preview.clear()
@@ -78,15 +83,17 @@ if old.get('people') != new['people']:
     export([people.forearm(surfaces.blender)], OUT / 'Forearm.fbx')
     surfaces.model_meta(OUT / 'Forearm.fbx')
     preview.clear()
-    for n, c in dict(Cloth='394249', Trim='24262B', Ink='231B1C', Eye='F1E3D0', Pants='394352', Sole='BDB5A1', Hair='4A3020', Lip='9A4F42', Iris='5E7F8C', Shine='FFFFFF', GoldTrim='E2AE4A', Ember='FF6A2A').items():
+    for n, c in dict(people.FIXED, Under='EFE8DE', Shoe='EFE8DE', Hat='3A3A40', Lapel='394249', Stripe='26252B', Skirt='26252B', Cloth='394249', Trim='26252B', Pants='394352', Hair='4A3020', Lip='C97E52').items():
         surfaces.mat(n, c)
     export(people.extras(surfaces.blender), OUT / 'Extras.fbx')
     surfaces.model_meta(OUT / 'Extras.fbx')
 if old.get('icons') != new['icons']:
     icons.render(surfaces.OUT / 'Icons')
 L = plan.compose(S)
-data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes(), signals=[{k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()} for s in plan.signals()])
+data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, parked=L.parked, loops=plan.lanes(), pads=[dict(x0=a, z0=c, x1=b, z1=d) for a, c, b, d in plan.PADS], shore=[dict(x=round(a, 2), y=0, z=round(b, 2)) for a, b in plan.SHORE], signals=[{k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()} for s in plan.signals()])
 (surfaces.OUT / 'Layout.json').write_text(json.dumps(data, separators=(',', ':')))
 (surfaces.OUT / 'Layout.json.meta').write_text('fileFormatVersion: 2\nguid: %s\nTextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % surfaces.guid('Layout.json'))
 cache.write_text(json.dumps(new))
+import atlas
+atlas.draw(data)
 print('CITY items', len(L.items), 'solids', len(L.solids), 'nodes', len(L.nodes), 'spots', len(L.spots), 'tris', sum(tris.values()))

@@ -42,19 +42,22 @@ public class City:MonoBehaviour {
   return root.gameObject;
  }
  static void Layer(GameObject o,int layer){foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;}
- static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"Ground","Mountains","Forest","Cave","Laundry","Fortuna","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
+ /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
+ const int Wide=4;
+ static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Mountains"||m=="Forest"||m=="Lighthouse"||m=="FerrisWheel"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace";
+ static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
  public void Build(){
   plan=Layout.Read();
   var world=new GameObject("Città").transform;world.SetParent(transform,false);
   foreach(var i in plan.items){
    var o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
-   if(!Large(i.m))Layer(o,Small);
-   if(i.m=="Ground"||i.m=="Mountains")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+   if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
+   if(i.m=="Ground"||i.m=="Country"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
   string[] paint={"CarA","CarB","CarC","CarD","CarE","CarF","CarG"};
   for(int i=0;i<plan.parked.Length;i++){
-   var p=plan.parked[i];bool own=p.m=="CarPolice"||p.m=="CarTaxi"||p.m=="Van";
+   var p=plan.parked[i];bool own=p.m=="CarPolice"||p.m=="CarTaxi";
    var o=Traffic.Dress(this,p.m,world,own?null:paint[(i*3+1)%paint.Length]).root;
    o.position=new Vector3(p.x,0,p.z);o.rotation=Quaternion.Euler(0,p.r,0);
    Box(o,new Vector3(0,.8f,0),p.m=="Scooter"?new Vector3(.6f,1.6f,1.7f):new Vector3(1.8f,1.6f,4.1f));
@@ -77,7 +80,7 @@ public class City:MonoBehaviour {
     o=Spawn("Door",transform,new Vector3(m.x,m.y,m.z),m.r,1);o.transform.localScale=new Vector3(1.45f,.93f,1);o.transform.localPosition-=o.transform.right*.525f;
     Box(o.transform,new Vector3(.365f,1.2f,0),new Vector3(.75f,2.5f,.2f));
    }else{
-    o=Spawn(m.model,transform,new Vector3(m.x,m.model=="Chandelier"?m.y+4.2f:m.y,m.z),m.r);
+    o=Spawn(m.model,transform,new Vector3(m.x,m.model=="Chandelier"?m.y+(m.place=="palace"?4.3f:m.place=="club"?4.5f:4.2f):m.y,m.z),m.r);
     var size=Vector3.zero;var renderers=o.GetComponentsInChildren<Renderer>();
     if(m.model!="Chandelier"&&m.model!="Mattress"&&renderers.Length>0){
      var mesh=o.GetComponentInChildren<MeshFilter>();var b=mesh.sharedMesh.bounds;size=Vector3.Min(b.size,new Vector3(3.4f,2.2f,1.7f));
@@ -86,6 +89,7 @@ public class City:MonoBehaviour {
    }
    Layer(o,Small);o.SetActive(false);mounts.Add((m,o));
   }
+  pads=plan.pads;Letters("FORTUNA");
   foreach(var c in plan.cans){var o=Spawn("Can",transform,c.Pos,c.x*31,1.5f);Layer(o,Small);cans.Add(o.transform);}
  }
  static BoxCollider Box(Transform t,Vector3 center,Vector3 size){var b=t.gameObject.AddComponent<BoxCollider>();b.center=center;b.size=size;return b;}
@@ -101,14 +105,27 @@ public class City:MonoBehaviour {
  }
  /// <summary>Aggiorna gli arredi visibili secondo gli acquisti.</summary>
  public void Furnish(Sim sim){
-  Mat("HallWall").SetColor("_BaseColor",Look.Tone(Phone.ThemeWalls[sim.Theme]));Mat("HallFloor").SetColor("_BaseColor",Look.Tone(Phone.ThemeFloors[sim.Theme]));
+  for(int i=0;i<Venues.All.Length;i++){int n=sim.Theme(Venues.All[i]);Mat("HallWall"+i).SetColor("_BaseColor",Look.Tone(Venues.Walls[n]));Mat("HallFloor"+i).SetColor("_BaseColor",Look.Tone(Venues.Floors[n]));}
   var used=new Dictionary<string,int>();
   foreach(var (m,o) in mounts){
-   bool show;
-   if(Sim.Room.ContainsKey(m.kind)){used.TryGetValue(m.kind,out int n);used[m.kind]=n+1;show=n<sim.Number(m.kind);}
-   else show=m.kind switch{"backdoor"=>!sim.Has("backroom"),"back0"=>sim.Has("backroom"),"bed0"=>!sim.Has("bed1"),_=>sim.Has(m.kind)};
+   bool show;var v=Venues.Find(m.place);
+   if(v!=null&&v.Room.ContainsKey(m.kind)){string k=m.place+m.kind;used.TryGetValue(k,out int n);used[k]=n+1;show=n<sim.Number(v,m.kind);}
+   else show=m.kind switch{"backdoor"=>!sim.Has(m.place+"*"),"bed0"=>!sim.Has("bed1"),_=>sim.Has(m.kind)};
    if(o.activeSelf!=show)o.SetActive(show);
   }
+  if(lettered!=sim.Sign)Letters(sim.Sign);
+ }
+ /// <summary>Arredi montati in un locale, nell'ordine d'acquisto.</summary>
+ public IEnumerable<Transform> Placed(string place,string kind){foreach(var (m,o) in mounts)if(m.place==place&&m.kind==kind&&o.activeSelf)yield return o.transform;}
+ /// <summary>Misure interne: larghezza, profondità, tramezzo e varco sul retro.</summary>
+ public (float w,float d,float z,float door) Hall(string id)=>id switch{"laundry"=>(12,13,8,4.3f),"garage"=>(14,16,8,5.2f),"pizzeria"=>(15,18,8,5.6f),"gym"=>(20,17,7,8),"club"=>(20,22,8,8),_=>(30,24,0,0)};
+ string lettered;Transform sign;
+ /// <summary>Scrive il nome del casinò sulla facciata, una lettera alla volta.</summary>
+ public void Letters(string text){
+  lettered=text;if(sign)Destroy(sign.gameObject);var p=Array.Find(plan.places,q=>q.id=="palace");if(p==null)return;sign=new GameObject("Insegna").transform;sign.SetParent(transform,false);sign.localPosition=new Vector3(p.x,.14f+3*4.6f+1.75f,p.z);sign.localRotation=Quaternion.Euler(0,p.r,0);
+  var kit=Resources.Load<GameObject>("City/Models/Letters");if(!kit)return;float x=0;var row=new List<Transform>();
+  foreach(char c in text){if(c==' '){x+=.7f;continue;}var source=kit.transform.Find("L_"+c);if(!source)continue;var h=new GameObject(c.ToString()).transform;h.SetParent(sign,false);var o=Instantiate(source,h,false);var r=o.GetComponent<Renderer>();r.sharedMaterial=Mat("NeonGold");var b=o.GetComponent<MeshFilter>().sharedMesh.bounds;float w=Mathf.Max(b.size.x,.3f);h.localPosition=new Vector3(x+w/2,0,-.78f);x+=w+.2f;row.Add(h);}
+  float k=Mathf.Min(1,14f/Mathf.Max(1,x));foreach(var h in row)h.localPosition=new Vector3((h.localPosition.x-(x-.2f)/2)*k,0,-.78f);foreach(var h in row)h.localScale=new Vector3(k,Mathf.Max(k,.7f),1);
  }
  public Vector3 MountAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.activeInHierarchy)return o.transform.position;return Vector3.zero;}
  /// <summary>Le porte si aprono da sole; fuori orario restano chiuse.</summary>
@@ -127,13 +144,13 @@ public class City:MonoBehaviour {
   foreach(var l in lamps)l.enabled=night&&(l.transform.position-eye).sqrMagnitude<75*75;
   foreach(var l in rooms)l.enabled=(l.transform.position-eye).sqrMagnitude<42*42;
  }
+ /// <summary>Asfalto o marciapiede: fuori da qui è prato.</summary>
+ public static bool Paved(Vector3 p)=>Ground(p.x,p.z)>.05f||p.x>-73&&p.x<73&&p.z>-59&&p.z<111||p.x>211&&p.x<353&&(p.z<46||p.z>205)||p.x<73&&p.z>205||Mathf.Abs(p.z-22)<5.6f||Mathf.Abs(p.z-230)<5.6f||Mathf.Abs(p.x-44)<5.6f||Mathf.Abs(p.x-316)<5.6f;
  /// <summary>Quota del suolo: strade a zero, marciapiedi e lotti a 14 cm.</summary>
+static Layout.Pad[] pads;
  public static float Ground(float x,float z){
   if(Mathf.Abs(x)<5&&z>-25.5f&&z<17.5f)return Mathf.Abs(x)>3.34f&&Mathf.Abs(z)<12.5f?.14f:0;
-  if(x<-48.5f||x>48.5f||z<-34.5f||z>70.5f)return .14f;
-  if(Mathf.Abs(x)<39.5f&&z>-25.5f&&z<17.5f)return .14f;
-  if(Mathf.Abs(x)<39.5f&&Mathf.Abs(x)>4.5f&&z>26.5f&&z<61.5f)return .14f;
-  return 0;
+  if(pads==null)return 0;foreach(var p in pads)if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return .14f;return 0;
  }
  void OnDestroy(){foreach(var m in mats.Values)if(m)Destroy(m);}
 }

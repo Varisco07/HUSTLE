@@ -10,13 +10,13 @@ public class Life:MonoBehaviour {
  float R(float a,float b)=>a+(float)random.NextDouble()*(b-a);
  public void Begin(City c,Transform player){
   city=c;me=player;
-  foreach(var p in new[]{new Vector3(-22,0,45.6f),new Vector3(-29,0,52),new Vector3(7,0,72.6f),new Vector3(-9,0,72.8f),new Vector3(.6f,0,-20),new Vector3(30,0,28),new Vector3(-20,0,16)})
+  foreach(var p in new[]{new Vector3(-22,0,45.6f),new Vector3(-29,0,52),new Vector3(7,0,72.6f),new Vector3(-9,0,72.8f),new Vector3(.6f,0,-20),new Vector3(30,0,28),new Vector3(-20,0,16),new Vector3(22,0,248),new Vector3(17,0,262),new Vector3(262,0,30),new Vector3(284,0,216),new Vector3(250,0,218)})
    for(int i=0;i<5;i++){
     var at=p+new Vector3(R(-2.4f,2.4f),0,R(-1.2f,1.2f));at.y=City.Ground(at.x,at.z);var b=new Bird{t=c.Spawn("Pigeon",transform,at,R(0,360),1.15f).transform,home=at,goal=at,wait=R(0,4),phase=R(0,9)};
     for(int k=0;k<2;k++){var w=new GameObject("Ala").transform;w.SetParent(b.t,false);w.localPosition=new Vector3((k*2-1)*.045f,.165f,.01f);var q=c.Spawn("PigeonWing",w,Vector3.zero,0).transform;q.localScale=new Vector3(k*2-1,1,1);b.wings[k]=w;}
     birds.Add(b);
    }
-  for(int i=0;i<2;i++){var b=c.Spawn("Beam",transform,new Vector3(i==0?-12:12,12.5f,88),0).transform;foreach(var r in b.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}beams.Add(b);}
+  for(int i=0;i<2;i++){var b=c.Spawn("Beam",transform,new Vector3(i==0?-12:12,12.5f,88),0).transform;b.localScale=Vector3.one;foreach(var r in b.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}beams.Add(b);}
   beacon=c.Spawn("Beacon",transform,Vector3.zero,0).transform;arrow=c.Spawn("Arrow",transform,Vector3.zero,0).transform;Mark(null,false);
  }
  /// <summary>Freccia sospesa sulla destinazione, con anello se bisogna fermarsi lì.</summary>
@@ -35,7 +35,7 @@ public class Life:MonoBehaviour {
    bool bill=b.life>1.75f;b.speed+=Vector3.down*(bill?2.6f:8.5f)*dt;if(bill)b.speed*=1-1.6f*dt;b.t.position+=b.speed*dt;b.t.Rotate(b.spin*dt,Space.Self);if(b.age>b.life-.25f)b.t.localScale*=1-6*dt;
   }
   foreach(var b in birds){
-   var p=b.t.position;var away=p-me.position;away.y=0;float d2=away.sqrMagnitude;if(d2>70*70)continue;
+   var p=b.t.position;var away=p-me.position;away.y=0;float d2=away.sqrMagnitude;if(d2>60*60)continue;
    if(b.air<=0&&d2<11&&me.gameObject.activeInHierarchy){b.air=R(7,12);b.speed=away.normalized*R(2,3.4f)+new Vector3(R(-1,1),R(2.6f,3.8f),R(-1,1));if(flutter<0){flutter=1.2f;Sound.At("ali",p,me.position,.7f,16);}}
    if(b.air>0){
     b.air-=dt;bool back=b.air<3.2f;var to=back?b.home+Vector3.up*Mathf.Max(0,(b.air-.4f)*2.4f):p+b.speed;if(back)b.speed=Vector3.Lerp(b.speed,(to-p)*1.6f,dt*2.5f);else if(p.y>9)b.speed.y=Mathf.Lerp(b.speed.y,0,dt*2);

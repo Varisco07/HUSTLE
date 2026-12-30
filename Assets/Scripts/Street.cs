@@ -209,7 +209,7 @@ public partial class Street:MonoBehaviour {
   Vector3 dir=milo.position!=goal?goal-milo.position:cam.transform.position-milo.position;dir.y=0;
   if(dir.sqrMagnitude>.001f)milo.rotation=Quaternion.Slerp(milo.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-9*dt));
   head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler((player.seated?-3:2)+Mathf.Sin(t*2)*2+beat*(game.Caught?-25:won?-18:16),-gaze*73+Mathf.Sin(t)*4,beat*9),dt*8);
-  head.localPosition=Vector3.up*(.625f+.005f*Mathf.Sin(t*3));
+  head.localPosition=Vector3.up*(Puppet.Neck-Puppet.Hip+.005f*Mathf.Sin(t*3));
   reach=Mathf.MoveTowards(reach,p==Phase.ChooseCup?1:0,dt*4);
   for(int i=0;i<2;i++){
    float side=i*2-1;

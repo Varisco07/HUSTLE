@@ -14,7 +14,8 @@ namespace Hustle {
  [Serializable] public class Mount {public string kind,place,model;public float x,y,z,r;}
  [Serializable] public class Loop {public Point[] p;}
  [Serializable] public class Signal {public int cross,phase;public float cx,cz,hx,hz,lx,lz,x,z,r;}
- public Signal[] signals;
+ [Serializable] public class Pad {public float x0,z0,x1,z1;}
+ public Signal[] signals;public Pad[] pads;public Point[] shore;
  public Item[] items,parked;public Solid[] solids;public Point[] nodes,cans;public Link[] links;public Place[] places;public Act[] acts;
  public Spot[] spots;public Glow[] lights;public Mount[] mounts;public Loop[] loops;
  public static Layout Read()=>JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>("City/Layout").text);

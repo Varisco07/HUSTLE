@@ -17,14 +17,19 @@ public sealed class Flow {
  public readonly List<Unit> Units=new List<Unit>();
  public readonly List<Body> Bodies=new List<Body>();
  public float Clock{get;private set;}
- readonly Vector3[] centers;readonly int[] phases;readonly Layout.Signal[] signals;
+ readonly Vector3[] centers;readonly int[] phases,turn;readonly float[] since;readonly bool[,] asked;readonly Layout.Signal[] signals;
  public Flow(Layout plan){
-  signals=plan.signals;int n=0;foreach(var s in signals)n=Math.Max(n,s.cross+1);centers=new Vector3[n];phases=new int[n];
+  signals=plan.signals;int n=0;foreach(var s in signals)n=Math.Max(n,s.cross+1);centers=new Vector3[n];phases=new int[n];turn=new int[n];since=new float[n];asked=new bool[n,4];for(int i=0;i<n;i++)since[i]=i*1.7f%Period;
   foreach(var s in signals){centers[s.cross]=new Vector3(s.cx,0,s.cz);phases[s.cross]=Math.Max(phases[s.cross],s.phase+1);}
  }
  /// <summary>0 rosso, 1 giallo, 2 verde.</summary>
  public int Light(int cross,int phase){
-  float t=(Clock+cross*4.3f)%(Period*phases[cross])-phase*Period;return t<0||t>=Green+Amber?0:t<Green?2:1;
+  if(turn[cross]!=phase)return 0;float t=since[cross];return t>=Green+Amber?0:t<Green?2:1;
+ }
+ /// <summary>Il verde passa al prossimo braccio con auto in arrivo; se non c'è nessuno, si ruota comunque.</summary>
+ void Turns(float dt){
+  Array.Clear(asked,0,asked.Length);foreach(var u in Units)foreach(var s in u.Stops){float d=s.S-(u.S+u.Length*.5f);d%=u.Path.Length;if(d<-u.Path.Length*.5f)d+=u.Path.Length;if(d>u.Path.Length*.5f)d-=u.Path.Length;if(d>-1&&d<30)asked[s.Cross,s.Phase]=true;}
+  for(int c=0;c<turn.Length;c++){since[c]+=dt;if(since[c]<Period)continue;since[c]=0;int next=(turn[c]+1)%phases[c];for(int k=1;k<=phases[c];k++){int q=(turn[c]+k)%phases[c];if(asked[c,q]){next=q;break;}}turn[c]=next;}
  }
  /// <summary>Percorso chiuso ricampionato a un metro: S diventa una distanza vera.</summary>
  public static Vector3[] Even(Vector3[] p){
@@ -76,7 +81,7 @@ public sealed class Flow {
   return best;
  }
  public void Step(float dt){
-  Clock+=dt;
+  Clock+=dt;Turns(dt);
   foreach(var u in Units){
    float gap=Ahead(u,out bool person),room=gap-(person?1.6f:1.9f);
    // semaforo: si ferma se non è verde, o se l'incrocio non si libera

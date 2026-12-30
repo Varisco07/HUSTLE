@@ -594,22 +594,187 @@ def palazzi():
     return [house(f'House{i}', *size[i], st, 40 + i) for i, st in enumerate(STY)]
 
 
-def locali():
-    out = [house('Infill', 16, 8, 1, dict(wall='BrickPale', frame='FrameBrown', roof='flat', base='Brick'), 91, '')]
-    s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='Wall9', parts=[(8, 4.3, 1.05)], dx=0)
+def back(M, w, z0, z1, n, h=3.7, neon='NeonPink'):
+    """Rivestimento del retro: colori propri del locale, zoccolo al neon, lampade basse."""
+    d = z1 - z0
+    M.box((0, .025, (z0 + z1) / 2), (w - .7, .03, d - .3), f'HallFloor{n}')
+    for s in (-1, 1):
+        M.box((s * (w / 2 - .345), h / 2 - .1, (z0 + z1) / 2), (.05, h - .3, d - .3), f'HallWall{n}')
+        M.box((s * (w / 2 - .39), .42, (z0 + z1) / 2), (.04, .8, d - .5), 'WoodDark', .01)
+        M.box((s * (w / 2 - .42), h - .34, (z0 + z1) / 2), (.05, .06, d - .8), neon)
+    M.box((0, h / 2 - .1, z1 - .34), (w - .7, h - .3, .05), f'HallWall{n}')
+    M.box((0, h - .34, z1 - .4), (w - 1, .06, .05), neon)
+
+
+def venues():
+    """Attivita' di copertura: facciata pulita davanti, retro sempre piu' grande."""
+    out = []
+    s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='Wall9', parts=[(8, 4.3, 1.05)])
     signboard(s, 'LAVANDERIA', 3.2, 6.4, 'NeonCyan', 'White', size=.6)
-    # bolla di sapone luminosa
     s.cyl((4.6, 4.3, -.55), (4.6, 4.3, -.7), .75, 'White', n=28)
     s.cyl((4.6, 4.3, -.7), (4.6, 4.3, -.74), .52, 'NeonCyan', n=28)
+    back(s, 12, 8.2, 13, 0, neon='NeonCyan')
     lamps(s, [(-3, 3), (3, 3), (-3, 6), (3, 6), (-2.5, 10.4), (2, 10.4)], 3.5)
     out.append(s)
-    s = shell('Fortuna', 20, 17, 1, dict(wall='BrickDark', frame='FrameBrown', roof='curve', arch=.4, trim='StoneDark'), 6, height=4.4, floor='HallFloor', inner='HallWall', doorw=2.4)
-    signboard(s, 'SALA FORTUNA', 3.55, 9.5, 'NeonGold', size=.8, h=1)
-    for x in (-3, 3):
-        s.lathe((x, 0, -.5), [(.3, 0), (.3, .3), (.16, .4), (.14, 2.6), (.25, 2.8)], 'MarbleDark', 14)
-        s.ball((x, 3, -.5), .24, 'Bulb')
-    lamps(s, [(a, b) for a in (-7, -2.4, 2.4, 7) for b in (3.5, 8.5, 13.5)], 4.2)
+    s = shell('Garage', 14, 16, 0, dict(wall='BrickDark', frame='Yellow', roof='flat', base='BrickDark', trim='StoneDark'), 21, floor='TilesDark', inner='Wall9', parts=[(8, 5.2, 1.05)], height=4.4, doorw=3.4)
+    s.box((0, 4.55, 8), (14.4, .3, 16.4), 'Tar', .05)
+    for k in range(5):
+        s.prism([(-7.1, 0), (-7.1 + .0, 1.5), (-4.3, 0)], 1 + k * 3, 3.6 + k * 3, 'Rust', 'z') if False else s.box((0, 4.95, 1.8 + k * 3), (13.6, .55, 1.2), 'Window' if k % 2 else 'Steel', .06)
+    signboard(s, 'OFFICINA', 3.7, 7, 'NeonGold', 'Black', size=.75, h=.95)
+    s.lathe((5.8, 4.7, -.4), [(.3, 0), (.75, 0), (.8, .12), (.75, .24), (.3, .24)], 'Rubber', 24)
+    back(s, 14, 8.2, 16, 1, 4.4, 'NeonGold')
+    lamps(s, [(-3.5, 4), (3.5, 4), (-3.5, 11), (3, 11), (0, 14)], 4.2)
     out.append(s)
+    s = shell('Pizzeria', 15, 18, 1, dict(wall='Wall0', frame='FrameGreen', roof='hip', shutters='FrameGreen', balcony=True, arch=.3, base='Stone'), 22, floor='Tiles', inner='Wall3', parts=[(8, 5.6, 1.05)])
+    signboard(s, 'PIZZERIA DA ALFIO', 3.2, 8.8, 'NeonRed', 'Cream', size=.62)
+    for q in (-1, 1):
+        awning(s, q * 4.1, 2.8, 5.4, 'FabricRed', 'FabricCream', 1.2)
+    back(s, 15, 8.2, 18, 2, neon='NeonRed')
+    lamps(s, [(-4, 3), (0, 3), (4, 3), (-4, 11), (0, 11), (4, 11), (-4, 15), (3, 15)], 3.5)
+    out.append(s)
+    s = shell('Gym', 20, 17, 1, dict(wall='BrickPale', frame='Black', roof='curve', arch=.4, trim='StoneDark'), 23, height=4.6, floor='Parquet', inner='Wall5', parts=[(7, 8, 1.05)], doorw=2.4)
+    signboard(s, 'PALESTRA DEL CORSO', 3.75, 10, 'NeonRed', size=.72, h=.95)
+    for x in (-8.6, 8.6):
+        s.ball((x, 3.5, -.45), (.42, .5, .36), 'Red', 18, 12); s.cyl((x, 3.0, -.45), (x, 2.8, -.45), .3, 'White', n=16)
+    back(s, 20, 7.2, 17, 3, 4.6, 'NeonGreen')
+    lamps(s, [(-6, 3.5), (0, 3.5), (6, 3.5), (-6, 10), (0, 10), (6, 10), (-6, 14), (0, 14), (6, 14)], 4.4)
+    out.append(s)
+    s = shell('Club', 20, 22, 1, dict(wall='Purple', frame='Gold', roof='flat', base='MarbleDark', trim='StoneDark'), 24, height=4.8, floor='MarbleDark', inner='Black', parts=[(8, 8, 1.05)], doorw=2.4)
+    signboard(s, 'CLUB LUNA ROSSA', 3.9, 10.4, 'NeonPink', size=.82, h=1.1)
+    s.cyl((0, 8.4, -.5), (0, 8.4, -.75), 1.6, 'NeonRed', n=40); s.cyl((.65, 8.65, -.5), (.65, 8.65, -.8), 1.35, 'Purple', n=40)
+    for x in (-9.4, 9.4):
+        for k in range(3):
+            s.box((x, 1.9 + k * 0, -.2 - k * .1), (.5 - k * .14, 3.6, .1), ['Black', 'NeonPink', 'NeonCyan'][k], .02)
+    s.box((0, .02, -2), (2.2, .03, 4), 'FeltRed')
+    for x in (-1.4, 1.4):
+        for z in (-3.7, -2.2, -.8):
+            s.lathe((x, 0, z), [(.18, 0), (.03, .06), (.03, .9), (.07, .95)], 'Gold', 12)
+        s.tube([(x, .86 - .14 * abs(m.sin(i * m.pi / 6)), -3.7 + i * .24) for i in range(13)], .022, 'Red', 6)
+    back(s, 20, 8.2, 22, 4, 4.8, 'NeonPink')
+    lamps(s, [(-6, 11), (0, 11), (6, 11), (-6, 15), (0, 15), (6, 15), (-6, 19), (6, 19)], 4.6)
+    out.append(s)
+    out.append(palace())
+    return out
+
+
+PALACE = dict(w=30, d=24, h=4.6, x=13.1, z0=5, z1=11.9)
+
+
+def palace():
+    """Il casino' dei giocatori: tre piani percorribili, scale vere, insegna col nome scelto."""
+    M = Mesh('Palace')
+    w, d, h, sx, z0, z1 = (PALACE[k] for k in ('w', 'd', 'h', 'x', 'z0', 'z1'))
+    rng = random.Random(3)
+    for k in range(3):
+        with M.at(0, k * h, 0):
+            holes = [(0, 0, 3.6, 3, 0)] if k == 0 else [(0, .7, 4.2, 3.1, .35)]
+            holes += [(x, .7, 2.6, 3.1, .35) for x in (-12.2, -8.4, -4.6, 4.6, 8.4, 12.2)]
+            wall(M, w, h, holes, 'Wall9', .34)
+            for cx, y0, hw, hh, _ in holes[1 if k == 0 else 0:]:
+                M.box((cx, y0 + hh / 2, .18), (hw, hh, .02), 'Pane')
+                for q in (-1, 0, 1):
+                    M.box((cx + q * hw / 2, y0 + hh / 2, .16), (.08, hh, .12), 'Gold', .01)
+                M.box((cx, y0 + 2.2, .16), (hw, .07, .12), 'Gold', .01)
+                M.box((cx, y0 - .08, -.05), (hw + .3, .14, .4), 'Marble', .03)
+            for s in (-1, 1):
+                M.box((s * (w / 2 - .14), h / 2, d / 2), (.28, h, d), 'Wall9')
+                M.box((s * (w / 2 - .31), h / 2, d / 2), (.06, h - .3, d - .6), 'HallWall5')
+                M.box((s * (w / 2 - .36), .5, d / 2), (.05, 1, d - .8), 'MarbleDark', .01)
+                M.box((s * (w / 2 - .4), h - .5, d / 2), (.06, .07, d - 1), 'NeonGold')
+            M.box((0, h / 2, d - .14), (w, h, .28), 'Wall9')
+            M.box((0, h / 2, d - .31), (w - .6, h - .3, .06), 'HallWall5')
+            M.box((0, h - .5, d - .4), (w - 1, .07, .06), 'NeonGold')
+            M.box((0, h - .02, -.12), (w + .3, .3, .4), 'Marble', .06)
+            M.box((0, h - .26, -.2), (w, .06, .06), 'NeonGold')
+            for x in (-14.4, -10.3, -6.5, -2.7, 2.7, 6.5, 10.3, 14.4):
+                M.cyl((x, .1, -.3), (x, h - .2, -.3), .2, 'Marble', .17, 16)
+                M.lathe((x, h - .5, -.3), [(.18, 0), (.32, .22), (.34, .3)], 'Gold', 16)
+                M.lathe((x, 0, -.3), [(.32, 0), (.3, .14), (.2, .22)], 'Gold', 16)
+        for x, z in ((-7, 7), (0, 7), (7, 7), (-7, 16), (0, 16), (7, 16)):
+            M.lathe((x, k * h + h - .42, z), [(.55, 0), (.5, .16), (.1, .2)], 'Gold', 18); M.ball((x, k * h + h - .42, z), (.42, .1, .42), 'Bulb', 16, 6)
+    M.box((0, .02, d / 2), (w - .4, .05, d - .4), 'Marble')
+    M.box((0, .05, d / 2 - 2), (3.4, .03, d - 8), 'FeltRed')
+    M.box((0, 3 * h - .1, d / 2), (w - .3, .2, d - .3), 'White')
+    # solai con il vano scala
+    for k, s in ((1, 1), (2, -1)):
+        y = k * h
+        hole = (sx - 1.35, z0 + 1.5, w / 2 - .3, z1)
+        rest = [(-(w / 2 - .3), .3, w / 2 - .3, hole[1]), (-(w / 2 - .3), hole[3], w / 2 - .3, d - .3), (-(w / 2 - .3), hole[1], hole[0], hole[3])]
+        for a, c, b, e in rest:
+            if s < 0:
+                a, b = -b, -a
+            M.box(((a + b) / 2, y - .15, (c + e) / 2), (b - a, .24, e - c), 'White')
+            M.box(((a + b) / 2, y - .02, (c + e) / 2), (b - a, .04, e - c), 'HallFloor5')
+            M.solid(((a + b) / 2, y - .13, (c + e) / 2), (b - a, .26, e - c))
+        # rampa
+        n = 23
+        for i in range(n):
+            t, r = (i + 1) * h / n, (z1 - z0) / n
+            z = z0 + (i + .5) * r
+            M.box((s * sx, y - h + t - .06, z), (2.4, .12, r + .03), 'Marble', .01)
+            M.box((s * sx, y - h + t + .004, z), (1.6, .012, r + .03), 'FeltRed')
+            M.box((s * sx, y - h + t - .03, z - r / 2 - .01), (2.4, .03, .02), 'Gold')
+            M.solid((s * sx, y - h + t / 2, z), (2.5, t, r))
+        for x in (-1.2, 1.2):
+            M.cyl((s * sx + x, y - h + .95, z0 + .1), (s * sx + x, y + .95, z1), .045, 'Gold', n=9)
+            for i in range(0, n, 3):
+                t = (i + 1) * h / n
+                M.cyl((s * sx + x, y - h + t, z0 + (i + .5) * (z1 - z0) / n), (s * sx + x, y - h + t + .85, z0 + (i + .5) * (z1 - z0) / n), .022, 'Gold', n=6)
+        x = s * (sx - 1.4)
+        M.box((x, y + .5, (hole[1] + z1) / 2), (.08, .95, z1 - hole[1]), 'Pane'); M.cyl((x, y + 1, hole[1]), (x, y + 1, z1), .045, 'Gold', n=9)
+        M.solid((x, y + .55, (hole[1] + z1) / 2), (.14, 1.1, z1 - hole[1]))
+        M.cyl((x, y + 1, hole[1]), (s * (w / 2 - .35), y + 1, hole[1]), .045, 'Gold', n=9); M.box((s * sx, y + .5, hole[1]), (2.6, .95, .08), 'Pane')
+        M.solid((s * sx, y + .55, hole[1]), (3, 1.1, .14))
+    # involucro
+    for s in (-1, 1):
+        M.solid((s * (w / 2 - .17), 1.5 * h, d / 2), (.36, 3 * h, d))
+        M.solid((s * (w / 4 + .9), 1.5 * h, .17), (w / 2 - 1.8, 3 * h, .36))
+    M.solid((0, 1.5 * h, d - .17), (w, 3 * h, .36)); M.solid((0, 1.5 * h + 1.5, .17), (3.6, 3 * h - 3, .36))
+    M.solid((0, 3 * h + .3, d / 2), (w, .8, d))
+    # attico, dadi giganti, portale
+    y = 3 * h
+    M.box((0, y + .2, d / 2), (w + .5, .4, d + .5), 'Marble', .08)
+    for s in (-1, 1):
+        for q in range(9):
+            M.cyl((s * (w / 2), y + .4, 1 + q * 2.75), (s * (w / 2), y + 1.2, 1 + q * 2.75), .05, 'Gold', n=6)
+        M.cyl((s * w / 2, y + 1.2, 0), (s * w / 2, y + 1.2, d), .05, 'Gold', n=6)
+        with M.at(s * 9, y + 2.6, 9, s * 28):
+            M.box((0, 0, 0), (4, 4, 4), 'Red' if s > 0 else 'White', .5)
+            c = 'White' if s > 0 else 'Black'
+            for a, b in ((-1, -1), (1, 1), (0, 0), (-1, 1), (1, -1)):
+                M.ball((a * 1.05, b * 1.05, -2.0), (.36, .36, .07), c, 14, 6)
+            for b in (-1, 0, 1):
+                M.ball((-2.0 * 1, b * 1.0, -b * 1.0), (.07, .36, .36), c, 14, 6); M.ball((2.0, b * 1.0, b), (.07, .36, .36), c, 14, 6)
+    M.lathe((0, y + .4, 12), [(5.2, 0), (5.3, .4), (5, 1.2), (4.1, 3), (2.4, 4.5), (.3, 5.2), (.12, 6.4)], 'Gold', 44)
+    M.lathe((0, y + .35, 12), [(5.5, 0), (5.5, .5), (5.2, .5)], 'Marble', 44)
+    M.box((0, y + 1.75, -.35), (15.5, 2.5, .35), 'Black', .1)
+    for q in (.42, 3.08):
+        M.cyl((-7.8, y + q, -.55), (7.8, y + q, -.55), .06, 'NeonGold', n=8)
+    for i in range(26):
+        for q in (.6, 2.9):
+            M.ball((-7.5 + i * .6, y + q, -.55), .07, 'Bulb', 7, 5)
+    M.prism([(-3.4, -4.2), (3.4, -4.2), (4, -.2), (-4, -.2)], 3.3, 3.7, 'Red')
+    M.prism([(-3.5, -4.3), (3.5, -4.3), (4.1, -.2), (-4.1, -.2)], 3.68, 3.78, 'Gold')
+    for i in range(9):
+        M.ball((-3.2 + i * .8, 3.27, -4.15), .08, 'Bulb', 7, 5)
+    for s in (-1, 1):
+        M.cyl((s * 3, 0, -3.9), (s * 3, 3.3, -3.9), .16, 'Gold', n=14); M.solid((s * 3, 1.6, -3.9), (.36, 3.2, .36))
+    M.box((0, .03, -2.4), (3, .04, 4.6), 'FeltRed')
+    return M
+
+
+def letters():
+    """Alfabeto per l'insegna: un oggetto per carattere, base a y=0."""
+    out = []
+    for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789':
+        M = Mesh('L_' + c)
+        M.text(c, (0, 0, 0), 1.9, 'NeonGold', .16)
+        out.append(M)
+    return out
+
+
+def locali():
+    out = venues()
     for name, w, d, fl, st, title, neon, floor, inner, seed in (
             ('Market', 10, 10, 2, dict(wall='Wall6', frame='Green', roof='flat'), 'MINIMARKET', 'NeonGreen', 'Tiles', 'Wall9', 7),
             ('Cafe', 10.5, 10, 2, dict(wall='Wall0', frame='FrameBrown', roof='hip', shutters='FrameBrown', balcony=True), 'CAFFÈ LUNA', 'Bulb', 'Parquet', 'Wall2', 8),

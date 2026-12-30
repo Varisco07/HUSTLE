@@ -12,7 +12,7 @@ from kit import to_blender
 P = surfaces.P
 OUT = P / 'Tools/Blender/Previews/City'
 VIEWS = {  # occhio, mira, campo, sole/notte
-    'banco': ((0, 1.39, -1.1), (0, 1.17, -.1), 55, 0), 'aerea': ((-95, 74, -70), (4, 0, 34), 50, 0), 'vicolo': ((-1.2, 1.75, -8.6), (.4, 2.9, 12), 64, 0),
+    'banco': ((0, 1.39, -1.1), (0, 1.17, -.1), 55, 0), 'aerea': ((-95, 74, -70), (4, 0, 34), 50, 0), 'porto': ((226, 9, 60), (276, 2, 24), 62, 0), 'riva': ((214, 7, 190), (276, 7, 238), 62, 0), 'colle': ((4, 3.4, 226), (24, 6, 262), 66, 0), 'palace': ((293, 5, 212), (293, 7.6, 246), 60, 1), 'strada': ((130, 2.6, 21), (232, 4, 24), 58, 0), 'lago': ((70, 26, 20), (190, 0, 140), 62, 0), 'palace1': ((281, 6.4, 262), (302, 5.2, 246), 74, 0), 'officina': ((250, 1.75, 5.2), (259, .9, -1), 74, 0), 'vicolo': ((-1.2, 1.75, -8.6), (.4, 2.9, 12), 64, 0),
     'corso': ((-41, 1.75, 17), (0, 3, 25), 62, 0), 'royal': ((-5.6, 1.75, 50), (0, 7, 80), 60, 0),
     'parco': ((-9, 1.8, 58.5), (-24, 1.5, 50), 62, 0), 'caverna': ((0, 1.75, -40.5), (0, 1.3, -50), 70, 0),
     'covo': ((4.2, 1.75, -34.3), (0, 3, -40), 62, 0), 'fortuna': ((-1, 1.8, 22), (18, 3, 32), 62, 0),
@@ -95,9 +95,9 @@ if sys.argv[1] == 'assemble':
         put(i['m'], i['x'], i['y'], i['z'], i['r'], i.get('s', 1))
     for i in d['mounts']:
         if i['model']:
-            put(i['model'], i['x'], i['y'], i['z'], i['r'])
+            put(i['model'], i['x'], i['y'] + (4.3 if i['model'] == 'Chandelier' else 0), i['z'], i['r'])
     for i, l in enumerate(d['loops']):
-        for k, n in enumerate(('CarSedan', 'CarTaxi', 'CarSport', 'Bus')):
+        for k, n in enumerate(('CarSedan', 'CarTaxi', 'CarSport', 'CarClassic')[:4 if i in (8, 9) else 2]):
             a, b = l['p'][(k * 37 + i * 11) % len(l['p'])], l['p'][(k * 37 + i * 11 + 1) % len(l['p'])]
             put(n, a['x'], 0, a['z'], m.degrees(m.atan2(b['x'] - a['x'], b['z'] - a['z'])))
     # moduli del vicolo gia' in scena

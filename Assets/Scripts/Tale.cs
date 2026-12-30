@@ -2,40 +2,74 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace Hustle {
-/// <summary>Una tappa della storia: chi scrive, cosa dice, cosa serve per chiuderla.</summary>
+/// <summary>Una tappa della storia o una secondaria: chi scrive, cosa dice, cosa serve per chiuderla.</summary>
 public sealed class Mission {
- public string Who,Title,Task,Text,Place;
+ public string Who,Title,Task,Text,Place,Gift;
  public int Reward,Need=1;
- public Func<Sim,int> Count;
+ public Func<Sim,int> Count;public Func<Sim,bool> When;
  public int Progress(Sim s)=>Math.Min(Need,Math.Max(0,Count(s)));
  public bool Met(Sim s)=>Count(s)>=Need;
 }
-/// <summary>Storia principale, dalla grotta al Royal. Le condizioni leggono solo lo stato comune.</summary>
+/// <summary>Storia principale, dalla grotta al Palace, e lavoretti secondari. Le condizioni leggono solo lo stato comune.</summary>
 public static class Tale {
  static int Yes(bool b)=>b?1:0;
  static Mission M(string who,string title,string task,string place,int reward,int need,Func<Sim,int> count,string text)=>
   new Mission{Who=who,Title=title,Task=task,Place=place,Reward=reward,Need=need,Count=count,Text=text};
+ static Mission X(string who,string title,string task,string place,int reward,int need,Func<Sim,int> count,Func<Sim,bool> when=null)=>
+  new Mission{Who=who,Title=title,Task=task,Place=place,Reward=reward,Need=need,Count=count,When=when,Text=task};
+ static int Put(Sim s,string venue,params string[] goods)=>goods.Sum(g=>s.Number(Venues.Find(venue),g));
  public const string Rosa="Zia Rosa",Bruni="Ispettrice Bruni",Baron="Il Barone",Gino="Gino il Lesto",Nives="Nives";
  public static readonly Mission[] Missions={
   M(Rosa,"Dal fondo","Raccogli 5 lattine in giro","",10,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),
   M(Rosa,"Mani veloci","Tieni 3 mani ai tre bicchieri nel vicolo","alley",20,3,s=>s.Done("hand"),"Il tavolino di tuo zio è ancora nel vicolo. Mostra il dado, mescola, lasciali guardare. Più gente si ferma, più soldi girano. E ricorda: il banco sorride sempre."),
   M(Gino,"Il trucco","Vinci 4 mani in totale","alley",30,4,s=>s.Done("won"),"Ti ho visto lavorare, socio. Premi Q al momento giusto e il dado cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente."),
+  M(Rosa,"Un filo col mondo","Riscatta il telefono dello zio al banco dei pegni","pawn",10,1,s=>Yes(s.HasPhone),"Il telefono di tuo zio è ancora al banco dei pegni. Venticinque dollari e torna in famiglia. Dentro ci sono i numeri di mezza città, e l'altra metà gli deve dei soldi."),
   M(Rosa,"Una notte asciutta","Dormi nella caverna","cave",15,1,s=>s.Done("slept"),"Torna a dormire quando fa buio. Chi lavora stanco si fa beccare. Col sonno si calma anche la voce che gira su di te."),
-  M(Gino,"Ferri del mestiere","Compra il piede di porco al banco dei pegni","pawn",0,1,s=>s.Held("crowbar"),"Vuoi crescere? Passa dal banco dei pegni e chiedi di vedere cosa tiene sotto il bancone. Di' che ti manda Gino. Anzi, no: non dirlo."),
-  M(Gino,"Spesa notturna","Svaligia il minimarket dopo la chiusura","market",40,1,s=>s.Done("rob"),"Il minimarket chiude alle otto. Dopo quell'ora la serratura è più un consiglio che un divieto. La merce portala ai pegni, non tenerla in tasca."),
-  M(Rosa,"Panni puliti","Compra la lavanderia","laundry",80,1,s=>Yes(s.Has("laundry")),"La vecchia lavanderia sul Corso è in vendita. Davanti le vecchiette fanno il bucato, dietro… dietro c'è una porta. Tuo zio la chiamava il suo piano pensione."),
-  M(Bruni,"Occhi addosso","Offri un caffè a te stesso e fai calare la tensione","cafe",20,1,s=>s.Done("coffee"),"Sono l'ispettrice Bruni. In quel vicolo passa troppa gente contenta quando arriva e troppo poca quando se ne va. La tengo d'occhio. Si rilassi, beva un caffè. Io ne bevo sei."),
-  M(Rosa,"La porta sul retro","Apri la sala clandestina","laundry",150,1,s=>Yes(s.Has("backroom")),"È ora di aprire quella porta. Rende bene, ma fa rumore. Se il sospetto sale troppo Bruni entra senza bussare, e non per fare il bucato."),
+  M(Rosa,"Panni puliti","Compra la lavanderia","laundry",100,1,s=>Yes(s.Has("laundry")),"La vecchia lavanderia sul Corso è in vendita. Davanti le vecchiette fanno il bucato, dietro… dietro c'è uno sgabuzzino. Tuo zio diceva che ogni impero comincia da uno sgabuzzino."),
+  M(Bruni,"Occhi addosso","Bevi un caffè e fai calare la tensione","cafe",20,1,s=>s.Done("coffee"),"Sono l'ispettrice Bruni. In quel vicolo passa troppa gente contenta quando arriva e troppo poca quando se ne va. La tengo d'occhio. Si rilassi, beva un caffè. Io ne bevo sei."),
+  M(Nives,"La porta sul retro","Apri il retro della lavanderia e mettici 2 slot","laundry",200,3,s=>Yes(s.Back(Venues.All[0]))+Math.Min(2,Put(s,"laundry","slot")),"Ciao, sono Nives. Facevo la croupier al Royal, finché il Barone ha deciso che sorridevo troppo ai clienti. Il tuo retro è minuscolo: due slot e una tenda. Ma le slot non dormono, non mangiano e non chiedono ferie."),
+  M(Nives,"Qualcuno che comandi","Assumi un manager per la lavanderia","laundry",120,1,s=>s.Hired("Manager"),"Senza qualcuno che apra, chiuda e conti i gettoni, metà dell'incasso evapora. Un manager vuole la sua paga ogni giorno. Pagalo sempre: chi non viene pagato se ne va, e parla."),
   M(Baron,"Un invito","Vinci una puntata al Royal","royal",100,1,s=>s.Done("luck"),"Il nipote di quel gran perdente, in città? Che tenerezza. Venga al Royal, le offro da bere. Suo zio si sedeva sempre allo stesso tavolo. Glielo tengo caldo."),
-  M(Nives,"La Sala Fortuna","Compra Sala Fortuna","fortuna",300,1,s=>Yes(s.Has("fortuna")),"Ciao, sono Nives. Facevo la croupier al Royal, finché il Barone ha deciso che sorridevo troppo ai clienti. La sala sul Corso è vuota: compratela, e io vi insegno il resto."),
-  M(Nives,"Luci accese","Metti almeno 5 macchine o tavoli in sala","fortuna",250,5,s=>new[]{"slot","blackjack","roulette","baccarat"}.Sum(s.Number),"Una sala vuota è solo una stanza triste. Apri il telefono, c'è il catalogo: slot lungo i muri, tavoli al centro. Consegna in giornata, montaggio compreso."),
-  M(Nives,"Gente giusta","Assumi 3 dipendenti","fortuna",250,3,s=>s.Staff.Count,"I tavoli non si dirigono da soli. Un croupier per tavolo, un manager che li tenga svegli e qualcuno grosso alla porta. Leggi bene i difetti: uno che ruba costa più di uno lento."),
-  M(Nives,"Con stile","Arreda la sala con 4 pezzi e scegli un tema","fortuna",300,5,s=>Math.Min(4,Sim.Charm.Keys.Sum(s.Number))+Yes(s.Done("theme")>0),"Adesso le palme, i lampadari, i colori. La gente perde volentieri solo dove si sente ricca."),
-  M(Gino,"Vetro sottile","Svaligia la gioielleria","jewel",400,1,s=>s.Done("jewel"),"È il colpo della vita, socio. Di notte, col tagliavetro, senza fretta. Poi basta così, te lo giuro. Lo dico ogni volta."),
-  M(Baron,"Il conto","Arriva a 40.000 dollari in cassa","fortuna",0,40000,s=>s.Cash,"Complimenti, la sua saletta mi ha portato via metà dei tavoli. Facciamola finita: quarantamila dollari sul tavolo di suo zio. Se li ha, il Royal ha trovato il suo erede. Se non li ha, si rifà una vita con le lattine."),
-  M(Rosa,"Siete il banco","Prendi la Sprint GT e fai un giro in città","cars",1000,1,s=>Yes(s.Has("CarSport")),"Tuo zio piangerebbe. Di gioia, credo, con lui non si capiva mai. Ora fatti un giro con una macchina come si deve e suona sotto le finestre del Barone. Da parte mia."),
-  M(Nives,"Oltre il Corso","Prendi il controllo di 2 quartieri","fortuna",2000,2,s=>s.Held3(),"La sala va da sola, ormai. Ma la città è grande e il Barone ne tiene ancora metà. Apri il telefono, guarda la mappa dei quartieri: si comincia dal mercato e si finisce in collina."),
-  M(Bruni,"Resa dei conti","Batti un agente in borghese con le tue mani","alley",1500,1,s=>s.Done("cop"),"Metto i miei agenti migliori davanti al suo tavolino. Se riesce a ingannare anche loro, straccio il fascicolo e le offro io il caffè. Il settimo della giornata."),
-  M(Baron,"L'ultima mano","Controlla tutti e sei i quartieri","royal",25000,6,s=>s.Held3(),"Ha preso il mercato, il porto, persino la collina dove sono nato. Resta solo il mio tavolo. Venga, si sieda dalla parte giusta. Suo zio non ha mai capito che non era questione di fortuna: era questione di chi teneva le carte.")};
+  M(Rosa,"Oltre il borgo","Compra l'officina a Porto Ruggine","garage",250,1,s=>Yes(s.Has("garage")),"A Porto Ruggine, dall'altra parte dei campi, vendono un'officina. Segui il Corso verso est, o prendi il bus. Dietro il ponte sollevatore c'è un capannone vuoto. Vuoto per ora."),
+  M(Nives,"Il primo tavolo","Metti un tavolo da blackjack nel retro dell'officina","garage",250,1,s=>Put(s,"garage","blackjack"),"Adesso si gioca sul serio. Un tavolo verde, un mazzo nuovo e una lampada bassa. Il croupier? Guardati allo specchio."),
+  M(Nives,"Dirigi tu","Fai il croupier per 5 mani","garage",300,5,s=>s.Done("dealt"),"All'inizio i croupier siete voi. Tu e i tuoi soci, uno per tavolo. Impara a dare le carte prima di pagare qualcuno che lo faccia per te."),
+  M(Nives,"Mani in affitto","Assumi un croupier e un bodyguard","",300,2,s=>Math.Min(1,s.Hired("Croupier"))+Math.Min(1,s.Hired("Bodyguard")),"Non puoi stare a tutti i tavoli. Un croupier tiene un tavolo solo, un bodyguard mette fuori gli ubriachi al posto tuo. E un palo sente arrivare Bruni prima che bussi."),
+  M(Bruni,"Troppa gente","Fai scendere il sospetto sotto il 20%","",150,1,s=>Yes(s.Heat<.2f),"Un'officina con quaranta clienti e nessuna macchina. Curioso. Quando il sospetto sale io busso: potrà pagare, chiudere qualche giorno o provare a nascondere tutto. Ci pensi prima."),
+  M(Rosa,"Profumo di basilico","Compra la pizzeria a Collefiore","pizzeria",500,1,s=>Yes(s.Has("pizzeria")),"A Collefiore, sulla strada nord, il vecchio Alfio vende la pizzeria. La gente di collina ha soldi, noia e fame. In quest'ordine."),
+  M(Nives,"Palati fini","Apri il retro della pizzeria con un tavolo da baccarat e il bar","pizzeria",600,3,s=>Yes(s.Back(Venues.All[2]))+Math.Min(1,Put(s,"pizzeria","baccarat"))+Math.Min(1,Put(s,"pizzeria","bar")),"I clienti di Collefiore non tirano leve. Vogliono una sala privata, il baccarat e un bicchiere con lo stelo lungo."),
+  M(Gino,"Trasloco","Compra il furgone e scarica 2 casse in un locale","cars",500,3,s=>Yes(s.Has("Van"))+Math.Min(2,s.Done("unload")),"Socio, pagare la consegna è da signori. Con un furgone ritiri al magazzino del porto a prezzo da grossista e sposti le slot da un locale all'altro. Dietro ci stanno sei casse. E io, se serve."),
+  M(Rosa,"Guantoni e tappeti","Compra la palestra a Borgo Grotta","gym",800,1,s=>Yes(s.Has("gym")),"La palestra sul Corso dove tuo zio prendeva pugni il giovedì. Sotto il ring c'è una sala grande come una chiesa. Lui ci pregava spesso, a modo suo."),
+  M(Nives,"Dadi e palline","Metti dadi e roulette nella sala della palestra","gym",900,2,s=>Math.Min(1,Put(s,"gym","dice"))+Math.Min(1,Put(s,"gym","roulette")),"I dadi fanno rumore, la roulette fa silenzio. Servono tutti e due: chi grida attira gente, chi trattiene il fiato la fa restare."),
+  M(Bruni,"Resa dei conti","Batti un agente in borghese con le tue mani","alley",1500,1,s=>s.Done("cop"),"Metto i miei agenti migliori davanti al suo tavolino. Se riesce a ingannare anche loro, le offro io il caffè. Il settimo della giornata."),
+  M(Nives,"Luna Rossa","Compra il club a Riva d'Oro","club",2000,1,s=>Yes(s.Has("club")),"Riva d'Oro, lungolago. Il Club Luna Rossa è in vendita perché il proprietario deve dei soldi al Barone. Prendiamoglielo sotto il naso."),
+  M(Nives,"Gira la fortuna","Apri il privé e monta la ruota della fortuna","club",2500,2,s=>Yes(s.Back(Venues.All[4]))+Math.Min(1,Put(s,"club","wheel")),"Quando gira quella ruota si gira tutta la sala. Il Barone la voleva per il Royal. Peccato."),
+  M(Baron,"Il terreno sul lago","Compra il Fortuna Palace","palace",5000,1,s=>Yes(s.Has("palace")),"Tre piani, vista lago, licenza vera. Lo costruivo per me. Ma lei mi ha svuotato i tavoli e il cantiere costa. Centoquarantamila dollari e non se ne parla più. Suo zio sarebbe insopportabile."),
+  M(Nives,"Tre piani di luci","Arreda il Palace con 15 pezzi","palace",6000,15,s=>Venues.Goods.Keys.Sum(g=>s.Number(Venues.All[5],g)),"A terra le slot e la ruota, al primo i tavoli, al secondo il poker e il lago. Scegli i colori, il nome sull'insegna, tutto. Niente più tende, niente più retri."),
+  M(Nives,"La squadra","Fai lavorare 8 persone al Palace","palace",8000,8,s=>s.Staff.Count(w=>w.Place=="palace"),"Un posto così non si tiene in piedi in due. Croupier, manager, bodyguard: spostali dagli altri locali o assumine di nuovi. E dai un giorno libero a me."),
+  M(Baron,"L'ultima mano","Prendi il controllo di 3 quartieri","palace",25000,3,s=>s.Held3(),"Ha la gente, ha il lago, ha persino i miei croupier. Prenda anche i quartieri e la finiamo qui. Suo zio non ha mai capito che non era questione di fortuna: era questione di chi teneva le carte.")};
+ /// <summary>Secondarie: compaiono quando hanno senso, al massimo tre alla volta.</summary>
+ public static readonly Mission[] Sides={
+  X(Rosa,"Vuoto a rendere","Raccogli 15 lattine","",25,15,s=>s.Done("can")),
+  X(Gino,"Due assi e quattro ruote","Compra lo skateboard al banco dei pegni","pawn",20,1,s=>Yes(s.Has("skate")),s=>s.HasPhone),
+  X(Rosa,"Gambe buone","Completa una consegna","",40,1,s=>s.Done("job"),s=>s.HasPhone),
+  X(Gino,"Serie fortunata","Vinci 3 mani di fila","alley",60,1,s=>s.Done("streak3")),
+  X(Rosa,"Un letto vero","Compra il letto per la caverna","cave",60,1,s=>Yes(s.Has("bed1")),s=>s.HasPhone),
+  X(Gino,"Ferri del mestiere","Compra il piede di porco ai pegni","pawn",30,1,s=>s.Held("crowbar"),s=>s.HasPhone),
+  X(Gino,"Spesa notturna","Svaligia il minimarket dopo la chiusura","market",80,1,s=>s.Done("rob"),s=>s.Held("crowbar")>0),
+  X(Rosa,"Turista","Visita le quattro cittadine","",120,4,s=>s.Done("t_borgo")+s.Done("t_porto")+s.Done("t_colle")+s.Done("t_riva"),s=>s.HasPhone),
+  X(Gino,"Due ruote","Compra il motorino da Auto Sprint","cars",80,1,s=>Yes(s.Has("Scooter")),s=>s.Has("laundry")),
+  X(Nives,"Sorrisi","Incassa $300 dai curiosi","alley",90,300,s=>s.Done("side"),s=>s.Done("won")>6),
+  X(Nives,"Fuori di qui","Butta fuori un cliente molesto","",120,1,s=>s.Done("bounce"),s=>s.Back(Venues.All[0])),
+  X(Rosa,"A quattro ruote","Compra la tua prima auto","cars",150,1,s=>Yes(s.Car),s=>s.Has("Scooter")),
+  X(Gino,"Dove la porto?","Completa 3 corse in taxi","",200,3,s=>s.Done("taxi"),s=>s.Car),
+  X(Nives,"Un tocco di stile","Cambia i colori di un retro","",120,1,s=>s.Done("theme"),s=>s.Back(Venues.All[0])),
+  X(Gino,"Prestigio","Nascondi tutto durante una visita della polizia","",400,1,s=>s.Done("hidden"),s=>s.Done("raid")>0),
+  X(Rosa,"Alza la voce","Assumi un palo","",150,1,s=>s.Hired("Palo"),s=>s.Has("garage")),
+  X(Gino,"Vetro sottile","Svaligia la gioielleria","jewel",500,1,s=>s.Done("jewel"),s=>s.Done("rob")>1),
+  X(Nives,"Banco pieno","Dirigi 25 mani da croupier","",600,25,s=>s.Done("dealt"),s=>s.Done("dealt")>4),
+  X(Gino,"Magazziniere","Sposta 10 casse col furgone","depot",900,10,s=>s.Done("unload"),s=>s.Has("Van")),
+  X(Nives,"Il nome sull'insegna","Scegli il nome del tuo casinò","palace",1500,1,s=>s.Done("name"),s=>s.Has("palace")),
+  X(Rosa,"Come un signore","Compra la Sprint GT","cars",1500,1,s=>Yes(s.Has("CarSport")),s=>s.Has("gym")),
+  X(Baron,"Tutto il tavolo","Controlla tutti e sei i quartieri","palace",60000,6,s=>s.Held3(),s=>s.Current==null)};
 }
 }

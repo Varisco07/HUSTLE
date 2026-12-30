@@ -111,7 +111,58 @@ def crown():
     return M
 
 
-THINGS = ['SlotMachine', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport']
+THINGS = ['SlotMachine', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport']
+
+
+def telefono():
+    M = Mesh('phone')
+    M.box((0, .95, 0), (.95, 1.8, .13), 'Black', .1); M.box((0, .95, -.07), (.84, 1.66, .02), 'Blue', .03)
+    for i in range(3):
+        for j in range(4):
+            M.box((-.27 + i * .27, .45 + j * .3, -.09), (.19, .19, .02), ['Red', 'Yellow', 'Green', 'Orange', 'Cream'][(i + j * 2) % 5], .03)
+    M.box((0, 1.68, -.085), (.3, .06, .02), 'Black', .02)
+    return M
+
+
+# ritratti: (nome, pelle, capelli, tinta, sopra, sotto, stile, accessorio, baffi/barba, donna, fondo della camicia, cappello)
+FACES = [('rosa', 2, 4, 'B9AFA4', 'C2436A', '4A3A30', 0, 1, 0, 1, 'EFE8DE', '26252B'), ('gino', 0, 11, '4A2E20', '5B3826', '4A3A30', 7, 5, 1, 0, 'C8B08C', '6A4A34'), ('bruni', 3, 22, '4A2E20', '27325C', '27325C', 14, 0, 0, 1, 'EFE8DE', '26252B'),
+         ('nives', 4, 3, '231F22', '26252B', '26252B', 12, 0, 0, 1, 'EFE8DE', '26252B'), ('barone', 0, 7, '4A2E20', 'EFE6D8', 'EFE6D8', 2, 5, 1, 0, '26252B', 'EFE6D8'),
+         ('croupier0', 2, 2, '231F22', '26252B', '26252B', 12, 0, 0, 0, 'EFE8DE', '26252B'), ('croupier1', 5, 9, '231F22', '7A2230', '26252B', 12, 0, 0, 1, 'EFE8DE', '26252B'), ('bodyguard0', 0, 6, '231F22', '26252B', '26252B', 2, 2, 0, 0, 'EFE8DE', '26252B'), ('bodyguard1', 3, 4, '4A2E20', '26252B', '26252B', 2, 2, 0, 1, 'EFE8DE', '26252B'),
+         ('manager0', 4, 2, '8A5230', '2B2D38', '26252B', 2, 1, 0, 0, 'EFE8DE', '26252B'), ('manager1', 2, 18, 'D9A95C', '5B3826', '26252B', 2, 1, 0, 1, 'EFE8DE', '26252B'), ('palo0', 1, 15, '231F22', '26252B', '26252B', 0, 0, 0, 0, 'EFE8DE', '26252B'), ('palo1', 6, 15, '8E3B2A', '26252B', '26252B', 0, 0, 0, 1, 'EFE8DE', '26252B')]
+
+
+def portraits(out):
+    import people
+    from mathutils import Matrix
+    s = bpy.context.scene
+    for name, skin, hair, shade, top, pants, style, extra, face, girl, under, hat in FACES:
+        preview.clear()
+        ex = {o.name: o for o in people.extras(lambda n: bpy.data.materials.get(n) or bpy.data.materials.new(n))} if not portraits.kit else portraits.kit
+        col = dict(people.FIXED, Skin=people.SKINS[skin], Lip=['C97E52', '8F5334', 'D79A70', 'A5683F', 'DDA680', '55301F', 'E0B498', '74452B'][skin], Hair=shade, Cloth=top, Lapel=top, Pants=pants, Skirt=pants, Under=under, Trim=hat if hair == 11 else '26252B', Hat=hat, Shoe='1E1C20', Stripe='EFE8DE')
+        T, up, fo = people.parts(style, extra, hair, face)
+        use = [(n, 0, 1) for n in T + ['Face', 'Pupils', 'Brow-1', 'Brow1', people.HAIRPART[hair]] + (['LipsF', 'Lashes'] if girl else ['Mouth']) + {1: ['Glasses'], 2: ['Shades'], 5: ['Cigar']}.get(extra, []) + {1: ['Moustache'], 2: ['Beard']}.get(face, [])] + [(n, d * .235, d * (1 if n == up else -1)) for d in (-1, 1) for n in (up, fo)]
+        keep = []
+        for n, dx, mir in use:
+            q = ex[n]
+            q = q.copy(); q.data = q.data.copy()
+            s.collection.objects.link(q)
+            q.matrix_world = Matrix.Translation((-dx, 0, 0)) @ Matrix.Diagonal((mir, 1, 1, 1)) @ ex[n].matrix_world
+            if girl and n[:4] == 'Brow':
+                q.matrix_world = Matrix.Translation((0, 0, 1.585)) @ Matrix.Diagonal((.94, 1, .62, 1)) @ Matrix.Translation((0, 0, -1.572)) @ q.matrix_world
+            for i, mt in enumerate(q.data.materials):
+                h = col.get(mt.name.split('.')[0], 'FF00FF')
+                surfaces.MATS['X' + h] = (h, None, 1, .25, 0, 0)
+                q.data.materials[i] = surfaces.blender('X' + h)
+            keep.append(q)
+        for o in ex.values():
+            o.hide_render = True
+        preview.stage((38, 160), 3.2, (.85, .85, .95), 1.0, 18, (192, 192))
+        s.render.film_transparent = True
+        preview.shot(out / f'face_{name}.png', (-.5, 1.56, 2.6), (0, 1.47, 0), 19 if hair not in (7, 22) else 21)
+        surfaces.icon_meta(out / f'face_{name}.png')
+
+
+portraits.kit = None
 
 
 def thing(name):
@@ -122,7 +173,7 @@ def thing(name):
 def render(out):
     out.mkdir(parents=True, exist_ok=True)
     s = bpy.context.scene
-    for f, yaw in ((cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10)):
+    for f, yaw in ((cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10), (telefono, -18)):
         preview.clear()
         M = f()
         o = M.build(surfaces.blender)
@@ -134,19 +185,20 @@ def render(out):
         r = max(max(ys) - c, max(abs(p[0]) for p in M.v), .8)
         preview.shot(out / f'{f.__name__}.png', (0, c + r * (4.6 if f is news else 1.7), -r * (3.4 if f is news else 5.4)), (0, c, 0), 24)
         surfaces.icon_meta(out / f'{f.__name__}.png')
+    portraits(out)
     # miniature del catalogo: gli stessi modelli che compaiono in sala
     for n in THINGS:
         preview.clear()
         M = thing(n)
-        car = n.startswith('Car')
+        car = n.startswith('Car') or n == 'Van'
         M.build(surfaces.blender)
         if car:
             import props
-            k = {'CarCity': (.29, .74, 1.05, -1.05), 'CarClassic': (.34, .8, 1.42, -1.42), 'CarSport': (.34, .86, 1.35, -1.33)}[n]
+            k = {'CarCity': (.33, .76, 1.08, -1.08), 'CarClassic': (.42, .8, 1.16, -1.16), 'CarSport': (.36, .82, 1.2, -1.2), 'Van': (.37, .84, 1.42, -1.5)}[n]
             for i in range(4):
                 w = props.ALL['Wheel']().build(surfaces.blender)
                 preview.place(w, (i % 2 * 2 - 1) * k[1], k[0], k[2] if i < 2 else k[3])
-                w.scale = (1.05, k[0], k[0])
+                w.scale = (1.35, k[0], k[0])
         preview.stage((42, 35), 3.4, (.8, .85, .95), 1.1, 20, (256, 192))
         s.render.film_transparent = True
         v = M.v

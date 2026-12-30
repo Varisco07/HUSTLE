@@ -15,3 +15,6 @@ Partenza da $0. Un secondo reale vale un minuto. Clienti: Distratto, Curioso, At
 ## v0.5
 Storia: Zia Rosa affida al nipote la grotta e il tavolino dello zio, rovinato al Royal. Gino insegna i trucchi, l'ispettrice Bruni tiene d'occhio, Nives apre la sala, il Barone aspetta al varco. Testi e condizioni in Tale.cs.
 La folla punta di lato: ogni curioso ha il 45% di probabilità di seguire il cliente, altrimenti sceglie a caso. L'esposizione totale non supera mai la cassa. Arredi con bonus percentuale in Sim.Charm, quattro temi per la sala.
+
+## Scalata 0.7
+Tavolino, lavanderia (solo slot), officina (blackjack), pizzeria (baccarat), palestra (dadi, roulette), club (ruota), Palace (poker, tre piani). Ogni gradino chiede il retro del precedente. Prima si lavora di persona, poi si assume. Più clienti significa più incasso e più polizia. Mezzi: piedi, skateboard, motorino, auto, furgone.

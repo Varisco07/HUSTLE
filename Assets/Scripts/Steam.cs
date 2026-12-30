@@ -1,0 +1,71 @@
+#if UNITY_EDITOR||UNITY_STANDALONE
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+using Steamworks;
+using UnityEngine;
+namespace Hustle {
+/// <summary>Un compagno raggiunto tramite i relay di Steam: stesse righe di testo della rete locale.</summary>
+public sealed class SteamLine:Link {
+ public readonly CSteamID Peer;readonly Queue<string> inbox=new Queue<string>();bool closed;readonly StringBuilder half=new StringBuilder();
+ public SteamLine(CSteamID peer)=>Peer=peer;
+ public override bool Closed=>closed;
+ public override void Send(string line){
+  if(closed)return;var data=Encoding.UTF8.GetBytes(line.Replace("\n"," ")+"\n");var id=new SteamNetworkingIdentity();id.SetSteamID(Peer);var pin=GCHandle.Alloc(data,GCHandleType.Pinned);
+  try{var r=SteamNetworkingMessages.SendMessageToUser(ref id,pin.AddrOfPinnedObject(),(uint)data.Length,Constants.k_nSteamNetworkingSend_Reliable|Constants.k_nSteamNetworkingSend_AutoRestartBrokenSession,0);if(r==EResult.k_EResultNoConnection||r==EResult.k_EResultConnectFailed)closed=true;}finally{pin.Free();}
+ }
+ public void Receive(string text){foreach(char c in text){if(c=='\n'){if(inbox.Count<512)inbox.Enqueue(half.ToString());half.Clear();}else if(half.Length<Wire.Limit)half.Append(c);else{Dispose();return;}}}
+ public override string Take()=>inbox.Count>0?inbox.Dequeue():null;
+ public override void Dispose(){if(closed)return;closed=true;var id=new SteamNetworkingIdentity();id.SetSteamID(Peer);SteamNetworkingMessages.CloseSessionWithUser(ref id);}
+}
+/// <summary>Stanza Steam: crea, invita, entra. Senza Steam aperto resta spenta e si usa la rete locale.</summary>
+public sealed class Steam:IDisposable {
+ public struct Friend {public ulong Id;public string Name;public bool Playing;}
+ public bool On{get;private set;}
+ public string Problem{get;private set;}
+ /// <summary>Nuovo arrivato nella stanza ospitata, oppure collegamento all'host dopo un invito accettato.</summary>
+ public Action<Link> Arrived,Reached;public Action<string> Failed;public Action Leaving;
+ const string Tag="HUSTLE07";CSteamID room;bool owner;ulong wanted;
+ readonly Dictionary<ulong,SteamLine> lines=new Dictionary<ulong,SteamLine>();readonly IntPtr[] mail=new IntPtr[32];readonly List<IDisposable> hooks=new List<IDisposable>();readonly List<Friend> friends=new List<Friend>();float listed=-99;
+ public Steam(){
+  try{
+   var r=SteamAPI.InitEx(out string why);if(r!=ESteamAPIInitResult.k_ESteamAPIInitResult_OK){Problem="Apri Steam per invitare gli amici";Debug.Log("Steam non attivo: "+why);return;}
+   On=true;SteamNetworkingUtils.InitRelayNetworkAccess();
+   hooks.Add(Callback<LobbyCreated_t>.Create(e=>{if(e.m_eResult!=EResult.k_EResultOK){Failed?.Invoke("Steam non ha creato la stanza");return;}room=new CSteamID(e.m_ulSteamIDLobby);owner=true;SteamMatchmaking.SetLobbyData(room,"game",Tag);}));
+   hooks.Add(Callback<LobbyEnter_t>.Create(Entered));
+   hooks.Add(Callback<GameLobbyJoinRequested_t>.Create(e=>Join(e.m_steamIDLobby.m_SteamID)));
+   hooks.Add(Callback<LobbyChatUpdate_t>.Create(e=>{if(e.m_ulSteamIDLobby!=room.m_SteamID)return;bool gone=(e.m_rgfChatMemberStateChange&(uint)EChatMemberStateChange.k_EChatMemberStateChangeEntered)==0;if(gone&&lines.TryGetValue(e.m_ulSteamIDUserChanged,out var l)){l.Dispose();lines.Remove(e.m_ulSteamIDUserChanged);}}));
+   hooks.Add(Callback<SteamNetworkingMessagesSessionRequest_t>.Create(e=>{var id=e.m_identityRemote;if(Member(id.GetSteamID()))SteamNetworkingMessages.AcceptSessionWithUser(ref id);}));
+   hooks.Add(Callback<SteamNetworkingMessagesSessionFailed_t>.Create(e=>{var id=e.m_info.m_identityRemote.GetSteamID64();if(lines.TryGetValue(id,out var l)){l.Dispose();lines.Remove(id);}}));
+   var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"+connect_lobby");if(at>=0&&at+1<args.Length&&ulong.TryParse(args[at+1],out ulong lobby))wanted=lobby;
+  }catch(Exception e) when(e is DllNotFoundException||e is EntryPointNotFoundException||e is InvalidOperationException||e is BadImageFormatException){On=false;Problem="Steam non disponibile su questo computer";Debug.Log("Steam: "+e.Message);}
+ }
+ bool Member(CSteamID who){if(!room.IsValid())return false;for(int i=0;i<SteamMatchmaking.GetNumLobbyMembers(room);i++)if(SteamMatchmaking.GetLobbyMemberByIndex(room,i)==who)return true;return false;}
+ public void Host(){if(!On)return;Quit();SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly,4);}
+ public void Join(ulong lobby){if(!On)return;Leaving?.Invoke();Quit();SteamMatchmaking.JoinLobby(new CSteamID(lobby));}
+ void Entered(LobbyEnter_t e){
+  var id=new CSteamID(e.m_ulSteamIDLobby);if(owner&&id==room)return;
+  if(e.m_EChatRoomEnterResponse!=(uint)EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess){Failed?.Invoke("La stanza non è più aperta");return;}
+  if(SteamMatchmaking.GetLobbyData(id,"game")!=Tag){SteamMatchmaking.LeaveLobby(id);Failed?.Invoke("Quella stanza è di un altro gioco o di un'altra versione");return;}
+  room=id;owner=false;var boss=SteamMatchmaking.GetLobbyOwner(id);var l=new SteamLine(boss);lines[boss.m_SteamID]=l;Reached?.Invoke(l);
+ }
+ /// <summary>Amici in linea, prima chi sta già giocando. L'elenco si aggiorna ogni pochi secondi.</summary>
+ public List<Friend> Friends(){
+  if(!On||Time.unscaledTime-listed<4)return friends;listed=Time.unscaledTime;friends.Clear();int n=SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagImmediate);
+  for(int i=0;i<n;i++){var f=SteamFriends.GetFriendByIndex(i,EFriendFlags.k_EFriendFlagImmediate);if(SteamFriends.GetFriendPersonaState(f)==EPersonaState.k_EPersonaStateOffline)continue;friends.Add(new Friend{Id=f.m_SteamID,Name=SteamFriends.GetFriendPersonaName(f),Playing=SteamFriends.GetFriendGamePlayed(f,out _)});}
+  friends.Sort((a,b)=>a.Playing!=b.Playing?(a.Playing?-1:1):string.Compare(a.Name,b.Name,StringComparison.OrdinalIgnoreCase));return friends;
+ }
+ public bool Invite(ulong id)=>On&&owner&&room.IsValid()&&SteamMatchmaking.InviteUserToLobby(room,new CSteamID(id));
+ public string Persona=>On?SteamFriends.GetPersonaName():"";
+ public void Tick(){
+  if(!On)return;SteamAPI.RunCallbacks();if(wanted!=0){ulong w=wanted;wanted=0;Join(w);}
+  int n;while((n=SteamNetworkingMessages.ReceiveMessagesOnChannel(0,mail,mail.Length))>0){for(int i=0;i<n;i++){
+   var m=SteamNetworkingMessage_t.FromIntPtr(mail[i]);var from=m.m_identityPeer.GetSteamID();string text=null;if(m.m_cbSize>0&&m.m_cbSize<65536){var data=new byte[m.m_cbSize];Marshal.Copy(m.m_pData,data,0,data.Length);text=Encoding.UTF8.GetString(data);}SteamNetworkingMessage_t.Release(mail[i]);
+   if(text==null)continue;if(!lines.TryGetValue(from.m_SteamID,out var l)||l.Closed){if(!owner||!Member(from))continue;l=new SteamLine(from);lines[from.m_SteamID]=l;Arrived?.Invoke(l);}l.Receive(text);}if(n<mail.Length)break;}
+ }
+ public void Quit(){foreach(var l in lines.Values)l.Dispose();lines.Clear();if(On&&room.IsValid())SteamMatchmaking.LeaveLobby(room);room=CSteamID.Nil;owner=false;}
+ public void Dispose(){if(!On)return;Quit();foreach(var h in hooks)h.Dispose();On=false;SteamAPI.Shutdown();}
+}
+}
+#endif

@@ -150,12 +150,14 @@ for n, c in dict(CarA='C4362C', CarB='F0B93A', CarC='3C7BA6', CarD='EDE8DC', Car
     mat(n, c, None, 1, .82, .25)
 mat('Bulb', 'FFD9A0', None, 1, .5, 0, 2.4); mat('NeonPink', 'FF4F8B', None, 1, .5, 0, 3); mat('NeonCyan', '46E0E8', None, 1, .5, 0, 2.6)
 mat('NeonGold', 'FFB52E', None, 1, .5, 0, 3); mat('NeonGreen', '58F08A', None, 1, .5, 0, 2.4); mat('NeonRed', 'FF3B30', None, 1, .5, 0, 3)
-mat('Screen', '3FB6FF', None, 1, .8, 0, 1.4); mat('HeadLamp', 'FFF3D6', None, 1, .8, 0, 1.6); mat('TailLamp', 'E3231B', None, 1, .7, 0, 1)
+mat('Screen', '3FB6FF', None, 1, .8, 0, 1.4); mat('HeadLamp', 'FFE08A', None, 1, .8, 0, .75); mat('TailLamp', 'E3231B', None, 1, .7, 0, 1)
 mat('Skin', 'BD805F', None, 1, .28); mat('Nail', 'E3B196', None, 1, .5); mat('Sleeve', '394249', 'Fabric', .3, .1)
 for n, c in dict(SignalGreen='58F08A', SignalAmber='FFB52E', SignalRed='FF3B30').items():
     mat(n, c, None, 1, .5, 0, 3)
 mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
-mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55)
+for _i in range(6):
+    mat(f'HallWall{_i}', '8E7A66', 'Plaster', 3, .16); mat(f'HallFloor{_i}', '7A6A58', 'Wood', 1, .55)
+mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55); mat('Sand', 'D8C08C', None, 1, .1); mat('Lake', '2F7F98', None, 1, .93, .04)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
 
 

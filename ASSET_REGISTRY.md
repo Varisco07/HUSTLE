@@ -34,3 +34,7 @@ Icone in Assets/Resources/City/Icons, provini dei modelli originali da city/icon
 
 ## 0.6
 Musica ed effetti in Assets/Resources/City/Audio, originali, sintetizzati da Tools/Audio/score.py e codificati con ffmpeg. Nuovi modelli originali: palazzetti del vicolo, piccione, panni stesi, rampicante, manifesti, bicicletta, barca del parco, pacco, moneta, banconota, segnali. ART PASS.
+
+## 0.7
+Personaggi (Extras.fbx), veicoli, locali, casse, porto, campagna, lungolago, ritratti e Map.png: originali, generati in Tools/Blender/Generators. Personaggi e veicoli seguono lo stile di un'immagine fornita dal proprietario del progetto, rimodellati da zero. ART PASS da confermare in Unity.
+Packages/com.rlabrecque.steamworks.net 2025.162.1, licenza MIT, dal repository ufficiale rlabrecque/Steamworks.NET. Include le librerie redistribuibili Steam di Valve.

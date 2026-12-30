@@ -1,17 +1,23 @@
 """Verifica la planimetria: percorsi liberi, mete raggiungibili, interazioni accessibili."""
-import json, math as m, pathlib, sys
+import collections, json, math as m, pathlib, sys
 P = pathlib.Path(__file__).resolve().parents[4]
 d = json.loads((P / 'Assets/Resources/City/Layout.json').read_text())
 N, S = d['nodes'], d['solids']
 body = [s for s in S if s['y'] + s['sy'] / 2 > .5 and s['y'] - s['sy'] / 2 < 1.6]
+cell = collections.defaultdict(list)
+for s in body:
+    a = m.radians(s['r'])
+    ex = abs(s['sx'] / 2 * m.cos(a)) + abs(s['sz'] / 2 * m.sin(a)) + .4
+    ez = abs(s['sx'] / 2 * m.sin(a)) + abs(s['sz'] / 2 * m.cos(a)) + .4
+    for i in range(int((s['x'] - ex) // 4), int((s['x'] + ex) // 4) + 1):
+        for j in range(int((s['z'] - ez) // 4), int((s['z'] + ez) // 4) + 1):
+            cell[i, j].append((s, m.cos(a), m.sin(a)))
 
 
 def hit(x, z, r):
-    for s in body:
-        a = m.radians(s['r'])
+    for s, c, k in cell.get((int(x // 4), int(z // 4)), ()):
         dx, dz = x - s['x'], z - s['z']
-        u, v = dx * m.cos(a) - dz * m.sin(a), dx * m.sin(a) + dz * m.cos(a)
-        if abs(u) < s['sx'] / 2 + r and abs(v) < s['sz'] / 2 + r:
+        if abs(dx * c - dz * k) < s['sx'] / 2 + r and abs(dx * k + dz * c) < s['sz'] / 2 + r:
             return s
     return None
 
@@ -32,40 +38,58 @@ for l in d['links']:
         s = hit(x, z, .22)
         if s:
             bad += 1
-            print('OSTACOLO', l, round(x, 1), round(z, 1), s)
+            print('OSTACOLO', [round(q, 1) for q in (a['x'], a['z'], b['x'], b['z'])], 'a', round(x, 1), round(z, 1), 'solido', [round(s[q], 1) for q in ('x', 'z', 'sx', 'sz')])
             break
-seen, todo = {0}, [0]
-while todo:
-    for j in near[todo.pop()]:
-        if j not in seen:
-            seen.add(j); todo.append(j)
+# ogni cittadina ha i suoi percorsi: nessun nodo isolato
+seen, zones = set(), []
 for i in range(len(N)):
-    clerk = any(s['node'] == i and s['kind'] == 'clerk' for s in d['spots'])
-    if i not in seen and not clerk:
+    if i in seen:
+        continue
+    z, todo = {i}, [i]
+    while todo:
+        for j in near[todo.pop()]:
+            if j not in z:
+                z.add(j); todo.append(j)
+    seen |= z
+    zones.append(z)
+for z in zones:
+    if len(z) < 20 and not all(any(s['node'] == i and s['kind'] == 'clerk' for s in d['spots']) for i in z):
         bad += 1
-        print('ISOLATO', i, N[i], [s for s in d['spots'] if s['node'] == i])
-# il giocatore puo' camminare dalla caverna a ogni interazione, su griglia da 25 cm
-q = .25
+        print('ISOLATO', [(N[i]['x'], N[i]['z']) for i in z][:4])
+# il giocatore puo' camminare dalla caverna a ogni interazione, su griglia da 30 cm
+q = .3
 start = (0, round(-46 / q))
 seen, todo = {start}, [start]
 while todo:
     c = todo.pop()
     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         e = (c[0] + a, c[1] + b)
-        if e in seen or abs(e[0] * q) > 70 or not -60 < e[1] * q < 110 or hit(e[0] * q, e[1] * q, .3):
+        if e in seen or not -72 < e[0] * q < 350 or not -60 < e[1] * q < 324 or hit(e[0] * q, e[1] * q, .3):
             continue
         seen.add(e); todo.append(e)
 for a in d['acts']:
-    if not any((x * q - a['x']) ** 2 + (z * q - a['z']) ** 2 < (a['reach'] - .1) ** 2 for x, z in seen):
+    k = int(a['reach'] / q) + 1
+    x, z = round(a['x'] / q), round(a['z'] / q)
+    if not any((x + i, z + j) in seen and m.hypot(i, j) * q < a['reach'] - .1 for i in range(-k, k + 1) for j in range(-k, k + 1)):
         bad += 1
         print('IRRAGGIUNGIBILE', a)
 for c in d['cans']:
-    if not any((x * q - c['x']) ** 2 + (z * q - c['z']) ** 2 < 1.4 for x, z in seen):
+    x, z = round(c['x'] / q), round(c['z'] / q)
+    if not any((x + i, z + j) in seen for i in range(-3, 4) for j in range(-3, 4)):
         bad += 1
         print('LATTINA', c)
+sea = d['shore']
+wet = 0
+for a, b in seen:
+    x, z = a * q, b * q
+    if ((x - 190) / 90) ** 4 + ((z - 126) / 62) ** 4 < 1:
+        wet += 1
+if wet:
+    bad += 1
+    print('SI CAMMINA SULL\'ACQUA', wet)
 x = [a * q for a, _ in seen]; z = [b * q for _, b in seen]
-print('area', min(x), max(x), min(z), max(z), 'celle', len(seen), 'problemi', bad)
-if max(map(abs, x)) > 66 or min(z) < -54 or max(z) > 105:
+if min(x) < -68 or max(x) > 344 or min(z) < -55 or max(z) > 318:
     bad += 1
     print('CONFINE APERTO')
+print('area', round(min(x)), round(max(x)), round(min(z)), round(max(z)), 'celle', len(seen), 'zone', len([z for z in zones if len(z) > 20]), 'problemi', bad)
 sys.exit(bad > 0)

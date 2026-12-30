@@ -29,18 +29,19 @@ def chain(f):
     return p, d, ax / np.linalg.norm(ax), rad
 
 
-def hand_mesh(name, tris, poses=True, rest=None):
+def hand_mesh(name, tris, poses=True, rest=None, fat=1.2):
     M = Mesh('raw')
     # palmo: ellissoidi sovrapposti, eminenza tenare, dorso
-    M.ball((0, 0, .05), (.043, .0155, .05), 'Skin', 20, 12)
-    M.ball((0, .001, .012), (.028, .0175, .034), 'Skin', 18, 10)
+    M.ball((0, 0, .05), (.047, .019, .052), 'Skin', 20, 12)
+    M.ball((0, .001, .012), (.031, .0205, .036), 'Skin', 18, 10)
     M.ball((-.022, -.008, .035), (.021, .0165, .034), 'Skin', 16, 10)
     M.ball((.025, -.007, .035), (.016, .0145, .036), 'Skin', 16, 10)
-    M.ball((0, -.002, .078), (.042, .0125, .021), 'Skin', 18, 10)
-    M.loft([[(.026 * a * m.cos(i * TAU / 18), .019 * a * m.sin(i * TAU / 18), z) for i in range(18)] for a, z in ((.62, -.034), (.96, -.022), (1.04, .015))], 'Skin')
+    M.ball((0, -.002, .078), (.047, .0155, .024), 'Skin', 18, 10)
+    M.loft([[(.03 * a * m.cos(i * TAU / 18), .0225 * a * m.sin(i * TAU / 18), z) for i in range(18)] for a, z in ((.62, -.034), (.96, -.022), (1.04, .015))], 'Skin')
     for f in FINGERS:
         p, d, ax, r = chain(f)
-        rr = [r[0] * 1.06, r[0], r[1], r[2] * .93]
+        r = [q * fat for q in r]
+        rr = [r[0] * 1.06, r[0], r[1], r[2] * .98]
         for i in range(3):
             M.cyl(p[i], p[i + 1], rr[i], 'Skin', rr[i + 1], 14)
         for i in range(3):
@@ -74,7 +75,8 @@ def hand_mesh(name, tris, poses=True, rest=None):
         up = up if up[1] > 0 else -up
         side = np.cross(up, d)
         a = len(out.v)
-        c = p[3] - d * .002 + up * r[2] * .90
+        r = [q * fat for q in r]
+        c = p[3] - d * .002 + up * r[2] * .93
         g = []
         for j in range(6):
             u = j / 5
@@ -128,7 +130,7 @@ def pose(v, owner, angles):
         s = arc[f][sel]
         seg = FINGERS[f][2]
         at = [0, seg[0], seg[0] + seg[1]]
-        near = smooth(1 - (dist[f][sel] - r[0] * 1.25) / .012)
+        near = smooth(1 - (dist[f][sel] - r[0] * 1.5) / .012)
         for j in (2, 1, 0):
             w = smooth((s - at[j]) / (.020 if j == 0 else .013) + .5) * near
             x = x + (rot(x, p[j], ax, angles[f][j]) - x) * w[:, None]
@@ -166,7 +168,7 @@ def forearm(mats):
     for j in range(34):
         t = j / 33
         z = -.03 - t * .52
-        r = .036 + .017 * t
+        r = .041 + .02 * t
         ring = []
         for i in range(28):
             a = i * TAU / 28
@@ -175,15 +177,101 @@ def forearm(mats):
         rings.append(ring)
     M.loft(rings, 'Sleeve')
     rib = []
-    for r, z in ((.028, -.0), (.034, -.002), (.0365, -.012), (.037, -.03), (.035, -.046), (.031, -.05)):
+    for r, z in ((.033, -.0), (.0395, -.002), (.042, -.012), (.0425, -.03), (.0405, -.046), (.036, -.05)):
         rib.append([((r + .0011 * (i % 2)) * 1.05 * m.cos(i * TAU / 64), (r + .0011 * (i % 2)) * .95 * m.sin(i * TAU / 64), z) for i in range(64)])
     M.loft(rib, 'Sleeve', caps=False)
     return M.build(mats)
 
 
-def ring(w, d, y, z=0, n=26, e=.82):
+# ---------------------------------------------------------------- omini 0.7: testa grande, mani piene, scarpe grosse
+# quote condivise con Puppet.cs: anca .66, spalla 1.12, gomito .885, collo 1.24
+def ring(w, d, y, z=0, n=36, e=.8):
     c = lambda t: m.copysign(abs(t) ** e, t)
     return [(w * c(m.cos(i * TAU / n)), y, z + d * c(m.sin(i * TAU / n))) for i in range(n)]
+
+
+def fine(rows, k=4):
+    """Infittisce una sagoma (y, w, d, z) con Catmull-Rom."""
+    P = [np.array(q, float) for q in rows]
+    out = []
+    for i in range(len(P) - 1):
+        a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        for j in range(k):
+            u = j / k
+            q = .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
+            q[0] = b[0] + (c[0] - b[0]) * u
+            out.append(tuple(q))
+    return out + [tuple(P[-1])]
+
+
+def dome(y, e=.8):
+    return e + (1 - e) * min(1, max(0, (y - 1.56) / .16))
+
+
+def stack(M, rows, mat, k=4, n=36, e=.8, caps=True):
+    M.loft([ring(w, d, y, z, n, dome(y, e)) for y, w, d, z in fine(rows, k)], mat, caps=caps)
+
+
+HEAD = [(1.225, .1, .09, .0), (1.24, .165, .15, .004), (1.275, .213, .195, .008), (1.34, .243, .222, .01), (1.43, .252, .23, .008), (1.53, .249, .228, .002), (1.62, .238, .22, -.004), (1.7, .205, .195, -.008), (1.76, .15, .147, -.01), (1.795, .085, .085, -.01), (1.806, .03, .03, -.01)]
+BODY = [(.575, .185, .15, 0), (.6, .21, .17, 0), (.7, .217, .176, .002), (.82, .22, .18, .004), (.95, .222, .178, .004), (1.05, .216, .166, 0), (1.12, .195, .15, -.004), (1.175, .158, .13, -.008), (1.235, .11, .105, -.008)]
+
+
+def at(rows, y):
+    """(w, d, z) della sagoma alla quota y."""
+    f = fine(rows)
+    for a, b in zip(f, f[1:]):
+        if a[0] <= y <= b[0]:
+            u = (y - a[0]) / ((b[0] - a[0]) or 1)
+            return tuple(a[i] + (b[i] - a[i]) * u for i in (1, 2, 3))
+    return f[-1][1:] if y > f[-1][0] else f[0][1:]
+
+
+def front(x, y, off=0., rows=BODY, e=.8, back=False):
+    """Punto sulla superficie frontale del busto (o della testa)."""
+    w, d, z = at(rows, y)
+    w, d = w + off, d + off
+    u = min(.999, abs(x) / w)
+    q = d * (1 - u ** (2 / e)) ** (e / 2)
+    return (x, y, z - q if back else z + q)
+
+
+def panel(M, left, right, y0, y1, off, mat, rows=BODY, n=9, k=10, back=False):
+    """Pannello appoggiato al busto fra due bordi x(y), con spessore."""
+    f = lambda q, y: q(y) if callable(q) else q
+    g = []
+    for j in range(k + 1):
+        y = y0 + (y1 - y0) * j / k
+        a, b = f(left, y), f(right, y)
+        g.append([front(a + (b - a) * i / n, y, off if 0 < i < n and 0 < j < k else off * .55, rows, back=back) for i in range(n + 1)])
+    M.sheet(g, mat, True, flip=not back)
+    edge = [g[0], g[-1], [r[0] for r in g], [r[-1] for r in g]]
+    for r in edge:
+        w = [(p[0] * .985, p[1], p[2] * .97) for p in r]
+        M.sheet([r, w], mat, True); M.sheet([r, w], mat, True, flip=True)
+
+
+def wrap(M, y0, y1, off, mat, gap=0., rows=BODY, n=40, k=10, lip=.016, puff=None):
+    """Capo che gira attorno al busto, aperto davanti di 2*gap(y)."""
+    f = lambda y: gap(y) if callable(gap) else gap
+    g = []
+    for j in range(k + 1):
+        y = y0 + (y1 - y0) * j / k
+        w, d, z = at(rows, y)
+        o = off + (puff(y) if puff else 0)
+        w, d = w + o, d + o
+        e = .8
+        c = lambda t: m.copysign(abs(t) ** e, t)
+        a0 = m.asin(min(.98, (max(0, f(y)) / w) ** (1 / e)))
+        row = []
+        for i in range(n + 1):
+            t = a0 + (TAU - 2 * a0) * i / n
+            row.append((w * c(m.sin(t)), y, z + d * c(m.cos(t))))
+        g.append(row)
+    M.sheet(g, mat, True); M.sheet([[(x * .96, y, z * .96) for x, y, z in r] for r in g], mat, True, flip=True)
+    if lip:
+        M.tube(g[0], lip, mat, 7)
+        if gap:
+            M.tube([r[0] for r in g], lip * .8, mat, 7); M.tube([r[-1] for r in g], lip * .8, mat, 7)
 
 
 def organic(name, build, tris, voxel=.0065, soft=5, mat='Skin'):
@@ -207,224 +295,544 @@ def organic(name, build, tris, voxel=.0065, soft=5, mat='Skin'):
     return out
 
 
-def body(mats):
-    """Volto, busto e spalle della 0.5: stesse quote e perni di Cast03."""
-    out = []
+def cap(M, y0, grow, mat, top=1.0, z=0., cut=None):
+    """Calotta sopra la testa da y0 in su, scostata di grow."""
+    rows = [(y, w, d, q) for y, w, d, q in fine(HEAD, 5) if y >= y0]
+    M.loft([ring(w + grow, d + grow, y + (y - y0) * (top - 1) + grow * min(1, max(0, (y - 1.6) / .15)), q + z, 40, dome(y)) for y, w, d, q in rows], mat)
 
-    def face(M):
-        M.ball((0, 1.68, -.006), (.172, .165, .17), 'Skin', 28, 18)
-        M.ball((0, 1.56, .012), (.15, .13, .148), 'Skin', 26, 16)
-        M.ball((0, 1.462, .042), (.098, .06, .092), 'Skin', 22, 14)
-        M.cyl((0, 1.34, -.02), (0, 1.5, -.012), .078, 'Skin', .076, 20)
-        for s in (-1, 1):
-            M.ball((s * .078, 1.55, .088), (.056, .046, .05), 'Skin', 18, 12)
-            M.ball((s * .172, 1.6, -.008), (.026, .05, .036), 'Skin', 14, 10)
-            M.ball((s * .07, 1.672, .122), (.064, .022, .04), 'Skin', 16, 10)
-            M.ball((s * .02, 1.545, .176), (.017, .014, .016), 'Skin', 12, 8)
-        M.cyl((0, 1.65, .15), (0, 1.565, .182), .019, 'Skin', .026, 14)
-        M.ball((0, 1.557, .184), (.028, .025, .026), 'Skin', 16, 10)
-        M.ball((0, 1.452, .118), (.038, .025, .026), 'Skin', 14, 9)
-    F = organic('Face', face, 2600, .0058, 6)
-    for s in (-1, 1):
-        F.ball((s * .069, 1.626, .127), (.044, .041, .038), 'Eye', 18, 12)
-        # palpebra superiore: calotta appena piu' larga dell'occhio
-        g = []
-        for j in range(6):
-            v = m.radians(22 + j * 13)
-            g.append([(s * .069 + .0475 * m.cos(v) * m.sin(m.radians(-84 + i * 14)), 1.626 + .0445 * m.sin(v), .127 + .0415 * m.cos(v) * m.cos(m.radians(-84 + i * 14))) for i in range(13)])
-        F.sheet(g, 'Skin', True)
-        F.sheet(g, 'Skin', True, flip=True)
-        F.tube([(s * .069 + .048 * m.cos(m.radians(22)) * m.sin(m.radians(-80 + i * 16)), 1.6425, .127 + .042 * m.cos(m.radians(22)) * m.cos(m.radians(-80 + i * 16))) for i in range(11)], .0028, 'Ink', 5)
-        F.ball((s * .186, 1.598, -.002), (.007, .026, .017), 'Lip', 8, 6)
-    out.append(F)
-    P = Mesh('Pupils')
-    for s in (-1, 1):
-        P.ball((s * .066, 1.625, .1585), (.0205, .0225, .0085), 'Iris', 16, 9)
-        P.ball((s * .066, 1.625, .164), (.0112, .0128, .0052), 'Ink', 12, 7)
-        P.ball((s * .066 + .007, 1.634, .1672), (.0042, .0046, .0024), 'Shine', 8, 5)
-    out.append(P)
-    B = Mesh('Blink')
-    for s in (-1, 1):
-        B.ball((s * .069, 1.626, .1285), (.0485, .0445, .0415), 'Skin', 18, 12)
-        B.tube([(s * .069 + .046 * m.sin(m.radians(-70 + i * 14)), 1.612, .1295 + .0415 * m.cos(m.radians(-70 + i * 14))) for i in range(11)], .003, 'Ink', 5)
-    out.append(B)
-    for s in (-1, 1):
-        W = Mesh('Brow' + str(s))
-        # in Cast03 il lato e' specchiato rispetto a x
-        x = -s
-        pts = [(x * .026, 1.679, .166), (x * .052, 1.692, .163), (x * .082, 1.694, .152), (x * .112, 1.682, .132)]
-        for (a, b), r in zip(zip(pts, pts[1:]), ((.0085, .0105), (.0105, .0085), (.0085, .003))):
-            W.cyl(a, b, r[0], 'Ink', r[1], 9)
-        for q in pts[1:3]:
-            W.ball(q, .0098, 'Ink', 9, 6)
-        out.append(W)
-    L = Mesh('Mouth')
-    lip = []
-    for i in range(15):
-        u = -1 + i / 7
-        k = .0058 * m.sqrt(max(.02, 1 - u * u)) + .0008
-        c = (u * .046, 1.491 + .007 * u * u, .1575 - .024 * u * u)
-        lip.append([(c[0], c[1] + k * m.sin(q * TAU / 10), c[2] + k * m.cos(q * TAU / 10)) for q in range(10)])
-    L.loft(lip, 'Lip')
-    out.append(L)
 
-    def torso(M):
-        M.loft([ring(.198, .142, .83), ring(.207, .152, .9), ring(.2, .146, 1.0), ring(.212, .155, 1.12), ring(.232, .165, 1.23), ring(.236, .158, 1.3), ring(.19, .128, 1.365), ring(.1, .092, 1.41)], 'Cloth')
-        for s in (-1, 1):
-            M.ball((s * .222, 1.292, 0), (.078, .082, .09), 'Cloth', 18, 12)
-            M.ball((s * .092, 1.215, .096), (.096, .076, .062), 'Cloth', 18, 12)
-            M.cyl((s * .06, 1.385, -.012), (s * .205, 1.315, -.008), .058, 'Cloth', .07, 14)
-    T = organic('Torso', torso, 1700, .011, 7, 'Cloth')
-    T.loft([ring(.2, .146, .795), ring(.214, .158, .802), ring(.216, .16, .85), ring(.207, .152, .862)], 'Trim')
-    T.loft([ring(.104, .096, 1.388, -.004), ring(.112, .104, 1.396, -.004), ring(.104, .098, 1.424, -.006), ring(.088, .084, 1.42, -.006)], 'Trim', caps=False)
-    T.ball((0, .845, 0), (.2, .135, .144), 'Pants', 24, 14)
-    T.loft([ring(.2, .146, .846), ring(.205, .15, .872)], 'Ink')
-    out.append(T)
+def locks(M, pts, r, seed=0):
+    for i, (x, y, z) in enumerate(pts):
+        M.ball((x, y, z), r * (1 + .16 * m.sin(i * 2.1 + seed)), 'Hair', 12, 9, .05, i)
 
-    def upper(M):
-        M.ball((0, 1.29, 0), (.088, .086, .092), 'Cloth', 18, 12)
-        M.loft([ring(.07, .073, 1.0), ring(.079, .083, 1.06), ring(.084, .09, 1.2), ring(.087, .092, 1.29)], 'Cloth')
-        M.ball((0, 1.02, 0), (.072, .06, .075), 'Cloth', 16, 10)
-    out.append(organic('Upper', upper, 520, .011, 5, 'Cloth'))
-    return [q.build(mats) for q in out]
+
+def around(y, a0, a1, n, grow=.01):
+    """Punti sulla testa a quota y, angolo 0 = fronte."""
+    w, d, z = at(HEAD, y)
+    c = lambda t: m.copysign(abs(t) ** .8, t)
+    return [((w + grow) * c(m.sin(m.radians(a0 + (a1 - a0) * i / max(1, n - 1)))), y, z + (d + grow) * c(m.cos(m.radians(a0 + (a1 - a0) * i / max(1, n - 1))))) for i in range(n)]
 
 
 def extras(mats):
-    """Fronte verso +z, stesse quote di Cast03."""
+    """Tutti i pezzi del guardaroba. Fronte verso +z."""
     out = []
 
     def new(n):
         q = Mesh(n)
         out.append(q)
         return q
-    M = new('LongHair')
-    M.ball((0, 1.752, -.022), (.194, .132, .19), 'Hair', 24, 14)
-    M.loft([ring(.192, .1, 1.76, -.075), ring(.2, .1, 1.62, -.09), ring(.195, .092, 1.46, -.1), ring(.17, .075, 1.34, -.115), ring(.1, .04, 1.29, -.12)], 'Hair')
+    # ------------------------------------------------ volto
+    F = new('Face')
+    stack(F, HEAD, 'Skin', 5, 44)
     for s in (-1, 1):
-        M.ball((s * .172, 1.6, .025), (.034, .15, .06), 'Hair', 14, 12)
-        M.ball((s * .085, 1.785, .125), (.105, .05, .06), 'Hair', 14, 9)
-    M = new('Bun')
-    M.ball((0, 1.75, -.018), (.19, .122, .188), 'Hair', 24, 14)
-    M.ball((0, 1.87, -.11), (.082, .078, .082), 'Hair', 16, 11, .08)
+        F.ball((s * .262, 1.455, -.012), (.05, .072, .058), 'Skin', 20, 14)
+        F.ball((s * .294, 1.455, .004), (.017, .043, .034), 'Lip', 14, 10)
+        g = []
+        for q, o in ((1.0, -.004), (.985, .004), (.9, .0085), (.6, .012), (.3, .013), (.02, .013)):
+            g.append([front(s * .088 + .068 * q * m.cos(i * TAU / 32), 1.5 + .072 * q * m.sin(i * TAU / 32), o, HEAD) for i in range(33)])
+        F.sheet(g, 'Eye', True); F.sheet(g, 'Eye', True, flip=True)
+    F.cyl((0, 1.18, -.01), (0, 1.25, 0), .1, 'Skin', n=26)
+    F.ball((0, 1.438, .238), (.03, .024, .026), 'Skin', 16, 10)
+    P = new('Pupils')
+
+    def spot(M, x, y, rx, ry, off, mat):
+        g = [[front(x + rx * q * m.cos(i * TAU / 26), y + ry * q * m.sin(i * TAU / 26), off + o, HEAD) for i in range(27)] for q, o in ((1, 0), (.92, .003), (.5, .0045), (.02, .0045))]
+        M.sheet(g, mat, True); M.sheet(g, mat, True, flip=True)
     for s in (-1, 1):
-        M.ball((s * .08, 1.772, .12), (.1, .045, .06), 'Hair', 14, 9)
+        spot(P, s * .075, 1.5, .034, .046, .0135, 'Ink'); spot(P, s * .075 - .012, 1.521, .0095, .0125, .0178, 'Shine')
+    B = new('Blink')
+    for s in (-1, 1):
+        g = []
+        for j in range(9):
+            v = -1 + j / 4
+            row = []
+            for i in range(11):
+                u = -1 + i / 5
+                k = m.sqrt(max(0, 1 - v * v))
+                row.append(front(s * .09 + .075 * u * k, 1.505 + .081 * v, .019, HEAD))
+            g.append(row)
+        B.sheet(g, 'Skin', True, flip=True); B.sheet(g, 'Skin', True)
+        B.tube([front(s * .09 + .062 * (i / 5 - 1), 1.482 - .012 * (1 - (i / 5 - 1) ** 2), .024, HEAD) for i in range(11)], .005, 'Ink', 5)
+    for s in (-1, 1):
+        W = new('Brow' + str(s))
+        x = -s
+        pts = [front(x * (.02 + .138 * u), 1.565 + .03 * u - .02 * u * u, .014, HEAD) for u in (0, .25, .5, .75, 1)]
+        for q, w in zip(zip(pts, pts[1:]), (1, 1.05, 1, .9)):
+            for h in (-.009, .009):
+                W.cyl((q[0][0], q[0][1] + h, q[0][2]), (q[1][0], q[1][1] + h, q[1][2]), .0155 * w, 'Hair', .0155 * w * .97, 10)
+        for q in (pts[0], pts[-1]):
+            for h in (-.009, .009):
+                W.ball((q[0], q[1] + h, q[2]), .0148, 'Hair', 10, 8)
+    L = new('Mouth')
+    L.tube([front(-.045 + .09 * i / 10, 1.362 + .007 * m.sin(m.pi * i / 10), .003, HEAD) for i in range(11)], .0052, 'Lip', 7)
+    # ------------------------------------------------ capelli e copricapi
+    crop = lambda M: cap(M, 1.6, .012, 'Hair', 1.02, -.008)
+    M = new('Crop')
+    crop(M)
+    locks(M, around(1.56, 62, 298, 22, .004), .028)
+    for i in range(9):
+        M.ball((-.17 + i * .042, 1.735 + .022 * m.sin(i), .13 - .012 * abs(i - 3)), (.046, .042, .075), 'Hair', 14, 9, .05, i)
+    for i in range(6):
+        M.ball((-.12 + i * .05, 1.775 + .012 * m.sin(i * 2), .02), (.06, .034, .13), 'Hair', 14, 9, .04, i)
+    for s in (-1, 1):
+        M.box((s * .243, 1.53, .06), (.022, .11, .05), 'Hair', .01)
     M = new('Curly')
-    for i in range(46):
-        t = i / 46
-        a = i * 2.39996
-        y = 1 - t * 1.15
-        q = m.sqrt(max(0, 1 - y * y))
-        p = (.185 * q * m.cos(a), 1.715 + .145 * y, -.012 + .18 * q * m.sin(a))
-        if p[2] > .06 and p[1] < 1.72:
-            continue
-        M.ball(p, .054, 'Hair', 9, 6, .12, i)
+    r = random_points = [(h, a) for h, k in ((1.6, 15), (1.67, 14), (1.735, 11), (1.79, 6)) for a in np.linspace(0, 360, k, endpoint=False)]
+    for i, (h, a) in enumerate(r):
+        w, d, z = at(HEAD, min(h, 1.74))
+        q = 1.0 if h < 1.76 else .35
+        x, zz = (w + .022) * q * m.sin(m.radians(a + h * 400)), z + (d + .022) * q * m.cos(m.radians(a + h * 400))
+        M.ball((x, h, zz), .058, 'Hair', 12, 9, .07, i)
+    cap(M, 1.6, .006, 'Hair')
+    locks(M, around(1.53, 80, 280, 13, .012), .044)
     M = new('Balding')
-    for i in range(22):
-        a = m.pi * (.98 + 1.04 * i / 21)
-        M.ball((.17 * m.cos(a), 1.665 + .02 * m.sin(i), -.01 + .165 * m.sin(a)), (.035, .062, .035), 'Hair', 9, 7, .1, i)
+    M.ball((0, 1.7, -.2), (.02, .01, .01), 'Skin', 6, 4)
+    M = new('Thinning')
+    locks(M, [q for h in (1.44, 1.5, 1.56) for q in around(h, 78, 282, 13, .006)], .036)
+    M = new('LongHair')
+    cap(M, 1.62, .02, 'Hair', 1.02, -.01)
+    rows = []
+    for j in range(13):
+        y = 1.72 - j * .058
+        w, d, z = at(HEAD, max(1.4, min(1.74, y)))
+        w, d = w + .03 + .012 * m.sin(j * .5), d + .03
+        rows.append([(w * m.copysign(abs(m.sin(t)) ** .8, m.sin(t)), y, z - .01 + d * m.copysign(abs(m.cos(t)) ** .8, m.cos(t))) for t in np.radians(np.linspace(58, 302, 30))])
+    M.sheet(rows, 'Hair', True); M.sheet([[(x * .9, y, z * .9) for x, y, z in q] for q in rows], 'Hair', True, flip=True)
+    for e in (0, -1):
+        M.tube([q[e] for q in rows], .027, 'Hair', 8)
+    M.tube(rows[-1], .024, 'Hair', 8)
+    for s in (-1, 1):
+        M.tube([front(s * .01, 1.715, .02, HEAD), front(s * .09, 1.675, .026, HEAD), front(s * .17, 1.6, .026, HEAD), front(s * .225, 1.5, .03, HEAD)], .04, 'Hair', 10)
+    M = new('Bun')
+    cap(M, 1.6, .016, 'Hair', 1.02, -.008)
+    locks(M, around(1.555, 66, 294, 20, .002), .03); M.ball((0, 1.8, -.13), (.1, .092, .1), 'Hair', 20, 14, .05)
+    for s in (-1, 1):
+        M.tube([front(s * .02, 1.7, .016, HEAD), front(s * .11, 1.665, .02, HEAD), front(s * .19, 1.59, .02, HEAD)], .03, 'Hair', 9)
+    M = new('Ponytail')
+    cap(M, 1.6, .016, 'Hair', 1.02, -.008)
+    locks(M, around(1.555, 66, 294, 20, .002), .03)
+    for s in (-1, 1):
+        M.tube([front(s * .02, 1.7, .016, HEAD), front(s * .11, 1.665, .02, HEAD), front(s * .19, 1.59, .02, HEAD)], .03, 'Hair', 9)
+    for i in range(9):
+        M.ball((.015 * m.sin(i), 1.7 - i * .062, -.27 - .05 * m.sin(i * .42)), (.066 - i * .005, .062, .062 - i * .005), 'Hair', 14, 10, .04, i)
+    M.lathe((0, 1.67, -.25), [(.05, 0), (.058, .02), (.05, .045)], 'Lip', 14)
+    def curtain(M, end, spread, wave=.0, back=58):
+        cap(M, 1.62, .022, 'Hair', 1.02, -.01)
+        rows = []
+        n = 12
+        for j in range(n + 1):
+            y = 1.72 - (1.72 - end) * j / n
+            w, d, z = at(HEAD, max(1.42, min(1.76, y)))
+            q = spread * m.sin(m.pi * min(1, j / n * .9)) + wave * m.sin(j * 1.4)
+            w, d = w + .032 + q, d + .034 + q
+            rows.append([(w * m.copysign(abs(m.sin(t)) ** .85, m.sin(t)), y, z - .01 + d * m.copysign(abs(m.cos(t)) ** .85, m.cos(t))) for t in np.radians(np.linspace(back, 360 - back, 32))])
+        M.sheet(rows, 'Hair', True); M.sheet([[(x * .88, y, z * .88) for x, y, z in q] for q in rows], 'Hair', True, flip=True)
+        for e in (0, -1):
+            M.tube([q[e] for q in rows], .03, 'Hair', 9)
+        M.tube(rows[-1], .03, 'Hair', 9)
+    M = new('Bob')
+    curtain(M, 1.33, .03)
+    for i in range(10):
+        q = front(-.185 + i * .041, 1.64 - .018 * abs(m.sin(i * 1.3)), .02, HEAD); M.ball(q, (.033, .062, .026), 'Hair', 12, 9)
+    M = new('Waves')
+    curtain(M, 1.08, .03, .012, 60)
+    for s in (-1, 1):
+        M.tube([front(.05, 1.72, .02, HEAD), front(.05 + s * .08, 1.69, .028, HEAD), front(.03 + s * .17, 1.62, .03, HEAD), front(s * .23, 1.52, .034, HEAD)], .042, 'Hair', 10)
+    M = new('Afro')
+    M.ball((0, 1.68, -.04), (.34, .27, .31), 'Hair', 34, 22)
+    for i in range(70):
+        y = 1 - 1.5 * i / 70; a = i * 2.39996; q = m.sqrt(max(0, 1 - y * y)); c = (.335 * q * m.cos(a), 1.68 + .265 * y, -.04 + .305 * q * m.sin(a))
+        if not (c[2] > .1 and c[1] < 1.63):
+            M.ball(c, .06, 'Hair', 10, 7, .05, i)
+    M.loft([ring(.262, .25, 1.63, .0, 40, .85), ring(.266, .256, 1.655, .0, 40, .85), ring(.258, .25, 1.68, 0, 40, .85)], 'Cloth', caps=False)
+    M = new('Braid')
+    cap(M, 1.6, .018, 'Hair', 1.02, -.008); locks(M, around(1.55, 66, 294, 20, .002), .03)
+    for s in (-1, 1):
+        M.tube([front(s * .02, 1.71, .016, HEAD), front(s * .11, 1.67, .022, HEAD), front(s * .19, 1.6, .022, HEAD), front(s * .235, 1.52, .014, HEAD)], .032, 'Hair', 9)
+    for i in range(10):
+        for q in (-1, 1):
+            M.ball((.16 + .02 * m.sin(i * .5) + q * .018 * (1 - i * .05), 1.36 - i * .045, .1 + .02 * m.cos(i * .4)), (.034 - i * .0014, .036, .034 - i * .0014), 'Hair', 11, 8)
+    M.lathe((.165, .9, .1), [(.02, 0), (.028, .015), (.02, .03)], 'Lip', 12)
+    M = new('Lashes')
+    for s in (-1, 1):
+        M.tube([front(s * .088 + .071 * m.cos(a), 1.5 + .075 * m.sin(a), .011, HEAD) for a in np.linspace(.15 if s > 0 else m.pi - .15, m.pi * .8 if s > 0 else m.pi * .2, 12)], .0085, 'Ink', 7)
+        for a, L_ in ((.12, .036), (.42, .034), (.74, .028)):
+            a_ = a if s > 0 else m.pi - a
+            p0, p1 = [front(s * .088 + (.071 + q) * m.cos(a_), 1.5 + (.075 + q) * m.sin(a_) + q * .4, .012 + q * .35, HEAD) for q in (0, L_)]
+            M.cyl(p0, p1, .008, 'Ink', .0025, 7)
+    M = new('LipsF')
+    for s in (-1, 1):
+        M.ball(front(s * .017, 1.367, .001, HEAD), (.023, .0105, .012), 'Rouge', 12, 8)
+    M.ball(front(0, 1.353, .002, HEAD), (.031, .0125, .013), 'Rouge', 14, 8)
+    M = new('Hoops')
+    for s in (-1, 1):
+        M.tube([(s * .3, 1.345 + .038 * m.cos(a), .0 + .038 * m.sin(a)) for a in np.linspace(0, TAU, 19)], .0075, 'GoldTrim', 6)
+    M = new('SkinTorso')
+    stack(M, [(y, w * .97, d * .97, z) for y, w, d, z in BODY], 'Skin', 4, 40)
+    M = new('Dress')
+    rows = [ring(w, d, y, z, 40, .86) for y, w, d, z in fine([(.36, .33, .29, 0), (.45, .31, .27, 0), (.58, .262, .222, 0), (.7, .222, .182, 0), (.82, .212, .172, .002), (.95, .224, .182, .004), (1.06, .222, .173, 0), (1.12, .2, .156, -.004)], 4)]
+    for j, q in enumerate(rows):
+        k = max(0, 1 - j / 9)
+        rows[j] = [(x * (1 + .05 * k * m.cos(i * TAU / 40 * 10)), y, z * (1 + .05 * k * m.cos(i * TAU / 40 * 10))) for i, (x, y, z) in enumerate(q)]
+    M.loft(rows, 'Cloth'); M.loft([ring(.222, .182, .775, .002, 40, .86), ring(.222, .182, .82, .002, 40, .86)], 'Trim', caps=False)
+    for s in (-1, 1):
+        for bk in (False, True):
+            panel(M, s * .115 - .028, s * .115 + .028, 1.08, 1.18, .012, 'Cloth', n=2, k=5, back=bk)
+    M = new('Mohawk')
+    locks(M, around(1.56, 62, 298, 22, -.012), .02)
+    for i in range(11):
+        a = m.radians(12 + i * 16)
+        M.ball((0, 1.6 + .185 * m.sin(a), -.01 + .2 * m.cos(a)), (.036, .1 + .03 * m.sin(a), .05), 'Hair', 12, 9, .06, i)
+    M = new('Beanie')
+    cap(M, 1.62, .026, 'Trim', 1.1, -.006); locks(M, around(1.545, 98, 262, 13, -.004), .026)
+    M.loft([ring(*(lambda q: (q[0] + g, q[1] + g))(at(HEAD, y)), y, -.004) for y, g in ((1.6, .012), (1.61, .032), (1.655, .036), (1.685, .032), (1.69, .02))], 'Trim')
+    M = new('Cap')
+    cap(M, 1.62, .022, 'Trim', 1.06, -.006); locks(M, around(1.545, 98, 262, 13, -.004), .026)
+    M.loft([ring(*(lambda q: (q[0] + g, q[1] + g))(at(HEAD, y)), y, -.004) for y, g in ((1.6, .01), (1.607, .026), (1.64, .026), (1.646, .012))], 'Trim')
+    # visiera girata all'indietro, con l'asola sulla fronte
+    g = [[(x * .2, 1.6 + .02 * (1 - x * x) - .035 * k, -.2 - .15 * k * m.sqrt(max(0, 1 - (x * .82) ** 2))) for x in np.linspace(-1, 1, 13)] for k in np.linspace(0, 1, 5)]
+    M.sheet(g, 'Trim', True); M.sheet([[(x, y - .014, z) for x, y, z in q] for q in g], 'Trim', True, flip=True)
+    M.tube([front(.075 * m.cos(a), 1.632 + .062 * m.sin(a), .03, HEAD) for a in np.linspace(0, m.pi, 11)], .011, 'Ink', 7)
+    M.tube([front(-.075 + .15 * i / 6, 1.632, .03, HEAD) for i in range(7)], .012, 'Trim', 7)
+    M.ball((0, 1.8, -.01), (.022, .012, .022), 'Trim', 12, 7)
+    M = new('FlatCap')
+    M.loft([ring(w, d, y, z, 40, .92) for y, w, d, z in fine([(1.605, .255, .24, 0), (1.63, .285, .285, .012), (1.68, .305, .31, .02), (1.75, .29, .29, .005), (1.81, .21, .21, -.02), (1.832, .09, .09, -.03)], 4)], 'Trim')
+    g = [[(x * .2, 1.632 - .045 * k - .02 * x * x, .2 + .13 * k * m.sqrt(max(0, 1 - (x * .85) ** 2))) for x in np.linspace(-1, 1, 13)] for k in np.linspace(0, 1, 5)]
+    M.sheet(g, 'Trim', True, flip=True); M.sheet([[(x, y - .02, z) for x, y, z in q] for q in g], 'Trim', True); M.tube([(x, y - .01, z) for x, y, z in g[-1]], .013, 'Trim', 7)
+    M.ball((0, 1.838, -.03), (.022, .012, .022), 'Trim', 12, 7); crop0 = locks(M, around(1.555, 74, 286, 18, .004), .03)
+
+    def brim(M, y, r0, r1, sag, mat, z=0., curl=0.):
+        rows = []
+        for r_, h in ((r0, 0), ((r0 + r1) / 2, sag * .45), (r1, sag)):
+            rows.append([(r_ * m.cos(i * TAU / 44), y + h + curl * (m.cos(i * TAU / 44) ** 2) * (r_ - r0) / (r1 - r0), z + r_ * 1.04 * m.sin(i * TAU / 44)) for i in range(45)])
+        M.sheet(rows, mat, True); M.sheet(rows, mat, True, flip=True); M.sheet([[(a, b - .016, c) for a, b, c in q] for q in rows], mat, True, flip=True); M.tube([(a, b - .008, c) for a, b, c in rows[-1]], .012, mat, 7)
+    M = new('Fedora')
+    brim(M, 1.645, .235, .385, -.02, 'Hat', 0, .05)
+    M.loft([ring(w, d, y, z, 40, .95) for y, w, d, z in fine([(1.64, .252, .25, 0), (1.72, .245, .245, 0), (1.8, .23, .235, 0), (1.85, .2, .21, 0), (1.862, .12, .15, 0), (1.835, .04, .09, 0)], 4)], 'Hat')
+    M.loft([ring(.256, .254, 1.65, 0, 40, .95), ring(.256, .254, 1.71, 0, 40, .95)], 'Ink', caps=False); locks(M, around(1.56, 72, 288, 18, .004), .03)
+    M = new('Bucket')
+    M.loft([ring(w, d, y, z, 40, .95) for y, w, d, z in fine([(1.63, .258, .25, 0), (1.74, .238, .235, 0), (1.825, .21, .205, 0), (1.842, .1, .1, 0)], 4)], 'Hat')
+    brim(M, 1.645, .245, .36, -.085, 'Hat'); M.loft([ring(.259, .253, 1.655, 0, 40, .95), ring(.253, .248, 1.695, 0, 40, .95)], 'Ink', caps=False); locks(M, around(1.55, 82, 278, 16, .0), .026)
+    M = new('TopHat')
+    brim(M, 1.665, .22, .335, .0, 'Ink', 0, .03)
+    M.loft([ring(.232, .23, 1.66, 0, 40, .97), ring(.225, .222, 1.82, 0, 40, .97), ring(.245, .242, 2.0, 0, 40, .97), ring(.23, .228, 2.012, 0, 40, .97)], 'Ink')
+    M.loft([ring(.236, .234, 1.672, 0, 40, .97), ring(.231, .229, 1.73, 0, 40, .97)], 'Lip', caps=False); locks(M, around(1.56, 72, 288, 18, .004), .03)
+    M = new('HardHat')
+    M.loft([ring(w, d, y, z, 44, .97) for y, w, d, z in fine([(1.61, .272, .27, 0), (1.68, .272, .272, 0), (1.76, .235, .24, 0), (1.815, .16, .165, 0), (1.835, .06, .06, 0)], 5)], 'Hard')
+    M.tube([(0, 1.62 + .225 * m.sin(a), .278 * m.cos(a)) for a in np.linspace(.05, m.pi - .05, 17)], .024, 'Hard', 8)
+    for s in (-1, 1):
+        M.tube([(s * .1 * m.sin(a) ** .3, 1.62 + .205 * m.sin(a), .262 * m.cos(a)) for a in np.linspace(.12, m.pi - .12, 15)], .014, 'Hard', 7)
+    brim(M, 1.622, .262, .305, -.012, 'Hard'); g = [[(x * .2, 1.618 - .02 * k, .24 + .12 * k * m.sqrt(max(0, 1 - (x * .85) ** 2))) for x in np.linspace(-1, 1, 13)] for k in np.linspace(0, 1, 4)]
+    M.sheet(g, 'Hard', True, flip=True); M.sheet([[(x, y - .014, z) for x, y, z in q] for q in g], 'Hard', True); locks(M, around(1.555, 74, 286, 16, .002), .028)
+    M = new('CookCap')
+    M.loft([ring(w, d, y, z, 40, .92) for y, w, d, z in fine([(1.6, .258, .242, 0), (1.66, .268, .25, 0), (1.75, .262, .245, -.01), (1.83, .19, .18, -.02), (1.85, .07, .07, -.02)], 4)], 'Sole')
+    M.loft([ring(.262, .246, 1.597, 0), ring(.268, .252, 1.655, 0)], 'Sole', caps=False); locks(M, around(1.545, 74, 286, 18, .004), .03)
+    M = new('Headphones')
+    cap(M, 1.62, .024, 'Hair', 1.03, -.006); locks(M, around(1.5, 88, 272, 15, .016), .045); locks(M, around(1.58, 70, 290, 19, .016), .044)
+    for i in range(9):
+        q = front(-.17 + i * .0425, 1.625 - .02 * (i % 2), .014, HEAD); M.ball((q[0], q[1] + .015, q[2]), (.034, .05, .026), 'Hair', 12, 9)
+    M.tube([(.3 * m.cos(a), 1.5 + .335 * m.sin(a), -.01) for a in np.linspace(.02, m.pi - .02, 23)], .024, 'Cloth', 10)
+    for s in (-1, 1):
+        M.cyl((s * .25, 1.47, -.01), (s * .325, 1.47, -.01), .09, 'Cloth', .078, 26); M.cyl((s * .24, 1.47, -.01), (s * .262, 1.47, -.01), .1, 'Ink', n=26); M.cyl((s * .322, 1.47, -.01), (s * .332, 1.47, -.01), .05, 'Trim', n=22)
+    M = new('HoodUp')
+    rows = []
+    for y, w, d, z in fine([(1.17, .2, .2, -.02), (1.27, .285, .275, -.02), (1.42, .325, .31, -.025), (1.58, .325, .312, -.03), (1.72, .27, .265, -.045), (1.8, .16, .165, -.06), (1.83, .05, .06, -.07)], 4):
+        a0 = 48 * max(0, 1 - ((y - 1.45) / .24) ** 2) ** .5
+        rows.append([(w * m.copysign(abs(m.sin(t)) ** .86, m.sin(t)), y, z + d * m.copysign(abs(m.cos(t)) ** .86, m.cos(t))) for t in np.radians(np.linspace(a0, 360 - a0, 40))])
+    M.sheet(rows, 'Cloth', True); M.sheet([[(x * .93, y, z * .93) for x, y, z in q] for q in rows], 'Ink', True, flip=True)
+    w_ = [q for q in rows if abs(q[0][1] - 1.45) < .245]
+    M.tube([q[0] for q in w_], .024, 'Cloth', 8); M.tube([q[-1] for q in w_], .024, 'Cloth', 8)
+    g = [[front(x, y, .016, HEAD) for x in np.linspace(-.236, .236, 17)] for y in np.linspace(1.25, 1.445, 9)]
+    M.sheet(g, 'Ink', True, flip=True)
+    M = new('PoliceCap')
+    M.loft([ring(w, d, y, z, 44, .95) for y, w, d, z in fine([(1.63, .255, .245, 0), (1.69, .262, .255, 0), (1.735, .33, .325, .01), (1.775, .345, .338, .012), (1.82, .3, .295, 0), (1.842, .1, .1, 0)], 4)], 'Navy')
+    M.loft([ring(.26, .25, 1.632, 0, 44, .95), ring(.265, .258, 1.69, 0, 44, .95)], 'Ink', caps=False)
+    g = [[(x * .215, 1.642 - .055 * k - .012 * x * x, .195 + .14 * k * m.sqrt(max(0, 1 - (x * .85) ** 2))) for x in np.linspace(-1, 1, 13)] for k in np.linspace(0, 1, 5)]
+    M.sheet(g, 'Ink', True, flip=True); M.sheet([[(x, y - .014, z) for x, y, z in q] for q in g], 'Ink', True); M.tube([(x, y - .007, z) for x, y, z in g[-1]], .01, 'Ink', 7)
+    M.cyl((0, 1.75, .325), (0, 1.752, .35), .042, 'GoldTrim', .038, 8); M.ball((0, 1.752, .352), (.02, .024, .008), 'Shine', 10, 7); locks(M, around(1.555, 74, 286, 16, .002), .028)
+    # ------------------------------------------------ volto: accessori
     M = new('Glasses')
     for s in (-1, 1):
-        c = (s * .071, 1.622, .19)
-        M.tube([(c[0] + .05 * m.cos(i * TAU / 20), c[1] + .042 * m.sin(i * TAU / 20), c[2] - .012 * abs(m.cos(i * TAU / 20))) for i in range(21)], .0055, 'Ink', 6)
-        M.tube([(s * .122, 1.63, .178), (s * .176, 1.635, .09), (s * .18, 1.62, -.01)], .005, 'Ink', 6)
-    M.tube([(-.022, 1.628, .194), (0, 1.636, .2), (.022, 1.628, .194)], .005, 'Ink', 6)
+        M.tube([front(s * .095 + .079 * m.copysign(abs(m.cos(a)) ** .7, m.cos(a)), 1.503 + .07 * m.copysign(abs(m.sin(a)) ** .7, m.sin(a)), .034, HEAD) for a in np.linspace(0, TAU, 29)], .0115, 'Ink', 7)
+        M.tube([front(s * .172, 1.525, .03, HEAD), (s * .245, 1.525, .1), (s * .272, 1.515, -.01)], .011, 'Ink', 7)
+    M.tube([front(x, 1.513, .036, HEAD) for x in (-.018, 0, .018)], .011, 'Ink', 7)
     M = new('Shades')
     for s in (-1, 1):
-        M.ball((s * .068, 1.622, .185), (.056, .038, .014), 'Ink', 16, 10)
-        M.tube([(s * .12, 1.635, .175), (s * .18, 1.635, .06), (s * .182, 1.62, -.01)], .006, 'Ink', 6)
-    M.cyl((-.03, 1.642, .195), (.03, 1.642, .195), .006, 'Ink', n=6)
-    M = new('Beard')
-    M.loft([[(x * 1.03, y, z * 1.04 + .012) for x, y, z in ring(w, d, y0, z0)] for w, d, y0, z0 in ((.05, .06, 1.375, .07), (.105, .1, 1.40, .06), (.146, .142, 1.46, .035), (.158, .15, 1.51, .018), (.166, .12, 1.55, .0))], 'Hair')
-    for s in (-1, 1):
-        M.ball((s * .035, 1.525, .178), (.045, .016, .018), 'Hair', 12, 7)
+        g = []
+        for q, o in ((1, .026), (.94, .044), (.5, .05), (.02, .05)):
+            g.append([front(s * .097 + .086 * q * m.copysign(abs(m.cos(a)) ** .55, m.cos(a)), 1.5 + .062 * q * m.copysign(abs(m.sin(a)) ** .55, m.sin(a)), o, HEAD) for a in np.linspace(0, TAU, 33)])
+        M.sheet(g, 'Lens', True); M.sheet(g, 'Lens', True, flip=True); M.tube(g[0], .013, 'Ink', 7)
+        M.tube([front(s * .178, 1.525, .03, HEAD), (s * .248, 1.525, .1), (s * .274, 1.515, -.01)], .014, 'Ink', 7)
+    M.box((0, 1.525, front(0, 1.525, .036, HEAD)[2]), (.04, .022, .02), 'Ink', .006)
     M = new('Moustache')
     for s in (-1, 1):
-        M.ball((s * .034, 1.521, .177), (.045, .017, .02), 'Hair', 12, 8)
-        M.ball((s * .076, 1.514, .163), (.022, .011, .014), 'Hair', 10, 6)
-    M = new('Fedora')
-    M.loft([ring(.2, .2, 1.735), ring(.31, .33, 1.728), ring(.318, .338, 1.738), ring(.2, .205, 1.752)], 'Cloth')
-    M.loft([ring(.196, .2, 1.74), ring(.188, .195, 1.83), ring(.165, .18, 1.895), ring(.1, .14, 1.91), ring(.03, .1, 1.885)], 'Cloth')
-    M.loft([ring(.2, .205, 1.748), ring(.197, .202, 1.79)], 'Ink')
-    M = new('PoliceCap')
-    M.loft([ring(.188, .186, 1.72), ring(.19, .19, 1.775), ring(.235, .235, 1.83), ring(.22, .22, 1.862), ring(.05, .05, 1.875)], 'Cloth')
-    M.loft([ring(.193, .191, 1.72), ring(.194, .194, 1.762)], 'Ink')
-    M.ball((0, 1.725, .175), (.15, .012, .1), 'Ink', 18, 7)
-    M.ball((0, 1.81, .216), (.03, .034, .012), 'Sole', 12, 8)
-    M = new('Suit')
+        for i, (x, y, w, h) in enumerate(((.026, 1.402, .034, .023), (.06, 1.397, .032, .021), (.092, 1.385, .026, .016), (.115, 1.372, .016, .011))):
+            q = front(s * x, y, .012, HEAD); M.ball(q, (w, h, .018), 'Hair', 14, 9)
+    M = new('Beard')
+    g = []
+    for j in range(12):
+        y = 1.222 + j * .021
+        w = .244 if j else .2
+        g.append([front(x * min(w, at(HEAD, max(1.236, y))[0] * .985), max(1.236, y), .03 + .012 * m.sin(j * .3), HEAD) for x in np.linspace(-1, 1, 25)])
+    keep = lambda i, j: not (abs(i - 12) < 5 and 6 <= j <= 7)
+    for j in range(11):
+        for i in range(24):
+            x = abs(i - 11.5) / 12
+            if j >= 9 and x < .72 or j == 8 and x < .5:
+                continue
+            q = [g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]]
+            M.add(q, [(0, 1, 2, 3), (3, 2, 1, 0)], 'Hair', True, orient=False)
+    locks(M, [front(x, 1.235 + .05 * abs(x) * 4, .012, HEAD) for x in np.linspace(-.17, .17, 9)], .036)
     for s in (-1, 1):
-        M.prism([(s * .012, 1.02), (s * .1, 1.3), (s * .135, 1.27), (s * .098, 1.24), (s * .11, 1.215), (s * .03, .99)], .158, .176, 'Cloth', 'z')
-    M.prism([(-.07, 1.35), (.07, 1.35), (.015, 1.03), (-.015, 1.03)], .148, .163, 'Eye', 'z')
-    M.prism([(-.017, 1.31), (.017, 1.31), (.026, 1.1), (0, 1.055), (-.026, 1.1)], .16, .17, 'Lip', 'z')
-    for y in (.93, .99):
-        M.cyl((0, y, .165), (0, y, .172), .011, 'Ink', n=10)
-    M.loft([ring(.222, .162, .76), ring(.224, .168, .9), ring(.22, .165, .98)], 'Cloth')
-    M = new('Apron')
-    M.loft([ring(.226, .17, .6), ring(.224, .17, .9), ring(.215, .162, .97)], 'Sole')
-    M.box((0, 1.1, .162), (.27, .3, .016), 'Sole', .007)
-    M = new('Skirt')
-    M.loft([[(x * (1 + .05 * m.cos(i * TAU / 26 * 9)), y, z * (1 + .05 * m.cos(i * TAU / 26 * 9))) for i, (x, y, z) in enumerate(ring(w, d, y0))] for w, d, y0 in ((.3, .27, .48), (.265, .225, .64), (.222, .17, .8), (.212, .158, .93))], 'Trim')
-    M = new('Bag')
-    M.tube([(-.19, 1.36, .05), (.02, 1.16, .172), (.2, .93, .13)], .011, 'Leather', 6)
-    M.tube([(-.19, 1.36, -.05), (.02, 1.16, -.168), (.2, .93, -.1)], .011, 'Leather', 6)
-    M.ball((.275, .84, .0), (.06, .11, .14), 'Leather', 16, 10)
-    M = new('Belly')
-    M.ball((0, 1.0, .055), (.232, .2, .185), 'Cloth', 24, 16)
-    M = new('Thigh')
-    M.loft([ring(.05, .06, .435), ring(.078, .09, .46), ring(.09, .108, .56), ring(.103, .134, .77), ring(.1, .12, .86), ring(.05, .06, .9)], 'Pants')
-    M = new('Shin')
-    M.loft([ring(.05, .06, .53), ring(.078, .09, .5), ring(.08, .1, .4), ring(.074, .09, .2), ring(.08, .092, .15), ring(.076, .086, .115)], 'Pants')
-    M.loft([ring(.078, .09, .16, .0), ring(.088, .145, .108, .045), ring(.093, .158, .08, .05), ring(.09, .154, .02, .05)][::-1], 'Trim')
-    M.loft([ring(.086, .15, .003, .05), ring(.096, .163, .012, .05), ring(.096, .163, .04, .05), ring(.088, .156, .048, .05)], 'Sole')
-    for i in range(3):
-        M.box((0, .118 + i * .012, .12 - i * .03), (.07, .008, .012), 'Sole', .003)
-    # --- guardaroba 0.5
-    M = new('Shirt')
+        for y in (1.3, 1.34, 1.38, 1.42, 1.46, 1.5, 1.54):
+            locks(M, around(y, s * 58, s * 74, 2, .002), .026)
     for s in (-1, 1):
-        M.prism([(s * .012, 1.4), (s * .1, 1.405), (s * .088, 1.33), (s * .03, 1.345)], .098, .152, 'Sole', 'z')
-    M.box((0, 1.12, .163), (.042, .5, .012), 'Sole', .004, tilt=(3, 0))
-    for i in range(5):
-        M.cyl((0, .93 + i * .092, .166), (0, .93 + i * .092, .176), .0085, 'Ink', n=10)
-    M.box((-.1, 1.2, .163), (.085, .095, .02), 'Cloth', .006)
-    M = new('Jacket')
-    for s in (-1, 1):
-        M.prism([(s * .03, .86), (s * .036, 1.3), (s * .11, 1.39), (s * .16, 1.33), (s * .15, 1.2), (s * .19, .86)], .15, .178, 'Cloth', 'z')
-        M.tube([(s * .032, .865, .18), (s * .037, 1.29, .18), (s * .1, 1.395, .15)], .006, 'Sole', 6)
-        M.prism([(s * .04, 1.3), (s * .115, 1.41), (s * .165, 1.36), (s * .09, 1.255)], .15, .19, 'Trim', 'z')
-        M.box((s * .125, 1.0, .18), (.075, .012, .008), 'Sole', .002)
-    M.box((0, 1.1, .15), (.09, .5, .02), 'Sole', .006)
-    M = new('Stripes')
-    for i, (w, d) in enumerate(((.2065, .152), (.206, .151), (.217, .16), (.232, .17))):
-        M.loft([ring(w + .005, d + .005, .93 + i * .085), ring(w + .006, d + .006, .965 + i * .085)], 'Sole')
-    M = new('Chain')
-    M.tube([(.095 * m.cos(m.radians(200 + i * 14)), 1.385 - .17 * m.sin(m.pi * i / 10), .06 + .118 * m.sin(m.pi * i / 10)) for i in range(11)], .0085, 'GoldTrim', 7)
-    M.cyl((0, 1.2, .172), (0, 1.2, .186), .032, 'GoldTrim', n=20)
+        for x in (.03, .07):
+            M.ball(front(s * x, 1.4 - .012 * (x > .05), .014, HEAD), (.036, .02, .018), 'Hair', 12, 8)
+    M.ball(front(0, 1.325, .03, HEAD), (.03, .024, .02), 'Hair', 10, 7)
+    M.tube([front(-.036 + .072 * i / 8, 1.36 + .007 * m.sin(m.pi * i / 8), .036, HEAD) for i in range(9)], .007, 'Lip', 7)
     M = new('Cigar')
-    M.cyl((.03, 1.487, .165), (.075, 1.478, .275), .0095, 'Leather', n=10)
-    M.cyl((.075, 1.478, .275), (.078, 1.4775, .282), .0098, 'Ember', n=10)
-    M = new('Mohawk')
-    for i in range(9):
-        a = m.radians(20 + i * 17)
-        M.ball((0, 1.7 + .155 * m.sin(a), -.01 + .165 * m.cos(a)), (.026, .085 + .02 * m.sin(a), .042), 'Hair', 10, 8, .08, i)
-    M.ball((0, 1.73, -.012), (.176, .13, .176), 'Hair', 22, 12)
-    M = new('Ponytail')
-    M.ball((0, 1.75, -.018), (.186, .12, .186), 'Hair', 24, 14)
+    a, b = front(.05, 1.36, .0, HEAD), (.125, 1.335, .375)
+    M.cyl(a, b, .017, 'Leather', .0175, 14); M.cyl((.108, 1.3405, .342), b, .0185, 'Sole', n=14); M.ball(b, .016, 'Ember', 10, 7)
+    M = new('Chain')
+    pts = []
+    for i in range(23):
+        u = -1 + i / 11
+        x = .115 * m.sin(u * m.pi / 2); y = 1.205 - .13 * (1 - u * u) ** .75
+        pts.append(front(x, y, .016))
+    for i, q in enumerate(pts):
+        M.ball(q, (.0135, .0135, .011), 'GoldTrim', 9, 6)
+    M.cyl((pts[11][0], pts[11][1] - .028, pts[11][2]), (pts[11][0], pts[11][1] - .028, pts[11][2] + .012), .026, 'GoldTrim', n=18)
+    M = new('Bag')
+    M.tube([front(-.13 + .3 * i / 14, 1.17 - .42 * i / 14, .022) for i in range(15)], .016, 'Ink', 7); M.tube([front(-.13 + .3 * i / 14, 1.17 - .42 * i / 14, .02, back=True) for i in range(15)], .016, 'Ink', 7)
+    with M.at(0, 0, 0):
+        q = front(.05, .92, .03); M.ball((q[0], q[1], q[2] + .02), (.12, .075, .045), 'Ink', 20, 12); M.tube([(q[0] - .08, q[1] + .02, q[2] + .062), (q[0] + .08, q[1] + .02, q[2] + .062)], .004, 'Sole', 5)
+    M = new('Belly')
+    M.ball((0, .84, .07), (.21, .2, .165), 'Cloth', 28, 18)
+    # ------------------------------------------------ busti
+    waist = [(.545, .175, .145, 0), (.57, .2, .165, 0), (.63, .207, .168, 0), (.68, .206, .166, 0)]
+
+    def belt(M, y=.665, buckle='GoldTrim'):
+        M.loft([ring(*(lambda q: (q[0] + .006, q[1] + .006))(at(BODY, y + h)), y + h, .002) for h in (-.03, .024)], 'Ink', caps=False)
+        q = front(0, y, .012); M.box((0, y - .003, q[2]), (.085, .06, .022), buckle, .008); M.box((0, y - .003, q[2] + .006), (.05, .03, .016), 'Ink', .004)
+    M = new('Torso')
+    stack(M, BODY, 'Cloth', 4, 40); stack(M, waist, 'Pants', 2, 36)
+    M.loft([ring(*(lambda q: (q[0] + g, q[1] + g))(at(BODY, y)), y, .002) for y, g in ((.578, .0), (.586, .012), (.635, .012), (.643, .002))], 'Cloth')
+    M.loft([ring(.122, .11, 1.205, -.006), ring(.134, .122, 1.215, -.006), ring(.128, .118, 1.25, -.006), ring(.112, .104, 1.252, -.006)], 'Cloth', caps=False)
+    M = new('Base')
+    stack(M, BODY, 'Under', 4, 40); stack(M, waist, 'Pants', 2, 36)
+    stack(M, [(.6, .213, .173, 0), (.66, .216, .177, 0), (.69, .216, .177, 0)], 'Pants', 2, 40); belt(M)
     for s in (-1, 1):
-        M.ball((s * .075, 1.782, .112), (.1, .042, .06), 'Hair', 14, 9)
-    for i in range(7):
-        M.ball((.012 * m.sin(i), 1.79 - i * .062, -.2 - .04 * m.sin(i * .55)), (.052 - i * .0045, .055, .05 - i * .004), 'Hair', 12, 8, .06, i)
-    M.lathe((0, 1.76, -.19), [(.045, 0), (.05, .02), (.045, .04)], 'Lip', 14)
-    M = new('TopHat')
-    M.loft([ring(.2, .2, 1.742), ring(.285, .3, 1.734), ring(.292, .307, 1.744), ring(.2, .2, 1.756)], 'Ink')
-    M.loft([ring(.192, .194, 1.745), ring(.186, .188, 1.9), ring(.202, .204, 2.05), ring(.19, .192, 2.062)], 'Ink')
-    M.loft([ring(.197, .199, 1.754), ring(.195, .197, 1.8)], 'Lip')
-    objs = [q.build(mats) for q in out] + body(mats)
-    # avambraccio con mano a riposo: gomito a 1.031, polso circa .76
-    H, owner = hand_mesh('Fore', 1500)
-    v = pose(H.v, owner, POSES['Rest'])
-    # dita verso il basso, palmo verso la coscia
-    q = [(-(p[1]) * 1.12, .775 - p[2] * 1.12, .062 + -p[0] * 1.12) for p in v]
-    H.v = [(a, b, c) for a, b, c in q]
-    H.f = [tuple(reversed(k)) for k in H.f] if True else H.f
-    H.loft([ring(.057, .061, .775, .062), ring(.063, .069, .782, .062), ring(.064, .07, .815, .06), ring(.074, .078, .83, .058), ring(.082, .084, .99, 0), ring(.073, .074, 1.052, 0), ring(.045, .05, 1.075, 0)], 'Cloth')
-    objs.append(H.build(mats))
-    return objs
+        M.prism([(s * .008, 1.205), (s * .06, 1.25), (s * .105, 1.235), (s * .075, 1.165)], .085, .125, 'Under', 'z')
+    M = new('BaseSkin')
+    stack(M, [(y, w * .985, d * .985, z) for y, w, d, z in BODY], 'Skin', 4, 40); stack(M, waist, 'Pants', 2, 36); stack(M, [(.6, .213, .173, 0), (.66, .216, .177, 0), (.69, .216, .177, 0)], 'Pants', 2, 40)
+    neck = lambda y: 0 if y < 1.075 else .115 * ((y - 1.075) / .12) ** .45
+    for bk in (False, True):
+        for s in (-1, 1):
+            side = lambda y, s=s: s * (.2 if y < .98 else max(neck(y) + .028, .2 - .62 * max(0, y - .98)))
+            panel(M, (lambda y, s=s: s * (neck(y) if not bk else neck(y) * .6)) if s > 0 else side, side if s > 0 else (lambda y, s=s: s * (neck(y) if not bk else neck(y) * .6)), .68, 1.195, .007, 'Under', n=8, k=16, back=bk)
+    wrap(M, .68, .97, .0065, 'Under', 0, lip=0); belt(M)
+    M.box((-.12, .665, .165), (.07, .1, .05), 'Ink', .012)
+    # ------------------------------------------------ capi
+    M = new('Hood')
+    pts = []
+    for a in np.linspace(0, TAU, 33):
+        pts.append((.158 * m.sin(a), 1.215 + .03 * m.cos(a) * -1 - .015 * (m.cos(a) > .8), -.03 + .145 * m.cos(a)))
+    M.tube(pts, .043, 'Cloth', 12); M.ball((0, 1.18, -.165), (.165, .11, .075), 'Cloth', 24, 14)
+    for s in (-1, 1):
+        q = [front(s * .045, 1.18 - i * .03, .018) for i in range(6)]; M.tube(q, .0065, 'Trim', 6); M.ball(q[-1], (.009, .014, .009), 'Trim', 8, 6)
+    panel(M, lambda y: -.13 + max(0, y - .74) * .5, lambda y: .13 - max(0, y - .74) * .5, .665, .83, .018, 'Cloth', n=10, k=6)
+    M = new('Suit')
+    v = lambda y: max(.0, (y - .9) * .32) if y > .9 else max(0, (.78 - y) * .16)
+    wrap(M, .52, 1.2, .024, 'Cloth', lambda y: v(max(.576, y)), k=18, lip=.01, rows=[(.5, .2, .165, 0)] + BODY)
+    for s in (-1, 1):
+        inner = lambda y, s=s: s * v(y)
+        outer = lambda y, s=s: s * (v(y) + .078 * m.sin(m.pi * min(1, max(0, (y - .9) / .29)) ** .8 * .62) + .004)
+        panel(M, inner if s > 0 else outer, outer if s > 0 else inner, .905, 1.19, .037, 'Lapel', n=5, k=9)
+        M.box(front(s * .13, .7, .03), (.1, .018, .014), 'Lapel', .004)
+        q = front(0.0, .87 - .09 * (s > 0), .034); M.cyl((.012, q[1], q[2] - .008), (.012, q[1], q[2] + .004), .012, 'Ink', n=12)
+    q = front(-.13, 1.05, .034); M.prism([(q[0] - .03, 1.05), (q[0] + .03, 1.05), (q[0] + .012, 1.082), (q[0] - .012, 1.076)], q[2] - .01, q[2] + .004, 'GoldTrim', 'z')
+    M = new('Tie')
+    panel(M, lambda y: -(.016 + .03 * (1.17 - y) * 1.4 if y > .84 else .03 * (y - .8) / .04), lambda y: .016 + .03 * (1.17 - y) * 1.4 if y > .84 else .03 * (y - .8) / .04, .8, 1.17, .013, 'Ink', n=4, k=12)
+    M.ball((0, 1.178, .128), (.026, .024, .018), 'Ink', 12, 8)
+    M = new('Waistcoat')
+    vest = lambda y: max(0, (y - .93) * .42)
+    wrap(M, .6, 1.17, .013, 'Cloth', vest, k=16, lip=.007)
+    for i in range(4):
+        q = front(.0, .68 + i * .07, .02); M.cyl((0, q[1], q[2] - .004), (0, q[1], q[2] + .006), .0105, 'GoldTrim', n=12)
+    for s in (-1, 1):
+        M.ball((s * .036, 1.19, .135), (.036, .026, .016), 'Ink', 12, 8); M.box(front(s * .12, .82, .017), (.07, .012, .01), 'Trim', .003)
+    M.ball((0, 1.19, .142), (.014, .015, .013), 'Ink', 10, 7)
+    M = new('Jacket')
+    open_ = lambda y: .06 + .05 * max(0, y - .9)
+    wrap(M, .6, 1.2, .03, 'Cloth', open_, k=16, lip=.014)
+    wrap(M, .575, .64, .036, 'Trim', .06, k=4, lip=.01)
+    for i, a in enumerate(np.linspace(-150, 150, 26)):
+        x, z = .165 * m.sin(m.radians(a + 180)), -.01 + .15 * m.cos(m.radians(a + 180)); M.ball((x, 1.215 + .012 * m.sin(i * 3), z), .043, 'Fur', 11, 8, .1, i)
+    for s in (-1, 1):
+        for i in range(6):
+            M.ball(front(s * (.112 - i * .005), 1.185 - i * .034, .034), .037 - i * .002, 'Fur', 11, 8, .1, i)
+        M.box(front(s * .15, .75, .036), (.02, .11, .014), 'Trim', .004)
+    M = new('Puffer')
+    wrap(M, .625, 1.185, .02, 'Vest', lambda y: .05 + .03 * max(0, y - 1), k=40, lip=.014, puff=lambda y: .02 * abs(m.sin((y - .625) / .56 * m.pi * 6)) ** .6)
+    M = new('HiVis')
+    wrap(M, .6, 1.19, .016, 'Hi', lambda y: max(.004, (y - 1.02) * .5), k=16, lip=.007)
+    for y in (.7, .84):
+        wrap(M, y, y + .05, .022, 'Reflex', .004, k=2, lip=0)
+    for s in (-1, 1):
+        for bk in (False, True):
+            panel(M, s * .105 - .022, s * .105 + .022, .89, 1.16, .023, 'Reflex', n=2, k=6, back=bk)
+    M = new('Tactical')
+    wrap(M, .68, 1.13, .035, 'Ink', .002, k=12, lip=.012)
+    for y in (.72, .84, .96):
+        for x in (-.14, -.047, .047, .14):
+            q = front(x, y + .045, .042); M.box(q, (.083, .1, .035), 'Vest', .014)
+    for s in (-1, 1):
+        for bk in (False, True):
+            panel(M, s * .12 - .035, s * .12 + .035, 1.1, 1.19, .03, 'Ink', n=2, k=5, back=bk)
+    M.box(front(.12, 1.085, .045), (.05, .035, .012), 'GoldTrim', .004)
+    M = new('Uniform')
+    belt(M, .665, 'Steel1')
+    panel(M, -.013, .013, .69, 1.17, .008, 'Cloth', n=2, k=8)
+    for s in (-1, 1):
+        M.prism([(s * .008, 1.2), (s * .055, 1.252), (s * .115, 1.235), (s * .085, 1.155)], .09, .137, 'Cloth', 'z')
+        q = front(s * .11, 1.0, .012); M.box(q, (.085, .09, .016), 'Cloth', .006); M.box((q[0], q[1] + .035, q[2] + .006), (.09, .028, .014), 'Cloth', .005)
+        for a in (.15, .2):
+            M.box((s * a, .66, .13 - (a - .15) * 1.6), (.06, .085, .055), 'Ink', .012)
+    q = front(.11, 1.075, .014); M.box(q, (.06, .034, .012), 'GoldTrim', .005); q = front(-.11, 1.085, .012); M.cyl((q[0], q[1], q[2] - .01), (q[0], q[1], q[2] + .008), .026, 'GoldTrim', .022, 8)
+    M = new('Apron')
+    panel(M, lambda y: -(.185 if y < .95 else .185 - (y - .95) * .52), lambda y: .185 if y < .95 else .185 - (y - .95) * .52, .58, 1.13, .012, 'Sole', n=12, k=14)
+    g = [[(x * .2, y, .176 + .012 * m.sin(x * 5 + y * 9)) for x in np.linspace(-1, 1, 13)] for y in np.linspace(.34, .6, 7)]
+    M.sheet(g, 'Sole', True, flip=True); M.sheet([[(x, y, z - .012) for x, y, z in q] for q in g], 'Sole', True)
+    for s in (-1, 1):
+        M.tube([front(s * .09, 1.12, .014), front(s * .1, 1.19, .014), (s * .1, 1.235, .0), (s * .05, 1.24, -.1)], .012, 'Sole', 7)
+    for x, y, w in ((.02, .8, .05), (-.05, .88, .035), (.07, .72, .03), (-.02, .69, .04)):
+        g = [front(x + w * m.cos(a) * (1 + .3 * m.sin(3 * a)), y + w * 1.2 * m.sin(a), .0165) for a in np.linspace(0, TAU, 14)[:-1]]; M.add(g, [tuple(range(13)), tuple(reversed(range(13)))], 'Stain', False, orient=False)
+    M = new('Skirt')
+    M.loft([[(x * (1 + .045 * m.cos(i * TAU / 36 * 9)), y, z * (1 + .045 * m.cos(i * TAU / 36 * 9))) for i, (x, y, z) in enumerate(ring(w, d, y))] for w, d, y in ((.32, .28, .4), (.295, .25, .48), (.25, .21, .6), (.236, .195, .66), (.222, .184, .705))], 'Skirt')
+    M = new('Shirt')
+    panel(M, -.02, .02, .6, 1.19, .009, 'Cloth', n=2, k=10)
+    for i in range(6):
+        q = front(0, .65 + i * .09, .016); M.cyl((0, q[1], q[2] - .004), (0, q[1], q[2] + .003), .009, 'Sole', n=10)
+    for s in (-1, 1):
+        M.prism([(s * .008, 1.2), (s * .06, 1.255), (s * .118, 1.238), (s * .085, 1.155)], .09, .137, 'Cloth', 'z')
+    M.box(front(-.11, 1.0, .01), (.085, .095, .014), 'Cloth', .006)
+    M = new('OpenShirt')
+    wrap(M, .56, 1.195, .022, 'Cloth', lambda y: .035 + max(0, y - .95) * .22, k=16, lip=.009, rows=[(.54, .2, .165, 0)] + BODY)
+    rr = __import__('random').Random(4)
+    for i in range(46):
+        y, a = rr.uniform(.6, 1.12), rr.uniform(35, 325)
+        w, d, z = at(BODY, y); c = lambda t: m.copysign(abs(t) ** .8, t)
+        p0 = np.array((( w + .0275) * c(m.sin(m.radians(a))), y, z + (d + .0275) * c(m.cos(m.radians(a)))))
+        nx = np.array((p0[0] / w, 0, p0[2] / d)); nx /= np.linalg.norm(nx); tx = np.array((nx[2], 0, -nx[0])); th = rr.uniform(0, 6); L_ = rr.uniform(.022, .04)
+        for h in (0, 1.2, 2.4):
+            u = tx * m.cos(th + h) + np.array((0, 1, 0)) * m.sin(th + h); v_ = np.cross(nx, u)
+            f = [tuple(p0 + nx * .003), tuple(p0 + u * L_ * .6 + v_ * L_ * .3), tuple(p0 + u * L_ * 1.3), tuple(p0 + u * L_ * .6 - v_ * L_ * .3)]; M.add(f, [(0, 1, 2, 3), (3, 2, 1, 0)], 'Leaf1', False, orient=False)
+    for s in (-1, 1):
+        M.prism([(s * .04, 1.17), (s * .075, 1.255), (s * .14, 1.235), (s * .11, 1.13)], .1, .155, 'Cloth', 'z')
+    M = new('Track')
+    panel(M, -.005, .005, .6, 1.2, .009, 'Sole', n=2, k=10)
+    M.loft([ring(.128, .115, 1.2, -.006), ring(.142, .13, 1.212, -.006), ring(.134, .124, 1.272, -.004), ring(.118, .11, 1.274, -.004)], 'Cloth', caps=False)
+    # ------------------------------------------------ braccia: perno spalla 1.12, gomito .885
+
+    def upper(M, mat, short=None):
+        rows = [(.84, .066, .07, 0), (.87, .083, .087, 0), (.95, .09, .095, 0), (1.04, .096, .102, 0), (1.1, .09, .1, -.003), (1.15, .066, .082, -.006), (1.178, .03, .04, -.006)]
+        stack(M, rows, mat, 4, 28, .92)
+        if short:
+            stack(M, [(.965, .098, .102, 0), (.975, .11, .115, 0), (1.045, .108, .115, 0), (1.105, .1, .11, -.003), (1.158, .075, .09, -.006), (1.188, .032, .04, -.006)], short, 4, 28, .92)
+    M = new('Upper'); upper(M, 'Cloth')
+    M = new('UpperWhite'); upper(M, 'Under')
+    M = new('UpperShort'); upper(M, 'Skin', 'Cloth')
+    M = new('UpperSkin'); upper(M, 'Skin')
+    M = new('Tattoo')
+    for k in range(4):
+        q, a0 = [], -.7 + k * .5
+        for i in range(17):
+            y = .87 + i * .0135; a = a0 + .42 * m.sin(i * .75 + k * 1.7); rw = .0865 + .008 * min(1, max(0, (y - .87) / .1))
+            q.append((rw * m.cos(a), y, rw * 1.05 * m.sin(a)))
+        M.tube(q, .008 - .001 * (k % 2), 'Tatt', 5)
+        for i in (3, 9, 14):
+            M.ball(tuple(c * (1.0 if j == 1 else 1.0) for j, c in enumerate(q[i])), (.013, .018, .016), 'Tatt', 9, 6)
+    M = new('Patch')
+    M.cyl((.108, 1.1, .02), (.122, 1.1, .02), .03, 'Steel1', .027, 16); M.cyl((.12, 1.1, .02), (.126, 1.1, .02), .017, 'Navy', n=12)
+    M = new('ArmStripe')
+    for dz in (-.034, 0, .034):
+        M.tube([(at([(a_, b_, c_, 0) for a_, b_, c_ in ((.84, .07, .075), (.87, .083, .087), (.95, .09, .095), (1.04, .096, .102), (1.1, .09, .1), (1.15, .066, .082), (1.178, .03, .04))], y)[0] * m.cos(dz / .1) + .001, y, .1 * m.sin(dz / .1)) for y in np.linspace(.86, 1.15, 10)], .0068, 'Stripe', 5)
+
+    def hand(M):
+        M.ball((.0, .625, .012), (.054, .066, .07), 'Skin', 20, 14)
+        M.ball((.006, .575, .012), (.045, .045, .068), 'Skin', 18, 12)
+        for i, z in enumerate((.062, .026, -.01, -.043)):
+            L_ = (.0, .008, .004, -.008)[i]
+            M.cyl((-.012, .585, z), (.0, .53 - L_, z * .96), .0245, 'Skin', .0235, 14); M.ball((.0, .53 - L_, z * .96), .0238, 'Skin', 14, 10)
+            M.cyl((.0, .53 - L_, z * .96), (.036, .528 - L_, z * .94), .0228, 'Skin', .021, 14); M.ball((.036, .528 - L_, z * .94), .0212, 'Skin', 14, 10)
+        M.cyl((.012, .635, .06), (.04, .585, .092), .027, 'Skin', .025, 14); M.ball((.04, .585, .092), .0255, 'Skin', 14, 10); M.cyl((.04, .585, .092), (.052, .55, .088), .0245, 'Skin', .021, 14); M.ball((.052, .55, .088), .0215, 'Skin', 14, 10)
+        M.cyl((0, .62, .005), (0, .72, .0), .05, 'Skin', .058, 20)
+    H = organic('Fore', hand, 1500, .0062, 3)
+
+    def sleeve(M, mat, cuff):
+        stack(M, [(.7, .062, .068, .002), (.715, .082, .088, .002), (.76, .09, .096, .002), (.83, .088, .094, 0), (.9, .084, .09, 0), (.94, .05, .055, 0)], mat, 4, 28, .92)
+        M.loft([ring(.058, .064, .682, .003, 28, .92), ring(.072, .078, .684, .003, 28, .92), ring(.075, .081, .72, .003, 28, .92), ring(.066, .072, .725, .003, 28, .92)], cuff)
+    copy = lambda n: (lambda q: (setattr(q, 'v', list(H.v)), setattr(q, 'f', list(H.f)), q)[-1])(Mesh(n))
+
+    def clone(n):
+        q = new(n)
+        q.add(H.v, H.f, 'Skin', True, orient=False)
+        return q
+    M = clone('Fore'); sleeve(M, 'Cloth', 'Cloth')
+    M = clone('ForeWhite'); sleeve(M, 'Under', 'Under')
+    M = clone('ForeSuit'); sleeve(M, 'Cloth', 'Under')
+    M = clone('ForeBare'); stack(M, [(.66, .052, .058, .003), (.7, .058, .064, .002), (.78, .075, .08, .0), (.86, .08, .085, 0), (.92, .072, .078, 0), (.94, .04, .045, 0)], 'Skin', 4, 28, .92)
+    M = clone('ForeGlove'); stack(M, [(.7, .058, .064, .002), (.78, .075, .08, .0), (.86, .08, .085, 0), (.92, .072, .078, 0), (.94, .04, .045, 0)], 'Skin', 4, 28, .92)
+    M.loft([ring(.07, .075, .665, .003, 28), ring(.082, .088, .67, .003, 28), ring(.09, .096, .75, .003, 28), ring(.075, .08, .755, .003, 28)], 'Leather')
+    M.mat = [M.slot('Leather') if i < len(H.f) else q for i, q in enumerate(M.mat)]
+    M = new('ForeStripe')
+    for dz in (-.034, 0, .034):
+        M.tube([(-.087, y, dz) for y in np.linspace(.73, .92, 6)], .0065, 'Stripe', 5)
+    # ------------------------------------------------ gambe: perno anca .66, ginocchio .37
+    M = new('Thigh')
+    stack(M, [(.33, .07, .08, 0), (.36, .1, .11, 0), (.45, .112, .124, 0), (.56, .118, .136, 0), (.64, .116, .138, 0), (.7, .08, .1, 0)], 'Pants', 4, 28, .88)
+    M = new('Shin')
+    stack(M, [(.095, .09, .1, .0), (.115, .117, .128, .004), (.16, .118, .128, .002), (.24, .108, .118, 0), (.34, .106, .116, 0), (.4, .09, .1, 0), (.43, .04, .05, 0)], 'Pants', 4, 28, .88)
+    M.tube(ring(.116, .126, .135, .004, 28, .88) + ring(.116, .126, .135, .004, 28, .88)[:1], .012, 'Pants', 7)
+    # scarpa: suola spessa, puntale, lingua
+    sole = lambda k, y: [(x * k, y, z) for x, z in [(.112 * m.copysign(abs(m.cos(a)) ** .72, m.cos(a)), .062 + (.185 if m.sin(a) > 0 else .16) * m.copysign(abs(m.sin(a)) ** .8, m.sin(a))) for a in np.linspace(0, TAU, 40, endpoint=False)]]
+    M.loft([sole(.94, .0), sole(1.03, .008), sole(1.035, .042), sole(1.0, .05)], 'Sole')
+    body = []
+    for j in range(9):
+        u = j / 8
+        body.append([(x * (1 - .42 * u ** 2.2), .048 + .115 * m.sin(u * m.pi / 2), -.03 + (z + .03) * (1 - (.62 if z > 0 else .25) * u ** 1.7)) for x, _, z in sole(.985, 0)])
+    M.loft(body, 'Shoe')
+    M.tube([(.105 * m.cos(a), .052 + .072 * m.sin(m.pi * i / 12) ** .7, .165 + .012 * m.sin(m.pi * i / 12)) for i, a in enumerate(np.linspace(m.pi, 0, 13))], .0055, 'Seam', 5)
+    for i in range(3):
+        M.box((0, .152 - i * .016, .1 + i * .032), (.085, .012, .018), 'Sole', .005, tilt=(-28, 0))
+    M = new('ThighStripe')
+    for dz in (-.036, 0, .036):
+        M.tube([(.1165 + .004 * m.sin((y - .33) * 8), y, dz) for y in np.linspace(.38, .64, 7)], .0065, 'Stripe', 5)
+    M = new('ShinStripe')
+    for dz in (-.036, 0, .036):
+        M.tube([(.1105 + .008 * max(0, (.2 - y) / .1), y, dz) for y in np.linspace(.13, .39, 7)], .0065, 'Stripe', 5)
+    M = new('Cane')
+    M.cyl((0, 0, 0), (0, .82, 0), .017, 'Leather', n=10); M.tube([(0, .8, 0), (0, .87, .01), (0, .9, .05), (0, .88, .1)], .02, 'Leather', 9)
+    M = new('Earring')
+    M.tube([(.3, 1.375 + .035 * m.cos(a), .0 + .035 * m.sin(a)) for a in np.linspace(0, TAU, 19)], .007, 'Steel1', 6)
+    return [q.build(mats) for q in out]
+
+
+# ---------------------------------------------------------------- vestizione, gemella di Puppet.cs, per ritratti e provini
+SKINS = ['F0A875', 'B9734A', 'F6BE93', 'D08A5C', 'FBCDA6', '7A4A32', 'FFD9BC', '98603F']
+HAIRPART = ['Beanie', 'Cap', 'Crop', 'LongHair', 'Bun', 'Curly', 'Balding', 'Fedora', 'Mohawk', 'Ponytail', 'TopHat', 'FlatCap', 'HardHat', 'Headphones', 'Bucket', 'HoodUp', 'CookCap', 'Thinning', 'Bob', 'Waves', 'Afro', 'Braid', 'PoliceCap']
+FIXED = dict(Eye='FFFFFF', Ink='1B191D', Shine='FFFFFF', Sole='EFE8DE', Leather='7A4B2C', GoldTrim='E8AE36', Ember='FF6A2A', Steel1='9AA0A8', Navy='27325C', Lens='15161C', Fur='E8D9B8', Hard='FFC21E', Hi='FF7A1C', Reflex='E8ECE4', Stain='C9775A', Tatt='6A4A40', Vest='2A292E', Leaf1='B98545', Seam='C9C0B4', Rouge='C4434A')
+
+
+def parts(style, extra, hair, face, girl=False):
+    """(pezzi del busto, braccio alto, avambraccio)."""
+    b = {0: ['Torso', 'Hood'], 1: ['Torso'], 2: ['Base', 'Suit', 'Tie'], 3: ['Base', 'Apron'], 4: ['Torso', 'Skirt'], 5: ['Torso', 'Hood', 'Skirt'], 6: ['Torso', 'Shirt'], 7: ['Base', 'Jacket'], 8: ['Torso', 'Track'], 9: ['Torso', 'Hood', 'Puffer'], 10: ['BaseSkin'], 11: ['Torso', 'HiVis'], 12: ['Base', 'Waistcoat'], 13: ['Base', 'OpenShirt'], 14: ['Torso', 'Uniform'], 15: ['Torso', 'Uniform', 'HiVis'], 16: ['Torso', 'Uniform', 'Tactical'], 17: ['SkinTorso', 'Dress']}[style]
+    up = {2: 'Upper', 3: 'UpperShort', 10: 'UpperSkin', 11: 'UpperShort', 12: 'UpperWhite', 13: 'UpperShort', 14: 'UpperShort', 15: 'UpperShort', 16: 'UpperShort', 17: 'UpperSkin'}.get(style, 'Upper')
+    fo = {2: 'ForeSuit', 3: 'ForeBare', 10: 'ForeBare', 11: 'ForeGlove', 12: 'ForeWhite', 13: 'ForeBare', 14: 'ForeBare', 15: 'ForeBare', 16: 'ForeBare', 17: 'ForeBare'}.get(style, 'Fore')
+    b = list(b)
+    if extra == 4:
+        b.append('Chain')
+    if extra == 3:
+        b.append('Bag')
+    return b, up, fo

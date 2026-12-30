@@ -65,6 +65,8 @@ public class StreetTest {
   var cars=t.traffic.cars.ConvertAll(k=>k.root.position);var walk=t.crowd.people.ConvertAll(k=>k.t.position);yield return new WaitForSeconds(3);
   int moved=0,went=0;for(int i=0;i<cars.Count;i++)if((cars[i]-t.traffic.cars[i].root.position).magnitude>1)moved++;for(int i=0;i<walk.Count;i++)if((walk[i]-t.crowd.people[i].t.position).magnitude>.5f)went++;
   Assert.Greater(moved,cars.Count/2);Assert.Greater(went,8);
+  // senza telefono T non fa nulla; dopo averlo riscattato si apre
+  c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.False(t.phone.Open);t.Send("win 900000");t.Send("buy phone");
   // il telefono si apre e si chiude, la mappa anche
   c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.True(t.phone.Open);Assert.True(s.player.busy);
   for(int a=0;a<12;a++){t.phone.App=a;yield return null;}c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.False(t.phone.Open);Assert.False(s.player.busy);
@@ -74,6 +76,16 @@ public class StreetTest {
   s.player.Knock(Vector3.forward*4);yield return new WaitForSeconds(.5f);Assert.True(s.player.Down);yield return new WaitForSeconds(2);Assert.False(s.player.Down);
   // i curiosi arrivano al banco
   t.crowd.Gather(Vector3.zero,6);yield return new WaitForSeconds(22);Assert.Greater(t.crowd.Watching,2);t.crowd.Disperse();
-  t.Send("win 5000");t.Send("buy fortuna");t.Send("buy slot");Assert.AreEqual(1,t.sim.Number("slot"));Assert.AreNotEqual(Vector3.zero,t.city.MountAt("slot"));
+  foreach(var v in Venues.All){Assert.True(t.Send("venue "+v.Id),v.Id);if(!v.Palace)Assert.True(t.Send("back "+v.Id),v.Id);foreach(var g in v.Room.Keys)Assert.True(t.Send("fit "+v.Id+" "+g),v.Id+" "+g);int shown=0;foreach(var g in v.Room.Keys)foreach(var m in t.city.Placed(v.Id,g))shown++;Assert.AreEqual(v.Room.Count,shown,v.Id);}
+  // skateboard e auto: si sale, si avanza, si scende
+  t.Send("buy skate");s.player.Teleport(new Vector3(0,.2f,-20),180);yield return null;c=new Controls{slot=3};yield return null;c=new Controls{move=Vector2.up};yield return new WaitForSeconds(1.5f);Assert.Greater((s.player.transform.position-new Vector3(0,0,-20)).magnitude,2);c=new Controls{slot=3};yield return null;c=default;yield return null;Assert.False(s.player.driving);
+  // ogni cittadina ha terreno, porta aperta e clientela propria
+  foreach(var id in new[]{"garage","pizzeria","club","palace"}){
+   var p=System.Array.Find(t.city.plan.places,q=>q.id==id);var way=Quaternion.Euler(0,p.r,0);s.player.Teleport(new Vector3(p.x,.4f,p.z)+way*Vector3.back*3,p.r);yield return new WaitForSeconds(2.5f);Assert.Greater(s.player.transform.position.y,-.2f,id);
+   int near=0;foreach(var w in t.crowd.people)if((w.t.position-s.player.transform.position).magnitude<140)near++;Assert.Greater(near,8,id);
+   t.Show("venue:"+id);yield return null;t.Show("dock:"+id);yield return null;c=new Controls{escape=true};yield return null;c=default;yield return null;Assert.False(s.player.busy,id);
+  }
+  // le scale del Palace si salgono a piedi fino al secondo piano
+  var hall=System.Array.Find(t.city.plan.places,q=>q.id=="palace");s.player.Teleport(new Vector3(hall.x+13.1f,.4f,hall.z+4),0);c.move=Vector2.up;yield return new WaitForSeconds(3.4f);c=default;Assert.Greater(s.player.transform.position.y,4.3f,"primo piano");
  }
 }

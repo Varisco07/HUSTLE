@@ -5,9 +5,9 @@ namespace Hustle {
 public class Traffic:MonoBehaviour {
  public class Car {public string model;public Transform root,shell;public Transform[] wheels,front;public float radius,length,angle,pitch;public Flow.Unit unit;public bool skid;}
  static readonly Dictionary<string,float[]> frame=new Dictionary<string,float[]>{ // raggio, carreggiata, assale ant., assale post., lunghezza, larghezza
-  {"CarSedan",new[]{.33f,.8f,1.3f,-1.28f,4.3f,1.8f}},{"CarTaxi",new[]{.33f,.8f,1.3f,-1.28f,4.3f,1.8f}},{"CarPolice",new[]{.33f,.8f,1.3f,-1.28f,4.3f,1.8f}},
-  {"CarCity",new[]{.29f,.74f,1.05f,-1.05f,3.3f,1.65f}},{"CarClassic",new[]{.34f,.8f,1.42f,-1.42f,4.7f,1.8f}},{"CarSport",new[]{.34f,.86f,1.35f,-1.33f,4.3f,1.9f}},
-  {"Van",new[]{.36f,.88f,1.6f,-1.45f,4.9f,1.9f}},{"Bus",new[]{.45f,1.1f,2.9f,-2.7f,9.2f,2.45f}},{"Scooter",new[]{0f,0,0,0,1.8f,.7f}}};
+  {"CarSedan",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"CarTaxi",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"CarPolice",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"Pickup",new[]{.39f,.8f,1.3f,-1.32f,4.2f,1.84f}},
+  {"CarCity",new[]{.33f,.76f,1.08f,-1.08f,3.5f,1.76f}},{"CarClassic",new[]{.42f,.8f,1.16f,-1.16f,4,1.85f}},{"CarSport",new[]{.36f,.82f,1.2f,-1.2f,3.9f,1.88f}},
+  {"Van",new[]{.37f,.84f,1.42f,-1.5f,4.6f,1.95f}},{"Bus",new[]{.45f,1.1f,2.9f,-2.7f,9.2f,2.45f}},{"Scooter",new[]{0f,0,0,0,1.8f,.7f}},{"Skateboard",new[]{0f,0,0,0,.9f,.3f}}};
  public readonly List<Car> cars=new List<Car>();
  public readonly List<Transform> obstacles=new List<Transform>();
  public Flow flow{get;private set;}
@@ -25,21 +25,21 @@ public class Traffic:MonoBehaviour {
   var car=new Car{model=model,root=root,shell=shell,radius=f[0],length=f[4],wheels=new Transform[f[0]>0?4:0],front=new Transform[f[0]>0?2:0]};
   for(int i=0;i<car.wheels.Length;i++){
    var hub=new GameObject("Mozzo").transform;hub.SetParent(root,false);hub.localPosition=new Vector3((i%2*2-1)*f[1],f[0],i<2?f[2]:f[3]);
-   var w=city.Spawn("Wheel",hub,Vector3.zero,0).transform;w.localScale=new Vector3(1.05f,f[0],f[0]);car.wheels[i]=w;if(i<2)car.front[i]=hub;
+   var w=city.Spawn("Wheel",hub,Vector3.zero,0).transform;w.localScale=new Vector3(model=="Bus"?1.05f:1.35f,f[0],f[0]);car.wheels[i]=w;if(i<2)car.front[i]=hub;
   }
   return car;
  }
  public static float Width(string model)=>frame[model][5];
  public void Begin(City c,Transform player){
   city=c;me=player;flow=new Flow(c.plan);
-  string[] kinds={"CarSedan","CarTaxi","CarCity","Bus","CarClassic","Van","CarSedan","CarPolice","CarCity","CarSport","CarClassic","CarSedan"};
+  string[] kinds={"CarSedan","CarTaxi","CarCity","Bus","CarClassic","Van","CarSedan","CarPolice","CarCity","CarSport","CarClassic","CarSedan","Pickup","CarCity"};
   string[] paint={"CarC","CarA","CarF","CarD","CarE","CarG","CarB"};int n=0;
   for(int l=0;l<c.plan.loops.Length;l++){
-   var p=Flow.Even(System.Array.ConvertAll(c.plan.loops[l].p,q=>q.Pos));int count=l<2?3:2;
+   var p=Flow.Even(System.Array.ConvertAll(c.plan.loops[l].p,q=>q.Pos));int count=l<2?3:l<8?1:l<10?4:1;
    for(int i=0;i<count;i++,n++){
-    string m=kinds[n%kinds.Length];if(m=="Bus"&&l>1)m="CarSedan";bool own=m=="CarTaxi"||m=="CarPolice"||m=="Van"||m=="Bus";
+    string m=kinds[n%kinds.Length];if(m=="Bus"&&l>1&&l!=8)m="CarSedan";bool own=m=="CarTaxi"||m=="CarPolice"||m=="Bus";
     var car=Dress(c,m,transform,own?null:paint[n%paint.Length]);
-    car.unit=flow.Add(m,p,(i+.35f+l*.11f)*p.Length/count%p.Length,m=="Bus"?6:7+n*37%20*.13f,car.length,frame[m][5]);
+    car.unit=flow.Add(m,p,(i+.35f+l*.11f)*p.Length/count%p.Length,m=="Bus"?6:l==8||l==9?10.5f+n*37%20*.12f:7+n*37%20*.13f,car.length,frame[m][5]);
     var b=car.root.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,m=="Bus"?1.5f:.75f,0);b.size=new Vector3(frame[m][5],m=="Bus"?3:1.5f,car.length);
     car.root.gameObject.AddComponent<Rigidbody>().isKinematic=true;cars.Add(car);Pose(car,0);
    }
@@ -82,6 +82,7 @@ public class Traffic:MonoBehaviour {
   for(float left=dt;left>0;left-=.034f)flow.Step(Mathf.Min(.034f,left));
   ear-=dt;
   foreach(var c in cars){
+   bool shown=(c.unit.Position-me.position).sqrMagnitude<240*240;if(c.shell.gameObject.activeSelf!=shown){c.shell.gameObject.SetActive(shown);foreach(var w in c.wheels)w.gameObject.SetActive(shown);}
    Pose(c,dt);
    if(c.unit.Panic>.95f&&!c.skid){c.skid=true;Sound.At("frenata",c.unit.Position,me.position,.8f);Sound.At("clacson",c.unit.Position,me.position,.5f);}else if(c.unit.Panic<.1f)c.skid=false;
    if(c.unit.Honk&&ear<0){ear=1.2f;Sound.At("clacson",c.unit.Position,me.position,.6f);}

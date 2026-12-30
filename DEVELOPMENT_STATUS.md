@@ -1,3 +1,16 @@
+# HUSTLE 0.7 | La scalata
+- Mondo | Quattro cittadine attorno al Lago Specchio: Borgo Grotta, Porto Ruggine, Collefiore, Riva d'Oro. Anello stradale, campagna, circa 420 x 380 m. Autobus fra le cittadine.
+- Attività | Venues.cs. Lavanderia, officina, pizzeria, palestra, club, poi Fortuna Palace su tre piani con scale e insegna col nome scelto. Ogni retro ha giochi, posti e colori propri.
+- Personale | Croupier, manager, bodyguard e palo assegnati a un locale, pagati ogni giorno. Senza croupier i tavoli li dirige il giocatore (Trade.cs). Clienti e squadra visibili (Floor.cs).
+- Polizia | Il sospetto cresce con la folla. All'irruzione si paga, si chiude o si nasconde tutto.
+- Mezzi | Skateboard, motorino, utilitaria, furgone con sei casse, fuoristrada, sportiva. Magazzino all'ingrosso al porto.
+- Missioni | 27 principali e 22 secondarie, in alto a destra. Il telefono si riscatta con la quarta missione.
+- Mappa | atlas.py disegna la carta dalla planimetria. Zoom, trascinamento, destinazione.
+- Personaggi e veicoli | Rifatti sullo stile del riferimento fornito. 18 capi, 23 teste, uomini e donne, divise per ruolo.
+- Rete | Steam.cs: stanza per amici, inviti e traffico via relay. Rete locale come alternativa. AppID 480 di prova: per pubblicare serve un AppID proprio.
+- Salvataggi | Formato v2. Quelli della 0.6 non si caricano.
+- Verificato | Compilazione DLL 6000.6.12f1 e Steamworks.NET, test logici, percorsi, traffico, riferimenti ad asset, bot su 60 partite (mediana circa 6 ore e mezza). **Non ancora aperta in Unity, Steam mai provato fra due account.**
+
 # HUSTLE 0.6 | Un gioco da tenere
 Analisi con bot su 200 partite della 0.5: storia finita in meno di due ore, clienti equivalenti (65-71% di mani vinte), nessuna crescita. Interventi:
 - Profondità | Fate.cs. Livelli e 8 talenti, 3 sfide al giorno, 10 notizie con effetti, 14 imprevisti a due vie, 6 quartieri a 3 livelli contesi dal Barone, 24 traguardi. Storia da 20 missioni con finale. Mediana del bot circa 6 ore.

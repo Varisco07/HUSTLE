@@ -45,133 +45,206 @@ def level(st, z):
     return st[-1][1:]
 
 
-def car(name, paint, st, cab, w=.86, r=.33, axles=(1.3, -1.28), glass_e=.45, extra=None):
-    """st: (z, mezza larghezza, basso, alto) dal muso alla coda; cab: (z, mezza larghezza, base, tetto)."""
+def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', bumper='Black', doors=2, tail=None, extra=None):
+    """Auto compatta e bombata: scocca in tinta, vetri scuri a filo, fari chiari, paraurti e parafanghi pieni.
+
+    L: (muso, coda); W: mezza larghezza; belt: quota della linea di cintura; nose: quota del cofano davanti;
+    cab: (base parabrezza, tetto davanti, tetto dietro, base lunotto) in z.
+    """
     M = Mesh(name)
-    fine, dome = spline(st), spline(cab, 5)
-    M.loft([superellipse(b, c, d, a, 40, .4) for a, b, c, d in fine], paint)
-    M.loft([superellipse(b, c, d, a, 36, glass_e) for a, b, c, d in dome], 'Glass')
-    # tetto e montanti in tinta
-    top = [q for q in dome if q[3] > max(c[3] for c in dome) - .1]
-    M.loft([superellipse(b * .95, d - .075, d + .028, a, 32, .62) for a, b, c, d in top], paint)
+    zf, zr = L
+    fa, fb, rb, ra = cab
+    lo = r * .62
+    tail = tail or belt
+    # scocca
+    st = [(zf, W * .80, lo + .1, nose - .1), (zf - .05, W * .93, lo + .02, nose - .015), (zf - .22, W * .985, lo, nose + .02), (fa + .05, W, lo, belt - .035), (fa - .3, W, lo, belt), ((fa + ra) / 2, W, lo, belt), (ra, W, lo, tail), (zr + .2, W * .985, lo, tail - .01), (zr + .05, W * .94, lo + .02, tail - .05), (zr, W * .82, lo + .1, tail - .13)]
+    M.loft([superellipse(b, c, d, a, 44, .26) for a, b, c, d in spline(st, 3)], paint)
+    # abitacolo: rettangoli raccordati che salgono dalla cintura al tetto
+    wb, wt = W * .93, W * .755
+    y0, y1 = belt - .08, roof
+
+    def rect(t, grow=0.):
+        w = wb + (wt - wb) * t + grow
+        a, b = fa + (fb - fa) * t + grow, ra + (rb - ra) * t - grow
+        return w, a, b
+
+    def lay(t, y, shrink=0.):
+        w, a, b = rect(t, -shrink)
+        c, h = (a + b) / 2, (a - b) / 2
+        e = .2
+        f = lambda q: m.copysign(abs(q) ** e, q)
+        return [(w * f(m.cos(i * TAU / 48)), y, c + h * f(m.sin(i * TAU / 48))) for i in range(48)]
+    rows = [lay(t, y0 + (y1 - y0) * t) for t in (0, .25, .5, .75, .9)] + [lay(1, y1 - .012, .015), lay(1, y1 + .028, .08), lay(1, y1 + .045, .22), lay(1, y1 + .05, .45)]
+    M.loft(rows, paint)
+    H = y1 - y0
+
+    def side(s, pts, mat='Glass', off=.006):
+        """Pannello sul fianco dell'abitacolo: punti (z, t)."""
+        v = [(s * (rect(t)[0] + off), y0 + H * t, z) for z, t in pts]
+        c = tuple(sum(p[i] for p in v) / len(v) for i in range(3))
+        n = len(v)
+        M.add(v + [c], [(i, (i + 1) % n, n) for i in range(n)] + [((i + 1) % n, i, n) for i in range(n)], mat, orient=False)
+
+    def soft(p, k=.2):
+        """Smussa i vertici di un poligono."""
+        out = []
+        for i in range(len(p)):
+            a, b, c = np.array(p[i - 1], float), np.array(p[i], float), np.array(p[(i + 1) % len(p)], float)
+            for q in (0, .33, .67, 1):
+                u, v = b + (a - b) * k * .5, b + (c - b) * k * .5
+                out.append(tuple((1 - q) ** 2 * u + 2 * q * (1 - q) * b + q * q * v))
+        return out
+    zed = lambda t, front: rect(t)[1 if front else 2]
+    lo_, hi_ = .17, .87
+    mid = zed(.5, True) - (.98 if doors else .0) - .12
     for s in (-1, 1):
-        ends = [cab[0], top[0]], [cab[-1], top[-1]]
-        for (a, b) in ends:
-            M.cyl((s * a[1] * .93, a[2] + .1, a[0]), (s * b[1] * .86, b[3] - .02, b[0]), .035, paint, n=8)
-        mid = cab[len(cab) // 2]
-        M.box((s * (mid[1] * .965), (mid[2] + mid[3]) / 2 + .02, mid[0]), (.05, mid[3] - mid[2] - .06, .09), paint, .02)
-        for z in axles:
-            # passaruota, parafango
-            M.cyl((s * (w - .09), r + .01, z), (s * (w + .012), r + .01, z), r * 1.24, 'Black', n=24)
-            pts = [(s * (w + .005), r + .01 + r * 1.3 * m.sin(t), z + r * 1.3 * m.cos(t)) for t in [i * m.pi / 10 for i in range(11)]]
-            M.tube(pts, .035, paint, 7)
-        z0 = st[0][0]
-        lamp = st[1]
-        M.ball((s * lamp[1] * .72, lamp[2] + (lamp[3] - lamp[2]) * .66, z0 - .03 if False else st[1][0] + .05), (.14, .1, .09), 'HeadLamp', 14, 8)
-        M.cyl((s * lamp[1] * .72, lamp[2] + (lamp[3] - lamp[2]) * .66, st[1][0] + .01), (s * lamp[1] * .72, lamp[2] + (lamp[3] - lamp[2]) * .66, st[1][0] + .1), .118, 'Chrome', .125, 24)
-        # fughe delle portiere, modanatura cromata, sottoporta
-        for z in (cab[0][0] - .12, mid[0] - .02, cab[-1][0] + .38):
-            wz, lo, hi = level(fine, z)
-            seam = superellipse(wz + .003, lo, hi, z, 40, .4)
-            M.tube([q for q in seam if q[0] * s > wz * .9 and lo + .12 < q[1] < hi - .03][:12], .0055, 'Black', 5)
-        rail = [(s * (level(dome, z)[0] + .008), level(dome, z)[1] + .03, z) for z in np.linspace(cab[0][0] - .1, cab[-1][0] + .12, 9)]
-        M.tube(rail, .011, 'Chrome', 6)
-        for z in (st[0][0] - .52, st[0][0] - .52):
-            wz = level(fine, z)[0]
-            M.box((s * (wz - .005), level(fine, z)[1] + .34, z), (.03, .05, .12), 'Orange', .012)
-        tail = st[-2]
-        M.box((s * tail[1] * .74, tail[2] + (tail[3] - tail[2]) * .68, st[-1][0] - .012), (.26, .12, .07), 'TailLamp', .03)
-        M.box((s * (w + .015), mid[2] - .13, mid[0] - .22), (.03, .035, .17), 'Chrome', .012)
-        M.box((s * (w + .02), mid[2] - .13, mid[0] + .6), (.03, .035, .17), 'Chrome', .012)
-        M.box((s * (w + .11), mid[2] + .09, cab[0][0] - .42), (.17, .12, .08), paint, .035)
-        M.box((s * (w - .01), st[len(st) // 2][2] + .09, 0), (.06, .1, 1.7), 'Black', .03)
-    for z, q in ((st[0][0], 1), (st[-1][0], -1)):
-        a = st[1] if q > 0 else st[-2]
-        M.box((0, a[2] + .11, z - q * .02), (a[1] * 1.86, .16, .18), 'Black' if name != 'CarClassic' else 'Chrome', .06)
-        M.box((0, a[2] + .25, z + q * .035), (.46, .11, .03), 'White', .01)
-    M.box((0, st[1][2] + (st[1][3] - st[1][2]) * .55, st[0][0] + .0), (st[1][1] * .8, .13, .05), 'Black', .02)
-    for i in range(4):
-        M.box((0, st[1][2] + (st[1][3] - st[1][2]) * (.44 + i * .08), st[0][0] + .022), (st[1][1] * .76, .014, .03), 'Chrome', .004)
-    M.box((0, st[-2][2] + (st[-2][3] - st[-2][2]) * .68, st[-1][0] - .004), (st[-2][1] * .9, .05, .03), 'Chrome', .01)
-    z = cab[0][0] - .06
+        # finestrini: davanti e dietro, montante in tinta
+        side(s, soft([(zed(lo_, True) - .13, lo_), (mid + .05, lo_), (mid + .05, hi_), (zed(hi_, True) - .09, hi_)], .16))
+        if doors:
+            end = zed(lo_, False) + .16, zed(hi_, False) + .12
+            if doors == 4:
+                q = (mid + end[0]) / 2 - .1
+                side(s, soft([(mid - .05, lo_), (q, lo_), (q, hi_), (mid - .05, hi_)], .14)); side(s, soft([(q - .08, lo_), (end[0], lo_), (end[1], hi_), (q - .08, hi_)], .2))
+            else:
+                side(s, soft([(mid - .05, lo_), (end[0], lo_), (end[1], hi_), (mid - .05, hi_)], .16))
+        # parabrezza e lunotto sono fogli unici
+    for f, sg in ((True, 1), (False, -1)):
+        pts = soft([(-.86, .12), (.86, .12), (.83, .9), (-.83, .9)], .12)
+        v = [(x * rect(t)[0], y0 + H * t, zed(t, f) + sg * .008) for x, t in pts]
+        c = (0, y0 + H * .5, zed(.5, f) + sg * .008)
+        n = len(v)
+        M.add(v + [c], [(i, (i + 1) % n, n) for i in range(n)] + [((i + 1) % n, i, n) for i in range(n)], 'Glass', orient=False)
+    for q in (-1, 1):
+        M.cyl((q * .08, belt + .03, zed(.1, True) + .03), (q * .08 + .4, y0 + H * .24, zed(.24, True) + .025), .012, 'Black', n=6)
+    # ruote: vano scuro e parafango in rilievo
+    flare = trim if trim != 'Black' else paint
     for s in (-1, 1):
-        M.cyl((s * .1, level(fine, z)[2] + .02, z + .02), (s * .1 + .42, level(fine, z)[2] + .1, z - .1), .008, 'Black', n=5)
-    M.cyl((-.42, st[-1][2] - .06, st[-1][0] + .1), (-.42, st[-1][2] - .06, st[-1][0] - .06), .035, 'Chrome', n=14)
-    M.box((0, st[2][2] + .02, 0), (w * 1.6, .1, abs(st[0][0] - st[-1][0]) * .8), 'Black')
+        for z in wheels:
+            M.cyl((s * (W - .3), r, z), (s * (W + .004), r, z), r * 1.17, 'Black', n=28)
+            arc = [(s * (W - .02), r + r * 1.24 * m.sin(a), z + r * 1.24 * m.cos(a)) for a in np.linspace(-.12, m.pi + .12, 17)]
+            M.tube(arc, .062, flare, 9)
+        # minigonna, maniglie, fughe, specchi
+        M.box((s * (W - .01), lo + .07, (wheels[0] + wheels[1]) / 2), (.09, .13, wheels[0] - wheels[1] - r * 2.5), trim if trim != 'Black' else bumper, .03)
+        cuts = [zed(0, True) - .1, mid]
+        if doors == 4:
+            cuts.append((mid + zed(lo_, False)) / 2 - .16)
+        for z in cuts:
+            M.box((s * (W + .001), (lo + belt) / 2 + .06, z), (.008, belt - lo - .18, .014), 'Black')
+        for z in cuts[1:]:
+            M.box((s * (W + .012), belt - .13, z + .17), (.035, .045, .17), 'Black', .014)
+        M.box((s * (W + .1), belt + .11, zed(.1, True) - .2), (.2, .15, .1), 'Black' if trim == 'Black' and bumper == 'Black' else paint, .045); M.cyl((s * (W - .06), belt + .03, zed(.1, True) - .2), (s * (W + .06), belt + .08, zed(.1, True) - .2), .025, 'Black', n=8)
+        # fari avvolgenti, frecce, luci posteriori
+        M.box((s * W * .73, nose - .115, zf - .035), (W * .44, .17, .13), 'HeadLamp', .045); M.box((s * (W * .955), nose - .115, zf - .14), (.06, .15, .16), 'HeadLamp', .025)
+        M.box((s * (W * .945), tail - .2, zr + .06), (.12, .26, .16), 'TailLamp', .04)
+        M.cyl((s * W * .7, lo + .12, zf - .02), (s * W * .7, lo + .12, zf + .035), .05, 'Cream', n=14)
+    # mascherina, paraurti, presa d'aria
+    M.box((0, nose - .12, zf - .005), (W * .98, .15, .06), 'Black', .03)
+    for i in range(3):
+        M.box((0, nose - .165 + i * .045, zf + .026), (W * .92, .014, .012), 'Iron', .004)
+    M.ball((0, nose - .12, zf + .034), (.06, .032, .012), 'Chrome', 14, 7)
+    M.box((0, lo + .13, zf - .06), (W * 1.93, .24, .24), bumper, .075); M.box((0, lo + .12, zf + .055), (W * .95, .1, .03), 'Black', .02)
+    M.box((0, lo + .13, zr + .05), (W * 1.93, .24, .22), bumper, .075); M.box((0, lo + .3, zr - .012), (.5, .13, .03), 'White', .012); M.box((0, lo + .14, zf + .075), (.44, .1, .012), 'White', .006)
+    M.box((0, lo, (zf + zr) / 2), (W * 1.7, .1, (zf - zr) * .9), 'Black')
+    M.cyl((W * .55, lo + .02, zr + .1), (W * .55, lo + .02, zr - .07), .045, 'Chrome', n=14)
+    M.box((0, belt - .09, zf - .5), (.004, .004, .004), paint) if False else None
     if extra:
         extra(M)
     return M
 
 
-SED = [(2.12, .6, .34, .6), (2.02, .78, .26, .7), (1.7, .85, .22, .78), (1, .87, .2, .86), (0, .88, .2, .9), (-1, .88, .2, .9), (-1.75, .85, .23, .88), (-2.06, .78, .28, .8), (-2.15, .6, .38, .68)]
-SEDC = [(1.02, .7, .74, .86), (.42, .72, .74, 1.36), (.05, .73, .74, 1.45), (-.7, .73, .74, 1.45), (-1.15, .71, .74, 1.34), (-1.72, .66, .74, .88)]
+def sedan(name, paint, extra=None):
+    return car(name, paint, (2.02, -2.08), .9, .93, 1.5, .8, (.98, .28, -.95, -1.55), (1.27, -1.27), .34, doors=4, tail=.95, extra=extra)
 
 
 @prop
 def CarSedan():
-    return car('CarSedan', 'CarC', SED, SEDC)
+    return sedan('CarSedan', 'CarC')
 
 
 @prop
 def CarTaxi():
     def ex(M):
-        M.box((0, 1.56, -.25), (.62, .2, .24), 'White', .05)
-        M.text('TAXI', (0, 1.56, -.38), .15, 'Black', .02)
+        M.box((0, 1.66, -.3), (.66, .2, .26), 'White', .05)
+        M.text('TAXI', (0, 1.66, -.44), .16, 'Black', .02); M.text('TAXI', (0, 1.66, -.16), .16, 'Black', .02, yaw=180)
         for s in (-1, 1):
             for i in range(14):
-                M.box((s * .885, .66 + (i % 2) * .07, -1.1 + i * .16), (.012, .07, .16), 'Black')
-    return car('CarTaxi', 'CarB', SED, SEDC, extra=ex)
+                M.box((s * .906, .62 + (i % 2) * .07, -1.04 + i * .16), (.012, .07, .16), 'Black')
+    return sedan('CarTaxi', 'CarB', ex)
 
 
 @prop
 def CarPolice():
     def ex(M):
-        M.box((0, 1.52, -.2), (1.1, .07, .26), 'Black', .02)
-        M.box((-.3, 1.59, -.2), (.44, .12, .22), 'Screen', .04)
-        M.box((.3, 1.59, -.2), (.44, .12, .22), 'TailLamp', .04)
+        M.box((0, 1.6, -.3), (1.1, .07, .28), 'Black', .02)
+        M.box((-.3, 1.67, -.3), (.46, .13, .24), 'Screen', .05); M.box((.3, 1.67, -.3), (.46, .13, .24), 'TailLamp', .05)
         for s in (-1, 1):
-            M.box((s * .884, .62, -.1), (.012, .2, 3), 'Blue')
-            M.text('POLIZIA', (s * .9, .62, -.1), .2, 'White', .015, yaw=90 if s < 0 else -90)
-    return car('CarPolice', 'CarD', SED, SEDC, extra=ex)
+            M.box((s * .905, .6, -.0), (.014, .2, 1.66), 'Blue'); M.text('POLIZIA', (s * .916, .6, -.05), .21, 'White', .012, yaw=90 if s < 0 else -90)
+    return sedan('CarPolice', 'CarD', ex)
 
 
 @prop
 def CarCity():
-    st = [(1.66, .55, .36, .66), (1.55, .72, .26, .8), (1.2, .79, .22, .9), (.6, .81, .2, .95), (-.4, .81, .2, .96), (-1.2, .79, .22, .96), (-1.52, .73, .28, .92), (-1.62, .55, .4, .8)]
-    cab = [(1.08, .66, .8, .93), (.62, .68, .8, 1.36), (.2, .69, .8, 1.5), (-.7, .69, .8, 1.5), (-1.2, .66, .8, 1.4), (-1.5, .6, .8, .98)]
-    return car('CarCity', 'CarA', st, cab, .8, .29, (1.05, -1.05))
-
-
-@prop
-def CarClassic():
-    st = [(2.3, .55, .4, .68), (2.18, .72, .32, .82), (1.7, .84, .28, .88), (.9, .87, .26, .88), (0, .88, .26, .88), (-1.1, .88, .26, .9), (-1.9, .82, .3, .9), (-2.3, .7, .4, .82), (-2.42, .5, .5, .72)]
-    cab = [(.86, .68, .78, .88), (.42, .7, .78, 1.26), (.1, .71, .78, 1.34), (-.62, .71, .78, 1.34), (-1.1, .68, .78, 1.2), (-1.62, .62, .78, .9)]
-    return car('CarClassic', 'CarF', st, cab, .86, .34, (1.42, -1.42))
+    return car('CarCity', 'CarA', (1.74, -1.72), .86, .94, 1.56, .82, (.92, .25, -1.22, -1.66), (1.08, -1.08), .33, bumper='CarA', doors=2, tail=.96)
 
 
 @prop
 def CarSport():
-    st = [(2.2, .6, .24, .44), (2.08, .82, .17, .56), (1.6, .92, .14, .7), (.9, .93, .13, .76), (0, .93, .13, .78), (-.9, .95, .13, .84), (-1.6, .95, .15, .9), (-2.02, .88, .2, .86), (-2.12, .7, .32, .74)]
-    cab = [(1.12, .66, .62, .74), (.4, .7, .62, 1.1), (.0, .7, .62, 1.18), (-.5, .69, .62, 1.17), (-1.1, .64, .62, 1.02), (-1.72, .55, .62, .87)]
+    """Berlinetta da rally: presa d'aria sul cofano e alettone alto."""
+    def ex(M):
+        M.box((0, .95, 1.22), (.62, .12, .4), 'CarG', .05); M.box((0, .955, 1.41), (.5, .07, .05), 'Black', .02)
+        for s in (-1, 1):
+            M.prism([(-1.86, 1.0), (-1.62, 1.0), (-1.84, 1.6), (-2.02, 1.6)], s * .62 - .03, s * .62 + .03, 'CarG', 'x'); M.box((s * .93, 1.64, -1.93), (.05, .2, .42), 'CarG', .02)
+            M.cyl((s * .5, .27, -1.9), (s * .5, .27, -2.02), .075, 'Chrome', n=16)
+        M.box((0, 1.64, -1.93), (1.86, .05, .38), 'CarG', .022, tilt=(-8, 0)); M.box((0, .2, 1.9), (1.7, .05, .3), 'Black', .02)
+    return car('CarSport', 'CarG', (1.92, -1.9), .92, .92, 1.47, .78, (.95, .18, -1.05, -1.66), (1.2, -1.2), .36, trim='CarG', bumper='CarG', doors=4, tail=.96, extra=ex)
 
+
+@prop
+def CarClassic():
+    """Fuoristrada verde: bull-bar, faretti sul tetto, parafanghi neri."""
     def ex(M):
         for s in (-1, 1):
-            M.box((s * .6, .94, -1.95), (.05, .18, .14), 'Black', .02)
-            M.cyl((s * .35, .3, -2.08), (s * .35, .3, -2.2), .06, 'Chrome', n=12)
-        M.box((0, 1.03, -1.98), (1.6, .05, .32), 'CarE', .025, tilt=(-6, 0))
-    return car('CarSport', 'CarG', st, cab, .92, .34, (1.35, -1.33), extra=ex)
+            M.tube([(s * .34, .42, 1.9), (s * .36, .5, 2.08), (s * .36, .92, 2.1), (s * .3, 1.0, 2.05)], .05, 'Black', 9)
+            M.box((s * .62, 1.89, -.35), (.05, .05, 1.7), 'Black', .015)
+        for y in (.55, .86):
+            M.tube([(-.72, y, 1.96), (-.6, y, 2.09), (.6, y, 2.09), (.72, y, 1.96)], .05, 'Black', 9)
+        for i in range(5):
+            M.box((0, 1.89, -1.1 + i * .38), (1.26, .04, .05), 'Black', .01)
+        for x in (-.42, 0, .42):
+            M.cyl((x, 1.98, .28), (x, 1.98, .43), .13, 'Black', n=20); M.cyl((x, 1.98, .43), (x, 1.98, .45), .115, 'HeadLamp', n=20)
+        M.cyl((0, 1.02, -1.92), (0, 1.02, -2.12), .36, 'Rubber', n=30); M.cyl((0, 1.02, -2.12), (0, 1.02, -2.14), .2, 'Chrome', n=22)
+    return car('CarClassic', 'CarF', (1.84, -1.86), .9, 1.12, 1.82, 1.03, (.82, .42, -1.62, -1.82), (1.16, -1.16), .42, trim='Iron', bumper='Black', doors=4, tail=1.14, extra=ex)
+
+
+@prop
+def Pickup():
+    def ex(M):
+        M.box((0, 1.0, -1.32), (1.52, .1, 1.5), 'Black', .02)
+        for s in (-1, 1):
+            M.box((s * .83, 1.1, -1.32), (.13, .22, 1.58), 'CarD', .05)
+        M.box((0, 1.1, -2.07), (1.72, .22, .12), 'CarD', .05); M.box((0, 1.1, -.56), (1.72, .22, .1), 'CarD', .04)
+    return car('Pickup', 'CarD', (2.02, -2.12), .9, 1.0, 1.66, .92, (.98, .42, -.42, -.56), (1.3, -1.32), .39, doors=0, tail=1.0, extra=ex)
 
 
 @prop
 def Van():
-    st = [(2.5, .65, .4, .8), (2.4, .85, .3, 1.02), (2.0, .93, .26, 1.2), (1.7, .95, .25, 1.3), (1.3, .95, .25, 2.02), (.9, .95, .25, 2.12), (-1.9, .95, .25, 2.12), (-2.3, .94, .27, 2.1), (-2.36, .88, .32, 2.02)]
-    cab = [(1.98, .84, 1.08, 1.2), (1.78, .87, 1.08, 1.56), (1.42, .9, 1.08, 1.98), (1.32, .962, 1.12, 1.84), (.6, .962, 1.12, 1.84)]
-
-    def ex(M):
-        M.text('PANE FRESCO', (-.966, 1.35, -.95), .3, 'Red', .015, yaw=90)
-        M.text('PANE FRESCO', (.966, 1.35, -.95), .3, 'Red', .015, yaw=-90)
-        M.box((0, 1.25, -2.37), (.03, 1.6, .03), 'Black')
-    return car('Van', 'CarD', st, cab, .94, .36, (1.6, -1.45), extra=ex)
+    """Furgone da trasloco: portelloni aperti dietro, vano di carico vero."""
+    M = car('Van', 'CarB', (2.14, .55), .95, 1.12, 1.98, 1.0, (1.42, .92, .62, .55), (1.42, -1.5), .37, doors=0, tail=1.12)
+    M.f, keep = list(M.f), None
+    y0, y1, z0, z1, w = .4, 2.04, -2.3, .66, .95
+    for s in (-1, 1):
+        M.loft([[(s * (w + dx), y, z) for z, y in [(z0 + .02, y0), (z1, y0), (z1, y1 - .22), (z1 - .1, y1 - .06), (z1 - .3, y1), (z0 + .1, y1), (z0 + .02, y1 - .1)]] for dx in (-.07, 0)], 'CarB', smooth=False)
+        M.box((s * (w + .006), 1.36, -.85), (.012, .9, 1.9), 'CarB', .004)
+        M.box((s * (w + .01), .62, -.85), (.03, .09, 2.1), 'Black', .012); M.box((s * (w + .01), 1.16, .42), (.03, .05, .16), 'Black', .012)
+        # portelloni aperti
+        with M.at(s * w, 0, z0 + .04, s * -100 + (180 if s < 0 else 0) if False else 0):
+            M.box((s * .03, 1.22, -.46), (.06, 1.6, .9), 'CarB', .02); M.box((s * .064, 1.6, -.46), (.012, .5, .6), 'Glass', .01)
+        M.box((s * .85, .95, z0 - .0), (.12, .3, .08), 'TailLamp', .03)
+        M.cyl((s * (w - .3), .37, -1.5), (s * (w + .012), .37, -1.5), .43, 'Black', n=28)
+        M.tube([(s * (w - .01), .37 + .46 * m.sin(a), -1.5 + .46 * m.cos(a)) for a in np.linspace(-.1, m.pi + .1, 17)], .06, 'CarB', 9)
+    M.box((0, y1 - .02, (z0 + z1) / 2 - .05), (w * 1.86, .1, z1 - z0 - .2), 'CarB', .045); M.box((0, .43, (z0 + z1) / 2), (w * 1.9, .08, z1 - z0), 'Iron')
+    M.box((0, 1.2, .5), (w * 1.86, 1.55, .06), 'Steel'); M.box((0, .34, z0 - .02), (w * 1.92, .16, .2), 'Black', .05)
+    return M
 
 
 @prop
@@ -1428,7 +1501,7 @@ def Cave():
     return M
 
 
-BOUND = (-66, -53, 66, 104)
+BOUND = (-66, -53, 342, 316)
 
 
 def rim(d, n):
@@ -1480,7 +1553,7 @@ def height(x, z, d):
 def Mountains():
     M = Mesh('Mountains')
     ds = [-1, .6, 2.5, 5, 8, 12, 17, 23, 30, 38, 47, 57, 68, 80, 94, 110, 130]
-    n = 320
+    n = 760
     g = []
     for d in ds:
         row = []
@@ -1516,7 +1589,7 @@ def mountain_spots(count, seed=5):
     out = []
     while len(out) < count:
         d = r.uniform(1.5, 42)
-        ring = rim(d, 400)
+        ring = rim(d, 90)
         x, z = r.choice(ring)
         y = height(x, z, d)
         slope = abs(height(x, z, d + 1.5) - y)
@@ -1530,7 +1603,7 @@ def Forest():
     """Pini e massi dei pendii in un'unica mesh."""
     M = Mesh('Forest')
     kit = [ALL['PineA'](), ALL['PineB'](), ALL['RockA']()]
-    for i, (x, y, z, r) in enumerate(mountain_spots(330)):
+    for i, (x, y, z, r) in enumerate(mountain_spots(620)):
         q = kit[2 if i % 7 == 0 else i % 2]
         s = r.uniform(.75, 1.4) * (1.5 if i % 7 == 0 else 1)
         with M.at(x, y - .3, z, r.uniform(0, 360), s):
@@ -1540,4 +1613,634 @@ def Forest():
                 used = sorted({a for g, _ in f for a in g})
                 ix = {a: b for b, a in enumerate(used)}
                 M.add([q.v[a] for a in used], [tuple(ix[a] for a in g) for g, _ in f], mt, [e for _, e in f], orient=False)
+    return M
+
+
+# ---------------------------------------------------------------- 0.7: attivita', casse, campagna, porto, lungolago
+def crateframe(M, w, h, d, mark, tone):
+    M.box((0, h / 2, 0), (w, h, d), 'WoodPale', .02)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            M.box((x * w / 2, h / 2, z * d / 2), (.09, h + .02, .09), 'Wood', .012)
+        for y in (.05, h - .05):
+            M.box((x * w / 2, y, 0), (.09, .1, d), 'Wood', .012)
+    for z in (-1, 1):
+        for y in (.05, h - .05):
+            M.box((0, y, z * d / 2), (w, .1, .09), 'Wood', .012)
+    M.box((0, h * .55, -d / 2 - .02), (w * .62, h * .3, .03), tone, .01)
+    M.text(mark, (0, h * .55, -d / 2 - .045), min(.2, w * .24), 'White', .012)
+
+
+@prop
+def SlotCrate():
+    """Cassa da trasloco: ci sta una slot o un tavolo smontato."""
+    M = Mesh('SlotCrate')
+    crateframe(M, .78, 1.05, .78, 'SLOT', 'Red')
+    return M
+
+
+@prop
+def Skateboard():
+    M = Mesh('Skateboard')
+    g = []
+    for j in range(15):
+        t = j / 14
+        z = -.42 + .84 * t
+        w = .105 * m.sqrt(max(.06, 1 - abs(2 * t - 1) ** 6))
+        y = .115 + .06 * max(0, abs(2 * t - 1) - .68) / .32
+        g.append([(x * w, y + .012 * abs(x), z) for x in (-1, -.5, 0, .5, 1)])
+    M.sheet(g, 'Black')
+    M.sheet([[(x, y - .014, z) for x, y, z in r] for r in g], 'Orange', True, flip=True)
+    for z in (-.27, .27):
+        M.box((0, .088, z), (.16, .025, .05), 'Steel', .008)
+        for x in (-.09, .09):
+            M.cyl((x - .02, .036, z), (x + .02, .036, z), .036, 'Cream', n=16)
+    return M
+
+
+@prop
+def DiceTable():
+    M = Mesh('DiceTable')
+    out = rounded(-1.7, -.72, 1.7, .72, .5, 8)
+    M.prism(out, .78, .9, 'WoodDark')
+    M.prism(rounded(-1.58, -.6, 1.58, .6, .42, 8), .895, .912, 'FeltRed')
+    for a, b in zip(out, out[1:] + out[:1]):
+        L = m.hypot(b[0] - a[0], b[1] - a[1])
+        if L > .02:
+            M.box(((a[0] + b[0]) / 2, 1.0, (a[1] + b[1]) / 2), (L + .05, .24, .07) if abs(b[0] - a[0]) > abs(b[1] - a[1]) else (.07, .24, L + .05), 'WoodDark', .01)
+    M.tube([(a, 1.13, b) for a, b in out + out[:1]], .055, 'Leather', 9)
+    for x in (-1.15, 1.15):
+        for z in (-.4, .4):
+            M.lathe((x, 0, z), [(.12, 0), (.06, .14), (.055, .6), (.13, .8)], 'WoodDark', 14)
+    for x in (-.95, .95):
+        M.box((x, .915, 0), (.9, .005, .02), 'Yellow'); M.box((x, .915, -.3), (.9, .005, .02), 'Yellow'); M.box((x, .915, .3), (.9, .005, .02), 'Yellow')
+        for i in range(5):
+            M.box((x - .45 + i * .225, .915, 0), (.015, .005, .6), 'Yellow')
+    for x, z, a in ((-.12, .05, 20), (.14, -.08, 50)):
+        with M.at(x, .912, z, a):
+            M.box((0, .045, 0), (.09, .09, .09), 'White', .014)
+            M.ball((0, .091, 0), (.012, .003, .012), 'Black', 7, 4)
+            for q in (-.024, .024):
+                M.ball((q, .045 + q, -.046), (.011, .011, .003), 'Black', 7, 4)
+    for i in range(5):
+        chips(M, -1.1 + i * .55, .915, -.4 + .8 * (i % 2), i)
+        stool(M, -1.3 + i * .65, -1.05)
+    M.solid((0, .5, 0), (3.4, 1, 1.5))
+    return M
+
+
+@prop
+def PokerTable():
+    M = Mesh('PokerTable')
+    oval = [(1.75 * m.copysign(abs(m.cos(i * TAU / 40)) ** .75, m.cos(i * TAU / 40)), .92 * m.copysign(abs(m.sin(i * TAU / 40)) ** .75, m.sin(i * TAU / 40))) for i in range(40)]
+    M.prism(oval, .72, .84, 'WoodDark')
+    M.prism([(a * .9, b * .84) for a, b in oval], .835, .85, 'Blue')
+    M.tube([(a, .85, b) for a, b in oval + oval[:1]], .085, 'Leather', 11)
+    M.tube([(a * .72, .852, b * .62) for a, b in oval + oval[:1]], .006, 'Yellow', 4)
+    for x in (-.75, .75):
+        M.lathe((x, 0, 0), [(.42, 0), (.4, .06), (.12, .16), (.1, .5), (.3, .72)], 'WoodDark', 20)
+    for i in range(5):
+        card(M, -.22 + i * .11, .852, 0, 0, i < 3)
+    for i in range(6):
+        a = m.pi * (1.02 + i * .19) if i < 6 else 0
+        x, z = 1.2 * m.cos(a), .55 * m.sin(a)
+        chips(M, x, .852, z, i)
+        stool(M, 2.15 * m.cos(a), 1.42 * m.sin(a))
+    for i in range(3):
+        chips(M, .35 + i * .1, .852, .22, i + 7)
+    M.solid((0, .45, 0), (3.5, .9, 1.8))
+    return M
+
+
+@prop
+def FortuneWheel():
+    """Ruota verticale con spicchi e lampadine."""
+    M = Mesh('FortuneWheel')
+    M.box((0, .16, .1), (1.7, .32, .9), 'WoodDark', .05)
+    for x in (-.62, .62):
+        M.cyl((x, .3, .12), (x * .2, 1.75, .12), .07, 'Gold', .06, 12)
+    c = 1.85
+    n = 16
+    tone = ['Red', 'Cream', 'Blue', 'Gold', 'Green', 'Cream', 'Purple', 'Orange']
+    M.cyl((0, c, .1), (0, c, -.02), 1.18, 'WoodDark', n=48)
+    for i in range(n):
+        a, b = i * TAU / n, (i + 1) * TAU / n
+        M.prism([(0, c)] + [(1.06 * m.cos(a + (b - a) * k / 4), c + 1.06 * m.sin(a + (b - a) * k / 4)) for k in range(5)], -.05, -.015, tone[i % 8], 'z')
+        M.ball((1.12 * m.cos(a), c + 1.12 * m.sin(a), -.05), .035, 'Bulb', 8, 6)
+        M.cyl((1.02 * m.cos(a), c + 1.02 * m.sin(a), -.05), (1.02 * m.cos(a), c + 1.02 * m.sin(a), -.12), .014, 'Gold', n=6)
+    M.lathe((0, 0, 0), [(.01, 0)], 'Gold', 4) if False else M.ball((0, c, -.06), (.16, .16, .07), 'Gold', 18, 10)
+    M.prism([(-.09, c + 1.36), (.09, c + 1.36), (0, c + 1.1)], -.14, -.06, 'Red', 'z')
+    M.text('FORTUNA', (0, .17, -.37), .22, 'Yellow', .02)
+    M.solid((0, 1.4, .05), (1.8, 2.8, .9))
+    return M
+
+
+# --- arredi delle facciate
+@prop
+def CarLift():
+    M = Mesh('CarLift')
+    for x in (-1.45, 1.45):
+        M.box((x, 1.5, 0), (.26, 3, .34), 'Blue', .03)
+        M.box((x, .04, 0), (.6, .08, .9), 'Iron', .02)
+        for z in (-.9, .9):
+            M.cyl((x * .92, 1.28, 0), (x * .45, 1.28, z), .06, 'Yellow', n=8)
+    M.box((0, 3.02, 0), (3.1, .14, .3), 'Blue', .03)
+    for i in range(6):
+        M.box((-1.45, .3 + i * .16, -.18), (.27, .08, .01), 'Yellow' if i % 2 else 'Black')
+    for x in (-1.45, 1.45):
+        M.solid((x, 1.5, 0), (.4, 3, .5))
+    return M
+
+
+@prop
+def Tires():
+    M = Mesh('Tires')
+    for x, z, n in ((0, 0, 4), (.66, .1, 3), (.3, -.58, 2)):
+        for i in range(n):
+            M.lathe((x + .02 * (i % 2), i * .2, z), [(.17, 0), (.29, 0), (.33, .05), (.33, .15), (.29, .2), (.17, .2), (.15, .1), (.17, 0)], 'Rubber', 20)
+    M.solid((.3, .4, -.1), (1.3, .8, 1.1))
+    return M
+
+
+@prop
+def ToolBench():
+    M = Mesh('ToolBench')
+    M.box((0, .86, 0), (2.4, .08, .7), 'Wood', .015)
+    M.box((0, .42, .05), (2.3, .8, .55), 'Red', .03)
+    for i in range(4):
+        for j in range(3):
+            M.box((-.84 + i * .56, .2 + j * .24, -.24), (.5, .2, .02), 'Steel', .01)
+            M.cyl((-.95 + i * .56, .22 + j * .24, -.265), (-.73 + i * .56, .22 + j * .24, -.265), .012, 'Chrome', n=6)
+    M.box((0, 1.7, .33), (2.4, 1.1, .05), 'WoodPale', .01)
+    for i in range(8):
+        x = -1 + i * .28
+        M.cyl((x, 1.4, .29), (x, 1.4 + .3 + .06 * (i % 3), .29), .018, ['Steel', 'Red', 'Yellow'][i % 3], n=7)
+        M.ball((x, 1.74 + .06 * (i % 3), .29), (.045, .05, .02), 'Steel', 8, 6)
+    M.box((.8, .98, -.05), (.3, .18, .2), 'Blue', .03)
+    M.solid((0, .7, .05), (2.4, 1.4, .7))
+    return M
+
+
+@prop
+def PizzaOven():
+    M = Mesh('PizzaOven')
+    M.box((0, .5, 0), (2, 1, 1.5), 'Brick', .03)
+    M.box((0, 1.02, -.08), (2.1, .08, 1.7), 'StoneDark', .02)
+    M.ball((0, 1.05, .1), (.98, .95, .72), 'Wall3', 30, 16)
+    M.prism(arch(0, 1.06, .74, .52, 10), -.82, -.55, 'Brick', 'z')
+    M.prism(arch(0, 1.07, .56, .42, 10), -.84, -.7, 'Black', 'z')
+    M.ball((0, 1.16, -.8), (.2, .1, .05), 'Orange', 12, 8)
+    M.ball((.08, 1.2, -.82), (.1, .12, .04), 'NeonGold', 10, 8)
+    M.cyl((0, 1.9, .2), (0, 3.5, .2), .16, 'Iron', n=14)
+    for i in range(4):
+        M.cyl((-.7, .2 + .13 * i, -.77), (-.2, .2 + .13 * i, -.77), .06, 'Wood', n=8)
+    M.solid((0, 1, 0), (2, 2, 1.5))
+    return M
+
+
+@prop
+def PizzaTable():
+    M = Mesh('PizzaTable')
+    M.box((0, .74, 0), (1.1, .05, 1.1), 'Wood', .02)
+    for i in range(5):
+        for j in range(5):
+            if (i + j) % 2 == 0:
+                M.box((-.44 + i * .22, .772, -.44 + j * .22), (.22, .006, .22), 'Red')
+            else:
+                M.box((-.44 + i * .22, .772, -.44 + j * .22), (.22, .006, .22), 'White')
+    M.lathe((0, 0, 0), [(.28, 0), (.05, .06), (.05, .72)], 'Iron', 14)
+    M.cyl((0, .776, 0), (0, .79, 0), .24, 'Orange', n=24)
+    M.cyl((0, .79, 0), (0, .796, 0), .2, 'Red', n=24)
+    for i in range(6):
+        M.ball((.12 * m.cos(i), .8, .12 * m.sin(i)), (.035, .008, .035), 'Cream', 8, 5)
+    M.lathe((.36, .775, .3), [(.05, 0), (.05, .16), (.02, .22), (.02, .28)], 'Green', 10)
+    for z in (-.85, .85):
+        s = 1 if z > 0 else -1
+        M.box((0, .45, z), (.44, .05, .42), 'WoodDark', .02)
+        M.box((0, .74, z + s * .2), (.42, .5, .04), 'WoodDark', .02)
+        for x in (-.18, .18):
+            for q in (-.17, .17):
+                M.cyl((x, 0, z + q), (x, .45, z + q), .02, 'WoodDark', n=6)
+    M.solid((0, .5, 0), (1.1, 1, 1.9))
+    return M
+
+
+@prop
+def BoxingRing():
+    M = Mesh('BoxingRing')
+    M.box((0, .28, 0), (4.6, .56, 4.6), 'FabricDark', .02)
+    M.box((0, .58, 0), (4.6, .06, 4.6), 'Blue', .02)
+    for i, (x, z) in enumerate(((-2.1, -2.1), (2.1, -2.1), (2.1, 2.1), (-2.1, 2.1))):
+        M.cyl((x, .5, z), (x, 1.75, z), .06, 'Steel', n=12)
+        M.cyl((x, .75, z), (x, 1.7, z), .13, ['Red', 'White', 'Blue', 'White'][i], n=12)
+    for k, t in enumerate(('Red', 'White', 'Blue')):
+        y = .92 + k * .3
+        for a, b in (((-2.1, -2.1), (2.1, -2.1)), ((2.1, -2.1), (2.1, 2.1)), ((2.1, 2.1), (-2.1, 2.1)), ((-2.1, 2.1), (-2.1, -2.1))):
+            M.cyl((a[0], y, a[1]), (b[0], y, b[1]), .025, t, n=8)
+    M.solid((0, .9, 0), (4.6, 1.8, 4.6))
+    return M
+
+
+@prop
+def PunchBag():
+    M = Mesh('PunchBag')
+    M.cyl((0, 3.3, 0), (0, 2.05, 0), .02, 'Iron', n=6)
+    M.lathe((0, .8, 0), [(.02, 0), (.19, .04), (.21, .3), (.21, 1.05), (.17, 1.2), (.03, 1.26)], 'Red', 22)
+    for y in (1.0, 1.75):
+        M.lathe((0, y, 0), [(.215, 0), (.218, .05), (.215, .1)], 'Black', 22)
+    M.solid((0, 1.4, 0), (.45, 1.3, .45))
+    return M
+
+
+@prop
+def Dumbbells():
+    M = Mesh('Dumbbells')
+    for y in (.35, .8):
+        M.box((0, y, 0), (2, .05, .4), 'Iron', .01, tilt=(-12, 0))
+        for i in range(6):
+            x = -.8 + i * .32
+            M.cyl((x, y + .1, -.14), (x, y + .1, .14), .018, 'Chrome', n=8)
+            for z in (-.13, .13):
+                M.cyl((x, y + .1, z - .04), (x, y + .1, z + .04), .06 + .008 * i, 'Rubber', n=8)
+    for x in (-.95, .95):
+        M.box((x, .45, 0), (.06, .9, .4), 'Iron', .01)
+    M.solid((0, .5, 0), (2, 1, .5))
+    return M
+
+
+@prop
+def DanceFloor():
+    M = Mesh('DanceFloor')
+    M.box((0, .04, 0), (5.2, .08, 3.4), 'Black', .02)
+    tone = ['NeonPink', 'NeonCyan', 'Purple', 'NeonGold']
+    for i in range(6):
+        for j in range(4):
+            M.box((-2.12 + i * .85, .085, -1.27 + j * .85), (.78, .012, .78), tone[(i * 3 + j * 5 + i * j) % 4])
+    return M
+
+
+@prop
+def DjBooth():
+    M = Mesh('DjBooth')
+    M.box((0, .55, 0), (2.4, 1.1, .7), 'Black', .04)
+    for i in range(9):
+        h = .2 + .5 * abs(m.sin(i * 1.7))
+        M.box((-.96 + i * .24, .2 + h / 2, -.37), (.15, h, .02), 'NeonPink' if i % 2 else 'NeonCyan')
+    for x in (-.65, .65):
+        M.cyl((x, 1.1, 0), (x, 1.14, 0), .24, 'Steel', n=26)
+        M.cyl((x, 1.14, 0), (x, 1.15, 0), .22, 'Rubber', n=26)
+    M.box((0, 1.13, 0), (.4, .06, .4), 'Steel', .01)
+    for x in (-1.75, 1.75):
+        M.box((x, .95, .1), (.7, 1.9, .6), 'Black', .04)
+        for y, r in ((.55, .24), (1.2, .24), (1.65, .1)):
+            M.cyl((x, y, -.2), (x, y, -.23), r, 'Rubber', r * .8, 20)
+    M.solid((0, .9, .05), (4.2, 1.8, .7))
+    return M
+
+
+# --- cartelli, campagna, porto, lago
+def townsign(name, title, sub, tone):
+    M = Mesh(name)
+    for x in (-1.9, 1.9):
+        M.cyl((x, 0, 0), (x, 2.75, 0), .07, 'Steel', n=10)
+    M.box((0, 2.05, 0), (4.5, 1.35, .1), tone, .05)
+    M.box((0, 2.05, -.04), (4.3, 1.15, .06), 'White', .04)
+    M.box((0, 2.05, -.06), (4.18, 1.03, .05), tone, .03)
+    M.text(title, (0, 2.2, -.1), min(.56, 5.6 / len(title)), 'White', .02)
+    M.text(sub, (0, 1.72, -.1), .22, 'Yellow', .015)
+    M.solid((0, 1.4, 0), (4, 2.8, .2))
+    return M
+
+
+@prop
+def SignBorgo():
+    return townsign('SignBorgo', 'BORGO GROTTA', 'dove tutto comincia', 'Green')
+
+
+@prop
+def SignPorto():
+    return townsign('SignPorto', 'PORTO RUGGINE', 'mani sporche, conti puliti', 'Blue')
+
+
+@prop
+def SignColle():
+    return townsign('SignColle', 'COLLEFIORE', 'aria buona, lingue lunghe', 'Red')
+
+
+@prop
+def SignRiva():
+    return townsign('SignRiva', 'RIVA D\'ORO', 'si prega di arrivare ricchi', 'Purple')
+
+
+@prop
+def HayBale():
+    M = Mesh('HayBale')
+    M.cyl((-.6, .72, 0), (.6, .72, 0), .72, 'GrassDry', n=26)
+    for x in (-.61, .61):
+        for r in (.6, .42, .24):
+            M.tube([(x, .72 + r * m.sin(i * TAU / 18), r * m.cos(i * TAU / 18)) for i in range(19)], .018, 'WoodPale', 5)
+    M.solid((0, .7, 0), (1.3, 1.4, 1.3))
+    return M
+
+
+@prop
+def VineRow():
+    M = Mesh('VineRow')
+    r = random.Random(4)
+    for i in range(7):
+        x = -6 + i * 2
+        M.cyl((x, 0, 0), (x, 1.5, 0), .045, 'Wood', n=6)
+    for y in (.8, 1.35):
+        M.cyl((-6, y, 0), (6, y, 0), .01, 'Iron', n=4)
+    for i in range(26):
+        x = -5.8 + i * .46
+        M.ball((x, 1.08 + r.uniform(-.1, .12), r.uniform(-.08, .08)), (.36, .4, .24), ['Leaf', 'LeafDark', 'Green'][i % 3] if False else ['Green', 'Alpine'][i % 2], 9, 7, .2, i)
+        if i % 3 == 0:
+            for q in range(4):
+                M.ball((x + .05 * (q % 2), .74 - .055 * q, -.2), .05, 'Purple', 7, 5)
+    M.solid((0, .8, 0), (12, 1.6, .5))
+    return M
+
+
+@prop
+def Fence():
+    M = Mesh('Fence')
+    for i in range(4):
+        M.box((-4.5 + i * 3, .55, 0), (.14, 1.1, .14), 'Wood', .02)
+    for y in (.45, .85):
+        M.box((0, y, -.02), (12 - 3 + .4, .12, .05), 'WoodPale', .015)
+    M.solid((0, .55, 0), (9.3, 1.1, .16))
+    return M
+
+
+@prop
+def Barn():
+    M = Mesh('Barn')
+    M.box((0, 2.2, 4), (8, 4.4, 8), 'Red', .03)
+    roof = [(-4.5, 4.2), (-3.4, 6.2), (0, 7.6), (3.4, 6.2), (4.5, 4.2), (4.2, 4.15), (0, 7.3), (-4.2, 4.15)]
+    M.prism([(-4, 4.3), (-3.3, 6.05), (0, 7.4), (3.3, 6.05), (4, 4.3)], .02, 7.98, 'Red', 'z')
+    for a, b in zip(roof[:4], roof[1:5]):
+        M.prism([a, b, (b[0], b[1] + .16), (a[0], a[1] + .16)], -.4, 8.4, 'RoofSlate', 'z')
+    M.box((0, 1.6, -.03), (3, 3.2, .1), 'WoodDark', .02)
+    for s in (-1, 1):
+        M.box((s * 1.55, 1.65, -.08), (.16, 3.4, .1), 'White')
+    M.box((0, 3.35, -.08), (3.26, .16, .1), 'White')
+    M.cyl((-1.4, .15, -.1), (1.4, 3.1, -.1), .07, 'White', n=4); M.cyl((1.4, .15, -.1), (-1.4, 3.1, -.1), .07, 'White', n=4)
+    M.box((0, 5.6, -.03), (1.1, 1.1, .1), 'WoodDark', .02)
+    M.solid((0, 3, 4), (8, 6, 8))
+    return M
+
+
+@prop
+def Windmill():
+    M = Mesh('Windmill')
+    M.lathe((0, 0, 0), [(2.6, 0), (2.5, .5), (1.75, 7.5), (1.85, 7.8)], 'Wall9', 28)
+    M.lathe((0, 7.8, 0), [(2.0, 0), (1.6, 1.0), (.7, 1.9), (.05, 2.1)], 'RoofTile', 28)
+    M.prism(arch(0, 0, 1.2, 2.2, 8), -2.62, -2.3, 'WoodDark', 'z')
+    for y in (3.4, 5.6):
+        M.box((0, y, -2.2 + y * .06), (.7, .9, .5), 'FrameBlue', .04)
+        M.box((0, y, -2.45 + y * .06), (.5, .7, .1), 'Window', .02)
+    M.cyl((0, 7.9, -1.4), (0, 7.9, -2.5), .18, 'WoodDark', n=12)
+    for i in range(4):
+        a = m.radians(20 + i * 90)
+        c, s = m.cos(a), m.sin(a)
+        M.cyl((0, 7.9, -2.4), (4.6 * c, 7.9 + 4.6 * s, -2.4), .07, 'Wood', n=6)
+        q = [(1 * c, 1 * s), (4.6 * c, 4.6 * s), (4.6 * c - 1 * s, 4.6 * s + 1 * c), (1 * c - 1 * s, 1 * s + 1 * c)]
+        M.prism([(x, 7.9 + y) for x, y in q], -2.44, -2.4, 'Cream', 'z')
+    M.solid((0, 3, 0), (4.4, 6, 4.4))
+    return M
+
+
+@prop
+def Hill():
+    """Collinetta erbosa da mettere lontano dalla strada."""
+    M = Mesh('Hill')
+    g = []
+    for j in range(9):
+        t = j / 8
+        ring = []
+        for i in range(37):
+            a = i * TAU / 36
+            r = 13 * (1 - t) * (1 + .12 * m.sin(3 * a + 1) + .07 * m.sin(5 * a))
+            ring.append((r * m.cos(a), 5.2 * (1 - (1 - t) ** 2) ** 1.25 - .06, r * m.sin(a)))
+        g.append(ring)
+    M.sheet(g, 'Grass', True, flip=True)
+    M.solid((0, 1.8, 0), (13, 4, 13)); M.solid((0, 1, 0), (19, 2, 9)); M.solid((0, 1, 0), (9, 2, 19))
+    return M
+
+
+@prop
+def Container():
+    M = Mesh('Container')
+    M.box((0, 1.3, 0), (2.4, 2.6, 6), 'CarC', .03)
+    for i in range(19):
+        z = -2.75 + i * .305
+        for x in (-1.21, 1.21):
+            M.box((x, 1.3, z), (.05, 2.3, .14), 'CarC')
+    for x in (-.6, .6):
+        M.cyl((x, .15, -3.04), (x, 2.45, -3.04), .03, 'Steel', n=6)
+    M.box((0, 1.3, -3.01), (.03, 2.4, .04), 'Black')
+    M.solid((0, 1.3, 0), (2.4, 2.6, 6))
+    return M
+
+
+@prop
+def Crane():
+    """Gru portuale."""
+    M = Mesh('Crane')
+    for x in (-2.4, 2.4):
+        for z in (-2, 2):
+            M.box((x, 4, z), (.45, 8, .45), 'Yellow', .04)
+            M.box((x, .25, z), (.8, .5, .9), 'Iron', .05)
+            M.solid((x, 4, z), (.6, 8, .6))
+        M.box((x, 7.9, 0), (.45, .45, 4.4), 'Yellow', .04)
+        M.cyl((x, 2, -2), (x, 7.6, 2), .1, 'Yellow', n=6)
+    for z in (-2, 2):
+        M.box((0, 7.9, z), (5.2, .45, .45), 'Yellow', .04)
+    M.box((0, 9, 0), (2.6, 1.9, 2.8), 'Yellow', .08)
+    M.box((0, 9.2, 1.45), (2, .9, .06), 'Window')
+    for x in (-.5, .5):
+        M.cyl((x, 9.6, 1), (x * .4, 17.5, 11), .13, 'Yellow', n=7)
+    for i in range(9):
+        t = (i + .5) / 9
+        w = .5 * (1 - t) + .2 * t
+        M.cyl((-w, 9.6 + 7.9 * t, 1 + 10 * t), (w, 9.6 + 7.9 * min(1, t + .05), 1 + 10 * min(1, t + .05)), .05, 'Yellow', n=5)
+    M.cyl((0, 17.4, 11), (0, 6, 11), .03, 'Iron', n=5)
+    M.box((0, 5.7, 11), (.5, .7, .3), 'Red', .06)
+    return M
+
+
+@prop
+def Pier():
+    """Dieci metri di pontile, da z=0 verso +z."""
+    M = Mesh('Pier')
+    for i in range(20):
+        M.box((0, .1, .25 + i * .5), (3, .08, .46), 'WoodPale' if i % 3 else 'Wood', .01)
+    for x in (-1.4, 1.4):
+        M.box((x, 0, 5), (.16, .2, 10), 'WoodDark')
+        for z in (.4, 3.4, 6.4, 9.4):
+            M.cyl((x * 1.05, -1.2, z), (x * 1.05, .95, z), .1, 'WoodDark', n=9)
+        M.tube([(x * 1.05, .85 - .14 * abs(m.sin(i * m.pi / 6)), .4 + i * .5) for i in range(19)], .02, 'Cream', 5)
+        M.solid((x * 1.08, .6, 5), (.14, 1.4, 10))
+    M.solid((0, 0, 5), (3, .28, 10))
+    return M
+
+
+@prop
+def FishingBoat():
+    M = Mesh('FishingBoat')
+    g = []
+    for j in range(13):
+        t = j / 12
+        z = -3.4 + 6.8 * t
+        w = 1.35 * m.sqrt(max(.003, 1 - max(0, (t - .45) / .55) ** 2.2)) * (.85 + .15 * min(1, t * 5))
+        up = .9 + .55 * max(0, t - .5) ** 1.5 * 2
+        g.append([(-w, up, z), (-w * .96, .4, z), (-w * .6, -.25, z), (0, -.45, z), (w * .6, -.25, z), (w * .96, .4, z), (w, up, z)])
+    M.sheet(g, 'Blue', True); M.sheet(g, 'Blue', True, flip=True)
+    M.tube([r[0] for r in g], .06, 'White', 6); M.tube([r[-1] for r in g], .06, 'White', 6)
+    M.box((0, .42, -.4), (2.1, .06, 5.2), 'WoodPale')
+    M.box((0, 1.35, -1.2), (1.6, 1.8, 1.7), 'White', .08)
+    M.box((0, 1.75, -.34), (1.3, .6, .06), 'Window'); M.box((0, 2.32, -1.2), (1.9, .12, 2), 'Red', .04)
+    M.cyl((0, 2.3, -1.4), (0, 4.4, -1.4), .05, 'WoodDark', n=7)
+    M.cyl((0, 4.2, -1.4), (0, 1.5, 3.1), .012, 'Black', n=4)
+    for i in range(3):
+        M.box((-.5 + i * .5, .62, 1.4), (.42, .34, .5), 'Orange', .03)
+    M.box((0, .5, -3.35), (2.2, .9, .1), 'Blue', .02)
+    return M
+
+
+@prop
+def Yacht():
+    M = Mesh('Yacht')
+    g = []
+    for j in range(15):
+        t = j / 14
+        z = -6 + 12 * t
+        w = 1.9 * m.sqrt(max(.003, 1 - max(0, (t - .4) / .6) ** 2))
+        g.append([(-w, 1.5 + .5 * t, z), (-w * .9, .6, z), (-w * .5, -.3, z), (0, -.5, z), (w * .5, -.3, z), (w * .9, .6, z), (w, 1.5 + .5 * t, z)])
+    M.sheet(g, 'White', True); M.sheet(g, 'White', True, flip=True)
+    M.tube([r[0] for r in g], .06, 'Gold', 6); M.tube([r[-1] for r in g], .06, 'Gold', 6)
+    M.box((0, 1.45, -1.2), (3.2, .1, 8.6), 'WoodPale')
+    M.box((0, 2.2, -1.2), (2.6, 1.5, 5), 'White', .3); M.box((0, 2.35, -1.2), (2.66, .55, 4.4), 'Window', .1)
+    M.box((0, 3.35, -1.8), (2.1, 1, 3), 'White', .25); M.box((0, 3.5, -1.8), (2.16, .4, 2.5), 'Window', .1)
+    M.box((0, .7, -5.95), (3.3, 1.7, .1), 'White', .03); M.text('LA FORTUNA', (0, .95, -6.05), .32, 'Gold', .02)
+    M.cyl((0, 3.8, -2.4), (0, 5.4, -2.9), .05, 'Steel', n=7)
+    return M
+
+
+@prop
+def Lighthouse():
+    M = Mesh('Lighthouse')
+    M.ball((0, -.4, 0), (9, 1.6, 7), 'Rock', 26, 12, .14, 3)
+    M.ball((0, .1, 0), (6.6, 1.3, 5), 'Grass', 24, 10, .08, 5)
+    for i in range(5):
+        y = 1 + i * 2.5
+        a, b = 1.9 - i * .19, 1.9 - (i + 1) * .19
+        M.cyl((0, y, 0), (0, y + 2.5, 0), a, 'White' if i % 2 else 'Red', b, 28)
+    M.cyl((0, 13.5, 0), (0, 13.75, 0), 1.5, 'Iron', n=28)
+    M.cyl((0, 13.7, 0), (0, 15.2, 0), .75, 'Bulb', n=18)
+    for i in range(12):
+        a = i * TAU / 12
+        M.cyl((1.4 * m.cos(a), 13.7, 1.4 * m.sin(a)), (1.4 * m.cos(a), 14.6, 1.4 * m.sin(a)), .03, 'Iron', n=5)
+    M.tube([(1.4 * m.cos(i * TAU / 24), 14.6, 1.4 * m.sin(i * TAU / 24)) for i in range(25)], .035, 'Iron', 5)
+    M.lathe((0, 15.2, 0), [(1.0, 0), (.6, .6), (.08, 1.1), (.05, 1.6)], 'Red', 20)
+    M.box((3.4, 1.9, .5), (2.4, 1.9, 2), 'Wall9', .03)
+    M.prism([(-1.2, 0), (1.2, 0), (0, 1)], -.2, 2.4, 'RoofTile', 'z') if False else M.box((3.4, 2.95, .5), (2.8, .25, 2.4), 'RoofTile', .05)
+    return M
+
+
+@prop
+def FerrisWheel():
+    """Ruota panoramica sul lungolago: si vede da tutto il lago."""
+    M = Mesh('FerrisWheel')
+    c, R = 13, 11
+    for z in (-1.3, 1.3):
+        for i in range(48):
+            a, b = i * TAU / 48, (i + 1) * TAU / 48
+            for r in (R, R * .72):
+                M.cyl((r * m.cos(a), c + r * m.sin(a), z), (r * m.cos(b), c + r * m.sin(b), z), .08, 'White', n=5, caps=False)
+        for i in range(12):
+            a = i * TAU / 12
+            M.cyl((0, c, z), (R * m.cos(a), c + R * m.sin(a), z), .05, 'White', n=5)
+            M.ball((R * m.cos(a), c + R * m.sin(a), z), .16, ['NeonPink', 'NeonCyan', 'NeonGold'][i % 3], 9, 6)
+            M.ball((R * .72 * m.cos(a + .26), c + R * .72 * m.sin(a + .26), z), .12, 'Bulb', 8, 6)
+        for s in (-1, 1):
+            M.cyl((s * 5, 0, z * 2.2), (0, c, z * 1.2), .24, 'Blue', .16, 10)
+            M.solid((s * 4.6, 1.2, z * 2.2), (1, 2.4, .8))
+    M.cyl((0, c, -1.9), (0, c, 1.9), .45, 'Gold', n=18)
+    for i in range(12):
+        a = i * TAU / 12
+        x, y = R * m.cos(a), c + R * m.sin(a)
+        t = ['Red', 'Yellow', 'Teal', 'Purple', 'Orange', 'Green'][i % 6]
+        M.lathe((x, y - 1.75, 0), [(.3, 0), (.72, .2), (.8, .7), (.76, .75)], t, 16)
+        M.lathe((x, y - .35, 0), [(.95, 0), (.5, .28), (.05, .36)], t, 16)
+        for q in (-.6, .6):
+            M.cyl((x + q, y - 1.1, 0), (x + q, y - .3, 0), .03, 'White', n=5)
+        M.cyl((x, y, -1.3), (x, y, 1.3), .05, 'Steel', n=6)
+    M.box((0, .2, 0), (6, .4, 3.4), 'WoodPale', .04)
+    M.solid((0, .2, 0), (6, .4, 3.4))
+    return M
+
+
+@prop
+def Sunbed():
+    M = Mesh('Sunbed')
+    M.box((0, .32, .2), (.66, .07, 1.3), 'White', .03); M.box((0, .52, -.62), (.66, .07, .7), 'White', .03, tilt=(-38, 0))
+    M.box((0, .37, .2), (.6, .05, 1.26), 'Teal', .03)
+    for x in (-.28, .28):
+        for z in (-.3, .7):
+            M.cyl((x, 0, z), (x, .3, z), .025, 'Steel', n=6)
+    M.cyl((.75, 0, -.4), (.75, 2.2, -.4), .03, 'White', n=8)
+    M.lathe((.75, 1.95, -.4), [(1.15, 0), (.6, .28), (.03, .4)], 'FabricRed', 12)
+    M.solid((0, .3, 0), (.7, .6, 1.8))
+    return M
+
+
+@prop
+def BellTower():
+    """Campanile di Collefiore."""
+    M = Mesh('BellTower')
+    M.box((0, 7, 0), (3.8, 14, 3.8), 'BrickPale', .04)
+    for y in (4.5, 9.4, 13.9):
+        M.box((0, y, 0), (4.2, .3, 4.2), 'Stone', .05)
+    for x in (-1.6, 1.6):
+        for z in (-1.6, 1.6):
+            M.box((x, 15.6, z), (.6, 3.4, .6), 'BrickPale', .03)
+    M.box((0, 17.4, 0), (4.3, .35, 4.3), 'Stone', .05)
+    M.lathe((0, 15, 0), [(.75, 0), (.7, .15), (.5, .9), (.25, 1.2), (.05, 1.3)], 'Gold', 22)
+    M.cyl((0, 16.3, 0), (0, 17.2, 0), .06, 'Iron', n=6)
+    M.lathe((0, 17.5, 0), [(2.9, 0), (1.6, 2.2), (.1, 4.4)], 'RoofTile', 4)
+    M.ball((0, 22.1, 0), .22, 'Gold')
+    M.cyl((0, 11.6, -1.9), (0, 11.6, -2.0), 1.05, 'White', n=32)
+    for a, L, r in ((60, .55, .05), (-30, .85, .035)):
+        M.cyl((0, 11.6, -2.03), (L * m.sin(m.radians(a)), 11.6 + L * m.cos(m.radians(a)), -2.03), r, 'Black', n=6)
+    M.prism(arch(0, 0, 1.3, 2.6, 8), -1.98, -1.8, 'WoodDark', 'z')
+    M.solid((0, 7, 0), (3.8, 14, 3.8))
+    return M
+
+
+@prop
+def Warehouse():
+    """Magazzino all'ingrosso del porto: si ritirano le casse."""
+    M = Mesh('Warehouse')
+    M.box((0, 3, 5), (14, 6, 10), 'Steel', .03)
+    for i in range(28):
+        M.box((-6.8 + i * .504, 3, -.02), (.12, 5.8, .06), 'Teal')
+    M.prism([(-7.3, 5.9), (0, 8.2), (7.3, 5.9), (7.3, 6.15), (0, 8.45), (-7.3, 6.15)], -.5, 10.4, 'Rust', 'z')
+    M.prism([(-7, 6), (0, 8.2), (7, 6)], .02, 9.98, 'Teal', 'z')
+    for x in (-3.4, 3.4):
+        M.box((x, 1.9, -.08), (4.2, 3.8, .12), 'Iron', .02)
+        for k in range(9):
+            M.box((x, .3 + k * .42, -.16), (4, .05, .05), 'Steel')
+    M.box((0, 4.9, -.2), (8.5, 1.1, .2), 'Black', .05)
+    M.text('MAGAZZINO', (0, 4.88, -.36), .85, 'NeonGold', .06)
+    M.solid((0, 3, 5), (14, 6, 10))
+    return M
+
+
+@prop
+def NoteBuoy():
+    M = Mesh('NoteBuoy')
+    M.lathe((0, -.3, 0), [(.5, 0), (.6, .3), (.5, .55), (.12, 1.3), (.1, 1.5)], 'Red', 16)
+    M.ball((0, 1.35, 0), .14, 'Bulb', 9, 7)
     return M

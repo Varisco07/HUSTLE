@@ -9,13 +9,18 @@ using System.Text;
 using System.Threading;
 using UnityEngine;
 namespace Hustle {
+/// <summary>Un collegamento a righe di testo: rete locale o Steam, il gioco non fa differenza.</summary>
+public abstract class Link:IDisposable {
+ public int Id;public string Name="Socio",Look="";public bool Greeted;
+ public abstract bool Closed{get;}public abstract void Send(string line);public abstract string Take();public abstract void Dispose();
+}
 /// <summary>
 /// Collegamento a righe di testo su TCP, senza dipendenze da Unity. I thread leggono, il gioco consuma da Take.
 /// </summary>
-public sealed class Wire:IDisposable {
+public sealed class Wire:Link {
  public const int Port=27815,Limit=16384;
  readonly TcpClient socket;readonly StreamWriter writer;readonly Queue<string> inbox=new Queue<string>();readonly Queue<string> outbox=new Queue<string>();readonly AutoResetEvent ready=new AutoResetEvent(false);
- volatile bool closed;public bool Closed=>closed;public int Id;public string Name="Socio",Look="";public bool Greeted;
+ volatile bool closed;public override bool Closed=>closed;
  public Wire(TcpClient s){
   socket=s;s.NoDelay=true;s.SendTimeout=4000;var stream=s.GetStream();writer=new StreamWriter(stream,new UTF8Encoding(false)){NewLine="\n"};
   Run(()=>{
@@ -31,33 +36,37 @@ public sealed class Wire:IDisposable {
   Run(()=>{while(!closed){ready.WaitOne(500);while(true){string l;lock(outbox){if(outbox.Count==0)break;l=outbox.Dequeue();}writer.WriteLine(l);}writer.Flush();}});
  }
  void Run(Action work)=>new Thread(()=>{try{work();}catch(Exception e) when(e is IOException||e is SocketException||e is ObjectDisposedException||e is InvalidOperationException){}Dispose();}){IsBackground=true}.Start();
- public void Send(string line){if(closed)return;lock(outbox){if(outbox.Count>256)return;outbox.Enqueue(line.Replace("\n"," "));}ready.Set();}
- public string Take(){lock(inbox)return inbox.Count>0?inbox.Dequeue():null;}
- public void Dispose(){closed=true;try{socket.Close();}catch(SocketException){}try{ready.Set();}catch(ObjectDisposedException){}}
+ public override void Send(string line){if(closed)return;lock(outbox){if(outbox.Count>256)return;outbox.Enqueue(line.Replace("\n"," "));}ready.Set();}
+ public override string Take(){lock(inbox)return inbox.Count>0?inbox.Dequeue():null;}
+ public override void Dispose(){closed=true;try{socket.Close();}catch(SocketException){}try{ready.Set();}catch(ObjectDisposedException){}}
 }
 /// <summary>Comandi che un ospite può inviare all'host. Le vincite restano limitate.</summary>
 public static class Guard {
- static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","rob","fence","talent","dare","choose","job","taxi","turf","drink","hurt","theme","claim","bribe","shift","sleep"};
+ static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","move","rob","fence","talent","dare","choose","job","taxi","turf","drink","hurt","claim","side","bribe","sleep","venue","back","fit","style","open","raid","bounce","deal","name","order","pack","set","load","unload","see","bus"};
  public static bool Allow(string line){
   if(string.IsNullOrEmpty(line)||line.Length>64)return false;var a=line.Split(' ');if(!known.Contains(a[0]))return false;
-  if(a[0]=="win"||a[0]=="hand"||a[0]=="bet")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>-20000&&v<=(a[0]=="hand"?2000:30000);
+  if(a[0]=="win"||a[0]=="hand"||a[0]=="bet"||a[0]=="deal")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>-20000&&v<=(a[0]=="hand"?3000:a[0]=="deal"?4000:30000);
   return true;
  }
 }
 /// <summary>Cooperativa locale da 1 a 4: l'host esegue Sim, gli altri inviano comandi e ricevono lo stato.</summary>
 public class Coop:MonoBehaviour {
  class Ghost {public Puppet body;public Vector3 goal;public float yaw;public string look="",name="";public float seen;}
- Town town;TcpListener listener;readonly List<Wire> wires=new List<Wire>();Wire host;readonly Dictionary<int,Ghost> ghosts=new Dictionary<int,Ghost>();
+ Town town;TcpListener listener;readonly List<Link> wires=new List<Link>();Link host;readonly Dictionary<int,Ghost> ghosts=new Dictionary<int,Ghost>();
  float next,state;int ids=1,me;volatile string failed;volatile TcpClient dialed;bool dialing;
  public string Error{get;private set;}
- public bool Guest=>host!=null;public bool Online=>listener!=null||host!=null;public bool Ready{get;private set;}
- public string Label=>listener!=null?"Ospiti "+(wires.Count(w=>w.Greeted)+1)+"/4":host!=null?(Ready?"Collegato all'host":"Collegamento…"):"";
+ public bool Guest=>host!=null;public bool Hosting{get;private set;}public bool Online=>Hosting||host!=null;
+ public Steam steam{get;private set;}public bool Ready{get;private set;}
+ public string Label=>Hosting?"In squadra "+(wires.Count(w=>w.Greeted)+1)+"/4":host!=null?(Ready?"Collegato all'host":"Collegamento…"):"";
  public string LocalAddress{get{
   try{using var s=new Socket(AddressFamily.InterNetwork,SocketType.Dgram,0);s.Connect("192.0.2.1",9);return ((IPEndPoint)s.LocalEndPoint).Address.ToString();}catch(SocketException){return "127.0.0.1";}}}
- public void Begin(Town t)=>town=t;
- public IEnumerable<string> Names(){yield return town.nick+" (tu)";if(listener!=null)foreach(var w in wires)if(w.Greeted)yield return w.Name;if(host!=null)foreach(var g in ghosts.Values)yield return g.name;}
+ public void Begin(Town t){
+  town=t;if(Capture.Enabled||Town.SkipLobby)return;steam=new Steam();steam.Arrived=l=>{if(wires.Count>=3){l.Dispose();return;}l.Id=ids++;wires.Add(l);};
+  steam.Leaving=()=>Stop();steam.Reached=l=>{host=l;Error=null;host.Send("H;"+town.nick+";"+town.look.Pack());town.Joined();};steam.Failed=s=>{Error=s;town.Tell(s);};
+ }
+ public IEnumerable<string> Names(){yield return town.nick+" (tu)";if(Hosting)foreach(var w in wires)if(w.Greeted)yield return w.Name;if(host!=null)foreach(var g in ghosts.Values)yield return g.name;}
  public void Host(){
-  Stop();Error=null;try{listener=new TcpListener(IPAddress.Any,Wire.Port);listener.Start(4);}catch(SocketException e){listener=null;Error="Porta "+Wire.Port+" non disponibile: "+e.SocketErrorCode;}
+  Stop();Error=null;Hosting=true;steam?.Host();try{listener=new TcpListener(IPAddress.Any,Wire.Port);listener.Start(4);}catch(SocketException e){listener=null;if(steam==null||!steam.On){Hosting=false;Error="Porta "+Wire.Port+" non disponibile: "+e.SocketErrorCode;}}
  }
  public void Join(string address){
   if(dialing)return;Stop();Error=null;failed=null;dialed=null;dialing=true;
@@ -65,9 +74,9 @@ public class Coop:MonoBehaviour {
    catch(Exception e) when(e is AggregateException||e is SocketException||e is TimeoutException||e is ArgumentException||e is FormatException){c.Close();failed="Nessuna partita a questo indirizzo";}}){IsBackground=true}.Start();
  }
  public void Stop(){
-  listener?.Stop();listener=null;foreach(var w in wires)w.Dispose();wires.Clear();host?.Dispose();host=null;Ready=false;foreach(var g in ghosts.Values)if(g.body)Destroy(g.body.gameObject);ghosts.Clear();
+  listener?.Stop();listener=null;Hosting=false;steam?.Quit();foreach(var w in wires)w.Dispose();wires.Clear();host?.Dispose();host=null;Ready=false;foreach(var g in ghosts.Values)if(g.body)Destroy(g.body.gameObject);ghosts.Clear();
  }
- void OnDestroy()=>Stop();
+ void OnDestroy(){Stop();steam?.Dispose();}
  public void Command(string c)=>host?.Send("C;"+c);
  public void Announce(string s){foreach(var w in wires)if(w.Greeted)w.Send("N;"+s);}
  public void Positions(List<Vector3> list){foreach(var g in ghosts.Values)if(g.body)list.Add(g.body.transform.position);}
@@ -82,10 +91,10 @@ public class Coop:MonoBehaviour {
   if(g.look!=a[6]){g.look=a[6];g.body.Build(Look.Unpack(a[6]));g.body.transform.position=g.goal;}
  }
  void Update(){
-  if(town==null)return;
+  if(town==null)return;steam?.Tick();
   if(dialing&&(dialed!=null||failed!=null)){dialing=false;if(dialed!=null){host=new Wire(dialed);dialed=null;host.Send("H;"+town.nick+";"+town.look.Pack());}else Error=failed;}
-  if(listener!=null){
-   while(listener.Pending()){var c=listener.AcceptTcpClient();if(wires.Count>=3){c.Close();continue;}wires.Add(new Wire(c){Id=ids++});}
+  if(Hosting){
+   while(listener!=null&&listener.Pending()){var c=listener.AcceptTcpClient();if(wires.Count>=3){c.Close();continue;}wires.Add(new Wire(c){Id=ids++});}
    for(int i=wires.Count-1;i>=0;i--){
     var w=wires[i];string l;
     while((l=w.Take())!=null){
@@ -112,7 +121,7 @@ public class Coop:MonoBehaviour {
   if(Online&&now>next){
    next=now+.08f;
    if(host!=null&&!town.Lobbying)host.Send(Me(me));
-   if(listener!=null){if(!town.Lobbying){string p=Me(0);foreach(var w in wires)if(w.Greeted)w.Send(p);}if(now>state){state=now+.5f;string s="S;"+town.sim.Save();foreach(var w in wires)if(w.Greeted)w.Send(s);}}
+   if(Hosting){if(!town.Lobbying){string p=Me(0);foreach(var w in wires)if(w.Greeted)w.Send(p);}if(now>state){state=now+.5f;string s="S;"+town.sim.Save();foreach(var w in wires)if(w.Greeted)w.Send(s);}}
   }
   foreach(var g in ghosts.Values){
    if(!g.body)continue;var t=g.body.transform;var before=t.position;t.position=Vector3.Distance(before,g.goal)>6?g.goal:Vector3.Lerp(before,g.goal,1-Mathf.Exp(-11*Time.deltaTime));
