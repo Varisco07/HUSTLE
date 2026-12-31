@@ -41,7 +41,7 @@ Packages/com.rlabrecque.steamworks.net 2025.162.1, licenza MIT, dal repository u
 
 ## Marketing
 Marketing/TikTok/HUSTLE_trailer_tiktok.mp4 e HUSTLE_profilo.png: originali, generati da Tools/Video con modelli, città, musica ed effetti già registrati qui sopra. Sono scene costruite in Blender, non riprese dall'eseguibile. Font delle scritte [Bowlby One](https://fontsource.org/fonts/bowlby-one), copyright Vernon Adams, SIL OFL 1.1, in Tools/Video/Fonts con licenza. File fuori da Assets, Unity non li importa.
-Tools/Video/Voce: narratore sintetico, voci am_puck, am_fenrir, am_michael, af_bella, im_nicola e if_sara di Kokoro-82M, recitazione con pyworld (MIT) in recita.py, licenza Apache 2.0. Il modello non è incluso.
+Tools/Video/Voce: narratore sintetico, voci am_puck, am_fenrir, am_michael, af_bella, im_nicola e if_sara di Kokoro-82M, recitazione con pyworld (MIT) in recita.py. Tools/Video/Voce/storia: voce af_sky alzata e schiarita, non imita persone reali, licenza Apache 2.0. Il modello non è incluso.
 Tools/Video/Fonts/TikTokSans.ttf: TikTok Sans, copyright TikTok Inc., SIL OFL 1.1, licenza accanto. Musica delle cartoline originale, scritta in cartoline_montaggio.py con gli strumenti di score.py.
 
 ## 0.8

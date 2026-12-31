@@ -98,3 +98,13 @@ one shot. no cuts. one city to take over 🎰 HUSTLE, coming soon to PC
 
 **Pinned comment**
 did you spot the police chase? 🚓👀
+
+# Post 8 (HUSTLE_story_EN.mp4, voce ed effetti: la musica si aggiunge in TikTok)
+
+**Caption**
+would you pay Tano or run? 😭 HUSTLE, coming soon to PC
+
+#inthisgame #indiegame #coopgames #gamedev #hustlegame
+
+**Pinned comment**
+part 2 = what happens at the Baron's table. who wins? 👀

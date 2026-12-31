@@ -1,0 +1,155 @@
+{
+ "fine": 52.135,
+ "battute": [
+  {
+   "scena": "box",
+   "testo": "In this game, you start with a cardboard box.",
+   "t": 0.15,
+   "d": 2.37
+  },
+  {
+   "scena": "debito",
+   "testo": "And a debt.",
+   "t": 2.62,
+   "d": 0.905
+  },
+  {
+   "scena": "zio",
+   "testo": "My uncle used to own half this city.",
+   "t": 3.825,
+   "d": 1.885
+  },
+  {
+   "scena": "royal",
+   "testo": "Then, one night, he bet it all, at the Royal.",
+   "t": 5.79,
+   "d": 2.115
+  },
+  {
+   "scena": "perso",
+   "testo": "And he lost.",
+   "t": 8.065,
+   "d": 0.96
+  },
+  {
+   "scena": "tano",
+   "testo": "So now, Tano wants his money. From me!",
+   "t": 9.325,
+   "d": 2.3
+  },
+  {
+   "scena": "rate",
+   "testo": "First payment? Forty bucks.",
+   "t": 11.765,
+   "d": 1.52
+  },
+  {
+   "scena": "rate2",
+   "testo": "Last payment? Eleven thousand!",
+   "t": 13.365,
+   "d": 1.82
+  },
+  {
+   "scena": "trucco",
+   "testo": "So I learned a trick.",
+   "t": 15.405,
+   "d": 1.31
+  },
+  {
+   "scena": "coppe",
+   "testo": "Follow the cup. Nope! Everybody loses.",
+   "t": 16.815,
+   "d": 2.26
+  },
+  {
+   "scena": "bucato",
+   "testo": "I made enough to buy a laundromat.",
+   "t": 19.235,
+   "d": 1.67
+  },
+  {
+   "scena": "retro",
+   "testo": "But nobody comes here, for the laundry.",
+   "t": 21.005,
+   "d": 2.02
+  },
+  {
+   "scena": "amici",
+   "testo": "My friends run the tables.",
+   "t": 23.205,
+   "d": 1.49
+  },
+  {
+   "scena": "palo",
+   "testo": "And he watches the door.",
+   "t": 24.745,
+   "d": 1.215
+  },
+  {
+   "scena": "sbirri",
+   "testo": "Because if the cops show up, we hide, everything!",
+   "t": 26.08,
+   "d": 2.345
+  },
+  {
+   "scena": "colpo",
+   "testo": "One week, we were short. So we robbed the jewelry store.",
+   "t": 28.605,
+   "d": 2.755
+  },
+  {
+   "scena": "giudizio",
+   "testo": "Don't judge me.",
+   "t": 31.48,
+   "d": 1.015
+  },
+  {
+   "scena": "undici",
+   "testo": "Eleven payments done. One left.",
+   "t": 32.775,
+   "d": 2.0
+  },
+  {
+   "scena": "sorriso",
+   "testo": "Tano counted the money, and he smiled.",
+   "t": 34.935,
+   "d": 2.04
+  },
+  {
+   "scena": "bocca",
+   "testo": "I think. Nobody here has a mouth.",
+   "t": 37.275,
+   "d": 1.8
+  },
+  {
+   "scena": "barone",
+   "testo": "Then he said, the Baron wants to meet you.",
+   "t": 39.355,
+   "d": 2.06
+  },
+  {
+   "scena": "tavolo",
+   "testo": "And on the Baron's table, there were three, red, cups.",
+   "t": 41.665,
+   "d": 2.9
+  },
+  {
+   "scena": "capito",
+   "testo": "That's how he beat my uncle!",
+   "t": 44.815,
+   "d": 1.55
+  },
+  {
+   "scena": "sfida",
+   "testo": "But this time, I'm the one shuffling.",
+   "t": 46.585,
+   "d": 1.92
+  },
+  {
+   "scena": "fine",
+   "testo": "Hustle. Coming soon to PC. Would you play it?",
+   "t": 48.855,
+   "d": 2.38
+  }
+ ]
+}
