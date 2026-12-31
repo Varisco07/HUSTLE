@@ -319,7 +319,7 @@ def compose(models):
     L.p.spots.append(dict(node=L.node(-1.5, 6.15), kind='clerk', place='cafe', r=L.yaw))
     L.light(0, 3, 3); L.light(0, 3, 6)
     for x in (-3.4, 3.4):
-        L.put('CafeSet', x, -.82, 90); L.put('Umbrella', x + .55, -.75, 0)
+        L.put('CafeSet', x, -1.45, 90)
     L, h = shop('pawn', 'Banco dei pegni', 'Pawn', 10.75, 14, 180)
     L.put('Counter', 0, 6.2, 0); L.act('pawn', 0, 5.8)
     L.put('Shelf', -4.3, 4, 90); L.put('Shelf', 4.3, 4, 90); L.put('Safe', 3, 8.9, 0); L.put('Barrel', -3.4, 8.8); L.put('Crates', 2.6, 1.3)
@@ -373,7 +373,7 @@ def compose(models):
     L.light(0, 3, 3.5, color='D9F4FF'); L.light(0, 3, 7, color='D9F4FF')
     # --- concessionaria e distributore
     L, h = shop('cars', 'Auto Sprint', 'Cars', 17, 59.3, 180, 3.6)
-    L.put('CarSport', -4.7, 5.4, 150, .02); L.put('CarClassic', 4.7, 5.2, 205, .02); L.put('CarSpider', 5, 9.4, 160, .02)
+    L.put('CarSport', -4.7, 5.4, 150, .02); L.put('CarClassic', 4.6, 4.9, 205, .02); L.put('CarSpider', 5, 9.4, 160, .02)
     L.put('WorkDesk', -5.4, 10, 0); L.act('cars', -5.4, 9.7, reach=2)
     L.spot(h, -1.8, 4, -90, 'buy'); L.spot(h, 1.8, 4.2, 90, 'buy')
     L.p.spots.append(dict(node=L.node(-5.4, 10.8), kind='clerk', place='cars', r=L.yaw))
@@ -461,7 +461,7 @@ def compose(models):
     # --- vita del vicolo e delle strade
     P.put('Clothesline', 0, 5.6, 0, 6.1); P.put('Clothesline', 0, -5.2, 0, 5.7); P.put('Clothesline', 0, -16.5, 0, 6.6)
     P.put('Ivy', -5.47, 6, -90);
-    P.put('CafeSet', 4.35, -1.4, 80); P.put('Barrel', -4.7, 3.2); P.put('Barrel', -4.75, 2.45); P.put('Planter', -4.7, -4.1); P.put('Planter', 4.7, -4.2); P.put('Crates', 4.6, -9.8, 95); P.put('Hydrant', -3.75, 9.2); P.put('Lamp1', -3.75, -5.2); P.put('Lamp1', 3.75, 4.6); P.put('TrashCan', 4.7, 5.1); 
+    P.put('CafeSet', 4.35, -1.4, 80); P.put('Barrel', -4.7, 3.2); P.put('Barrel', -4.75, 2.45); P.put('Planter', -4.7, -4.1); P.put('Planter', 4.7, -4.2); P.put('Crates', 4.6, -9.8, 95); P.put('Hydrant', -3.75, 9.2); P.put('Lamp1', -3.75, -5.2); P.put('Lamp1', 3.75, 6.9); 
     P.put('Ivy', -5.95, -17.2, -90); P.put('Ivy', 7.95, 41, 90); P.put('Ivy', 7.95, 44.4, 90); P.put('Ivy', -36.05, -9.4, 90)
     P.put('Bicycle', -4.85, 11.2, 4, .14); P.put('Bicycle', -14.2, 17, 95); P.put('Bicycle', -20, 59.2, 80); P.put('Bicycle', 13.2, 27.1, 100)
     # --- parco
@@ -804,7 +804,7 @@ YARDS = (
     ('prato del faro', [('ParkBench', 43.6, -48.6, (50, -52)), ('ParkBench', 50.4, -45.6, (50, -52)), ('Lamp1', 46, -46.2, 0)]),
     ('merenda sul lago', [('Pergola', 60.6, -16.2, 90), ('Grigliata', 62.4, -22.4, 180), ('ParkBench', 66.4, -10.6, (74, -10)), ('ParkBench', 65.6, 2.4, (74, 2)), ('Lamp1', 65.8, -4.4, 0)]),
     ('campo sportivo', [('Campetto', -30.6, 97.4, 0), ('PingPong', -41.4, 98.2, 0), ('ParkBench', -36.8, 95.4, (-30, 97)), ('ParkBench', -36.8, 99.6, (-41, 98)), ('Lamp1', -36.6, 92.6, 0)]),
-    ('prato dell\'osservatorio', [('ParkBench', 39.4, 97, (46, 98)), ('ParkBench', 46, 91, (46, 98)), ('Lamp1', 41.4, 92.4, 0)]),
+    ('prato dell\'osservatorio', [('ParkBench', 39.4, 97, (46, 98)), ('ParkBench', 50.6, 92.4, (46, 98)), ('Lamp1', 41.4, 92.4, 0)]),
     ('giardino del labirinto', [('ParkBench', 141.4, 101.4, (152, 101.4)), ('ParkBench', 141.4, 95.2, (152, 98)), ('Lamp1', 141.4, 91.6, 0)]),
     ('stenditoi dietro le case di Riva', [('Stendino', 217, 90.4, 0), ('Stendino', 223.4, 90.4, 0), ('Stendino', 229.8, 90.4, 0), ('ParkBench', 235.8, 90, (229, 90))]),
     ('giochi di Riva', [('Altalena', 258.6, 95.4, 0), ('PingPong', 267.6, 95.2, 0), ('ParkBench', 252.8, 95.2, (258, 95)), ('ParkBench', 263.6, 90.6, (263, 96)), ('Lamp1', 255.4, 90.6, 0)]),
@@ -1214,10 +1214,28 @@ def towns(P, house, shop):
     for x in (-4, 3.5):
         L.light(x, 2.9, 3.5, 8, 9); L.light(x, 2.9, 11, 8, 10, 'FFB070'); L.light(x, 2.9, 15.4, 8, 10, 'FFB070')
     for x in (-4.2, 4.2):
-        L.put('CafeSet', x, -1.6, 90); L.put('Umbrella', x + .5, -1.55)
+        L.put('CafeSet', x, -1.95, 90)
     # aiuole: belvedere, davanti al Royal, piazza del Palace, parco
     for n, x, z, q in (('FlowerBed', 178, -3.4, 0), ('FlowerBed', 184.4, -3.4, 0), ('FlowerBed', 195.6, -3.4, 0), ('FlowerBed', 203, -3.4, 0), ('FlowerBed', 210, -3.4, 0), ('FlowerRound', 183.6, 73.6, 0), ('FlowerRound', 204.4, 73.6, 0),
                        ('FlowerBed', -14.5, 73, 0), ('FlowerBed', 14.5, 73, 0), ('FlowerRound', -27.5, 49.6, 0), ('FlowerRound', -16.4, 56.8, 0), ('FlowerBed', 146, 31.6, 90), ('FlowerBed', 146, 44, 90), ('FlowerBed', 134.4, -14, 60)):
         P.put(n, x, z, q)
     P.cans += [dict(x=x, y=round(WALK + base(x, z), 3), z=z) for x, z in ((166, 16.4), (190, -20), (204, 33.4), (133, -8), (142.6, 40), (207, 72.4), (262, 4), (158.4, 45), (136, 45), (222, -39.4))]
     furnish(P)
+
+
+def retouch(P):
+    """Piccoli spostamenti trovati da incroci.py: nessun oggetto resta infilato in un altro."""
+    import json, pathlib
+    n = 0
+    for e in json.loads(pathlib.Path(__file__).with_name('ritocchi.json').read_text()):
+        i = next((i for i in P.items if i['m'] == e['m'] and abs(i['x'] - e['x']) < .03 and abs(i['z'] - e['z']) < .03), None)
+        if i is None:
+            print('RITOCCO SENZA OGGETTO', e['m'], e['x'], e['z']); continue
+        q = m.radians(i['r']); c, k, s = m.cos(q), m.sin(q), i['s']
+        for a, b, d, sx, sy, sz, r in P.models[i['m']]:
+            X, Z = i['x'] + s * (a * c + d * k), i['z'] + s * (-a * k + d * c)
+            for v in P.solids:
+                if abs(v['x'] - X) < .02 and abs(v['z'] - Z) < .02 and abs(v['sy'] - sy * s) < .02:
+                    v['x'] = round(v['x'] + e['dx'], 3); v['z'] = round(v['z'] + e['dz'], 3); break
+        i['x'] = round(i['x'] + e['dx'], 3); i['z'] = round(i['z'] + e['dz'], 3); n += 1
+    print('RITOCCHI', n)

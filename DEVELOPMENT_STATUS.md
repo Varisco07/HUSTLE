@@ -1,3 +1,10 @@
+# HUSTLE 0.30 | Mappa ricontrollata, interfaccia smaltata
+- Mappa | incroci.py confronta le forme vere di tutti gli oggetti a tre altezze, compresi quelli del vicolo che stanno nella scena, e trova chi sta dentro a chi. Trentuno spostati (ritocchi.json, plan.retouch). Il lampione del vicolo e' uscito dal cassonetto.
+- Bar e pizzeria | Tavolini staccati dalla vetrina; tolti gli ombrelloni che finivano dentro la tenda. Autosalone: due auto si toccavano.
+- Pezzi staccati | Stelle del cinema e della Rotonda, maniglie del magazzino, luce dell'edicola, guanto della palestra: ora attaccati.
+- Interfaccia | Stile dei disegni: cornice crema, verde petrolio, targa col titolo in corsivo grasso (Insegna.ttf, Shrikhand OFL), schede crema, prezzi su bottone vino. Stessa disposizione di prima. Vale per negozi, camerini, barbiere, telefono, mappa, menu, avvisi, soldi, ora, borsa.
+- **Da provare in Unity:** leggibilita' del corsivo a 1080p, targhette in alto di notte, finestre alte col testo grande.
+
 # HUSTLE 0.29 | Casino', strada e negozi dai disegni
 - Seconda tavola | Tex/Etichette2 (4096), da dodici disegni in Generators/city/etichette. Riviste, giornali e cartoline dell'edicola raddrizzate dal disegno.
 - gioco.py | Slot FORTUNA con la tabella dei premi vera (PAGHE = Games.Slot), blackjack, baccarat, roulette, cinque fiches col valore scritto, banchetto dei tre bicchieri, jukebox, bancomat, edicola, benzinaio con casotto, scaffale della farmacia.
