@@ -1,3 +1,12 @@
+# HUSTLE 0.31 | Prima ora, festa alla Rotonda, quartiere che cambia
+- Prima ora | Dialoghi.cs: scene faccia a faccia con una scelta ciascuna. Rosa nella grotta, Gino nel vicolo (bicchieri, poi il trucco), telefonata muta, Rosa la mattina dopo, inaugurazione della lavanderia. Quattro cartelli di capitolo (Cards, kind 6). Barra "Per la lavanderia" finche' non e' vostra.
+- Festa | Festa.cs (regole, in Sim) e Piazza.cs (scena). Giorno 3 e poi ogni quattro, dalle 18: banda, sei coppie, luminarie, fuochi alle 23. Ballo: Motion.Pose.Dance, visibile agli amici.
+- Tombola | Seme e ora di partenza bastano a tutti i computer: si salvano in "tomb". Due partite a festa. Comandi: tombola buy, tombola say, ballo.
+- Quartiere | Quartiere.cs: cartello e uomo del Barone davanti ai locali non vostri, stendardi e fili di luci per ogni acquisto, saluti dei passanti secondo la fama.
+- Interfaccia | Tutto il nuovo usa quella della 0.29. Titolo della mappa e scheda della polizia portati allo stesso stile da locandina.
+- Prove | FestaTest.cs, sei test nuovi: 86 in tutto.
+- **Da provare in Unity:** scene coi personaggi (posizioni e inquadratura), mani delle coppie e strumenti, fuochi, luci sotto la cupola, tombola in due computer, uomini del Barone davanti alle porte.
+
 # HUSTLE 0.30.1 | Torna l'interfaccia di prima
 - Interfaccia | L'autore preferisce quella della 0.29: ripristinata per intero (Ui, Screens, Panels, Trade, Phone, Chart, Overlay, Lezioni, Pallina). Via il carattere Insegna. Restano tutte le correzioni alla mappa della 0.30.
 

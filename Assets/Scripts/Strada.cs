@@ -12,7 +12,7 @@ public partial class Town {
   if((shoreIn-=dt)<0){shoreIn=.5f;float best=1e9f;var w=city.plan.water;for(int i=0;i+1<w.Length;i+=2){float dx=w[i]-p.x,dz=w[i+1]-p.z;best=Mathf.Min(best,dx*dx+dz*dz);}shore=Mathf.Clamp01(1-Mathf.Sqrt(best)/42);}
   float wet=1-Mathf.Clamp01(weather.rain*1.6f);Sound.Loop("mare",roof?0:shore*shore*.6f);Sound.Loop("uccelli",roof||sim.Night?0:.3f*wet);
   float Near2(Vector3 at,float reach){at.y=p.y;return Mathf.Pow(Mathf.Clamp01(1-(at-p).magnitude/reach),1.6f)*(roof?.35f:1);}
-  bool plays=!sim.Night&&wet>.5f;float band0=plays?Near2(Corner1,30):0;Sound.Loop("fisarmonica",band0*.6f);Sound.Loop("carillon",Near2(new Vector3(193.6f,0,45),46)*.3f);Sound.Duck=1-.75f*Mathf.Clamp01(band0*2);
+  bool plays=!sim.Night&&wet>.5f;float band0=plays?Near2(Corner1,30):0;Sound.Loop("fisarmonica",band0*.6f);Sound.Loop("carillon",Near2(new Vector3(193.6f,0,45),46)*.3f);float fest=FestaSound(p,roof);Sound.Duck=1-.75f*Mathf.Clamp01(band0*2)-(band0>.1f?0:.9f*fest);
   bool here=plays&&(Corner1-p).sqrMagnitude<70*70;
   if(here&&!player1){var l=Look.Any(new System.Random(12),0);l.skin=2;l.hair=17;l.shade=3;l.face=2;l.top=12;l.style=0;l.pants=2;l.neck=3;l.cloth=2;l.size=1;l.girth=4;l.walk=2;l.tool=0;l.extra=0;player1=Cast1("Il fisarmonicista",l,OnGround(Corner1.x,Corner1.z));var t=player1.transform;leftBox=city.Spawn("FisarFianco",t,Vector3.zero,180).transform;rightBox=city.Spawn("FisarFianco",t,Vector3.zero,0).transform;bellows=city.Spawn("FisarMantice",t,Vector3.zero,0).transform;city.Spawn("Custodia",t,new Vector3(.1f,0,1.05f),0);}
   else if(!here&&player1){Destroy(player1.gameObject);player1=null;}

@@ -25,10 +25,10 @@ public partial class Town {
  // ---------------------------------------------------------------- irruzione
  void RaidCard(){
   var r=sim.Raid;var v=Venues.Find(r.Venue);const float w=470;float x=26,y=Ui.H*.5f-170;float beat=.5f+.5f*Mathf.Sin(Time.unscaledTime*8);
-  Ui.Sheet(x,y,w,316);Ui.Panel(x,y+24,3,268,Color.Lerp(new Color32(255,70,62,255),new Color32(70,130,255,255),beat),1.5f);Screens.Avatar(x+20,y+20,62,Tale.Bruni);Ui.Text(x+98,y+18,"Polizia alla porta",25,Ui.Ivory,true);Ui.Text(x+98,y+52,v.Name+"  ·  "+r.Left+" secondi",16,Ui.Amber,true);Ui.Bar(x+20,y+94,w-40,6,Mathf.Clamp01(r.Left/60f),Ui.Loss);
+  Ui.Loud=true;Ui.Sharp=11;Ui.Sheet(x,y,w,316);Ui.Panel(x,y+24,3,268,Color.Lerp(new Color32(255,70,62,255),new Color32(70,130,255,255),beat),1.5f);Screens.Avatar(x+20,y+20,62,Tale.Bruni);Ui.Text(x+98,y+18,"Polizia alla porta",25,Ui.Ivory,true);Ui.Text(x+98,y+52,v.Name+"  ·  "+r.Left+" secondi",16,Ui.Amber,true);Ui.Bar(x+20,y+94,w-40,6,Mathf.Clamp01(r.Left/60f),Ui.Loss);
   void Way(int i,string label,string sub,bool can,string cmd){float q=y+112+i*66;Ui.Panel(x+16,q,w-32,58,new Color(1,1,1,can?.06f:.02f),10);Ui.Cap(x+30,q+16,(i+1).ToString());Ui.Text(x+74,q+5,label,18,can?Ui.Ivory:Ui.Soft,true);Ui.Text(x+74,q+31,sub,14,Ui.Soft);if(can&&(Ui.Tap(x+16,q,w-32,58)||Event.current.type==EventType.Repaint&&player.Read().slot==i+1)){Send("raid "+cmd);floor.Refresh();}}
   Way(0,"Paga il silenzio  ·  "+Ui.Money(r.Bribe),"Restate aperti, e lei un po' più ricca",sim.Bank>=r.Bribe,"pay");Way(1,"Abbassa la serranda","Retro chiuso per "+r.Days+(r.Days==1?" giorno":" giorni")+", nessuna multa",true,"close");
-  Way(2,"Nascondi tutto  ·  "+sim.HideChance(v)+"%","Se va male: un giorno in più e multa",true,"hide");
+  Way(2,"Nascondi tutto  ·  "+sim.HideChance(v)+"%","Se va male: un giorno in più e multa",true,"hide");Ui.Loud=false;Ui.Sharp=Ui.Square;
  }
  // ---------------------------------------------------------------- tavolo diretto da voi
  void Deal(string kind,Transform at){
@@ -159,10 +159,10 @@ public partial class Town {
    float yaw=player.transform.eulerAngles.y;var back=Quaternion.Euler(0,yaw,0);bool face=panel=="barber"||closet==1;var aim=feet+Vector3.up*(face?1.42f:1.0f);var want=aim+back*new Vector3(0,.12f,face?-1.7f:-3.0f);if(Physics.SphereCast(aim,.18f,want-aim,out var hit,(want-aim).magnitude,1,QueryTriggerInteraction.Ignore))want=aim+(want-aim).normalized*Mathf.Max(.9f,hit.distance);
    eye.position=want;eye.rotation=Quaternion.LookRotation(aim-want)*Quaternion.Euler(0,face?11:17,0);return;
   }
-  var move=feet-lastSelf;move.y=0;lastSelf=feet;float v=dt>0?move.magnitude/dt:0;self.speed=v<8?Mathf.Lerp(self.speed,v,1-Mathf.Exp(-14*dt)):0;self.pose=Motion.Pose.Stand;self.low=player.Low;
+  var move=feet-lastSelf;move.y=0;lastSelf=feet;float v=dt>0?move.magnitude/dt:0;self.speed=v<8?Mathf.Lerp(self.speed,v,1-Mathf.Exp(-14*dt)):0;self.pose=dancing>=0?Motion.Pose.Dance:Motion.Pose.Stand;self.low=player.Low;
   float to=v>.4f&&v<20?Quaternion.LookRotation(move).eulerAngles.y:player.transform.eulerAngles.y;self.transform.rotation=Quaternion.Slerp(self.transform.rotation,Quaternion.Euler(0,to,0),1-Mathf.Exp(-11*dt));
   self.air=!player.Grounded;if(self.phoning!=phone.Open){self.phoning=phone.Open;self.Hold(phone.Open?city.Spawn("Food_telefono",transform,Vector3.zero,0,.09f):null);}
-  if(player.busy||player.paused&&panel==null)return;var pivot=feet+Vector3.up*(player.Height-.03f)+player.transform.right*.42f;var turn=Quaternion.Euler(player.Pitch,player.transform.eulerAngles.y,0);var goal=pivot-turn*Vector3.forward*2.9f;
+  if(dancing>=0){DanceShot(feet,eye);return;}if(player.busy||player.paused&&panel==null)return;var pivot=feet+Vector3.up*(player.Height-.03f)+player.transform.right*.42f;var turn=Quaternion.Euler(player.Pitch,player.transform.eulerAngles.y,0);var goal=pivot-turn*Vector3.forward*2.9f;
   if(Physics.SphereCast(feet+Vector3.up*(player.Height-.15f),.2f,goal-(feet+Vector3.up*(player.Height-.15f)),out var wall,(goal-feet-Vector3.up*(player.Height-.15f)).magnitude,1,QueryTriggerInteraction.Ignore))goal=feet+Vector3.up*(player.Height-.15f)+(goal-feet-Vector3.up*(player.Height-.15f)).normalized*Mathf.Max(.1f,wall.distance-.05f);eye.SetPositionAndRotation(goal,turn);
   // solo se un muro schiaccia la camera sulla nuca l'omino sparisce
   self.Reveal((goal-(feet+Vector3.up*(player.Height-.2f))).sqrMagnitude>.8f);

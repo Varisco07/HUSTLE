@@ -5,7 +5,7 @@ public sealed class Frame {public int kind,stars;public string who,big,small;}
 /// <summary>Grafica da locandina anni Settanta: titoli di testa, fermo immagine, giornate, colpi, serrature.</summary>
 public static class Cards {
  public const int Notches=40;
- public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:f.kind==3?60:f.kind==4?5.6f:4.6f;
+ public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:f.kind==3?60:f.kind==4?5.6f:f.kind==6?5.2f:4.6f;
  public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte. Ha lasciato tre bicchieri, una pallina e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
  /// <summary>Ampiezza dello spicchio verde e velocità della lancetta: ogni giro è più cattivo del precedente.</summary>
  public static float Arc(int round)=>66-11*round;public static float Pace(int round)=>165+48*round;
@@ -16,6 +16,11 @@ public static class Cards {
    Ui.Panel(0,0,Ui.W,Ui.H,new Color(.07f,.04f,.05f,.55f*k),0);const float pw=640;float tall=Ui.Block(-9999,-9999,f.small,23,Color.clear,pw-110),ph=tall+190;var was=GUI.matrix;GUI.matrix=was*Matrix4x4.TRS(new Vector3(Ui.W/2,Ui.H*.48f+260*(1-k),0),Quaternion.Euler(0,0,-2.2f+6*(1-k)),Vector3.one);
    Ui.Label(-pw/2,-ph/2,pw,ph,new Color32(240,228,200,255),9,6,3);Ui.Wash(-pw/2+6,-ph/2+6,pw-12,ph-12,.35f);for(int i=0;i<(int)(ph/34)-3;i++)Ui.Panel(-pw/2+40,-ph/2+104+i*34,pw-80,1.2f,new Color(.45f,.3f,.2f,.18f),0);Ui.Panel(-46,-ph/2-16,92,30,new Color(.93f,.75f,.4f,.8f),2);
    Ui.Text(-pw/2+54,-ph/2+38,f.big,26,Ui.Blood,true,TextAnchor.MiddleLeft,500,false);Ui.Block(-pw/2+55,-ph/2+94,f.small,23,new Color32(58,34,30,255),pw-110);Ui.Text(pw/2-260,ph/2-62,"— O.",30,new Color32(58,34,30,255),true,TextAnchor.MiddleRight,200,false);GUI.matrix=was;if(t>.5f)Ui.Key(Ui.W/2-60,Ui.H-88,"E","Metti via");return;
+  }
+  if(f.kind==6){   // apertura di capitolo: sole della locandina, numero, titolo
+   Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.04f,.62f*a*k),0);float cx=Ui.W/2,cy=Ui.H*.47f;void Sun(float r,Color q,float late){float g=1-Mathf.Pow(1-Mathf.Clamp01((t-late)*2.6f),3);r*=g;Ui.Panel(cx-r,cy-r,r*2,r*2,Ui.A(q,.92f*a),r);}Sun(250,Ui.Blood,0);Sun(214,Ui.Orange,.07f);Sun(178,Ui.Gold,.14f);
+   Ui.Slab(cx-Ui.W,cy-64,Ui.W*2,188,new Color(.045f,.03f,.045f,.95f*a*k),-.1f);Ui.Stripes(cx-110,cy-92,220,6,a*Mathf.Clamp01((t-.3f)*4));
+   float s2=Mathf.Clamp01((t-.25f)*3);Ui.Text(cx-600,cy-52-14*(1-s2),f.who,26,Ui.A(Ui.Gold,a*s2),true,TextAnchor.MiddleCenter,1200);Ui.Stamp(cx-700,cy-22+20*(1-s2),f.big,76,Ui.A(Ui.Ivory,a*s2),TextAnchor.MiddleCenter,1400);Ui.Text(cx-600,cy+82,f.small,19,Ui.A(Ui.Ivory,a*Mathf.Clamp01((t-.8f)*2)),true,TextAnchor.MiddleCenter,1200);return;
   }
   if(f.kind==0){
    var tone=Screens.Faces.TryGetValue(f.who,out var c)?c:(Color)new Color32(150,40,44,255);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.02f,.5f*a),0);

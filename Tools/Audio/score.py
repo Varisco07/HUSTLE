@@ -524,6 +524,62 @@ def natura():
     return o
 
 
+def festa():
+    """La banda alla Rotonda: tarantella in la minore, sei ottavi a 132. Fisarmonica, tromba, contrabbasso, tamburello."""
+    r = np.random.default_rng(41); beat = 60 / 132; bars = 32
+    T = Track(132, 16, .5); T.n = int(SR * beat * 2 * bars); T.x = np.zeros((2, T.n)); e = 1 / 3   # due tempi a battuta, terzine
+
+    def put(pos, y, pan=0., g=1.):
+        i = int(pos * beat * SR) % T.n
+        for c, k in ((0, np.cos((pan + 1) * np.pi / 4)), (1, np.sin((pan + 1) * np.pi / 4))):
+            np.add.at(T.x[c], (i + np.arange(len(y))) % T.n, y * k * g * 1.3)
+
+    def reed(n, l, v):
+        q = t_(l + .05); x = 0
+        for det in (.9958, 1, 1.0052):
+            x = x + sum(np.sin(2 * np.pi * hz(n) * det * q * h) / h ** 1.2 for h in range(1, 10))
+        return x * np.minimum(1, q * 60) * np.where(q > l, np.exp(-(q - l) * 70), 1) * v * .1
+
+    def tamb(v, skin=False):
+        s = .2; q = t_(s); x = highpass(r.standard_normal(len(q)), 5200) * np.exp(-q * 24) * .32
+        for f in (6100, 7400, 8900):
+            x = x + np.sin(2 * np.pi * f * q + f) * np.exp(-q * 20) * .05
+        if skin:
+            x = x + np.sin(2 * np.pi * 190 * q * (1 + .4 * np.exp(-q * 40))) * np.exp(-q * 26) * .8
+        return x * v
+    A, B = [], []
+    Am, E7, Dm, G7, C = (45, (57, 60, 64)), (40, (56, 59, 62)), (50, (57, 62, 65)), (43, (59, 62, 65)), (48, (60, 64, 67))
+    ch = [Am, Am, E7, Am, Am, Am, E7, Am, Dm, Am, E7, Am, Dm, Am, E7, Am, C, G7, G7, C, C, G7, E7, Am, Dm, Am, E7, Am, Dm, Am, E7, Am]
+    m1 = [(69, 71, 72, 72, 71, 69), (76, 76, 76, 76, 74, 72), (71, 72, 74, 74, 72, 71), (72, 71, 69, 69, None, None)]
+    m2 = [(69, 71, 72, 72, 71, 69), (76, 77, 79, 81, 79, 77), (76, 74, 72, 71, 72, 74), (69, None, None, 69, None, None)]
+    m3 = [(77, 77, 77, 81, 79, 77), (76, 76, 76, 81, 76, 72), (71, 72, 74, 80, 74, 71), (72, 74, 76, 69, None, None)]
+    m4 = [(77, 79, 81, 86, 84, 81), (84, 81, 76, 72, 76, 81), (80, 81, 83, 86, 83, 80), (81, None, None, 81, None, None)]
+    m5 = [(79, 76, 79, 84, 79, 76), (77, 74, 77, 83, 77, 74), (77, 79, 81, 83, 81, 79), (84, None, 79, 76, None, None)]
+    m6 = [(79, 76, 79, 84, 86, 88), (86, 83, 79, 77, 79, 83), (80, 76, 80, 83, 80, 76), (81, None, None, 81, 76, 72)]
+    mel = m1 + m2 + m3 + m4 + m5 + m6 + m3 + m4
+    for b in range(bars):
+        root, tri = ch[b]; q = b * 2; horn = b >= 16
+        for k, n in enumerate(mel[b]):
+            if n is None:
+                continue
+            l = .9 if k + 1 < 6 and mel[b][k + 1] is None else .27
+            put(q + k * e, reed(n, l * beat, 1.25 if k % 3 == 0 else .95), -.25, .9 if not horn else .55)
+            if horn:
+                put(q + k * e, brass(n, l * beat * .9, .9 if k % 3 == 0 else .65), .3, .75)
+        for h in (0, 1):
+            put(q + h, bass(root if h == 0 else root + (7 if root < 45 else -5), .5 * beat, 1.), 0, 1.1)
+            for k in (1, 2):
+                for n in tri:
+                    put(q + h + k * e, reed(n, .1, .38 if k == 1 else .5), -.35)
+            put(q + h, kick(.75), 0)
+            for k in range(3):
+                put(q + h + k * e, tamb((.9, .45, .65)[k], k == 0 and h == 1), .4, .8)
+        if b % 8 == 7:    # rullata prima di ripartire
+            for k in range(6):
+                put(q + 1 + k / 6, tamb(.4 + .1 * k, True), .4, .7)
+    return T.room(.2, 1.4, 4200).x
+
+
 def save(name, x, peak=None, rate=5):
     x = np.atleast_2d(x)
     if peak:
@@ -536,7 +592,7 @@ def save(name, x, peak=None, rate=5):
 
 OUT.mkdir(parents=True, exist_ok=True)
 OUT.with_name('Audio.meta').write_text('fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % hashlib.md5(b'hustle05/audio').hexdigest())
-which = sys.argv[1:] or ['giorno', 'notte', 'casino', 'grotta', 'tema', 'fuga', 'effetti', 'voci', 'natura']
+which = sys.argv[1:] or ['giorno', 'notte', 'casino', 'grotta', 'tema', 'fuga', 'effetti', 'voci', 'natura', 'festa']
 for f in (giorno, notte, casino, grotta, tema, fuga):
     if f.__name__ in which:
         save('musica_' + f.__name__, f(), None, 5)
@@ -546,6 +602,8 @@ if 'effetti' in which:
 if 'voci' in which:
     for n, x in voci().items():
         save(n, x, {'tasto': .3, 'soffio': .4}.get(n, .6), 4)
+if 'festa' in which:
+    save('giro_festa', festa(), .55, 5)
 if 'natura' in which:
     for n, x in natura().items():
         save('giro_' + n[1:], x, .5, 4)

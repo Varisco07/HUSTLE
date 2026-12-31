@@ -4604,3 +4604,4 @@ import angoli  # noqa: E402  un pezzo diverso a ogni angolo
 import negozi  # noqa: E402  prodotti con una marca, rifatti sulle tavole disegnate
 import luoghi  # noqa: E402  cinema, rotonda, skatepark, faro, mulino, orti
 import gioco  # noqa: E402  slot, tavoli, bicchieri, jukebox, cabinati, bancomat, edicola, benzinaio
+import festa  # noqa: E402  luminarie, banda, tombola, stendardi, cartelli del Barone
