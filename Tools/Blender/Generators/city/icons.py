@@ -111,7 +111,7 @@ def crown():
     return M
 
 
-THINGS = ['SlotMachine', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport']
+THINGS = ['SlotMachine', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport', 'CarSpider', 'CarLimo', 'Apetta']
 
 
 def cornetto():
@@ -293,14 +293,14 @@ def grip(out):
     def back(G):
         G.ball((3.9, 1.5, .75), (1.25, 1.75, .5), 'Skin', 26, 16); G.ball((4.75, 1.1, .4), (.75, 1.25, .55), 'Skin', 24, 14)
         limb(G, [(4.7, .5, .7), (5.5, -1.0, .9), (6.4, -2.6, 1.1)], [.95, .8, .85])
-        for i in range(4):
-            limb(G, [(3.2, 1.6 + i * .72, .8), (1.6, 1.9 + i * .78, .85), (.2, 2.0 + i * .82, .62)], [.42, .4, .36])
+        for i in range(3):
+            limb(G, [(3.2, 1.7 + i * .95, .8), (1.6, 2.0 + i * 1.02, .85), (.2, 2.1 + i * 1.08, .62)], [.56, .54, .5])
 
     def front(G):
-        for i in range(4):
-            y = 2.0 + i * .82
-            limb(G, [(-.1, y, .6), (-.46, y + .03, .3), (-.46, y + .05, -.05), (-.22, y + .06, -.24)], [.33, .32, .29, .24])
-        limb(G, [(5.15, 1.3, .3), (5.0, 2.2, -.05), (4.8, 3.0, -.2), (4.62, 3.7, -.2)], [.62, .5, .4, .31])
+        for i in range(3):
+            y = 2.1 + i * 1.08
+            limb(G, [(-.1, y, .6), (-.52, y + .03, .3), (-.52, y + .05, -.05), (-.24, y + .06, -.26)], [.46, .45, .42, .36])
+        limb(G, [(5.15, 1.3, .3), (5.0, 2.2, -.05), (4.8, 3.0, -.2), (4.62, 3.7, -.2)], [.72, .6, .5, .41])
     s = bpy.context.scene
     for name, build in (('mano_dietro', back), ('mano_davanti', front), ('mano_manica', None)):
         preview.clear()
@@ -432,14 +432,14 @@ def render(out):
     for n in THINGS:
         preview.clear()
         M = thing(n)
-        car = n.startswith('Car') or n == 'Van'
+        car = n.startswith('Car') or n in ('Van', 'Apetta')
         M.build(surfaces.blender)
         if car:
             import props
-            k = {'CarCity': (.33, .76, 1.08, -1.08), 'CarClassic': (.42, .8, 1.16, -1.16), 'CarSport': (.36, .82, 1.2, -1.2), 'Van': (.37, .84, 1.42, -1.5)}[n]
+            k = {'CarCity': (.33, .76, 1.08, -1.08), 'CarClassic': (.42, .8, 1.16, -1.16), 'CarSport': (.36, .82, 1.2, -1.2), 'Van': (.37, .84, 1.42, -1.5), 'CarSpider': (.35, .8, 1.24, -1.22), 'CarLimo': (.36, .82, 2.05, -2.02), 'Apetta': (.27, .62, 1.02, -.92)}[n]
             for i in range(4):
-                w = props.ALL['Wheel']().build(surfaces.blender)
-                preview.place(w, (i % 2 * 2 - 1) * k[1], k[0], k[2] if i < 2 else k[3])
+                w = props.ALL[{'CarCity': 'WheelCity', 'CarSport': 'WheelSport', 'CarSpider': 'WheelWire', 'CarClassic': 'WheelOff', 'Van': 'WheelVan', 'Apetta': 'WheelVan', 'CarLimo': 'WheelLux'}.get(n, 'Wheel')]().build(surfaces.blender)
+                preview.place(w, (i % 2 * 2 - 1) * (.03 if n == 'Apetta' and i < 2 else k[1]), k[0], k[2] if i < 2 else k[3])
                 w.scale = (1.35, k[0], k[0])
         preview.stage((42, 35), 3.4, (.8, .85, .95), 1.1, 20, (256, 192))
         s.render.film_transparent = True

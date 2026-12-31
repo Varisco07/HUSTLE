@@ -4,7 +4,7 @@ namespace Hustle {
 /// <summary>La regia: titoli di testa, fermo immagine sui personaggi, cartelli del giorno, il debito col Barone e Tano che lo riscuote.</summary>
 public partial class Town {
  readonly Queue<Frame> reel=new Queue<Frame>();float reelAge;bool slowed;int daySeen=-1;
- static readonly Dictionary<string,(string id,string line)> cast1=new Dictionary<string,(string,string)>{{Tale.Rosa,("rosa","Ha cresciuto mezzo Borgo. L'altra metà la teme.")},{Tale.Gino,("gino","Mani veloci, gambe di più.")},{Tale.Bruni,("bruni","Sei caffè al giorno. Zero sorrisi.")},{Tale.Nives,("nives","La miglior croupier del Royal. Ex.")},{Tale.Baron,("barone","Possiede la città. Quasi tutta.")},{Tale.Tano,("tano","Non è cattivo. È puntuale.")}};
+ static readonly Dictionary<string,(string id,string line)> cast1=new Dictionary<string,(string,string)>{{Tale.Rosa,("rosa","Ha cresciuto mezzo Borgo. L'altra metà la teme.")},{Tale.Gino,("gino","Mani veloci, gambe di più.")},{Tale.Bruni,("bruni","Sei caffè al giorno. Zero sorrisi.")},{Tale.Nives,("nives","La miglior croupier del Royal. Ex.")},{Tale.Baron,("barone","Possiede la città. Quasi tutta.")},{Tale.Tano,("tano","Non è cattivo. È puntuale.")},{Tale.Uncle,("ottavio","Sparito a novecento metri da casa.")}};
  void Card(Frame f){if(SkipLobby||Capture.Enabled)return;reel.Enqueue(f);if(reel.Count==1)reelAge=0;}
  /// <summary>Il primo incontro con ognuno è un fermo immagine: nome, faccia e una riga.</summary>
  readonly HashSet<string> seenNow=new HashSet<string>();
@@ -25,7 +25,7 @@ public partial class Town {
   if(sim.Earned==0&&sim.Done("hand")==0&&!coop.Guest){introAge=0;player.busy=true;}
  }
  bool Intro(Controls input){
-  if(introAge<0)return false;introAge+=Time.unscaledDeltaTime;if(input.use||input.jump||input.escape||introAge>Cards.Opening.Length*3.4f){introAge=-1;player.busy=false;return false;}return true;
+  if(introAge<0)return false;introAge+=Time.unscaledDeltaTime;if(input.use||input.jump||input.escape||introAge>Cards.Opening.Length*Cards.Panel){introAge=-1;player.busy=false;return false;}return true;
  }
  // ---------------------------------------------------------------- Tano e la rata
  Puppet tano;public static readonly Vector3 TanoSpot=new Vector3(4.2f,0,-35.4f);Vector3 TanoAt=>new Vector3(TanoSpot.x,City.Ground(TanoSpot.x,TanoSpot.z),TanoSpot.z);

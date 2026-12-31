@@ -19,7 +19,17 @@ public static class Tale {
   new Mission{Who=who,Title=title,Task=task,Place=place,Reward=reward,Need=need,Count=count,When=when,Text=task};
  static int Put(Sim s,string venue,params string[] goods)=>goods.Sum(g=>s.Number(Venues.Find(venue),g));
  public const string Rosa="Zia Rosa",Bruni="Ispettrice Bruni",Baron="Il Barone",Gino="Gino il Lesto",Nives="Nives",Tano="Tano il Puntuale";
- public const int CartStep=5;
+ public const int CartStep=5;public const string Uncle="Zio Ottavio";
+ /// <summary>I biglietti dello zio, sparsi per la città. Letti tutti, dicono dov'è.</summary>
+ public static readonly string[] Notes={
+  "Nipote, se leggi questo la grotta gocciola ancora. Bene: vuol dire che nessuno l'ha comprata. Non cercarmi. O meglio, cercami male, così ci metti di più e intanto impari.",
+  "Il dado non è mai stato il trucco. Il trucco è far guardare gli altri dove vuoi tu. Io, per esempio, sto facendo guardare tutti verso la stazione.",
+  "Ho impegnato il telefono apposta. Chi lo riscatta è uno che vuole davvero rispondere. Se squilla e nessuno parla, sono io che controllo se mangi.",
+  "Il giovedì, in palestra, il Barone mi prendeva a pugni. Pagavo io. Sapevo contare anche allora: ogni pugno costava meno di una rata.",
+  "Nove volte su dieci, chi sparisce sta a meno di un chilometro da casa. La decima ha perso le chiavi. Io le chiavi le ho ancora.",
+  "Del registro dei debiti esistono due copie. Una la tiene il Barone sotto il cuscino. L'altra tiene in fresco la panna.",
+  "Da quassù si vede tutto: il Royal, la grotta e un furgone color crema che suona la stessa canzone tutto l'anno. Anche a gennaio. Nessuno si chiede mai perché.",
+  "Quella notte al Royal non ho perso. Ho pagato, che è diverso. Ho comprato il tempo che ti serviva. Il resto te lo racconto davanti a un cono. Pistacchio, grazie."};
  public static readonly Mission[] Missions={
   M(Rosa,"Dal fondo","Raccogli 5 lattine o sigarette in giro","",15,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),
   M(Rosa,"Mani veloci","Proponi 3 mani ai passanti: basta un cartone","",40,3,s=>s.Done("hand"),"Tre bicchieri e un dado: tuo zio ha cominciato così, su uno scatolone. Vai dalla gente e proponiti, qualcuno dirà di no. Mostra il dado, mescola, lasciali guardare. E ricorda: il banco sorride sempre."),
@@ -72,6 +82,8 @@ public static class Tale {
   X(Gino,"Magazziniere","Sposta 10 casse col furgone","depot",900,10,s=>s.Done("unload"),s=>s.Has("Van")),
   X(Nives,"Il nome sull'insegna","Scegli il nome del tuo casinò","palace",1500,1,s=>s.Done("name"),s=>s.Has("palace")),
   X(Rosa,"Come un signore","Compra la Sprint GT","cars",1500,1,s=>Yes(s.Has("CarSport")),s=>s.Has("gym")),
+  X(Rosa,"Posta dello zio","Trova gli 8 biglietti dello zio, sparsi per la città","",400,8,s=>s.Done("note"),s=>s.Done("note")>0||s.Day>2),
+  X(Rosa,"Pistacchio","Parla col gelataio vicino alla ruota panoramica","",600,1,s=>s.Done("ledger"),s=>s.Done("note")>=8),
   X(Baron,"Tutto il tavolo","Controlla tutti e sei i quartieri","palace",60000,6,s=>s.Held3(),s=>s.Current==null)};
 }
 }

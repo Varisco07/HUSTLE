@@ -60,7 +60,9 @@ public class Puppet:MonoBehaviour {
   for(int i=0;i<list.Length;i++){string id=list[i].name.Split('.')[0];list[i]=Paint(Outfit.Dye(id,l),id is "Skin" or "Cloth" or "Collar" or "Pants" or "Skirt" or "Hat" or "Hair" or "Palm" or "Apron",Outfit.Print(id,l),Outfit.Second(l));}r.sharedMaterials=list;return holder;
  }
  /// <summary>Ossatura completa: la usano i passanti e il cliente seduto al banco.</summary>
- public sealed class Rig {public Transform body,spine,head,mouth,lids,eyes;public readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],feet=new Transform[2],brows=new Transform[2];public readonly List<GameObject> upright=new List<GameObject>(),laps=new List<GameObject>();}
+ public sealed class Rig {public Transform body,spine,head,mouth,lids,eyes;public readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],feet=new Transform[2],brows=new Transform[2];public readonly List<Renderer> fine=new List<Renderer>();public readonly List<GameObject> upright=new List<GameObject>(),laps=new List<GameObject>();}
+ /// <summary>Particolari che oltre i trenta metri nessuno vede.</summary>
+ static bool Fine(string k)=>k.StartsWith("Lid")||k is "Cheeks" or "Earrings" or "NameTag" or "Buttons" or "Zip" or "ChestPockets" or "Pockets" or "Stripe" or "ForeStripe" or "Flower" or "Cross" or "Tape" or "Stetho" or "Chain" or "Pearls" or "Patch" or "Monocle" or "Cigar" or "Throat" or "Braces" or "BowTie" or "CoatFront" or "LongFront";
  public static Rig Assemble(Transform root,Look l){
   var g=new Rig();g.body=Joint(root,"Corpo",Vector3.zero);g.spine=Joint(g.body,"Busto",Vector3.up*Hip);var pivot=Vector3.up*Neck;g.head=Joint(g.spine,"Collo",pivot-Vector3.up*Hip);
   for(int i=0;i<2;i++){int side=i*2-1;
@@ -70,7 +72,7 @@ public class Puppet:MonoBehaviour {
    Transform at;Vector3 off;int k=b.joint[b.joint.Length-1]=='1'?1:0;
    switch(b.joint){case "body":at=g.body;off=Vector3.zero;break;case "spine":at=g.spine;off=Vector3.down*Hip;break;case "head":at=g.head;off=-pivot;break;
     case "arm0":case "arm1":at=g.arms[k];off=Vector3.down*Shoulder.y;break;case "elbow0":case "elbow1":at=g.elbows[k];off=Vector3.down*Elbow;break;case "hip0":case "hip1":at=g.hips[k];off=Vector3.down*Hip;break;case "knee0":case "knee1":at=g.knees[k];off=Vector3.down*Knee;break;default:at=g.feet[k];off=Vector3.down*Ankle;break;}
-   var piece=Piece(b.key,at,off,l,b.mirror);if(!piece)continue;if(b.wide!=1)piece.localScale=new Vector3(b.mirror*b.wide,1,b.wide);if(b.when==0)continue;if(b.when==1)g.upright.Add(piece.gameObject);else{g.laps.Add(piece.gameObject);piece.gameObject.SetActive(false);}
+   var piece=Piece(b.key,at,off,l,b.mirror);if(!piece)continue;if(Fine(b.key))g.fine.AddRange(piece.GetComponentsInChildren<Renderer>());if(b.wide!=1)piece.localScale=new Vector3(b.mirror*b.wide,1,b.wide);if(b.when==0)continue;if(b.when==1)g.upright.Add(piece.gameObject);else{g.laps.Add(piece.gameObject);piece.gameObject.SetActive(false);}
   }
   Transform Feature(string label,string key,Vector3 p,float mirror=1){var t=Joint(g.head,label,p-pivot);if(key!=null)Piece(key,t,new Vector3(-p.x*0,-p.y,-p.z),l,mirror);return t;}
   g.eyes=Feature("Pupille","Pupils",Eyes);g.lids=Piece("Blink",g.head,-pivot,l);g.lids.gameObject.SetActive(false);g.mouth=Feature("Bocca",null,Lip);
@@ -82,11 +84,11 @@ public class Puppet:MonoBehaviour {
   float tall=Look.Heights[l.size],wide=Look.Widths[l.girth]*(l.sex==1?.96f:1);g.body.localScale=new Vector3(wide,tall,Mathf.Lerp(wide,1,.25f));
   var h=Outfit.Head(l.skull);float near=Mathf.Lerp(wide,1,.45f);g.head.localScale=new Vector3(h.x*near/wide,h.y/Mathf.Lerp(tall,1,.4f)*1f,h.z*near/Mathf.Lerp(wide,1,.25f));return new Vector2(wide,tall);
  }
- GameObject[] upright={},laps={};bool sat;float tall=1;
+ GameObject[] upright={},laps={};Renderer[] fine={},every={};int tier=-1,shift;float glanceIn,owed;bool sat;float tall=1;
  public void Build(Look l,string livery=""){
   look=l;uniform=livery;if(body)Destroy(body.gameObject);var g=Assemble(transform,l);
   body=g.body;spine=g.spine;head=g.head;mouth=g.mouth;lids=g.lids;for(int i=0;i<2;i++){arms[i]=g.arms[i];elbows[i]=g.elbows[i];hips[i]=g.hips[i];knees[i]=g.knees[i];feet[i]=g.feet[i];brows[i]=g.brows[i];}
-  upright=g.upright.ToArray();laps=g.laps.ToArray();sat=false;tall=Look.Heights[l.size];full=body.localScale;
+  upright=g.upright.ToArray();laps=g.laps.ToArray();fine=g.fine.ToArray();every=body.GetComponentsInChildren<Renderer>(true);tier=-1;shift=UnityEngine.Random.Range(0,3);sat=false;tall=Look.Heights[l.size];full=body.localScale;
   move.walkStyle=Mathf.Clamp(l.walk,0,Motion.Walks-1);move.tall=tall;move.seed=UnityEngine.Random.value*90;move.Reset(transform.eulerAngles.y,UnityEngine.Random.value);
   // cappotti, gonne e grembiuli: passo più corto, così le gambe non bucano la stoffa
   move.shorten=l.style is 7 or Look.Long or Look.Dress?.66f:l.style is 3 or 4 or 5?.74f:1;
@@ -108,7 +110,11 @@ public class Puppet:MonoBehaviour {
  void Update(){
   if(!body)return;
   if(!mine){bool close=(transform.position+Vector3.up*(pose==Motion.Pose.Stool?1.55f:1.45f)-Lens).sqrMagnitude<Bubble;if(close!=shy){shy=close;Reveal(!close);}if(shy)return;}
-  float dt=Time.deltaTime;if(dt<=0)return;move.Step(dt,transform.eulerAngles.y,Time.time);
+  float dt=Time.deltaTime;if(dt<=0)return;
+  // lontano: niente bottoni e ciglia, poi niente ombra, poi si muove a scatti che nessuno nota
+  if(!mine&&(glanceIn-=dt)<0){glanceIn=.4f;float d=Lens.y<-900?0:(transform.position-Lens).sqrMagnitude;int now=d<900?0:d<2300?1:2;if(now!=tier){tier=now;foreach(var r in fine)if(r)r.enabled=now==0;foreach(var r in every)if(r)r.shadowCastingMode=now<2?UnityEngine.Rendering.ShadowCastingMode.On:UnityEngine.Rendering.ShadowCastingMode.Off;}}
+  if(tier==2){owed+=dt;if((Time.frameCount+shift)%3!=0)return;dt=owed;owed=0;}
+  move.Step(dt,transform.eulerAngles.y,Time.time);
   Drape();body.localPosition=move.at;body.localRotation=move.body;spine.localRotation=move.spine;head.localRotation=move.head;
   for(int i=0;i<2;i++){arms[i].localRotation=move.arm[i];elbows[i].localRotation=move.elbow[i];hips[i].localRotation=move.hip[i];knees[i].localRotation=move.knee[i];if(feet[i])feet[i].localRotation=move.foot[i];}
   // ciò che si beve resta dritto, si inclina solo alla bocca

@@ -7,7 +7,7 @@ public class Weather:MonoBehaviour {
  public enum Sky{Sereno,Nuvoloso,Pioggia,Temporale,Nebbia}
  public Sky sky;
  public float rain,cloud,fog,wet;
- City city;Light sun;Material dome,drop;Transform cam;Transform[] clouds;float[] puffs;Transform shower;AudioSource sound,thunder;
+ bool painted;City city;Light sun;Material dome,drop;Transform cam;Transform[] clouds;float[] puffs;Transform shower;AudioSource sound,thunder;
  float flash,nextFlash=8,applied=-1;
  static readonly string[] soaked={"Asphalt","Paving","Cobble","Curb","Tar","Line","RoofTile","RoofSlate","Soil","Lot","Path"};
  readonly Dictionary<string,(Color color,float gloss)> dry=new Dictionary<string,(Color,float)>();
@@ -15,7 +15,8 @@ public class Weather:MonoBehaviour {
  readonly Dictionary<string,Color> emission=new Dictionary<string,Color>();
  public void Begin(City c,Light light,Transform eye){
   city=c;sun=light;cam=eye;
-  if(RenderSettings.skybox){dome=new Material(RenderSettings.skybox);RenderSettings.skybox=dome;}
+  var sky0=Resources.Load<Shader>("Cielo");if(sky0&&sky0.isSupported){dome=new Material(sky0){name="Cielo"};painted=true;RenderSettings.skybox=dome;}
+  else if(RenderSettings.skybox){dome=new Material(RenderSettings.skybox);RenderSettings.skybox=dome;}
   RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;
   foreach(var k in soaked){var m=c.Mat(k);dry[k]=(m.GetColor("_BaseColor"),m.GetFloat("_Smoothness"));}
   foreach(var k in glow)emission[k]=c.Mat(k).GetColor("_EmissionColor");
@@ -82,12 +83,16 @@ public class Weather:MonoBehaviour {
    sun.color=Color.Lerp(new Color(1,.89f,.72f),new Color(1,.52f,.26f),dusk);sun.intensity=Mathf.Lerp(.4f,2.05f,Mathf.Clamp01(height*2.4f))*(1-cloud*.72f)+flash*2;}
   sun.shadowStrength=Mathf.Lerp(.86f,.35f,cloud);
   var grey=new Color(.44f,.48f,.53f)*(.16f+.84f*day);
-  var top=Color.Lerp(Mix(new Color(.055f,.085f,.2f),new Color(.44f,.56f,.78f),new Color(.5f,.4f,.56f),day,dusk),grey,cloud*.7f);
+  var top=Color.Lerp(Mix(new Color(.06f,.08f,.19f),new Color(.46f,.55f,.72f),new Color(.56f,.4f,.5f),day,dusk),grey,cloud*.7f);
   var mid=Color.Lerp(Mix(new Color(.075f,.075f,.15f),new Color(.47f,.47f,.48f),new Color(.6f,.38f,.32f),day,dusk),grey,cloud*.6f);
   RenderSettings.ambientSkyColor=top+Color.white*flash*.6f;RenderSettings.ambientEquatorColor=mid;RenderSettings.ambientGroundColor=mid*new Color(.5f,.44f,.4f);
   var air=Color.Lerp(Mix(new Color(.05f,.07f,.14f),new Color(.66f,.76f,.87f),new Color(.9f,.62f,.46f),day,dusk),grey*1.25f,Mathf.Max(cloud*.8f,fog));
   RenderSettings.fogColor=air;RenderSettings.fogStartDistance=Mathf.Lerp(Mathf.Lerp(55,25,rain),3,fog);RenderSettings.fogEndDistance=Mathf.Lerp(Mathf.Lerp(330,150,rain),46,fog);
-  if(dome){
+  if(dome&&painted){
+   float gloom=cloud*.75f,n=1-day;Color Sky3(Color night,Color noon,Color set){var c=Color.Lerp(Color.Lerp(night,noon,day),set,dusk);return Color.Lerp(c,grey*1.15f,gloom)+Color.white*flash*.5f;}
+   dome.SetColor("_Top",Sky3(new Color(.012f,.018f,.062f),new Color(.13f,.33f,.6f),new Color(.2f,.13f,.3f)));dome.SetColor("_Mid",Sky3(new Color(.03f,.036f,.105f),new Color(.37f,.57f,.72f),new Color(.72f,.25f,.19f)));dome.SetColor("_Low",Color.Lerp(Sky3(new Color(.058f,.06f,.145f),new Color(.76f,.74f,.6f),new Color(.95f,.48f,.17f)),air,fog));
+   dome.SetColor("_SunColor",sun.color);dome.SetVector("_SunDir",dark?Vector3.down:-sun.transform.forward);dome.SetFloat("_Dusk",dusk);dome.SetFloat("_Night",Mathf.Clamp01(1-day*1.6f));dome.SetFloat("_Cover",Mathf.Clamp01(cloud+fog));
+  }else if(dome){
    dome.SetColor("_SkyTint",Color.Lerp(new Color(.47f,.5f,.56f),new Color(.6f,.6f,.6f),cloud));dome.SetFloat("_AtmosphereThickness",Mathf.Lerp(.85f,1.9f,dusk));
    dome.SetFloat("_Exposure",Mathf.Lerp(.12f,1.2f,day)*(1-cloud*.45f)+flash*.8f);
   }

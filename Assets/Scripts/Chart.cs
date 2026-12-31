@@ -9,6 +9,8 @@ public sealed class Chart {
  readonly Texture2D full,round;readonly Color32[] ink,small;readonly int w,h;
  float zoom=1,drawn=-9;Vector2 mid;bool drag,moved;Vector2 grab;float opened=-9;
  static readonly Color32 Rim=new Color32(34,44,46,255);
+ /// <summary>Il prato si riconosce dal verde della carta: serve ai passi.</summary>
+ public static bool Green(Vector3 p){var t=Resources.Load<Texture2D>("City/Map");if(!t)return false;var c=t.GetPixel((int)((p.x-X0)/Wide*t.width),(int)((p.z-Z0)/High*t.height));return c.g>c.r+.05f&&c.g>c.b+.06f;}
  /// <summary>Ritaglio tondo sulla scheda video; se manca si ricampiona a mano.</summary>
  public Material Lens;
  public Chart(){
@@ -32,7 +34,7 @@ public sealed class Chart {
   Ui.Panel(x-d/2-2,y-d/2-.5f,d+4,d+4,new Color(0,0,0,.4f),d*.36f);Ui.Panel(x-d/2-1.5f,y-d/2-1.5f,d+3,d+3,Ui.Ivory,d*.35f);Ui.Panel(x-d/2,y-d/2,d,d,p.color,d*.32f);Ui.Picture(x-d*.36f,y-d*.36f,d*.72f,d*.72f,p.icon);
  }
  public void Mini(float x,float y,float d,Vector3 at,float yaw,List<Pin> pins,string place,float reach=46){
-  if(Lens==null)Sample(at,yaw,reach);Ui.Panel(x-7,y-4,d+14,d+14,new Color(0,0,0,.3f),d);Ui.Panel(x-5,y-5,d+10,d+10,Ui.Night,d);Disc(x,y,d,at,yaw,reach);Ui.Frame(x-5,y-5,d+10,d+10,Ui.Ivory,(d+10)/2,2.5f);
+  if(Lens==null)Sample(at,yaw,reach);Ui.Panel(x-7,y-4,d+14,d+14,new Color(0,0,0,.3f),d);Ui.Panel(x-5,y-5,d+10,d+10,Ui.Night,d);Disc(x,y,d,at,yaw,reach);Ui.Frame(x-5,y-5,d+10,d+10,Ui.Ivory,(d+10)/2,3);Ui.Frame(x-9,y-9,d+18,d+18,Ui.Night,(d+18)/2,4);
   float q=yaw*Mathf.Deg2Rad,c=Mathf.Cos(q),s=Mathf.Sin(q),r=d/2;
   void Each(bool big){foreach(var p in pins)if(p.big==big){
    var o=p.at-at;float u=(o.x*c-o.z*s)/reach,v=(o.x*s+o.z*c)/reach,m=Mathf.Sqrt(u*u+v*v);if(m>.9f){if(!big&&p.rank<2)continue;u*=.93f/m;v*=.93f/m;}else if(!big&&p.rank==0)continue;Badge(x+r+u*r,y+r-v*r,p,big?22:p.icon!=null?25:14);}}
@@ -54,10 +56,10 @@ public sealed class Chart {
  /// <summary>Carta a tutto schermo. Restituisce vero se è stata scelta una destinazione.</summary>
  public bool Full(Vector3 at,float yaw,List<Pin> pins,string task,int visited,Vector3? way,out Vector3 chosen){
   chosen=default;bool picked=false;var ev=Event.current;if(Time.unscaledTime-opened>.5f){zoom=1;mid=new Vector2((X0+X1)/2,(Z0+Z1)/2);}opened=Time.unscaledTime;
-  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.06f,.08f,.94f),0);const float side=330;float vx=26,vy=26,vw=Ui.W-side-52,vh=Ui.H-52,fit=Mathf.Min(vw/Wide,vh/High),k=fit*zoom;
+  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.12f,.08f,.09f,.97f),0);const float side=330;float vx=26,vy=26,vw=Ui.W-side-52,vh=Ui.H-52,fit=Mathf.Min(vw/Wide,vh/High),k=fit*zoom;
   float hw=vw/2/k,hh=vh/2/k;mid.x=hw*2>=Wide?(X0+X1)/2:Mathf.Clamp(mid.x,X0+hw,X1-hw);mid.y=hh*2>=High?(Z0+Z1)/2:Mathf.Clamp(mid.y,Z0+hh,Z1-hh);
   float X(float v)=>vw/2+(v-mid.x)*k;float Y(float v)=>vh/2-(v-mid.y)*k;
-  Ui.Panel(vx-6,vy-6,vw+12,vh+12,new Color32(60,48,40,255),14);Ui.Panel(vx-2,vy-2,vw+4,vh+4,new Color32(79,107,83,255),8);
+  Ui.Wash(0,0,Ui.W,Ui.H,.06f);Ui.Panel(vx-8,vy-8,vw+16,vh+16,Ui.Night,18);Ui.Panel(vx-6,vy-6,vw+12,vh+12,new Color32(214,190,146,255),16);Ui.Panel(vx-2,vy-2,vw+4,vh+4,new Color32(79,107,83,255),8);
   GUI.BeginGroup(new Rect(vx,vy,vw,vh));GUI.DrawTexture(new Rect(X(X0),Y(Z1),Wide*k,High*k),full);
   Lake(X(101),Y(4),k);
   for(int i=0;i<towns.Length;i++){var t=towns[i];bool seen=(visited&1<<i)!=0;string s=seen?t.name:"? ? ?";int size=(int)Mathf.Clamp(8.5f*k,17,44);float tw=Ui.Measure(s,size,true)+36,th=size*1.55f;float tx=X(t.x)-tw/2,ty=Y(t.z)-th/2;Ui.Panel(tx,ty+3,tw,th,new Color(0,0,0,.3f),th/2);Ui.Panel(tx,ty,tw,th,seen?(Color)t.c:new Color32(90,92,96,255),th/2);Ui.Panel(tx+3,ty+3,tw-6,th*.4f,new Color(1,1,1,.12f),th*.2f);Ui.Text(tx,ty+(th-size-10)/2,s,size,Ui.Ivory,true,TextAnchor.MiddleCenter,tw,false);}
@@ -73,7 +75,7 @@ public sealed class Chart {
   else if(drag&&ev.type==EventType.MouseDrag){var d=mouse-grab;if(moved||d.sqrMagnitude>25){moved=true;mid.x-=d.x/k;mid.y+=d.y/k;grab=mouse;}ev.Use();}
   else if(drag&&ev.type==EventType.MouseUp){drag=false;if(!moved&&inside){chosen=new Vector3(mid.x+(mouse.x-vw/2)/k,0,mid.y-(mouse.y-vh/2)/k);if(tip.HasValue)chosen=tip.Value.at;picked=true;}ev.Use();}
   GUI.EndGroup();
-  float lx=Ui.W-side+4,ly=30;Ui.Text(lx,ly,"Le due rive",34,Ui.Ivory,true);Ui.Text(lx,ly+44,"Un ponte, una galleria, una baia in mezzo",15,Ui.Soft);Ui.Panel(lx,ly+78,side-36,2,Ui.Line,0);Ui.Text(lx,ly+92,"Adesso",14,Ui.Gold,true);Ui.Block(lx,ly+116,task,16,Ui.Ivory,side-40);ly+=196;
+  float lx=Ui.W-side+4,ly=30;Ui.Text(lx,ly,"Le due rive",34,Ui.Ivory,true);Ui.Text(lx,ly+44,"Un ponte, una galleria, una baia in mezzo",15,Ui.Soft);Ui.Stripes(lx,ly+70,side-60,3);Ui.Text(lx,ly+92,"Adesso",14,Ui.Gold,true);Ui.Block(lx,ly+116,task,16,Ui.Ivory,side-40);ly+=196;
   Ui.Over(lx,ly,"Legenda");ly+=26;foreach(var (c,s) in new[]{((Color)new Color32(38,166,98,255),"Vostro"),((Color)new Color32(232,158,30,255),"Attività in vendita"),((Color)new Color32(66,122,214,255),"Negozio aperto"),(new Color(.45f,.45f,.52f),"Negozio chiuso"),((Color)new Color32(214,62,62,255),"Il rivale"),((Color)new Color32(170,92,230,255),"Amici")}){Ui.Panel(lx+2,ly+6,14,14,c,7);Ui.Text(lx+30,ly,s,16,Ui.Ivory);ly+=28;}
   ly+=12;Ui.Over(lx,ly,"Vicino a te");ly+=24;var near=new List<Pin>(pins);near.RemoveAll(p=>string.IsNullOrEmpty(p.label)||p.big);near.Sort((a,b)=>(a.at-at).sqrMagnitude.CompareTo((b.at-at).sqrMagnitude));
   for(int i=0;i<near.Count&&i<8&&ly<Ui.H-150;i++){var p=near[i];bool over=Ui.Hover(lx-6,ly-2,side-34,30);if(over)Ui.Panel(lx-6,ly-2,side-34,30,new Color(1,1,1,.07f),10);Badge(lx+10,ly+13,p,p.icon!=null?26:13);Ui.Text(lx+32,ly,p.label,15,Ui.Ivory,true);Ui.Text(lx,ly,Mathf.RoundToInt((p.at-at).magnitude)+" m",14,Ui.Soft,false,TextAnchor.MiddleRight,side-46);if(Ui.Tap(lx-6,ly-2,side-34,30)){chosen=p.at;picked=true;}ly+=32;}

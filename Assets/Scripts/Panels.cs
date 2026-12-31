@@ -105,12 +105,12 @@ public partial class Town {
  // ---------------------------------------------------------------- pannelli
  float px,py,pw;
  void Window(string title,string sub,float w,float h){
-  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.03f,.035f,.06f,.5f),0);pw=w;px=(Ui.W-w)/2;py=Mathf.Max(20,(Ui.H-h)/2);
+  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.07f,.035f,.045f,.5f),0);pw=w;px=(Ui.W-w)/2;py=Mathf.Max(20,(Ui.H-h)/2);
   Ui.Sheet(px,py,w,h,28);Ui.Text(px+34,py+22,title,32,Ui.Ivory,true,TextAnchor.MiddleLeft,w);Ui.Text(px+35,py+66,sub,16,Ui.Soft,false,TextAnchor.MiddleLeft,w);
   if(Ui.Button(px+w-104,py+26,72,36,"Esc",true,null,14))Close();py+=112;
  }
  bool Offer(string title,string detail,int price,bool done,bool can=true,string icon=null){
-  Ui.Panel(px+30,py,pw-60,72,new Color(1,1,1,.05f),20);float x=px+50;if(icon!=null){Ui.Picture(px+40,py+6,70,60,icon);x=px+124;}
+  bool over=Ui.Hover(px+30,py,pw-60,72);Ui.Panel(px+30,py,pw-60,72,new Color(1,.93f,.8f,over?.13f:.06f),14);if(over)Ui.Panel(px+30,py+14,4,44,Ui.Gold,2);float x=px+50;if(icon!=null){Ui.Picture(px+40,py+6,70,60,icon);x=px+124;}
   Ui.Text(x,py+9,title,19,Ui.Ivory,true,TextAnchor.MiddleLeft,pw);Ui.Text(x,py+39,detail,15,Ui.Soft,false,TextAnchor.MiddleLeft,pw);
   bool hit=false;if(done)Ui.Text(px+pw-190,py+20,"Vostro",18,Ui.Mint,true,TextAnchor.MiddleCenter,140);else hit=Ui.Button(px+pw-186,py+15,136,42,price>0?Ui.Money(price):"Scegli",can&&sim.Cash>=price,Ui.Gold);py+=82;return hit;
  }
@@ -120,6 +120,7 @@ public partial class Town {
    Offer("Collana di diamanti","Vetro spesso, allarme nuovo. Non è per voi. Non ancora.",25000,false,false,"Showcase");if(Offer("Mani svelte","Con il commesso davanti il sospetto sale molto",0,false,sim.CanRob(s)))Show("rob:"+s);return;}
   if(Fitting){FitPage(panel=="barber");return;}
   if(panel.StartsWith("venue:")){VenuePage(panel.Substring(6));return;}if(panel.StartsWith("dock:")){DockPage(panel.Substring(5));return;}if(panel.StartsWith("bus:")){BusPage(panel.Substring(4));return;}
+  if(panel=="bivio"){Fork();return;}
   switch(panel){
    case "desk":Window("La caverna","Umida, sporca, vostra",700,466);
     if(Offer("Letto vero","Il sonno abbassa il sospetto il doppio",Sim.Price["bed1"],sim.Has("bed1"),true,"Bed"))Send("buy bed1");if(Offer("Stufa e luce","Calda contro il gocciolio",Sim.Price["light1"],sim.Has("light1"),true,"Stove"))Send("buy light1");
@@ -131,7 +132,7 @@ public partial class Town {
     if(Offer("Piede di porco","Apre i negozi dopo la chiusura",Sim.Price["crowbar"],sim.Held("crowbar")>0,true,"crowbar"))Send("buy crowbar");
     if(Offer("Tagliavetro",sim.Mine.Any()?"Per vetrine che non si rompono":"Solo ai clienti con un'attività vera",Sim.Price["cutter"],sim.Held("cutter")>0,sim.Mine.Any(),"cutter"))Send("buy cutter");
     if(Offer("Una buona parola","Il sospetto scende del 30%",sim.BribeCost,false,sim.Heat>.05f,"cash"))Send("bribe");break;
-   case "cars":Window("Auto Sprint","Consegna e colore si scelgono dal Garage sul telefono",740,566);
+   case "cars":Window("Auto Sprint","Consegna e colore si scelgono dal Garage sul telefono",760,800);
     foreach(var (id,n,d) in Phone.Rides)if(Offer(n,d,Sim.Price[id],sim.Has(id),true,id)&&Send("buy "+id))Tell("È vostro. Apri il telefono, app Garage");break;
   }
  }

@@ -121,6 +121,14 @@ public class SimTest {
   s.Execute("win 900");s.Tick(3*1440);Assert.AreEqual(1,s.Missed);Assert.Greater(s.Rate1,Sim.Rates[1]);var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Debt,t.Debt);Assert.AreEqual(s.DueDay,t.DueDay);
   s.Execute("win 90000");for(int g=0;g<60&&s.Debt>0;g++){if(s.DebtDue)Assert.True(s.Execute("debt pay"));else s.Tick(1440);}Assert.AreEqual(0,s.Debt);Assert.AreEqual(1,s.Done("free"));
  }
+ static string Ended(Sim s)=>s.Save().Replace(";story="+s.Story+";",";story="+Tale.Missions.Length+";");
+ [Test] public void UncleLeavesATrailAndTheStoryForks(){
+  var s=new Sim(2);Assert.IsFalse(s.Execute("ledger"));for(int i=0;i<Tale.Notes.Length;i++){Assert.IsTrue(s.Execute("note "+i));Assert.IsFalse(s.Execute("note "+i));}
+  Assert.AreEqual(Tale.Notes.Length,s.Done("note"));Assert.IsFalse(s.Execute("end 1"),"la storia non è finita");Assert.IsTrue(s.Execute("ledger"));Assert.IsFalse(s.Execute("ledger"));
+  var t=new Sim(3);Assert.IsTrue(t.Load(Ended(s)));Assert.AreEqual(1,t.Done("ledger"));Assert.IsTrue(t.Execute("end 3"));Assert.IsFalse(t.Execute("end 2"));Assert.AreEqual(3,t.Done("end"));
+  var u=new Sim(4);u.Load(Ended(new Sim(4)));Assert.IsFalse(u.Execute("end 3"),"serve il registro");Assert.IsTrue(u.Execute("end 2"));Assert.Greater(u.Heart,0);}
+ [Test] public void StreetEncountersPayAndAreLimited(){var s=new Sim(6);Assert.IsFalse(s.Execute("street gift"),"nessuno vi conosce");int c=s.Cash;Assert.IsTrue(s.Execute("street thief"));Assert.Greater(s.Cash,c);Assert.AreEqual(1,s.Heart);for(int i=0;i<7;i++)Assert.IsTrue(s.Execute("street guide"));Assert.IsFalse(s.Execute("street guide"));Assert.IsFalse(s.Execute("street altro"));}
+ [Test] public void EveryChoiceIsWritten(){var ids=new System.Collections.Generic.HashSet<string>();foreach(var d in Fate.Dilemmas){Assert.IsTrue(ids.Add(d.Id),d.Id);Assert.Less(d.Text.Length,230,d.Id);var s=new Sim(1);s.Execute("win 5000");Assert.IsNotEmpty(d.Left(s,new System.Random(1)));Assert.IsNotEmpty(d.Right(s,new System.Random(1)));}foreach(var k in Fate.Souls.Keys)Assert.IsTrue(ids.Contains(k),k);}
  [Test] public void PeopleAreMetOnce(){var s=new Sim(1);Assert.True(s.Execute("meet rosa"));Assert.False(s.Execute("meet rosa"));Assert.False(s.Execute("meet nessuno"));}
  [Test] public void LitterPaysWholeDollars(){var s=new Sim(1);Assert.True(s.Execute("can 1"));Assert.True(s.Execute("can 2"));Assert.False(s.Execute("can 50"));Assert.AreEqual(3,s.Cash);Assert.AreEqual(2,s.Done("can"));}
  [Test] public void ErrandsPayPocketMoney(){var s=new Sim(1);Assert.False(s.Execute("job 400"));Assert.True(s.Execute("job 20"));Assert.AreEqual(20,s.Cash);}

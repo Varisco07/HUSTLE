@@ -27,9 +27,9 @@ public partial class Town {
   var out1=game=="deal"?Chair+Vector3.forward*.25f:game=="slot"?new Vector3(0,0,-1.1f):Chair+Vector3.back*.55f;var p=W(out1)+Vector3.up*.05f;float yaw=player.transform.eulerAngles.y;bool boss=game=="deal";game=null;if(boss){Dealing=null;floor.Refresh();}
   player.busy=player.gazing=false;player.Teleport(p,yaw);player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);return true;
  }
- void Speak(string s){dealerSays=s;sayAge=0;}
+ void Speak(string s){dealerSays=s;sayAge=0;Sound.Mumble(s,dealer?dealer.look.Voice:1,.5f);}
  void Outcome(string s,bool good){result=s;resultGood=good;}
- void Pay(int value,bool good){if(good)Sound.Play("vittoria",.7f);else if(game=="slot")Sound.Play("tocco",.3f);else Sound.Play("delusione",.4f);if(good)Sound.Play("cassa",.5f);if(value>0)Send("win "+value);if(good&&value>=bet*3)crowd.React(false);}
+ void Pay(int value,bool good){if(good)Sound.Play("vittoria",.7f);else if(game=="slot")Sound.Play("tocco",.3f);else Sound.Play("delusione",.4f);if(good){Sound.Play("cassa",.5f);player.Jolt(.35f);}if(value>0)Send("win "+value);if(good&&value>=bet*3)crowd.React(false);}
  bool Stake(int total){if(total<=0||total>sim.Cash||!Send("bet "+total)){Tell("Contanti insufficienti");return false;}result=null;return true;}
  void Raise(Controls input){
   float x=input.move.x;if(Mathf.Abs(x)>.5f&&Mathf.Abs(pushed)<.5f){int i=System.Array.FindLastIndex(steps,s=>s<=bet);if(i<0)i=0;i=x>0?i+1:bet>steps[i]?i:i-1;int next=steps[Mathf.Clamp(i,0,steps.Length-1)];next=Mathf.Clamp(next,1,Mathf.Max(1,sim.Cash));if(next!=bet){bet=next;Sound.Play("moneta",.5f);if(game=="blackjack")Pile();}}pushed=x;

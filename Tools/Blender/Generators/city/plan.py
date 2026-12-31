@@ -359,7 +359,7 @@ def compose(models):
     L.light(0, 3, 3.5, color='D9F4FF'); L.light(0, 3, 7, color='D9F4FF')
     # --- concessionaria e distributore
     L, h = shop('cars', 'Auto Sprint', 'Cars', 17, 59.3, 180, 3.6)
-    L.put('CarSport', -4.7, 5.4, 150, .02); L.put('CarClassic', 4.7, 5.2, 205, .02); L.put('CarCity', 5, 9.4, 160, .02)
+    L.put('CarSport', -4.7, 5.4, 150, .02); L.put('CarClassic', 4.7, 5.2, 205, .02); L.put('CarSpider', 5, 9.4, 160, .02)
     L.put('WorkDesk', -5.4, 10, 0); L.act('cars', -5.4, 9.7, reach=2)
     L.spot(h, -1.8, 4, -90, 'buy'); L.spot(h, 1.8, 4.2, 90, 'buy')
     L.p.spots.append(dict(node=L.node(-5.4, 10.8), kind='clerk', place='cars', r=L.yaw))
@@ -500,8 +500,8 @@ def compose(models):
                 u = -7 + i * 2.8
                 P.parked.append(dict(m=n, x=round(x + u * m.cos(q), 2), y=round(WALK + base(x, z), 3), z=round(z - u * m.sin(q), 2), r=yaw + (180 if i % 3 == 1 else 0)))
     lot(-59.4, 84, 90, ('CarPolice', 'CarPolice', None, 'CarSedan', 'CarClassic', None))
-    lot(63, 94, 90, ('CarCity', None, 'Pickup', 'CarSedan', None, 'CarCity'))
-    lot(238.4, 54.4, 0, ('CarSport', 'CarClassic', None, 'CarSport', None, 'CarSedan'))
+    lot(63, 94, 90, ('CarCity', None, 'Pickup', 'Apetta', None, 'CarCity'))
+    lot(238.4, 54.4, 0, ('CarSpider', 'CarLimo', None, 'CarSport', None, 'CarSedan'))
     for x, z, q in ((-9, 17, 60), (-10.2, 17, 60), (182, 30.4, 80)):
         P.parked.append(dict(m='Scooter', x=x, y=round(WALK + base(x, z), 3), z=z, r=q))
     # lattine: primo gruzzolo

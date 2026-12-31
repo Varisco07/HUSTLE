@@ -38,6 +38,11 @@ public class Crowd:MonoBehaviour {
   people.Add(w);traffic.obstacles.Add(o.transform);return w;
  }
  public void Attach(Sim s)=>sim=s;
+ public Vector3 Node(int i)=>nodes[Mathf.Clamp(i,0,nodes.Length-1)];
+ /// <summary>Fra gli incroci vicini, quello che allontana di più da chi insegue.</summary>
+ public int Away(int from,Vector3 hunter){int best=from;float score=-1e9f;foreach(int n in near[from]){float s=(nodes[n]-hunter).magnitude+(float)random.NextDouble()*3-(near[n].Count<2?14:0);if(s>score){score=s;best=n;}}return best;}
+ /// <summary>Un punto di marciapiede alla distanza voluta, possibilmente davanti a chi guarda.</summary>
+ public int Spot(Vector3 p,Vector3 view,float least,float most){int best=-1;float score=1e9f;view.y=0;for(int i=0;i<nodes.Length;i++){if(near[i].Count<2)continue;var d=nodes[i]-p;if(Mathf.Abs(d.y)>2.5f)continue;d.y=0;float m=d.magnitude;if(m<least||m>most)continue;float s=-Vector3.Dot(d/m,view.normalized)*6+(float)random.NextDouble()*5;if(s<score){score=s;best=i;}}return best;}
  /// <summary>Il passante che si ha davanti e a cui si può rivolgere la parola.</summary>
  public Walker Facing(Vector3 p,Vector3 view,float range){
   Walker best=null;view.y=0;view.Normalize();foreach(var w in people){if(w.clerk||w.inside||w.lent||w.watch>=0||w.body.uniform!=""||!w.t.gameObject.activeInHierarchy)continue;var d=w.t.position-p;if(Mathf.Abs(d.y)>1)continue;d.y=0;float m=d.magnitude;if(m<range&&m>.2f&&Vector3.Dot(view,d/m)>.75f){range=m;best=w;}}
@@ -87,7 +92,8 @@ public class Crowd:MonoBehaviour {
   bankPays={"Lo sapevo io!","Offro da bere a tutti!","Paga, paga!","Che occhio, eh?","Stasera bistecca!"},
   street={"Il Royal? Ci ho lasciato la tredicesima","Hanno riaperto la lavanderia","Che tempo, eh?","Bella giornata per perdere soldi","Ma l'ispettrice Bruni dorme mai?","I piccioni mi giudicano","Una volta qui era tutta campagna","Sai che ore sono? Neanch'io","Dicono che nella grotta ci abiti qualcuno","Il caffè del Luna è peggiorato","Hai visto la nuova Sprint GT?"},
   wetTalk={"Piove, governo ladro","Avevo steso i panni!","Bel tempo per i funghi"};
- public void Speak(Walker w,string text,float life=2.8f){lines.RemoveAll(l=>l.who==w.t);if(lines.Count<5)lines.Add(new Line{who=w.t,text=text,life=life});}
+ void Voice(Transform t,string text){if(!t)return;var p=t.GetComponentInParent<Puppet>();if(!p)p=t.GetComponentInChildren<Puppet>();float d=(t.position-player.position).magnitude,v=.62f*Mathf.Clamp01(1-(d-2)/15);Sound.Mumble(text,p?p.look.Voice:1,v*v+v*.2f);}
+ public void Speak(Walker w,string text,float life=2.8f){Voice(w.t,text);lines.RemoveAll(l=>l.who==w.t);if(lines.Count<5)lines.Add(new Line{who=w.t,text=text,life=life});}
  /// <summary>Una battuta dal gruppo attorno al tavolo.</summary>
  public void Chatter(int kind){var here=people.FindAll(w=>w.here);if(here.Count==0)return;var set=kind==0?arrive:kind==1?follow:kind==2?bankWins:bankPays;Speak(here[random.Next(here.Count)],set[random.Next(set.Length)]);}
  void Gossip(float dt,Vector3 eye){
@@ -123,7 +129,7 @@ public class Crowd:MonoBehaviour {
   }
   if(from[b]<0)return;for(int n=b;n!=a;n=from[n])path.Add(n);path.Reverse();
  }
- public void Say(Transform t,string text){lines.RemoveAll(l=>l.who==t);if(lines.Count<6)lines.Add(new Line{who=t,text=text,life=3});}
+ public void Say(Transform t,string text){Voice(t,text);lines.RemoveAll(l=>l.who==t);if(lines.Count<6)lines.Add(new Line{who=t,text=text,life=3});}
  /// <summary>La folla vive dove c'è il giocatore: chi resta indietro ricompare nella cittadina giusta, fuori vista.</summary>
  void Herd(Vector3 eye){
   int best=-1;float score=110*110;for(int i=0;i<nodes.Length;i+=3){float d=(nodes[i]-eye).sqrMagnitude;if(d<score&&nodesIn[zone[i]].Count>20){score=d;best=zone[i];}}if(best<0)return;int moved=0;

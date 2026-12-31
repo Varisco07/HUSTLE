@@ -49,7 +49,10 @@ def faces_up(name):
 
 
 
-AIR = tuple(f'Meadow{i}' for i in range(99)) + ('CanFlat', 'CanBent', 'Cicca', 'Pacchetto', 'Cartone', 'FairCan', 'CloudB', 'CloudC', 'QuayArch', 'QuayArchB', 'QuayArchC', 'FairMallet', 'FairPuck', 'Bougainvillea', 'LottoDrum', 'RouletteHub', 'Chip', 'Dado', 'SlotLever', 'Stall', 'Drum', 'FerrisRim', 'FerrisCabin', *('Food_' + k for k in icons.FOOD), 'Waterfall', 'Splash', 'TreeBed', 'Stoop', 'Bush', 'Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
+AIR = ('FisarFianco', 'FisarMantice') + tuple(f'Meadow{i}' for i in range(99)) + tuple('Wheel' + q for q in ('', 'City', 'Sport', 'Wire', 'Off', 'Van', 'Lux', 'Bus')) + ('CanFlat', 'CanBent', 'Cicca', 'Pacchetto', 'Cartone', 'FairCan', 'CloudB', 'CloudC', 'QuayArch', 'QuayArchB', 'QuayArchC', 'FairMallet', 'FairPuck', 'Bougainvillea', 'LottoDrum', 'RouletteHub', 'Chip', 'Dado', 'SlotLever', 'Stall', 'Drum', 'FerrisRim', 'FerrisCabin', *('Food_' + k for k in icons.FOOD), 'Waterfall', 'Splash', 'TreeBed', 'Stoop', 'Bush', 'Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
+
+
+STAGE = ('Ground', 'Country', 'Cave', 'Mountains', 'Forest', 'Tunnel', 'Bridge', 'Waterfall', 'CasinoRoyal', 'Palace', 'FerrisWheel', 'Windmill', 'Beam', 'Crane')
 
 
 def bake(M):
@@ -82,6 +85,15 @@ def bake(M):
     export([o], OUT / f'{M.name}.fbx')
     surfaces.model_meta(OUT / f'{M.name}.fbx')
     tris[M.name] = sum(len(f) - 2 for f in M.f)
+    # controfigura leggera per la distanza: stessa sagoma, un quinto dei triangoli
+    far = OUT / f'{M.name}_far.fbx'
+    if tris[M.name] > 5000 and M.name not in STAGE and not M.name.startswith(('Meadow', 'Food_')) and not M.name.endswith('Table') and (M.name.startswith('Wheel') or M.name not in AIR):
+        md = o.modifiers.new('d', 'DECIMATE'); md.ratio = .34 if M.name.startswith(('House', 'Osteria', 'Lotto', 'Robi', 'Farmacia', 'Market', 'Cafe', 'Pawn', 'Fashion', 'Jewel', 'Cars', 'Gym', 'Club', 'Barber', 'Garage', 'Pizzeria', 'Laundry')) else .17
+        g = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(g)); me.name = M.name + '_far'
+        q = bpy.data.objects.new(M.name + '_far', me); q.matrix_world = o.matrix_world; bpy.context.scene.collection.objects.link(q)
+        export([q], far); surfaces.model_meta(far)
+    elif far.exists():
+        far.unlink(); far.with_name(far.name + '.meta').unlink(missing_ok=True)
     if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam', 'Country', 'Bridge', 'Tunnel', 'Waterfall'):
         assert max(o.dimensions) < 60, (M.name, o.dimensions)
 

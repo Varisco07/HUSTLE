@@ -5,16 +5,17 @@ namespace Hustle {
 public class Traffic:MonoBehaviour {
  public class Car {public string model;public Transform root,shell;public Transform[] wheels,front;public float radius,length,angle,pitch;public Flow.Unit unit;public bool skid;public Puppet driver;}
  /// <summary>Dove siede chi guida: sinistra, quota del bacino, avanti; e distanza del volante.</summary>
- static readonly Dictionary<string,Vector4> seats=new Dictionary<string,Vector4>{{"CarSedan",new Vector4(-.378f,0.30f,0,.4f)},{"CarTaxi",new Vector4(-.378f,0.30f,0,.4f)},{"CarPolice",new Vector4(-.378f,0.30f,0,.4f)},{"CarCity",new Vector4(-.36f,0.33f,-.06f,.4f)},{"CarSport",new Vector4(-.386f,0.27f,-.03f,.4f)},{"CarClassic",new Vector4(-.378f,0.55f,-.16f,.4f)},{"Pickup",new Vector4(-.378f,0.40f,0,.4f)},{"Van",new Vector4(-.4f,0.60f,.93f,.27f)}};
+ static readonly Dictionary<string,Vector4> seats=new Dictionary<string,Vector4>{{"CarSedan",new Vector4(-.378f,0.30f,0,.4f)},{"CarTaxi",new Vector4(-.378f,0.30f,0,.4f)},{"CarPolice",new Vector4(-.378f,0.30f,0,.4f)},{"CarCity",new Vector4(-.36f,0.33f,-.06f,.4f)},{"CarSport",new Vector4(-.386f,0.27f,-.03f,.4f)},{"CarClassic",new Vector4(-.378f,0.55f,-.16f,.4f)},{"Pickup",new Vector4(-.378f,0.40f,0,.4f)},{"Van",new Vector4(-.4f,0.60f,.93f,.27f)},{"Gelati",new Vector4(-.4f,0.60f,.93f,.27f)},{"CarSpider",new Vector4(-.37f,0.29f,-.26f,.4f)},{"CarLimo",new Vector4(-.386f,0.30f,.57f,.4f)},{"Apetta",new Vector4(0,.44f,.2f,.47f)}};
  /// <summary>Fa salire un omino: al volante, in sella o in piedi sulla tavola.</summary>
  public static Puppet Seat(Car car,Look look){
   bool open=car.model=="Scooter"||car.model=="Skateboard";if(!open&&!seats.ContainsKey(car.model))return null;var p=new GameObject("Alla guida").AddComponent<Puppet>();p.transform.SetParent(car.root,false);p.Build(look);Settle(p,car.model);car.driver=p;return p;
  }
- public static void Settle(Puppet p,string model){p.pose=model=="Scooter"?Motion.Pose.Ride:model=="Skateboard"?Motion.Pose.Skate:Motion.Pose.Wheel;if(seats.TryGetValue(model,out var s)){p.move.cabin=new Vector3(s.x,s.y,s.z);p.move.rim=s.w;}}
+ public static void Settle(Puppet p,string model){p.pose=model=="Scooter"?Motion.Pose.Ride:model=="Skateboard"?Motion.Pose.Skate:Motion.Pose.Wheel;if(seats.TryGetValue(model,out var s)){p.move.cabin=new Vector3(s.x,s.y,s.z);p.move.rim=s.w;bool ape=model=="Apetta";p.move.column=ape?.57f:.68f;p.move.grip=ape?.27f:.17f;}}
  static readonly Dictionary<string,float[]> frame=new Dictionary<string,float[]>{ // raggio, carreggiata, assale ant., assale post., lunghezza, larghezza
   {"CarSedan",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"CarTaxi",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"CarPolice",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"Pickup",new[]{.39f,.8f,1.3f,-1.32f,4.2f,1.84f}},
   {"CarCity",new[]{.33f,.76f,1.08f,-1.08f,3.5f,1.76f}},{"CarClassic",new[]{.42f,.8f,1.16f,-1.16f,4,1.85f}},{"CarSport",new[]{.36f,.82f,1.2f,-1.2f,3.9f,1.88f}},
-  {"Van",new[]{.37f,.84f,1.42f,-1.5f,4.6f,1.95f}},{"Bus",new[]{.45f,1.1f,2.9f,-2.7f,9.2f,2.45f}},{"Scooter",new[]{0f,0,0,0,1.8f,.7f}},{"Skateboard",new[]{0f,0,0,0,.9f,.3f}}};
+  {"Van",new[]{.37f,.84f,1.42f,-1.5f,4.6f,1.95f}},{"CarSpider",new[]{.35f,.8f,1.24f,-1.22f,3.95f,1.84f}},{"CarLimo",new[]{.36f,.82f,2.05f,-2.02f,5.95f,1.9f}},{"Gelati",new[]{.37f,.84f,1.42f,-1.5f,4.6f,1.95f}},{"Apetta",new[]{.27f,.62f,1.02f,-.92f,2.8f,1.4f,.03f}},
+  {"Bus",new[]{.45f,1.1f,2.9f,-2.7f,9.2f,2.45f}},{"Scooter",new[]{0f,0,0,0,1.8f,.7f}},{"Skateboard",new[]{0f,0,0,0,.9f,.3f}}};
  public readonly List<Car> cars=new List<Car>();
  public readonly List<Transform> obstacles=new List<Transform>();
  public Flow flow{get;private set;}
@@ -28,29 +29,32 @@ public class Traffic:MonoBehaviour {
  readonly List<(Layout.Signal data,Renderer view,int[] slots,int state)> lights=new List<(Layout.Signal,Renderer,int[],int)>();
  Material[] lit=new Material[3],dark=new Material[3];
  City city;Transform me;float grace,ear;
+ /// <summary>Ogni mezzo ha le sue ruote.</summary>
+ static readonly Dictionary<string,string> wheels=new Dictionary<string,string>{{"CarCity","WheelCity"},{"CarSport","WheelSport"},{"CarSpider","WheelWire"},{"CarClassic","WheelOff"},{"Pickup","WheelOff"},{"Van","WheelVan"},{"Gelati","WheelVan"},{"Apetta","WheelVan"},{"CarPolice","WheelVan"},{"CarLimo","WheelLux"},{"Bus","WheelBus"}};
+ public static string WheelOf(string model)=>wheels.TryGetValue(model,out var w)?w:"Wheel";
  public static Car Dress(City city,string model,Transform parent,string paint){
   var f=frame[model];var root=new GameObject(model).transform;root.SetParent(parent,false);
   var shell=city.Spawn(model,root,Vector3.zero,0,1,paint).transform;
   var car=new Car{model=model,root=root,shell=shell,radius=f[0],length=f[4],wheels=new Transform[f[0]>0?4:0],front=new Transform[f[0]>0?2:0]};
   for(int i=0;i<car.wheels.Length;i++){
-   var hub=new GameObject("Mozzo").transform;hub.SetParent(root,false);hub.localPosition=new Vector3((i%2*2-1)*f[1],f[0],i<2?f[2]:f[3]);
-   var w=city.Spawn("Wheel",hub,Vector3.zero,0).transform;w.localScale=new Vector3(model=="Bus"?1.05f:1.35f,f[0],f[0]);car.wheels[i]=w;if(i<2)car.front[i]=hub;
+   var hub=new GameObject("Mozzo").transform;hub.SetParent(root,false);hub.localPosition=new Vector3((i%2*2-1)*(f.Length>6&&i<2?f[6]:f[1]),f[0],i<2?f[2]:f[3]);
+   var w=city.Spawn(WheelOf(model),hub,Vector3.zero,0).transform;w.localScale=new Vector3(model=="Bus"?1.05f:1.35f,f[0],f[0]);car.wheels[i]=w;if(i<2)car.front[i]=hub;
   }
   return car;
  }
  public static float Width(string model)=>frame[model][5];public static bool Known(string model)=>frame.ContainsKey(model);
  public void Begin(City c,Transform player){
   city=c;me=player;flow=new Flow(c.plan);
-  string[] kinds={"CarSedan","CarTaxi","CarCity","Bus","CarClassic","Van","CarSedan","CarPolice","CarCity","CarSport","CarClassic","CarSedan","Pickup","CarCity"};
-  string[] paint={"CarC","CarA","CarF","CarD","CarE","CarG","CarB"};int n=0;
+  string[] kinds={"CarSedan","CarTaxi","CarCity","Bus","CarClassic","Van","CarSedan","CarPolice","CarCity","CarSpider","CarClassic","Apetta","Pickup","CarCity","Gelati","CarSport","CarTaxi","CarLimo","Apetta","CarSpider"};
+  string[] paint={"CarC","CarA","CarH","CarF","CarD","CarE","CarG","CarJ","CarB","CarI"};int n=0;
   for(int l=0;l<c.plan.loops.Length;l++){
    var p=Flow.Even(System.Array.ConvertAll(c.plan.loops[l].p,q=>q.Pos));int count=l<2?3:l<8?1:l<10?3:l<12?2:1;
    for(int i=0;i<count;i++,n++){
-    string m=kinds[n%kinds.Length];if(m=="Bus"&&l>1)m="CarSedan";bool own=m=="CarTaxi"||m=="CarPolice"||m=="Bus";
+    string m=kinds[n%kinds.Length];if(m=="Bus"&&l>1)m="CarSedan";bool own=m=="CarTaxi"||m=="CarPolice"||m=="Bus"||m=="CarLimo"||m=="Gelati";
     var car=Dress(c,m,transform,own?null:paint[n%paint.Length]);
     car.unit=flow.Add(m,p,(i+.35f+l*.11f)*p.Length/count%p.Length,m=="Bus"?6:l==8||l==9?10.5f+n*37%20*.12f:7+n*37%20*.13f,car.length,frame[m][5]);
     var b=car.root.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,m=="Bus"?1.5f:.75f,0);b.size=new Vector3(frame[m][5],m=="Bus"?3:1.5f,car.length);
-    car.root.gameObject.AddComponent<Rigidbody>().isKinematic=true;cars.Add(car);Pose(car,0);int who=n;if(m!="Bus"){Seat(car,m=="CarPolice"?Look.Role("Polizia",new System.Random(who)):Look.Any(new System.Random(who*31+7)));}
+    car.root.gameObject.AddComponent<Rigidbody>().isKinematic=true;cars.Add(car);Pose(car,0);int who=n;if(m!="Bus"){Seat(car,m=="CarPolice"?Look.Role("Polizia",new System.Random(who)):m=="CarLimo"?Look.Role("Bodyguard",new System.Random(who)):m=="Gelati"?Look.Clerk("pizzeria",new System.Random(who)):Look.Any(new System.Random(who*31+7)));}
    }
   }
   Signals();

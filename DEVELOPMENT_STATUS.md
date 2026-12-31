@@ -11,6 +11,27 @@
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
 
+# HUSTLE 0.19 | Lo zio non è mai andato via
+- Storia | Ottavio.cs: otto biglietti (Tale.Notes, posti in Town.corners), il gelataio in TruckSpot accanto alla ruota è lo zio, il registro. Fine a tre scelte (Screens.Fork, comando `end`), Finale cambia testo e sfondo. Comandi `note`, `cone`, `ledger`, `end`.
+- Scelte | Nove dilemmi nuovi in Fate. Fate.Souls pesa ogni scelta: contatori `cuore` e `paura`, Sim.Heart; la gente accetta di giocare più o meno volentieri. Si legge in Telefono, Oggi.
+- Strada | Strada.cs: scippatore da rincorrere, turista che chiede la via, chi vi riconosce, fisarmonicista al caffè. Comando `street`, tetto di otto al giorno.
+- Interfaccia | Cartello del giorno col sole a tre cerchi, cartello del colpo con le fiches, presentazione dei personaggi, monete che volano verso il saldo, plurali corretti.
+- Cielo | Cielo.shader dipinto: tramonto coi tre cerchi, luna, stelle. Se lo shader non è supportato resta il cielo di prima.
+- Suono | Brani `tema` (menu) e `fuga` (rapine, inseguimenti); ambienti mare, uccelli, fisarmonica, carillon (score.py natura). Sound.Duck abbassa la musica quando qualcuno suona.
+- Fluidità | Controfigure `*_far.fbx` generate da city04.py, City.Distance le usa come LOD. Puppet: lontano spegne particolari e ombre e si muove a scatti.
+- Veicoli | Bus rifatto: corriera anni Sessanta.
+- **Da provare in Unity:** cielo, fluidità, volumi, incontri per strada, bivio finale.
+
+# HUSTLE 0.18 | Stampa anni Settanta
+- Interfaccia | Ui.cs riscritto: carta scura a biglietto (Plate), strisce ocra/arancio/vino (Stripes, Bow), adesivi (Label), titoli col contorno (Stamp). Il sospetto è un occhio (Ui.Eye). Guardaroba a figure (icone t_*). Menu con copertina (keyart.jpg) e logo.
+- Titoli di testa | Tre tavole illustrate (intro0-2.jpg) e logo. Script in Tools/Blender/Locandina.
+- Veicoli | props.car rifatta: tonda, fari normali (richiesta esplicita: niente occhi), mascherine, otto ruote diverse (Traffic.WheelOf). Nuovi: Apetta, CarSpider, CarLimo, Gelati.
+- Sensazioni | Walker.Alive: passo, atterraggi, inclinazione, campo in corsa; si spegne da Impostazioni, Movimento di testa.
+- Suono | Sound.Mumble: borbottio con tono per personaggio (Look.Voice), passi sul prato, timbro e tasti.
+- Colore | Dusk03: grana, tinte divise, bianco più caldo.
+- Obiettivi | Vedi PAGELLA.md.
+- **Da provare in Unity:** fluidità, resa del colore, volume dei borbottii.
+
 # HUSTLE 0.17 | La gente di Tutto Cappotto
 - Stile | Scelto dall'utente. Nessuno ha la bocca: la coprono colli, sciarpe, pellicce; occhi pesanti, nasoni, manone a quattro dita. Chi gioca ha sempre la faccia di Tutto Cappotto.
 - folk.py | 146 pezzi del guardaroba. Outfit.cs sceglie pezzi e colori (puro, usato anche dalle anteprime), Puppet.cs li monta, Look.cs contiene passanti, ruoli e divise dei negozi.

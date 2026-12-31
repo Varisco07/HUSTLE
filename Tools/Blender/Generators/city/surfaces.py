@@ -151,7 +151,7 @@ mat('Carpet', 'FFFFFF', 'Carpet', 2.4, .06); mat('Tiles', 'E4E0D4', 'Tiles', 1.2
 mat('TilesTeal', '7DB0AC', 'Tiles', 1.2, .6); mat('TilesDark', '4C4A52', 'Tiles', 1.2, .65)
 mat('Marble', 'F0EAE0', 'Marble', 2.5, .8); mat('MarbleDark', '3A3436', 'Marble', 2.5, .34)
 mat('Rubber', '222226', None, 1, .2)
-for n, c in dict(CarA='C4362C', CarB='F0B93A', CarC='3C7BA6', CarD='EDE8DC', CarE='2B2C33', CarF='4E8A62', CarG='D9772F').items():
+for n, c in dict(CarA='B8322A', CarB='E0A52E', CarC='3F6F96', CarD='EDE3CE', CarE='7A2230', CarF='4A7F5E', CarG='D06A28', CarH='7FB0B8', CarI='8A6FA0', CarJ='A8835A').items():
     mat(n, c, None, 1, .82, .25)
 mat('Bulb', 'FFD9A0', None, 1, .5, 0, 2.4); mat('NeonPink', 'FF4F8B', None, 1, .5, 0, 3); mat('NeonCyan', '46E0E8', None, 1, .5, 0, 2.6)
 mat('NeonGold', 'FFB52E', None, 1, .5, 0, 3); mat('NeonGreen', '58F08A', None, 1, .5, 0, 2.4); mat('NeonRed', 'FF3B30', None, 1, .5, 0, 3)
@@ -159,7 +159,7 @@ mat('Screen', '3FB6FF', None, 1, .8, 0, 1.4); mat('HeadLamp', 'FFE08A', None, 1,
 mat('Skin', 'BD805F', None, 1, .28); mat('Nail', 'E3B196', None, 1, .5); mat('Sleeve', '394249', None, 1, .1)
 for n, c in dict(SignalGreen='58F08A', SignalAmber='FFB52E', SignalRed='FF3B30').items():
     mat(n, c, None, 1, .5, 0, 3)
-mat('CarGlass', '3A5560', None, 1, .94, .1); mat('Interior', '54463E', 'Plaster', 1, .3); mat('Seat', 'A9794F', 'Fabric', .4, .22); mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
+mat('Ottone', 'D8A840', None, 1, .75, .75); mat('CarGlass', '3A5560', None, 1, .94, .1); mat('Interior', '54463E', 'Plaster', 1, .3); mat('Seat', 'A9794F', 'Fabric', .4, .22); mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
 for _i in range(6):
     mat(f'HallWall{_i}', '8E7A66', 'Plaster', 3, .16); mat(f'HallFloor{_i}', '7A6A58', 'Wood', 1, .55)
 mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55); mat('Sand', 'D8C08C', None, 1, .1); mat('Lake', '2C86A6', None, 1, .9, .02, .06); mat('Foam', 'E9F6F8', None, 1, .3, 0, .15)

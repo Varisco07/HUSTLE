@@ -30,6 +30,8 @@ namespace Hustle {
  }
  /// <summary>Come si arriva in città: maglietta bianca, jeans, testa rasata.</summary>
  public static Look Fresh=>new Look{hair=6,top=1,pants=1,style=1};
+ /// <summary>Tono di voce: piccoli e sottili parlano acuto, i pesi massimi rimbombano.</summary>
+ public float Voice=>(sex==1?1.34f:1)*Mathf.Pow(1/Heights[size],1.7f)*Mathf.Pow(1/Widths[girth],.7f)*(walk==2?.9f:1)*(1+(nose-3)*.018f);
  static T Of<T>(System.Random r,params T[] a)=>a[r.Next(a.Length)];
  /// <summary>Il giocatore a caso: cambiano vestiti e capelli, mai la faccia.</summary>
  public static Look Mine(System.Random r){var l=Any(r);l.nose=l.skull=l.lid=l.size=l.girth=l.walk=l.glove=l.badge=l.tool=0;if(l.style==2||l.style==Long||l.style==Livery)l.style=Of(r,0,1,6,8,13);return l;}
@@ -90,6 +92,7 @@ namespace Hustle {
    case "Bruni":l=new Look{sex=1,skin=3,hair=18,shade=4,top=5,style=7,neck=3,extra=1,shoe=2,nose=2,skull=1,lid=3,size=4,girth=2,walk=4};break;
    case "Nives":l=new Look{sex=1,skin=4,hair=18,shade=6,top=4,style=7,neck=7,tone=6,extra=8,shoe=3,nose=2,lid=4,size=5,glove=1,walk=7};break;
    case "Tano":l=new Look{skin=4,hair=6,top=0,style=7,neck=4,extra=2,shoe=2,nose=5,skull=2,size=7,girth=7,walk=5,glove=1};break;
+   case "Ottavio":l=new Look{skin=0,hair=16,shade=3,top=17,style=3,neck=6,tone=13,pants=6,shoe=0,face=3,nose=0,lid=0,size=2,girth=5,walk=2};break;
    case "Barone":l=new Look{skin=0,hair=10,shade=3,top=8,style=7,neck=7,tone=18,extra=5,shoe=2,nose=2,skull=2,lid=4,size=6,girth=7,walk=5,glove=1,tool=3,badge=9};break;
   }
   return l;

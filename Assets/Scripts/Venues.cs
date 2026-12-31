@@ -10,7 +10,7 @@ public sealed class Venue {
  public bool Palace=>Id=="palace";
  public int Seats=>Room.Sum(r=>Venues.Goods.TryGetValue(r.Key,out var g)?g.Seats*r.Value:0);
 }
-public sealed class Good {public string Id,Name,Icon,Text;public int Price,Hour,Seats;public float Charm;public bool Table;}
+public sealed class Good {public string Some(int n){if(n==1)return Name;foreach(var (one,many) in new[]{("Tavolo","Tavoli"),("Roulette francese","Roulette francesi"),("Ruota","Ruote"),("Bancone","Banconi"),("Palma","Palme"),("Divano","Divani"),("Lampadario","Lampadari"),("Acquario","Acquari")})if(Name.StartsWith(one))return many+Name.Substring(one.Length);return Name;}public string Id,Name,Icon,Text;public int Price,Hour,Seats;public float Charm;public bool Table;}
 /// <summary>La scalata: cinque coperture con un retro sempre più grande, poi il casinò su tre piani.</summary>
 public static class Venues {
  public static readonly Dictionary<string,Good> Goods=new[]{

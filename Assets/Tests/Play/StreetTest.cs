@@ -9,7 +9,7 @@ using Hustle;
 public class StreetTest {
  [Test] public void EveryLookHasItsPieces(){
   var r=new System.Random(4);var all=new System.Collections.Generic.List<Look>();for(int i=0;i<400;i++)all.Add(Look.Any(r));
-  foreach(var w in new[]{"Croupier","Bodyguard","Manager","Palo","Polizia","Rosa","Gino","Bruni","Nives","Tano","Barone","Cameriera"})all.Add(Look.Role(w,r));
+  foreach(var w in new[]{"Croupier","Bodyguard","Manager","Palo","Polizia","Rosa","Ottavio","Gino","Bruni","Nives","Tano","Barone","Cameriera"})all.Add(Look.Role(w,r));
   foreach(var w in new[]{"market","barber","farmacia","fashion","jewel","pawn","robi","lotto","pizzeria","osteria","laundry","gym","cars","depot","garage","cafe","fiera","club"})all.Add(Look.Clerk(w,r));
   for(int s=0;s<Look.Styles.Length;s++)for(int h=0;h<Look.HairNames.Length;h++)all.Add(new Look{style=s,hair=h,neck=(s+h)%Look.Necks.Length,extra=h%Look.Extras.Length,face=h%Look.Faces.Length});
   foreach(var l in all){Assert.AreEqual(l.Pack(),Look.Unpack(l.Pack()).Pack());foreach(var b in Outfit.Kit(l))Assert.IsTrue(Puppet.Source(b.key),b.key);}
