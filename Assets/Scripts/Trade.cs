@@ -27,7 +27,7 @@ public partial class Town {
   var r=sim.Raid;var v=Venues.Find(r.Venue);const float w=470;float x=26,y=Ui.H*.5f-170;float beat=.5f+.5f*Mathf.Sin(Time.unscaledTime*8);
   Ui.Sheet(x,y,w,316);Ui.Panel(x,y+24,3,268,Color.Lerp(new Color32(255,70,62,255),new Color32(70,130,255,255),beat),1.5f);Screens.Avatar(x+20,y+20,62,Tale.Bruni);Ui.Text(x+98,y+18,"Polizia alla porta",25,Ui.Ivory,true);Ui.Text(x+98,y+52,v.Name+"  ·  "+r.Left+" secondi",16,Ui.Amber,true);Ui.Bar(x+20,y+94,w-40,6,Mathf.Clamp01(r.Left/60f),Ui.Loss);
   void Way(int i,string label,string sub,bool can,string cmd){float q=y+112+i*66;Ui.Panel(x+16,q,w-32,58,new Color(1,1,1,can?.06f:.02f),10);Ui.Cap(x+30,q+16,(i+1).ToString());Ui.Text(x+74,q+5,label,18,can?Ui.Ivory:Ui.Soft,true);Ui.Text(x+74,q+31,sub,14,Ui.Soft);if(can&&(Ui.Tap(x+16,q,w-32,58)||Event.current.type==EventType.Repaint&&player.Read().slot==i+1)){Send("raid "+cmd);floor.Refresh();}}
-  Way(0,"Paga il silenzio  ·  "+Ui.Money(r.Bribe),"Restate aperti, e lei un po' più ricca",sim.Cash>=r.Bribe,"pay");Way(1,"Abbassa la serranda","Retro chiuso per "+r.Days+(r.Days==1?" giorno":" giorni")+", nessuna multa",true,"close");
+  Way(0,"Paga il silenzio  ·  "+Ui.Money(r.Bribe),"Restate aperti, e lei un po' più ricca",sim.Bank>=r.Bribe,"pay");Way(1,"Abbassa la serranda","Retro chiuso per "+r.Days+(r.Days==1?" giorno":" giorni")+", nessuna multa",true,"close");
   Way(2,"Nascondi tutto  ·  "+sim.HideChance(v)+"%","Se va male: un giorno in più e multa",true,"hide");
  }
  // ---------------------------------------------------------------- tavolo diretto da voi
@@ -36,7 +36,7 @@ public partial class Town {
  }
  void NewDeal(){
   dealt=null;acting=false;swapped=false;sweep=0;mood=0;int hour=Venues.Goods[dealKind].Hour;dealStake=0;for(int i=0;i<3;i++){stakes[i]=Mathf.Max(5,Hustle.Deal.Stake(hour,luck)/3/5*5);dealStake+=stakes[i];who[i]=guests[(luck.Next(3)+i*3)%guests.Length];}
-  dealStake=Mathf.Min(dealStake,Mathf.Max(10,sim.Cash));hands.Clear();own=new List<int>();
+  dealStake=Mathf.Min(dealStake,Mathf.Max(10,sim.Bank));hands.Clear();own=new List<int>();
   if(dealKind=="blackjack"){shoe??=new Shoe(luck);for(int i=0;i<3;i++)hands.Add(new List<int>{shoe.Draw(),shoe.Draw()});own.Add(shoe.Draw());own.Add(shoe.Draw());foreach(var h in hands)while(Blackjack.Total(h)<15+luck.Next(3))h.Add(shoe.Draw());acting=true;}
   result=null;after=null;Lay();
  }
@@ -68,7 +68,7 @@ public partial class Town {
   py+=78;float lw=(pw-84)/2;Ui.Over(px+36,py,depot?"Listino":"Montati in sala");Ui.Over(px+48+lw,py,depot?"Pronte da caricare":"Casse in deposito");py+=26;
   var list=depot?Venues.Goods.Values.ToList():Venues.Goods.Values.Where(g=>sim.Number(v,g.Id)>0).ToList();float step=Mathf.Min(48,392f/Mathf.Max(1,list.Count));
   for(int i=0;i<list.Count;i++){var g=list[i];float q=py+i*step;Ui.Panel(px+36,q,lw,step-4,new Color(1,1,1,.05f),10);Ui.Picture(px+42,q+1,40,step-6,g.Icon);Ui.Text(px+90,q+(step-4)/2-13,g.Name+(depot?"":"  ×"+sim.Number(v,g.Id)),14,Ui.Ivory,true);
-   if(depot){if(Ui.Button(px+36+lw-92,q+2,86,step-8,Ui.Money(Sim.Trade(g.Id)),sim.Has("Van")&&sim.Cash>=Sim.Trade(g.Id)&&sim.Crates("depot")<24,Ui.Gold,13))Send("order "+g.Id);}else if(Ui.Button(px+36+lw-92,q+2,86,step-8,"Smonta",true,null,13)){Send("pack "+place+" "+g.Id);floor.Refresh();}}
+   if(depot){if(Ui.Button(px+36+lw-92,q+2,86,step-8,Ui.Money(Sim.Trade(g.Id)),sim.Has("Van")&&sim.Bank>=Sim.Trade(g.Id)&&sim.Crates("depot")<24,Ui.Gold,13))Send("order "+g.Id);}else if(Ui.Button(px+36+lw-92,q+2,86,step-8,"Smonta",true,null,13)){Send("pack "+place+" "+g.Id);floor.Refresh();}}
   for(int i=0;i<here.Count&&i<9;i++){var g=Venues.Goods[here[i].Key];float q=py+i*44,rx=px+48+lw;Ui.Panel(rx,q,lw,40,new Color(1,1,1,.05f),10);Ui.Picture(rx+6,q+1,40,36,"SlotCrate");Ui.Text(rx+54,q+7,g.Name+"  ×"+here[i].Count(),14,Ui.Ivory,true);
    if(Ui.Button(rx+lw-86,q+3,80,34,"Carica",van&&sim.Crates("van")<Sim.VanRoom,Ui.Gold,13)&&Send("load "+place+" "+g.Id))Sound.Play("striscio",.8f);
    if(!depot&&v.Room.TryGetValue(g.Id,out int room)&&sim.Back(v)&&sim.Number(v,g.Id)<room&&Ui.Button(rx+lw-170,q+3,80,34,"Monta",true,Ui.Mint,13)){Send("set "+place+" "+g.Id);floor.Refresh();}}
@@ -76,17 +76,19 @@ public partial class Town {
  }
  // ---------------------------------------------------------------- acquisto e gestione di un locale
  void VenuePage(string id){
-  var v=Venues.Find(id);bool mine=sim.Has(id),back=sim.Back(v);int stage0=!mine?0:!back?1:2;Window(v.Name,v.Cover,760,stage0==2?520:430);
+  var v=Venues.Find(id);bool mine=sim.Has(id);Window(v.Name,v.Cover,760,mine?560:470);
   Ui.Picture(px+pw-250,py-20,200,150,v.Palace?"crown":v.Room.ContainsKey("roulette")?"RouletteTable":v.Room.ContainsKey("baccarat")?"BaccaratTable":v.Room.ContainsKey("blackjack")?"BlackjackTable":"SlotMachine");
-  Ui.Block(px+36,py,v.Pitch,18,Ui.Ivory,430);float q=py+58;Ui.Over(px+36,q,"Nel retro ci stanno");q+=24;float cx=px+36;foreach(var r in v.Room){string s=r.Value+" "+Venues.Goods[r.Key].Some(r.Value).ToLowerInvariant();float cw=Ui.Measure(s,14,true)+24;if(cx+cw>px+pw-(q<py+130?260:36)){cx=px+36;q+=36;}Ui.Panel(cx,q,cw,30,new Color(1,1,1,.08f),14);Ui.Text(cx,q+2,s,14,Ui.Soft,true,TextAnchor.MiddleCenter,cw);cx+=cw+8;}
-  q=Mathf.Max(q+52,py+150);
-  if(stage0==0){bool can=sim.Unlocked(v);if(!can)Ui.Text(px+36,q,"Prima apri il retro di: "+Venues.All[System.Array.IndexOf(Venues.All,v)-1].Name,17,Ui.Amber,true);else if(!v.Palace)Ui.Text(px+36,q,"La facciata rende "+Ui.Money(v.Front)+" l'ora, puliti. Il retro costa altri "+Ui.Money(v.Back),16,Ui.Soft);if(Ui.Primary(px+36,q+36,pw-72,56,"Compra per "+Ui.Money(v.Price),can&&sim.Cash>=v.Price,22)&&Send("venue "+id)){Sound.Play("missione",.8f);life.Burst(player.transform.position+player.eye.transform.forward*1.5f+Vector3.up*1.2f,24,8);floor.Refresh();}}
-  else if(stage0==1){Ui.Text(px+36,q,"La facciata è vostra. Dietro quella porta, però…",16,Ui.Soft);if(Ui.Primary(px+36,q+36,pw-72,56,"Apri il retro per "+Ui.Money(v.Back),sim.Cash>=v.Back,22)&&Send("back "+id)){Sound.Play("porta",.9f);floor.Refresh();}}
+  Ui.Block(px+36,py,v.Pitch,18,Ui.Ivory,430);float q=py+58;Ui.Over(px+36,q,v.Palace?"Ci stanno":"Nel retro ci stanno");q+=24;float cx=px+36;foreach(var r in v.Room){string s=r.Value+" "+Venues.Goods[r.Key].Some(r.Value).ToLowerInvariant();float cw=Ui.Measure(s,14,true)+24;if(cx+cw>px+pw-(q<py+130?260:36)){cx=px+36;q+=36;}Ui.Panel(cx,q,cw,30,new Color(1,1,1,.08f),14);Ui.Text(cx,q+2,s,14,Ui.Soft,true,TextAnchor.MiddleCenter,cw);cx+=cw+8;}
+  q=Mathf.Max(q+46,py+150);
+  if(!mine){
+   bool can=sim.Unlocked(v);if(!can)Ui.Text(px+36,q,"Prima compra: "+Venues.All[System.Array.IndexOf(Venues.All,v)-1].Name,17,Ui.Amber,true);else Ui.Block(px+36,q,v.Palace?"Un prezzo solo per tutti e tre i piani. Slot, tavoli e arredi si comprano a parte.":"Un prezzo solo: il locale e il retro, con la sua porta dietro. Slot, tavoli e arredi si comprano a parte."+(v.Id=="laundry"?" L'operaio al banco c'è già.":" Per aprire davanti assumi un commesso."),16,Ui.Soft,pw-72);
+   Ui.Text(px+36,q+50,"Paga il conto comune: "+Ui.Money(sim.Bank),16,sim.Bank>=v.Price?Ui.Mint:Ui.Amber,true);if(Ui.Primary(px+36,q+82,pw-72,56,"Compra per "+Ui.Money(v.Price),can&&sim.Bank>=v.Price,22)&&Send("venue "+id)){Sound.Play("missione",.8f);floor.Refresh();}}
   else{
-   int close=sim.Reopens(v);Ui.Text(px+36,q,close>0?"Sigillato fino al giorno "+close:sim.BackOpen(v)?"Aperto  ·  "+sim.Guests(v)+(sim.Guests(v)==1?" cliente  ·  ":" clienti  ·  ")+Ui.Money(Mathf.RoundToInt(sim.Rate(v)))+" l'ora":"Chiuso adesso",18,close>0?Ui.Loss:sim.BackOpen(v)?Ui.Mint:Ui.Amber,true);
-   if(sim.Hired(v,"Manager")==0)Ui.Text(px+36,q+28,"Senza manager il retro rende poco più di metà",15,Ui.Amber);bool shut=sim.Closed.Contains(id);if(Ui.Chip(px+36,q+62,160,42,"Aperto",!shut))Send("open "+id+" 1");if(Ui.Chip(px+206,q+62,160,42,"Chiuso",shut))Send("open "+id+" 0");
+   int close=sim.Reopens(v),till=sim.Till(v);Ui.Text(px+36,q,close>0?"Sigillato fino al giorno "+close:sim.BackOpen(v)?"Aperto  ·  "+sim.Guests(v)+(sim.Guests(v)==1?" cliente  ·  ":" clienti  ·  ")+Ui.Money(Mathf.RoundToInt(sim.Rate(v)))+" l'ora":"Chiuso adesso",18,close>0?Ui.Loss:sim.BackOpen(v)?Ui.Mint:Ui.Amber,true);
+   Ui.Text(px+36,q+28,!sim.Served(v)?"Davanti non c'è nessuno: assumi un commesso":sim.Hired(v,"Manager")==0?"Senza manager il retro rende metà e l'incasso si ritira a mano dalle macchine":"Il manager versa tutto sul conto comune",15,sim.Hired(v,"Manager")>0&&sim.Served(v)?Ui.Soft:Ui.Amber);bool shut=sim.Closed.Contains(id);if(Ui.Chip(px+36,q+62,160,42,"Aperto",!shut))Send("open "+id+" 1");if(Ui.Chip(px+206,q+62,160,42,"Chiuso",shut))Send("open "+id+" 0");
    if(Ui.Button(px+386,q+62,160,42,"Arredi",sim.HasPhone,Ui.Gold))OpenApp(1,id);if(Ui.Button(px+556,q+62,168,42,"Personale",sim.HasPhone,Ui.Gold))OpenApp(2,id);
-   if(v.Palace){Ui.Text(px+36,q+124,"Insegna",17,Ui.Soft,true);Ui.Panel(px+130,q+118,300,42,Ui.Lift,12);sign=Field(new Rect(px+146,q+124,270,30),sign??sim.Sign,12);if(Ui.Button(px+446,q+118,140,42,"Accendi",true,Ui.Gold))if(Send("name "+sign))city.Letters(sim.Sign);}
+   Ui.Text(px+36,q+122,"Dentro le macchine: "+Ui.Money(till),17,till>0?Ui.Gold:Ui.Soft,true);if(Ui.Button(px+386,q+118,338,42,"Ritira in contanti",till>0,Ui.Mint)&&Send("till "+id))Sound.Play("cassa",.8f);
+   if(v.Palace){Ui.Text(px+36,q+178,"Insegna",17,Ui.Soft,true);Ui.Panel(px+130,q+172,300,42,Ui.Lift,12);sign=Field(new Rect(px+146,q+178,270,30),sign??sim.Sign,12);if(Ui.Button(px+446,q+172,140,42,"Accendi",true,Ui.Gold))if(Send("name "+sign))city.Letters(sim.Sign);}
   }
  }
  string sign;
@@ -126,7 +128,7 @@ public partial class Town {
  /// <summary>Il proprio omino: visibile in terza persona e quando ci si prova un vestito.</summary>
  void LateUpdate(){Shot();FistView(Time.deltaTime);Puppet.Lens=Lobbying?Vector3.down*999:player.eye.transform.position;Puppet.Bubble=game!=null&&game!="deal"?.95f:.14f;}
  void Shot(){
-  if(!player||Lobbying)return;float dt=Time.deltaTime;if(FairView()||GameView()||NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down;
+  if(!player||Lobbying)return;float dt=Time.deltaTime;if(PongView()||FairView()||GameView()||NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down;
   if(boostLeft>0)boostLeft-=dt;player.pace=boostLeft>0?1.3f:1;
   if(show&&!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.mine=true;self.Build(fit?trial:look);}else if(!show&&self){Destroy(self.gameObject);self=null;}
   if(!show)return;if(!fit&&self.look.Pack()!=look.Pack())self.Build(look);

@@ -49,8 +49,11 @@ def limb(G, pts, r, n=6):
 
 def shell(G, y0, y1, gap, grow=.02, r=.02, dz=0., wob=0.):
     """Guscio attorno alla testa, aperto davanti: capelli, cappucci, foulard."""
-    for i in range(int((y1 - y0) / .02) + 1):
-        y = y0 + i * .02
+    cap = y1 - TOP + .05   # la calotta si chiude davvero: anelli ad angolo costante fino in cima
+    rows = [y0 + i * .02 for i in range(int((min(y1, TOP - .05) - y0) / .02) + 1)] + ([TOP - .05 + cap * m.sin(q * m.pi / 22) for q in range(12)] if cap > .03 else [])
+    for y in rows:
+        if y > TOP - .05 + cap * .9 and cap > .03:
+            G.ball((0, y - .004, dz), (r * 1.6, r, r * 1.6), 'x', 9, 6)
         g = gap(y) if callable(gap) else gap
         k = m.sqrt(max(0, 1 - max(0, (y - TOP + .05) / max(.02, y1 - TOP + .055)) ** 2)) if y > TOP - .05 else 1
         q = max(1.44, min(y, TOP - .05))

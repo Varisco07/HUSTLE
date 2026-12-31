@@ -107,6 +107,19 @@ public sealed class Flow {
    if(u.Cross>=0){var d=u.Position-centers[u.Cross];if(Mathf.Abs(d.x)>8.4f+u.Length*.5f||Mathf.Abs(d.z)>8.4f+u.Length*.5f)u.Cross=-1;}
   }
  }
+ // ---------------------------------------------------------------- stessa strada per tutti: decide chi ospita, gli altri seguono
+ public string Pack(){var b=new System.Text.StringBuilder();foreach(var u in Units)b.Append((int)(u.S*20)).Append(',').Append((int)(u.Speed*20)).Append(u.Panic>.5f?"!|":"|");b.Append('#');for(int i=0;i<turn.Length;i++)b.Append(turn[i]).Append(',').Append((int)(since[i]*50)).Append('|');return b.ToString();}
+ float[] drift;
+ public void Unpack(string text){
+  var a=text.Split('#');if(a.Length<2)return;var l=a[0].Split('|');drift??=new float[Units.Count];
+  for(int i=0;i<Units.Count&&i<l.Length;i++){var q=l[i].Split(',');if(q.Length<2)continue;var u=Units[i];bool hard=q[1].EndsWith("!");if(!int.TryParse(q[0],out int s)||!int.TryParse(q[1].TrimEnd('!'),out int v))continue;float goal=Mathf.Clamp(s/20f,0,u.Path.Length),d=goal-u.S;if(d>u.Path.Length*.5f)d-=u.Path.Length;if(d<-u.Path.Length*.5f)d+=u.Path.Length;u.Speed=Mathf.Clamp(v/20f,0,30);if(hard)u.Panic=1;if(Mathf.Abs(d)>12){u.S=goal;d=0;}drift[i]=d;}
+  l=a[1].Split('|');for(int i=0;i<turn.Length&&i<l.Length;i++){var q=l[i].Split(',');if(q.Length>1&&int.TryParse(q[0],out int t)&&int.TryParse(q[1],out int s)&&t>=0&&t<phases[i]){turn[i]=t;since[i]=s/50f;}}
+ }
+ /// <summary>Chi è ospite: le auto proseguono alla velocità ricevuta e recuperano piano lo scarto.</summary>
+ public void Glide(float dt){
+  Clock+=dt;for(int i=0;i<since.Length;i++)since[i]+=dt;float k=1-Mathf.Exp(-3*dt);
+  for(int i=0;i<Units.Count;i++){var u=Units[i];float fix=drift==null?0:drift[i]*k;if(drift!=null)drift[i]-=fix;u.Honk=false;u.Panic=Mathf.MoveTowards(u.Panic,0,dt*2.2f);u.S+=Mathf.Max(u.Speed*dt+fix,0);if(u.S>=u.Path.Length)u.S-=u.Path.Length;Place(u);}
+ }
  /// <summary>Non si impegna l'incrocio se la coda in uscita è ferma.</summary>
  static bool Blocks(Unit u,Unit o,Stop s){
   if(o.Speed>1.2f)return false;for(int k=15;k<=21+(int)u.Length;k+=2)if(Inside(o,At(u.Path,s.S+k),.4f))return true;return false;

@@ -92,6 +92,7 @@ namespace Hustle {
   int sex=r.Next(2);bool girl=sex==1;var l=Any(r,sex);l.extra=l.tool=l.cloth=l.neck=l.tone=l.glove=l.badge=0;l.walk=4;
   switch(who){
    case "Croupier":l.style=12;l.top=Of(r,8,8,11,9);l.tone=Of(r,0,0,11);l.pants=0;l.shoe=2;l.hair=girl?Of(r,4,9,18,20):Of(r,2,22,17,5);l.face=girl?0:Of(r,0,0,4,1);l.lid=Of(r,4,4,3,0);l.neck=5;break;
+   case "Commesso":l.style=3;l.top=Of(r,14,2,11,7);l.pants=Of(r,0,5);l.shoe=0;l.hair=girl?Of(r,9,4,3):Of(r,2,22,5);l.face=girl?0:Of(r,0,1);l.neck=0;l.walk=3;break;
    case "Bodyguard":l.style=7;l.top=0;l.pants=0;l.shoe=2;l.extra=2;l.neck=4;l.hair=girl?Of(r,4,9):Of(r,6,6,17);l.face=girl?0:Of(r,0,2);l.size=7;l.girth=7;l.skull=Of(r,2,3);l.walk=5;break;
    case "Manager":l.style=2;l.top=Of(r,9,5,8);l.pants=0;l.shoe=1;l.extra=Of(r,1,7);l.hair=girl?Of(r,18,4):Of(r,2,17,22);break;
    case "Palo":l.style=0;l.top=Of(r,0,16,10);l.pants=0;l.hair=15;l.face=0;l.size=2;l.lid=1;l.walk=8;l.glove=0;break;

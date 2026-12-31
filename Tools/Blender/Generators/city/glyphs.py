@@ -68,8 +68,10 @@ def scooter(g): g.ellipse(s(8, 60, 36, 88), outline=255, width=int(N * .08)); g.
 def furgone(g): poly(g, [(6, 24), (62, 24), (62, 36), (80, 36), (94, 56), (94, 76), (6, 76)]); poly(g, [(68, 42), (78, 42), (86, 55), (68, 55)], 0); dot(g, 28, 77, 11); dot(g, 74, 77, 11)
 def esclama(g): box(g, 40, 8, 60, 64, 8); dot(g, 50, 82, 11)
 
+def banca(g): poly(g, [(50, 8), (94, 34), (6, 34)]); [box(g, x, 40, x + 11, 74, 1) for x in (14, 34, 55, 75)]; box(g, 6, 78, 94, 90, 2)
 
-ALL = [casa, bicchieri, carrello, tazza, maglia, gemma, auto, dollaro, lavatrice, chiave, pizza, guantone, luna, corona, dadi, cassa, autobus, forbici, croce, bottiglia, biglietto, lampada, distintivo, pugno, freccia, socio, scooter, furgone, esclama]
+
+ALL = [banca, casa, bicchieri, carrello, tazza, maglia, gemma, auto, dollaro, lavatrice, chiave, pizza, guantone, luna, corona, dadi, cassa, autobus, forbici, croce, bottiglia, biglietto, lampada, distintivo, pugno, freccia, socio, scooter, furgone, esclama]
 if __name__ == '__main__':
     out = surfaces.OUT / 'Icons'
     for f in ALL:

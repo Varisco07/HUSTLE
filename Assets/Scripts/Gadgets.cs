@@ -18,30 +18,32 @@ public partial class Town {
   thing=null;if(Perched||nap>=0||near!=null||hot!=null||canAt)return;float best=2.6f;var head=p+Vector3.up*1.5f;var view=eye.forward;view.y=0;view.Normalize();
   void Try(Thing t){
    var d=t.at-p;if(Mathf.Abs(d.y)>1.7f)return;d.y=0;float far=d.magnitude,m=Mathf.Max(.01f,far-(t.model=="Fountain"?3.2f*t.size:0));if(m>best||m>1.9f&&t.model=="Fountain"||far>.6f&&Vector3.Dot(view,d/far)<.55f)return;
-   if(t.use=="!shop"&&!Shelves.Shops.ContainsKey(t.place)||t.use[0]=='!'&&t.use!="!slot"&&t.use!="!bus"&&!sim.ShopOpen(t.use=="!barber"?"barber":t.use=="!fashion"?"fashion":t.place))return;best=m;thing=t;
+   if(t.use=="!shop"&&!Shelves.Shops.ContainsKey(t.place)||t.use[0]=='!'&&t.use!="!slot"&&t.use!="!bus"&&t.use!="!pong"&&t.use!="!till"&&t.use!="!scope"&&!sim.ShopOpen(t.use=="!barber"?"barber":t.use=="!fashion"?"fashion":t.place))return;best=m;thing=t;
   }
   foreach(var t in things)Try(t);
   if(hallNow!=null)foreach(var (kind,at) in city.Fitted(hallNow.Id))if(Uses.Mount.TryGetValue(kind,out var u))Try(new Thing{model=kind,use=u,at=at.position,turn=at.rotation,size=1,place=hallNow.Id});
  }
  string ThingText(){
   if(thing==null)return null;var t=thing.Value;if(t.use[0]!='!')return Uses.All[t.use].Verb;
-  return t.use switch{"!slot"=>"Gioca alla slot","!barber"=>"Siediti dal barbiere","!fashion"=>t.model=="MirrorStand"?"Guardati allo specchio":"Prova qualcosa","!bus"=>"Chiama l'autobus  ·  $5",_=>"Guarda gli scaffali"};
+  return t.use switch{"!slot"=>"Gioca alla slot","!barber"=>"Siediti dal barbiere","!fashion"=>t.model=="MirrorStand"?"Guardati allo specchio":"Prova qualcosa","!scope"=>"Guarda nel cannocchiale","!pong"=>heardDesk>=0&&Time.unscaledTime-heardAt<2.5f?"Ping pong  ·  sfida chi sta giocando":"Gioca a ping pong","!till"=>hallNow!=null&&sim.Till(hallNow)>0?"Ritira i soldi dalle macchine  ·  "+Ui.Money(sim.Till(hallNow)):"Gioca alla slot","!bus"=>"Chiama l'autobus  ·  $5",_=>"Guarda gli scaffali"};
  }
  void UseThing(){
   var t=thing.Value;switch(t.use){case "!slot":Play("slot",city.Nearest("SlotMachine",t.at));return;case "!barber":case "!fashion":Fit(t.use.Substring(1));return;case "!shop":Show("shop:"+t.place);return;case "!bus":Show("bus:"+townIds[Mathf.Max(0,TownAt(Here))]);return;}
-  if(t.use=="sit"){Sit(t);return;}var c=Uses.All[t.use];if(sim.Cash<c.Price){Tell("Servono $"+c.Price);return;}
+  if(t.use=="!pong"){SitPong(t.at);return;}if(t.use=="!scope"){var q=t.at+Vector3.up*1.56f+t.turn*new Vector3(0,0,.55f);Hold(()=>q,t.turn.eulerAngles.y,0);scope=true;Tell("Rotella per avvicinare. E per smettere");return;}if(t.use=="!till"){var hall=hallNow;if(hall!=null&&sim.Till(hall)>0){if(Send("till "+hall.Id)){Sound.Play("cassa",.9f);life.Burst(t.at+Vector3.up,14,4);}}else Play("slot",city.Nearest("SlotMachine",t.at));return;}if(t.use=="sit"||t.use=="pool"){Sit(t);return;}var c=Uses.All[t.use];if(sim.Cash<c.Price){Tell("Servono $"+c.Price);return;}
   if(!Send("use "+t.use))return;useAge=0;useText=t.use;
   switch(t.use){
-   case "punch":Sound.Play("urto",.5f);break;case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
-   case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "coins":Sound.Play("cassa",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
+   case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
+   case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "sip":Cure("sip");Sound.Play("goccia",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
  }
- float party;
+ float party;bool scope;float zoom=16;
  // ---------------------------------------------------------------- appoggiati a qualcosa: panchina, divano, cabina
  System.Func<Vector3> perch;float perchYaw,perchPitch,perchBase,perchAge,perchEnd;bool perchSit;Vector3 perchFeet;
  public bool Perched=>perch!=null;
  bool lounging;
  void Sit(Thing t){
-  lounging=t.model=="Sunbed";if(lounging){var bed=t.at;Hold(()=>bed+t.turn*new Vector3(0,.99f,-.62f),t.turn.eulerAngles.y,0);perchPitch=6;perchSit=true;perchFeet=bed;Send("use sit");Tell("E o un passo per alzarti");return;}
+  lounging=t.model=="Sunbed";if(t.model=="Amaca"){var net=t.at;Hold(()=>net+t.turn*new Vector3(0,1.42f+.015f*Mathf.Sin(Time.time*1.3f),0),t.turn.eulerAngles.y,0);perchSit=true;perchFeet=net+t.turn*new Vector3(0,.16f,0);Send("use sit");Tell("E o un passo per alzarti");return;}
+  if(t.model=="Piscinetta"){var pool=t.at;Hold(()=>pool+t.turn*new Vector3(0,.95f,-.1f),t.turn.eulerAngles.y,0);perchSit=true;perchFeet=pool-Vector3.up*.2f;Send("use pool");Tell("A mollo. E per uscire");return;}
+  if(lounging){var bed=t.at;Hold(()=>bed+t.turn*new Vector3(0,.99f,-.62f),t.turn.eulerAngles.y,0);perchPitch=6;perchSit=true;perchFeet=bed;Send("use sit");Tell("E o un passo per alzarti");return;}
   // le sedute hanno lo schienale verso +z; ai tavolini si prende la sedia più vicina
   var local=new Vector3(0,0,-.06f);float yaw=180;var me=Quaternion.Inverse(t.turn)*(player.transform.position-t.at);
   if(t.model=="CafeSet"){float s=me.x>0?1:-1;local=new Vector3(.74f*s,0,0);yaw=s>0?-90:90;}else if(t.model=="PizzaTable"){float s=me.z>0?1:-1;local=new Vector3(0,0,.98f*s);yaw=s>0?180:0;}
@@ -49,10 +51,10 @@ public partial class Town {
   var seat=t.at+t.turn*(local*t.size);Hold(()=>seat+Vector3.up*1.17f,t.turn.eulerAngles.y+yaw,0);perchSit=true;perchFeet=seat;Send("use sit");Tell("E o un passo per alzarti");
  }
  void Hold(System.Func<Vector3> eye,float yaw,float lasts){perch=eye;perchBase=yaw;perchYaw=0;perchPitch=4;perchAge=0;perchEnd=lasts;perchSit=false;player.busy=player.gazing=true;}
- void Stand(){if(perch==null)return;perch=null;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);}
+ void Stand(){if(perch==null)return;perch=null;scope=false;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);}
  /// <summary>Vero finché si è seduti: ci si guarda attorno, un passo per alzarsi.</summary>
  bool PerchTick(Controls input,float dt){
-  if(perch==null)return false;perchAge+=dt;perchYaw=perchSit?Mathf.Clamp(perchYaw+input.look.x*player.sensitivity,-115,115):perchYaw+input.look.x*player.sensitivity;perchPitch=Mathf.Clamp(perchPitch-input.look.y*player.sensitivity,-75,70);
+  if(perch==null)return false;perchAge+=dt;float fine=scope?zoom/60:1;if(scope)zoom=Mathf.Clamp(zoom-input.wheel*2,6,34);perchYaw=perchSit?Mathf.Clamp(perchYaw+input.look.x*player.sensitivity,-115,115):perchYaw+input.look.x*player.sensitivity*fine;perchPitch=Mathf.Clamp(perchPitch-input.look.y*player.sensitivity*fine,-75,70);if(scope)player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,zoom,1-Mathf.Exp(-9*dt));
   if(perchSit&&perchAge>7){perchAge=0;Send("use sit");}if(perchEnd>0&&perchAge>perchEnd||perchAge>.4f&&(input.use||input.escape||perchSit&&input.move.sqrMagnitude>.2f))Stand();return true;
  }
  bool PerchView(){
@@ -71,11 +73,11 @@ public partial class Town {
  float nap=-1,napYaw,napHigh;Vector3 napBed;bool napped;Vector3 napFrom,napTo;Quaternion napLook,napUp;int napDay;
  void Sleep(){
   if(!sim.Night&&sim.Minute>=7*60&&sim.Minute<17*60){Tell("È presto per dormire");return;}
-  nap=0;napped=false;napDay=sim.Day;player.busy=player.gazing=true;napFrom=player.eye.transform.position;napLook=player.eye.transform.rotation;var bed=sim.Has("bed1")?city.MountAt("bed1"):city.MountAt("bed0");if(bed==Vector3.zero)bed=near.Pos;napTo=bed+Vector3.up*(sim.Has("bed1")?.92f:.52f);napUp=Quaternion.Euler(-68,napLook.eulerAngles.y+150,8);napBed=bed;napYaw=city.TurnAt(sim.Has("bed1")?"bed1":"bed0")+180;napHigh=sim.Has("bed1")?.66f:.24f;Sound.Play("passo1",.5f);
+  bunk=BedOf(near);waiting=false;sleptSeen=sim.Done("slept");nap=0;napped=false;napDay=sim.Day;player.busy=player.gazing=true;napFrom=player.eye.transform.position;napLook=player.eye.transform.rotation;var bed=city.MountAt(BedKind);if(bed==Vector3.zero)bed=near.Pos;napTo=bed+Vector3.up*(sim.Has("bed1")?.92f:.52f);napUp=Quaternion.Euler(-68,napLook.eulerAngles.y+150,8);napBed=bed;napYaw=city.TurnAt(BedKind)+180;napHigh=sim.Has("bed1")?.66f:.24f;Sound.Play("passo1",.5f);
  }
- bool NapTick(float dt){
-  if(nap<0)return false;nap+=dt;
-  if(nap>3.4f&&!napped){napped=true;if(Send("sleep")){health=Vigor.Max;healthAge=0;PlayerPrefs.SetFloat("vita",health);foreach(var c in city.cans)c.gameObject.SetActive(true);Save();}}
+ bool NapTick(Controls input,float dt){
+  if(nap<0)return false;nap+=dt;if(!napped&&!startled&&!waiting&&sim.Crowded>1&&nap>1.9f){waiting=true;Send("sleep");}Doze(input);if(nap<0)return true;if(waiting)return true;
+  if(nap>3.4f&&!napped){napped=true;if(sim.Crowded<2&&Send("sleep"))Rested();}
   if(startled&&nap-dt<5.15f&&nap>=5.15f){player.Jolt(1.2f);Sound.Play("soffio",.9f);}
   if(startled&&nap>6.3f){nap=-1;startled=false;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;Tell("Ti svegli di soprassalto. Penalità: "+Ui.Money(lostCash));Save();return true;}
   if(nap>7.4f){nap=-1;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;Tell(sim.Paper.Title+": "+sim.Paper.Text);}return true;
@@ -91,7 +93,7 @@ public partial class Town {
  }
  /// <summary>Palpebre: si chiudono in due tempi, si riaprono al mattino.</summary>
  void Lids(){
-  if(nap<0)return;float shut=startled?(nap<5.15f?1:1-Mathf.SmoothStep(0,1,(nap-5.15f)/.22f)):nap<3.2f?Mathf.SmoothStep(0,1,(nap-1.5f)/.9f)*.72f-.3f*Mathf.Sin(Mathf.Clamp01((nap-2.3f)/.5f)*Mathf.PI)+.28f*Mathf.SmoothStep(0,1,(nap-2.7f)/.5f):nap<5.2f?1:1-Mathf.SmoothStep(0,1,(nap-5.2f)/1.1f);
+  if(nap<0)return;if(waiting){int all=sim.Crowded;Ui.Veil(Ui.W/2-360,Ui.H*.4f-60,720,230,.7f);Ui.Text(Ui.W/2-400,Ui.H*.4f,sim.Abed.Count+" su "+all+" a dormire",34,Ui.Ivory,true,TextAnchor.MiddleCenter,800);Ui.Text(Ui.W/2-400,Ui.H*.4f+52,"Il giorno passa quando siete tutti a letto",17,Ui.Soft,false,TextAnchor.MiddleCenter,800);Ui.Key(Ui.W/2-50,Ui.H*.4f+96,"E","Alzati");}float shut=startled?(nap<5.15f?1:1-Mathf.SmoothStep(0,1,(nap-5.15f)/.22f)):nap<3.2f?Mathf.SmoothStep(0,1,(nap-1.5f)/.9f)*.72f-.3f*Mathf.Sin(Mathf.Clamp01((nap-2.3f)/.5f)*Mathf.PI)+.28f*Mathf.SmoothStep(0,1,(nap-2.7f)/.5f):nap<5.2f?1:1-Mathf.SmoothStep(0,1,(nap-5.2f)/1.1f);
   float h=Ui.H*.62f*Mathf.Clamp01(shut);var c=new Color(.02f,.018f,.03f,1);if(h>0)for(int i=0;i<16;i++){float w=Ui.W/16,u=(i+.5f)/8-1,bow=(1-u*u)*70*(1-Mathf.Clamp01(shut));Ui.Panel(i*w-1,-10,w+2,h-bow+10,c,0);Ui.Panel(i*w-1,Ui.H-h+bow,w+2,h+10,c,0);}
   float k=Mathf.Clamp01((nap-3.2f)*2)*Mathf.Clamp01((5.3f-nap)*2);if(k<=0)return;if(startled){Ui.Text(Ui.W/2-400,Ui.H*.44f,downText,46,Ui.A(Ui.Loss,k),true,TextAnchor.MiddleCenter,800);Ui.Text(Ui.W/2-400,Ui.H*.44f+60,"Penalità  −"+Ui.Money(lostCash),24,Ui.A(Ui.Gold,k),true,TextAnchor.MiddleCenter,800);return;}for(int i=0;i<3;i++)Ui.Text(Ui.W/2+30+i*34,Ui.H*.36f-i*30-10*Mathf.Sin(nap*2+i),"z",26+i*12,Ui.A(Ui.Soft,k*(.4f+.3f*i)),true);
   Ui.Text(Ui.W/2-400,Ui.H*.46f,Screens.Week[(sim.Day-1)%7]+", giorno "+sim.Day,46,Ui.A(Ui.Ivory,k*(napped?1:0)),true,TextAnchor.MiddleCenter,800);Ui.Text(Ui.W/2-400,Ui.H*.46f+58,"Le sette in punto",19,Ui.A(Ui.Gold,k*(napped?1:0)),true,TextAnchor.MiddleCenter,800);

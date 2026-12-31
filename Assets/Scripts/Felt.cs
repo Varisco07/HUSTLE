@@ -117,6 +117,8 @@ public sealed class Reels:MonoBehaviour {
  public Vector3 Knob=>lever.TransformPoint(new Vector3(.03f,.42f,-.045f));
  public void Spin(int[] goal,Action end,bool player=true){if(age>=0)return;mine=player;done=end;age=0;for(int i=0;i<3;i++){symbol[i]=goal[i];from[i]=Mathf.Repeat(at[i],1);}}
  public void Win(){flashing=2.4f;}
+ /// <summary>Qualcuno al posto ha tirato la leva.</summary>
+ public void Idle(){if(age<0)idle=0;}
  void Update(){
   if(!lever||Camera.main&&(Camera.main.transform.position-transform.position).sqrMagnitude>196)return;float dt=Time.deltaTime;
   if(age<0){if((idle-=dt)<0){idle=UnityEngine.Random.Range(14f,48f);Spin(Games.Spin(new System.Random(UnityEngine.Random.Range(0,99999))),null,false);}}

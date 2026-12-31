@@ -129,6 +129,9 @@ public static class Ui {
   for(int j=0;j<h;j++)for(int i=0;i<w;i++)p[j*w+i]=new Color32(255,255,255,(byte)(Mathf.Clamp01(alpha((i+.5f)/w,(j+.5f)/h))*255));t.SetPixels32(p);t.Apply();return t;
  }
  /// <summary>Velo che sfuma dall'angolo: rende leggibile il testo senza riquadri.</summary>
+ static Texture2D tunnel;
+ /// <summary>Visione a cannocchiale: tondo al centro, buio intorno.</summary>
+ public static void Vignette(){if(!tunnel)tunnel=Make(256,256,(u,v)=>{float d=Mathf.Sqrt((u-.5f)*(u-.5f)+(v-.5f)*(v-.5f))*2;return Mathf.Clamp01((d-.86f)*14);});float d=H*.98f,x=(W-d)/2,y=(H-d)/2;var tone=GUI.color;GUI.color=Color.black;GUI.DrawTexture(new Rect(x,y,d,d),tunnel);GUI.color=tone;Panel(0,0,x+1,H,Color.black,0);Panel(x+d-1,0,x+2,H,Color.black,0);Panel(0,0,W,y+1,Color.black,0);Panel(0,y+d-1,W,y+2,Color.black,0);}
  public static void Veil(float x,float y,float w,float h,float strength=.62f){if(!glow)glow=Make(64,64,(u,v)=>{float d=1-Mathf.Sqrt((u-.5f)*(u-.5f)+(v-.5f)*(v-.5f))*2;return d<=0?0:d*d*(3-2*d);});Tinted(new Rect(x,y,w,h),glow,new Color(.02f,.025f,.05f,strength));}
  public static void SideShade(float x,float y,float w,float h,float strength,bool right){if(!side)side=Make(128,1,(u,v)=>Mathf.SmoothStep(0,1,u));if(right)Tinted(new Rect(x,y,w,h),side,new Color(.03f,.035f,.06f,strength));else{var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(x+w,y,0),Quaternion.identity,new Vector3(-1,1,1));Tinted(new Rect(0,0,w,h),side,new Color(.03f,.035f,.06f,strength));GUI.matrix=old;}}
  public static void FootShade(float h,float strength){if(!fade)fade=Make(1,128,(u,v)=>Mathf.SmoothStep(0,1,1-v));Tinted(new Rect(0,H-h,W,h),fade,new Color(.03f,.035f,.06f,strength));}

@@ -28,7 +28,8 @@ public class Traffic:MonoBehaviour {
  readonly Dictionary<Transform,Vector3> last=new Dictionary<Transform,Vector3>();
  readonly List<(Layout.Signal data,Renderer view,int[] slots,int state)> lights=new List<(Layout.Signal,Renderer,int[],int)>();
  Material[] lit=new Material[3],dark=new Material[3];
- City city;Transform me;float grace,ear;
+ City city;Transform me;float grace,ear;/// <summary>In casa d'altri il traffico lo decide chi ospita.</summary>
+ public bool Remote;
  /// <summary>Ogni mezzo ha le sue ruote.</summary>
  static readonly Dictionary<string,string> wheels=new Dictionary<string,string>{{"CarCity","WheelCity"},{"CarSport","WheelSport"},{"CarSpider","WheelWire"},{"CarClassic","WheelOff"},{"Pickup","WheelOff"},{"Van","WheelVan"},{"Gelati","WheelVan"},{"Apetta","WheelVan"},{"CarPolice","WheelVan"},{"CarLimo","WheelLux"},{"Bus","WheelBus"}};
  public static string WheelOf(string model)=>wheels.TryGetValue(model,out var w)?w:"Wheel";
@@ -92,7 +93,7 @@ public class Traffic:MonoBehaviour {
    if(Mathf.Abs(p.y-City.Road(p.x,p.z))>1.6f||v.sqrMagnitude<.3f&&City.Walk(p.x,p.z))continue;flow.Bodies.Add(new Flow.Body{Position=p,Velocity=v});
   }
   if(ride){var v=(ride.position-rideAt)/dt;if(v.sqrMagnitude>900)v=Vector3.zero;rideAt=ride.position;for(int k=-1;k<=1;k++)flow.Bodies.Add(new Flow.Body{Position=ride.position+ride.forward*1.35f*k,Velocity=v});}
-  for(float left=dt;left>0;left-=.034f)flow.Step(Mathf.Min(.034f,left));
+  if(Remote)flow.Glide(dt);else for(float left=dt;left>0;left-=.034f)flow.Step(Mathf.Min(.034f,left));
   ear-=dt;
   foreach(var c in cars){
    bool shown=(c.unit.Position-me.position).sqrMagnitude<240*240;if(c.shell.gameObject.activeSelf!=shown){c.shell.gameObject.SetActive(shown);foreach(var w in c.wheels)w.gameObject.SetActive(shown);}

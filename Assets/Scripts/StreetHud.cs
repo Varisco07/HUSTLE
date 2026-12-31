@@ -18,7 +18,7 @@ public partial class Street {
   int people=town?town.crowd.Watching:0,extra=side!=null?side.Total:0,main=play||choosing||end?game.Stake:game.Bet;
   Ui.Text(w-420,118,Ui.Money(main+extra),40,Ui.Gold,true,TextAnchor.MiddleRight,386);Ui.Text(w-420,164,extra>0?Ui.Money(main)+" al tavolo, "+Ui.Money(extra)+" dalla folla":people>0?people+" curiosi attorno":"sul tavolo",15,Ui.Soft,true,TextAnchor.MiddleRight,386);
   if(town){
-   int rank=town.sim.Rank("occhio");string read=rank<1?"":client==Client.InBorghese?"Scarpe lucide, sguardo fermo: è un agente":client==Client.Riccone?"Orologio vero, risata facile: portafoglio gonfio":rank>1?(npc.recall>.95f?"Non perde un movimento":npc.recall>.8f?"Segue, ma si distrae":"Ha già la testa altrove"):"";
+   int skill=town.sim.Done("won"),rank=skill>=30?2:skill>=10?1:0;string read=rank<1?"":client==Client.InBorghese?"Scarpe lucide, sguardo fermo: è un agente":client==Client.Riccone?"Orologio vero, risata facile: portafoglio gonfio":rank>1?(npc.recall>.95f?"Non perde un movimento":npc.recall>.8f?"Segue, ma si distrae":"Ha già la testa altrove"):"";
    if(read!="")Ui.Text(w-520,188,read,15,Ui.Amber,true,TextAnchor.MiddleRight,486);
    if(town.sim.Streak>1){Ui.Text(w-420,210,town.sim.Streak+" di fila",22,Ui.Gold,true,TextAnchor.MiddleRight,386);for(int i=0;i<Mathf.Min(10,town.sim.Streak);i++)Ui.Diamond(w-42-i*17,252,5,Ui.Gold);}
   }

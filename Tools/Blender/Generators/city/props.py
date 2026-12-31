@@ -2522,9 +2522,18 @@ def Forest():
     """Pini e massi dei pendii in un'unica mesh."""
     M = Mesh('Forest')
     kit = [ALL['PineA'](), ALL['PineB'](), ALL['RockA']()]
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    G = ALL['Mountains'](); rock = BVHTree.FromPolygons([Vector(q) for q in G.v], [tuple(f) for f in G.f])
+    skipped = 0
     for i, (x, y, z, r) in enumerate(mountain_spots(520)):
         q = kit[2 if i % 7 == 0 else i % 2]
         s = r.uniform(.75, 1.4) * (1.5 if i % 7 == 0 else 1)
+        # il tronco parte dalla roccia vera, sotto il punto piu' basso della sua base; dove e' parete non ci cresce niente
+        foot = [rock.ray_cast(Vector((x + a * s, 90, z + b * s)), Vector((0, -1, 0)))[0] for a, b in ((0, 0), (.4, 0), (-.4, 0), (0, .4), (0, -.4))]
+        if any(h is None for h in foot) or max(h.y for h in foot) - min(h.y for h in foot) > 1.5 * s:
+            skipped += 1; r.uniform(0, 360); continue
+        y = min(h.y for h in foot) + .1
         with M.at(x, y - .3, z, r.uniform(0, 360), s):
             for mt in q.slots:
                 k = q.slots.index(mt)
@@ -2753,7 +2762,9 @@ def BoxingRing():
         y = .92 + k * .3
         for a, b in (((-2.1, -2.1), (2.1, -2.1)), ((2.1, -2.1), (2.1, 2.1)), ((2.1, 2.1), (-2.1, 2.1)), ((-2.1, 2.1), (-2.1, -2.1))):
             M.cyl((a[0], y, a[1]), (b[0], y, b[1]), .025, t, n=8)
-    M.solid((0, .9, 0), (4.6, 1.8, 4.6))
+    M.solid((0, .305, 0), (4.6, .61, 4.6))   # pedana: ci si sale, le corde tengono dentro
+    for s in (-1, 1):
+        M.solid((s * 2.1, 1.25, 0), (.12, 1.3, 4.3)); M.solid((0, 1.25, s * 2.1), (4.3, 1.3, .12))
     return M
 
 
@@ -4679,8 +4690,7 @@ def Campetto():
     for y in (.3, .7, 1.1, 1.5):
         M.cyl((-1.5, y, 3.1), (1.5, y, 3.1), .006, 'White', n=3)
     M.cyl((-3.4, 0, -2.6), (-3.4, 3.2, -2.6), .06, 'Steel', n=9); M.box((-3.1, 3.05, -2.4), (.08, .8, 1.1), 'White', .01); M.tube([(-2.8 + .22 * m.cos(a), 2.8, -2.4 + .22 * m.sin(a)) for a in np.linspace(0, TAU, 17)], .015, 'Orange', 6)
-    M.ball((1.2, .15, .6), .12, 'White', 16, 11); M.ball((1.2, .16, .6), (.1, .122, .1), 'Black', 6, 5)
-    M.solid((0, 1.0, 2.9), (3.2, 2.0, .5)); M.solid((-3.4, 1.5, -2.6), (.14, 3, .14))
+    M.solid((0, 1.0, 3.12), (3.1, 2.0, .06)); [M.solid((s * 1.5, 1.0, 2.9), (.1, 2.0, .45)) for s in (-1, 1)]; M.solid((-3.4, 1.5, -2.6), (.14, 3, .14))
     return M
 
 
@@ -4973,3 +4983,4 @@ def Splash():
 
 
 import wonders  # noqa: E402  luoghi da scoprire e cose dei cortili: si registrano da soli in ALL
+import angoli  # noqa: E402  un pezzo diverso a ogni angolo

@@ -81,7 +81,7 @@ riva_roads = unary_union([line[k].buffer(ROAD, 12, cap_style='flat') for k in ('
 soften = lambda g, r: g.buffer(-r, 8).buffer(r, 8)
 parts = lambda g: [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and q.area > .02]
 ALLEY = box(-5, -26, 5, 18)
-STAIRS = {'belvedere': (box(188, -13.4, 192, TERRACE), TERRACE, -13.4, HI), 'lungocanale': (box(137.2, 30, QUAY, 38.4), 30, 38.4, HI), 'parco': (box(-12.6, 40.4, -9.4, STEP), STEP, 40.4, BH)}  # area, z in alto, z in basso, dislivello
+STAIRS = {'belvedere': (box(188, -13.4, 192, TERRACE), TERRACE, -13.4, HI), 'lungocanale': (box(137.2, 30, QUAY, 38.4), 30, 38.4, HI), 'parco': (box(-11.2, 40.4, -8.1, STEP), STEP, 40.4, BH)}  # area, z in alto, z in basso, dislivello
 LANDING = box(137.2, 28.3, QUAY, 30)
 # baia: coste irregolari e un molo di traverso
 SHORE_W = [(59, -62), (61, -50), (67, -41), (77, -33), (81, -23), (79, -13), (73, -4), (69, 6), (70, 15), (72, 28), (75, 38), (74.4, 48.5)]
@@ -551,7 +551,7 @@ def ground():
     for a, c, b, d in ((-3.33, -13, 3.33, 13), (-4.9, 13, 4.9, 17.4), (-4.9, -25.4, 4.9, -13)):
         lay(M, box(a, c, b, d), lambda x, z: .012, 'Cobble')
     lay(M, box(-2.6, -39.6, 2.6, -34.6), lambda x, z: g + .02, 'Soil')
-    gate = [box(-12.6, STEP - 1, -9.4, STEP + 1), STAIRS['parco'][0].buffer(-.02)]
+    gate = [box(-11.2, STEP - 1, -8.1, STEP + 1), STAIRS['parco'][0].buffer(-.02)]
     walls(M, [q for q in LOTS if q[0].bounds[0] < 60], gate)
     flight(M, *STAIRS['parco']); piers(M)
     paint(M, ('EA', 'AC', 'ED', 'DC', 'DF', 'EF', 'FG', 'CG', 'CH', 'GT'), lambda x, z: x > 70)
