@@ -1459,44 +1459,6 @@ def Door():
 
 # ---------------------------------------------------------------- interni
 @prop
-def Washer():
-    """Lavatrice a gettoni con oblo' trasparente: dentro si vede girare il bucato."""
-    M = Mesh('Washer')
-    n = 32
-    # fronte forato attorno all'oblo'
-    M.box((0, .48, .1), (.74, .96, .52), 'White', .04)
-    ring_ = [(.24 * m.cos(i * TAU / n), .47 + .24 * m.sin(i * TAU / n)) for i in range(n)]
-    sq = [(max(-.37, min(.37, .62 * m.cos(i * TAU / n))), max(.0, min(.96, .47 + .62 * m.sin(i * TAU / n)))) for i in range(n)]
-    v = [(x, y, -.36) for x, y in ring_] + [(x, y, -.36) for x, y in sq] + [(x, y, -.16) for x, y in ring_] + [(x, y, -.16) for x, y in sq]
-    f = []
-    for i in range(n):
-        k = (i + 1) % n
-        f += [(i, k, n + k, n + i), (2 * n + i, 2 * n + k, k, i), (n + i, n + k, 3 * n + k, 3 * n + i)]
-    M.add(v, [q[::-1] for q in f], 'White', False, orient=False); M.add(v, f, 'White', False, orient=False)
-    M.cyl((0, .47, -.17), (0, .47, -.162), .25, 'Iron', n=28)
-    M.tube([(.25 * m.cos(a), .47 + .25 * m.sin(a), -.375) for a in np.linspace(0, TAU, 33)], .034, 'Chrome', 12)
-    M.cyl((0, .47, -.375), (0, .47, -.37), .23, 'Pane', n=30)
-    M.box((.27, .47, -.405), (.04, .13, .03), 'Chrome', .012)
-    M.box((0, 1.06, .16), (.74, .24, .36), 'Steel', .05)
-    M.box((-.16, 1.08, -.024), (.26, .1, .012), 'Screen'); M.cyl((.1, 1.08, -.03), (.1, 1.08, -.05), .035, 'Black', n=16)
-    for i in range(2):
-        M.cyl((.2 + i * .09, 1.08, -.02), (.2 + i * .09, 1.08, -.04), .024, 'Red' if i else 'Green', n=14)
-    M.box((.25, .85, -.37), (.15, .14, .03), 'Gold', .012); M.box((.25, .87, -.39), (.05, .012, .01), 'Black')
-    M.solid((0, .48, 0), (.74, 1.1, .74))
-    return M
-
-
-@prop
-def Drum():
-    """Bucato dentro l'oblo': perno al centro, gira attorno a z."""
-    M = Mesh('Drum')
-    for i, c in enumerate(['FabricRed', 'FabricCream', 'FabricBlue', 'White', 'FabricGreen', 'FabricRed', 'FabricBlue']):
-        a, q = i * 2.3, .05 + .02 * i
-        M.ball((q * m.cos(a), q * m.sin(a) - .02, .04 * m.sin(i * 1.7)), (.085, .06, .06), c, 14, 9, .22, i)
-    return M
-
-
-@prop
 def LaundryBench():
     M = Mesh('LaundryBench')
     M.box((0, .45, 0), (1.8, .07, .42), 'Wood', .02)
@@ -1557,40 +1519,6 @@ def Counter():
     for i in range(5):
         M.cyl((-1.0 + .02 * m.cos(i * 1.3), 1.08, .05 + .02 * m.sin(i * 1.3)), (-1.0 + .05 * m.cos(i * 1.3), 1.27, .05 + .05 * m.sin(i * 1.3)), .007, ['Red', 'Blue', 'Yellow'][i % 3], n=7)
     M.solid((0, .5, 0), (2.44, 1, .6))
-    return M
-
-
-@prop
-def Shelf():
-    """Gondola da negozio: fianchi curvi, ripiani con bordo, merci in file ordinate."""
-    M = Mesh('Shelf')
-    r = random.Random(4)
-    M.box((0, .92, 0), (1.96, 1.72, .05), 'Cream', .01); M.prism(rounded(-1.02, -.37, 1.02, .37, .06, 4), 0, .1, 'Black')
-    side = [(-.36, .06), (.36, .06), (.36, 1.2), (.3, 1.55), (.14, 1.84), (-.14, 1.84), (-.3, 1.55), (-.36, 1.2)]
-    for s in (-1, 1):
-        M.prism(side, s * 1.0 - .022, s * 1.0 + .022, 'WoodPale', 'x')
-    for k in range(4):
-        y, dp = .13 + k * .44, (.68, .68, .66, .52)[k]
-        M.box((0, y, 0), (1.95, .03, dp), 'WoodPale', .01)
-        for q in (-1, 1):
-            M.box((0, y + .012, q * dp / 2), (1.95, .05, .014), 'Cream'); goods(M, r, -.93, .93, y + .016, q * dp * .3, .2, .34 if k < 3 else .27, q)
-    M.solid((0, .9, 0), (2, 1.8, .7))
-    return M
-
-
-@prop
-def Fridge():
-    M = Mesh('Fridge')
-    M.box((0, 1, .02), (1.3, 2, .7), 'Red', .05, solid=True)
-    M.box((0, .98, -.33), (1.16, 1.6, .06), 'Black')
-    r = random.Random(8)
-    for k in range(4):
-        for i in range(9):
-            M.lathe((-.5 + i * .125, .28 + k * .38, -.37), [(.045, 0), (.045, .17), (.018, .24), (.018, .28)], ['Green', 'Orange', 'Yellow', 'Blue', 'Red'][(i // 3 + k) % 5], 8)
-        M.box((0, .27 + k * .38, -.37), (1.14, .02, .12), 'Chrome')
-    M.box((0, 1.88, -.34), (1.2, .18, .04), 'Bulb', .01)
-    for s in (-1, 1):
-        M.box((s * .6, 1, -.45), (.05, 1.7, .04), 'Chrome', .01)
     return M
 
 
@@ -1848,51 +1776,6 @@ def RouletteTable():
         stool(M, -.5 + i * .5, -1.05)
     M.box((1.3, .96, .5), (.5, .05, .16), 'Gold', .01)
     M.solid((0, .5, 0), (3.4, 1, 1.5))
-    return M
-
-
-@prop
-def Bar():
-    """Bancone: fronte a doghe tonde con testate curve, piano in marmo, poggiapiedi, bottigliera ad arco."""
-    M = Mesh('Bar')
-    M.prism(rounded(-1.95, -.3, 1.95, .34, .24, 7), 0, .12, 'Black'); M.prism(rounded(-2.02, -.37, 2.02, .36, .3, 9), .12, 1.02, 'WoodDark')
-    for i in range(29):
-        M.cyl((-1.72 + i * .123, .16, -.37), (-1.72 + i * .123, .97, -.37), .032, 'Wood', n=12)
-    M.prism(rounded(-2.12, -.48, 2.12, .42, .38, 10), 1.02, 1.085, 'Marble')
-    M.tube([(-2.05, .2, -.1), (-2.0, .2, -.36), (-1.8, .2, -.52), (1.8, .2, -.52), (2.0, .2, -.36), (2.05, .2, -.1)], .026, 'Gold', 12)
-    for x in (-1.5, -.5, .5, 1.5):
-        M.cyl((x, .2, -.52), (x, .2, -.37), .016, 'Gold', n=9)
-    # bottigliera con cornice ad arco e specchio
-    M.prism(arch(0, 0, 4.0, 2.62, 18, .42), 1.42, 1.68, 'WoodDark', 'z'); M.prism(arch(0, .98, 3.72, 1.52, 18, .34), 1.4, 1.425, 'Steel', 'z')
-    M.box((0, .46, 1.34), (3.9, .92, .34), 'WoodDark', .03); M.box((0, .94, 1.32), (3.98, .05, .42), 'Marble', .015)
-    for i in range(5):
-        M.box((-1.52 + i * .76, .46, 1.16), (.68, .76, .03), 'Wood', .02); M.ball((-1.52 + i * .76 + .26, .5, 1.13), .022, 'Gold', 10, 7)
-    r = random.Random(2)
-    for k in range(3):
-        y = .97 + k * .42
-        if k:
-            M.box((0, y - .02, 1.26), (3.6 - .2 * (k == 2), .035, .24), 'Wood', .012)
-        x = -1.68 + .1 * (k == 2)
-        while x < 1.66 - .1 * (k == 2):
-            c, h, w = r.choice(['Green', 'Orange', 'Red', 'Glass', 'Yellow', 'Cream']), r.uniform(.24, .33), r.uniform(.038, .05)
-            for _ in range(3):
-                if x < 1.68 - .1 * (k == 2):
-                    M.lathe((x, y, 1.25), [(w * .9, 0), (w, .012), (w, h * .54), (w * .34, h * .74), (w * .34, h * .96), (w * .42, h)], c, 9); M.lathe((x, y + h * .14, 1.25), [(w * 1.03, 0), (w * 1.03, h * .24)], 'Cream', 9)
-                x += .118
-            x += .04
-    M.tube([(-1.86, 1.0, 1.385), (-1.86, 2.13, 1.385)] + [(-1.86 * m.cos(a), 2.13 + .36 * m.sin(a), 1.385) for a in np.linspace(.1, m.pi - .1, 21)] + [(1.86, 2.13, 1.385), (1.86, 1.0, 1.385)], .022, 'NeonGold', 9)
-    # macchina del caffe' cromata
-    with M.at(-1.25, 1.085, .06):
-        M.soft((0, .2, .02), (.74, .4, .42), 'Chrome', .3); M.soft((0, .43, .02), (.6, .06, .34), 'Red', .3); M.box((0, .03, -.2), (.6, .04, .2), 'Black', .012)
-        for s in (-1, 1):
-            M.cyl((s * .17, .2, -.2), (s * .17, .2, -.27), .04, 'Black', n=16); M.tube([(s * .17, .19, -.27), (s * .17, .18, -.4)], .016, 'WoodDark', 9)
-        for i in range(5):
-            M.lathe((-.22 + i * .11, .46, .02), [(.028, 0), (.042, .06), (.043, .065)], 'White', 12)
-    for i in range(3):
-        M.lathe((.45 + i * .3, 1.085, -.15), [(.062, 0), (.066, .008), (.03, .012)], 'White', 18); M.lathe((.45 + i * .3, 1.095, -.15), [(.026, 0), (.04, .05), (.041, .056)], 'White', 16)
-        stool(M, -1 + i * 1, -.86)
-    M.solid((0, .6, 0), (4.1, 1.2, .8))
-    M.solid((0, 1.1, 1.5), (4, 2.2, .4))
     return M
 
 
@@ -3692,20 +3575,6 @@ def Rug():
 
 
 @prop
-def WallShelf():
-    M = Mesh('WallShelf')
-    for s in (-.7, .7):
-        M.box((s, .42, .05), (.05, 1.3, .14), 'WoodDark', .01)
-    r = random.Random(6)
-    for y in (0, .5, 1.0):
-        M.box((0, y, -.16), (1.7, .045, .32), 'Wood', .015); M.tube([(-.84, y + .07, -.3), (.84, y + .07, -.3)], .008, 'Gold', 8)
-        for s in (-.7, .7):
-            M.tube([(s, y - .02, -.27), (s, y - .1, -.2), (s, y - .19, -.06), (s, y - .21, -.012)], .014, 'Iron', 8); M.cyl((s, y - .24, -.012), (s, y - .0, -.012), .014, 'Iron', n=8)
-        goods(M, r, -.78, .78, y + .024, -.15, .2, .34)
-    return M
-
-
-@prop
 def PlantPot():
     M = Mesh('PlantPot')
     M.lathe((0, 0, 0), [(.2, 0), (.28, .42), (.3, .46), (.27, .5), (.24, .46)], 'RoofTile', 24); M.cyl((0, .4, 0), (0, .46, 0), .25, 'Soil', n=20)
@@ -3790,19 +3659,6 @@ def ShoeWall():
                 x = -.85 + i * .34 + s; c = ['White', 'Red', 'Black', 'Leather', 'Blue', 'Yellow'][(i + j) % 6]
                 M.loft([[(x + .046 * w * m.cos(a), y + .018 + h, -.17 + .12 * w * m.sin(a)) for a in [q * TAU / 12 for q in range(12)]] for h, w in ((0, 1), (.025, 1.04), (.07, .82), (.09, .5))], c)
     M.solid((0, 1.1, -.08), (2.2, 2.1, .4))
-    return M
-
-
-@prop
-def Vending():
-    M = Mesh('Vending')
-    M.box((0, .95, 0), (1, 1.9, .75), 'Red', .05); M.box((-.12, 1.1, -.38), (.66, 1.3, .03), 'Black', .02)
-    for j in range(5):
-        for i in range(5):
-            M.cyl((-.37 + i * .125, .55 + j * .25, -.42), (-.37 + i * .125, .72 + j * .25, -.42), .042, ['Teal', 'Orange', 'Green', 'Yellow', 'Purple'][(i + j) % 5], n=12)
-        M.box((-.12, .54 + j * .25, -.41), (.64, .02, .08), 'Steel')
-    M.box((.35, 1.25, -.39), (.16, .3, .03), 'Screen', .01); M.box((-.12, .27, -.39), (.6, .2, .04), 'Black', .02); M.text('BIBITE', (0, 1.8, -.385), .16, 'White', .01)
-    M.solid((0, .95, 0), (1, 1.9, .75))
     return M
 
 
@@ -3972,16 +3828,6 @@ def BreadShelf():
                 else:
                     M.ball((-.72 + i * .29, .1, -.0), (.07, .06, .21), 'WoodPale' if i % 2 else 'Orange', 14, 9)
     M.solid((0, .95, 0), (1.86, 1.9, .5))
-    return M
-
-
-@prop
-def GumStand():
-    M = Mesh('GumStand')
-    M.lathe((0, 0, 0), [(.18, 0), (.16, .05), (.04, .08), (.04, .75), (.15, .8), (.16, 1.0)], 'Red', 18); M.ball((0, 1.2, 0), .22, 'Glass', 20, 14); M.lathe((0, 1.38, 0), [(.16, 0), (.15, .06), (.04, .1)], 'Red', 18)
-    for i in range(26):
-        a = i * 2.4; y = -.8 + 1.5 * i / 26; q = m.sqrt(max(0, 1 - y * y)); M.ball((.2 * q * m.cos(a), 1.2 + .2 * y, .2 * q * m.sin(a)), .035, ['Yellow', 'Red', 'Blue', 'Green', 'White'][i % 5], 9, 6)
-    M.solid((0, .7, 0), (.4, 1.4, .4))
     return M
 
 
@@ -4990,3 +4836,4 @@ def Splash():
 
 import wonders  # noqa: E402  luoghi da scoprire e cose dei cortili: si registrano da soli in ALL
 import angoli  # noqa: E402  un pezzo diverso a ogni angolo
+import negozi  # noqa: E402  prodotti con una marca, rifatti sulle tavole disegnate

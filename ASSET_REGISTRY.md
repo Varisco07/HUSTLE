@@ -89,3 +89,6 @@ Generati da angoli.py: Bancomat, Racchetta, Pallina, Pallone, Direzione, Orologi
 
 ## 0.22
 Nuovi: CinemaStella, Insegne, Bocciofila, Serra, BarcaSecca, Skatepark, Mongolfiera, Domino, Tram, Aereo, Giostra, Osservatorio, Labirinto, Faro, Pollaio, Grigliata, Piscinetta, PingPong, Mattoni, Amaca, Nani. Rifatti: CasinoRoyal, Pole. Tutto originale.
+
+## 0.27
+Generati da negozi.py: Vending, Fridge, Bar, Shelf, WallShelf, Washer, Drum, GumStand. Grafiche dalle tavole dell'autore (create con ChatGPT) in Tools/Blender/Generators/city/etichette. Nuovi materiali: Etichette, Crema, Corallo, Petrolio, Noce, Graniglia, vetri colorati.

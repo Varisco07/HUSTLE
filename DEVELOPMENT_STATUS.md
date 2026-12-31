@@ -1,3 +1,11 @@
+# HUSTLE 0.27 | Oggetti con una marca
+- Metodo | L'autore approva un disegno e la tavola piatta delle etichette; negozi.py ricostruisce l'oggetto, etichette.py mette le tavole in una texture sola (Tex/Etichette) e ritaglia ogni grafica sul suo bordo.
+- Rifatti | Distributore, frigo, bancone con bottigliera, scaffale a due facce, mensole a muro, lavatrice (il bucato gira ancora: Drum a .59 da terra), distributore di palline.
+- Marche della città | Bibite: Spicchio, Lano, Brio, Moro, Onda, Cili, Latte. Bar: Colle, Erbe, Vetta, Sera, Radice, Olmo, Alba, Vela. Spesa: Grano, Biscotti, Rosso, Tosto, Ulivo, Lindo.
+- Prezzi | Bucato a $4 come scritto sulla lavatrice (prima $2).
+- In arrivo | Farmacia (etichette già in etichette/farmacia.webp, manca il disegno), bancomat, benzinaio.
+- **Da provare in Unity:** leggibilità delle etichette da vicino, schiuma e panni nell'oblò, passaggio accanto alle palline (ora più larghe).
+
 # HUSTLE 0.26 | Bordi della mappa composti
 - Bordi | plan.py, YARDS: undici zone scritte a mano (giardinetti, orti, campo sportivo, stenditoi, merenda sul lago...) al posto del riempimento casuale di backs(). Ogni pezzo deve stare in piano, sul prato e fuori dalla roccia (FOOT_), altrimenti la generazione lo elenca come SENZA POSTO.
 - Verde | terrain.py, RING: prato continuo dal retro delle case al monte, solo fuori dall'anello di strade. Fila di alberi ai piedi del monte. Cespugli solo sul prato.
