@@ -1,5 +1,5 @@
 # HUSTLE 0.24 | Decisioni prese con l'autore del gioco
-Si comincia a modificare solo quando lo dice lui.
+Via libera ricevuto: prima i bug, poi il laboratorio.
 
 ## Da correggere
 - La moto entra nei locali. Moto, auto e skate restano fuori.
@@ -26,7 +26,12 @@ Si comincia a modificare solo quando lo dice lui.
 - Tutorial interattivo: non una frase, si mostra nel gioco. Freccia sopra la cosa da usare, come per il letto; la freccia passa al passo dopo quando l'hai fatto. Si può saltare dalle impostazioni.
 - La gente ti cerca: chat sul telefono con richieste a orario; se salti perdi solo fiducia. L'autore vuole qualcosa da vendere e portare di persona.
 
-## Da decidere
-- Che cosa si vende e che cosa chiedono i clienti in chat.
-- Due copie della stessa partita online giocate separatamente: quale vale.
-- Proposte aggiuntive in discussione.
+## Laboratorio nella grotta (approvato)
+- Si vendono dadi pesati, mazzi segnati, gratta e vinci falsi. Prima i tre bicchieri, poi la produzione come seconda entrata, poi lavanderia e slot.
+- Si sblocca un po' alla volta: macchinari da comprare, uno per prodotto. All'inizio si produce a mano, poi 2 o 3 operai.
+- Materiale: dal Robivecchi di persona, oppure ordinato dal telefono: arriva un furgoncino che lascia le casse fuori dalla grotta.
+- Clienti in chat: numeri presi giocando ai bicchieri, richieste a orario, si accetta, si tratta o si rifiuta. Consegna di persona.
+- Automazione: un operaio ai dadi, uno alle carte, uno o due corrieri con lo skateboard, veloci come il giocatore. Chat di gruppo con la squadra.
+- Qualcuno userà la merce nel casinò dei giocatori: un bravo croupier se ne accorge.
+- Online: se un amico ha già aperto la partita, avviso "c'è già qualcuno, vuoi entrare nel suo gruppo?".
+- Dopo: Barone che reagisce, serate speciali, clienti fissi con una storia, barare in due, ritmo di 8-10 ore.
