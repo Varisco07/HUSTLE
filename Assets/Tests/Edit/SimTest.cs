@@ -127,6 +127,14 @@ public class SimTest {
   Assert.AreEqual(Tale.Notes.Length,s.Done("note"));Assert.IsFalse(s.Execute("end 1"),"la storia non è finita");Assert.IsTrue(s.Execute("ledger"));Assert.IsFalse(s.Execute("ledger"));
   var t=new Sim(3);Assert.IsTrue(t.Load(Ended(s)));Assert.AreEqual(1,t.Done("ledger"));Assert.IsTrue(t.Execute("end 3"));Assert.IsFalse(t.Execute("end 2"));Assert.AreEqual(3,t.Done("end"));
   var u=new Sim(4);u.Load(Ended(new Sim(4)));Assert.IsFalse(u.Execute("end 3"),"serve il registro");Assert.IsTrue(u.Execute("end 2"));Assert.Greater(u.Heart,0);}
+ [Test] public void CheatedClientsFightOnce(){
+  var s=Rich(200);Assert.False(s.Execute("fight start"),"nessuno beffato");Assert.False(s.Execute("fight win"));s.Execute("hand -5 1 0");float h=s.Heat;Assert.True(s.Execute("fight start"));Assert.Less(s.Heat,h);Assert.False(s.Execute("fight start"));
+  int c=s.Cash;Assert.True(s.Execute("fight win"));Assert.That(s.Cash-c,Is.InRange(6,20));Assert.False(s.Execute("fight win"));s.Execute("hand -5 1 1");Assert.False(s.Execute("fight start"),"in borghese chiama i colleghi");h=s.Heat;Assert.True(s.Execute("fight bully"));Assert.Greater(s.Heat,h);
+ }
+ [Test] public void HealthNumbersMakeSense(){
+  Assert.AreEqual(100,Vigor.Heal("kit"));foreach(var f in Sim.Food){Assert.Greater(Vigor.Heal(f),0,f);Assert.Less(Vigor.Heal(f),50,f);}for(int r=0;r<20;r++){Assert.Less(Vigor.Taken(r,true,false),Vigor.Taken(r,false,false));Assert.AreEqual(0,Vigor.Taken(r,false,true));}
+  int hits=0,life=Vigor.Stamina(1);for(int i=0;life>0;i++,hits++)life-=Vigor.Punch(i,i);Assert.That(hits,Is.InRange(3,8));Assert.That(Vigor.Stamina(1.4f),Is.GreaterThan(Vigor.Stamina(.7f)));
+ }
  [Test] public void StreetEncountersPayAndAreLimited(){var s=new Sim(6);Assert.IsFalse(s.Execute("street gift"),"nessuno vi conosce");int c=s.Cash;Assert.IsTrue(s.Execute("street thief"));Assert.Greater(s.Cash,c);Assert.AreEqual(1,s.Heart);for(int i=0;i<7;i++)Assert.IsTrue(s.Execute("street guide"));Assert.IsFalse(s.Execute("street guide"));Assert.IsFalse(s.Execute("street altro"));}
  [Test] public void EveryChoiceIsWritten(){var ids=new System.Collections.Generic.HashSet<string>();foreach(var d in Fate.Dilemmas){Assert.IsTrue(ids.Add(d.Id),d.Id);Assert.Less(d.Text.Length,230,d.Id);var s=new Sim(1);s.Execute("win 5000");Assert.IsNotEmpty(d.Left(s,new System.Random(1)));Assert.IsNotEmpty(d.Right(s,new System.Random(1)));}foreach(var k in Fate.Souls.Keys)Assert.IsTrue(ids.Contains(k),k);}
  [Test] public void PeopleAreMetOnce(){var s=new Sim(1);Assert.True(s.Execute("meet rosa"));Assert.False(s.Execute("meet rosa"));Assert.False(s.Execute("meet nessuno"));}
@@ -158,7 +166,7 @@ public class SimTest {
  [Test] public void TrophiesUnlockOnce(){var s=new Sim(2);Assert.Null(s.Unlock());s.Execute("can");Assert.AreEqual("Il primo dollaro",s.Unlock());Assert.Null(s.Unlock());Assert.AreEqual(Fate.Trophies.Length,Fate.Trophies.Select(q=>q.Name).Distinct().Count());}
  [Test] public void CoffeeAndHospital(){
   var s=Rich(100);s.Execute("hand 1 1 0");float h=s.Heat;Assert.False(s.Execute("drink"));Assert.True(s.Execute("buy coffee"));Assert.True(s.Execute("drink"));Assert.Less(s.Heat,h);Assert.AreEqual(0,s.Held("coffee"));
-  int c=s.Cash;s.Execute("hurt");Assert.That(c-s.Cash,Is.InRange(1,15));
+  int c=s.Cash;s.Execute("ko");Assert.AreEqual(Vigor.Bill(c),c-s.Cash);Assert.AreEqual(10,Vigor.Bill(40));Assert.AreEqual(4,Vigor.Bill(4));Assert.AreEqual(2500,Vigor.Bill(900000));
  }
  [Test] public void CrowdBetsAreCovered(){
   var r=new Random(3);double bank=0;

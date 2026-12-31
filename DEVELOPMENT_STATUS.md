@@ -1,3 +1,14 @@
+# HUSTLE 0.21 | Mani in tasca, o in faccia
+- Vita | Vigor.cs (numeri puri) e Boxe.cs. Personale, non condivisa: PlayerPrefs `vita`. Barra piccola in basso (Screens.Life). Cibi, medikit (`mend`, fino a tre) e sonno curano.
+- Pugni | Sinistro colpisce, destro para, Ctrl schiva. Motion.Throw e Motion.Punch: carica, scatto, ritorno; piedi piantati, anca e busto ruotano. Mani Fore/Semi/Fist in folk.py. In prima persona Town.FistPose.
+- Clienti beffati | Street.rage: chi scopre il trucco può venire alle mani (Town.Offend). Comandi `fight start|win|bully|law`.
+- Amici | Coop: messaggi J (gesto) e F (colpo). L'host controlla distanza e ritmo. Dieci danni, tre in guardia.
+- Al tappeto o arrestati | Town.Floored, Faint: buio e risveglio di soprassalto nel letto. `ko` toglie il 10% (da 10 a 2500 dollari); chi viene preso in una rapina paga la multa.
+- Negozi chiusi | Crowd.shopAt: chi passeggia non entra più nei locali, chi è dentro alla chiusura esce. Le porte si aprono sempre a chi è dentro (City.Indoors).
+- Interfaccia | Il sospetto è una guardia che dorme, sbircia, fissa (face_mood0-4). Davanti a una porta chiusa compare una sola scritta E.
+- Erba | plan.meadows guarda il terreno vero dall'alto prima di seminare. weeds.py controlla.
+- **Da provare in Unity:** tutto quanto sopra, soprattutto pugni fra amici in rete e arresto.
+
 # HUSTLE 0.20 | Piedi per terra
 - Personalizzazione | Screens.Wardrobe rifatta: niente pannello con la griglia di faccine, una giostra per ogni cosa con la scelta grande al centro (frecce, rotella, clic). Sezioni: Viso, Testa, Vestiti, Scarpe, Dettagli.
 - Colori | Look.Ordered: pelle dalla più chiara alla più scura, capelli dal bianco al nero, stoffe per sfumatura. Cambia solo l'ordine a schermo, non gli indici salvati.

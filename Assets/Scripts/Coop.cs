@@ -42,7 +42,7 @@ public sealed class Wire:Link {
 }
 /// <summary>Comandi che un ospite può inviare all'host. Le vincite restano limitate.</summary>
 public static class Guard {
- static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","move","rob","fence","talent","dare","choose","job","taxi","turf","drink","hurt","claim","side","bribe","sleep","venue","back","fit","style","open","raid","bounce","deal","name","order","pack","set","load","unload","see","bus","use","eat","meet","debt","street","note","cone","ledger","breach","grab","alarm","flee"};
+ static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","move","rob","fence","talent","dare","choose","job","taxi","turf","drink","bump","ko","mend","fight","claim","side","bribe","sleep","venue","back","fit","style","open","raid","bounce","deal","name","order","pack","set","load","unload","see","bus","use","eat","meet","debt","street","note","cone","ledger","breach","grab","alarm","flee"};
  public static bool Allow(string line){
   if(string.IsNullOrEmpty(line)||line.Length>64)return false;var a=line.Split(' ');if(!known.Contains(a[0]))return false;
   if(a[0]=="win"||a[0]=="hand"||a[0]=="bet"||a[0]=="deal")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>=(a[0]=="hand"?-Punters.Limit:-19999)&&v<=(a[0]=="hand"?Punters.Limit:a[0]=="deal"?4000:30000);
@@ -87,6 +87,21 @@ public class Coop:MonoBehaviour {
   listener?.Stop();listener=null;Hosting=false;steam?.Quit();foreach(var w in wires)w.Dispose();wires.Clear();host?.Dispose();host=null;Ready=false;Desks=1;Desk=0;foreach(var g in ghosts.Values){if(g.prop)Destroy(g.prop);if(g.body)Destroy(g.body.gameObject);if(g.car!=null)Destroy(g.car.root.gameObject);}ghosts.Clear();
  }
  void OnDestroy(){Stop();steam?.Dispose();}
+ /// <summary>Gesto e colpo fra amici: passano dall'host, che controlla distanza e ritmo.</summary>
+ public void Swing(int hand,int kind){if(!Online)return;string l="J;"+(host!=null?me:0)+";"+hand+";"+kind;if(host!=null)host.Send(l);else foreach(var w in wires)if(w.Greeted)w.Send(l);}
+ public bool Punch(Vector3 from,Vector3 view,float reach,out Vector3 at){
+  at=default;int best=-1;foreach(var q in ghosts){var g=q.Value;if(!g.body||g.car!=null)continue;var d=g.body.transform.position-from;if(Mathf.Abs(d.y)>1.1f)continue;d.y=0;float m=d.magnitude;if(m>=reach||m>.35f&&Vector3.Dot(view,d/m)<.68f)continue;reach=m;best=q.Key;at=g.body.transform.position;}
+  if(best<0)return false;string l="F;"+best+";"+F(view.x)+";"+F(view.z);if(host!=null)host.Send(l);else Strike(0,l.Split(';'));return true;
+ }
+ readonly Dictionary<int,float> lastHit=new Dictionary<int,float>();
+ /// <summary>Solo sull'host: il pugno di from arriva a chi è davvero lì vicino, dieci danni e non più di quattro al secondo.</summary>
+ void Strike(int from,string[] a){
+  if(a.Length<4||!int.TryParse(a[1],out int to)||to==from||lastHit.TryGetValue(from,out float t)&&Time.unscaledTime-t<.22f)return;
+  Vector3? Where(int id)=>id==0?town.BodyAt:ghosts.TryGetValue(id,out var g)?g.goal:(Vector3?)null;var p=Where(from);var q=Where(to);if(p==null||q==null||(p.Value-q.Value).sqrMagnitude>9)return;lastHit[from]=Time.unscaledTime;
+  string l="F;"+from+";"+a[2]+";"+a[3];if(to==0)Hurt(l.Split(';'));else foreach(var w in wires)if(w.Id==to&&w.Greeted)w.Send(l);
+ }
+ void Hurt(string[] a){if(a.Length<4)return;float N(string s)=>float.TryParse(s,NumberStyles.Float,CultureInfo.InvariantCulture,out float v)&&!float.IsNaN(v)?Mathf.Clamp(v,-1,1):0;town.Punched(new Vector3(N(a[2]),0,N(a[3])));}
+ void Gesture(string[] a){if(a.Length>3&&int.TryParse(a[1],out int id)&&int.TryParse(a[2],out int h)&&int.TryParse(a[3],out int k)&&ghosts.TryGetValue(id,out var g)&&g.body)g.body.move.Throw(Mathf.Clamp(h,0,1),Mathf.Clamp(k,0,2),.03f);}
  public void Command(string c)=>host?.Send("C;"+c);
  public void Announce(string s){foreach(var w in wires)if(w.Greeted)w.Send("N;"+s);}
  public void Positions(List<Vector3> list){foreach(var g in ghosts.Values)if(g.body)list.Add(g.body.transform.position);}
@@ -107,7 +122,7 @@ public class Coop:MonoBehaviour {
   if(Traffic.Known(mode)){g.car=Traffic.Dress(town.city,mode,transform,"CarB");g.car.root.SetPositionAndRotation(g.goal,Quaternion.Euler(0,g.yaw,0));}
   if(!g.body)return;string act=mode.Split(':')[0],thing=mode.Contains(':')?mode.Substring(mode.IndexOf(':')+1):"";var b=g.body;b.pose=Motion.Pose.Stand;b.phoning=act=="=phone";b.eating=act=="=eat"?.85f:0;b.low=act=="=low";b.move.push=0;b.Hold(null);
   if(g.car!=null)Traffic.Settle(b,mode);
-  else switch(act){case "=sit":b.pose=Motion.Pose.Sit;b.move.seat=.46f;break;case "=lounge":b.pose=Motion.Pose.Lounge;b.move.seat=.4f;break;case "=stool":b.pose=Motion.Pose.Stool;break;case "=lie":b.pose=Motion.Pose.Lie;b.move.seat=thing=="66"?.66f:.24f;break;case "=use":b.pose=Motion.Pose.Use;break;case "=carton":b.pose=Motion.Pose.Use;g.prop=town.city.Spawn("Cartone",transform,g.goal+Vector3.forward*1.1f,0);break;case "=deal":b.pose=Motion.Pose.Deal;break;case "=phone":b.Hold(town.city.Spawn("Food_telefono",transform,Vector3.zero,0,.09f));break;case "=eat":if(Sim.Food.Contains(thing))b.Hold(town.city.Spawn("Food_"+thing,transform,Vector3.zero,0,HandPair.Ways.TryGetValue(thing,out var w)?w.size*.9f:.07f));break;}
+  else switch(act){case "=box":case "=guard":b.pose=Motion.Pose.Box;b.move.cover=act=="=guard";break;case "=sit":b.pose=Motion.Pose.Sit;b.move.seat=.46f;break;case "=lounge":b.pose=Motion.Pose.Lounge;b.move.seat=.4f;break;case "=stool":b.pose=Motion.Pose.Stool;break;case "=lie":b.pose=Motion.Pose.Lie;b.move.seat=thing=="66"?.66f:.24f;break;case "=use":b.pose=Motion.Pose.Use;break;case "=carton":b.pose=Motion.Pose.Use;g.prop=town.city.Spawn("Cartone",transform,g.goal+Vector3.forward*1.1f,0);break;case "=deal":b.pose=Motion.Pose.Deal;break;case "=phone":b.Hold(town.city.Spawn("Food_telefono",transform,Vector3.zero,0,.09f));break;case "=eat":if(Sim.Food.Contains(thing))b.Hold(town.city.Spawn("Food_"+thing,transform,Vector3.zero,0,HandPair.Ways.TryGetValue(thing,out var w)?w.size*.9f:.07f));break;}
  }
  void Update(){
   if(town==null)return;steam?.Tick();if(steam!=null&&!steam.On&&town.Lobbying&&!Online&&(knock-=Time.unscaledDeltaTime)<0){knock=3;Wake();}
@@ -121,6 +136,8 @@ public class Coop:MonoBehaviour {
      if(a[0]=="H"&&!w.Greeted){w.Greeted=true;w.Name=a.Length>1&&a[1].Length>0?a[1].Substring(0,Math.Min(14,a[1].Length)):"Socio";w.Send("W;"+w.Id);w.Send("S;"+town.sim.Save());town.Tell(w.Name+" si è unito alla banda");Seats();}
      else if(!w.Greeted)continue;
      else if(a[0]=="C"&&a.Length>1){if(Guard.Allow(a[1])){town.Send(a[1]);state=0;}}
+     else if(a[0]=="F")Strike(w.Id,a);
+     else if(a[0]=="J"&&a.Length>3){a[1]=w.Id.ToString();Gesture(a);string line=string.Join(";",a);foreach(var o in wires)if(o!=w&&o.Greeted)o.Send(line);}
      else if(a[0]=="P"&&a.Length>7){a[1]=w.Id.ToString();Place(a);string line=string.Join(";",a);foreach(var o in wires)if(o!=w&&o.Greeted)o.Send(line);}
     }
     if(w.Closed){wires.RemoveAt(i);if(ghosts.TryGetValue(w.Id,out var g)){if(g.prop)Destroy(g.prop);if(g.body)Destroy(g.body.gameObject);if(g.car!=null)Destroy(g.car.root.gameObject);ghosts.Remove(w.Id);}if(w.Greeted)town.Tell(w.Name+" ha lasciato la città");Seats();}
@@ -132,7 +149,7 @@ public class Coop:MonoBehaviour {
     if(a[0]=="W"){int.TryParse(a[1],out me);}
     else if(a[0]=="S"){if(town.sim.Load(a[1])){Ready=true;town.Synced();}}
     else if(a[0]=="N")town.Tell(a[1]);
-    else if(a[0]=="P")Place(l.Split(';'));
+    else if(a[0]=="P")Place(l.Split(';'));else if(a[0]=="F")Hurt(l.Split(';'));else if(a[0]=="J")Gesture(l.Split(';'));
     else if(a[0]=="T"){var q=a[1].Split(';');if(q.Length>1&&int.TryParse(q[0],out int n)&&int.TryParse(q[1],out int k)){Desks=n;Desk=k;crew=q.Skip(2).Take(4).ToArray();}}
    }
    if(host.Closed){Stop();Error="Collegamento chiuso";town.Tell("Collegamento con l'host interrotto: la partita continua in locale");}

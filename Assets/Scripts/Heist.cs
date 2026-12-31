@@ -69,14 +69,15 @@ public partial class Town {
   if(torch)torch.enabled=false;float away=(p-new Vector3(mark.x,p.y,mark.z)).magnitude;
   if(chase1>Arrive&&cops.Count==0)for(int i=0;i<2;i++){var c=new GameObject("Volante").AddComponent<Puppet>();var at=new Vector3(mark.x,0,mark.z)+Quaternion.Euler(0,mark.r,0)*new Vector3(i==0?-9:9,0,-4.5f);at.y=City.Ground(at.x,at.z);c.transform.position=at;c.Build(Look.Role("Polizia",new System.Random(i+4)),"Polizia");cops.Add(c);}
   foreach(var c in cops){
+   if(dazed.ContainsKey(c)){c.speed=0;c.move.flinch=1;continue;}c.move.flinch=0;
    var d=(driving?ride.root.position:p)-c.transform.position;d.y=0;float m=d.magnitude;c.speed=5.1f;var q=c.transform.position+d.normalized*Mathf.Min(m,5.1f*dt);q.y=City.Near(q);c.transform.position=q;if(m>.1f)c.transform.rotation=Quaternion.Slerp(c.transform.rotation,Quaternion.LookRotation(d),dt*8);
    if(m<1.25f&&!driving){Finish(false);return;}
   }
   if(away>Far&&!inside)Finish(true);
  }
  void Finish(bool free){
-  int haul=sim.Haul;bool loud=sim.Alarm;string name=mark!=null?mark.title:"";Send("flee "+(free?1:0));
-  if(!free){player.Knock(-player.transform.forward*3);Card(new Frame{kind=2,big="Beccati",small="Refurtiva persa e una multa salata",stars=0});Sound.Play("sconfitta",.8f);}
+  int haul=sim.Haul;bool loud=sim.Alarm;string name=mark!=null?mark.title:"";int cash=sim.Cash;Send("flee "+(free?1:0));
+  if(!free){Floored("Beccati","Refurtiva sequestrata e una multa salata");arrested=true;lostCash=coop.Guest?Mathf.Min(cash,30+(int)(cash*.12f)):cash-sim.Cash;}
   else if(haul>0){int stars=loud?1:noise<.5f?3:2;Card(new Frame{kind=2,big=loud?"Fuga rocambolesca":stars==3?"Colpo pulito":"Colpo riuscito",small=name+"  ·  refurtiva per "+Ui.Money(haul)+"  ·  portala ai pegni",stars=stars});Sound.Play("missione",.8f);target="pawn";}
   Clear();
  }

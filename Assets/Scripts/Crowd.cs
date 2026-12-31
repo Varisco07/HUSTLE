@@ -6,7 +6,7 @@ public class Crowd:MonoBehaviour {
  public class Walker {public Puppet body;public Transform t;public List<int> path=new List<int>();public int step,at,spot=-1;public float wait,side,pace,stuck;public bool inside,clerk,here,lent;public float held,refused,dodge;public int watch=-1;public Vector3 stand;public Layout.Spot post;}
  public readonly List<Walker> people=new List<Walker>();
  City city;Traffic traffic;Sim sim;Transform player;
- List<int>[] near;int[] zone;List<int>[] spotsIn,nodesIn;float herd;
+ Layout.Place[] shopAt;List<int>[] near;int[] zone;List<int>[] spotsIn,nodesIn;float herd;
  bool[] taken;Vector3[] nodes;System.Random random=new System.Random(77);
  public float hurry=1;
  public void Begin(City c,Traffic cars,Transform me,int count){
@@ -18,7 +18,9 @@ public class Crowd:MonoBehaviour {
   zone=new int[nodes.Length];for(int i=0;i<zone.Length;i++)zone[i]=-1;int zones=0;var todo=new Stack<int>();
   for(int i=0;i<nodes.Length;i++){if(zone[i]>=0)continue;todo.Push(i);zone[i]=zones;while(todo.Count>0)foreach(int m in near[todo.Pop()])if(zone[m]<0){zone[m]=zones;todo.Push(m);}zones++;}
   spotsIn=new List<int>[zones];nodesIn=new List<int>[zones];for(int i=0;i<zones;i++){spotsIn[i]=new List<int>();nodesIn[i]=new List<int>();}
-  for(int i=0;i<nodes.Length;i++)if(near[i].Count>1)nodesIn[zone[i]].Add(i);for(int i=0;i<c.plan.spots.Length;i++)spotsIn[zone[c.plan.spots[i].node]].Add(i);
+  // chi passeggia a caso non finisce mai dentro un locale: ci si entra solo con una meta, e solo se è aperto
+  shopAt=new Layout.Place[nodes.Length];for(int i=0;i<nodes.Length;i++)foreach(var p in c.plan.places)if(p.w>0&&City.Indoors(p,nodes[i]))shopAt[i]=p;
+  for(int i=0;i<nodes.Length;i++)if(near[i].Count>1&&shopAt[i]==null)nodesIn[zone[i]].Add(i);for(int i=0;i<c.plan.spots.Length;i++)spotsIn[zone[c.plan.spots[i].node]].Add(i);
   for(int i=0;i<c.plan.spots.Length;i++){
    var s=c.plan.spots[i];if(s.kind!="clerk")continue;taken[i]=true;
    var w=Make(Look.Clerk(s.place,random),nodes[s.node]);
@@ -42,7 +44,7 @@ public class Crowd:MonoBehaviour {
  /// <summary>Fra gli incroci vicini, quello che allontana di più da chi insegue.</summary>
  public int Away(int from,Vector3 hunter){int best=from;float score=-1e9f;foreach(int n in near[from]){float s=(nodes[n]-hunter).magnitude+(float)random.NextDouble()*3-(near[n].Count<2?14:0);if(s>score){score=s;best=n;}}return best;}
  /// <summary>Un punto di marciapiede alla distanza voluta, possibilmente davanti a chi guarda.</summary>
- public int Spot(Vector3 p,Vector3 view,float least,float most){int best=-1;float score=1e9f;view.y=0;for(int i=0;i<nodes.Length;i++){if(near[i].Count<2)continue;var d=nodes[i]-p;if(Mathf.Abs(d.y)>2.5f)continue;d.y=0;float m=d.magnitude;if(m<least||m>most)continue;float s=-Vector3.Dot(d/m,view.normalized)*6+(float)random.NextDouble()*5;if(s<score){score=s;best=i;}}return best;}
+ public int Spot(Vector3 p,Vector3 view,float least,float most){int best=-1;float score=1e9f;view.y=0;for(int i=0;i<nodes.Length;i++){if(near[i].Count<2||shopAt[i]!=null)continue;var d=nodes[i]-p;if(Mathf.Abs(d.y)>2.5f)continue;d.y=0;float m=d.magnitude;if(m<least||m>most)continue;float s=-Vector3.Dot(d/m,view.normalized)*6+(float)random.NextDouble()*5;if(s<score){score=s;best=i;}}return best;}
  /// <summary>Il passante che si ha davanti e a cui si può rivolgere la parola.</summary>
  public Walker Facing(Vector3 p,Vector3 view,float range){
   Walker best=null;view.y=0;view.Normalize();foreach(var w in people){if(w.clerk||w.inside||w.lent||w.watch>=0||w.body.uniform!=""||!w.t.gameObject.activeInHierarchy)continue;var d=w.t.position-p;if(Mathf.Abs(d.y)>1)continue;d.y=0;float m=d.magnitude;if(m<range&&m>.2f&&Vector3.Dot(view,d/m)>.75f){range=m;best=w;}}
@@ -71,7 +73,7 @@ public class Crowd:MonoBehaviour {
  // chi è lontano riappare dietro l'angolo, mai davanti agli occhi
  void Bring(Walker w,Vector3 center){
   int best=-1;float score=99;for(int i=0;i<nodes.Length;i++){
-   if(near[i].Count<2)continue;float d=(nodes[i]-center).magnitude;if(d<13||d>30)continue;var look=nodes[i]-player.position;look.y=0;float q=Mathf.Abs(d-17)+(Vector3.Dot(look.normalized,player.forward)>.35f?14:0)+(float)random.NextDouble()*6;if(q<score){score=q;best=i;}}
+   if(near[i].Count<2||shopAt[i]!=null)continue;float d=(nodes[i]-center).magnitude;if(d<13||d>30)continue;var look=nodes[i]-player.position;look.y=0;float q=Mathf.Abs(d-17)+(Vector3.Dot(look.normalized,player.forward)>.35f?14:0)+(float)random.NextDouble()*6;if(q<score){score=q;best=i;}}
   if(best<0)return;w.at=best;var p=nodes[best];p.y=City.Near(p);w.t.position=p;if(w.inside){w.inside=false;w.body.gameObject.SetActive(true);w.body.Build(Look.Any(random));}w.body.enabled=true;
  }
  public void Disperse(){foreach(var w in people)if(w.watch>=0){w.watch=-1;w.here=false;w.wait=.2f+(float)random.NextDouble()*2.5f;w.path.Clear();w.step=0;}Watching=0;}
@@ -103,8 +105,8 @@ public class Crowd:MonoBehaviour {
   Walker near1=null;float best=64;foreach(var w in people){if(w.clerk||w.inside||!w.t.gameObject.activeSelf)continue;float d=(w.t.position-eye).sqrMagnitude;if(d<best&&d>4){best=d;near1=w;}}
   if(near1!=null)Speak(near1,hurry>1.15f&&random.Next(2)==0?wetTalk[random.Next(wetTalk.Length)]:street[random.Next(street.Length)],3.6f);
  }
- bool Useful(int i){
-  var s=city.plan.spots[i];if(taken[i]||s.kind=="clerk")return false;
+ bool Useful(int i){var s=city.plan.spots[i];return !taken[i]&&s.kind!="clerk"&&Serving(s);}
+ bool Serving(Layout.Spot s){
   if(s.place=="home"||s.place=="park")return true;
   var v=Venues.Find(s.place);return v!=null&&!v.Palace?sim.ShopOpen(s.place)&&sim.Minute>=v.From*60&&sim.Minute<v.To*60:sim.ShopOpen(s.place);
  }
@@ -116,6 +118,8 @@ public class Crowd:MonoBehaviour {
   Route(w.at,goal,w.path);w.step=0;
   if(w.path.Count==0&&w.at!=goal){if(w.spot>=0)taken[w.spot]=false;w.spot=-1;w.wait=1;}
  }
+ /// <summary>Via dal locale: verso il marciapiede più vicino, o una meta nuova se si è già fuori.</summary>
+ void Way(Walker w){w.path.Clear();w.step=0;if(shopAt[w.at]==null){Plan(w);return;}int best=-1;float score=1e9f;foreach(int n in nodesIn[zone[w.at]]){float d=(nodes[n]-w.t.position).sqrMagnitude;if(d<score){score=d;best=n;}}if(best>=0)Route(w.at,best,w.path);}
  // Dijkstra su poche centinaia di nodi, chiamato solo al cambio di meta
  float[] cost;int[] from;readonly List<int> open=new List<int>();
  void Route(int a,int b,List<int> path){
@@ -140,7 +144,7 @@ public class Crowd:MonoBehaviour {
   }
  }
  void Update(){
-  if(sim==null)return;if((herd-=Time.deltaTime)<0){herd=.7f;Herd(player.position);}float dt=Time.deltaTime;var eye=player.position;mood-=dt;int count=0;foreach(var w in people)if(w.here)count++;Watching=count;Gossip(dt,eye);
+  if(sim==null)return;if((herd-=Time.deltaTime)<0){herd=.7f;Herd(player.position);}city.leaving.Clear();float dt=Time.deltaTime;var eye=player.position;mood-=dt;int count=0;foreach(var w in people)if(w.here)count++;Watching=count;Gossip(dt,eye);
   foreach(var w in people){
    bool far=(w.t.position-eye).sqrMagnitude>85*85;
    if(w.clerk){
@@ -150,6 +154,10 @@ public class Crowd:MonoBehaviour {
    if(w.lent)continue;
    if(w.watch>=0&&Watch(w,dt))continue;
    if(w.held>Time.time&&!w.inside){w.body.speed=0;var g0=eye-w.t.position;g0.y=0;if(g0.sqrMagnitude>.01f&&w.body.pose!=Motion.Pose.Sit)w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(g0),dt*6);continue;}
+   // il locale ha chiuso: chi sta arrivando cambia idea, chi è dentro esce
+   if(w.spot>=0&&!w.inside&&!Serving(city.plan.spots[w.spot])){taken[w.spot]=false;w.spot=-1;w.wait=0;w.body.pose=Motion.Pose.Stand;Way(w);}
+   if(w.spot<0&&shopAt[w.at]!=null&&!w.inside&&w.step>=w.path.Count)Way(w);
+   if(shopAt[w.at]!=null)city.leaving.Add(shopAt[w.at].id);
    if(w.wait>0){
     w.wait-=dt;w.body.speed=0;
     if(w.spot>=0&&!w.inside){var s=city.plan.spots[w.spot];w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.Euler(0,s.r+(s.kind=="sit"?180:0),0),dt*5);}

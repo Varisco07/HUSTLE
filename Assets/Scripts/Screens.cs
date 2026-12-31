@@ -8,16 +8,19 @@ public static class Screens {
  public static readonly string[] Week={"Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"};
  static readonly string[] mood={"Tranquillo","Qualche sguardo","Osservati","Sotto tiro","Ricercati"};
  // ---------------------------------------------------------------- HUD
- static readonly Color Lid=new Color32(217,162,124,255);static float glance,glanceTo;
+ static float needle;
  /// <summary>Cassa in alto a sinistra e, sotto, l'occhio della città: più vi notano, più si apre.</summary>
  public static void Purse(float shown,int delta,float age,float heat,int loot){
   Ui.Veil(-190,-150,740,430,.62f);Ui.Bow(-6,-6,92,.95f,90);float pulse=Mathf.Clamp01(1-age*2);var tone=delta>=0?Ui.Mint:Ui.Loss;string cash=Ui.Money(Mathf.RoundToInt(shown));int size=52+(int)(8*pulse);float w=Ui.Measure(cash,size,true);
   Ui.Stamp(74,12-pulse*5,cash,size,Color.Lerp(Ui.Ivory,tone,pulse),TextAnchor.MiddleLeft,600);
   if(age<2.2f&&delta!=0){float a=Mathf.Clamp01((2.2f-age)*2),pop=1-Mathf.Pow(1-Mathf.Clamp01(age*5),3);Ui.Stamp(94+w,24-age*11+14*(1-pop),(delta>0?"+":"−")+Ui.Money(Mathf.Abs(delta)),30,Ui.A(tone,a));}
   if(delta>=5&&age<1.3f){int n=Mathf.Clamp(3+delta/40,3,12);for(int i=0;i<n;i++){float u=Mathf.Clamp01((age-i*.045f)*1.55f);if(u<=0||u>=1)continue;float e=u*u*(3-2*u),x=Mathf.Lerp(Ui.W*.5f+(i%5-2)*34,96+w*.4f,e),y=Mathf.Lerp(Ui.H*.62f,40,e)-Mathf.Sin(u*Mathf.PI)*(90+i%3*40),d=22*(1-.35f*u),turn=Mathf.Abs(Mathf.Cos(age*9+i));Ui.Panel(x-d/2*turn-2,y-d/2-2,d*turn+4,d+4,Ui.Night,d/2+2);Ui.Panel(x-d/2*turn,y-d/2,d*turn,d,i%3==0?Ui.Orange:Ui.Gold,d/2);}}
-  int level=Mathf.Min(4,(int)(heat*5));var c=level>=3?Ui.Loss:level==2?Ui.Amber:Ui.Ivory;float t=Time.unscaledTime,open=Mathf.Lerp(.2f,1,heat);if(level<4&&t%5.3f<.14f)open=0;
-  if((int)(t*.55f)!=(int)((t-Time.unscaledDeltaTime)*.55f))glanceTo=Mathf.Sin((int)(t*.55f)*12.9f);glance=Mathf.Lerp(glance,glanceTo,Mathf.Clamp01(Time.unscaledDeltaTime*9));float shake=level==4?Mathf.Sin(t*42)*1.4f:0;
-  Ui.Eye(74+shake,84,52,open,glance,Lid,level>=3?Ui.Blood:Ui.Teal);Ui.Text(140,81,mood[level],17,level==0?Ui.Soft:c,true);Ui.Bar(141,109,112,6,heat,c);if(loot>0){Ui.Picture(268,84,34,34,"loot");Ui.Text(306,88,Ui.Money(loot),18,Ui.Amber,true);}
+  int level=Mathf.Min(4,(int)(heat*5));var c=level>=3?Ui.Loss:level==2?Ui.Amber:Ui.Ivory;float t=Time.unscaledTime;needle=Mathf.MoveTowards(needle,heat,Time.unscaledDeltaTime*.6f);
+  // la guardia nel tondo: dorme, sbircia, guarda, fissa. L'anello si riempie col sospetto; ricercati, lampeggia
+  float cx=104,cy=112,r=33,shake=level==4?Mathf.Sin(t*42)*1.4f:0;bool beat=(int)(t*4)%2==0;Ui.Panel(cx-r-3,cy-r,(r+3)*2,(r+3)*2,Ui.A(Ui.Night,.55f),r+3);Ui.Panel(cx-r-2,cy-r-2,(r+2)*2,(r+2)*2,Ui.Night,r+2);Ui.Panel(cx-r+5,cy-r+5,(r-5)*2,(r-5)*2,level==4?(beat?new Color32(176,40,44,255):new Color32(40,74,150,255)):level==0?new Color32(62,74,92,255):Color.Lerp(new Color32(74,104,112,255),new Color32(150,62,44,255),heat),r-5);
+  Ui.Ring(cx,cy,r-1.5f,1,Ui.A(Ui.Ivory,.13f),110,5);Ui.Ring(cx,cy,r-1.5f,needle,level==4?(beat?Ui.Loss:new Color32(96,148,255,255)):c,110,5);Ui.Picture(cx-29+shake,cy-33+(level==0?Mathf.Sin(t*1.6f)*1.2f:0),58,58,"face_mood"+level);
+  if(level==0)for(int i=0;i<2;i++){float u=Mathf.Repeat(t*.45f+i*.5f,1);Ui.Text(cx+18+u*12,cy-34-u*20,"z",13+(int)(u*5),Ui.A(Ui.Ivory,Mathf.Sin(u*Mathf.PI)*.85f),true);}
+  Ui.Text(150,98,mood[level],19,level==0?Ui.Soft:c,true);if(loot>0){float lx=164+Ui.Measure(mood[level],19,true);Ui.Picture(lx,94,34,34,"loot");Ui.Text(lx+38,98,Ui.Money(loot),18,Ui.Amber,true);}
  }
  /// <summary>Ora e giorno, col sole o la luna accanto.</summary>
  public static void Clock(int day,float minute,string sky,bool night,string online){
@@ -98,7 +101,14 @@ public static class Screens {
   float q=Ui.W/2-700+500*(1-b)-600*o*o;Ui.Text(q,y+16,"Missione compiuta",24,Ui.A(Ui.Gold,a*b),true,TextAnchor.MiddleCenter,1400);Ui.Stamp(q,y+46,big,72,Ui.A(Ui.Ivory,a*b),TextAnchor.MiddleCenter,1400);
   if(small!=""){float s=Mathf.Clamp01((age-.55f)*5);var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(Ui.W/2,y+226,0),Quaternion.Euler(0,0,-3),Vector3.one*(1+.6f*(1-s)));float z=Ui.Measure(small,38,true)+56;Ui.Label(-z/2,-29,z,58,Ui.A(new Color32(63,122,78,255),s*a),6,16,3);Ui.Text(-z/2,-25,small,38,Ui.A(Ui.Ivory,s*a),true,TextAnchor.MiddleCenter,z);GUI.matrix=old;}
  }
- public static void Curtain2(string s,float a){Ui.Panel(0,0,Ui.W,Ui.H,new Color(.35f,.05f,.04f,.28f),0);Ui.Text(Ui.W/2-500,Ui.H*.4f,s,46,Ui.Ivory,true,TextAnchor.MiddleCenter,1000);Ui.Text(Ui.W/2-500,Ui.H*.4f+62,"Guarda a destra, a sinistra e ancora a destra",17,Ui.Soft,true,TextAnchor.MiddleCenter,1000);}
+ /// <summary>La vita: un filo sotto la barra degli oggetti. A posto quasi sparisce, ferito si fa vedere.</summary>
+ public static void Life(float v,float age,bool fight){
+  bool worry=v<99.5f||fight;float a=age<3||fight?1:worry?.75f:.3f,x=Ui.W/2-352,y=Ui.H-14;var c=v>60?Ui.Ivory:v>30?Ui.Amber:Ui.Loss;if(v<=30)a*=.72f+.28f*Mathf.Sin(Time.unscaledTime*6);
+  Ui.SuitAt(x-19,y-5.5f,14,0,Ui.A(v<=30?Ui.Loss:c,a));Ui.Panel(x-1,y-1,78,6,Ui.A(Ui.Night,.6f*a),3);Ui.Panel(x,y,76,4,Ui.A(Ui.Ivory,.18f*a),2);if(v>1)Ui.Panel(x,y,76*v/100,4,Ui.A(c,a),2);if(age<3||fight)Ui.Text(x+118,y-11,Mathf.CeilToInt(v).ToString(),13,Ui.A(c,a),true);
+ }
+ /// <summary>Colpo subito: un lampo rosso solo ai bordi.</summary>
+ public static void Ouch(float k){var c=Ui.A(Ui.Blood,.5f*k);Ui.Panel(0,0,Ui.W,10*k,c,0);Ui.Panel(0,Ui.H-10*k,Ui.W,10*k,c,0);Ui.Panel(0,0,10*k,Ui.H,c,0);Ui.Panel(Ui.W-10*k,0,10*k,Ui.H,c,0);}
+ public static void Curtain2(string s,string tip){Ui.Panel(0,0,Ui.W,Ui.H,new Color(.35f,.05f,.04f,.28f),0);Ui.Text(Ui.W/2-500,Ui.H*.4f,s,46,Ui.Ivory,true,TextAnchor.MiddleCenter,1000);Ui.Text(Ui.W/2-500,Ui.H*.4f+62,tip,17,Ui.Soft,true,TextAnchor.MiddleCenter,1000);}
  // ---------------------------------------------------------------- creazione dell'omino
  static void Title(float x,float y,float k=1){
   if(Ui.Icon("logo")){Ui.Picture(x-12*k,y-34*k,620*k,232*k,"logo");return;}
@@ -194,7 +204,7 @@ public static class Screens {
   var ev=Event.current;if((ev.type==EventType.MouseDown||ev.type==EventType.MouseDrag)&&Ui.Hover(x-12,y+22,w+24,36)){u=Mathf.Clamp01((ev.mousePosition.x-x)/w);ev.Use();}return u;
  }
  public static void Controls(float x,float y){
-  var keys=new (string,string)[]{("WASD","Muoviti"),("Shift","Corri"),("Spazio","Salta, o termina il giro"),("Ctrl","Abbassati"),("E","Interagisci"),("1-9","Usa, mangia o bevi"),("T","Telefono"),("M","Mappa"),("V","Prima o terza persona"),("SX","Trascina un bicchiere"),("DX","Sollevalo"),("Q","Prepara il trucco"),("F","Eseguilo sul verde"),("A / D","Abbassa o alza la puntata"),("Esc","Pausa")};
+  var keys=new (string,string)[]{("WASD","Muoviti"),("Shift","Corri"),("Spazio","Salta, o termina il giro"),("Ctrl","Abbassati"),("E","Interagisci"),("SX","Pugno, quando sei a mani libere"),("DX","Guardia"),("1-9","Usa, mangia o bevi"),("T","Telefono"),("M","Mappa"),("V","Prima o terza persona"),("SX","Trascina un bicchiere"),("DX","Sollevalo"),("Q","Prepara il trucco"),("F","Eseguilo sul verde"),("A / D","Abbassa o alza la puntata"),("Esc","Pausa")};
   for(int i=0;i<keys.Length;i++)Ui.Key(x+i/8*330,y+i%8*48,keys[i].Item1,keys[i].Item2);
  }
 }

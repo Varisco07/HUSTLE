@@ -84,9 +84,17 @@ public class Puppet:MonoBehaviour {
   float tall=Look.Heights[l.size],wide=Look.Widths[l.girth]*(l.sex==1?.96f:1);g.body.localScale=new Vector3(wide,tall,Mathf.Lerp(wide,1,.25f));
   var h=Outfit.Head(l.skull);float near=Mathf.Lerp(wide,1,.45f);g.head.localScale=new Vector3(h.x*near/wide,h.y/Mathf.Lerp(tall,1,.4f)*1f,h.z*near/Mathf.Lerp(wide,1,.25f));return new Vector2(wide,tall);
  }
+ /// <summary>La mano si chiude in tre tempi, aperta, socchiusa, pugno. I pezzi si montano solo a chi fa a botte.</summary>
+ readonly GameObject[,] grips=new GameObject[2,3];int clenched;static readonly string[] shut={"Fore","Semi","Fist"};
+ void Clench(int how){
+  if(how==clenched)return;clenched=how;for(int i=0;i<2;i++){if(!elbows[i])continue;
+   if(!grips[i,0])foreach(Transform q in elbows[i])if(q.name.StartsWith("Fore")&&q.name!="ForeStripe"){grips[i,0]=q.gameObject;break;}var open1=grips[i,0];if(!open1)continue;
+   if(how>0&&!grips[i,how]){var p=Piece(shut[how]+open1.name.Substring(4),elbows[i],Vector3.down*Elbow,look,open1.transform.localScale.x);if(p)grips[i,how]=p.gameObject;}
+   for(int k=0;k<3;k++)if(grips[i,k])grips[i,k].SetActive(k==how);}
+ }
  GameObject[] upright={},laps={};Renderer[] fine={},every={};int tier=-1,shift;float glanceIn,owed;bool sat;float tall=1;
  public void Build(Look l,string livery=""){
-  look=l;uniform=livery;if(body)Destroy(body.gameObject);var g=Assemble(transform,l);
+  look=l;uniform=livery;if(body)Destroy(body.gameObject);clenched=0;System.Array.Clear(grips,0,6);var g=Assemble(transform,l);
   body=g.body;spine=g.spine;head=g.head;mouth=g.mouth;lids=g.lids;for(int i=0;i<2;i++){arms[i]=g.arms[i];elbows[i]=g.elbows[i];hips[i]=g.hips[i];knees[i]=g.knees[i];feet[i]=g.feet[i];brows[i]=g.brows[i];}
   upright=g.upright.ToArray();laps=g.laps.ToArray();fine=g.fine.ToArray();every=body.GetComponentsInChildren<Renderer>(true);tier=-1;shift=UnityEngine.Random.Range(0,3);sat=false;tall=Look.Heights[l.size];full=body.localScale;
   move.walkStyle=Mathf.Clamp(l.walk,0,Motion.Walks-1);move.tall=full.z;move.seed=UnityEngine.Random.value*90;move.Reset(transform.eulerAngles.y,UnityEngine.Random.value);
@@ -129,7 +137,7 @@ public class Puppet:MonoBehaviour {
   if(tier==2){owed+=dt;if((Time.frameCount+shift)%2!=0)return;dt=owed;owed=0;}
   Follow(dt);move.Step(dt,showYaw,Time.time);
   var turned=Quaternion.Euler(0,Mathf.DeltaAngle(transform.eulerAngles.y,showYaw),0);
-  Drape();body.localPosition=Quaternion.Inverse(transform.rotation)*(show-transform.position)+turned*move.at;body.localRotation=turned*move.body;spine.localRotation=move.spine;head.localRotation=move.head;
+  Clench(move.Stance<.3f?0:move.Stance<.72f?1:2);Drape();body.localPosition=Quaternion.Inverse(transform.rotation)*(show-transform.position)+turned*move.at;body.localRotation=turned*move.body;spine.localRotation=move.spine;head.localRotation=move.head;
   for(int i=0;i<2;i++){arms[i].localRotation=move.arm[i];elbows[i].localRotation=move.elbow[i];hips[i].localRotation=move.hip[i];knees[i].localRotation=move.knee[i];if(feet[i])feet[i].localRotation=move.foot[i];}
   // ciò che si beve resta dritto, si inclina solo alla bocca
   if(held&&!phoning)held.transform.rotation=Quaternion.Slerp(Quaternion.Euler(0,transform.eulerAngles.y,0),transform.rotation*Quaternion.Euler(-38,0,0),eating);

@@ -817,7 +817,24 @@ def meadows(P):
     from shapely.prepared import prep
     # le lame si piegano fino a 15 cm: il ciuffo nasce a un palmo abbondante dal bordo del prato
     inside = prep(terrain.unary_union([q.buffer(-.3) for g in terrain.GREEN for q in terrain.parts(g)]).difference(terrain.PAVED.buffer(.3)))
-    lawn_ = lambda x, z: (inside.contains(Point(x, z)) if terrain.padded(x, z) else terrain.unary_union([terrain.borgo_roads, terrain.riva_roads]).distance(Point(x, z)) > 9) and free(x, z) if x < terrain.EAST else min(terrain._lane.distance(Point(x, z)) - 1.4, terrain._foot.distance(Point(x, z))) > 1.2 and free(x, z)
+    zone_ = lambda x, z: (inside.contains(Point(x, z)) if terrain.padded(x, z) else terrain.unary_union([terrain.borgo_roads, terrain.riva_roads]).distance(Point(x, z)) > 9) and free(x, z) if x < terrain.EAST else min(terrain._lane.distance(Point(x, z)) - 1.4, terrain._foot.distance(Point(x, z))) > 1.2 and free(x, z)
+
+    # la prova del nove: guardando dall'alto, sotto ogni ciuffo ci dev'essere prato vero, a quella quota. Mai acqua, ponte, muri o strada
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    V, F, T = [], [], []
+    for M in (ground(), country(), props.ALL['Bridge'](), props.ALL['Tunnel']()):
+        n = len(V); V += [Vector(q) for q in M.v]; F += [tuple(n + i for i in f) for f in M.f]; T += [M.slots[k] if isinstance(k, int) else k for k in M.mat]
+    top = BVHTree.FromPolygons(V, F)
+    wet = prep(terrain.WATER.buffer(.7))
+
+    def soil(x, y, z):
+        if x < terrain.EAST and wet.contains(Point(x, z)):
+            return False
+        hit, _, k, _ = top.ray_cast(Vector((x, y + 1.6, z)), Vector((0, -1, 0)), 4)
+        return hit is not None and T[k] in ('Grass', 'Alpine') and -.09 < y - hit.y < .16
+
+    lawn_ = lambda x, z, y=None: (y is None or soil(x, y, z)) and zone_(x, z)
 
     def seed(x, y, z, k):
         cell.setdefault((int(x // 44), int(z // 44)), []).append((x, y, z, k))
@@ -829,16 +846,16 @@ def meadows(P):
                 for j in range(int((d - b) / 1.3) + 1):
                     x, z = a + i * 1.3 + r.uniform(-.6, .6), b + j * 1.3 + r.uniform(-.6, .6)
                     e = Point(x, z)
-                    if lawn_(x, z):
+                    if lawn_(x, z, base(x, z) + WALK):
                         seed(x, base(x, z) + WALK + .02, z, .9 if rim.distance(e) < 1 else .35)
     # le pendici attorno alla citta' fioriscono anche loro
     for x, y, z, _ in props.mountain_spots(2600, 31):
-        if y < 11 and x < terrain.EAST and not terrain.padded(x, z) and terrain.WATER.distance(Point(x, z)) > 2 and free(x, z):
+        if y < 11 and x < terrain.EAST and not terrain.padded(x, z) and terrain.WATER.distance(Point(x, z)) > 2 and free(x, z) and soil(x, y, z):
             seed(x, y - .02, z, r.uniform(.4, 1)); cell[(int(x // 44), int(z // 44))][-1] += (True,)
     for i in range(5200):
         x, z = r.uniform(terrain.EAST + 1.5, 346), r.uniform(-50, 100)
         e = Point(x, z); d = min(terrain._lane.distance(e), terrain._foot.distance(e) + 1)
-        if 2.5 < d < 17 and free(x, z):
+        if 2.5 < d < 17 and free(x, z) and soil(x, terrain.hill(x, z), z):
             seed(x, terrain.hill(x, z) - .03, z, r.uniform(.3, 1))
     out = []
     for n, (k, q) in enumerate(sorted(cell.items())):

@@ -20,6 +20,11 @@ public class StreetTest {
    for(int f=0;f<360;f++){t+=1/60f;m.Step(1/60f,0,t);z+=v/60;for(int i=0;i<2;i++)for(int e=0;e<2;e++){var w=m.Sole(i)+m.body*m.hip[i]*m.knee[i]*m.foot[i]*new Vector3(0,-.095f,e==0?.115f:-.05f)+Vector3.forward*z;if(f>150){Assert.Greater(w.y,-.01f,"sottoterra a "+v);if(w.y<.006f&&old[i*2+e].y<.006f){slip+=Mathf.Abs(w.z-old[i*2+e].z)*60;n++;}}old[i*2+e]=w;}}
    Assert.Less(slip/n,.12f,"scivola a "+v);}
  }
+ [Test] public void PunchesReachAndComeBack(){
+  foreach(var k in new[]{"","Cuff","Suit","Under","Bare"})foreach(var q in new[]{"Fore","Semi","Fist"})Assert.IsTrue(Puppet.Source(q+k),q+k);
+  Assert.AreEqual(0,Hustle.Motion.Punch(0,.05f),.01f);Assert.Greater(Hustle.Motion.Punch(.05f+Hustle.Motion.Snap,.05f),.98f);Assert.AreEqual(0,Hustle.Motion.Punch(1,.05f));
+  var m=new Hustle.Motion();m.Reset(0,0);m.pose=Hustle.Motion.Pose.Box;float t=0,far=0,start=0;for(int f=0;f<120;f++){t+=1/60f;if(f==60){start=m.Palm(1).z;m.Throw(1,1);}m.Step(1/60f,0,t);if(f>60)far=Mathf.Max(far,m.Palm(1).z);}Assert.Greater(far,start+.2f);Assert.AreEqual(start,m.Palm(1).z,.05f);
+ }
  [Test] public void PalettesKeepEveryColour(){foreach(var set in new[]{Look.Skins,Look.Shades,Look.Tops,Look.Bottoms,Look.Shoes}){var o=(int[])Look.Ordered(set).Clone();System.Array.Sort(o);for(int i=0;i<set.Length;i++)Assert.AreEqual(i,o[i]);}}
  [Test] public void LockGetsHarderAndDialIsFelt(){
   for(int i=1;i<5;i++){Assert.Less(Cards.Arc(i),Cards.Arc(i-1));Assert.Greater(Cards.Pace(i),Cards.Pace(i-1));}Assert.Greater(Cards.Arc(4),12);

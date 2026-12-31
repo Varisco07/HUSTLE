@@ -269,6 +269,7 @@ public sealed class Sim {
  }
 
  public float FenceShare=>.7f+.06f*Rank("amici");
+ bool duped,feud;
  public int BribeCost=>(int)((60+Heat*340)*(1-.18f*Rank("amici")));
  bool Pay(int price){if(price<0||Cash<price){Say("Servono $"+price);return false;}Cash-=price;return true;}
  /// <summary>Unico ingresso per modificare lo stato. Restituisce vero se il comando è valido.</summary>
@@ -294,7 +295,7 @@ public sealed class Sim {
     bool caught=Num(2)==1,cop=Num(3)==1;Mark("hand");if(chew>0)chew--;if(tipsy>0)tipsy--;if(v>0)Mark("won");if(caught)Mark("caught");
     bool rich=Num(3)==2;int crowd=Math.Min(Cap,Num(4));
     if(caught)Streak=0;else if(v>0){Streak++;Stat["best"]=Math.Max(Done("best"),Streak);if(Streak%3==0)Mark("streak3");Mark("clean");if(cop)Mark("cop");if(rich)Mark("rich");if(crowd>0)Mark("side",crowd);Learn(9+Math.Min(40,v/12)+Math.Min(20,Streak*2));}else{Streak=0;Learn(3);}
-    if(caught)Learn(2);
+    if(caught)Learn(2);duped=caught&&!cop;
     Warm(caught?(cop?.34f:.13f)*(Has("dente")?.8f:1)*(1-.2f*Rank("bronzo")):v>0?(cop?.05f:.013f):-.01f);
     if(cop&&caught)Say("Era un poliziotto in borghese. Il sospetto sale.");
     return true;}
@@ -305,9 +306,9 @@ public sealed class Sim {
     if(item!=null){
      // cibi e bevande finiscono nella borsa: si consumano quando si vuole
      if(Food.Contains(id)){if(Held(id)>=5||!Pay(item.Price))return false;Bag[id]=Held(id)+1;Mark("shop");Mark("tool");return true;}
-     if(item.Once&&Has(id)||id=="kit"&&Held("kit")>0||!Pay(item.Price))return false;Mark("shop");
+     if(item.Once&&Has(id)||id=="kit"&&Held("kit")>=Vigor.Kits||!Pay(item.Price))return false;Mark("shop");
      switch(id){
-      case "fiori":Warm(-.1f);Say("L'ispettrice Bruni ha trovato dei fiori sulla scrivania");break;case "pasta":Learn(14);Warm(-.03f);Say("Come la faceva lo zio, ma buona");break;case "kit":Bag["kit"]=1;Say("Il kit è nella borsa");break;
+      case "fiori":Warm(-.1f);Say("L'ispettrice Bruni ha trovato dei fiori sulla scrivania");break;case "pasta":Learn(14);Warm(-.03f);Say("Come la faceva lo zio, ma buona");break;case "kit":Bag["kit"]=Held("kit")+1;Say("Il kit è nella borsa");break;
       case "giornale":Say("Domani: "+PaperOf(Day+1).Title);break;case "gratta":Scratch();break;
       case "collana":Owned.Add(id);Warm(-.15f);Learn(120);Say("Zia Rosa non si commuove mai. Quasi mai.");break;
       default:Owned.Add(id);Say(item.Name+": è tuo");break;}
@@ -362,7 +363,13 @@ public sealed class Sim {
      case "post":Learn(15);break;case "water":Learn(6);Boost(Math.Min(1.4f,boost+.02f));break;case "toast":tipsy=3;Boost(Math.Min(1.4f,boost+.04f));break;case "coins":Gain(5+random.Next(9));break;case "ferris":Learn(12);Warm(-.02f);break;
      case "spin":{int v=(random.Next(20)==0?250:15+random.Next(60))+Level*4;Gain(v);Say("La ruota si ferma su $"+v);return true;}}
     Say(c.Done);return true;}
-   case "hurt":{if(Held("kit")>0){Bag["kit"]=0;Mark("hurt");Say("Cerotti e via: il kit ha pagato per te");return true;}int v=Math.Min(Cash,Math.Min(15,Cash/10));Cash-=v;Mark("hurt");if(v>0)Say("Pronto soccorso: $"+v);return true;}
+   case "bump":Mark("hurt");return true;
+   case "ko":{int v=Vigor.Bill(Cash);Cash-=v;Mark("ko");return true;}
+   case "mend":if(Held("kit")<1)return false;Bag["kit"]=Held("kit")-1;Mark("mended");return true;
+   case "fight":{ // start: il cliente beffato fa da solo e non chiama nessuno; win: chi lo stende si tiene gli spiccioli
+    string w=Arg(1);if(w=="start"){if(!duped)return false;duped=false;feud=true;Warm(-.1f);return true;}
+    if(w=="win"){if(!feud)return false;feud=false;Mark("box");Learn(24);Gain(6+random.Next(15));return true;}
+    if(w=="bully"){Warm(.05f);Mark("paura");return true;}if(w=="law"){Warm(.22f);return true;}return false;}
    case "claim":return Claim();
    case "talent":{string id=Arg(1);if(!Fate.Talents.Any(q=>q.Id==id)||Points<1||Rank(id)>=3)return false;Gifts[id]=Rank(id)+1;return true;}
    case "dare":{int i=Num(1);if(i<0||i>2||DareTaken(i))return false;var d=Today()[i];if(DareProgress(d)<d.Need)return false;DaresDone|=1<<i;int m=DareMoney(d);Gain(m);Learn(45);Mark("dare");Say("Sfida completata: "+d.Text+"  ·  +$"+m);return true;}

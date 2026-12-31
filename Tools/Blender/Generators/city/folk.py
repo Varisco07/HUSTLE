@@ -471,6 +471,26 @@ def hand(G, y=.665, s=1.28):
     a = (0, y - .005, .05 * s); b = (-.006, y - .035 * s, .092 * s); limb(G, [a, b, (-.012, y - .08 * s, .1 * s)], (.025 * s, .023 * s, .0195 * s))
 
 
+def half(G, y=.665, s=1.28):
+    """Mano che si sta chiudendo: dita a uncino."""
+    for t in (0, .5, .9):
+        for q in (-.6, 0, .6):
+            G.ball((0, y - .072 * t * s, q * .044 * s), .034 * s, 'x', 12, 8)
+    for q in (-1, 0, 1):
+        limb(G, [(.004 * s, y - .08 * s, q * .042 * s), (-.006 * s, y - .128 * s, q * .045 * s), (-.05 * s, y - .138 * s, q * .044 * s), (-.066 * s, y - .104 * s, q * .042 * s)], (.0235 * s, .0235 * s, .021 * s, .0185 * s))
+    limb(G, [(0, y - .008 * s, .05 * s), (-.018 * s, y - .042 * s, .086 * s), (-.05 * s, y - .078 * s, .07 * s)], (.025 * s, .023 * s, .0195 * s))
+
+
+def fist(G, y=.665, s=1.28):
+    """Pugno chiuso: dita arrotolate sul palmo e pollice di traverso."""
+    for t in (0, .55):
+        for q in (-.7, 0, .7):
+            G.ball((-.006 * s, y - .068 * t * s, q * .042 * s), .036 * s, 'x', 12, 8)
+    for q in (-1, 0, 1):
+        limb(G, [(.012 * s, y - .06 * s, q * .041 * s), (.004 * s, y - .102 * s, q * .042 * s), (-.044 * s, y - .098 * s, q * .041 * s), (-.052 * s, y - .058 * s, q * .039 * s)], (.0245 * s, .0255 * s, .0235 * s, .02 * s))
+    limb(G, [(.0, y - .012 * s, .05 * s), (-.034 * s, y - .046 * s, .071 * s), (-.074 * s, y - .066 * s, .03 * s)], (.025 * s, .023 * s, .02 * s))
+
+
 def limbs():
     S, E_ = 1.13, .885
     up = lambda G: limb(G, [(0, S - .005, 0), (0, E_ - .005, 0)], (.081, .074), 8)
@@ -486,6 +506,13 @@ def limbs():
     member('ForeUnder', ('Under', fore, 330, .011), H, plain=cuff('Under'))
     member('ForeBare', ('Skin', lambda G: limb(G, [(0, E_, 0), (0, .67, 0)], (.054, .048), 8), 300, .011), H)
     member('Stripe', plain=lambda M: [M.tube([(.083, S - .02, z), (.077, E_ + .02, z)], .008, 'Pale', 5) for z in (-.02, .02)])
+    # le stesse maniche col pugno chiuso: si montano solo quando si fa a botte
+    for q, F in (('Semi', ('Palm', half, 620, .0095)), ('Fist', ('Palm', fist, 620, .0095))):
+        member(q, ('Cloth', fore, 330, .011), F)
+        member(q + 'Cuff', ('Cloth', fore, 330, .011), F, plain=cuff('Trim'))
+        member(q + 'Suit', ('Cloth', fore, 330, .011), F, plain=cuff('Under'))
+        member(q + 'Under', ('Under', fore, 330, .011), F, plain=cuff('Under'))
+        member(q + 'Bare', ('Skin', lambda G: limb(G, [(0, E_, 0), (0, .67, 0)], (.054, .048), 8), 300, .011), F)
     member('ForeStripe', plain=lambda M: [M.tube([(.076, E_, z), (.0775, .72, z)], .008, 'Pale', 5) for z in (-.02, .02)])
     member('Patch', plain=lambda M: M.box((.08, 1.05, 0), (.02, .07, .06), 'GoldTrim', .01))
     # gambe: anca .66, ginocchio .37, caviglia .095

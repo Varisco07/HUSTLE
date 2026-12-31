@@ -178,9 +178,13 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
   if(made.Count==0){Destroy(row.gameObject);return;}float k=Mathf.Min(height/Mathf.Max(.1f,tall),width/Mathf.Max(.1f,x));row.localScale=Vector3.one*k;foreach(var h in made)h.localPosition-=new Vector3((x-.16f)/2,0,0);
  }
 /// <summary>Le porte si spingono: si aprono dal lato opposto a chi arriva, entrando come uscendo.</summary>
+ /// <summary>Dentro il locale di quella porta: larghezza e profondità valgono per tutti i negozi.</summary>
+ public static bool Indoors(Layout.Place p,Vector3 q){if(Mathf.Abs(q.y-p.y)>2.4f)return false;var o=Quaternion.Inverse(Quaternion.Euler(0,p.r,0))*(q-new Vector3(p.x,q.y,p.z));return Mathf.Abs(o.x)<4.6f&&o.z>.3f&&o.z<10;}
+ /// <summary>Locali chiusi da cui qualcuno sta ancora uscendo: la porta si apre per lui.</summary>
+ public readonly HashSet<string> leaving=new HashSet<string>();
  public void Swing(Sim sim,List<Vector3> people,float dt){
   foreach(var d in doors){
-   bool allowed=sim.ShopOpen(d.place.id)||sim.Breach==d.place.id;float best=6.2f,front=0;var c=new Vector3(d.place.x,0,d.place.z);var n=Quaternion.Euler(0,d.place.r,0)*Vector3.forward;
+   bool allowed=sim.ShopOpen(d.place.id)||sim.Breach==d.place.id||leaving.Contains(d.place.id)||people.Count>0&&Indoors(d.place,people[0]);float best=6.2f,front=0;var c=new Vector3(d.place.x,0,d.place.z);var n=Quaternion.Euler(0,d.place.r,0)*Vector3.forward;
    foreach(var p in people){float x=p.x-c.x,z=p.z-c.z,q=x*x+z*z;if(q<best&&Mathf.Abs(p.y-d.place.y)<2.5f){best=q;front=x*n.x+z*n.z;}}
    bool near=best<6.2f;d.block.enabled=!allowed;
    // il verso si sceglie a porta chiusa e resta quello finché non si richiude

@@ -75,7 +75,9 @@ public partial class Town {
  }
  bool NapTick(float dt){
   if(nap<0)return false;nap+=dt;
-  if(nap>3.4f&&!napped){napped=true;if(Send("sleep")){foreach(var c in city.cans)c.gameObject.SetActive(true);Save();}}
+  if(nap>3.4f&&!napped){napped=true;if(Send("sleep")){health=Vigor.Max;healthAge=0;PlayerPrefs.SetFloat("vita",health);foreach(var c in city.cans)c.gameObject.SetActive(true);Save();}}
+  if(startled&&nap-dt<5.15f&&nap>=5.15f){player.Jolt(1.2f);Sound.Play("soffio",.9f);}
+  if(startled&&nap>6.3f){nap=-1;startled=false;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;Tell("Ti svegli di soprassalto. Penalità: "+Ui.Money(lostCash));Save();return true;}
   if(nap>7.4f){nap=-1;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;Tell(sim.Paper.Title+": "+sim.Paper.Text);}return true;
  }
  bool NapView(){
@@ -84,14 +86,14 @@ public partial class Town {
    if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.mine=true;self.Build(look);}self.Reveal(true);bool down=nap>.5f&&nap<6.7f;self.speed=0;self.low=false;self.pose=down?Motion.Pose.Lie:Motion.Pose.Stand;self.move.seat=napHigh;self.transform.SetPositionAndRotation(down?napBed:player.transform.position,Quaternion.Euler(0,napYaw,0));
    float w=napYaw+150+nap*7;var aim=napBed+Vector3.up*.5f;var from=aim+Quaternion.Euler(0,w,0)*new Vector3(0,1.35f,2.1f);if(Physics.SphereCast(aim+Vector3.up*.5f,.15f,from-aim-Vector3.up*.5f,out var hit,(from-aim-Vector3.up*.5f).magnitude,1,QueryTriggerInteraction.Ignore))from=aim+Vector3.up*.5f+(from-aim-Vector3.up*.5f).normalized*Mathf.Max(.5f,hit.distance);eye.SetPositionAndRotation(from,Quaternion.LookRotation(aim-from));return true;
   }
-  float a=Mathf.SmoothStep(0,1,nap/1.7f),b=Mathf.SmoothStep(0,1,(nap-6.1f)/1.2f);var lie=napTo+Vector3.up*.012f*Mathf.Sin(nap*1.6f);
+  float a=Mathf.SmoothStep(0,1,nap/1.7f),b=startled?1-Mathf.Pow(1-Mathf.Clamp01((nap-5.2f)/.75f),3):Mathf.SmoothStep(0,1,(nap-6.1f)/1.2f);var lie=napTo+Vector3.up*.012f*Mathf.Sin(nap*1.6f);
   eye.SetPositionAndRotation(Vector3.Lerp(Vector3.Lerp(napFrom,lie,a),napFrom,b),Quaternion.Slerp(Quaternion.Slerp(napLook,napUp,a),napLook,b));return true;
  }
  /// <summary>Palpebre: si chiudono in due tempi, si riaprono al mattino.</summary>
  void Lids(){
-  if(nap<0)return;float shut=nap<3.2f?Mathf.SmoothStep(0,1,(nap-1.5f)/.9f)*.72f-.3f*Mathf.Sin(Mathf.Clamp01((nap-2.3f)/.5f)*Mathf.PI)+.28f*Mathf.SmoothStep(0,1,(nap-2.7f)/.5f):nap<5.2f?1:1-Mathf.SmoothStep(0,1,(nap-5.2f)/1.1f);
+  if(nap<0)return;float shut=startled?(nap<5.15f?1:1-Mathf.SmoothStep(0,1,(nap-5.15f)/.22f)):nap<3.2f?Mathf.SmoothStep(0,1,(nap-1.5f)/.9f)*.72f-.3f*Mathf.Sin(Mathf.Clamp01((nap-2.3f)/.5f)*Mathf.PI)+.28f*Mathf.SmoothStep(0,1,(nap-2.7f)/.5f):nap<5.2f?1:1-Mathf.SmoothStep(0,1,(nap-5.2f)/1.1f);
   float h=Ui.H*.62f*Mathf.Clamp01(shut);var c=new Color(.02f,.018f,.03f,1);if(h>0)for(int i=0;i<16;i++){float w=Ui.W/16,u=(i+.5f)/8-1,bow=(1-u*u)*70*(1-Mathf.Clamp01(shut));Ui.Panel(i*w-1,-10,w+2,h-bow+10,c,0);Ui.Panel(i*w-1,Ui.H-h+bow,w+2,h+10,c,0);}
-  float k=Mathf.Clamp01((nap-3.2f)*2)*Mathf.Clamp01((5.3f-nap)*2);if(k<=0)return;for(int i=0;i<3;i++)Ui.Text(Ui.W/2+30+i*34,Ui.H*.36f-i*30-10*Mathf.Sin(nap*2+i),"z",26+i*12,Ui.A(Ui.Soft,k*(.4f+.3f*i)),true);
+  float k=Mathf.Clamp01((nap-3.2f)*2)*Mathf.Clamp01((5.3f-nap)*2);if(k<=0)return;if(startled){Ui.Text(Ui.W/2-400,Ui.H*.44f,downText,46,Ui.A(Ui.Loss,k),true,TextAnchor.MiddleCenter,800);Ui.Text(Ui.W/2-400,Ui.H*.44f+60,"Penalità  −"+Ui.Money(lostCash),24,Ui.A(Ui.Gold,k),true,TextAnchor.MiddleCenter,800);return;}for(int i=0;i<3;i++)Ui.Text(Ui.W/2+30+i*34,Ui.H*.36f-i*30-10*Mathf.Sin(nap*2+i),"z",26+i*12,Ui.A(Ui.Soft,k*(.4f+.3f*i)),true);
   Ui.Text(Ui.W/2-400,Ui.H*.46f,Screens.Week[(sim.Day-1)%7]+", giorno "+sim.Day,46,Ui.A(Ui.Ivory,k*(napped?1:0)),true,TextAnchor.MiddleCenter,800);Ui.Text(Ui.W/2-400,Ui.H*.46f+58,"Le sette in punto",19,Ui.A(Ui.Gold,k*(napped?1:0)),true,TextAnchor.MiddleCenter,800);
  }
  // ---------------------------------------------------------------- cibo e bevande in mano
@@ -127,7 +129,7 @@ public partial class Town {
   bool pair=HandPair.Ways[snack].two;var rest=new Vector3(pair?0:.24f,-.52f,.46f);var hold=Vector3.Lerp(rest,new Vector3(pair?0:.12f,-.16f,.48f),up);hold=Vector3.Lerp(hold,new Vector3(pair?0:snack=="camomilla"?.1f:.025f,-.055f-Lift(snack),.31f),near1);
   rig.gameObject.SetActive(!Third);float tip=(sip?-44:-14)*near1;palm.Tip=tip;if(snackView){snackView.localPosition=hold;snackView.localRotation=Quaternion.Euler(tip,0,0);if(!sip)snackView.localScale=Vector3.one*Mathf.Lerp(1,.5f,Mathf.Floor(beat+.5f)/3);}
   Carry(snack,hold,Quaternion.Euler(tip,0,0),dt);if(self)self.eating=Mathf.Max(up*.35f,near1);
-  if(t<1)return;string id=snack;snack=null;Release();Send("eat "+id);if(id=="energy")boostLeft=120;
+  if(t<1)return;string id=snack;snack=null;Release();Send("eat "+id);Cure(id);if(id=="energy")boostLeft=120;
  }
  // ---------------------------------------------------------------- acqua
  void Drowned(){Stand();if(driving)Leave();player.Teleport(new Vector3(0,.3f,-46),0);curtain="Bagno fuori stagione";prize="Ti risvegli nella grotta, coi vestiti stesi";curtainAge=0;soaked=1.6f;Sound.Play("striscio",.9f);}

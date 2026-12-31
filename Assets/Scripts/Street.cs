@@ -70,7 +70,7 @@ public partial class Street:MonoBehaviour {
  }
  /// <summary>Il saldo comune cambia una sola volta per mano, a piatto chiuso.</summary>
  public Punters side;public int SideDelta{get;private set;}public int Offer{get;private set;}
- int hype;float lean;bool waved;
+ bool rage;int hype;float lean;bool waved;
  int Fame=>town?Mathf.Min(8,town.sim.Done("won")/3):0;
  void Commit(int value,bool caught){
   if(town)town.Send("hand "+value+" "+(caught?1:0)+" "+(client==Client.InBorghese?1:client==Client.Riccone?2:0)+" "+Mathf.Max(0,SideDelta));
@@ -78,6 +78,7 @@ public partial class Street:MonoBehaviour {
  void Result(){
   bool lost=game.Caught||game.Die==game.Pick;
   delta=lost?-game.Stake:game.Stake;SideDelta=side!=null?side.Settle(game.Die,game.Pick,game.Caught):0;Commit(delta+SideDelta,game.Caught);if(town){int won=delta+SideDelta;town.crowd.React(won<0);if(won>0)town.life.Burst(Desk+new Vector3(-.3f,.9f,.1f),Mathf.Clamp(6+won/8,8,40),Mathf.Clamp(won/20,1,14));Sound.Play(won<0?"esulta":"delusione",.55f);}hype++;
+  rage=town&&game.Caught&&client!=Client.InBorghese&&draw.Next(100)<(town.sim.Done("box")==0?80:55);
   Play(lost?8:3);if(!lost)Sound.Play("vittoria",.7f);
  }
  void Start(){
@@ -173,7 +174,8 @@ public partial class Street:MonoBehaviour {
   if(p==Phase.ChooseCup&&age>.85f){game.Next();age=0;Result();}
   if(p==Phase.ReactToResult){
    int i=game.Die;cups[i].position=Vector3.MoveTowards(cups[i].position,Seat(i)+Vector3.up*.195f+Vector3.forward*.065f,dt*.7f);
-   if(age>.6f&&input.use){if(Pitched&&draw.NextDouble()<.3){town.Tell("Il cliente ringrazia e se ne va: trovane un altro");Exit();}else if(town&&town.sim.Cash>=2)Again();else Exit();}
+   if(rage&&age>1.5f){rage=false;var foe=mark;var where=milo.position;bool street1=Pitched;var who=worn;Exit();if(!street1){milo.position=Desk+new Vector3(2.4f,0,10);where=Desk+new Vector3(.9f,0,1.5f);}town.Offend(who,where,street1?foe:null);return;}
+   if(age>.6f&&input.use&&!rage){if(Pitched&&draw.NextDouble()<.3){town.Tell("Il cliente ringrazia e se ne va: trovane un altro");Exit();}else if(town&&town.sim.Cash>=2)Again();else Exit();}
   }
   if(p!=Phase.FollowCups)return;
   if(age<1.1f){

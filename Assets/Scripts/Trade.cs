@@ -95,8 +95,8 @@ public partial class Town {
  void ShopPage(string shop){
   var list=Shelves.Shops[shop].Select(Shelves.Find).ToList();var spot=Spot(shop);bool theft=sim.Robbable(shop);Window(spot!=null?spot.title:"Dolcezze",theft?"Aperto fino alle 20":"Prego, si accomodi",860,Mathf.Min(690,206+(list.Count+1)/2*132+(theft?70:0)));
   for(int i=0;i<list.Count;i++){
-   var p=list[i];float x=px+34+i%2*400,y=py+i/2*132;bool own=p.Once&&sim.Has(p.Id)||p.Id=="kit"&&sim.Held("kit")>0||Sim.Food.Contains(p.Id)&&sim.Held(p.Id)>=5;Ui.Panel(x,y,390,120,new Color(1,1,1,.07f),18);Ui.Panel(x+10,y+10,100,100,new Color(1,1,1,.07f),14);Ui.Picture(x+16,y+16,88,88,p.Icon);
-   Ui.Text(x+124,y+8,p.Name,18,Ui.Ivory,true);Ui.Block(x+124,y+36,p.Text,14,Ui.Soft,254);if(own)Ui.Text(x+270,y+80,Sim.Food.Contains(p.Id)?"Borsa piena":"Ce l'hai",15,Ui.Mint,true,TextAnchor.MiddleCenter,110);else if(Ui.Button(x+276,y+74,104,38,Ui.Money(p.Price),sim.Cash>=p.Price,Ui.Gold,17)&&Send("buy "+p.Id)){Sound.Play("cassa",.7f);bought=p.Id;if(Sim.Food.Contains(p.Id))Tell(p.Name+" nella borsa: premi "+(sim.Belt.IndexOf(p.Id)+1));}
+   var p=list[i];float x=px+34+i%2*400,y=py+i/2*132;bool own=p.Once&&sim.Has(p.Id)||p.Id=="kit"&&sim.Held("kit")>=Vigor.Kits||Sim.Food.Contains(p.Id)&&sim.Held(p.Id)>=5;Ui.Panel(x,y,390,120,new Color(1,1,1,.07f),18);Ui.Panel(x+10,y+10,100,100,new Color(1,1,1,.07f),14);Ui.Picture(x+16,y+16,88,88,p.Icon);
+   Ui.Text(x+124,y+8,p.Name,18,Ui.Ivory,true);Ui.Block(x+124,y+36,p.Text,14,Ui.Soft,254);if(own)Ui.Text(x+270,y+80,Sim.Food.Contains(p.Id)?"Borsa piena":"Ce l'hai",15,Ui.Mint,true,TextAnchor.MiddleCenter,110);else if(Ui.Button(x+276,y+74,104,38,Ui.Money(p.Price),sim.Cash>=p.Price,Ui.Gold,17)&&Send("buy "+p.Id)){Sound.Play("cassa",.7f);bought=p.Id;if(p.Id=="pasta")Cure("pasta");if(Sim.Food.Contains(p.Id))Tell(p.Name+" nella borsa: premi "+(sim.Belt.IndexOf(p.Id)+1));}
   }
   py+=(list.Count+1)/2*132+6;if(theft&&Ui.Button(px+34,py,390,46,"Mani svelte, mentre il commesso guarda",sim.CanRob(shop),Ui.Loss,15))Show("rob:"+shop);
  }
@@ -124,7 +124,7 @@ public partial class Town {
  // ---------------------------------------------------------------- terza persona
  Puppet self;public bool Third{get;private set;}float orbit;Vector3 lastSelf;
  /// <summary>Il proprio omino: visibile in terza persona e quando ci si prova un vestito.</summary>
- void LateUpdate(){Shot();Puppet.Lens=Lobbying?Vector3.down*999:player.eye.transform.position;Puppet.Bubble=game!=null&&game!="deal"?.95f:.14f;}
+ void LateUpdate(){Shot();FistView(Time.deltaTime);Puppet.Lens=Lobbying?Vector3.down*999:player.eye.transform.position;Puppet.Bubble=game!=null&&game!="deal"?.95f:.14f;}
  void Shot(){
   if(!player||Lobbying)return;float dt=Time.deltaTime;if(FairView()||GameView()||NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down;
   if(boostLeft>0)boostLeft-=dt;player.pace=boostLeft>0?1.3f:1;
