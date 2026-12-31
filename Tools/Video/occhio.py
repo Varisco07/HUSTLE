@@ -1,16 +1,16 @@
-"""Voce e tempi di "Keep your eyes on the die".  python occhio.py cartella_kokoro_fp32"""
+"""Voce e tempi di "Keep your eyes on the dice".  python occhio.py cartella_kokoro_fp32"""
 import json
 from zio import *
 MESCOLA = [.62, .58, .54, .50, .46, .42, .38, .36, .36]      # durata di ogni scambio
 SCAMBI = [(0, 1), (1, 2), (0, 2), (1, 2), (0, 1), (1, 2), (0, 2), (1, 2), (0, 1)]
-B_ = [('via', 'Keep your eyes on the die.', 1.08), ('sfida', "Don't blink.", 1.0), ('dove', 'So, which cup?', 1.02), ('ecco', 'Number one! Too easy.', 1.08), ('ma', 'But did you notice the five things that changed?', 1.06)]
+B_ = [('via', 'Keep your eye on the dice.', 1.05), ('sfida', "Don't blink.", 1.0), ('dove', 'So, which cup?', 1.02), ('ecco', 'Number one! Too easy.', 1.08), ('ma', 'But did you notice the five things that changed?', 1.06)]
 if __name__ == '__main__':
     V = Voce(sys.argv[1])
     d = QUI / 'Voce/occhio'
     d.mkdir(parents=True, exist_ok=True)
     y = [finitura(V.leggi(t, v)) for _, t, v in B_]
     L = [len(q) / FS for q in y]
-    inizio = .05 + L[0] - .1                  # si mescola appena finisce la frase
+    inizio = 1.166                            # fissato dal render: si mescola appena finisce la frase
     fine = inizio + sum(MESCOLA)
     q = [.05, inizio + 1.6, fine + .08]
     q.append(q[2] + L[2] + .75)

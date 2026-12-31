@@ -25,7 +25,7 @@ def quadro(cart, f):
     def scritta(righe, corpo, y, da, a_=99, x=W / 2, rot=0):
         if da <= t < a_:
             incolla(im, cartello(righe, corpo, False), x, y, 1 + .45 * m.exp(-(t - da) * 15), rot)
-    scritta([('FOLLOW THE DIE', GIALLO)], 108, 300, 0, M0 + .35)
+    scritta([('FOLLOW THE DICE', GIALLO)], 102, 300, 0, M0 + .35)
     scritta([("DON'T BLINK", ROSSO)], 118, 300, SFIDA, SFIDA + 1.1, rot=-3)
     for i in range(3):
         if DOVE + .1 + i * .12 <= t < SU + .05:
@@ -67,7 +67,7 @@ def audio(path):
         put(t, y, g, pan)
     k = np.arange(int(SR * 1.2)) / SR
     boom = np.sin(2 * np.pi * (42 * k + 7 * (1 - np.exp(-k * 22)))) * np.exp(-k * 4.5) + z.lowpass(rng.standard_normal(len(k)), 1200) * np.exp(-k * 18) * .5
-    fx('bicchiere', M0 - .14, .8)
+    fx('bicchiere', M0 - .10, .35)
     t = M0
     for j, d in enumerate(MESCOLA):                            # ogni scambio: uno striscio che sale di tono
         fx('striscio', t, .75, (-1) ** j * .3, 1.1 + j * .05)
