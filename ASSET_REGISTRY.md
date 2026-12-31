@@ -95,6 +95,3 @@ Generati da negozi.py: Vending, Fridge, Bar, Shelf, WallShelf, Washer, Drum, Gum
 
 ## 0.28 e 0.29
 luoghi.py: CinemaStella, FilaCinema, Rotonda, Skatepark, Faro, LampadaFaro, RaggioFaro, Windmill, PaleMulino, PierHead, Warehouse, Pollaio, Orto, OrtoZucche, OrtoGirasoli, OrtoFagioli. gioco.py: SlotMachine, SlotLever, Fiche1/5/25/100/500, BlackjackTable, BaccaratTable, RouletteTable, RouletteHub, Bicchiere, PallinaRossa, Cartone, Jukebox, CabinatoRazzo/Corsa/Pesca, Bancomat, Kiosk, GasStation, MedShelf. Grafiche dalle tavole dell'autore (create con ChatGPT). Tolti: Insegne, Giostra.
-
-## 0.30 | Carattere delle insegne
-Assets/Resources/Insegna.ttf | Shrikhand di Jonny Pinhorn, licenza OFL 1.1 (Assets/Fonts/OFL-shrikhand.txt), dal pacchetto @fontsource/shrikhand. Titoli, prezzi grandi e voci di menu da 22 punti in su.

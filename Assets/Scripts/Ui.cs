@@ -5,9 +5,7 @@ namespace Hustle {
 public static class Ui {
  // Tavolozza da locandina anni Settanta: inchiostro caldo, panna, ocra, arancio, vino. Verde solo per il denaro, corallo solo per il pericolo.
  public static readonly Color Ivory=new Color32(246,235,211,255),Soft=new Color32(224,210,184,222),Mint=new Color32(126,214,140,255),Amber=new Color32(242,164,62,255),Loss=new Color32(240,104,82,255),
-  Ink=new Color32(15,46,45,244),Deep=new Color32(13,42,41,252),Lift=new Color32(246,235,211,20),Line=new Color32(246,235,211,44),Gold=new Color32(236,176,58,255),Orange=new Color32(214,104,42,255),Blood=new Color32(150,40,38,255),Teal=new Color32(47,122,116,255),Night=new Color32(27,18,21,255),
-  // lo smalto dei distributori e delle insegne: crema, verde petrolio, vino, e il bruno delle scritte sul chiaro
-  Cream=new Color32(245,227,187,255),Board=new Color32(19,60,58,255),Field=new Color32(32,84,80,255),Wine=new Color32(140,28,42,255),Brown=new Color32(66,34,28,255);
+  Ink=new Color32(30,20,23,240),Deep=new Color32(38,27,30,252),Lift=new Color32(246,235,211,20),Line=new Color32(246,235,211,44),Gold=new Color32(236,176,58,255),Orange=new Color32(214,104,42,255),Blood=new Color32(150,40,38,255),Teal=new Color32(47,122,116,255),Night=new Color32(27,18,21,255);
  static Font regular,bold,title;static GUIStyle type;static Texture2D[] suits;static Texture2D wheel,fade,side,disc,glow,wash,bow;static readonly Texture2D[] lids=new Texture2D[21];static readonly Dictionary<int,Texture2D> plates=new Dictionary<int,Texture2D>();
  static readonly Dictionary<string,Texture2D> icons=new Dictionary<string,Texture2D>();
  public static float W,H,Scale=1;
@@ -16,14 +14,14 @@ public static class Ui {
  public static bool Loud;
  /// <summary>Grandezza dell'interfaccia scelta nelle impostazioni.</summary>
  public static readonly float[] Sizes={.9f,1,1.12f,1.25f};public static int Size{get=>Mathf.Clamp(PlayerPrefs.GetInt("testo",1),0,3);set=>PlayerPrefs.SetInt("testo",value);}
- public static float Begin(bool plain=false){Loud=plain;Sharp=Square;
-  if(type==null){regular=Resources.Load<Font>("Voce");bold=Resources.Load<Font>("VoceForte");title=Resources.Load<Font>("Insegna");type=new GUIStyle(GUI.skin.label){padding=new RectOffset(),wordWrap=false,clipping=TextClipping.Overflow};}
+ public static float Begin(bool plain=false){Loud=plain;Sharp=plain?11:Square;
+  if(type==null){regular=Resources.Load<Font>("Voce");bold=Resources.Load<Font>("VoceForte");title=Resources.Load<Font>("Locandina");type=new GUIStyle(GUI.skin.label){padding=new RectOffset(),wordWrap=false,clipping=TextClipping.Overflow};}
   Scale=Mathf.Min(Screen.height/900f,Screen.width/1360f)*(plain?1:Sizes[Size]);GUI.matrix=Matrix4x4.Scale(Vector3.one*Scale);W=Screen.width/Scale;H=Screen.height/Scale;return Scale;
  }
- /// <summary>Da 22 punti in su i testi forti usano il corsivo grasso delle insegne.</summary>
- const int Big=22;static Font Pick(int size,bool strong)=>!strong?regular:size>=Big?title:bold;
+ /// <summary>Da 24 punti in su i testi forti usano il carattere da titolo.</summary>
+ static Font Pick(int size,bool strong)=>!strong?regular:size>=24&&Loud?title:bold;
  /// <summary>I caratteri nuovi sono più stretti: si alzano un poco per la stessa leggibilità.</summary>
- static int Fit(int size,bool strong)=>Mathf.RoundToInt(size*(strong&&size>=Big?.94f:1.08f));
+ static int Fit(int size,bool strong)=>Mathf.RoundToInt(size*(strong&&size>=24&&Loud?1.2f:1.08f));
  public static Color A(Color c,float a)=>new Color(c.r,c.g,c.b,c.a*a);
  public static bool Hover(float x,float y,float w,float h)=>new Rect(x,y,w,h).Contains(Event.current.mousePosition);
  public static void Panel(float x,float y,float width,float height,Color color,float radius=8){
@@ -32,7 +30,7 @@ public static class Ui {
  public static void Frame(float x,float y,float width,float height,Color color,float radius=12,float line=1.5f)=>
   GUI.DrawTexture(new Rect(x,y,width,height),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,line,radius>=Mathf.Min(width,height)/2-1?radius:Mathf.Min(radius,Sharp));
  /// <summary>Angoli quasi vivi: tondi solo i cerchi.</summary>
- public const float Square=24;public static float Sharp=Square;
+ public const float Square=16;public static float Sharp=Square;
  /// <summary>Inclina ciò che si disegna attorno a una quota, come il corsivo dei titoli.</summary>
  public static Matrix4x4 Lean(float middle,float k=-.2f){var old=GUI.matrix;var m=Matrix4x4.identity;m.m01=k;m.m03=-k*middle;GUI.matrix=old*m;return old;}
  /// <summary>Striscia obliqua piena.</summary>
@@ -59,15 +57,9 @@ public static class Ui {
  }
  /// <summary>Superficie principale: carta scura a biglietto, filetto panna e strisce in testa.</summary>
  public static void Sheet(float x,float y,float w,float h,float radius=22){
-  // cornice crema spessa, campo verde petrolio, onda di colore nell'angolo: come il frigo e il distributore
-  Panel(x-9,y+2,w+18,h+20,new Color(0,0,0,.3f),30);Panel(x-9,y-9,w+18,h+18,new Color32(203,166,104,255),29);Panel(x-9,y-9,w+18,h+15,Cream,29);Panel(x-2,y-2,w+4,h+4,new Color32(9,32,31,255),23);Panel(x,y,w,h,Board,22);Wash(x+14,y+14,w-28,h-28,.045f);
-  float bow1=Mathf.Min(210,Mathf.Min(w,h)*.42f);Bow(x+w-1,y+h-1,bow1,.3f,-90);
- }
- /// <summary>Titolo su insegna: targa crema stondata, raggi ai lati, scritta color vino. Restituisce la larghezza.</summary>
- public static float Sign(float x,float y,string value,int size=30){
-  float t=Measure(value,size,true),w=t+112,h=size+30;Panel(x-4,y+1,w+8,h+8,new Color(0,0,0,.28f),h);Panel(x-4,y-4,w+8,h+8,new Color32(203,166,104,255),h);Panel(x-4,y-4,w+8,h+5,new Color32(9,32,31,255),h);Panel(x,y,w,h,Cream,h);
-  for(int s=-1;s<2;s+=2)for(int i=-1;i<2;i++){var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(x+w/2+s*(w/2-36),y+h/2,0),Quaternion.Euler(0,0,i*24*s+(s<0?180:0)),Vector3.one);Panel(4,-2.6f,17,5.2f,i==0?Gold:Orange,2.6f);GUI.matrix=old;}
-  Text(x,y+(h-size-10)/2-1,value,size,Wine,true,TextAnchor.MiddleCenter,w,false);return w;
+  if(!Loud){Panel(x-1,y+7,w+2,h+2,new Color(0,0,0,.28f),16);Panel(x,y,w,h,new Color(.106f,.082f,.09f,.965f),16);Frame(x,y,w,h,A(Ivory,.1f),16,1);return;}
+  Veil(x-w*.2f,y-h*.18f,w*1.4f,h*1.4f,.5f);var p=Plate(w,h,false);Tinted(new Rect(x+7,y+9,w,h),p,new Color(.04f,.02f,.03f,.55f));Tinted(new Rect(x,y,w,h),p,new Color(.125f,.083f,.094f,.955f));Wash(x+12,y+12,w-24,h-24,.075f);Tinted(new Rect(x,y,w,h),Plate(w,h,true),A(Ivory,.42f));
+  float k=Mathf.Min(150,w*.3f);Stripes(x+w-k-34,y-7,k,5);
  }
  /// <summary>Etichetta: riempimento, bordo d'inchiostro spesso e ombra piena sotto, come un adesivo.</summary>
  public static void Label(float x,float y,float w,float h,Color fill,float lift=4,float radius=12,float edge=2.5f){float a=fill.a;Panel(x-edge,y-edge+lift,w+edge*2,h+edge*2,A(Night,a),radius+edge);Panel(x-edge,y-edge,w+edge*2,h+edge*2,A(Night,a),radius+edge);Panel(x,y,w,h,fill,radius);Panel(x+radius*.6f,y+2.5f,w-radius*1.2f,2.5f,new Color(1,1,1,.22f*a),1.2f);}
@@ -78,7 +70,7 @@ public static class Ui {
   Tinted(new Rect(x-.5f,y-.5f,d+1,h+1),lids[step],lid);if(open>.03f){float e=h*cut,half=Mathf.Sqrt(Mathf.Max(0,e*(h-e)))+(d-h)/2;Panel(x+d/2-half,y+e+h*.01f,half*2,2.6f,Night,1.3f);}
  }
  public static void Text(float x,float y,string value,int size,Color color,bool strong=false,TextAnchor anchor=TextAnchor.MiddleLeft,float width=420,bool shade=true){
-  bool poster=strong&&size>=Big;float drop=poster?Mathf.Max(2,size*.055f):1.5f;type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=anchor;var rect=new Rect(x+(poster?drop*.7f:0),y+drop,width,size+10);
+  bool poster=strong&&size>=24&&Loud;if(poster)value=value.ToUpperInvariant();float drop=poster?Mathf.Max(2,size*.06f):1.5f;type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=anchor;var rect=new Rect(x+(poster?drop*.7f:0),y+drop,width,size+10);
   if(shade){type.normal.textColor=new Color(.07f,.035f,.045f,(poster?.95f:.6f)*color.a);GUI.Label(rect,value,type);}
   // in spazio lineare il colore del testo viene decodificato due volte: gamma lo riporta al valore scelto
   rect.x=x;rect.y=y;type.normal.textColor=color.gamma;GUI.Label(rect,value,type);
@@ -88,7 +80,7 @@ public static class Ui {
   type.wordWrap=true;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=center?TextAnchor.UpperCenter:TextAnchor.UpperLeft;type.normal.textColor=color.gamma;
   float h=type.CalcHeight(new GUIContent(value),width);GUI.Label(new Rect(x,y,width,h+4),value,type);type.wordWrap=false;return h;
  }
- public static float Measure(string value,int size,bool strong=false){type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);return type.CalcSize(new GUIContent(value)).x;}
+ public static float Measure(string value,int size,bool strong=false){if(strong&&size>=24&&Loud)value=value.ToUpperInvariant();type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);return type.CalcSize(new GUIContent(value)).x;}
  public static void Over(float x,float y,string label,Color? c=null)=>Text(x,y,label.ToUpperInvariant(),12,c??Soft,true,TextAnchor.MiddleLeft,400,false);
  /// <summary>Titolo con contorno d'inchiostro: si legge sopra qualunque cosa.</summary>
  public static void Stamp(float x,float y,string value,int size,Color color,TextAnchor anchor=TextAnchor.MiddleLeft,float width=420){
@@ -112,18 +104,16 @@ public static class Ui {
  static float Heat(float x,float y,bool over){int k=((int)x*7919)^((int)y*104729);warm.TryGetValue(k,out float v);if(over&&v<=0&&Event.current.type==EventType.Repaint)tick?.Invoke();if(Event.current.type==EventType.Repaint){v=Mathf.MoveTowards(v,over?1:0,Time.unscaledDeltaTime*9);if(warm.Count>400)warm.Clear();warm[k]=v;}return v*v*(3-2*v);}
  /// <summary>Azione principale: adesivo ocra che si alza sotto il cursore.</summary>
  public static bool Primary(float x,float y,float w,float h,string label,bool enabled=true,int size=19){
-  bool over=enabled&&Hover(x,y,w,h);float k=enabled?Heat(x,y,over):0,u=y-3*k;if(enabled){Label(x,u,w,h,Color.Lerp(Gold,new Color32(255,208,104,255),k),5+3*k,h/2,3);}else Panel(x,y,w,h,new Color(1,.93f,.8f,.07f),14);
-  int z=size>=19?Mathf.Max(22,size+3):size;Text(x,u+(h-z-10)/2,label,z,enabled?(Color)new Color32(44,24,18,255):A(Ivory,.35f),true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y-3,w,h+6);
+  bool over=enabled&&Hover(x,y,w,h);float k=enabled?Heat(x,y,over):0,u=y-3*k;if(enabled){Label(x,u,w,h,Color.Lerp(Gold,new Color32(255,208,104,255),k),5+3*k,Mathf.Min(16,h*.32f),3);if(Loud&&size>=19&&h>=46)Bow(x+4,u+h-4,h*.62f,.5f);}else Panel(x,y,w,h,new Color(1,.93f,.8f,.07f),14);
+  int z=size>=19&&Loud?Mathf.Max(24,size+4):size;Text(x,u+(h-z-10)/2,label,z,enabled?(Color)new Color32(44,24,18,255):A(Ivory,.35f),true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y-3,w,h+6);
  }
  /// <summary>Azione secondaria: bordo sottile; sotto il cursore si riempie del suo colore.</summary>
  public static bool Button(float x,float y,float w,float h,string label,bool enabled=true,Color? tone=null,int size=16){
-  // l'azione che costa o rende qualcosa e' il bottone rosso delle macchine: bordo ocra, scritta crema
-  bool over=enabled&&Hover(x,y,w,h);float k=enabled?Heat(x,y,over):0,rad=h/2,u=y-2*k;var c=tone??Cream;if(tone.HasValue&&tone.Value==Gold){if(enabled){Panel(x-3,u+1+2*k,w+6,h+6,A(Night,.45f),h);Panel(x-3,u-3,w+6,h+6,Gold,h);Panel(x,u,w,h,Color.Lerp(Wine,new Color32(186,46,52,255),k),h);Panel(x+h*.35f,u+3,w-h*.7f,h*.2f,new Color(1,1,1,.13f),h);}else Panel(x,y,w,h,new Color32(150,128,104,255),h);Text(x,u+(h-size-10)/2,label,size,enabled?Cream:A(Cream,.85f),true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y,w,h);}
-  if(enabled){Panel(x-1,u+3+2*k,w+2,h,A(Night,.75f),rad);Panel(x,u,w,h,Color.Lerp(Field,c,k),rad);Frame(x,u,w,h,A(c,.75f),rad,2);}else Panel(x,y,w,h,new Color(1,.93f,.8f,.05f),rad);
+  bool over=enabled&&Hover(x,y,w,h);float k=enabled?Heat(x,y,over):0,rad=Mathf.Min(11,h*.32f),u=y-2*k;var c=tone??Ivory;if(enabled){Panel(x-1,u+3+2*k,w+2,h,A(Night,.75f),rad);Panel(x,u,w,h,Color.Lerp(new Color(.2f,.14f,.15f,.96f),c,k),rad);Frame(x,u,w,h,A(c,.75f),rad,2);}else Panel(x,y,w,h,new Color(1,.93f,.8f,.05f),rad);
   Text(x,u+(h-size-10)/2,label,size,!enabled?A(Ivory,.34f):Color.Lerp(c,Night,k),true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y,w,h);
  }
  public static bool Chip(float x,float y,float w,float h,string label,bool on){
-  bool over=Hover(x,y,w,h);float k=on?0:Heat(x,y,over),rad=h/2;if(on)Label(x,y,w,h,Cream,3,rad,2);else{Panel(x,y,w,h,new Color(1,.93f,.8f,.07f+.15f*k),rad);if(k>0)Frame(x,y,w,h,A(Gold,k),rad,2);}Text(x,y+(h-24)/2,label,14,on?Wine:Ivory,true,TextAnchor.MiddleCenter,w,false);return !on&&Click(x,y,w,h);
+  bool over=Hover(x,y,w,h);float k=on?0:Heat(x,y,over),rad=Mathf.Min(10,h*.3f);if(on)Label(x,y,w,h,Gold,3,rad,2);else{Panel(x,y,w,h,new Color(1,.93f,.8f,.07f+.15f*k),rad);if(k>0)Frame(x,y,w,h,A(Gold,k),rad,2);}Text(x,y+(h-24)/2,label,14,on?Night:Ivory,true,TextAnchor.MiddleCenter,w,false);return !on&&Click(x,y,w,h);
  }
  /// <summary>Voce di menu: solo testo, con un rombo d'oro su quella scelta.</summary>
  public static bool Entry(float x,float y,float w,string label,bool on,int size=34){
