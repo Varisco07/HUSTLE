@@ -109,7 +109,9 @@ cache.write_text(json.dumps({**old, 'surf': new['surf'], 'build': new['build'], 
 # ogni arredo si rifa' solo se cambia la sua funzione, un aiuto comune o la primitiva
 import inspect
 shared = digest('kit.py') + ''.join(inspect.getsource(v) for k, v in sorted(vars(props).items()) if inspect.isfunction(v) and k not in props.ALL and v.__module__ == 'props')
-new['each'] = {k: hashlib.sha256((shared + inspect.getsource(f) + (digest('terrain.py') if k in ('Bridge', 'Tunnel', 'Mountains', 'Forest', 'Waterfall') else '')).encode()).hexdigest() for k, f in props.ALL.items()}
+# i luoghi e i pezzi degli angoli hanno aiutanti propri: se cambia uno di quelli si rifanno anche loro
+helpers = {n: ''.join(inspect.getsource(v) + (repr(getattr(sys.modules[n], 'MAZE', '')) if k == 'block' else '') for k, v in sorted(vars(sys.modules[n]).items()) if inspect.isfunction(v) and k not in props.ALL and v.__module__ == n) for n in ('wonders', 'angoli')}
+new['each'] = {k: hashlib.sha256((shared + helpers.get(f.__module__, '') + inspect.getsource(f) + (digest('terrain.py') if k in ('Bridge', 'Tunnel', 'Mountains', 'Forest', 'Waterfall') else '')).encode()).hexdigest() for k, f in props.ALL.items()}
 for k, f in props.ALL.items():
     if old.get('each', {}).get(k) != new['each'][k]:
         bake(f())

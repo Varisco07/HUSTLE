@@ -17,10 +17,13 @@ Storia: Zia Rosa affida al nipote la grotta e il tavolino dello zio, rovinato al
 La folla punta di lato: ogni curioso ha il 45% di probabilità di seguire il cliente, altrimenti sceglie a caso. L'esposizione totale non supera mai la cassa. Arredi con bonus percentuale in Sim.Charm, quattro temi per la sala.
 
 ## Scalata 0.7
-Tavolino, lavanderia (solo slot), officina (blackjack), pizzeria (baccarat), palestra (dadi, roulette), club (ruota), Palace (poker, tre piani). Ogni gradino chiede il retro del precedente. Prima si lavora di persona, poi si assume. Più clienti significa più incasso e più polizia. Mezzi: piedi, skateboard, motorino, auto, furgone.
+Tavolino, lavanderia (solo slot), officina (blackjack), pizzeria (baccarat), palestra (dadi, roulette), club (ruota), Palace (poker, tre piani). Ogni gradino chiede il locale precedente; il retro è compreso nel prezzo. Prima si lavora di persona, poi si assume. Più clienti significa più incasso e più polizia. Mezzi: piedi, skateboard, motorino, auto, furgone.
 
 ## 0.19
 Lo zio Ottavio è nascosto in piena vista: guida il furgone dei gelati. Otto biglietti portano a lui e al registro dei debiti. Alla fine si sceglie che banco essere: il nuovo Barone, il falò dei debiti, la sedia per lo zio (solo col registro). Ogni scelta fa voler bene o temere, e la città si comporta di conseguenza.
+
+## 0.23
+Ognuno ha i propri soldi e i propri oggetti; un conto comune paga l'impresa. Ogni locale si compra una volta sola, retro compreso, ma va riempito e servito: slot, tavoli e commessi sono a parte. Le slot si svuotano a mano ogni quattro ore finché non c'è un manager. Una serratura perfetta vale un colpo perfetto. Se una cosa si può toccare, deve funzionare davvero.
 
 ## 0.22
 Il banco non si compra e non sta fermo: si va sempre in giro dalla gente. La città premia chi esplora con luoghi unici, mai ripetuti.

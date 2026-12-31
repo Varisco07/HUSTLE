@@ -23,9 +23,10 @@ public partial class Town {
  float exploreIn;
  /// <summary>Arrivare in un posto mai visto è una scoperta: cartolina, qualche spicciolo e un segno sulla mappa.</summary>
  void Explore(float dt){
-  if((exploreIn-=dt)>0)return;exploreIn=.5f;if(city.plan.finds==null||Raiding||nap>=0||game!=null)return;var p=Here;
-  foreach(var f in city.plan.finds){if(sim.Done("f_"+f.id)>0||!Tale.Finds.TryGetValue(f.id,out var t))continue;var d=f.Pos-p;if(Mathf.Abs(d.y)>4)continue;d.y=0;if(d.sqrMagnitude>f.reach*f.reach)continue;
-   if(!Send("find "+f.id))return;Card(new Frame{kind=4,who=f.id,big=t.name,small=t.line,stars=Mathf.Max(1,sim.Done("find"))});Sound.Play("livello",.8f);Sound.Play("timbro",.6f);pinIn=0;return;}
+  if((exploreIn-=dt)>0)return;exploreIn=.5f;if(city.plan.finds==null||Raiding||nap>=0||game!=null)return;var p=Here;Layout.Find best=null;float gap=1e9f;
+  foreach(var f in city.plan.finds){if(sim.Done("f_"+f.id)>0||!Tale.Finds.ContainsKey(f.id))continue;var d=f.Pos-p;if(Mathf.Abs(d.y)>4)continue;d.y=0;if(d.sqrMagnitude>f.reach*f.reach||d.sqrMagnitude>=gap)continue;gap=d.sqrMagnitude;best=f;}
+  // con due luoghi vicini vale quello che si ha davvero davanti, uno alla volta
+  if(best!=null&&reel.Count==0){var f=best;var t=Tale.Finds[f.id];if(!Send("find "+f.id))return;Card(new Frame{kind=4,who=f.id,big=t.name,small=t.line,stars=Mathf.Max(1,sim.Done("find"))});Sound.Play("livello",.8f);Sound.Play("timbro",.6f);pinIn=0;return;}
  }
  bool Street0=>game==null&&fair==null&&!driving&&!player.seated&&!player.busy&&!Raiding&&nap<0&&panel==null&&introAge<0&&sim.Raid==null&&cops.Count==0;
  void Clear1(){if(figure)Destroy(figure.gameObject);if(victim)Destroy(victim.gameObject);figure=victim=null;chance=Chance.None;chanceIn=70+(float)dice.NextDouble()*70;}

@@ -165,6 +165,7 @@ public partial class Town:MonoBehaviour {
   foreach(var a in city.plan.acts)if(a.kind=="bus")pins.Add(new Chart.Pin{at=a.Pos,icon="m_autobus",rank=1,color=new Color32(40,160,180,255),label="Fermata del bus"});
   foreach(var a in city.plan.acts)if(a.kind=="atm")pins.Add(new Chart.Pin{at=a.Pos,icon="m_banca",rank=2,color=new Color32(24,132,96,255),label="Sportello  ·  conto comune"});
   Sides1();
+  foreach(var v0 in sim.Mine)if(sim.Till(v0)>0){var gate=city.plan.rears==null?null:System.Array.Find(city.plan.rears,r=>r.place==v0.Id);var home=Spot(v0.Id);pins.Add(new Chart.Pin{at=gate!=null?new Vector3(gate.x,0,gate.z):new Vector3(home.x,0,home.z),icon="m_dollaro",rank=2,color=new Color32(38,166,98,255),label="Slot da svuotare  ·  "+Ui.Money(sim.Till(v0))});}
   if(ride!=null&&!driving)pins.Add(new Chart.Pin{at=ride.root.position,icon=ride.model=="Scooter"?"m_scooter":ride.model=="Van"?"m_furgone":"m_auto",rank=2,color=new Color32(110,180,240,255),label="Il tuo mezzo"});
   if(job!=Job.None)pins.Add(new Chart.Pin{at=loaded?drop:pick,color=new Color32(96,214,232,255),label=loaded?"Destinazione del cliente":"Il cliente ti aspetta",big=true});
   if(sim.DebtDue)pins.Add(new Chart.Pin{at=TanoAt,icon="m_pugno",rank=2,color=Ui.Loss,label="Tano: la rata del Barone"});
@@ -248,6 +249,8 @@ public partial class Town:MonoBehaviour {
  }
  /// <summary>Skateboard: esce dalla borsa e ci si sale subito.</summary>
  void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=City.Near(p);Deliver("Skateboard",p,player.transform.eulerAngles.y,0);Enter();}
+ /// <summary>Alla guida senza schermate aperte: Esc mette in pausa.</summary>
+ public bool Riding=>driving&&!phone.Open&&!map&&panel==null;
  void Enter(){
   driving=true;aloft=false;windup=hopV=tilt=0;traffic.ride=ride.root;traffic.mine=null;player.busy=player.driving=true;player.GetComponent<CharacterController>().enabled=false;chase=player.eye.transform.position;
   rider=Traffic.Seat(ride,look);if(rider)rider.mine=true;cockpit=false;glance=Vector2.zero;stroll=0;
@@ -300,7 +303,7 @@ public partial class Town:MonoBehaviour {
  static float Pace(string m)=>m=="Skateboard"?9:m=="Scooter"?15:m=="Van"?17:m=="CarSport"?30:m=="CarClassic"?22:m=="CarSpider"?26:m=="CarLimo"?23:m=="Apetta"?13.5f:19;
  void Drive(Controls input,float dt){
   bool board=ride.model=="Skateboard",light=board||ride.model=="Scooter";
-  if((input.use||input.escape||board&&input.slot>0&&input.slot-1==sim.Belt.IndexOf("skate")&&sim.Raid==null)&&Mathf.Abs(rideSpeed)<(board?20:2.5f)){Leave();return;}if(input.phone&&sim.HasPhone&&Mathf.Abs(rideSpeed)<.5f&&!phone.Open){phone.Toggle();return;}
+  if((input.use||board&&input.slot>0&&input.slot-1==sim.Belt.IndexOf("skate")&&sim.Raid==null)&&Mathf.Abs(rideSpeed)<(board?20:2.5f)){Leave();return;}if(input.phone&&sim.HasPhone&&Mathf.Abs(rideSpeed)<.5f&&!phone.Open){phone.Toggle();return;}
   // fuori strada si va più piano, tranne col fuoristrada
   bool road=City.Paved(ride.root.position);float top=Pace(ride.model)*Limp*(road||ride.model=="CarClassic"?1:board?.35f:.55f),wish=input.move.y>0?top:input.move.y<0?-(light?2:5):0;
   if(board)Ollie(input,dt);
@@ -311,7 +314,9 @@ public partial class Town:MonoBehaviour {
   if(Mathf.Abs(move)>0&&Physics.BoxCast(t.position+Vector3.up*.9f,new Vector3(half,.45f,ride.length*.42f),climb,out var hit,Quaternion.LookRotation(t.forward+Vector3.up*rideSlope),Mathf.Abs(move)+.25f,1,QueryTriggerInteraction.Ignore)){Crash(hit.point,hit.normal,Mathf.Abs(rideSpeed));move=0;rideSpeed*=-.16f;}
   t.position+=t.forward*move;if(Unstick())rideSpeed*=.3f;
   foreach(var w in crowd.people){var d=w.t.position-t.position;d.y=0;if(d.sqrMagnitude<(light?2.2f:6.5f)&&Mathf.Abs(rideSpeed)>1&&Vector3.Dot(d,dir)>0)rideSpeed=Mathf.MoveTowards(rideSpeed,0,dt*60);}
-  var p=t.position;float reach=ride.length*.32f,fy=City.Near(p+t.forward*reach),by=City.Near(p-t.forward*reach);rideSlope=Mathf.Lerp(rideSlope,Mathf.Clamp((fy-by)/(2*reach),-.6f,.6f),1-Mathf.Exp(-12*dt));float floor=(fy+by)*.5f;if(board)floor=Mathf.Max(floor,Ledge(p,floor));if(board&&Fly(ref p,floor,dt))rideSlope=Mathf.Lerp(rideSlope,0,dt*8);else p.y=Mathf.MoveTowards(p.y,floor,dt*(1.8f+Mathf.Abs(rideSpeed)*.6f));t.position=p;t.rotation=Quaternion.LookRotation(t.forward+Vector3.up*rideSlope);Traffic.Spin(ride,rideSpeed*dt,rideSteer*28);ride.shell.localRotation=Quaternion.Slerp(ride.shell.localRotation,Quaternion.Euler(board?tilt:0,0,light?-rideSteer*Mathf.Clamp(rideSpeed,0,14)*1.5f:rideSteer*Mathf.Clamp(rideSpeed,0,20)*.12f),dt*8);
+  var p=t.position;float reach=ride.length*.32f,fy=City.Near(p+t.forward*reach),by=City.Near(p-t.forward*reach);rideSlope=Mathf.Lerp(rideSlope,Mathf.Clamp((fy-by)/(2*reach),-.6f,.6f),1-Mathf.Exp(-12*dt));float floor=(fy+by)*.5f;if(board)floor=Mathf.Max(floor,Ledge(p,floor));if(board&&Fly(ref p,floor,dt))rideSlope=Mathf.Lerp(rideSlope,0,dt*8);else p.y=Mathf.MoveTowards(p.y,floor,dt*(1.8f+Mathf.Abs(rideSpeed)*.6f));t.position=p;t.rotation=Quaternion.LookRotation(t.forward+Vector3.up*rideSlope);Traffic.Spin(ride,rideSpeed*dt,rideSteer*28);ride.shell.localRotation=Quaternion.Slerp(ride.shell.localRotation,Quaternion.Euler(board?tilt:0,0,light?-rideSteer*Mathf.Clamp(rideSpeed,0,14)*(board?1.5f:1f):rideSteer*Mathf.Clamp(rideSpeed,0,20)*.12f),dt*8);
+  // chi guida il motorino si piega insieme al mezzo, attorno alle ruote: resta incollato alla sella
+  if(rider&&ride.model=="Scooter"){rider.transform.localRotation=ride.shell.localRotation;rider.transform.localPosition=ride.shell.localPosition;}
   // spinge finché accelera e ogni tanto per mantenere la velocità
   if(rider){rider.move.steer=Mathf.MoveTowards(rider.move.steer,rideSteer,dt*6);stroll+=dt;if(board){rider.move.leap=aloft?Mathf.Clamp01(.5f-hopV/9.6f):-1;rider.move.brace=windup>0?1:0;rider.move.tilt=tilt;}if(board)rider.move.push=!aloft&&windup<=0&&wish>0&&(rideSpeed<top*.86f||stroll%4.6f<1.7f)?1:0;}
   player.transform.position=p;bool cargoRide=ride.model=="Van"||ride.model=="CarLimo";

@@ -59,6 +59,23 @@ def Pallone():
 
 
 @prop
+def Direzione():
+    """Scrivania del manager: registro, lampada verde, cassetta dei gettoni e poltroncina. Chi siede sta a +z e guarda -z."""
+    M = Mesh('Direzione'); M.box((0, .74, 0), (1.6, .06, .72), 'WoodDark', .02); M.box((0, .772, 0), (1.3, .008, .5), 'Green'); M.box((0, .4, -.3), (1.5, .66, .04), 'Wood', .012)
+    for s in (-1, 1):
+        M.box((s * .6, .37, 0), (.34, .7, .62), 'Wood', .02); [M.box((s * .6, .2 + k * .22, .315), (.28, .18, .02), 'WoodDark', .008) for k in range(3)]; [M.ball((s * .6, .2 + k * .22, .335), .016, 'Ottone', 8, 6) for k in range(3)]
+    M.lathe((-.58, .77, -.12), [(.09, 0), (.09, .02), (.018, .04), (.018, .3)], 'Ottone', 16); M.soft((-.58, 1.1, -.12), (.34, .12, .16), 'Green', .6, 20, 10); M.box((-.58, 1.045, -.12), (.26, .012, .1), 'Bulb', .004)
+    M.box((.02, .79, .08), (.42, .025, .28), 'Cream', .006); M.box((.02, .805, .08), (.01, .004, .28), 'Red'); M.box((.52, .83, -.1), (.3, .12, .2), 'Steel', .015); M.box((.52, .895, -.1), (.12, .02, .03), 'Ottone', .006)
+    for i in range(7):
+        M.cyl((.3 + .05 * (i % 2), .776 + .016 * (i // 2), -.2 + .06 * (i % 2)), (.3 + .05 * (i % 2), .79 + .016 * (i // 2), -.2 + .06 * (i % 2)), .028, 'Gold' if i % 3 else 'Red', n=14)
+    M.box((0, .42, .66), (.5, .09, .48), 'FeltRed', .03); M.box((0, .78, .9), (.5, .62, .08), 'FeltRed', .03)
+    for x in (-.2, .2):
+        for z in (.46, .86):
+            M.cyl((x, 0, z), (x, .4, z), .022, 'WoodDark', n=8)
+    M.solid((0, .4, 0), (1.6, .8, .7)); return M
+
+
+@prop
 def Orologio():
     M = Mesh('Orologio')
     M.lathe((0, 0, 0), [(.36, 0), (.36, .12), (.28, .18), (.24, .5), (.14, .62), (.1, .8), (.085, 2.9), (.13, 3.0), (.09, 3.06), (.2, 3.2)], 'FrameGreen', 24)

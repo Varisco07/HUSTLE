@@ -136,7 +136,7 @@ public partial class Street:MonoBehaviour {
   if(town&&town.Lobbying)return;
   if(input.escape){
    if(player.seated){Exit();return;}
-   if(player.busy||player.Released==Time.frameCount)return;
+   if(player.busy&&!(town&&town.Riding)||player.Released==Time.frameCount)return;
    if(player.paused&&menuPage!=0)menuPage=0;else Pause(!player.paused);
    return;
   }
@@ -195,7 +195,7 @@ public partial class Street:MonoBehaviour {
    if(input.pulse&&(game.Used||game.Moves==0)){feedback=game.Used?"Impulso già usato":"Completa prima uno scambio";flash=1.2f;}
    if(armed<0&&game.Moves>0&&!game.Used&&input.pulse){armed=Time.time;Play(2);}
    if(armed>=0){
-    if(Time.time-armed>game.window||input.fire){
+    if(Time.time-armed>game.window||input.fire||input.press){
      game.Pulse(Time.time-armed,focus);Snap(game.Caught);feedback=game.Caught?"Fuori tempo":"Impulso riuscito";flash=1.35f;armed=-1;Play(2);
      if(game.Caught)age=0;
     }

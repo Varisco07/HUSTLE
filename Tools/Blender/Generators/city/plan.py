@@ -349,6 +349,7 @@ def compose(models):
     L.light(-2.5, 3, 3.5, color='D8F2F0'); L.light(2.5, 3, 3.5, color='D8F2F0'); L.light(0, 2.8, 10.4, 7, 7, 'FF8E5A')
     L.mount('backdoor', 4.3, 8.08, 0)
     L.dock(-5); L.goods(dict(slot=[(-4.7, 12.05), (-3.4, 12.05), (-2.1, 12.05), (-.8, 12.05)], palm=[(-5.2, 9.1)]))
+    L.mount('desk', 2.0, 11.5, 0, 'Direzione')
     L.rear(6, 11.0, -90, [(18.1, -1), (18.1, 1.2), (18.2, 11.0), (17, 11.4), (7.4, 11.0)], (4.8, 11.0))
     house('House4', -18.5, 30, 0)
     L, h = shop('gym', 'Palestra', 'Gym', 18, 30, 0, 2.4)
@@ -358,6 +359,7 @@ def compose(models):
     L.spot(h, 4.4, 2.75, 180, 'wash'); L.spot(h, 1.9, 4.6, 0, 'queue'); L.spot(h, 7.7, 3.2, 90, 'wash')
     L.mount('backdoor', 8, 7.08, 0)
     L.goods(dict(slot=[(-8.85, 8.5 + i * 1.3, -90) for i in range(6)], blackjack=[(-4.9, 11), (-4.9, 15.2)], dice=[(-.5, 10.6), (-.5, 14.6)], roulette=[(4.3, 11.8)], bar=[(4.6, 16)], sofa=[(9, 9.4, 90), (-1.6, 16.4, 0)], aquarium=[(1.6, 16.4)]))
+    L.mount('desk', 8.1, 15.4, 0, 'Direzione')
     L.rear(10, 13.4, -90, [(19.4, -1), (19.4, 1), (19.9, 11.2), (12.2, 11.4), (11.5, 13.4)], (8.8, 13.4))
     for x in (-5, 0, 5):
         L.light(x, 3.6, 3.5, 9, 9); L.light(x, 3.6, 12, 9, 11, 'FFB070')
@@ -716,7 +718,7 @@ def species(P):
 
 
 # (modello, x, z, rotazione, scala, raggio di scoperta): un esemplare solo per ognuno
-WONDERS = (('CinemaStella', 230.5, -14, 90, 1, 13), ('Insegne', 212, -13, 180, 1, 8), ('Bocciofila', -20, -4, 90, 1, 8), ('Serra', 20, -4, 0, 1, 8), ('BarcaSecca', 250, -48, 78, 1, 12), ('Skatepark', 274, -47, 0, 1, 13),
+WONDERS = (('CinemaStella', 230.5, -14, 90, 1, 10), ('Insegne', 212, -13, 180, 1, 8), ('Bocciofila', -20, -4, 90, 1, 8), ('Serra', 20, -4, 0, 1, 8), ('BarcaSecca', 250, -48, 78, 1, 12), ('Skatepark', 274, -47, 0, 1, 13),
            ('Mongolfiera', 280, 24, 0, 1, 12), ('Domino', 280, 74, 0, 1, 10), ('Tram', 57, 82, 90, 1, 11), ('Aereo', -53, 89, 35, 1, 12), ('Giostra', -57, -46, 0, 1, 10), ('Osservatorio', 46, 98, 0, 1, 10), ('Labirinto', 152, 102, 0, .82, 13), ('Faro', 50, -52, 200, 1, 12))
 
 
@@ -1028,6 +1030,7 @@ def towns(P, house, shop):
     L.mount('backdoor', 5.2, 8.08, 0)
     L.goods(dict(slot=[(-5.85, 9.6 + i * 1.3, -90) for i in range(4)], blackjack=[(-1.7, 12.4), (2.9, 12.4)], jukebox=[(.6, 15.1)], palm=[(6, 15)]))
     L.act('fix', -4.6, 6.7, 1.1, 1.9)
+    L.mount('desk', 3.4, 14.7, 0, 'Direzione')
     L.rear(-4.4, 16, 180, [(-8.6, -1), (-8.6, 17.4), (-4.4, 17.5)], (-4.4, 14.9))
     L.light(-3.5, 3.4, 4, 9, 10); L.light(3.5, 3.4, 4, 9, 10); L.light(0, 3.4, 12, 10, 12, 'FFB070')
     house('House4', *facing(shore, 203, 1), 'Wall6'); house('House13', *facing(shore, 212.6, 1), 'Wall3')
@@ -1058,6 +1061,7 @@ def towns(P, house, shop):
     L.spot(h, -3.6, 3, 40, 'table'); L.spot(h, -5.8, 4, -60, 'table'); L.spot(h, 2.6, 4.5, 0, 'bar'); L.spot(h, 4.6, 4.5, 0, 'bar')
     L.mount('backdoor', 8, 8.08, 0)
     L.goods(dict(slot=[(-8.85, 9.6 + i * 1.3, -90) for i in range(6)], baccarat=[(-5, 12), (-5, 16.4)], dice=[(-.2, 11.4)], roulette=[(-.2, 15.6), (4.8, 12.6)], wheel=[(0, 20.7)], bar=[(5.4, 20.4)], sofa=[(9, 16.4, 90), (-5.4, 21)], chandelier=[(-2.4, 13.6), (3.4, 16.6)], jukebox=[(-9, 19.2, -90)]))
+    L.mount('desk', -5.2, 9.25, 180, 'Direzione')
     L.rear(8.6, 22, 180, [(11.6, -1), (11.6, 23.4), (8.6, 23.5)], (8.6, 20.8))
     for x, z, c in ((-5, 3.5, 'FF5FA8'), (4, 4, '7FD0FF'), (-5, 11, 'FFB070'), (3, 11, 'FFB070'), (-5, 17, 'FFB070'), (4, 18, 'FFB070')):
         L.light(x, 3.7, z, 10, 12, c)
@@ -1173,6 +1177,7 @@ def towns(P, house, shop):
     L.spot(h, -1, 4.8, 0, 'queue'); L.spot(h, 1.1, 3.9, 90, 'bar'); L.spot(h, -2.6, 3.4, -90, 'bar')
     L.mount('backdoor', 5.6, 8.08, 0)
     L.goods(dict(slot=[(-6.35, 9.7 + i * 1.3, -90) for i in range(5)], blackjack=[(-2.3, 11.2), (2.2, 11.2)], baccarat=[(-2.9, 15.0), (2.8, 15.0)], bar=[(6.2, 14.6, 90)], sofa=[(6.6, 11.2, 90)], palm=[(-6.7, 17), (4.6, 17.1)]))
+    L.mount('desk', -4.4, 16.6, 0, 'Direzione')
     L.rear(0, 18, 180, [(-8.9, -1), (-8.9, 19.5), (0, 19.5)], (0, 16.9))
     for x in (-4, 3.5):
         L.light(x, 2.9, 3.5, 8, 9); L.light(x, 2.9, 11, 8, 10, 'FFB070'); L.light(x, 2.9, 15.4, 8, 10, 'FFB070')

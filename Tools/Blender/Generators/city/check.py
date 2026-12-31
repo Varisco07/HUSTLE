@@ -153,7 +153,7 @@ if min(x) < -68 or max(x) > 350 or min(z) < -55 or max(z) > 106:
     print('CONFINE APERTO')
 # porte sul retro: la strada dal marciapiede alla sala dev'essere libera, e ogni posto da gioco raggiungibile a piedi con tutto montato
 HALL = dict(laundry=(12, 13, 8), garage=(14, 16, 8), pizzeria=(15, 18, 8), gym=(20, 17, 7), club=(20, 22, 8))
-BULK = dict(slot=(.42, .42), blackjack=(1.15, .8), baccarat=(1.3, .8), dice=(1.35, .75), roulette=(1.4, .8), wheel=(.95, .4), bar=(1.6, .6), sofa=(1, .5), aquarium=(.9, .4), chandelier=None)
+BULK = dict(slot=(.42, .42), blackjack=(1.15, .8), baccarat=(1.3, .8), dice=(1.35, .75), roulette=(1.4, .8), wheel=(.95, .4), bar=(1.6, .6), sofa=(1, .5), desk=(.85, .75), aquarium=(.9, .4), chandelier=None)
 for r in d.get('rears', []):
     for a, b in zip(r['p'], r['p'][1:]):
         n = max(2, int(m.dist((a['x'], a['z']), (b['x'], b['z'])) / .2))

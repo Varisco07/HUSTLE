@@ -1,3 +1,17 @@
+# HUSTLE 0.23 | Ognuno il suo, e un conto in comune
+- Soldi | Sim.Purses (tasca, oggetti e borsa per persona, chiave Town.Pid), Sim.Bank conto comune, Sim.Moves. Sim.Who dice chi agisce; l'host usa Town.SendAs. Dal conto: locali, arredi, stipendi, furgone, quartieri. Sportelli `atm` (Compagnia.Counter), app Banca.
+- Locali | Prezzo unico col retro (1.600, 7.500, 24.000, 52.000, 115.000, 250.000). Porta vera dietro: shell(rear=), Local.rear, Layout.rears. Floor fa arrivare e uscire i clienti da lì, con percorso attorno ai tavoli; si leggono le puntate. Commesso da assumere, tranne in lavanderia.
+- Slot | Ogni quattro ore le monete diventano ritirabili con avviso e segno verde (Sim.Ring4, comando `till`). Col manager vanno subito sul conto; lui siede alla scrivania `Direzione` nel retro.
+- In compagnia | La folla e il traffico li muove l'host (Crowd.Pack/Unpack, Flow.Pack/Glide, messaggi Q, U, M); comparse e mezzi parcheggiati di ognuno col messaggio E. Un letto a testa, la notte passa quando dormono tutti (Sim.Roll, Abed). Chi perde il collegamento torna al menu.
+- Colpi | Sim.Finesse: 5 su 5 niente ronde né rumore, sotto cresce il rischio, 0 o 1 allarme. Se prendono uno prendono tutti; Town.Together non lascia nessuno chiuso in un negozio.
+- Mezzi | Carrozzeria.cs: lamiera piegata, fumo, officina (`dent`, `fix`). Town.Unstick impedisce di finire dentro muri e auto. Sul motorino il corpo si piega col mezzo; Esc mette in pausa anche alla guida.
+- Cose vere | Pong.cs e Pallina.cs (anche fra amici, messaggio B), Quadrato.cs (ring, sfida, sacco), Pallone.cs, cannocchiale, fontanella. Tolti gli oggetti che rispondevano solo con una scritta.
+- Interfaccia | Screens.Notice unico per giorno, missioni, scoperte, livelli. Niente archi né monete volanti. Missioni in legenda coi colori della minimappa. Torna al menu dalla pausa.
+- Tolti | Talenti e consegne. Rata saltata: +25% al giorno, fino al doppio, nessun prelievo.
+- Città | angoli.py: 12 pezzi unici più gli sportelli; cortili senza doppioni; siepi del labirinto rifatte; niente erba sui pavimenti; pini piantati nella roccia; capelli chiusi in cima.
+- Salvataggi | ed=17: i vecchi si caricano; chi aveva già un locale trova metà dei soldi sul conto.
+- **Da provare in Unity:** tutto, soprattutto la rete fra due PC, i clienti dal retro, il ping pong e il ring.
+
 # HUSTLE 0.22 | Una città da scoprire
 - Luoghi | wonders.py: 14 luoghi unici (plan.WONDERS), uno solo per tipo. Layout.finds, Tale.Finds (nome e battuta), comando `find`, cartolina (Cards kind 4), segno sulla mappa, missioni e traguardi. check.py controlla che si raggiungano a piedi.
 - Cortili | Sette cose nuove (pollaio, grigliata, piscinetta, ping pong, auto sui mattoni, amaca, nani) usabili con E; dimezzati garage, baracche, stendini. Due copie dello stesso tipo stanno almeno a 26 metri.

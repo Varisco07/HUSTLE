@@ -39,6 +39,9 @@ public sealed class Sim {
  bool Charge(int price,string why){if(price<0||Bank<price){Tip("Sul conto comune servono "+"$"+price+": depositate a uno sportello");return false;}Post(-price,why,Me.Name);return true;}
  /// <summary>Incassi del gioco fermi nelle macchine: si ritirano a mano, oppure ci pensa il manager.</summary>
  readonly Dictionary<string,float> tills=new Dictionary<string,float>();
+ /// <summary>Quello che le macchine hanno mangiato dall'ultimo giro: diventa ritirabile ogni quattro ore.</summary>
+ readonly Dictionary<string,float> coins=new Dictionary<string,float>();public const int Round4=4;
+ void Ring4(bool tell){foreach(var q in coins.ToList()){if(q.Value<1)continue;tills[q.Key]=(tills.TryGetValue(q.Key,out float n)?n:0)+q.Value;coins.Remove(q.Key);if(tell)Say("Slot da svuotare  ·  "+Venues.Find(q.Key).Name+"  ·  $"+Till(Venues.Find(q.Key)));}}
  public int Till(Venue v)=>tills.TryGetValue(v.Id,out float n)?(int)n:0;
  public int Tills=>Mine.Sum(Till);
  /// <summary>Chi è già a letto: in compagnia il giorno passa solo quando ci sono tutti.</summary>
@@ -234,7 +237,7 @@ public sealed class Sim {
    if(Breach!=""){breachLeft-=step;if(breachLeft<0||ShopOpen(Breach))EndBreach();}
    if(Raid!=null&&(Raid.Left-=(int)Math.Ceiling(step))<=0)Answer("close");
    if(Brawl!=""&&(BrawlLeft-=(int)Math.Ceiling(step))<=0){int v=Math.Min(Bank,(int)(Bank*.05f)+25);Post(-v,"Danni in sala");Warm(.05f);Say("L'ubriaco ha sfasciato mezzo locale: danni per $"+v);Brawl="";}
-   if(clock>=60){clock-=60;Hour();}
+   if(clock>=60){clock-=60;Hour();if((int)(Minute/60)%Round4==2)Ring4(!asleep);}
    if(Minute>=24*60){Minute-=24*60;NewDay();}
   }
  }
@@ -263,7 +266,7 @@ public sealed class Sim {
  void Income(float hours){
   // facciate, affitti e sale con un manager vanno sul conto; il resto aspetta dentro le macchine
   float tide=Tide*hours;carry+=Rents()*tide;
-  foreach(var v in Mine){carry+=Front(v)*tide;float hall=Takings(v)*tide;if(hall<=0)continue;if(Hired(v,"Manager")>0)carry+=hall;else{float had=tills.TryGetValue(v.Id,out float n)?n:0;tills[v.Id]=had+hall;int fresh=(int)(had+hall)-(int)had;Earned+=fresh;LastIncome+=fresh;}}
+  foreach(var v in Mine){carry+=Front(v)*tide;float hall=Takings(v)*tide;if(hall<=0)continue;if(Hired(v,"Manager")>0)carry+=hall;else{float had=coins.TryGetValue(v.Id,out float n)?n:0;coins[v.Id]=had+hall;int fresh=(int)(had+hall)-(int)had;Earned+=fresh;LastIncome+=fresh;}}
   int whole=(int)carry;if(whole>0){carry-=whole;Post(whole,"Incassi");Earned+=whole;LastIncome+=whole;}
  }
  void Hour(){
@@ -290,7 +293,7 @@ public sealed class Sim {
   int total=full.Sum(v=>Guests(v)),pick=random.Next(total);Venue hit=full[0];foreach(var v in full){pick-=Guests(v);if(pick<0){hit=v;break;}}
   Raid=new Raid{Venue=hit.Id,Bribe=(int)((90+hit.Price*.05f+Bank*(Has("safe1")?.05f:.09f))*(Any("horn")?.88f:1)),Days=hit.Days,Left=45+15*Math.Min(3,Hired(hit,"Palo"))};
  }
- void Shut(Venue v,int days){tills.Remove(v.Id);Sealed[v.Id]=Day+days;Mark("shut");}
+ void Shut(Venue v,int days){tills.Remove(v.Id);coins.Remove(v.Id);Sealed[v.Id]=Day+days;Mark("shut");}
  public int HideChance(Venue v)=>Math.Min(90,22+16*Math.Min(2,Hired(v,"Bodyguard"))+14*Math.Min(2,Hired(v,"Palo")));
  bool Answer(string how){
   if(Raid==null)return false;var v=Venues.Find(Raid.Venue);int bribe=Raid.Bribe,days=Raid.Days;
@@ -300,6 +303,7 @@ public sealed class Sim {
   Raid=null;Mark("raid");return true;
  }
  void NewDay(){
+  Ring4(false);
   Day++;Yesterday=Math.Max(0,Earned-morning1);morning1=Earned;
   // la rata saltata: nessuno perde la partita, il giorno dopo costa un quarto in più, fino al doppio
   if(Debt>0&&Day>DueDay){Missed=Math.Min(4,Missed+1);DueDay=Day;Say("Rata saltata: il Barone aspetta, ma oggi sono $"+Rate1);}
@@ -398,7 +402,7 @@ public sealed class Sim {
    case "name":{string s=new string(line.Length>5?line.Substring(5).ToUpperInvariant().Where(c=>c>='A'&&c<='Z'||c>='0'&&c<='9'||c==' ').Take(12).ToArray():new char[0]).Trim();if(s.Length<2)return false;Sign=s;Mark("name");return true;}
    case "pay":return Pay(Num(1));
    case "hire":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Candidates.Count||v==null||!Back(v)||Staff.Count>=60)return false;
-    var w=Candidates[i];if(!Charge(w.Wage,"Assunzioni"))return false;Candidates.RemoveAt(i);w.Place=v.Id;Staff.Add(w);Mark("hired");return true;}
+    var w=Candidates[i];if(!Charge(w.Wage,"Assunzioni"))return false;Candidates.RemoveAt(i);w.Place=v.Id;Staff.Add(w);Mark("hired");if(w.Role=="Manager"){Ring4(false);int n=Till(v);if(n>0){tills[v.Id]-=n;Post(n,"Incassi");}}return true;}
    case "move":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Staff.Count||v==null||!Back(v))return false;Staff[i].Place=v.Id;return true;}
    case "fire":{int i=Num(1);if(i<0||i>=Staff.Count)return false;Staff.RemoveAt(i);return true;}
    case "rob":{string s=Arg(1);if(!CanRob(s))return false;
@@ -485,7 +489,7 @@ public sealed class Sim {
   var b=new StringBuilder("v2");b.Append(";ed=17");
   b.Append(";brk=").Append(Breach).Append(";haul=").Append(Haul).Append(";alm=").Append(Alarm?1:0).Append(";tkn=").Append(string.Join("|",Taken)).Append(";paid=").Append(Paid).Append(";due=").Append(DueDay).Append(";miss=").Append(Missed).Append(";morn=").Append(morning1).Append(";yest=").Append(Yesterday);
   b.Append(";purse=").Append(string.Join("|",Purses.Select(q=>q.Key+"~"+q.Value.Name+"~"+q.Value.Cash+"~"+string.Join("+",q.Value.Own)+"~"+string.Join("+",q.Value.Bag.Where(z=>z.Value!=0).Select(z=>z.Key+"*"+z.Value)))));
-  b.Append(";here=").Append(string.Join("|",Here)).Append(";abed=").Append(string.Join("|",Abed)).Append(";fine=").Append(Finesse).Append(";tally=").Append(Tallied).Append(";tills=").Append(string.Join("|",tills.Where(q=>q.Value>0).Select(q=>q.Key+","+F(q.Value)))).Append(";moves=").Append(string.Join("|",Moves.Select(q=>q.day+","+q.who+","+q.sum+","+q.why)));
+  b.Append(";here=").Append(string.Join("|",Here)).Append(";abed=").Append(string.Join("|",Abed)).Append(";fine=").Append(Finesse).Append(";tally=").Append(Tallied).Append(";tills=").Append(string.Join("|",tills.Where(q=>q.Value>0).Select(q=>q.Key+","+F(q.Value)))).Append(";coins=").Append(string.Join("|",coins.Where(q=>q.Value>0).Select(q=>q.Key+","+F(q.Value)))).Append(";moves=").Append(string.Join("|",Moves.Select(q=>q.day+","+q.who+","+q.sum+","+q.why)));
   b.Append(";bank=").Append(Bank).Append(";day=").Append(Day).Append(";min=").Append(F(Minute)).Append(";heat=").Append(F(Heat));
   b.Append(";loot=").Append(Loot).Append(";sum=").Append(Earned).Append(";inc=").Append(LastIncome);
   string Join(Dictionary<string,int> q)=>string.Join("|",q.Select(p=>p.Key+","+p.Value));
@@ -532,12 +536,12 @@ public sealed class Sim {
    var purses=new SortedDictionary<string,Purse>(StringComparer.Ordinal);
    if(d.ContainsKey("purse"))foreach(var s in List("purse")){var q0=s.Split('~');var p=new Purse{Name=q0[1],Cash=int.Parse(q0[2])};if(p.Cash<0)return false;foreach(var o in q0[3].Split('+'))if(o!="")p.Own.Add(o);foreach(var o in q0[4].Split('+'))if(o!=""){var z=o.Split('*');p.Bag[z[0]]=int.Parse(z[1]);}purses[q0[0]]=p;}
    else{var p=new Purse{Cash=cash};foreach(var o in own)if(Personal(o))p.Own.Add(o);foreach(var q0 in bag)p.Bag[q0.Key]=q0.Value;purses[Who]=p;own=own.Where(o=>!Personal(o)).ToArray();}
-   var till=List("tills").Select(s=>s.Split(',')).ToDictionary(s=>s[0],s=>float.Parse(s[1],CultureInfo.InvariantCulture));var moves=List("moves").Select(s=>s.Split(',')).Select(s=>(int.Parse(s[0]),s[1],int.Parse(s[2]),s[3])).ToList();if(bank<0||till.Keys.Any(k0=>Venues.Find(k0)==null))return false;
+   var till=List("tills").Select(s=>s.Split(',')).ToDictionary(s=>s[0],s=>float.Parse(s[1],CultureInfo.InvariantCulture));var eaten=List("coins").Select(s=>s.Split(',')).ToDictionary(s=>s[0],s=>float.Parse(s[1],CultureInfo.InvariantCulture));var moves=List("moves").Select(s=>s.Split(',')).Select(s=>(int.Parse(s[0]),s[1],int.Parse(s[2]),s[3])).ToList();if(bank<0||till.Keys.Concat(eaten.Keys).Any(k0=>Venues.Find(k0)==null))return false;
    if(story<0||story>Tale.Missions.Length)return false;
    if(cash<0||day<1||min<0||min>=1440)return false;
    int O(string key,int no)=>d.ContainsKey(key)?I(key):no;string breach=d.TryGetValue("brk",out var z5)?z5:"";if(breach!=""&&!Robbable(breach))return false;int paid=O("paid",-1);if(paid<-1||paid>Rates.Length)return false;var taken=List("tkn").Select(int.Parse).ToArray();
    Breach=breach;Haul=O("haul",0);Alarm=O("alm",0)==1;Taken.Clear();Taken.UnionWith(taken);if(Breach!=""&&breachLeft<=0)breachLeft=120;Paid=paid;DueDay=O("due",0);Missed=O("miss",0);morning1=O("morn",sum);Yesterday=O("yest",0);
-   Purses.Clear();foreach(var q0 in purses)Purses[q0.Key]=q0.Value;Bank=bank;Moves.Clear();Moves.AddRange(moves);tills.Clear();foreach(var q0 in till)tills[q0.Key]=q0.Value;Here.Clear();Here.UnionWith(List("here"));Abed.Clear();Abed.UnionWith(List("abed"));Finesse=O("fine",5);Tallied=O("tally",0);
+   Purses.Clear();foreach(var q0 in purses)Purses[q0.Key]=q0.Value;Bank=bank;Moves.Clear();Moves.AddRange(moves);tills.Clear();foreach(var q0 in till)tills[q0.Key]=q0.Value;coins.Clear();foreach(var q0 in eaten)coins[q0.Key]=q0.Value;Here.Clear();Here.UnionWith(List("here"));Abed.Clear();Abed.UnionWith(List("abed"));Finesse=O("fine",5);Tallied=O("tally",0);
    Day=day;Loot=loot;Earned=sum;LastIncome=inc;Raid=raid;Brawl=brawl;BrawlLeft=brawlLeft;Sign=sign;Minute=min;Heat=Math.Max(0,Math.Min(1,heat));
    Xp=xp;Streak=run;DaresDone=dares;Lost=lost;boost=k;calm=rest;Trouble=trouble;void Put(Dictionary<string,int> a,Dictionary<string,int> z){a.Clear();foreach(var p in z)a[p.Key]=p.Value;}Put(Turf,turf);Put(dawn,morning);Trophies.Clear();Trophies.UnionWith(cups);
    Put(Sealed,seal);Put(Look,style);Put(Stock,box);chew=d.ContainsKey("chew")?I("chew"):0;tipsy=d.ContainsKey("tipsy")?I("tipsy"):0;Sides.Clear();Sides.UnionWith(sides);Closed.Clear();Closed.UnionWith(closed);

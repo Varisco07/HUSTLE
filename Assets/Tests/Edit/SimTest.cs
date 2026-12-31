@@ -167,7 +167,7 @@ public class SimTest {
   s.Roll(new string[0]);s.Tick(1440);Assert.AreEqual(4,s.Day,"da soli il tempo scorre");
  }
  [Test] public void SlotMoneyWaitsForSomeone(){
-  var s=Up("laundry",9000);for(int i=0;i<4;i++)s.Execute("fit laundry slot");var v=Venues.All[0];s.Tick(180);int till=s.Till(v);Assert.Greater(till,20);var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(till,t.Till(v));int c=s.Cash;Assert.True(s.Execute("till laundry"));Assert.AreEqual(c+till,s.Cash);Assert.AreEqual(0,s.Till(v));Assert.False(s.Execute("till laundry"));
+  var s=Up("laundry",9000);for(int i=0;i<4;i++)s.Execute("fit laundry slot");var v=Venues.All[0];while(s.Till(v)==0&&s.Day<3)s.Tick(30);string told="",said;while((said=s.Notice())!=null)told+=said;Assert.True(told.Contains("Slot da svuotare"),told);int till=s.Till(v);Assert.Greater(till,10);var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(till,t.Till(v));int c=s.Cash;Assert.True(s.Execute("till laundry"));Assert.AreEqual(c+till,s.Cash);Assert.AreEqual(0,s.Till(v));Assert.False(s.Execute("till laundry"));
   Hire(s,"Manager","laundry");s.Execute("till laundry");int b=s.Bank;while(!s.BackOpen(v))s.Tick(30);s.Execute("till laundry");s.Tick(120);Assert.AreEqual(0,s.Till(v),"ci pensa il manager");Assert.Greater(s.Bank,b-400);
  }
  [Test] public void ShopsNeedAClerk(){var s=Up("garage");var v=Venues.Find("garage");while(!s.FrontOpen(v))s.Tick(30);Assert.True(s.Served(Venues.All[0]));Assert.False(s.Served(v));Assert.AreEqual(0,s.Front(v));Hire(s,"Commesso","garage");while(!s.FrontOpen(v))s.Tick(30);Assert.AreEqual(v.Front,s.Front(v));}
