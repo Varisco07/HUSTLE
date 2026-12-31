@@ -12,7 +12,7 @@ public static class Uses {
   {"ParkBench","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
   {"SlotMachine","!slot"},{"BarberChair","!barber"},{"MirrorStand","!fashion"},{"ClothesRack","!fashion"},{"ShoeWall","!fashion"},{"DisplayTable","!fashion"},{"Mannequin","!fashion"},{"Shelf","!shop"},{"WallShelf","!shop"},{"Fridge","!shop"},{"MedShelf","!shop"},{"BreadShelf","!shop"},{"Showcase","!shop"},{"PhoneBox","!bus"}};
  /// <summary>Arredi comprati e montati nei propri locali.</summary>
- public static readonly Dictionary<string,string> Mount=new Dictionary<string,string>{{"bar","toast"},{"wheel","spin"},{"jukebox","juke"},{"sofa","sit"},{"slot","!till"}};
+ public static readonly Dictionary<string,string> Mount=new Dictionary<string,string>{{"bar","!till"},{"wheel","!till"},{"blackjack","!till"},{"baccarat","!till"},{"dice","!till"},{"roulette","!till"},{"poker","!till"},{"jukebox","juke"},{"sofa","sit"},{"slot","!till"}};
  static Uses(){
   foreach(var c in new[]{
    C("soda","Bibita energetica  ·  $4","Nella borsa",4),C("juke","Metti un disco  ·  $1","La sala si anima",1,4),C("punch","Sacco","Braccia calde: un po' di esperienza",0,6),C("spar","Sali sul ring","Borsa del vincitore: +$15",0,4),

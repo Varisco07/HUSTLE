@@ -22,6 +22,9 @@ Tavolino, lavanderia (solo slot), officina (blackjack), pizzeria (baccarat), pal
 ## 0.19
 Lo zio Ottavio è nascosto in piena vista: guida il furgone dei gelati. Otto biglietti portano a lui e al registro dei debiti. Alla fine si sceglie che banco essere: il nuovo Barone, il falò dei debiti, la sedia per lo zio (solo col registro). Ogni scelta fa voler bene o temere, e la città si comporta di conseguenza.
 
+## 0.24
+I bicchieri fanno conoscere, il laboratorio fa crescere, i locali fanno comandare. Chi gioca con voi vi lascia il numero, poi vi cerca: la gente cerca voi. I soldi restano dove sono stati vinti finché qualcuno li porta via. Si impara facendo, con una freccia e una riga.
+
 ## 0.23
 Ognuno ha i propri soldi e i propri oggetti; un conto comune paga l'impresa. Ogni locale si compra una volta sola, retro compreso, ma va riempito e servito: slot, tavoli e commessi sono a parte. Le slot si svuotano a mano ogni quattro ore finché non c'è un manager. Una serratura perfetta vale un colpo perfetto. Se una cosa si può toccare, deve funzionare davvero.
 

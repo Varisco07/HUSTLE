@@ -1,3 +1,17 @@
+# HUSTLE 0.24 | Roba truccata
+- Laboratorio | Bottega.cs (Shady: articoli, clienti, luoghi; Sim: scaffale, ordini, chat, corrieri), Laboratorio.cs (banchi, incontri, furgoncino, perquisizioni). Dadi, mazzi, gratta e vinci: un banco alla volta, un gioco di mano per ognuno, tre qualità. Si apre con 4 mani vinte.
+- Clienti | Dodici, coi numeri presi ai bicchieri. Chat in Phone (Inbox, Conversation): accettare, trattare, rifiutare, mandare il corriere. Fiducia da 0 a 100. Chi non arriva perde 10.
+- Squadra | Artigiani (uno per banco) e due corrieri con lo skateboard, posto di lavoro Sim.Lab. Interruttori: materiale e risposte in automatico.
+- Guadagni | Ogni macchina ha il suo cassetto (Sim.Units, Till, Drawer): piena si ferma e arriva l'avviso. Col manager va subito sul conto. Il tavolo diretto da voi è di tasca vostra. Scritte sopra le macchine: Floor.Drawers.
+- Da soli | Un saldo solo (Sim.Shared falso): niente conto comune, sportelli, app doppia.
+- Paghe | Saltata una volta si lavora ancora, la seconda ci si ferma: Worker.Owed, comando `settle`, arretrato più 10%. Nessuno sparisce più: prima NewDay licenziava l'ultimo assunto.
+- Partite | Worlds.cs: archivio in `partite`, nomi, da soli o online. Chi entra da un amico tiene una copia. Steam.Watch avvisa se un amico ha già aperto la partita. Codice con Esc.
+- Menu | Steam resta acceso per tutta la vita del gioco (Steam.Shared): spegnerlo e riaccenderlo al cambio di scena è la causa più probabile del crash. La scena si ricarica fuori da OnGUI.
+- Muri | City.Slide per chi cammina fuori dai percorsi (turisti, inseguitori, curiosi). Town.Doorstep ferma i mezzi sulle soglie. Nella grotta non entra nessuno.
+- Tutorial | Lezioni.cs: freccia sopra la cosa da usare, passa avanti quando l'hai fatta. Si spegne dalle impostazioni.
+- Ritmo | Incassi più alti e locali meno cari dopo la lavanderia: storia da 15 a circa 10 ore (simulazione).
+- **Da provare in Unity:** torna al menu, salvataggi fra due PC, corrieri in strada, banchi, frecce.
+
 # HUSTLE 0.23 | Ognuno il suo, e un conto in comune
 - Soldi | Sim.Purses (tasca, oggetti e borsa per persona, chiave Town.Pid), Sim.Bank conto comune, Sim.Moves. Sim.Who dice chi agisce; l'host usa Town.SendAs. Dal conto: locali, arredi, stipendi, furgone, quartieri. Sportelli `atm` (Compagnia.Counter), app Banca.
 - Locali | Prezzo unico col retro (1.600, 7.500, 24.000, 52.000, 115.000, 250.000). Porta vera dietro: shell(rear=), Local.rear, Layout.rears. Floor fa arrivare e uscire i clienti da lì, con percorso attorno ai tavoli; si leggono le puntate. Commesso da assumere, tranne in lavanderia.

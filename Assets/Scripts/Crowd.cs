@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Hustle {
 /// <summary>Passanti: scelgono una meta, attraversano, entrano, usano il locale, escono.</summary>
 public class Crowd:MonoBehaviour {
- public class Walker {public Puppet body;public Transform t;public List<int> path=new List<int>();public int step,at,spot=-1;public float wait,side,pace,stuck;public bool inside,clerk,here,lent;public float held,refused,dodge;public int watch=-1;public Vector3 stand,stage;public Layout.Spot post;public int id,gen,owner;public Vector3 goal;public float turn,flow;}
+ public class Walker {public Puppet body;public Transform t;public List<int> path=new List<int>();public int step,at,spot=-1;public float wait,side,pace,stuck;public bool inside,clerk,here,lent;public float held,refused,dodge;public int watch=-1;public Vector3 stand,stage;public Layout.Spot post;public bool loose;public int id,gen,owner;public Vector3 goal;public float turn,flow;}
  public readonly List<Walker> people=new List<Walker>();
  City city;Traffic traffic;Sim sim;Transform player;
  Layout.Place[] shopAt;List<int>[] near;int[] zone;List<int>[] spotsIn,nodesIn;float herd;
@@ -69,6 +69,12 @@ public class Crowd:MonoBehaviour {
    bool far=(w.t.position-eye).sqrMagnitude>85*85;if(w.body.enabled==far)w.body.enabled=!far;
   }
  }
+ /// <summary>Il nodo di marciapiede più vicino in linea d'aria libera: chi riparte da un punto qualsiasi non taglia per i muri.</summary>
+ int Closest(Vector3 p){int best=0;float score=1e9f;for(int i=0;i<nodes.Length;i++){if(near[i].Count<1||shopAt[i]!=null)continue;var d=nodes[i]-p;if(Mathf.Abs(d.y)>2.5f)continue;d.y=0;float m=d.sqrMagnitude;if(m>=score||m>1600)continue;if(Physics.Raycast(p+Vector3.up,d.normalized,d.magnitude,1,QueryTriggerInteraction.Ignore))m+=400;if(m<score){score=m;best=i;}}return best;}
+ /// <summary>Strada sui marciapiedi fra due punti, per corrieri e furgoni.</summary>
+ public List<Vector3> Trail(Vector3 a,Vector3 b){var path=new List<int>();int i=Closest(a);Route(i,Closest(b),path);var l=new List<Vector3>{a,nodes[i]};foreach(int n in path)l.Add(nodes[n]);l.Add(b);for(int k=0;k<l.Count;k++){var q=l[k];q.y=City.Near(q);l[k]=q;}return l;}
+ /// <summary>Un punto di marciapiede tranquillo vicino a un luogo, fuori dalle porte.</summary>
+ public Vector3 Corner(float x,float z){int best=0;float score=1e9f;for(int i=0;i<nodes.Length;i++){if(near[i].Count<2||shopAt[i]!=null)continue;float d=(nodes[i].x-x)*(nodes[i].x-x)+(nodes[i].z-z)*(nodes[i].z-z);if(d<6)d+=30;if(d<score){score=d;best=i;}}var p=nodes[best];p.y=City.Near(p);return p;}
  /// <summary>Un passante si ferma ad ascoltare chi gli parla.</summary>
  public void Hold(Walker w){w.held=Time.time+.25f;if(Remote&&Time.time>holdIn){holdIn=Time.time+.2f;Ask("O;"+w.id);}}
  /// <summary>Richiesta di un ospite, eseguita da chi muove la folla.</summary>
@@ -91,7 +97,7 @@ public class Crowd:MonoBehaviour {
  }
  /// <summary>Un passante diventa il cliente al banco, poi torna per la sua strada da dove si trova.</summary>
  public void Lend(Walker w){if(Remote){mineLent.Add(w.id);w.lent=true;w.body.gameObject.SetActive(false);Ask("L;"+w.id+";1");return;}if(w.spot>=0){taken[w.spot]=false;w.spot=-1;}w.lent=true;w.body.gameObject.SetActive(false);}
- public void Return(Walker w,Vector3 p){w.lent=false;p.y=City.Near(p);w.t.position=p;if(Remote){mineLent.Remove(w.id);w.goal=p;Ask("L;"+w.id+";0;"+P(p));return;}w.body.pose=Motion.Pose.Stand;w.path.Clear();w.step=0;w.wait=.6f;w.held=0;w.body.gameObject.SetActive(true);}
+ public void Return(Walker w,Vector3 p){w.lent=false;p.y=City.Near(p);w.t.position=p;w.loose=true;w.at=Closest(p);if(Remote){mineLent.Remove(w.id);w.goal=p;Ask("L;"+w.id+";0;"+P(p));return;}w.body.pose=Motion.Pose.Stand;w.path.Clear();w.step=0;w.wait=.6f;w.held=0;w.body.gameObject.SetActive(true);}
  // ---------------------------------------------------------------- curiosi attorno a un banco
  readonly Dictionary<int,(float left,bool joy)> moods=new Dictionary<int,(float,bool)>();float Mooded(int who)=>moods.TryGetValue(who,out var m)?m.left:0;
  static readonly float[] ring={-58,58,-34,34,-74,74,-48,48,-20,20,-62,62},depth={1.72f,1.72f,1.95f,1.95f,2.35f,2.35f,2.6f,2.6f,2.75f,2.75f,3.05f,3.05f};
@@ -141,7 +147,7 @@ public class Crowd:MonoBehaviour {
  }
  bool Watch(Walker w,float dt){
   if(w.step<w.path.Count)return false;var pos=w.t.position;var d=w.stand-pos;d.y=0;
-  if(d.sqrMagnitude>.02f){w.here=false;var dir=Around(ref pos,d.normalized);pos+=dir*Mathf.Min(d.magnitude,w.pace*1.15f*dt);pos.y=City.Near(pos);w.t.position=pos;w.body.speed=w.pace;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),dt*7);return true;}
+  if(d.sqrMagnitude>.02f){w.here=false;var dir=Around(ref pos,d.normalized);pos=City.Slide(pos,pos+dir*Mathf.Min(d.magnitude,w.pace*1.15f*dt));pos.y=City.Near(pos);w.t.position=pos;w.body.speed=w.pace;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),dt*7);return true;}
   w.here=true;w.body.speed=0;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(w.stage-pos+Vector3.forward*.001f),dt*5);
   w.body.pose=Mooded(w.owner)>0?(moods[w.owner].joy==(w.watch%3!=0)?Motion.Pose.Cheer:Motion.Pose.Stand):w.watch%4==1?Motion.Pose.Bar:Motion.Pose.Stand;return true;
  }
@@ -247,7 +253,7 @@ public class Crowd:MonoBehaviour {
    var target=b+Vector3.Cross(Vector3.up,along)*w.side*wide;target.y=pos.y;
    var step=target-pos;step.y=0;
    bool blocked=false;foreach(var c in tables.Values)blocked|=Mathf.Abs(target.x-c.x)<TableX+.3f&&Mathf.Abs(target.z-c.z)<TableZ+.3f;
-   if(step.magnitude<(blocked?2.2f:wide>0?.4f:.24f)){w.at=next;w.step++;w.stuck=0;continue;}
+   if(step.magnitude<(blocked?2.2f:wide>0?.4f:.24f)){w.at=next;w.step++;w.stuck=0;w.loose=false;continue;}
    var dir=step.normalized;float speed=w.pace*hurry*(w.watch>=0?1.55f:1);
    bool kerb=City.Walk(pos.x,pos.z)&&!City.Walk(pos.x+dir.x*1.1f,pos.z+dir.z*1.1f);
    if(kerb&&Mathf.Abs(pos.x)>5.2f&&traffic.Danger(pos+dir*3)){w.body.speed=0;continue;}
@@ -256,7 +262,7 @@ public class Crowd:MonoBehaviour {
    // si scansano fra loro: chi viene incontro passa a destra, chi segue rallenta
    bool close1=false;foreach(var o in people){if(o==w||o.inside||!o.t.gameObject.activeSelf)continue;var g=o.t.position-pos;g.y=0;float q=g.sqrMagnitude;if(q>1.1f||q<.0001f)continue;float ahead1=Vector3.Dot(g,dir);if(ahead1>0){var right=Vector3.Cross(Vector3.up,dir);if(w.dodge==0)w.dodge=Vector3.Dot(g,right)>.05f?-1:1;close1=true;dir=(dir+right*w.dodge*(1.15f-Mathf.Sqrt(q))*1.2f).normalized;if(q<.3f&&o.body.speed>.1f&&Vector3.Dot(o.t.forward,dir)>.3f)speed*=.35f;}if(q<.2f)pos-=g.normalized*Mathf.Min(.5f*dt,.45f-Mathf.Sqrt(q));}
    if(!close1)w.dodge=0; // il lato scelto per scansarsi non cambia a metà
-   dir=Around(ref pos,dir);pos+=dir*speed*dt;pos.y=Mathf.MoveTowards(pos.y,City.Near(pos),dt*1.6f);
+   dir=Around(ref pos,dir);if(w.loose&&w.stuck<4){var moved=City.Slide(pos,pos+dir*speed*dt);if((moved-pos).sqrMagnitude<speed*speed*dt*dt*.1f)w.stuck+=dt;pos=moved;}else pos+=dir*speed*dt;pos.y=Mathf.MoveTowards(pos.y,City.Near(pos),dt*1.6f);
    w.t.position=pos;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-8*dt));
    w.body.speed=speed;
    if(w.body.enabled==far)w.body.enabled=!far;

@@ -8,10 +8,16 @@ namespace Hustle {
 public sealed class Worker {
  public string Name,Role,Trait,Place="";
  public int Wage;
+ /// <summary>Paghe arretrate e da quanti giorni: dopo il primo si lavora ancora, dopo il secondo si incrociano le braccia.</summary>
+ public int Owed,Late;public bool Idle=>Late>1;
+ /// <summary>Consegna in corso (0 nessuna), minuto in cui torna, avanzamento del pezzo al banco.</summary>
+ public int Job;public float Until,Work;
+ /// <summary>Per farlo tornare: gli arretrati e un decimo in più per il disturbo.</summary>
+ public int Settle=>(int)Math.Ceiling(Owed*1.1);
  static readonly HashSet<string> girls=new HashSet<string>{"Rita","Sole","Lia","Nives","Ines","Mara","Cleo","Vera"};
  public bool Girl=>girls.Contains(Name);
- public string Pack()=>Name+","+Role+","+Trait+","+Wage+","+Place;
- public static Worker Unpack(string s){var a=s.Split(',');return new Worker{Name=a[0],Role=a[1],Trait=a[2],Wage=int.Parse(a[3]),Place=a.Length>4?a[4]:""};}
+ public string Pack()=>string.Join(",",Name,Role,Trait,Wage,Place,Owed,Late,Job,Until.ToString("R",CultureInfo.InvariantCulture),Work.ToString("R",CultureInfo.InvariantCulture));
+ public static Worker Unpack(string s){var a=s.Split(',');return new Worker{Name=a[0],Role=a[1],Trait=a[2],Wage=int.Parse(a[3]),Place=a.Length>4?a[4]:"",Owed=a.Length>5?int.Parse(a[5]):0,Late=a.Length>6?int.Parse(a[6]):0,Job=a.Length>7?int.Parse(a[7]):0,Until=a.Length>8?float.Parse(a[8],CultureInfo.InvariantCulture):0,Work=a.Length>9?float.Parse(a[9],CultureInfo.InvariantCulture):0};}
 }
 /// <summary>Quello che è di una persona sola: contanti, oggetti comprati, borsa.</summary>
 public sealed class Purse {public int Cash;public string Name="";public readonly HashSet<string> Own=new HashSet<string>();public readonly Dictionary<string,int> Bag=new Dictionary<string,int>();}
@@ -20,7 +26,7 @@ public enum Client {Distratto,Curioso,Attento,Riccone,InBorghese}
 /// Stato comune della banda. Nessuna dipendenza da Unity: l'host la esegue, i client ricevono Save().
 /// Ogni modifica passa da Execute, così in rete viaggiano solo comandi testuali.
 /// </summary>
-public sealed class Sim {
+public sealed partial class Sim {
  public const float Open=8*60,Evening=20*60;
  // ---------------------------------------------------------------- soldi: ognuno i suoi in tasca, il conto comune in banca
  /// <summary>Chi sta agendo: la sua tasca, la sua borsa. In partita singola resta sempre la stessa persona.</summary>
@@ -32,18 +38,30 @@ public sealed class Sim {
  IEnumerable<Purse> Gang(){if(Here.Count<2)return new[]{Me};return Purses.Where(q=>Here.Contains(q.Key)).Select(q=>q.Value);}
  public int Cash{get=>Me.Cash;private set=>Me.Cash=value;}
  /// <summary>Conto comune: compra locali, arredi, squadra e quartieri. Si riempie agli sportelli.</summary>
- public int Bank{get;private set;}public int Paidin=>Done("deposit");
+ /// <summary>Partita in compagnia: tasche personali e conto comune. Da soli il saldo è uno e basta.</summary>
+ public bool Shared{get;private set;}int bank;
+ public void Share(bool shared){Shared=shared;if(!shared&&bank>0){Cash+=bank;bank=0;}}
+ public int Bank{get=>Shared?bank:Cash;private set{if(Shared)bank=value;else Cash=value;}}public int Paidin=>Done("deposit");
  /// <summary>Ultimi movimenti del conto, dal più recente: giorno, chi, importo, causale.</summary>
  public readonly List<(int day,string who,int sum,string why)> Moves=new List<(int,string,int,string)>();
  void Post(int sum,string why,string who=""){if(sum==0)return;Bank=Math.Max(0,Bank+sum);int k=Moves.FindIndex(m=>m.day==Day&&m.why==why&&m.who==who);if(k>=0){sum+=Moves[k].sum;Moves.RemoveAt(k);Moves.Insert(0,(Day,who,sum,why));}else{Moves.Insert(0,(Day,who,sum,why));if(Moves.Count>14)Moves.RemoveAt(14);}}
- bool Charge(int price,string why){if(price<0||Bank<price){Tip("Sul conto comune servono "+"$"+price+": depositate a uno sportello");return false;}Post(-price,why,Me.Name);return true;}
- /// <summary>Incassi del gioco fermi nelle macchine: si ritirano a mano, oppure ci pensa il manager.</summary>
- readonly Dictionary<string,float> tills=new Dictionary<string,float>();
- /// <summary>Quello che le macchine hanno mangiato dall'ultimo giro: diventa ritirabile ogni quattro ore.</summary>
- readonly Dictionary<string,float> coins=new Dictionary<string,float>();public const int Round4=4;
- void Ring4(bool tell){foreach(var q in coins.ToList()){if(q.Value<1)continue;tills[q.Key]=(tills.TryGetValue(q.Key,out float n)?n:0)+q.Value;coins.Remove(q.Key);if(tell)Say("Slot da svuotare  ·  "+Venues.Find(q.Key).Name+"  ·  $"+Till(Venues.Find(q.Key)));}}
- public int Till(Venue v)=>tills.TryGetValue(v.Id,out float n)?(int)n:0;
+ bool Charge(int price,string why){if(price<0||Bank<price){Tip(Shared?"Sul conto comune servono $"+price+": depositate a uno sportello":"Servono $"+price);return false;}Post(-price,why,Shared?Me.Name:"");return true;}
+ /// <summary>Ogni slot, ogni tavolo e ogni cassa ha il suo cassetto: "luogo.macchina". Piena, la macchina si ferma finché non la si svuota.</summary>
+ readonly Dictionary<string,float> tills=new Dictionary<string,float>();readonly HashSet<string> brim=new HashSet<string>();
+ public int Till(Venue v,string unit)=>tills.TryGetValue(v.Id+"."+unit,out float n)?(int)n:0;
+ public int Till(Venue v)=>tills.Where(q=>q.Key.StartsWith(v.Id+".")).Sum(q=>(int)q.Value);
  public int Tills=>Mine.Sum(Till);
+ /// <summary>Quanto ci sta prima di fermarsi: circa mezza giornata di gioco.</summary>
+ public static int Drawer(Venue v,string unit){if(unit=="front")return v.Front*12;var g=Venues.Goods[unit.TrimEnd('0','1','2','3','4','5','6','7','8','9')];return g.Hour*8;}
+ public bool Full(Venue v,string unit)=>Till(v,unit)>=Drawer(v,unit);
+ /// <summary>Tutto ciò che incassa in un locale, una voce per macchina: nome del cassetto e resa all'ora.</summary>
+ public IEnumerable<(string unit,float rate)> Units(Venue v){
+  if(!v.Palace&&Front(v)>0)yield return ("front",Front(v));if(!BackOpen(v))yield break;float k=Mood(v);
+  foreach(var g in Venues.Goods.Values)if(!g.Table&&g.Hour>0)for(int i=0;i<Number(v,g.Id);i++)yield return (g.Id+i,g.Hour*k);
+  var dealers=Staff.Where(w=>w.Role=="Croupier"&&w.Place==v.Id&&!w.Idle).OrderByDescending(Skill).ToList();int d=0;
+  foreach(var g in Venues.Goods.Values.Where(g=>g.Table).OrderByDescending(g=>g.Hour))for(int i=0;i<Number(v,g.Id);i++){if(d>=dealers.Count)yield break;yield return (g.Id+i,g.Hour*Skill(dealers[d++])*k);}
+ }
+ float Mood(Venue v){var boss=Staff.FirstOrDefault(w=>w.Role=="Manager"&&w.Place==v.Id&&!w.Idle);float k=(1+Style(v))*(boss==null?.55f:1.1f*Skill(boss))*(Night?1.5f:.8f);if(Staff.Any(w=>w.Trait=="Mano lesta"&&w.Place==v.Id&&!w.Idle))k*=Hired(v,"Bodyguard")>0?.96f:.86f;return k;}
  /// <summary>Chi è già a letto: in compagnia il giorno passa solo quando ci sono tutti.</summary>
  public readonly HashSet<string> Abed=new HashSet<string>();
  public int Crowded=>Math.Max(1,Here.Count);
@@ -91,7 +109,7 @@ public sealed class Sim {
   {"bed1",150},{"light1",120},{"safe1",250},  {"coffee",3},{"crowbar",120},{"cutter",900},{"phone",25},{"skate",60},
   {"Scooter",550},{"CarCity",1900},{"CarClassic",4800},{"Van",3600},{"CarSport",26000},{"Apetta",1200},{"CarSpider",14500},{"CarLimo",68000},{"compare",20}};
  /// <summary>Oggetti nella borsa comune, nell'ordine della barra.</summary>
- public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela","skate","crowbar","cutter","kit","loot","key"};
+ public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela","skate","crowbar","cutter","kit","merce","loot","key"};
  /// <summary>Oggetti posseduti, nell'ordine dei tasti numerici.</summary>
  public List<string> Belt=>Slots.Where(s=>Held(s)>0).ToList();
  /// <summary>Quello che si compra per sé. Locali, mezzi e caverna restano di tutti.</summary>
@@ -107,7 +125,7 @@ public sealed class Sim {
  public int Story{get;private set;}
  public Dictionary<string,int> Bag=>Me.Bag;
  public readonly Dictionary<string,int> Stat=new Dictionary<string,int>();
- public int Held(string id)=>id=="cups"?1:id=="loot"?(Loot>0?1:0):id=="skate"?(Has("skate")?1:0):id=="key"?(Car||Has("Scooter")?1:0):Bag.TryGetValue(id,out int n)?n:0;
+ public int Held(string id)=>id=="cups"?1:id=="merce"?Goods:id=="loot"?(Loot>0?1:0):id=="skate"?(Has("skate")?1:0):id=="key"?(Car||Has("Scooter")?1:0):Bag.TryGetValue(id,out int n)?n:0;
   public bool Car=>Has("CarCity")||Has("CarClassic")||Has("CarSport")||Has("Van")||Has("CarSpider")||Has("CarLimo")||Has("Apetta");
  /// <summary>Almeno un retro aperto al gioco.</summary>
  public bool Hall=>Mine.Any(Back);
@@ -172,7 +190,7 @@ public sealed class Sim {
  public int Number(string id)=>Count.Where(c=>c.Key.EndsWith("."+id)).Sum(c=>c.Value);
  public int Number(Venue v,string id)=>Count.TryGetValue(v.Id+"."+id,out int n)?n:0;
  public int Hired(string role)=>Staff.Count(w=>w.Role==role);
- public int Hired(Venue v,string role)=>Staff.Count(w=>w.Role==role&&w.Place==v.Id);
+ public int Hired(Venue v,string role)=>Staff.Count(w=>w.Role==role&&w.Place==v.Id&&!w.Idle);
  public IEnumerable<Venue> Mine=>Venues.All.Where(v=>Has(v.Id));
  /// <summary>Il retro è compreso nel prezzo: chi ha il locale ha anche la sala dietro.</summary>
  public bool Back(Venue v)=>Has(v.Id);
@@ -217,12 +235,13 @@ public sealed class Sim {
  public bool CanRob(string shop)=>Robbable(shop)&&Restocked(shop)&&Needs(shop).All(n=>n.met);
 
  void Applicants(){
-  Candidates.Clear();int size=Has("palace")?6:Mine.Count()>2?5:4;
+  Candidates.Clear();int size=Has("palace")?9:Mine.Count()>2?7:5;
   for(int i=0;i<size;i++){
-   string role=Roles[i<4?i:random.Next(5)],trait=traits[random.Next(traits.Length)];
+   string role=Roles[i<5?i:random.Next(3)==0?random.Next(5):2],trait=traits[random.Next(traits.Length)];
    int wage=(role=="Manager"?95:role=="Bodyguard"?65:role=="Palo"?50:role=="Commesso"?35:45)+random.Next(-2,4)*5+(trait=="Pigro"||trait=="Mano lesta"?-15:0);
    Candidates.Add(new Worker{Name=names[(random.Next(3)+i*3+Day)%names.Length],Role=role,Trait=trait,Wage=wage});
   }
+  if(AnyTool)for(int i=0;i<3;i++){string role=i==1?"Corriere":i==0?"Artigiano":random.Next(2)==0?"Artigiano":"Corriere",trait=traits[random.Next(5)];Candidates.Add(new Worker{Name=names[(size*3+i*5+Day+random.Next(2))%names.Length],Role=role,Trait=trait,Wage=(role=="Corriere"?30:36)+random.Next(-1,3)*4-(trait=="Pigro"?8:0)});}
  }
  void Warm(float v)=>Heat=Math.Max(0,Math.Min(1,Heat+v));
  void Gain(int v){Cash+=v;if(v>0)Earned+=v;if(Cash<0)Cash=0;}
@@ -237,7 +256,7 @@ public sealed class Sim {
    if(Breach!=""){breachLeft-=step;if(breachLeft<0||ShopOpen(Breach))EndBreach();}
    if(Raid!=null&&(Raid.Left-=(int)Math.Ceiling(step))<=0)Answer("close");
    if(Brawl!=""&&(BrawlLeft-=(int)Math.Ceiling(step))<=0){int v=Math.Min(Bank,(int)(Bank*.05f)+25);Post(-v,"Danni in sala");Warm(.05f);Say("L'ubriaco ha sfasciato mezzo locale: danni per $"+v);Brawl="";}
-   if(clock>=60){clock-=60;Hour();if((int)(Minute/60)%Round4==2)Ring4(!asleep);}
+   if((labIn+=step)>=10){Bench(labIn);labIn=0;}if(clock>=60){clock-=60;Hour();Market();Brimming();}
    if(Minute>=24*60){Minute-=24*60;NewDay();}
   }
  }
@@ -246,16 +265,7 @@ public sealed class Sim {
   return Front(v)+Takings(v);
  }
  public float Front(Venue v)=>FrontOpen(v)&&Served(v)?v.Front:0;
- public float Takings(Venue v){
-  if(!BackOpen(v))return 0;
-  float hall=Venues.Goods.Values.Where(g=>!g.Table).Sum(g=>g.Hour*Number(v,g.Id));
-  // un tavolo rende solo se qualcuno lo dirige: prima i giochi migliori ai croupier migliori
-  var tables=Venues.Goods.Values.Where(g=>g.Table).OrderByDescending(g=>g.Hour).SelectMany(g=>Enumerable.Repeat(g.Hour,Number(v,g.Id))).ToList();
-  var dealers=Staff.Where(w=>w.Role=="Croupier"&&w.Place==v.Id).OrderByDescending(Skill).ToList();
-  for(int i=0;i<Math.Min(tables.Count,dealers.Count);i++)hall+=tables[i]*Skill(dealers[i]);
-  var boss=Staff.FirstOrDefault(w=>w.Role=="Manager"&&w.Place==v.Id);hall*=(1+Style(v))*(boss==null?.55f:1.1f*Skill(boss))*(Night?1.5f:.8f);
-  if(Staff.Any(w=>w.Trait=="Mano lesta"&&w.Place==v.Id))hall*=Hired(v,"Bodyguard")>0?.96f:.86f;return hall;
- }
+ public float Takings(Venue v)=>Units(v).Where(q=>q.unit!="front").Sum(q=>q.rate);
  /// <summary>Incasso orario di tutto, utile anche al pannello di gestione.</summary>
  public float Rate()=>(Mine.Sum(v=>Rate(v))+Rents())*Tide;
  float Rents(){
@@ -266,9 +276,13 @@ public sealed class Sim {
  void Income(float hours){
   // facciate, affitti e sale con un manager vanno sul conto; il resto aspetta dentro le macchine
   float tide=Tide*hours;carry+=Rents()*tide;
-  foreach(var v in Mine){carry+=Front(v)*tide;float hall=Takings(v)*tide;if(hall<=0)continue;if(Hired(v,"Manager")>0)carry+=hall;else{float had=coins.TryGetValue(v.Id,out float n)?n:0;coins[v.Id]=had+hall;int fresh=(int)(had+hall)-(int)had;Earned+=fresh;LastIncome+=fresh;}}
+  foreach(var v in Mine){bool boss=Hired(v,"Manager")>0;foreach(var (unit,rate) in Units(v).ToList()){
+   if(boss){carry+=rate*tide;continue;}string key=v.Id+"."+unit;float had=tills.TryGetValue(key,out float n)?n:0,cap=Drawer(v,unit),now=Math.Min(cap,had+rate*tide);if(now<=had)continue;tills[key]=now;int fresh=(int)now-(int)had;Earned+=fresh;LastIncome+=fresh;if(now>=cap)brim.Add(v.Id);}}
   int whole=(int)carry;if(whole>0){carry-=whole;Post(whole,"Incassi");Earned+=whole;LastIncome+=whole;}
  }
+ /// <summary>Avviso quando qualche macchina è piena: una riga per locale, mai due volte per la stessa.</summary>
+ void Brimming(){foreach(var id in brim){var v=Venues.Find(id);if(Hired(v,"Manager")>0)continue;int full=Units(v).Count(q=>Full(v,q.unit));if(full>0)Say((full==1?"Una macchina è piena":full+" macchine sono piene")+"  ·  "+v.Name+"  ·  $"+Till(v)+" da ritirare");}brim.Clear();}
+ void Sweep(Venue v,bool pay){int n=0;foreach(var k in tills.Keys.Where(k=>k.StartsWith(v.Id+".")).ToList()){n+=(int)tills[k];tills.Remove(k);}if(pay&&n>0)Post(n,"Incassi");}
  void Hour(){
   // le facciate pulite calmano le acque, la folla nei retri le agita
   float cool=.012f+.002f*Mine.Count(v=>!v.Palace)+.004f*Staff.Count(w=>w.Trait=="Discreto");
@@ -293,7 +307,7 @@ public sealed class Sim {
   int total=full.Sum(v=>Guests(v)),pick=random.Next(total);Venue hit=full[0];foreach(var v in full){pick-=Guests(v);if(pick<0){hit=v;break;}}
   Raid=new Raid{Venue=hit.Id,Bribe=(int)((90+hit.Price*.05f+Bank*(Has("safe1")?.05f:.09f))*(Any("horn")?.88f:1)),Days=hit.Days,Left=45+15*Math.Min(3,Hired(hit,"Palo"))};
  }
- void Shut(Venue v,int days){tills.Remove(v.Id);coins.Remove(v.Id);Sealed[v.Id]=Day+days;Mark("shut");}
+ void Shut(Venue v,int days){Sweep(v,false);Sealed[v.Id]=Day+days;Mark("shut");}
  public int HideChance(Venue v)=>Math.Min(90,22+16*Math.Min(2,Hired(v,"Bodyguard"))+14*Math.Min(2,Hired(v,"Palo")));
  bool Answer(string how){
   if(Raid==null)return false;var v=Venues.Find(Raid.Venue);int bribe=Raid.Bribe,days=Raid.Days;
@@ -303,17 +317,15 @@ public sealed class Sim {
   Raid=null;Mark("raid");return true;
  }
  void NewDay(){
-  Ring4(false);
   Day++;Yesterday=Math.Max(0,Earned-morning1);morning1=Earned;
   // la rata saltata: nessuno perde la partita, il giorno dopo costa un quarto in più, fino al doppio
   if(Debt>0&&Day>DueDay){Missed=Math.Min(4,Missed+1);DueDay=Day;Say("Rata saltata: il Barone aspetta, ma oggi sono $"+Rate1);}
-  int wages=Staff.Sum(w=>w.Wage);
-  if(wages>0){
-   // se il conto non basta si pesca dagli incassi rimasti nelle macchine
-   foreach(var v in Mine){if(Bank>=wages)break;int n=Math.Min(wages-Bank,Till(v));if(n>0){tills[v.Id]-=n;Post(n,"Incassi");}}
-   if(Bank>=wages){Post(-wages,"Paghe");Say("Paghe versate: $"+wages+" dal conto comune");}
-   else{var gone=Staff[Staff.Count-1];Staff.RemoveAt(Staff.Count-1);Post(-Bank,"Paghe");Say(gone.Name+" se ne va: sul conto non c'erano i soldi delle paghe");}
-  }
+  // paghe: chi resta senza lavora ancora un giorno, poi incrocia le braccia ma non se ne va
+  int paidOut=0;var unpaid=new List<Worker>();foreach(var w in Staff.OrderBy(w=>w.Role=="Manager"?0:1)){
+   if(w.Idle)continue;int due=w.Wage+w.Settle;if(Bank<due)foreach(var v in Mine)if(Bank<due)Sweep(v,true);
+   if(Bank>=due){Bank-=due;paidOut+=due;w.Owed=w.Late=0;}else{w.Owed+=w.Wage;w.Late++;unpaid.Add(w);}}
+  if(paidOut>0){Bank+=paidOut;Post(-paidOut,"Paghe");}
+  foreach(var g in unpaid.GroupBy(w=>w.Late>1)){string who=g.Count()==1?g.First().Name:g.Count()+" persone";Say(g.Key?who+(g.Count()==1?" ha":" hanno")+" smesso di lavorare: paghi gli arretrati dal telefono, app Personale":"Paga saltata a "+who+": oggi "+(g.Count()==1?"lavora":"lavorano")+" lo stesso, domani no");}
   foreach(var k in Sealed.Where(s=>s.Value<=Day).Select(s=>s.Key).ToList()){Sealed.Remove(k);Say(Venues.Find(k).Name+" riapre");}
   Tallied=LastIncome;LastIncome=0;Owned.Remove("compare");Applicants();boost=1;DaresDone=0;dawn.Clear();foreach(var p in Stat)dawn[p.Key]=p.Value;
   // il Barone prova a riprendersi un quartiere: i bodyguard lo scoraggiano
@@ -332,6 +344,7 @@ public sealed class Sim {
   var a=line.Split(' ');
   int Num(int i)=>a.Length>i&&int.TryParse(a[i],NumberStyles.Integer,CultureInfo.InvariantCulture,out int n)?n:0;
   string Arg(int i)=>a.Length>i?a[i]:"";
+  if(shop1.Contains(a[0]))return Workshop(a);
   switch(a[0]){
    case "meet":{string w=Arg(1);if(!met.Contains(w)||Done("met_"+w)>0)return false;Mark("met_"+w);return true;}
    case "debt":{
@@ -352,7 +365,7 @@ public sealed class Sim {
     if(caught)Streak=0;else if(v>0){Streak++;Stat["best"]=Math.Max(Done("best"),Streak);if(Streak%3==0)Mark("streak3");Mark("clean");if(cop)Mark("cop");if(rich)Mark("rich");if(crowd>0)Mark("side",crowd);Learn(9+Math.Min(40,v/12)+Math.Min(20,Streak*2));}else{Streak=0;Learn(3);}
     if(caught)Learn(2);duped=caught&&!cop;
     Warm(caught?(cop?.34f:.13f)*(Has("dente")?.8f:1):v>0?(cop?.05f:.013f):-.01f);
-    if(cop&&caught)Say("Era un poliziotto in borghese. Il sospetto sale.");
+    Chatty(caught);if(cop&&caught)Say("Era un poliziotto in borghese. Il sospetto sale.");
     return true;}
    case "bet":{int v=Num(1);if(v<=0||v>Cash)return false;Cash-=v;return true;}
    case "win":if(Num(1)<0)return false;Gain(Num(1));Mark("luck");return true;
@@ -385,8 +398,10 @@ public sealed class Sim {
    case "bus":if(!Pay(5))return false;Tick(25);Mark("bus");return true;
    // locali: prima la facciata, poi il retro, poi quello che ci sta dentro
    case "venue":{var v=Venues.Find(Arg(1));if(v==null||Has(v.Id)||!Unlocked(v)||!Charge(v.Price,v.Name))return false;Owned.Add(v.Id);Learn(80+v.Price/200);Say(v.Name+(v.Palace?" apre le porte. Siete il banco, sul serio.":": è vostro, retro compreso. "+(Served(v)?"La facciata lavora già da sola":"Per aprire davanti serve un commesso")));return true;}
-   case "till":{var v=Venues.Find(Arg(1));if(v==null||!Has(v.Id))return false;int n=Till(v);if(n<1)return false;tills[v.Id]-=n;Cash+=n;Mark("till");Tip("Ritirati $"+n+": sono in tasca tua. Per il conto comune, sportello");return true;}
-   case "bank":{ // bank in|out <importo>: si versa e si preleva solo agli sportelli
+   case "till":{ // till <locale> [macchina]: si svuota un cassetto alla volta, o tutto in una volta dal computer
+    var v=Venues.Find(Arg(1));if(v==null||!Has(v.Id))return false;string u=Arg(2);int n=0;foreach(var k in tills.Keys.Where(k=>u==""?k.StartsWith(v.Id+"."):k==v.Id+"."+u).ToList()){int m=(int)tills[k];if(m<1)continue;n+=m;tills[k]-=m;}
+    if(n<1)return false;Cash+=n;Mark("till");return true;}
+   case "bank":{if(!Shared)return false; // bank in|out <importo>: si versa e si preleva solo agli sportelli
     int n=Num(2);if(Arg(1)=="in"){n=Math.Min(n,Cash);if(n<1)return false;Cash-=n;Post(n,"Versamento",Me.Name);Mark("deposit",n);return true;}
     if(Arg(1)=="out"){n=Math.Min(n,Bank);if(n<1)return false;Post(-n,"Prelievo",Me.Name);Cash+=n;return true;}return false;}
    case "dent":{string id=Arg(1);int n=Num(2);if(!Cars.Contains(id)||!Has(id)||n<1||n>60)return false;Stat["w_"+id]=Math.Min(100,Wear(id)+n);return true;}
@@ -398,12 +413,13 @@ public sealed class Sim {
    case "raid":return Answer(Arg(1));
    case "bounce":if(Brawl==""||Brawl!=Arg(1))return false;Brawl="";Learn(35);Mark("bounce");Gain(20+Level*6);Say("Fuori! La sala applaude e lascia una mancia");return true;
    case "deal":{ // deal <incasso> <scoperto>: una mano diretta da voi, al posto del croupier
-    int v=Num(1);if(-v>Bank)v=-Bank;Post(v,"Tavoli",Me.Name);if(v>0)Earned+=v;Mark("dealt");Learn(12);if(Num(2)==1){Warm(.09f);Mark("caught");}return true;}
+    int v=Num(1);if(-v>Cash)v=-Cash;Gain(v);Mark("dealt");Learn(12);if(Num(2)==1){Warm(.09f);Mark("caught");}return true;}
    case "name":{string s=new string(line.Length>5?line.Substring(5).ToUpperInvariant().Where(c=>c>='A'&&c<='Z'||c>='0'&&c<='9'||c==' ').Take(12).ToArray():new char[0]).Trim();if(s.Length<2)return false;Sign=s;Mark("name");return true;}
    case "pay":return Pay(Num(1));
-   case "hire":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Candidates.Count||v==null||!Back(v)||Staff.Count>=60)return false;
-    var w=Candidates[i];if(!Charge(w.Wage,"Assunzioni"))return false;Candidates.RemoveAt(i);w.Place=v.Id;Staff.Add(w);Mark("hired");if(w.Role=="Manager"){Ring4(false);int n=Till(v);if(n>0){tills[v.Id]-=n;Post(n,"Incassi");}}return true;}
-   case "move":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Staff.Count||v==null||!Back(v))return false;Staff[i].Place=v.Id;return true;}
+   case "hire":{int i=Num(1);var v=Venues.Find(Arg(2));bool lab=Arg(2)==Lab;if(i<0||i>=Candidates.Count||!lab&&(v==null||!Back(v))||Staff.Count>=60)return false;
+    var w=Candidates[i];if(LabRole(w.Role)!=lab||lab&&!Vacancy(w.Role)||!Charge(w.Wage,"Assunzioni"))return false;Candidates.RemoveAt(i);w.Place=Arg(2);Staff.Add(w);Mark("hired");if(w.Role=="Manager")Sweep(v,true);return true;}
+   case "move":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Staff.Count||v==null||!Back(v)||Staff[i].Place==Lab)return false;Staff[i].Place=v.Id;return true;}
+   case "settle":{int i=Num(1);if(i<0||i>=Staff.Count||Staff[i].Owed<1||!Charge(Staff[i].Settle,"Arretrati"))return false;Staff[i].Owed=Staff[i].Late=0;Say(Staff[i].Name+" torna al lavoro");return true;}
    case "fire":{int i=Num(1);if(i<0||i>=Staff.Count)return false;Staff.RemoveAt(i);return true;}
    case "rob":{string s=Arg(1);if(!CanRob(s))return false;
     bool shut=!ShopOpen(s);int v=(s=="jewel"?420:s=="fashion"?170:80)+random.Next(60);
@@ -486,11 +502,11 @@ public sealed class Sim {
 
  static string F(float v)=>v.ToString("R",CultureInfo.InvariantCulture);
  public string Save(){
-  var b=new StringBuilder("v2");b.Append(";ed=17");
+  var b=new StringBuilder("v2");b.Append(";ed=18");
   b.Append(";brk=").Append(Breach).Append(";haul=").Append(Haul).Append(";alm=").Append(Alarm?1:0).Append(";tkn=").Append(string.Join("|",Taken)).Append(";paid=").Append(Paid).Append(";due=").Append(DueDay).Append(";miss=").Append(Missed).Append(";morn=").Append(morning1).Append(";yest=").Append(Yesterday);
   b.Append(";purse=").Append(string.Join("|",Purses.Select(q=>q.Key+"~"+q.Value.Name+"~"+q.Value.Cash+"~"+string.Join("+",q.Value.Own)+"~"+string.Join("+",q.Value.Bag.Where(z=>z.Value!=0).Select(z=>z.Key+"*"+z.Value)))));
-  b.Append(";here=").Append(string.Join("|",Here)).Append(";abed=").Append(string.Join("|",Abed)).Append(";fine=").Append(Finesse).Append(";tally=").Append(Tallied).Append(";tills=").Append(string.Join("|",tills.Where(q=>q.Value>0).Select(q=>q.Key+","+F(q.Value)))).Append(";coins=").Append(string.Join("|",coins.Where(q=>q.Value>0).Select(q=>q.Key+","+F(q.Value)))).Append(";moves=").Append(string.Join("|",Moves.Select(q=>q.day+","+q.who+","+q.sum+","+q.why)));
-  b.Append(";bank=").Append(Bank).Append(";day=").Append(Day).Append(";min=").Append(F(Minute)).Append(";heat=").Append(F(Heat));
+  b.Append(";here=").Append(string.Join("|",Here)).Append(";abed=").Append(string.Join("|",Abed)).Append(";fine=").Append(Finesse).Append(";tally=").Append(Tallied).Append(";tills=").Append(string.Join("|",tills.Where(q=>q.Value>0).Select(q=>q.Key+","+F(q.Value)))).Append(";moves=").Append(string.Join("|",Moves.Select(q=>q.day+","+q.who+","+q.sum+","+q.why)));
+  b.Append(";shr=").Append(Shared?1:0).Append(";bank=").Append(bank).Append(";day=").Append(Day).Append(";min=").Append(F(Minute)).Append(";heat=").Append(F(Heat));
   b.Append(";loot=").Append(Loot).Append(";sum=").Append(Earned).Append(";inc=").Append(LastIncome);
   string Join(Dictionary<string,int> q)=>string.Join("|",q.Select(p=>p.Key+","+p.Value));
   b.Append(";xp=").Append(Xp).Append(";run=").Append(Streak).Append(";dares=").Append(DaresDone).Append(";lost=").Append(Lost).Append(";boost=").Append(F(boost)).Append(";calm=").Append(F(calm)).Append(";trouble=").Append(Trouble);
@@ -503,7 +519,7 @@ public sealed class Sim {
   b.Append(";rob=").Append(string.Join("|",robbed.Select(p=>p.Key+","+p.Value)));
   b.Append(";staff=").Append(string.Join("|",Staff.Select(w=>w.Pack())));
   b.Append(";cand=").Append(string.Join("|",Candidates.Select(w=>w.Pack())));
-  return b.ToString();
+  b.Append(SaveLab());return b.ToString();
  }
  /// <summary>Carica in modo atomico: con dati non validi lo stato resta com'era.</summary>
  public bool Load(string text){
@@ -520,8 +536,8 @@ public sealed class Sim {
    var rob=List("rob").Select(s=>s.Split(',')).ToDictionary(s=>s[0],s=>int.Parse(s[1]));
    var staff=List("staff").Select(Worker.Unpack).ToList();var cand=List("cand").Select(Worker.Unpack).ToList();
    Dictionary<string,int> Map(string k)=>List(k).Select(s=>s.Split(',')).ToDictionary(s=>s[0],s=>int.Parse(s[1]));
-   var bag=Map("bag");var stat=Map("stat");var sides=List("sides");var closed=List("closed");var seal=Map("sealed");var style=Map("look");var box=Map("box");string sign=d.TryGetValue("sign",out var z1)?z1:"FORTUNA",brawl=d.TryGetValue("brawl",out var z2)?z2:"";int brawlLeft=d.ContainsKey("brawlm")?I("brawlm"):0;Raid raid=null;if(d.TryGetValue("bust",out var z3)&&z3!=""){var h=z3.Split(',');raid=new Raid{Venue=h[0],Bribe=int.Parse(h[1]),Days=int.Parse(h[2]),Left=int.Parse(h[3])};}
-   if(closed.Concat(seal.Keys).Concat(style.Keys).Concat(staff.Select(w=>w.Place)).Any(id=>Venues.Find(id)==null)||raid!=null&&Venues.Find(raid.Venue)==null||brawl!=""&&Venues.Find(brawl)==null)return false;
+   var lab=LoadLab(List);var bag=Map("bag");var stat=Map("stat");var sides=List("sides");var closed=List("closed");var seal=Map("sealed");var style=Map("look");var box=Map("box");string sign=d.TryGetValue("sign",out var z1)?z1:"FORTUNA",brawl=d.TryGetValue("brawl",out var z2)?z2:"";int brawlLeft=d.ContainsKey("brawlm")?I("brawlm"):0;Raid raid=null;if(d.TryGetValue("bust",out var z3)&&z3!=""){var h=z3.Split(',');raid=new Raid{Venue=h[0],Bribe=int.Parse(h[1]),Days=int.Parse(h[2]),Left=int.Parse(h[3])};}
+   if(closed.Concat(seal.Keys).Concat(style.Keys).Concat(staff.Select(w=>w.Place).Where(p=>p!=Lab)).Any(id=>Venues.Find(id)==null)||raid!=null&&Venues.Find(raid.Venue)==null||brawl!=""&&Venues.Find(brawl)==null)return false;
    int story=d.ContainsKey("story")?I("story"):0;
    var turf=Map("turf");var morning=Map("dawn");var cups=List("won");int xp=d.ContainsKey("xp")?I("xp"):0,run=d.ContainsKey("run")?I("run"):0,dares=d.ContainsKey("dares")?I("dares"):0,lost=d.ContainsKey("lost")?I("lost"):-1;float k=d.ContainsKey("boost")?R("boost"):1,rest=d.ContainsKey("calm")?R("calm"):8;string trouble=d.TryGetValue("trouble",out var q)?q:"";
    if(turf.Keys.Any(id=>!Fate.Districts.Any(z=>z.Id==id))||xp<0)return false;
@@ -536,19 +552,19 @@ public sealed class Sim {
    var purses=new SortedDictionary<string,Purse>(StringComparer.Ordinal);
    if(d.ContainsKey("purse"))foreach(var s in List("purse")){var q0=s.Split('~');var p=new Purse{Name=q0[1],Cash=int.Parse(q0[2])};if(p.Cash<0)return false;foreach(var o in q0[3].Split('+'))if(o!="")p.Own.Add(o);foreach(var o in q0[4].Split('+'))if(o!=""){var z=o.Split('*');p.Bag[z[0]]=int.Parse(z[1]);}purses[q0[0]]=p;}
    else{var p=new Purse{Cash=cash};foreach(var o in own)if(Personal(o))p.Own.Add(o);foreach(var q0 in bag)p.Bag[q0.Key]=q0.Value;purses[Who]=p;own=own.Where(o=>!Personal(o)).ToArray();}
-   var till=List("tills").Select(s=>s.Split(',')).ToDictionary(s=>s[0],s=>float.Parse(s[1],CultureInfo.InvariantCulture));var eaten=List("coins").Select(s=>s.Split(',')).ToDictionary(s=>s[0],s=>float.Parse(s[1],CultureInfo.InvariantCulture));var moves=List("moves").Select(s=>s.Split(',')).Select(s=>(int.Parse(s[0]),s[1],int.Parse(s[2]),s[3])).ToList();if(bank<0||till.Keys.Concat(eaten.Keys).Any(k0=>Venues.Find(k0)==null))return false;
+   var till=List("tills").Select(s=>s.Split(',')).ToDictionary(s=>s[0],s=>float.Parse(s[1],CultureInfo.InvariantCulture));var moves=List("moves").Select(s=>s.Split(',')).Select(s=>(int.Parse(s[0]),s[1],int.Parse(s[2]),s[3])).ToList();if(bank<0||till.Keys.Any(k0=>Venues.Find(k0.Split('.')[0])==null))return false;foreach(var k0 in till.Keys.Where(k0=>!k0.Contains('.')).ToList()){bank+=(int)till[k0];till.Remove(k0);}
    if(story<0||story>Tale.Missions.Length)return false;
    if(cash<0||day<1||min<0||min>=1440)return false;
    int O(string key,int no)=>d.ContainsKey(key)?I(key):no;string breach=d.TryGetValue("brk",out var z5)?z5:"";if(breach!=""&&!Robbable(breach))return false;int paid=O("paid",-1);if(paid<-1||paid>Rates.Length)return false;var taken=List("tkn").Select(int.Parse).ToArray();
    Breach=breach;Haul=O("haul",0);Alarm=O("alm",0)==1;Taken.Clear();Taken.UnionWith(taken);if(Breach!=""&&breachLeft<=0)breachLeft=120;Paid=paid;DueDay=O("due",0);Missed=O("miss",0);morning1=O("morn",sum);Yesterday=O("yest",0);
-   Purses.Clear();foreach(var q0 in purses)Purses[q0.Key]=q0.Value;Bank=bank;Moves.Clear();Moves.AddRange(moves);tills.Clear();foreach(var q0 in till)tills[q0.Key]=q0.Value;coins.Clear();foreach(var q0 in eaten)coins[q0.Key]=q0.Value;Here.Clear();Here.UnionWith(List("here"));Abed.Clear();Abed.UnionWith(List("abed"));Finesse=O("fine",5);Tallied=O("tally",0);
+   Purses.Clear();foreach(var q0 in purses)Purses[q0.Key]=q0.Value;this.bank=bank;Shared=d.TryGetValue("shr",out var sh0)?sh0=="1":purses.Count>1;if(!Shared&&bank>0&&Purses.Count>0){var first=Purses.TryGetValue(Who,out var mine0)?mine0:Purses.Values.First();first.Cash+=bank;this.bank=0;}Moves.Clear();Moves.AddRange(moves);tills.Clear();foreach(var q0 in till)tills[q0.Key]=q0.Value;brim.Clear();Here.Clear();Here.UnionWith(List("here"));Abed.Clear();Abed.UnionWith(List("abed"));Finesse=O("fine",5);Tallied=O("tally",0);
    Day=day;Loot=loot;Earned=sum;LastIncome=inc;Raid=raid;Brawl=brawl;BrawlLeft=brawlLeft;Sign=sign;Minute=min;Heat=Math.Max(0,Math.Min(1,heat));
    Xp=xp;Streak=run;DaresDone=dares;Lost=lost;boost=k;calm=rest;Trouble=trouble;void Put(Dictionary<string,int> a,Dictionary<string,int> z){a.Clear();foreach(var p in z)a[p.Key]=p.Value;}Put(Turf,turf);Put(dawn,morning);Trophies.Clear();Trophies.UnionWith(cups);
    Put(Sealed,seal);Put(Look,style);Put(Stock,box);chew=d.ContainsKey("chew")?I("chew"):0;tipsy=d.ContainsKey("tipsy")?I("tipsy"):0;Sides.Clear();Sides.UnionWith(sides);Closed.Clear();Closed.UnionWith(closed);
    Story=story;Stat.Clear();foreach(var p in stat)Stat[p.Key]=p.Value;
    Owned.Clear();Owned.UnionWith(own);Count.Clear();foreach(var p in cnt)Count[p.Key]=p.Value;
    robbed.Clear();foreach(var p in rob)robbed[p.Key]=p.Value;
-   Staff.Clear();Staff.AddRange(staff);Candidates.Clear();Candidates.AddRange(cand);return true;
+   lab();Staff.Clear();Staff.AddRange(staff);Candidates.Clear();Candidates.AddRange(cand);return true;
   }catch(Exception e) when(e is FormatException||e is KeyNotFoundException||e is IndexOutOfRangeException||e is ArgumentException||e is OverflowException){return false;}
  }
  /// <summary>Chi si ferma al banchetto: più sospetto, più agenti in borghese.</summary>

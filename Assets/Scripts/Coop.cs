@@ -42,7 +42,7 @@ public sealed class Wire:Link {
 }
 /// <summary>Comandi che un ospite può inviare all'host. Le vincite restano limitate.</summary>
 public static class Guard {
- static readonly HashSet<string> known=new HashSet<string>{"can","hand","bet","win","buy","sell","pay","hire","fire","move","rob","fence","dare","choose","taxi","turf","drink","bump","ko","mend","fight","claim","side","bribe","sleep","venue","till","bank","dent","fix","rise","fit","style","open","raid","bounce","deal","name","order","pack","set","load","unload","see","bus","use","eat","meet","debt","street","find","note","cone","ledger","breach","grab","alarm","flee"};
+ static readonly HashSet<string> known=new HashSet<string>{"tool","raw","ship","stow","haul","craft","store","fetch","chat","switch","give","auto","search","settle","can","hand","bet","win","buy","sell","pay","hire","fire","move","rob","fence","dare","choose","taxi","turf","drink","bump","ko","mend","fight","claim","side","bribe","sleep","venue","till","bank","dent","fix","rise","fit","style","open","raid","bounce","deal","name","order","pack","set","load","unload","see","bus","use","eat","meet","debt","street","find","note","cone","ledger","breach","grab","alarm","flee"};
  public static bool Allow(string line){
   if(string.IsNullOrEmpty(line)||line.Length>64)return false;var a=line.Split(' ');if(!known.Contains(a[0]))return false;
   if(a[0]=="win"||a[0]=="hand"||a[0]=="bet"||a[0]=="deal")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>=(a[0]=="hand"?-Punters.Limit:-19999)&&v<=(a[0]=="hand"?Punters.Limit:a[0]=="deal"?4000:30000);
@@ -64,6 +64,8 @@ public class Coop:MonoBehaviour {
   try{using var s=new Socket(AddressFamily.InterNetwork,SocketType.Dgram,0);s.Connect("192.0.2.1",9);return ((IPEndPoint)s.LocalEndPoint).Address.ToString();}catch(SocketException){return "127.0.0.1";}}}
  /// <summary>Tavolini nel vicolo: uno per ogni persona in partita, e quale è il mio.</summary>
  public int Desks{get;private set;}=1;public int Desk{get;private set;}float knock;
+  /// <summary>Quello che si detta a voce per far entrare un amico: codice Steam, oppure l'indirizzo sulla stessa rete.</summary>
+ public string Ticket=>!Online?"":steam!=null&&steam.On&&steam.Code!=""?steam.Code:Hosting?LocalAddress:"";
  /// <summary>Nomi sui banchetti, nello stesso ordine per tutti.</summary>
  public string[] Crew{get{if(Hosting)return new[]{town.nick}.Concat(wires.Where(w=>w.Greeted).Select(w=>w.Name)).ToArray();return host!=null&&crew.Length>0?crew:new[]{town.nick};}}string[] crew=new string[0];
  void Seats(){if(!Hosting)return;Present();int n=1;foreach(var w in wires)if(w.Greeted)n++;Desks=n;Desk=0;int i=1;foreach(var w in wires)if(w.Greeted)w.Send("T;"+n+";"+i+++";"+string.Join(";",Crew));}
@@ -71,7 +73,7 @@ public class Coop:MonoBehaviour {
   town=t;Application.runInBackground=true;if(Capture.Enabled||Town.SkipLobby)return;Wake();
  }
  void Wake(){
-  steam=new Steam();steam.Arrived=l=>{if(wires.Count>=3){l.Dispose();return;}l.Id=ids++;wires.Add(l);};
+  steam=Steam.Shared;steam.Arrived=l=>{if(wires.Count>=3){l.Dispose();return;}l.Id=ids++;wires.Add(l);};
   steam.Leaving=()=>Stop();steam.Reached=l=>{host=l;Error=null;Hello();town.Joined();};steam.Failed=s=>{Error=s;town.Tell(s);};
  }
  void Hello()=>host.Send("H;"+town.nick+";"+town.look.Pack()+";"+Town.Pid);
@@ -79,7 +81,7 @@ public class Coop:MonoBehaviour {
  void Present(){town.sim.Roll(Hosting?new[]{Town.Pid}.Concat(wires.Where(w=>w.Greeted).Select(w=>w.Key)):new string[0]);}
  public IEnumerable<string> Names(){yield return town.nick+" (tu)";if(Hosting)foreach(var w in wires)if(w.Greeted)yield return w.Name;if(host!=null)foreach(var g in ghosts.Values)yield return g.name;}
  public void Host(){
-  Stop();Error=null;Hosting=true;town.sim.Enter(Town.Pid,town.nick);steam?.Host();try{listener=new TcpListener(IPAddress.Any,Wire.Port);listener.Start(4);}catch(SocketException e){listener=null;if(steam==null||!steam.On){Hosting=false;Error="Porta "+Wire.Port+" non disponibile: "+e.SocketErrorCode;}}
+  Stop();Error=null;Hosting=true;town.sim.Share(true);town.sim.Enter(Town.Pid,town.nick);if(steam!=null)steam.World=town.world?.Id??"";steam?.Host();try{listener=new TcpListener(IPAddress.Any,Wire.Port);listener.Start(4);}catch(SocketException e){listener=null;if(steam==null||!steam.On){Hosting=false;Error="Porta "+Wire.Port+" non disponibile: "+e.SocketErrorCode;}}
  }
  /// <summary>Cinque lettere sono un codice stanza Steam, il resto è un indirizzo di rete.</summary>
  public void Join(string address){
@@ -111,7 +113,7 @@ public class Coop:MonoBehaviour {
  string Mine(int id){var b=new StringBuilder("E;"+id+";");foreach(var (key,look,p,yaw,pose,speed,law) in town.Cast2())b.Append(key).Append('~').Append(look).Append('~').Append(F(p.x)).Append('~').Append(F(p.y)).Append('~').Append(F(p.z)).Append('~').Append((int)yaw).Append('~').Append((int)pose).Append('~').Append(F(speed)).Append('~').Append(law?1:0).Append('|');return b.ToString();}
  /// <summary>Messaggio per una persona sola.</summary>
  public void Whisper(string key,string s){foreach(var w in wires)if(w.Greeted&&w.Key==key)w.Send("N;"+s);}
- void OnDestroy(){Stop();steam?.Dispose();}
+ void OnDestroy(){Stop();steam?.Detach();}
  /// <summary>Gesto e colpo fra amici: passano dall'host, che controlla distanza e ritmo.</summary>
  public void Swing(int hand,int kind){if(!Online)return;string l="J;"+(host!=null?me:0)+";"+hand+";"+kind;if(host!=null)host.Send(l);else foreach(var w in wires)if(w.Greeted)w.Send(l);}
  public bool Punch(Vector3 from,Vector3 view,float reach,out Vector3 at){
@@ -163,7 +165,7 @@ public class Coop:MonoBehaviour {
     var w=wires[i];string l;
     while((l=w.Take())!=null){
      var a=l.Split(';');
-     if(a[0]=="H"&&!w.Greeted){w.Greeted=true;w.Name=a.Length>1&&a[1].Length>0?a[1].Substring(0,Math.Min(14,a[1].Length)):"Socio";string key=a.Length>3&&a[3].Length>0?a[3]:"ospite"+w.Id;if(key==Town.Pid||wires.Any(o=>o!=w&&o.Greeted&&o.Key==key))key+=w.Id;w.Key=town.sim.Enter(key,w.Name);w.Send("W;"+w.Id+";"+w.Key);w.Send("S;"+town.sim.Save());town.Tell(w.Name+" si è unito alla banda");Seats();}
+     if(a[0]=="H"&&!w.Greeted){w.Greeted=true;w.Name=a.Length>1&&a[1].Length>0?a[1].Substring(0,Math.Min(14,a[1].Length)):"Socio";string key=a.Length>3&&a[3].Length>0?a[3]:"ospite"+w.Id;if(key==Town.Pid||wires.Any(o=>o!=w&&o.Greeted&&o.Key==key))key+=w.Id;w.Key=town.sim.Enter(key,w.Name);w.Send("W;"+w.Id+";"+w.Key+";"+(town.world?.Id??"")+";"+(town.world?.Name??""));w.Send("S;"+town.sim.Save());town.Tell(w.Name+" si è unito alla banda");Seats();}
      else if(!w.Greeted)continue;
      else if(a[0]=="C"&&a.Length>1){if(Guard.Allow(a[1])){town.SendAs(w.Key,a[1]);state=0;}}
      else if(a[0]=="F")Strike(w.Id,a);
@@ -179,14 +181,14 @@ public class Coop:MonoBehaviour {
   if(host!=null){
    string l;while((l=host.Take())!=null){
     var a=l.Split(new[]{';'},2);if(a.Length<2)continue;
-    if(a[0]=="W"){var q=a[1].Split(';');int.TryParse(q[0],out me);if(q.Length>1)town.sim.Who=q[1];town.crowd.Self=me;town.crowd.Ask=s=>host?.Send("M;"+s);town.traffic.Remote=true;}
+    if(a[0]=="W"){var q=a[1].Split(';');int.TryParse(q[0],out me);if(q.Length>1)town.sim.Who=q[1];if(q.Length>3&&q[2]!="")town.world=new World{Id=q[2],Name=Worlds.Tidy(q[3]),Online=true};town.crowd.Self=me;town.crowd.Ask=s=>host?.Send("M;"+s);town.traffic.Remote=true;}
     else if(a[0]=="Q")town.crowd.Unpack(a[1]);else if(a[0]=="U")town.traffic.flow.Unpack(a[1]);else if(a[0]=="E")Troupe(l.Split(';'));else if(a[0]=="B")town.Rally(l.Split(';'));
-    else if(a[0]=="S"){if(town.sim.Load(a[1])){Ready=true;town.Synced();}}
+    else if(a[0]=="S"){if(town.sim.Load(a[1])){Ready=true;town.Synced();if(town.Lobbying)town.Welcome();}}
     else if(a[0]=="N")town.Tell(a[1]);
     else if(a[0]=="P")Place(l.Split(';'));else if(a[0]=="F")Hurt(l.Split(';'));else if(a[0]=="J")Gesture(l.Split(';'));
     else if(a[0]=="T"){var q=a[1].Split(';');if(q.Length>1&&int.TryParse(q[0],out int n)&&int.TryParse(q[1],out int k)){Desks=n;Desk=k;crew=q.Skip(2).Take(4).ToArray();}}
    }
-   if(host.Closed){Stop();Error="Chi ospitava ha chiuso la partita";if(!town.Lobbying)town.ToMenu(false);}
+   if(host.Closed){if(!town.Lobbying)town.Save();Stop();Error="Chi ospitava ha chiuso la partita";if(!town.Lobbying)town.ToMenu(false);}
   }
   float now=Time.unscaledTime;
   if(Online&&now>next){

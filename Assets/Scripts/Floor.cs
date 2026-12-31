@@ -51,6 +51,14 @@ public class Floor:MonoBehaviour {
  public void Bids(Camera cam){
   foreach(var b in bids){if(!b.who)continue;var q=cam.WorldToScreenPoint(b.who.position+Vector3.up*(2.05f+b.age*.08f));if(q.z<.5f||q.z>8.5f)continue;float a=Mathf.Clamp01(b.age*7)*Mathf.Clamp01((1.7f-b.age)*4)*Mathf.Clamp01((8.5f-q.z)*.7f),w=Ui.Measure(b.text,15,true)+18,x=q.x/Ui.Scale-w/2,y=Ui.H-q.y/Ui.Scale;Ui.Panel(x,y-13,w,26,Ui.A(Ui.Night,.82f*a),9);Ui.Text(x,y-14,b.text,15,Ui.A(b.tone,a),true,TextAnchor.MiddleCenter,w,false);}
  }
+ /// <summary>Quanto c'è in ogni macchina, scritto sopra: verde mentre si riempie, dorato quando è piena e ferma. Col manager non serve.</summary>
+ public void Drawers(Camera cam){
+  var v=town.HallNow;if(v==null||town.sim.Hired(v,"Manager")>0||!town.sim.Has(v.Id))return;count1.Clear();
+  foreach(var (kind,at) in city.Fitted(v.Id)){if(!Venues.Goods.TryGetValue(kind,out var g)||g.Hour<1)continue;count1.TryGetValue(kind,out int n);count1[kind]=n+1;int sum=town.sim.Till(v,kind+n),room=Sim.Drawer(v,kind+n);if(sum<1)continue;
+   var q=cam.WorldToScreenPoint(at.position+Vector3.up*(g.Table?1.55f:2.12f));if(q.z<.5f||q.z>11)continue;bool full=sum>=room;float a=Mathf.Clamp01((11-q.z)*.6f);string s=full?Ui.Money(sum)+"  piena":Ui.Money(sum);float w=Mathf.Max(64,Ui.Measure(s,15,true)+22),x=q.x/Ui.Scale-w/2,y=Ui.H-q.y/Ui.Scale;if(full)y+=3*Mathf.Sin(Time.time*4);
+   Ui.Panel(x,y-14,w,28,Ui.A(full?Ui.Gold:Ui.Night,.9f*a),9);Ui.Text(x,y-16,s,15,Ui.A(full?Ui.Night:Ui.Mint,a),true,TextAnchor.MiddleCenter,w,false);if(!full)Ui.Panel(x+8,y+9,(w-16)*sum/room,2.5f,Ui.A(Ui.Mint,a),1);}
+ }
+ readonly Dictionary<string,int> count1=new Dictionary<string,int>();
  static int Seed(string s){int h=17;foreach(char c in s)h=h*31+c;return h&0x7fffffff;}
  public static Vector3 Dealer(string kind)=>kind=="roulette"||kind=="dice"?new Vector3(0,0,1.15f):kind=="poker"?new Vector3(0,0,1.4f):new Vector3(0,0,.8f);
  static Vector3 Seat(string kind,int i,out float yaw){

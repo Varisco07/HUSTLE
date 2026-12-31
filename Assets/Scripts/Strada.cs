@@ -36,7 +36,8 @@ public partial class Town {
   chanceAge+=dt;quip-=dt;var me=player.transform.position;if(!figure||(figure.transform.position-me).sqrMagnitude>70*70||sim.Raid!=null||Raiding){Clear1();return;}
   var at=figure.transform.position;var to=me-at;to.y=0;float far=to.magnitude;
   void Face(Vector3 d,float k=7){d.y=0;if(d.sqrMagnitude>.01f)figure.transform.rotation=Quaternion.Slerp(figure.transform.rotation,Quaternion.LookRotation(d),dt*k);}
-  void Go(Vector3 goal,float pace){var d=goal-at;d.y=0;if(d.sqrMagnitude<.05f){figure.speed=0;return;}var next=at+d.normalized*Mathf.Min(d.magnitude,pace*dt);next.y=City.Near(next);figure.transform.position=next;figure.speed=pace;Face(d);}
+  bool home=Sheltered(me);
+  void Go(Vector3 goal,float pace){var d=goal-at;d.y=0;if(d.sqrMagnitude<.05f){figure.speed=0;return;}var next=City.Slide(at,at+d.normalized*Mathf.Min(d.magnitude,pace*dt));next.y=City.Near(next);figure.transform.position=next;figure.speed=pace;Face(d);}
   switch(chance){
    case Chance.Thief:
     if(settled){figure.speed=0;Face(to);if(chanceAge>4)Clear1();return;}
@@ -45,15 +46,15 @@ public partial class Town {
     if(chanceAge>26){Tell("Lo scippatore è sparito nei vicoli");Clear1();}break;
    case Chance.Tourist:
     if(settled){Go(goalAt,1.35f);if(chanceAge>9)Clear1();return;}
-    if(far>2.1f)Go(me,far>5?2.2f:1.4f);else{figure.speed=0;Face(to);}if(quip<0){quip=9;crowd.Say(figure.transform,"Scusi, dov'è "+goalPlace+"?");}if(chanceAge>40){crowd.Say(figure.transform,"Vabbè, chiederò a un piccione");settled=true;goalAt=at-to;chanceAge=5;}break;
+    if(home){figure.speed=0;if(chanceAge>14)Clear1();return;}if(far>2.1f)Go(me,far>5?2.2f:1.4f);else{figure.speed=0;Face(to);}if(quip<0){quip=9;crowd.Say(figure.transform,"Scusi, dov'è "+goalPlace+"?");}if(chanceAge>40){crowd.Say(figure.transform,"Vabbè, chiederò a un piccione");settled=true;goalAt=at-to;chanceAge=5;}break;
    case Chance.Fan:
     if(settled){Go(at-to,1.3f);if(chanceAge>7)Clear1();return;}
-    if(far>1.9f)Go(me,2.4f);else{figure.speed=0;Face(to);bool loved=sim.Heart>0;settled=true;chanceAge=0;crowd.Say(figure.transform,loved?new[]{"Lei è quello che ha aiutato Ada! Tenga.","Mia madre la saluta. E le manda questo.","Se passa dal bar, offro io."}[dice.Next(3)]:new[]{"Non mi guardi così. Tenga, tenga.","Io non ho visto niente. Mai.","Prego, passi pure. Anzi, prenda."}[dice.Next(3)]);if(Send("street gift")){Sound.Play("moneta",.7f);life.Burst(at+Vector3.up*1.1f,5,1);}}
+    if(home){figure.speed=0;if(chanceAge>14)Clear1();return;}if(far>1.9f)Go(me,2.4f);else{figure.speed=0;Face(to);bool loved=sim.Heart>0;settled=true;chanceAge=0;crowd.Say(figure.transform,loved?new[]{"Lei è quello che ha aiutato Ada! Tenga.","Mia madre la saluta. E le manda questo.","Se passa dal bar, offro io."}[dice.Next(3)]:new[]{"Non mi guardi così. Tenga, tenga.","Io non ho visto niente. Mai.","Prego, passi pure. Anzi, prenda."}[dice.Next(3)]);if(Send("street gift")){Sound.Play("moneta",.7f);life.Burst(at+Vector3.up*1.1f,5,1);}}
     if(chanceAge>25)Clear1();break;
   }
  }
  void Begin1(){
-  chanceIn=20;int n=crowd.Spot(player.transform.position,player.eye.transform.forward,12,24);if(n<0)return;var at=crowd.Node(n);at.y=City.Near(at);chanceAge=0;settled=false;quip=0;
+  chanceIn=20;if(Sheltered(player.transform.position))return;int n=crowd.Spot(player.transform.position,player.eye.transform.forward,12,24);if(n<0)return;var at=crowd.Node(n);at.y=City.Near(at);chanceAge=0;settled=false;quip=0;
   bool known=Mathf.Abs(sim.Heart)>=4;int roll=dice.Next(known?5:3);
   if(roll==0){chance=Chance.Thief;var l=Look.Role("Palo",dice);l.tool=2;l.walk=8;figure=Cast1("Scippatore",l,at);stepTo=crowd.Away(n,player.transform.position);var v=Look.Any(dice,1);v.walk=2;v.shade=3;v.tool=0;victim=Cast1("Scippata",v,at-Vector3.forward*1.4f);victim.transform.position=new Vector3(at.x,City.Near(at),at.z);}
   else if(roll<3){chance=Chance.Tourist;var l=Look.Any(dice);l.badge=7;l.hair=29;l.style=13;l.cloth=3;l.neck=2;l.extra=10;l.tool=0;l.walk=3;figure=Cast1("Turista",l,at);var near1=player.transform.position;for(int i=0;i<20;i++){var s=sights[dice.Next(sights.Length)];var p=System.Array.Find(city.plan.places,q=>q.id==s.id);if(p==null)continue;goalAt=new Vector3(p.x,p.y,p.z);if((goalAt-near1).sqrMagnitude<28*28)continue;goalPlace=s.name;break;}}

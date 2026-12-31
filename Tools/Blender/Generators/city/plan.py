@@ -428,12 +428,17 @@ def compose(models):
     P.put('Cave', 0, -39.2, 180)
     L = Local(P, 0, -39.2, 180, 'cave')
     P.places.append(dict(id='cave', title='La caverna', x=0, z=-39, r=180, w=0, cx=0, cz=-46, y=0))
-    L.act('bed', -2.4, 9.6, .5, 1.5); L.act('desk', 2.4, 8.6, .9, 2)
+    L.act('bed', -2.4, 9.6, .5, 1.5); L.act('desk', 2.4, 10.0, .9, 1.7)
     L.mount('bed0', -2.4, 9.6, 90, 'Mattress'); L.mount('bed1', -2.5, 9.6, 90, 'Bed')
     for i, z in enumerate((8.0, 6.4, 4.8)):   # un letto a testa: compaiono quando arriva gente
         L.mount(f'bed0:{i + 1}', -2.4, z, 90, 'Mattress'); L.mount(f'bed1:{i + 1}', -2.5, z, 90, 'Bed'); L.act('bed', -2.4, z, .5, 1.5); P.acts[-1]['place'] = f'cave:{i + 1}'
-    L.mount('light1', .6, 11.2, 0, 'Stove'); L.mount('safe1', 3.2, 6.6, 90, 'Safe')
-    L.put('WorkDesk', 2.7, 8.8, 90); L.put('Crates', -2.7, 2.6, 70); L.put('Barrel', 2.6, 3.2); L.put('Barrel', 2.5, 4)
+    L.mount('light1', .6, 11.2, 0, 'Stove'); L.mount('safe1', -1.0, 11.6, 0, 'Safe')
+    L.put('WorkDesk', 2.8, 10.0, 90); L.put('Crates', -2.7, 2.6, 70); L.put('Barrel', -2.4, 3.6)
+    # laboratorio: scaffale e tre banchi lungo la parete destra, comprati uno alla volta
+    L.mount('scaffale', 2.55, 2.5, 90, 'Scaffale'); L.act('lab', 2.3, 2.5, 1.0, 1.5)
+    for kind, model, x, z in (('dadi', 'BancoDadi', 2.75, 4.4), ('mazzi', 'BancoCarte', 3.05, 6.3), ('gratta', 'BancoStampa', 3.15, 8.2)):
+        L.mount('t_' + kind, x, z, 90, model); L.act('bench', x - .25, z, 1.0, 1.5); P.acts[-1]['place'] = kind
+    L.act('boxes', 2.6, -1.6, .5, 1.9)
     L.light(0, 2.3, 2, 7, 7); L.light(1.4, 2.2, 8.2, 9, 13, 'FFAE66'); L.light(-1.5, 2.2, 5.5, 8, 5, '7FB6C8')
     # il pavimento della caverna e' rialzato di 7 cm
     for q in P.items + P.mounts:

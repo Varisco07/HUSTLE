@@ -36,7 +36,7 @@ public partial class Town {
  }
  void NewDeal(){
   dealt=null;acting=false;swapped=false;sweep=0;mood=0;int hour=Venues.Goods[dealKind].Hour;dealStake=0;for(int i=0;i<3;i++){stakes[i]=Mathf.Max(5,Hustle.Deal.Stake(hour,luck)/3/5*5);dealStake+=stakes[i];who[i]=guests[(luck.Next(3)+i*3)%guests.Length];}
-  dealStake=Mathf.Min(dealStake,Mathf.Max(10,sim.Bank));hands.Clear();own=new List<int>();
+  dealStake=Mathf.Min(dealStake,Mathf.Max(10,sim.Cash));hands.Clear();own=new List<int>();
   if(dealKind=="blackjack"){shoe??=new Shoe(luck);for(int i=0;i<3;i++)hands.Add(new List<int>{shoe.Draw(),shoe.Draw()});own.Add(shoe.Draw());own.Add(shoe.Draw());foreach(var h in hands)while(Blackjack.Total(h)<15+luck.Next(3))h.Add(shoe.Draw());acting=true;}
   result=null;after=null;Lay();
  }
@@ -82,12 +82,14 @@ public partial class Town {
   q=Mathf.Max(q+46,py+150);
   if(!mine){
    bool can=sim.Unlocked(v);if(!can)Ui.Text(px+36,q,"Prima compra: "+Venues.All[System.Array.IndexOf(Venues.All,v)-1].Name,17,Ui.Amber,true);else Ui.Block(px+36,q,v.Palace?"Un prezzo solo per tutti e tre i piani. Slot, tavoli e arredi si comprano a parte.":"Un prezzo solo: il locale e il retro, con la sua porta dietro. Slot, tavoli e arredi si comprano a parte."+(v.Id=="laundry"?" L'operaio al banco c'è già.":" Per aprire davanti assumi un commesso."),16,Ui.Soft,pw-72);
-   Ui.Text(px+36,q+50,"Paga il conto comune: "+Ui.Money(sim.Bank),16,sim.Bank>=v.Price?Ui.Mint:Ui.Amber,true);if(Ui.Primary(px+36,q+82,pw-72,56,"Compra per "+Ui.Money(v.Price),can&&sim.Bank>=v.Price,22)&&Send("venue "+id)){Sound.Play("missione",.8f);floor.Refresh();}}
+   Ui.Text(px+36,q+50,(sim.Shared?"Paga il conto comune: ":"Hai ")+Ui.Money(sim.Bank),16,sim.Bank>=v.Price?Ui.Mint:Ui.Amber,true);if(Ui.Primary(px+36,q+82,pw-72,56,"Compra per "+Ui.Money(v.Price),can&&sim.Bank>=v.Price,22)&&Send("venue "+id)){Sound.Play("missione",.8f);floor.Refresh();}}
   else{
    int close=sim.Reopens(v),till=sim.Till(v);Ui.Text(px+36,q,close>0?"Sigillato fino al giorno "+close:sim.BackOpen(v)?"Aperto  ·  "+sim.Guests(v)+(sim.Guests(v)==1?" cliente  ·  ":" clienti  ·  ")+Ui.Money(Mathf.RoundToInt(sim.Rate(v)))+" l'ora":"Chiuso adesso",18,close>0?Ui.Loss:sim.BackOpen(v)?Ui.Mint:Ui.Amber,true);
-   Ui.Text(px+36,q+28,!sim.Served(v)?"Davanti non c'è nessuno: assumi un commesso":sim.Hired(v,"Manager")==0?"Senza manager il retro rende metà e l'incasso si ritira a mano dalle macchine":"Il manager versa tutto sul conto comune",15,sim.Hired(v,"Manager")>0&&sim.Served(v)?Ui.Soft:Ui.Amber);bool shut=sim.Closed.Contains(id);if(Ui.Chip(px+36,q+62,160,42,"Aperto",!shut))Send("open "+id+" 1");if(Ui.Chip(px+206,q+62,160,42,"Chiuso",shut))Send("open "+id+" 0");
+   Ui.Text(px+36,q+28,!sim.Served(v)?"Davanti non c'è nessuno: assumi un commesso":sim.Hired(v,"Manager")==0?"Senza manager rendi metà, e le macchine le svuoti tu una per una":sim.Shared?"Il manager versa ogni giocata sul conto comune":"Il manager ti accredita ogni giocata",15,sim.Hired(v,"Manager")>0&&sim.Served(v)?Ui.Soft:Ui.Amber);bool shut=sim.Closed.Contains(id);if(Ui.Chip(px+36,q+62,160,42,"Aperto",!shut))Send("open "+id+" 1");if(Ui.Chip(px+206,q+62,160,42,"Chiuso",shut))Send("open "+id+" 0");
    if(Ui.Button(px+386,q+62,160,42,"Arredi",sim.HasPhone,Ui.Gold))OpenApp(1,id);if(Ui.Button(px+556,q+62,168,42,"Personale",sim.HasPhone,Ui.Gold))OpenApp(2,id);
-   Ui.Text(px+36,q+122,"Dentro le macchine: "+Ui.Money(till),17,till>0?Ui.Gold:Ui.Soft,true);if(Ui.Button(px+386,q+118,338,42,"Ritira in contanti",till>0,Ui.Mint)&&Send("till "+id))Sound.Play("cassa",.8f);
+   bool boss=sim.Hired(v,"Manager")>0;int desk=sim.Till(v,"front");
+   if(boss)Ui.Text(px+36,q+122,"Conti in ordine: qui non c'è niente da ritirare",17,Ui.Mint,true);
+   else{if(!v.Palace){Ui.Text(px+36,q+116,"Cassa del negozio: "+Ui.Money(desk),17,desk>0?Ui.Gold:Ui.Soft,true);if(Ui.Button(px+386,q+112,338,40,"Ritira dalla cassa",desk>0,Ui.Mint)&&Send("till "+id+" front"))Sound.Play("cassa",.8f);}Ui.Text(px+36,q+(v.Palace?122:146),"Nelle macchine: "+Ui.Money(till-desk)+". Avvicinati a ognuna e premi E",15,Ui.Soft);}
    if(v.Palace){Ui.Text(px+36,q+178,"Insegna",17,Ui.Soft,true);Ui.Panel(px+130,q+172,300,42,Ui.Lift,12);sign=Field(new Rect(px+146,q+178,270,30),sign??sim.Sign,12);if(Ui.Button(px+446,q+172,140,42,"Accendi",true,Ui.Gold))if(Send("name "+sign))city.Letters(sim.Sign);}
   }
  }
