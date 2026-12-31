@@ -15,7 +15,7 @@ public partial class Town {
   if(reel.Count>0&&!player.paused&&(reelAge+=Time.unscaledDeltaTime)>Cards.Length(reel.Peek())){reel.Dequeue();reelAge=0;}
   if(introAge>=0||nap>=0)return;
   if(letter!=null&&letterAge>0&&letterAge<1)Meet(letter.Who);if(sim.Pending!=null&&troubleAge<1)Meet(sim.Pending.Who);
-  if(daySeen!=sim.Day){bool first=daySeen<0;daySeen=sim.Day;if(!first)Card(new Frame{kind=1,big="Giorno "+sim.Day,small=sim.Paper.Title+(sim.Yesterday>0?"  ·  ieri "+Ui.Money(sim.Yesterday):"")+(sim.Debt==0?"":sim.DebtDue?"  ·  oggi scade la rata: "+Ui.Money(sim.Rate1):"  ·  rata domani")});}
+  if(daySeen!=sim.Day){bool first=daySeen<0;daySeen=sim.Day;if(!first)Card(new Frame{kind=1,big="Giorno "+sim.Day,small=(sim.Tallied>0?"Ieri i locali hanno reso "+Ui.Money(sim.Tallied):sim.Paper.Title)+(sim.Debt==0||!sim.DebtDue?"":"  ·  "+Ui.Money(sim.Rate1)+" al Barone"+(sim.Missed>0?", ritardo compreso":""))});}
  }
  // ---------------------------------------------------------------- titoli di testa
  float introAge=-1;
@@ -36,9 +36,9 @@ public partial class Town {
  }
  void Dun(Vector3 p){
   if(!tano||(tano.transform.position-p).sqrMagnitude>7)return;Meet(Tale.Tano);
-  hotText="Paga la rata del Barone  ·  "+Ui.Money(sim.Rate1);hot=()=>{int n=sim.Rate1;if(sim.Cash<n){crowd.Say(tano.transform,"Mancano "+Ui.Money(n-sim.Cash)+". Io aspetto fino a mezzanotte.");return;}
+  hotText="Paga la rata del Barone  ·  "+Ui.Money(sim.Rate1);hot=()=>{int n=sim.Rate1;if(sim.Cash<n&&sim.Bank<n){crowd.Say(tano.transform,"Mancano "+Ui.Money(n-Mathf.Max(sim.Cash,sim.Bank))+". Passo domani, ma costa un quarto in più.");return;}
    if(Send("debt pay")){Sound.Play("cassa",.8f);if(sim.Debt==0&&!coop.Guest)Card(new Frame{kind=2,big="Debito saldato",small="Il Barone non ha più niente da chiedervi",stars=3});else Tell("Rata pagata. Al Barone restano "+Ui.Money(sim.Debt));}};
  }
- void DebtHud(){if(sim.DebtDue){Ui.Diamond(42,176,6,Ui.Loss);Ui.Text(60,160,"Rata del Barone  ·  "+Ui.Money(sim.Rate1)+"  ·  Tano aspetta fuori dalla grotta",17,Ui.Amber,true,TextAnchor.MiddleLeft,620);}}
+ void DebtHud(){if(sim.DebtDue){Ui.Diamond(36,172,5,Ui.Loss);Ui.Text(52,156,"Rata del Barone  ·  "+Ui.Money(sim.Rate1)+"  ·  Tano aspetta fuori dalla grotta",17,Ui.Amber,true,TextAnchor.MiddleLeft,620);}}
 }
 }

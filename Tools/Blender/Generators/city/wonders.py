@@ -378,13 +378,44 @@ def Labirinto():
 
 
 def block(M, x, z, w, d, r):
-    M.box((x, 1.0, z), (w, 2.0, d), 'Greens', .1); M.solid((x, 1.0, z), (w, 2.0, d))
-    for _ in range(int((w + d) * 1.3)):
-        q = r.random(); s = r.choice((-1, 1))
-        p = (x + s * w / 2, r.uniform(.2, 1.9), z + (q - .5) * d) if w < d else (x + (q - .5) * w, r.uniform(.2, 1.9), z + s * d / 2)
-        M.ball(p, (.22, .18, .22), r.choice(('Greens', 'Vine', 'Leaf3')), 6, 4, .1)
-    for i in range(int(max(w, d) / .8) + 1):
-        u = (i / max(1, int(max(w, d) / .8)) - .5) * .96; M.ball((x + (u * w if w > d else 0), 2.0, z + (u * d if d >= w else 0)), (.46, .18, .46), 'Greens', 7, 5, .08, i)
+    """Siepe potata: pareti mosse, spigoli morbidi e foglie vere che sporgono, non un cubo verde."""
+    M.solid((x, 1.0, z), (w, 2.0, d)); H = 2.02
+    nx, ny, nz = max(2, round(w / .3)), 7, max(2, round(d / .3))
+
+    def skin(u, v, k):
+        """k: 0 -z, 1 +x, 2 +z, 3 -x, 4 cima. La posizione dipende solo dal punto, cosi' le facce combaciano."""
+        a, b, c = {0: (u, v, 0), 1: (1, v, u), 2: (1 - u, v, 1), 3: (0, v, 1 - u), 4: (u, 1, v)}[k]
+        px, py, pz = x + (a - .5) * w, b * H, z + (c - .5) * d
+        n = .035 * (m.sin(px * 5.1 + py * 3.3) + m.sin(pz * 4.7 - py * 2.9) + m.sin((px + pz) * 9.3 + py * 7.7))
+        e = .1 * max(0, (py - H + .28) / .28) ** 2   # la cima si stringe appena
+        sx, sz = (a - .5) * 2, (c - .5) * 2
+        return (px + sx * (n - e), py + (n * .8 if b == 1 else 0), pz + sz * (n - e))
+    V, ix, Q = [], {}, []
+    for k in range(6):
+        A, B = (nx if k in (0, 2, 4, 5) else nz), (nz if k > 3 else ny); g = []
+        for j in range(B + 1):
+            for i in range(A + 1):
+                q = (x + (i / A - .5) * w, 0., z + (j / B - .5) * d) if k == 5 else skin(i / A, j / B, k)
+                if k < 4 and j == 0:
+                    q = (q[0], 0., q[2])
+                if k == 5 and (i in (0, A) or j in (0, B)):
+                    q = skin(i / A, 0, 0) if j == 0 else skin(1 - i / A, 0, 2) if j == B else skin(1 - j / B, 0, 3) if i == 0 else skin(j / B, 0, 1); q = (q[0], 0., q[2])
+                key = tuple(round(c, 3) for c in q)
+                if key not in ix:
+                    ix[key] = len(V); V.append(q)
+                g.append(ix[key])
+        Q += [(g[j * (A + 1) + i], g[j * (A + 1) + i + 1], g[(j + 1) * (A + 1) + i + 1], g[(j + 1) * (A + 1) + i]) for j in range(B) for i in range(A)]
+    M.add(V, Q, 'Leaf0', True)
+    # ciuffi di foglie: piccoli rombi piegati verso fuori
+    for q in range(int((w + d) * 2 * 2.0 * 6 + w * d * 18)):
+        k = 4 if r.random() < w * d / (w * d + 4 * (w + d)) else (r.randrange(2) * 2 if r.random() < w / (w + d) else 1 + 2 * r.randrange(2))
+        u, v = r.random(), .06 + .92 * r.random() ** .8
+        p = np.array(skin(u, v, k)); o = np.array({0: (0, .3, -1), 1: (1, .3, 0), 2: (0, .3, 1), 3: (-1, .3, 0), 4: (0, 1, 0)}[k], float); s = r.uniform(.05, .09)
+        t = np.cross(o, (r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))); t /= np.linalg.norm(t) + 1e-6; b = np.cross(o, t)
+        c = [p - t * s * .5, p + b * s * .42 + o * .025, p + t * s + o * r.uniform(.03, .06), p - b * s * .42 + o * .025]
+        if np.dot(np.cross(c[1] - c[0], c[3] - c[0]), o) < 0:
+            c = c[::-1]
+        M.add([tuple(e) for e in c], [(0, 1, 2, 3)], ('Greens', 'Leaf2', 'Vine', 'Leaf0')[q % 4], False, orient=False)
 
 
 @prop
@@ -480,9 +511,7 @@ def PingPong():
     for x in (-.6, .6):
         for z in (-1.0, 1.0):
             M.box((x, .37, z), (.07, .74, .07), 'Iron', .01)
-    for x, z, t in ((.4, -1.0, 'Red'), (-.35, .9, 'Black')):
-        M.cyl((x, .79, z), (x, .81, z), .085, t, n=18); M.box((x + .12, .8, z), (.12, .02, .03), 'Wood')
-    M.ball((.1, .81, -.5), .022, 'Orange', 10, 8); M.solid((0, .4, 0), (1.5, .8, 2.7)); return M
+    M.solid((0, .4, 0), (1.5, .8, 2.7)); return M
 
 
 @prop

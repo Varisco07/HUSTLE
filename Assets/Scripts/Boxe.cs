@@ -69,8 +69,8 @@ public partial class Town {
  float floored=-1;int lostCash;bool startled,arrested;
  void Faint(float dt){
   if(floored<0)return;floored+=dt;if(floored<1.35f)return;floored=-1;if(!arrested){int before=sim.Cash;Send("ko");lostCash=coop.Guest?Vigor.Bill(before):before-sim.Cash;}arrested=false;ClearFoes();if(Raiding)Clear();if(driving)Leave();
-  health=Vigor.Max;healthAge=0;PlayerPrefs.SetFloat("vita",health);bool good=sim.Has("bed1");var bed=city.MountAt(good?"bed1":"bed0");var stand=new Vector3(0,.3f,-46);if(bed!=Vector3.zero){var d=stand-bed;d.y=0;stand=bed+d.normalized*Mathf.Min(1.25f,d.magnitude);stand.y=.3f;}
-  player.Teleport(stand,0);player.Revive();player.eye.transform.localPosition=Vector3.up*1.65f;player.busy=player.gazing=true;napFrom=player.eye.transform.position;napLook=player.eye.transform.rotation;napBed=bed;napYaw=city.TurnAt(good?"bed1":"bed0")+180;napHigh=good?.66f:.24f;napTo=bed+Vector3.up*(good?.92f:.52f);napUp=Quaternion.Euler(-68,napYaw-30,8);nap=3.6f;napped=startled=true;
+  health=Vigor.Max;healthAge=0;PlayerPrefs.SetFloat("vita",health);bool good=sim.Has("bed1");bunk=Mathf.Min(coop.Desk,sim.Crowded-1);waiting=false;var bed=city.MountAt(BedKind);if(bed==Vector3.zero){bunk=0;bed=city.MountAt(BedKind);}var stand=new Vector3(0,.3f,-46);if(bed!=Vector3.zero){var d=stand-bed;d.y=0;stand=bed+d.normalized*Mathf.Min(1.25f,d.magnitude);stand.y=.3f;}
+  player.Teleport(stand,0);player.Revive();player.eye.transform.localPosition=Vector3.up*1.65f;player.busy=player.gazing=true;napFrom=player.eye.transform.position;napLook=player.eye.transform.rotation;napBed=bed;napYaw=city.TurnAt(BedKind)+180;napHigh=good?.66f:.24f;napTo=bed+Vector3.up*(good?.92f:.52f);napUp=Quaternion.Euler(-68,napYaw-30,8);nap=3.6f;napped=startled=true;
  }
 
  // ---------------------------------------------------------------- i propri pugni
@@ -108,6 +108,7 @@ public partial class Town {
  void Land(){
   var eye=player.eye.transform;var from=player.transform.position;var view=eye.forward;view.y=0;view.Normalize();float best=1.75f;
   bool Aim(Vector3 p){var d=p-from;if(Mathf.Abs(d.y)>1.1f)return false;d.y=0;float m=d.magnitude;if(m>=best||m>.35f&&Vector3.Dot(view,d/m)<.68f)return false;best=m;return true;}
+  if(Thump(from,view))return;
   if(coop.Punch(from,view,1.75f,out var friend)){life.Puff(friend+Vector3.up*1.35f-view*.2f,5,.13f,1.6f);Sound.Play("urto",.75f,.12f);player.Jolt(.4f);return;}
   Foe foe=null;Crowd.Walker walker=null;Puppet cop=null;bool thief=false;
   foreach(var f in foes)if(f.down<0&&Aim(f.body.transform.position))foe=f;

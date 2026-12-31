@@ -31,6 +31,8 @@ public partial class Street:MonoBehaviour {
  bool Cart=>!town||Fixed;/// <summary>Solo per le prove automatiche: monta il banco nel vicolo.</summary>
  public static bool Fixed;
  public bool Pitched{get;private set;}
+ /// <summary>Chi c'è davanti al cartone, per mostrarlo anche agli amici.</summary>
+ public Look Guest=>worn;
  GameObject carton,tarp;bool covered;Look? guise;Crowd.Walker mark;Vector3 intro;Quaternion introLook;
  /// <summary>Il banco fisso non fa parte del gioco: resta nascosto, si lavora sempre in giro col cartone.</summary>
  void Cover(bool on){
@@ -52,14 +54,14 @@ public partial class Street:MonoBehaviour {
   if(player.seated||game.State!=Phase.Idle&&game.State!=Phase.Leave)return false;var mid=Vector3.Lerp(player.transform.position,w.t.position,.5f);mid.y=City.Near(mid);bool found=false;
   for(int i=0;i<40&&!found;i++){float a=i*2.4f,r=.55f*Mathf.Sqrt(i);var at=mid+new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r);at.y=City.Near(at);if(Mathf.Abs(at.y-mid.y)<.5f&&Room(at)){mid=at;found=true;}}
   if(!found)return false;
-  intro=cam.transform.position;introLook=cam.transform.rotation;mark=w;guise=w.body.look;Shift(mid);Pitched=true;hype=0;
+  intro=cam.transform.position;introLook=cam.transform.rotation;mark=w;guise=w.body.look;Shift(mid);Pitched=true;hype=0;town.crowd.Table(mid);
   carton=town.city.Spawn("Cartone",null,Desk,0);foreach(var c in cups)c.gameObject.SetActive(true);
   player.Teleport(Desk+new Vector3(0,.05f,-1.1f),0);home=player.transform.position+Vector3.up*1.65f;look=Quaternion.identity;
   NewHand();Dress((Outfit)(((int)outfit+1)%4));milo.position=w.t.position;milo.rotation=w.t.rotation;milo.gameObject.SetActive(true);town.crowd.Lend(w);
   age=0;player.seated=true;game.Enter();Play(5);town.crowd.Gather(Desk,Mathf.Min(6,town.sim.Audience));return true;
  }
  void Fold(){
-  if(!Pitched)return;Pitched=false;guise=null;if(carton)Destroy(carton);foreach(var c in cups)c.gameObject.SetActive(false);if(mark!=null)town.crowd.Return(mark,milo.position);mark=null;milo.gameObject.SetActive(false);
+  if(!Pitched)return;Pitched=false;guise=null;town.crowd.Table(null);if(carton)Destroy(carton);foreach(var c in cups)c.gameObject.SetActive(false);if(mark!=null)town.crowd.Return(mark,milo.position);mark=null;milo.gameObject.SetActive(false);
  }
  public string ClientName=>client switch{Client.Distratto=>"Distratto",Client.Curioso=>"Curioso",Client.Attento=>"Attento",Client.Riccone=>"Riccone",_=>"Sguardo fisso"};
  public void NewHand(){
@@ -134,7 +136,7 @@ public partial class Street:MonoBehaviour {
   if(town&&town.Lobbying)return;
   if(input.escape){
    if(player.seated){Exit();return;}
-   if(player.busy||player.Released==Time.frameCount)return;
+   if(player.busy&&!(town&&town.Riding)||player.Released==Time.frameCount)return;
    if(player.paused&&menuPage!=0)menuPage=0;else Pause(!player.paused);
    return;
   }
@@ -193,7 +195,7 @@ public partial class Street:MonoBehaviour {
    if(input.pulse&&(game.Used||game.Moves==0)){feedback=game.Used?"Impulso già usato":"Completa prima uno scambio";flash=1.2f;}
    if(armed<0&&game.Moves>0&&!game.Used&&input.pulse){armed=Time.time;Play(2);}
    if(armed>=0){
-    if(Time.time-armed>game.window||input.fire){
+    if(Time.time-armed>game.window||input.fire||input.press){
      game.Pulse(Time.time-armed,focus);Snap(game.Caught);feedback=game.Caught?"Fuori tempo":"Impulso riuscito";flash=1.35f;armed=-1;Play(2);
      if(game.Caught)age=0;
     }

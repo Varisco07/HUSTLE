@@ -11,6 +11,7 @@ WORLD = (-80, -66, 296, 118)
 
 class Plan:
     def __init__(self, models):
+        self.rears = []
         self.models = models
         self.owner = []
         self.items, self.solids, self.nodes, self.edges = [], [], [], []
@@ -236,6 +237,13 @@ class Local:
     def dock(self, x):
         self.act('dock', x, -1.3, .8, 2.2)
 
+    def rear(self, x, z, yaw, out, inside):
+        """Porta sul retro: x, z del varco; out: strada dal marciapiede fin davanti, inside: primo passo in sala."""
+        a, b = self.w(x, z); y = round(self.up + WALK, 3)
+        pt = lambda q: dict(zip('xz', (round(c, 2) for c in self.w(*q))), y=y)
+        way = [pt(q) for q in out]
+        self.p.rears.append(dict(place=self.id, x=round(a, 2), y=round(self.up, 2), z=round(b, 2), r=yaw + self.yaw, w=1.4, d=len(way) - 1, p=way + [pt(inside)]))
+
     def spot(self, hub, x, z, face, kind):
         """face: direzione locale in gradi dello sguardo (0 = verso +z)."""
         i = self.node(x, z)
@@ -341,6 +349,8 @@ def compose(models):
     L.light(-2.5, 3, 3.5, color='D8F2F0'); L.light(2.5, 3, 3.5, color='D8F2F0'); L.light(0, 2.8, 10.4, 7, 7, 'FF8E5A')
     L.mount('backdoor', 4.3, 8.08, 0)
     L.dock(-5); L.goods(dict(slot=[(-4.7, 12.05), (-3.4, 12.05), (-2.1, 12.05), (-.8, 12.05)], palm=[(-5.2, 9.1)]))
+    L.mount('desk', 2.0, 11.5, 0, 'Direzione')
+    L.rear(6, 11.0, -90, [(18.1, -1), (18.1, 1.2), (18.2, 11.0), (17, 11.4), (7.4, 11.0)], (4.8, 11.0))
     house('House4', -18.5, 30, 0)
     L, h = shop('gym', 'Palestra', 'Gym', 18, 30, 0, 2.4)
     L.put('BoxingRing', -5.4, 3.6); L.put('PunchBag', 4.4, 1.9, y=.9); L.put('PunchBag', 6.2, 2.3, y=.9); L.put('Dumbbells', 9.1, 3.2, 90); L.put('Dumbbells', -9.1, 3.2, -90)
@@ -348,7 +358,9 @@ def compose(models):
     L.p.spots.append(dict(node=L.node(3, 6.4), kind='clerk', place='gym', r=L.yaw))
     L.spot(h, 4.4, 2.75, 180, 'wash'); L.spot(h, 1.9, 4.6, 0, 'queue'); L.spot(h, 7.7, 3.2, 90, 'wash')
     L.mount('backdoor', 8, 7.08, 0)
-    L.goods(dict(slot=[(-8.85, 8.5 + i * 1.3, -90) for i in range(6)], blackjack=[(-4.9, 11), (-4.9, 15.2)], dice=[(-.5, 10.6), (-.5, 14.6)], roulette=[(4.3, 11.8)], bar=[(4.6, 16)], sofa=[(9, 11.6, 90), (9, 14.2, 90)], aquarium=[(1.6, 16.4)]))
+    L.goods(dict(slot=[(-8.85, 8.5 + i * 1.3, -90) for i in range(6)], blackjack=[(-4.9, 11), (-4.9, 15.2)], dice=[(-.5, 10.6), (-.5, 14.6)], roulette=[(4.3, 11.8)], bar=[(4.6, 16)], sofa=[(9, 9.4, 90), (-1.6, 16.4, 0)], aquarium=[(1.6, 16.4)]))
+    L.mount('desk', 8.1, 15.4, 0, 'Direzione')
+    L.rear(10, 13.4, -90, [(19.4, -1), (19.4, 1), (19.9, 11.2), (12.2, 11.4), (11.5, 13.4)], (8.8, 13.4))
     for x in (-5, 0, 5):
         L.light(x, 3.6, 3.5, 9, 9); L.light(x, 3.6, 12, 9, 11, 'FFB070')
     L, h = shop('jewel', 'Gioielli', 'Jewel', 32, 30, 0)
@@ -416,10 +428,12 @@ def compose(models):
     P.put('Cave', 0, -39.2, 180)
     L = Local(P, 0, -39.2, 180, 'cave')
     P.places.append(dict(id='cave', title='La caverna', x=0, z=-39, r=180, w=0, cx=0, cz=-46, y=0))
-    L.act('bed', -2.4, 9.4, .5, 2); L.act('desk', 2.4, 8.6, .9, 2)
+    L.act('bed', -2.4, 9.6, .5, 1.5); L.act('desk', 2.4, 8.6, .9, 2)
     L.mount('bed0', -2.4, 9.6, 90, 'Mattress'); L.mount('bed1', -2.5, 9.6, 90, 'Bed')
+    for i, z in enumerate((8.0, 6.4, 4.8)):   # un letto a testa: compaiono quando arriva gente
+        L.mount(f'bed0:{i + 1}', -2.4, z, 90, 'Mattress'); L.mount(f'bed1:{i + 1}', -2.5, z, 90, 'Bed'); L.act('bed', -2.4, z, .5, 1.5); P.acts[-1]['place'] = f'cave:{i + 1}'
     L.mount('light1', .6, 11.2, 0, 'Stove'); L.mount('safe1', 3.2, 6.6, 90, 'Safe')
-    L.put('WorkDesk', 2.7, 8.8, 90); L.put('Crates', -2.6, 3.6, 70); L.put('Barrel', 2.6, 3.2); L.put('Barrel', 2.5, 4)
+    L.put('WorkDesk', 2.7, 8.8, 90); L.put('Crates', -2.7, 2.6, 70); L.put('Barrel', 2.6, 3.2); L.put('Barrel', 2.5, 4)
     L.light(0, 2.3, 2, 7, 7); L.light(1.4, 2.2, 8.2, 9, 13, 'FFAE66'); L.light(-1.5, 2.2, 5.5, 8, 5, '7FB6C8')
     # il pavimento della caverna e' rialzato di 7 cm
     for q in P.items + P.mounts:
@@ -454,7 +468,7 @@ def compose(models):
     ringn = [P.node(-22 + 4.3 * m.cos(i * m.tau / 8), 53 + 4.3 * m.sin(i * m.tau / 8)) for i in range(8)]
     for i in range(8):
         P.link(ringn[i], ringn[(i + 1) % 8])
-    P.link(k, ringn[2]); g_ = P.node(-9.6, 57.4); P.link(P.attach(-6.1, 58.8), g_); P.link(g_, ringn[1]); s_ = [P.node(-11, z) for z in (42, 39.6)]; q_ = [P.node(-11, z) for z in (47.0, 48.4)]; P.link(s_[1], s_[0]); P.link(s_[0], q_[0]); P.link(q_[0], q_[1]); P.link(q_[1], ringn[0]); e_ = [P.node(-9.4, z) for z in (31.2, 36)]; P.link(P.attach(-6.1, 31.2), e_[0]); P.link(e_[0], e_[1]); P.link(e_[1], s_[1])
+    P.link(k, ringn[2]); g_ = P.node(-9.6, 57.4); P.link(P.attach(-6.1, 58.8), g_); P.link(g_, ringn[1]); s_ = [P.node(-9.65, z) for z in (42, 39.6)]; q_ = [P.node(-9.65, z) for z in (47.0, 48.4)]; P.link(s_[1], s_[0]); P.link(s_[0], q_[0]); P.link(q_[0], q_[1]); P.link(q_[1], ringn[0]); e_ = [P.node(-9.4, z) for z in (31.2, 36)]; P.link(P.attach(-6.1, 31.2), e_[0]); P.link(e_[0], e_[1]); P.link(e_[1], s_[1])
     for i, (x, z, r) in enumerate(((-26.6, 49.4, 0), (-14.6, 55.2, 180), (-15.4, 50.8, 0))):
         P.put('ParkBench', x, z, r + 180)
         q = P.node(x, 54.6 if z > 53 else z + .6)
@@ -704,7 +718,7 @@ def species(P):
 
 
 # (modello, x, z, rotazione, scala, raggio di scoperta): un esemplare solo per ognuno
-WONDERS = (('CinemaStella', 230.5, -14, 90, 1, 13), ('Insegne', 212, -13, 180, 1, 8), ('Bocciofila', -20, -4, 90, 1, 8), ('Serra', 20, -4, 0, 1, 8), ('BarcaSecca', 250, -48, 78, 1, 12), ('Skatepark', 274, -47, 0, 1, 13),
+WONDERS = (('CinemaStella', 230.5, -14, 90, 1, 10), ('Insegne', 212, -13, 180, 1, 8), ('Bocciofila', -20, -4, 90, 1, 8), ('Serra', 20, -4, 0, 1, 8), ('BarcaSecca', 250, -48, 78, 1, 12), ('Skatepark', 274, -47, 0, 1, 13),
            ('Mongolfiera', 280, 24, 0, 1, 12), ('Domino', 280, 74, 0, 1, 10), ('Tram', 57, 82, 90, 1, 11), ('Aereo', -53, 89, 35, 1, 12), ('Giostra', -57, -46, 0, 1, 10), ('Osservatorio', 46, 98, 0, 1, 10), ('Labirinto', 152, 102, 0, .82, 13), ('Faro', 50, -52, 200, 1, 12))
 
 
@@ -732,6 +746,47 @@ def wonders(P):
         P.lights.append(dict(x=x, y=y, z=z, range=17, power=w, color=c, night=1))
 
 
+def corners(P):
+    """Un pezzo unico vicino a ogni angolo, e gli sportelli del conto comune: si cerca il primo posto davvero libero."""
+    import angoli
+    from shapely.affinity import rotate, translate
+    from shapely.geometry import box as rect_
+    from shapely.strtree import STRtree
+    roads = terrain.unary_union([terrain.borgo_roads, terrain.riva_roads]); lots = terrain.unary_union([q[0] for q in terrain.PADS])
+    from shapely.prepared import prep
+    lost = []; kerb, ground_ = prep(roads.buffer(.5)), prep(lots); edge = roads.boundary
+    for n, x0, z0, w, d in angoli.CORNERS:
+        best = None
+        for slack, lane, reach, grid in ((.3, .75, 16, .5), (.04, .48, 20, .25)):
+          if best:
+            break
+          busy = [translate(rotate(rect_(-s['sx'] / 2, -s['sz'] / 2, s['sx'] / 2, s['sz'] / 2), -s['r'], origin=(0, 0)), s['x'], s['z']).buffer(slack) for s in P.solids if s['sx'] < 60 and s['sz'] < 60 and s['sy'] > .3 and m.dist((s['x'], s['z']), (x0, z0)) < 45]
+          busy += [LineString([(P.nodes[a]['x'], P.nodes[a]['z']), (P.nodes[b]['x'] + .01, P.nodes[b]['z'])]).buffer(lane) for a, b in P.edges if m.dist((P.nodes[a]['x'], P.nodes[a]['z']), (x0, z0)) < 60]
+          busy += [LineString([(q['x'], q['z']) for q in r['p']]).buffer(.9) for r in P.rears] + [Point(q['x'], q['z']).buffer(1.7) for q in P.acts if q['kind'] != 'dock'] + [Point(q['x'], q['z']).buffer(2.3) for q in P.parked] + [Point(q['x'], q['z']).buffer(1.9) for q in P.places if q['w'] > 0] + [Point(q['x'], q['z']).buffer(1.1) for q in P.items if q['m'].startswith(('Tree', 'Pine', 'Cyp', 'Bush', 'Lamp', 'Fountain')) or 'Light' in q['m']]
+          tree_ = STRtree(busy); best = None
+          for i in range(-int(reach / grid), int(reach / grid) + 1):
+              for j in range(-int(reach / grid), int(reach / grid) + 1):
+                  x, z = x0 + i * grid, z0 + j * grid; far = m.hypot(i, j) * grid
+                  if far > reach or best and far >= best[0]:
+                      continue
+                  p = Point(x, z); c = edge.interpolate(edge.project(p)); dist = c.distance(p)
+                  if not ground_.contains(p) or dist > 9 or dist < (2.4 if n == 'Bancomat' else w * .5):   # lo sportello sta contro il muro, il marciapiede resta davanti
+                      continue
+                  yaw = m.degrees(m.atan2(x - c.x, z - c.y)); r = translate(rotate(rect_(-w / 2, -d / 2, w / 2, d / 2), -yaw, origin=(0, 0)), x, z)
+                  if kerb.intersects(r) or not ground_.contains(r) or any(busy[k].intersects(r) for k in tree_.query(r)) or any(z_.intersects(r) for z_ in P.zones):
+                      continue
+                  h = [base(a, b) for a, b in list(r.exterior.coords)[:4] + [(x, z)]]
+                  if max(h) - min(h) < .1:
+                      best = (far, x, z, yaw)
+        if not best:
+            lost.append(n); continue
+        _, x, z, yaw = best; P.put(n, x, z, yaw)
+        if n == 'Bancomat':
+            a = m.radians(yaw); up = base(x, z) + WALK; P.acts.append(dict(kind='atm', place='atm', x=round(x - .5 * m.sin(a), 2), y=round(up + 1.1, 3), z=round(z - .5 * m.cos(a), 2), reach=2.0)); P.lights.append(dict(x=round(x - 1.1 * m.sin(a), 2), y=round(up + 2.2, 2), z=round(z - 1.1 * m.cos(a), 2), range=5, power=5, color='BFF5D8', night=1))
+        print('ANGOLO', n, round(x, 1), round(z, 1), 'a', round(best[0], 1))
+    print('ANGOLI SENZA POSTO', lost)
+
+
 def backs(P):
     """Dietro ai palazzi si vive: garage, orti, panni, pergole, capanni. Si riempie solo lo spazio davvero libero."""
     from shapely.affinity import rotate, translate
@@ -745,6 +800,7 @@ def backs(P):
     for a, b in P.edges:
         A, B = P.nodes[a], P.nodes[b]
         busy.append(LineString([(A['x'], A['z']), (B['x'] + .01, B['z'])]).buffer(1.15))
+    busy += [LineString([(q['x'], q['z']) for q in r_['p']]).buffer(1.0) for r_ in P.rears]
     for q in P.items:
         if q['m'].startswith(('Tree', 'Pine', 'Cyp', 'Bush')):
             busy.append(Point(q['x'], q['z']).buffer(1.5))
@@ -755,7 +811,8 @@ def backs(P):
         busy.append(Point(i['x'], i['z']).buffer(2.9))
     ban = terrain.unary_union([terrain.borgo_roads.buffer(terrain.SIDE + 3.4), terrain.riva_roads.buffer(terrain.SIDE + 3.4), terrain.WATER.buffer(2.6), terrain.PAVED.buffer(1), terrain.ALLEY.buffer(1.5), terrain.WHARF.buffer(.5), rect_(66, 40, 134, 112), rect_(-7, -62, 7, -28)] + [g[0].buffer(2.5) for g in terrain.STAIRS.values()])
     lots = terrain.unary_union([q[0] for q in terrain.PADS])
-    kinds = [('Campetto', 8.4, 6.8, 1), ('BoxAuto', 9.0, 4.2, 2), ('Orto', 5.0, 4.0, 3), ('Pergola', 5.0, 3.8, 2), ('Altalena', 6.6, 4.2, 2), ('Pollaio', 4.6, 3.2, 2), ('Grigliata', 4.8, 3.2, 2), ('Piscinetta', 5.6, 3.6, 2), ('Mattoni', 4.4, 4.6, 2), ('PingPong', 3.6, 4.6, 2), ('Amaca', 2.6, 4.4, 2), ('Nani', 3.6, 3.6, 2), ('Baracca', 3.6, 3.4, 3), ('Stendino', 5.4, 2.4, 4), ('Legnaia', 3.4, 1.6, 3)]
+    kinds = [('Campetto', 8.4, 6.8, 1), ('BoxAuto', 9.0, 4.2, 2), ('Orto', 5.0, 4.0, 3), ('Pergola', 5.0, 3.8, 2), ('Altalena', 6.6, 4.2, 2), ('Pollaio', 4.6, 3.2, 1), ('Grigliata', 4.8, 3.2, 1), ('Piscinetta', 5.6, 3.6, 1), ('Mattoni', 4.4, 4.6, 1), ('PingPong', 4.4, 7.4, 1), ('Amaca', 2.6, 4.4, 1), ('Nani', 3.6, 3.6, 1), ('Arnie', 3.2, 2.0, 1), ('Voliera', 3.0, 3.0, 1), ('Carcassa', 2.6, 4.0, 1), ('Baracca', 3.6, 3.4, 3), ('Stendino', 5.4, 2.4, 4), ('Legnaia', 3.4, 1.6, 3)]
+    ONE = {'Pollaio', 'Grigliata', 'Piscinetta', 'Mattoni', 'PingPong', 'Amaca', 'Nani', 'Arnie', 'Voliera', 'Carcassa'}   # pezzi unici: girato l'angolo non si rivede lo stesso cortile
     homes = [q for q in P.items if q['m'].startswith('House')]
     spots = []
     for i in range(-68, 284, 2):
@@ -772,7 +829,7 @@ def backs(P):
     for wave in range(2):
         for n, w, d, most in kinds:
             for x, z, yaw in spots:
-                if count.get(n, 0) >= most * (wave + 1):
+                if count.get(n, 0) >= (most * (wave + 1) if n not in ONE else most + (n == 'PingPong') * wave):
                     break
                 for turn in (yaw, yaw + 90, yaw + 180):
                     g = translate(rotate(rect_(-w / 2, -d / 2, w / 2, d / 2), -turn, origin=(0, 0)), x, z)
@@ -831,6 +888,25 @@ def meadows(P):
         for i in range(int((s['x'] - k) // 4), int((s['x'] + k) // 4) + 1):
             for j in range(int((s['z'] - k) // 4), int((s['z'] + k) // 4) + 1):
                 block.setdefault((i, j), []).append(s)
+    from shapely.prepared import prep as prep_
+    flat_, seen_ = [], {}
+    for q in P.items:
+        n = q['m']
+        if n in ('Ground', 'Country', 'Bridge', 'Tunnel', 'Mountains', 'Forest', 'Waterfall', 'Splash', 'Cave') or n.startswith(('House', 'Meadow', 'Tree', 'Pine', 'Cyp', 'Bush', 'Flower')) or n not in props.ALL:
+            continue
+        if n not in seen_:
+            M_ = props.ALL[n](); pol = []
+            for f in M_.f:
+                c = [M_.v[i] for i in f]
+                if max(v[1] for v in c) < .3:
+                    g = Polygon([(v[0], v[2]) for v in c])
+                    if g.is_valid and g.area > .004:
+                        pol.append(g)
+            seen_[n] = terrain.unary_union(pol).buffer(.02).buffer(.14) if pol else None
+        if seen_[n] is not None and seen_[n].area > .25:
+            from shapely.affinity import rotate as rot_, translate as mov_, scale as sc_
+            flat_.append(mov_(rot_(sc_(seen_[n], q['s'], q['s'], origin=(0, 0)), -q['r'], origin=(0, 0)), q['x'], q['z']))
+    flat_ = prep_(terrain.unary_union(flat_))
     way = [LineString([(P.nodes[a]['x'], P.nodes[a]['z']), (P.nodes[b]['x'], P.nodes[b]['z'])]) for a, b in P.edges]
     from shapely.strtree import STRtree
     tree_ = STRtree(way)
@@ -842,7 +918,7 @@ def meadows(P):
             if abs(u) < s['sx'] / 2 + .12 and abs(v) < s['sz'] / 2 + .12:
                 return False
         q = Point(x, z)
-        return way[tree_.nearest(q)].distance(q) > .75
+        return way[tree_.nearest(q)].distance(q) > .75 and not flat_.contains(q)
 
     from shapely.prepared import prep
     # le lame si piegano fino a 15 cm: il ciuffo nasce a un palmo abbondante dal bordo del prato
@@ -953,6 +1029,9 @@ def towns(P, house, shop):
     L.spot(h, .6, 5.2, 0, 'queue'); L.spot(h, 4.4, 3.8, 180, 'buy')
     L.mount('backdoor', 5.2, 8.08, 0)
     L.goods(dict(slot=[(-5.85, 9.6 + i * 1.3, -90) for i in range(4)], blackjack=[(-1.7, 12.4), (2.9, 12.4)], jukebox=[(.6, 15.1)], palm=[(6, 15)]))
+    L.act('fix', -4.6, 6.7, 1.1, 1.9)
+    L.mount('desk', 3.4, 14.7, 0, 'Direzione')
+    L.rear(-4.4, 16, 180, [(-8.6, -1), (-8.6, 17.4), (-4.4, 17.5)], (-4.4, 14.9))
     L.light(-3.5, 3.4, 4, 9, 10); L.light(3.5, 3.4, 4, 9, 10); L.light(0, 3.4, 12, 10, 12, 'FFB070')
     house('House4', *facing(shore, 203, 1), 'Wall6'); house('House13', *facing(shore, 212.6, 1), 'Wall3')
     x, z, q = 118.2, -24.6, 238.
@@ -982,6 +1061,8 @@ def towns(P, house, shop):
     L.spot(h, -3.6, 3, 40, 'table'); L.spot(h, -5.8, 4, -60, 'table'); L.spot(h, 2.6, 4.5, 0, 'bar'); L.spot(h, 4.6, 4.5, 0, 'bar')
     L.mount('backdoor', 8, 8.08, 0)
     L.goods(dict(slot=[(-8.85, 9.6 + i * 1.3, -90) for i in range(6)], baccarat=[(-5, 12), (-5, 16.4)], dice=[(-.2, 11.4)], roulette=[(-.2, 15.6), (4.8, 12.6)], wheel=[(0, 20.7)], bar=[(5.4, 20.4)], sofa=[(9, 16.4, 90), (-5.4, 21)], chandelier=[(-2.4, 13.6), (3.4, 16.6)], jukebox=[(-9, 19.2, -90)]))
+    L.mount('desk', -5.2, 9.25, 180, 'Direzione')
+    L.rear(8.6, 22, 180, [(11.6, -1), (11.6, 23.4), (8.6, 23.5)], (8.6, 20.8))
     for x, z, c in ((-5, 3.5, 'FF5FA8'), (4, 4, '7FD0FF'), (-5, 11, 'FFB070'), (3, 11, 'FFB070'), (-5, 17, 'FFB070'), (4, 18, 'FFB070')):
         L.light(x, 3.7, z, 10, 12, c)
     # ------------------------------------------------ il Palace, a Borgo, in fondo al viale
@@ -1095,7 +1176,9 @@ def towns(P, house, shop):
     L.p.spots.append(dict(node=L.node(-1.8, 6.9), kind='clerk', place='pizzeria', r=L.yaw))
     L.spot(h, -1, 4.8, 0, 'queue'); L.spot(h, 1.1, 3.9, 90, 'bar'); L.spot(h, -2.6, 3.4, -90, 'bar')
     L.mount('backdoor', 5.6, 8.08, 0)
-    L.goods(dict(slot=[(-6.35, 9.7 + i * 1.3, -90) for i in range(5)], blackjack=[(-2.3, 11.2), (2.2, 11.2)], baccarat=[(-2.3, 15.6), (2.2, 15.6)], bar=[(6.2, 14.6, 90)], sofa=[(6.6, 11.2, 90)], palm=[(-6.7, 17), (4.6, 17.1)]))
+    L.goods(dict(slot=[(-6.35, 9.7 + i * 1.3, -90) for i in range(5)], blackjack=[(-2.3, 11.2), (2.2, 11.2)], baccarat=[(-2.9, 15.0), (2.8, 15.0)], bar=[(6.2, 14.6, 90)], sofa=[(6.6, 11.2, 90)], palm=[(-6.7, 17), (4.6, 17.1)]))
+    L.mount('desk', -4.4, 16.6, 0, 'Direzione')
+    L.rear(0, 18, 180, [(-8.9, -1), (-8.9, 19.5), (0, 19.5)], (0, 16.9))
     for x in (-4, 3.5):
         L.light(x, 2.9, 3.5, 8, 9); L.light(x, 2.9, 11, 8, 10, 'FFB070'); L.light(x, 2.9, 15.4, 8, 10, 'FFB070')
     for x in (-4.2, 4.2):

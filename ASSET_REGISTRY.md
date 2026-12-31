@@ -78,5 +78,8 @@ Nuovi: FisarFianco, FisarMantice, Custodia, controfigure *_far (stessi modelli a
 ## 0.21
 Nuovi: mani Semi* e Fist* in Extras.fbx, face_mood0-4. Rifatti: prati Meadow*. Tutto originale.
 
+## 0.23
+Generati da angoli.py: Bancomat, Racchetta, Pallina, Pallone, Direzione, Orologio, Fiches, GattoFortuna, Moka, Guantone, Cartelli, Ancora, Vasca, Edicoletta, Cannocchiale, Mascherone, PupazzoLatta, Arnie, Voliera, Carcassa. Rifatti: Labirinto, BoxingRing (pedana calpestabile), Campetto, PingPong, Forest, Extras, i cinque locali con porta sul retro. Icone: m_banca, face_commesso0-1.
+
 ## 0.22
 Nuovi: CinemaStella, Insegne, Bocciofila, Serra, BarcaSecca, Skatepark, Mongolfiera, Domino, Tram, Aereo, Giostra, Osservatorio, Labirinto, Faro, Pollaio, Grigliata, Piscinetta, PingPong, Mattoni, Amaca, Nani. Rifatti: CasinoRoyal, Pole. Tutto originale.

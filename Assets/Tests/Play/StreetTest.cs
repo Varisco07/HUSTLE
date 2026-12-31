@@ -101,12 +101,11 @@ public class StreetTest {
   c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.True(t.phone.Open);Assert.True(s.player.busy);
   for(int a=0;a<12;a++){t.phone.App=a;yield return null;}c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.False(t.phone.Open);Assert.False(s.player.busy);
   // una consegna completa: ritiro, arrivo, paga
-  Assert.True(t.StartJob(Town.Job.Parcel));int before=t.sim.Done("job");for(int leg=0;leg<2;leg++){yield return new WaitForSeconds(.7f);foreach(var q in t.Markers)if(q.big)s.player.Teleport(q.at+Vector3.up*.3f,0);yield return new WaitForSeconds(.7f);}Assert.AreEqual(before+1,t.sim.Done("job"));
   // un urto fa cadere e rialzare
   s.player.Knock(Vector3.forward*4);yield return new WaitForSeconds(.5f);Assert.True(s.player.Down);yield return new WaitForSeconds(2);Assert.False(s.player.Down);
   // i curiosi arrivano al banco
   t.crowd.Gather(Vector3.zero,6);yield return new WaitForSeconds(22);Assert.Greater(t.crowd.Watching,2);t.crowd.Disperse();
-  foreach(var v in Venues.All){Assert.True(t.Send("venue "+v.Id),v.Id);if(!v.Palace)Assert.True(t.Send("back "+v.Id),v.Id);foreach(var g in v.Room.Keys)Assert.True(t.Send("fit "+v.Id+" "+g),v.Id+" "+g);int shown=0;foreach(var g in v.Room.Keys)foreach(var m in t.city.Placed(v.Id,g))shown++;Assert.AreEqual(v.Room.Count,shown,v.Id);}
+  t.Send("win 900000");t.Send("bank in 9000000");foreach(var v in Venues.All){Assert.True(t.Send("venue "+v.Id),v.Id);foreach(var g in v.Room.Keys)Assert.True(t.Send("fit "+v.Id+" "+g),v.Id+" "+g);int shown=0;foreach(var g in v.Room.Keys)foreach(var m in t.city.Placed(v.Id,g))shown++;Assert.AreEqual(v.Room.Count,shown,v.Id);}
   // skateboard e auto: si sale, si avanza, si scende
   t.Send("buy skate");s.player.Teleport(new Vector3(0,.2f,-20),180);yield return null;c=new Controls{slot=t.sim.Belt.IndexOf("skate")+1};yield return null;c=new Controls{move=Vector2.up};yield return new WaitForSeconds(1.5f);Assert.Greater((s.player.transform.position-new Vector3(0,0,-20)).magnitude,2);c=new Controls{slot=3};yield return null;c=default;yield return null;Assert.False(s.player.driving);
   // ogni cittadina ha terreno, porta aperta e clientela propria

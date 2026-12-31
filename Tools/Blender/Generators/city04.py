@@ -109,7 +109,9 @@ cache.write_text(json.dumps({**old, 'surf': new['surf'], 'build': new['build'], 
 # ogni arredo si rifa' solo se cambia la sua funzione, un aiuto comune o la primitiva
 import inspect
 shared = digest('kit.py') + ''.join(inspect.getsource(v) for k, v in sorted(vars(props).items()) if inspect.isfunction(v) and k not in props.ALL and v.__module__ == 'props')
-new['each'] = {k: hashlib.sha256((shared + inspect.getsource(f) + (digest('terrain.py') if k in ('Bridge', 'Tunnel', 'Mountains', 'Forest', 'Waterfall') else '')).encode()).hexdigest() for k, f in props.ALL.items()}
+# i luoghi e i pezzi degli angoli hanno aiutanti propri: se cambia uno di quelli si rifanno anche loro
+helpers = {n: ''.join(inspect.getsource(v) + (repr(getattr(sys.modules[n], 'MAZE', '')) if k == 'block' else '') for k, v in sorted(vars(sys.modules[n]).items()) if inspect.isfunction(v) and k not in props.ALL and v.__module__ == n) for n in ('wonders', 'angoli')}
+new['each'] = {k: hashlib.sha256((shared + helpers.get(f.__module__, '') + inspect.getsource(f) + (digest('terrain.py') if k in ('Bridge', 'Tunnel', 'Mountains', 'Forest', 'Waterfall') else '')).encode()).hexdigest() for k, f in props.ALL.items()}
 for k, f in props.ALL.items():
     if old.get('each', {}).get(k) != new['each'][k]:
         bake(f())
@@ -151,6 +153,7 @@ elif old.get('icons') != new['icons']:
     icons.render(surfaces.OUT / 'Icons')
 L = plan.compose(S)
 plan.wonders(L)
+plan.corners(L)
 plan.species(L)
 plan.backs(L)
 plan.litter(L)
@@ -161,7 +164,7 @@ for M in plan.meadows(L):
     if old.get('mead', {}).get(M.name) != k:
         bake(M)
     new.setdefault('mead', {})[M.name] = k
-data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, finds=L.finds, parked=L.parked, loops=plan.lanes(), pads=[dict(k=k, y=y, p=[round(c, 2) for q in g.exterior.coords[:-1] for c in q], h=[round(c, 2) for r in g.interiors for q in r.coords[:-1] for c in q]) for g, k, y in plan.PADS], stairs=[dict(x0=g.bounds[0], z0=g.bounds[1], x1=g.bounds[2], z1=g.bounds[3], a=a, b=b, h=h) for g, a, b, h in terrain.STAIRS.values()], hulls=[HULL[k] for k in ('Ground', 'Country', 'Bridge', 'Tunnel')], signals=[{k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()} for s in plan.signals()])
+data = dict(items=L.items, solids=L.solids, nodes=L.nodes, links=[dict(a=a, b=b) for a, b in L.edges], places=L.places, acts=L.acts, spots=L.spots, lights=L.lights, mounts=L.mounts, cans=L.cans, finds=L.finds, rears=L.rears, parked=L.parked, loops=plan.lanes(), pads=[dict(k=k, y=y, p=[round(c, 2) for q in g.exterior.coords[:-1] for c in q], h=[round(c, 2) for r in g.interiors for q in r.coords[:-1] for c in q]) for g, k, y in plan.PADS], stairs=[dict(x0=g.bounds[0], z0=g.bounds[1], x1=g.bounds[2], z1=g.bounds[3], a=a, b=b, h=h) for g, a, b, h in terrain.STAIRS.values()], hulls=[HULL[k] for k in ('Ground', 'Country', 'Bridge', 'Tunnel')], signals=[{k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()} for s in plan.signals()])
 from shapely.geometry import box
 _sea = terrain.WATER.union(box(96, 38.6, 106, 57)).difference(terrain.unary_union([box(80, 38.6, 95.8, 60), box(106.2, 38.6, 122, 60), box(74, 43.5, 82, 60), box(120, 43.5, 128, 60), terrain.MOLE] + [box(x - 1.8, 15.8, x + 1.8, 28.2) for x in (86, 114)]))
 _sea = max(terrain.parts(_sea), key=lambda g: g.area).simplify(.15)
