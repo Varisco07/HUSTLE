@@ -20,7 +20,7 @@ public static class Outfit {
  public static List<Bit> Kit(Look l){
   var k=new List<Bit>(34);void S(string n)=>k.Add(new Bit(n,"spine"));void H(string n)=>k.Add(new Bit(n,"head"));
   foreach(var n in wear[l.style]){bool tail=n.StartsWith("Tail")||n=="Skirt"||n=="DressSkirt";k.Add(new Bit(n,tail?"body":"spine",1,tail?1:0));}
-  int neck=Neck(l);if(l.hair!=15)S("Throat");if(collars[neck]!="")k.Add(new Bit(collars[neck],"spine",1,0,neck==2||neck==10?1:l.skull==3?1.24f:l.skull==2?1.12f:1));
+  int neck=Neck(l);if(l.hair!=15)S("Throat");if(collars[neck]!="")k.Add(new Bit(collars[neck],"spine",1,0,neck==2||neck==10?1:l.skull==3?1.24f:l.skull==2?1.2f:1));
   if(l.girth>=6&&!(l.style is 7 or Look.Long or 11 or 9))S("Belly");
   if(l.style==8)for(int i=0;i<2;i++){k.Add(new Bit("Stripe","arm"+i,i*2-1));k.Add(new Bit("ForeStripe","elbow"+i,i*2-1));}
   switch(l.extra){case 1:H("Glasses");break;case 2:H("Shades");break;case 3:S("Bag");break;case 4:S("Chain");break;case 5:H("Cigar");break;case 6:H("Aviator");break;case 7:H("Square");break;case 8:S("Pearls");break;case 9:H("Earrings");break;case 10:S("Backpack");break;case 11:H("Monocle");break;case 12:S("Flower");break;}

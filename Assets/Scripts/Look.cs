@@ -30,6 +30,8 @@ namespace Hustle {
  }
  /// <summary>Come si arriva in città: maglietta bianca, jeans, testa rasata.</summary>
  public static Look Fresh=>new Look{hair=6,top=1,pants=1,style=1};
+ /// <summary>Tono di voce: piccoli e sottili parlano acuto, i pesi massimi rimbombano.</summary>
+ public float Voice=>(sex==1?1.34f:1)*Mathf.Pow(1/Heights[size],1.7f)*Mathf.Pow(1/Widths[girth],.7f)*(walk==2?.9f:1)*(1+(nose-3)*.018f);
  static T Of<T>(System.Random r,params T[] a)=>a[r.Next(a.Length)];
  /// <summary>Il giocatore a caso: cambiano vestiti e capelli, mai la faccia.</summary>
  public static Look Mine(System.Random r){var l=Any(r);l.nose=l.skull=l.lid=l.size=l.girth=l.walk=l.glove=l.badge=l.tool=0;if(l.style==2||l.style==Long||l.style==Livery)l.style=Of(r,0,1,6,8,13);return l;}

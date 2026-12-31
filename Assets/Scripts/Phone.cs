@@ -13,7 +13,7 @@ public sealed class Phone {
   ("Messaggi",null,new Color32(82,176,112,255)),("Arredi","Sofa",new Color32(224,152,70,255)),("Personale","face_croupier0",new Color32(92,122,206,255)),("Affari","cash",new Color32(42,120,96,255)),
   ("Garage","CarSport",new Color32(196,76,66,255)),("Lavori","Parcel2",new Color32(74,62,92,255)),("Banda",null,new Color32(166,92,172,255)),("Mappa",null,new Color32(66,140,168,255)),
   ("Talenti",null,new Color32(214,118,58,255)),("Impero","crown",new Color32(112,58,118,255)),("Oggi","news",new Color32(120,130,146,255)),("Traguardi","trophy",new Color32(44,72,116,255))};
- public static readonly (string id,string name,string text)[] Rides={("Scooter","Motorino","54 km/h, si infila ovunque"),("CarCity","Utilitaria","68 km/h, parte sempre"),("Van","Furgone","Sei casse di slot e tavoli alla volta"),("CarClassic","Fuoristrada","Il prato non lo ferma"),("CarSport","Sprint GT","Oltre i 100. Si sente arrivare")};
+ public static readonly (string id,string name,string text)[] Rides={("Scooter","Motorino","54 km/h, si infila ovunque"),("Apetta","Apetta","Tre ruote e un cassone di frutta. 50 km/h in discesa"),("CarCity","Utilitaria","68 km/h, parte sempre"),("Van","Furgone","Sei casse di slot e tavoli alla volta"),("CarClassic","Fuoristrada","Il prato non lo ferma"),("CarSpider","Spider","Senza tetto: ti vedono tutti, ed è questo il punto"),("CarSport","Sprint GT","Oltre i 100. Si sente arrivare"),("CarLimo","Limousine","Sei metri di nero. Quella del Barone è uguale")};
  string venue="laundry";int kind;
  /// <summary>Apre arredi e personale già sul locale giusto.</summary>
  public void Focus(string id){venue=id;page=0;}
@@ -28,14 +28,14 @@ public sealed class Phone {
   // la mano sta dietro, le dita davanti: 100 punti per unità del modello, stessi colori dell'omino
   Ui.Sharp=80;float sway=3*Mathf.Sin(Time.unscaledTime*1.3f);GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(0,sway,0));Hand("mano_manica",Sleeve);Hand("mano_dietro",Skin);
   for(int i=3;i>0;i--)Ui.Panel(-i*7,-i*4+10,W+i*14,H+i*8,new Color(0,0,0,.1f),60+i*6);
-  Ui.Panel(-9,-9,W+18,H+18,new Color32(58,60,74,255),62);Ui.Panel(-7,-7,W+14,H+14,new Color32(8,9,14,255),60);
-  Ui.Panel(0,0,W,H,App<0?new Color32(44,34,66,255):new Color32(22,24,34,255),53);
-  if(App<0){for(int i=0;i<9;i++)Ui.Panel(0,H*.36f+i*34,W,H*.64f-i*34,new Color(.95f,.45f,.28f,.045f),53);}
+  Ui.Panel(-9,-9,W+18,H+18,new Color32(206,186,148,255),62);Ui.Panel(-7,-7,W+14,H+14,new Color32(8,9,14,255),60);
+  Ui.Panel(0,0,W,H,App<0?new Color32(94,34,44,255):new Color32(33,23,26,255),53);if(App>=0)Ui.Wash(4,40,W-8,H-80,.05f);
+  if(App<0){for(int i=0;i<10;i++)Ui.Panel(0,H*.2f+i*46,W,H*.8f-i*46,new Color(.95f,.5f,.16f,.06f),53);Ui.Bow(W-2,H*.62f,300,.35f,180);Ui.Wash(4,40,W-8,H-80,.07f);}
   Ui.Panel(W/2-54,12,108,27,new Color32(8,9,14,255),14);Ui.Text(In+8,10,((int)sim.Minute/60).ToString("00")+":"+((int)sim.Minute/10%6)+"0",16,Ui.Ivory,true);
   for(int i=0;i<4;i++)Ui.Panel(W-74+i*7,28-i*3-4,5,6+i*3,Ui.Ivory,2);Ui.Frame(W-42,18,22,12,Ui.Ivory,4,1.5f);Ui.Panel(W-39,21,15,6,Ui.Ivory,2);
   if(App<0)Home(sim);else{
    if(Ui.Tap(In-6,52,40,40)){App=-1;page=0;thread=-1;}else{
-    Ui.Text(In,54,"‹",34,Ui.Gold,true);Ui.Text(In+30,58,apps[App].name,27,Ui.Ivory,true);
+    Ui.Text(In,54,"‹",34,Ui.Gold,true);Ui.Text(In+30,58,apps[App].name,27,Ui.Ivory,true);Ui.Stripes(W-In-92,70,92,4);
     switch(App){case 0:Messages(sim,send);break;case 1:Shop(sim,send);break;case 2:Staff(sim,send);break;case 3:Business(sim,send);break;case 4:Garage(sim,send);break;case 5:Jobs(sim);break;case 6:Gang(sim);break;case 8:Gifts(sim,send);break;case 9:Empire(sim,send);break;case 10:Today(sim,send);break;case 11:Cups(sim);break;}
    }
   }
@@ -125,12 +125,12 @@ int last=Mathf.Min(sim.Story,Tale.Missions.Length-1);if(thread<0||thread>last)th
   ay+=2;Ui.Panel(In,ay,W-2*In,118,new Color32(30,74,62,255),22);Ui.Over(In+20,ay+10,"Incasso all'ora",Ui.A(Ui.Ivory,.7f));Ui.Text(In+20,ay+28,Ui.Money(Mathf.RoundToInt(sim.Rate())),36,Ui.Ivory,true);Ui.Text(In+20,ay+82,"Oggi "+Ui.Money(sim.LastIncome)+"   ·   Paghe "+Ui.Money(sim.Staff.Sum(w=>w.Wage)),15,Ui.Ivory);
   Ui.Text(In,ay+130,"Il sospetto sale con la folla. I retri chiudono a mezzanotte.",13,Ui.Soft);
  }
- int paint;static readonly string[] paints={"CarA","CarB","CarC","CarD","CarE","CarF","CarG"};static readonly string[] hues={"C4362C","F0B93A","3C7BA6","EDE8DC","2B2C33","4E8A62","D9772F"};
+ int paint;static readonly string[] paints={"CarA","CarB","CarC","CarD","CarE","CarF","CarG","CarH","CarI","CarJ"};static readonly string[] hues={"B8322A","E0A52E","3F6F96","EDE3CE","7A2230","4A7F5E","D06A28","7FB0B8","8A6FA0","A8835A"};
  public static string Paint(int i)=>paints[Mathf.Clamp(i,0,paints.Length-1)];
  void Garage(Sim sim,Func<string,bool> send){
-  for(int i=0;i<Rides.Length;i++){var (id,name,text)=Rides[i];bool own=sim.Has(id);if(own){if(Item(108+i*97,id,name,text,"Vostro",0,true,false))Car?.Invoke(id,paint);}else if(Item(108+i*97,id,name,text,"",Sim.Price[id],sim.Cash>=Sim.Price[id],false))send("buy "+id);}
-  Ui.Over(In,598,"Vernice");for(int i=0;i<hues.Length;i++)if(Ui.Swatch(In+4+i*53,622,38,Look.Tone(hues[i]),paint==i))paint=i;
-  Ui.Block(In,682,"Te lo lasciano al bordo della strada più vicina. WASD per guidare, Spazio frena, E per scendere.",14,Ui.Soft,W-2*In);
+  const int per=5;page=Mathf.Clamp(page,0,(Rides.Length-1)/per);for(int i=0;i<per&&page*per+i<Rides.Length;i++){var (id,name,text)=Rides[page*per+i];bool own=sim.Has(id);if(own){if(Item(108+i*97,id,name,text,"Vostro",0,true,false))Car?.Invoke(id,paint);}else if(Item(108+i*97,id,name,text,"",Sim.Price[id],sim.Cash>=Sim.Price[id],false))send("buy "+id);}
+  Ui.Over(In,598,"Vernice");for(int i=0;i<hues.Length;i++)if(Ui.Swatch(In+2+i*37.5f,622,30,Look.Tone(hues[i]),paint==i))paint=i;
+  Ui.Block(In,668,"Te lo lasciano al bordo della strada più vicina. WASD per guidare, Spazio frena, E per scendere.",14,Ui.Soft,W-2*In);Pages((Rides.Length+per-1)/per);
  }
  void Jobs(Sim sim){
   bool busy=Busy!=null&&Busy();float half=(W-2*In-12)/2;

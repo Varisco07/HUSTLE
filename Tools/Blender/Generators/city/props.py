@@ -140,8 +140,10 @@ def cabin(M, W, belt, roof, za, zb, doors, lo=.22):
     M.cyl((0, roof - .05, za - .5), (0, roof - .11, za - .5), .01, 'Black', n=7); M.box((0, roof - .13, za - .5), (.2, .06, .022), 'Black', .012); M.box((0, roof - .13, za - .513), (.18, .046, .004), 'Chrome')
 
 
-def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', bumper='Black', doors=2, tail=None, extra=None):
-    """Auto compatta e bombata: scocca in tinta, vetri scuri a filo, fari chiari, paraurti e parafanghi pieni.
+def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', bumper='Black', doors=2, tail=None, extra=None, snout='scudo', eye=.125, collar='Chrome', two=None, open_=False, soft_=.4):
+    """Auto tonda e gonfia, disegnata come i personaggi: guance sui passaruota, fari tondi, paraurti spesso, cromature.
+
+    eye: raggio dei fari; snout: disegno della mascherina; collar: materiale del paraurti; two: tinta del tetto; open_: spider.
 
     L: (muso, coda); W: mezza larghezza; belt: quota della linea di cintura; nose: quota del cofano davanti;
     cab: (base parabrezza, tetto davanti, tetto dietro, base lunotto) in z.
@@ -153,10 +155,10 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
     tail = tail or belt
     # scocca
     st = [(zf, W * .80, lo + .1, nose - .1), (zf - .05, W * .93, lo + .02, nose - .015), (zf - .22, W * .985, lo, nose + .02), (fa + .05, W, lo, belt - .035), (fa - .3, W, lo, belt), ((fa + ra) / 2, W, lo, belt), (ra, W, lo, tail), (zr + .2, W * .985, lo, tail - .01), (zr + .05, W * .94, lo + .02, tail - .05), (zr, W * .82, lo + .1, tail - .13)]
-    shell_ = Mesh('scocca'); shell_.loft([superellipse(b, c, d, a, 44, .26) for a, b, c, d in spline(st, 3)], paint)
+    shell_ = Mesh('scocca'); shell_.loft([superellipse(b, c, d, a, 44, soft_) for a, b, c, d in spline(st, 3)], paint)
     # abitacolo: rettangoli raccordati che salgono dalla cintura al tetto
     wb, wt = W * .93, W * .755
-    y0, y1 = belt - .08, roof
+    y0, y1 = belt - .14, roof
 
     def rect(t, grow=0.):
         w = wb + (wt - wb) * t + grow
@@ -171,7 +173,7 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
         return [(w * f(m.cos(i * TAU / 48)), y, c + h * f(m.sin(i * TAU / 48))) for i in range(48)]
     rows = [lay(t, y0 + (y1 - y0) * t) for t in (0, .25, .5, .75, .9)] + [lay(1, y1 - .012, .015), lay(1, y1 + .028, .08), lay(1, y1 + .045, .22), lay(1, y1 + .05, .45)]
     H = y1 - y0
-    solid = Mesh('solido'); solid.loft(rows, paint)
+    solid = Mesh('solido'); solid.loft(rows, two or paint)
     skin = BVHTree.FromPolygons([Vector(v) for v in solid.v], [list(f) for f in solid.f])
     holes = []
 
@@ -211,7 +213,7 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
     zed = lambda t, front: rect(t)[1 if front else 2]
     lo_, hi_ = .17, .87
     mid = zed(.5, True) - (.98 if doors else .0) - .12
-    for s in (-1, 1):
+    for s in (-1, 1) if not open_ else ():
         # finestrini: davanti e dietro, montante in tinta
         far = (mid + .05, mid + .05) if doors else (zed(lo_, False) + .14, zed(hi_, False) + .1)
         side(s, soft([(zed(lo_, True) - .13, lo_), (far[0], lo_), (far[1], hi_), (zed(hi_, True) - .09, hi_)], .16))
@@ -223,57 +225,93 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
             else:
                 side(s, soft([(mid - .05, lo_), (end[0], lo_), (end[1], hi_), (mid - .05, hi_)], .16))
         # parabrezza e lunotto sono fogli unici
-    for f, sg in ((True, 1), (False, -1)):
+    for f, sg in ((True, 1), (False, -1)) if not open_ else ((True, 1),):
         pts = soft([(-.86, .12), (.86, .12), (.83, .9), (-.83, .9)], .12)
         pane([(x * rect(t)[0], y0 + H * t, zed(t, f)) for x, t in pts], lambda q: ((q[0], q[1], q[2] + sg * 1.5), (0, 0, -sg)))
     holes.append(([(x * rect(t)[0], y0 + H * t) for x, t in soft([(-.86, .12), (.86, .12), (.83, .9), (-.83, .9)], .12)], 'z'))
     # vano dell'abitacolo: si svuotano sia la parte alta sia la scocca, fino al pavimento
     hollow = Mesh('vano'); hollow.loft([lay(max(0, q), y0 + H * q, .075) for q in (-.12, 0, .3, .6, .8)] + [lay(.93, y0 + H * .93, .1)], 'Interior')
-    holes.append((hollow, 'm')); carve(M, solid, holes, paint)
+    holes.append((hollow, 'm'))
+    if not open_:
+        carve(M, solid, holes, two or paint)
+    else:   # cornice del parabrezza e cappotta ripiegata dietro i sedili
+        fr = [(x * rect(t)[0], y0 + H * t, zed(t, True)) for x, t in ((-.9, .04), (-.9, .6), (-.86, .93), (-.6, .97), (0, .98), (.6, .97), (.86, .93), (.9, .6), (.9, .04))]
+        M.tube(fr, .026, 'Chrome', 8); M.soft((0, belt + .05, zed(0, False) + .16), (W * 1.7, .2, .34), 'Leather', .6, 30, 14); M.soft((0, belt + .13, zed(0, False) + .13), (W * 1.5, .1, .2), 'FabricCream', .6, 30, 12)
     a_, b_ = zed(0, True) - .09, zed(0, False) + .1
     tub = Mesh('vasca'); tub.prism(rounded(-(W - .11), b_, W - .11, a_, .12, 4), lo + .035, belt + .3, 'Interior'); carve(M, shell_, [(tub, 'm')], paint)
     cabin(M, W, belt, roof, zed(0, True), zed(0, False), doors, lo)
     for q in (-1, 1):
         M.cyl((q * .08, belt + .03, zed(.1, True) + .03), (q * .08 + .4, y0 + H * .24, zed(.24, True) + .025), .012, 'Black', n=6)
-    # ruote: vano scuro e parafango in rilievo
+    # ruote: passaruota profondo dentro un parafango a goccia, gonfio come una guancia
     flare = trim if trim != 'Black' else paint
     for s in (-1, 1):
         for z in wheels:
-            M.cyl((s * (W - .3), r, z), (s * (W + .004), r, z), r * 1.17, 'Black', n=28)
-            arc = [(s * (W - .02), r + r * 1.24 * m.sin(a), z + r * 1.24 * m.cos(a)) for a in np.linspace(-.12, m.pi + .12, 17)]
-            M.tube(arc, .062, flare, 9)
-        # minigonna, maniglie, fughe, specchi
-        M.box((s * (W - .01), lo + .07, (wheels[0] + wheels[1]) / 2), (.09, .13, wheels[0] - wheels[1] - r * 2.5), trim if trim != 'Black' else bumper, .03)
+            if name in ('Van', 'Gelati') and z < 0:
+                continue
+            q = Mesh('guancia'); q.soft((s * (W - .14), r + .1, z), (.42, r * 2.15, r * 3.35), flare, .55, 34, 18)
+            c = Mesh('foro'); c.cyl((s * (W - .6), r, z), (s * (W + .5), r, z), r * 1.15, 'Black', n=30); c.box((s * W, lo - .6, z), (3, 1.2, r * 4), 'Black')
+            carve(M, q, [(c, 'm')], flare)
+            M.cyl((s * (W - .3), r, z), (s * (W - .02), r, z), r * 1.14, 'Black', n=28)
+            M.tube([(s * (W + .055), r + r * 1.17 * m.sin(a), z + r * 1.17 * m.cos(a)) for a in np.linspace(.0, m.pi, 17)], .024, 'Black' if flare == paint else 'Steel', 7)
+        # minigonna, fughe, maniglie a goccia, specchi tondi
+        M.soft((s * (W - .02), lo + .07, (wheels[0] + wheels[1]) / 2), (.13, .13, wheels[0] - wheels[1] - r * 2.3), collar if collar != paint else 'Black', .5, 20, 10)
         cuts = [zed(0, True) - .1, mid]
         if doors == 4:
             cuts.append((mid + zed(lo_, False)) / 2 - .16)
         for z in cuts:
-            M.box((s * (W + .001), (lo + belt) / 2 + .06, z), (.008, belt - lo - .18, .014), 'Black')
+            M.box((s * (W + .002), (lo + belt) / 2 + .02, z), (.01, belt - lo - .3, .012), 'Black')
         for z in cuts[1:]:
-            M.box((s * (W + .012), belt - .13, z + .17), (.035, .045, .17), 'Black', .014)
-        M.box((s * (W + .1), belt + .11, zed(.1, True) - .2), (.2, .15, .1), 'Black' if trim == 'Black' and bumper == 'Black' else paint, .045); M.cyl((s * (W - .06), belt + .03, zed(.1, True) - .2), (s * (W + .06), belt + .08, zed(.1, True) - .2), .025, 'Black', n=8)
-        # fari avvolgenti, frecce, luci posteriori
-        M.box((s * W * .73, nose - .115, zf - .035), (W * .44, .17, .13), 'HeadLamp', .045); M.box((s * (W * .955), nose - .115, zf - .14), (.06, .15, .16), 'HeadLamp', .025)
-        if name != 'Van':
-            M.box((s * (W * .945), tail - .2, zr + .06), (.12, .26, .16), 'TailLamp', .04)
-        M.cyl((s * W * .7, lo + .12, zf - .02), (s * W * .7, lo + .12, zf + .035), .05, 'Cream', n=14)
-    # mascherina, paraurti, presa d'aria
-    M.box((0, nose - .12, zf - .005), (W * .98, .15, .06), 'Black', .03)
-    for i in range(3):
-        M.box((0, nose - .165 + i * .045, zf + .026), (W * .92, .014, .012), 'Iron', .004)
-    M.ball((0, nose - .12, zf + .034), (.06, .032, .012), 'Chrome', 14, 7)
-    M.box((0, lo + .13, zf - .06), (W * 1.93, .24, .24), bumper, .075); M.box((0, lo + .12, zf + .055), (W * .95, .1, .03), 'Black', .02)
-    M.box((0, lo + .13, zr + .05), (W * 1.93, .24, .22), bumper, .075); M.box((0, lo + .3, zr - .012), (.5, .13, .03), 'White', .012); M.box((0, lo + .14, zf + .075), (.44, .1, .012), 'White', .006)
+            M.soft((s * (W + .014), belt - .17, z + .17), (.045, .04, .17), 'Chrome', .8, 14, 8)
+        x_, z_ = s * (W + .1), zed(.1, True) - .2
+        M.cyl((s * (W - .08), belt + .01, z_), (x_, belt + .1, z_ + .02), .014, 'Chrome', n=8); M.ball((x_, belt + .13, z_ + .02), (.085, .07, .05), 'Chrome', 18, 12); M.cyl((x_, belt + .13, z_ - .018), (x_, belt + .13, z_ - .036), .066, 'Screen', n=18)
+        # fari tondi: conchiglia in tinta, cornice cromata, parabola e vetro
+        e_ = np.array((s * W * .64, nose - .1, zf - .03)); R = eye
+        M.cyl(tuple(e_ - (0, 0, .16)), tuple(e_ + (0, 0, .02)), R * 1.24, paint, R * 1.18, 28); M.tube([(e_[0] + R * 1.08 * m.cos(a), e_[1] + R * 1.08 * m.sin(a), e_[2] + .024) for a in np.linspace(0, TAU, 29)], .02, 'Chrome', 8)
+        M.lathe((0, 0, 0), [(.001, 0), (.001, .001)], 'Chrome', 3) if False else M.cyl(tuple(e_ + (0, 0, .005)), tuple(e_ + (0, 0, .024)), R * 1.02, 'Chrome', n=28)
+        M.ball(tuple(e_ + (0, 0, .022)), (R * .95, R * .95, R * .3), 'HeadLamp', 24, 12)
+        M.ball((s * W * .74, lo + .27, zf - .0), (.05, .034, .03), 'Orange', 14, 9)
+        if name not in ('Van', 'Gelati'):
+            for k, (yy, rr) in enumerate(((tail - .2, .072), (tail - .33, .05))):
+                M.cyl((s * W * .7, yy, zr + .16), (s * W * .7, yy, zr - .012), rr * 1.25, 'Chrome', n=20); M.ball((s * W * .7, yy, zr - .012), (rr, rr, rr * .45), 'TailLamp' if k == 0 else 'Orange', 16, 9)
+    # mascherina: scudetto, griglia a listelli o feritoia sottile
+    ny, nz = nose - .14, zf + .02
+    if snout == 'scudo':
+        rim = [(.12 * m.cos(a) * (1.12 if m.sin(a) > 0 else .78), .16 * m.sin(a)) for a in np.linspace(0, TAU, 27)]
+        M.loft([[(x * k, ny + y * k, nz + d) for x, y in rim] for k, d in ((1.06, -.1), (1.02, .03), (.9, .05), (.01, .05))], 'Black'); M.tube([(x, ny + y, nz + .04) for x, y in rim], .015, 'Chrome', 7)
+        for x in (-.06, 0, .06):
+            M.cyl((x, ny - .115, nz + .052), (x, ny + .115, nz + .052), .006, 'Chrome', n=6)
+        for s in (-1, 1):
+            M.soft((s * W * .3, ny - .05, nz - .0), (.2, .07, .1), 'Black', .6, 20, 10); M.tube([(s * W * .3 + .1 * m.cos(a), ny - .05 + .038 * m.sin(a), nz + .035) for a in np.linspace(0, TAU, 19)], .008, 'Chrome', 6)
+    elif snout == 'griglia':
+        M.soft((0, ny, nz), (W * .78, .22, .14), 'Black', .5, 28, 12); M.tube([(W * .385 * m.copysign(abs(m.cos(a)) ** .5, m.cos(a)), ny + .11 * m.copysign(abs(m.sin(a)) ** .5, m.sin(a)), nz + .05) for a in np.linspace(0, TAU, 33)], .014, 'Chrome', 7)
+        for i in range(9):
+            M.box((-W * .3 + i * W * .075, ny, nz + .062), (.018, .17, .016), 'Chrome', .006)
+    else:   # listelli orizzontali
+        M.soft((0, ny, nz - .01), (W * .8, .17, .14), 'Black', .5, 28, 12)
+        for k in (-.045, 0, .045):
+            M.box((0, ny + k, nz + .055), (W * .74, .013, .02), 'Chrome', .005)
+        M.ball((0, ny, nz + .07), (.05, .036, .014), 'Chrome', 16, 8)
+    # bavero: paraurti tondo e spesso che avvolge il muso, con le sue rostrature
+    for z, sg in ((zf, 1), (zr, -1)):
+        P_ = [(-W * 1.0, lo + .12, z - sg * .34), (-W * .98, lo + .12, z - sg * .1), (-W * .7, lo + .11, z + sg * .055), (0, lo + .1, z + sg * .1), (W * .7, lo + .11, z + sg * .055), (W * .98, lo + .12, z - sg * .1), (W * 1.0, lo + .12, z - sg * .34)]
+        sp = [tuple(q) for q in spline([(k, *q) for k, q in enumerate(P_)], 3)]
+        M.tube([q[1:] for q in sp], .085, collar, 12)
+        for s in (-1, 1):
+            M.soft((s * W * .4, lo + .13, z + sg * .11), (.07, .2, .12), collar if collar == 'Chrome' else 'Black', .7, 16, 10)
+    M.box((0, lo + .12, zf + .19), (.42, .1, .012), 'White', .006); M.box((0, lo + .32, zr - .01), (.46, .12, .03), 'White', .012); M.ball((0, lo + .42, zr - .012), (.03, .02, .03), 'Chrome', 10, 7)
     M.box((0, lo - .02, (zf + zr) / 2), (W * 1.7, .06, (zf - zr) * .9), 'Black')
-    M.cyl((W * .55, lo + .02, zr + .1), (W * .55, lo + .02, zr - .07), .045, 'Chrome', n=14)
-    M.box((0, belt - .09, zf - .5), (.004, .004, .004), paint) if False else None
+    M.cyl((W * .5, lo + .0, zr + .1), (W * .5, lo - .01, zr - .13), .04, 'Chrome', n=14); M.cyl((W * .5, lo - .01, zr - .1), (W * .5, lo - .01, zr - .134), .03, 'Black', n=12)
+    # filo cromato lungo la fiancata e fregio sul cofano
+    for s in (-1, 1):
+        M.tube([(s * (W + .004), belt - .11 + (tail - belt) * (0 if z > ra else 1), z) for z in np.linspace(zf - .55, zr + .5, 9)], .011, 'Chrome', 5)
+    M.ball((0, nose + .035, zf - .3), (.018, .03, .09), 'Chrome', 12, 8)
     if extra:
         extra(M)
     return M
 
 
-def sedan(name, paint, extra=None):
-    return car(name, paint, (2.02, -2.08), .9, .93, 1.5, .8, (.98, .28, -.95, -1.55), (1.27, -1.27), .34, doors=4, tail=.95, extra=extra)
+def sedan(name, paint, extra=None, **kw):
+    return car(name, paint, (2.02, -2.08), .9, .93, 1.5, .8, (.98, .28, -.95, -1.55), (1.27, -1.27), .34, doors=4, tail=.95, extra=extra, **kw)
 
 
 @prop
@@ -289,7 +327,7 @@ def CarTaxi():
         for s in (-1, 1):
             for i in range(14):
                 M.box((s * .906, .62 + (i % 2) * .07, -1.04 + i * .16), (.012, .07, .16), 'Black')
-    return sedan('CarTaxi', 'CarB', ex)
+    return sedan('CarTaxi', 'CarB', ex, snout='listelli')
 
 
 @prop
@@ -299,12 +337,12 @@ def CarPolice():
         M.box((-.3, 1.67, -.3), (.46, .13, .24), 'Screen', .05); M.box((.3, 1.67, -.3), (.46, .13, .24), 'TailLamp', .05)
         for s in (-1, 1):
             M.box((s * .905, .6, -.0), (.014, .2, 1.66), 'Blue'); M.text('POLIZIA', (s * .916, .6, -.05), .21, 'White', .012, yaw=90 if s < 0 else -90)
-    return sedan('CarPolice', 'CarD', ex)
+    return sedan('CarPolice', 'CarD', ex, snout='griglia', collar='Black')
 
 
 @prop
 def CarCity():
-    return car('CarCity', 'CarA', (1.74, -1.72), .86, .94, 1.56, .82, (.92, .25, -1.22, -1.66), (1.08, -1.08), .33, bumper='CarA', doors=2, tail=.96)
+    return car('CarCity', 'CarA', (1.74, -1.72), .86, .94, 1.56, .82, (.92, .25, -1.22, -1.66), (1.08, -1.08), .33, bumper='CarA', doors=2, tail=.96, snout='listelli', eye=.13, two='Cream')
 
 
 @prop
@@ -316,7 +354,7 @@ def CarSport():
             M.prism([(-1.86, 1.0), (-1.62, 1.0), (-1.84, 1.6), (-2.02, 1.6)], s * .62 - .03, s * .62 + .03, 'CarG', 'x'); M.box((s * .93, 1.64, -1.93), (.05, .2, .42), 'CarG', .02)
             M.cyl((s * .5, .27, -1.9), (s * .5, .27, -2.02), .075, 'Chrome', n=16)
         M.box((0, 1.64, -1.93), (1.86, .05, .38), 'CarG', .022, tilt=(-8, 0)); M.box((0, .2, 1.9), (1.7, .05, .3), 'Black', .02)
-    return car('CarSport', 'CarG', (1.92, -1.9), .92, .92, 1.47, .78, (.95, .18, -1.05, -1.66), (1.2, -1.2), .36, trim='CarG', bumper='CarG', doors=4, tail=.96, extra=ex)
+    return car('CarSport', 'CarG', (1.92, -1.9), .92, .92, 1.47, .78, (.95, .18, -1.05, -1.66), (1.2, -1.2), .36, trim='CarG', bumper='CarG', doors=4, tail=.96, extra=ex, eye=.13, collar='CarG')
 
 
 @prop
@@ -333,7 +371,7 @@ def CarClassic():
         for x in (-.42, 0, .42):
             M.cyl((x, 1.98, .28), (x, 1.98, .43), .13, 'Black', n=20); M.cyl((x, 1.98, .43), (x, 1.98, .45), .115, 'HeadLamp', n=20)
         M.cyl((0, 1.02, -1.92), (0, 1.02, -2.12), .36, 'Rubber', n=30); M.cyl((0, 1.02, -2.12), (0, 1.02, -2.14), .2, 'Chrome', n=22)
-    return car('CarClassic', 'CarF', (1.84, -1.86), .9, 1.12, 1.82, 1.03, (.82, .42, -1.62, -1.82), (1.16, -1.16), .42, trim='Iron', bumper='Black', doors=4, tail=1.14, extra=ex)
+    return car('CarClassic', 'CarF', (1.84, -1.86), .9, 1.12, 1.82, 1.03, (.82, .42, -1.62, -1.82), (1.16, -1.16), .42, trim='Iron', bumper='Black', doors=4, tail=1.14, extra=ex, snout='griglia', collar='Black', two='Cream')
 
 
 @prop
@@ -343,13 +381,13 @@ def Pickup():
         for s in (-1, 1):
             M.box((s * .83, 1.1, -1.32), (.13, .22, 1.58), 'CarD', .05)
         M.box((0, 1.1, -2.07), (1.72, .22, .12), 'CarD', .05); M.box((0, 1.1, -.56), (1.72, .22, .1), 'CarD', .04)
-    return car('Pickup', 'CarD', (2.02, -2.12), .9, 1.0, 1.66, .92, (.98, .42, -.42, -.56), (1.3, -1.32), .39, doors=0, tail=1.0, extra=ex)
+    return car('Pickup', 'CarD', (2.02, -2.12), .9, 1.0, 1.66, .92, (.98, .42, -.42, -.56), (1.3, -1.32), .39, doors=0, tail=1.0, extra=ex, snout='listelli')
 
 
 @prop
 def Van():
     """Furgone da trasloco: portelloni aperti dietro, vano di carico vero."""
-    M = car('Van', 'CarB', (2.14, .55), .95, 1.12, 1.98, 1.0, (1.42, .92, .62, .55), (1.42, -1.5), .37, doors=0, tail=1.12)
+    M = car('Van', 'CarB', (2.14, .55), .95, 1.12, 1.98, 1.0, (1.42, .92, .62, .55), (1.42, -1.5), .37, doors=0, tail=1.12, snout='listelli', eye=.135)
     M.f, keep = list(M.f), None
     y0, y1, z0, z1, w = .4, 2.04, -2.3, .66, .95
     for s in (-1, 1):
@@ -364,6 +402,96 @@ def Van():
         M.tube([(s * (w - .01), .37 + .46 * m.sin(a), -1.5 + .46 * m.cos(a)) for a in np.linspace(-.1, m.pi + .1, 17)], .06, 'CarB', 9)
     M.box((0, y1 - .02, (z0 + z1) / 2 - .05), (w * 1.86, .1, z1 - z0 - .2), 'CarB', .045); M.box((0, .43, (z0 + z1) / 2), (w * 1.9, .08, z1 - z0), 'Iron')
     M.box((0, 1.2, .62), (w * 1.9, 1.62, .42), 'CarB', .1); M.box((0, 1.2, .38), (w * 1.86, 1.55, .06), 'Steel'); M.box((0, .34, z0 - .02), (w * 1.92, .16, .2), 'Black', .05)
+    return M
+
+
+@prop
+def CarSpider():
+    """Spider scoperta: chi guida si vede tutto. La macchina di chi e' arrivato."""
+    def ex(M):
+        for s in (-1, 1):
+            M.tube([(s * .905, .52, z) for z in (.75, 0, -.75)], .018, 'Chrome', 6)
+            M.soft((s * .42, 1.03, -1.0), (.3, .16, .34), 'CarE', .7, 20, 12)
+        M.cyl((0, .98, -1.52), (0, 1.0, -1.6), .1, 'Chrome', n=20)
+    return car('CarSpider', 'CarE', (1.98, -1.94), .88, .9, 1.42, .78, (.72, .42, -.78, -.86), (1.24, -1.22), .35, doors=0, tail=.92, extra=ex, snout='scudo', open_=True, soft_=.46)
+
+
+@prop
+def CarLimo():
+    """La limousine del Barone: nera, lunghissima."""
+    def ex(M):
+        for s in (-1, 1):
+            M.cyl((s * .78, .82, 2.62), (s * .78, 1.12, 2.62), .008, 'Chrome', n=6); M.prism([(1.0, 2.6), (1.12, 2.6), (1.1, 2.38), (1.02, 2.4)], s * .78 - .004, s * .78 + .004, 'NeonGold', 'x') if False else M.box((s * .78, 1.07, 2.52), (.006, .1, .2), 'Ottone', .002)
+            M.tube([(s * .925, .56, z) for z in (1.4, 0, -1.4)], .02, 'Ottone', 6)
+        M.ball((0, .97, 2.84), (.03, .07, .05), 'Ottone', 14, 10)
+    return car('CarLimo', 'Black', (2.95, -2.95), .92, .95, 1.5, .84, (1.55, .95, -1.85, -2.35), (2.05, -2.02), .36, doors=4, tail=.97, extra=ex, snout='griglia', eye=.13)
+
+
+@prop
+def Gelati():
+    """Furgone dei gelati: tendina, banco aperto e un cono gigante sul tetto."""
+    M = car('Gelati', 'Cream', (2.14, .55), .95, 1.12, 1.98, 1.0, (1.42, .92, .62, .55), (1.42, -1.5), .37, doors=0, tail=1.12, snout='listelli', eye=.135)
+    y0, y1, z0, z1, w = .4, 2.3, -2.3, .66, .95
+    M.soft((0, (y0 + y1) / 2, (z0 + z1) / 2), (w * 2, y1 - y0, z1 - z0), 'Cream', .22, 40, 20); M.box((0, .75, (z0 + z1) / 2), (w * 2.02, .34, z1 - z0 - .12), 'Pink', .05)
+    for s in (-1, 1):
+        q = Mesh('guancia'); q.soft((s * (w - .14), .47, -1.5), (.42, .8, 1.24), 'Pink', .55, 34, 18); c = Mesh('foro'); c.cyl((s * .3, .37, -1.5), (s * 1.6, .37, -1.5), .43, 'Black', n=30); c.box((s * w, -.35, -1.5), (3, 1.2, 1.6), 'Black'); carve(M, q, [(c, 'm')], 'Pink')
+        M.cyl((s * (w - .3), .37, -1.5), (s * (w + .01), .37, -1.5), .42, 'Black', n=28)
+        # finestra di vendita, banchino, tenda a righe
+        M.box((s * (w + .005), 1.5, -.85), (.03, .7, 1.5), 'Interior', .02); M.box((s * (w + .08), 1.13, -.85), (.22, .05, 1.6), 'WoodPale', .015)
+        for i in range(8):
+            z = -1.65 + i * .2; a, b = (s * (w + .02), 1.95, z), (s * (w + .5), 1.7, z)
+            v = [a, (a[0], a[1], z + .2), (b[0], b[1], z + .2), b, (b[0], b[1] - .1, z + .1)]
+            M.add(v, [(0, 1, 2, 3), (3, 2, 1, 0), (3, 2, 4), (4, 2, 3)], 'Pink' if i % 2 else 'White', False, orient=False)
+        for k, (z, c) in enumerate(((-1.3, 'Pink'), (-1.05, 'Lemon'), (-.8, 'White'), (-.55, 'Leaf1'), (-.3, 'Plum'))):
+            M.lathe((s * (w + .08), 1.155, z), [(.001, 0), (.05, 0), (.075, .1), (.06, .1), (.001, .1)], 'Chrome', 14); M.ball((s * (w + .08), 1.27, z), (.065, .055, .065), c, 14, 9)
+        M.text('GELATI', (s * (w + .012), 2.13, -.85), .22, 'Red', .012, yaw=-90 * s)
+        M.ball((s * .72, 1.0, z0 - .0), (.08, .11, .04), 'TailLamp', 16, 10)
+    M.lathe((0, 2.26, -.9), [(.001, 0), (.06, 0), (.34, .78), (.3, .8), (.001, .78)], 'WoodPale', 26)
+    for i in range(7):
+        a = i * TAU / 7; M.tube([(.06 * m.cos(a), 2.28, -.9 + .06 * m.sin(a)), (.345 * m.cos(a + .5), 3.03, -.9 + .345 * m.sin(a + .5))], .012, 'Wood', 5); M.tube([(.06 * m.cos(a), 2.28, -.9 + .06 * m.sin(a)), (.345 * m.cos(a - .5), 3.03, -.9 + .345 * m.sin(a - .5))], .012, 'Wood', 5)
+    M.ball((0, 3.2, -.9), (.38, .3, .38), 'Pink', 28, 18, .05, 2); M.ball((.06, 3.5, -.88), (.28, .24, .28), 'White', 26, 16, .05, 3); M.ball((.02, 3.72, -.9), .075, 'Red', 16, 11); M.tube([(.02, 3.76, -.9), (.05, 3.88, -.9), (.13, 3.93, -.9)], .01, 'Vine', 5)
+    M.box((0, .43, (z0 + z1) / 2), (w * 1.9, .08, z1 - z0), 'Iron'); M.tube([(-.93, .4, z0 + .1), (-.7, .38, z0 - .06), (.7, .38, z0 - .06), (.93, .4, z0 + .1)], .08, 'Chrome', 10)
+    return M
+
+
+@prop
+def Apetta():
+    """Tre ruote, un faro solo e un cassone pieno di frutta."""
+    M = Mesh('Apetta')
+    # cabina tonda, aperta ai lati
+    sec = lambda y, w, a, b: [((w) * m.copysign(abs(m.cos(q)) ** .55, m.cos(q)), y, (a + b) / 2 + (a - b) / 2 * m.copysign(abs(m.sin(q)) ** .55, m.sin(q))) for q in np.linspace(0, TAU, 45)[:-1]]
+    solid = Mesh('s'); solid.loft([sec(.26, .5, 1.12, .1), sec(.34, .6, 1.24, .02), sec(.8, .63, 1.27, 0), sec(1.02, .62, 1.18, 0), sec(1.5, .57, .92, .02), sec(1.62, .52, .82, .08), sec(1.68, .4, .7, .18)], 'CarF')
+    h = Mesh('v'); h.loft([sec(.36, .53, 1.1, .08), sec(.9, .56, 1.12, .07), sec(1.48, .5, .84, .09), sec(1.58, .42, .74, .16)], 'Interior')
+    d = Mesh('d'); d.prism(rounded(-1.0, .36, 1.0, .82, .0, 1), .5, 1.44, 'Interior'); w1 = Mesh('w'); w1.prism([(-.47, 1.04), (.47, 1.04), (.42, 1.46), (-.42, 1.46)], .5, 2, 'Interior', 'z'); w2 = Mesh('w'); w2.prism([(-.36, 1.08), (.36, 1.08), (.33, 1.42), (-.33, 1.42)], -.5, .3, 'Interior', 'z')
+    carve(M, solid, [(q, 'm') for q in (h, d, w1, w2)], 'CarF')
+    M.add([(-.46, 1.05, 1.15), (.46, 1.05, 1.15), (.41, 1.45, .945), (-.41, 1.45, .945)], [(0, 1, 2, 3), (3, 2, 1, 0)], 'CarGlass', False, orient=False); M.tube([(-.48, 1.03, 1.16), (.48, 1.03, 1.16), (.43, 1.47, .935), (-.43, 1.47, .935), (-.48, 1.03, 1.16)], .018, 'Black', 6)
+    M.cyl((.02, 1.06, 1.17), (.2, 1.34, 1.02), .008, 'Black', n=5)
+    M.soft((0, .43, .24), (.94, .16, .38), 'Leather', .5, 24, 12); M.soft((0, .7, .1), (.9, .44, .1), 'Leather', .5, 24, 12)
+    M.cyl((0, .4, .98), (0, .98, .76), .022, 'Chrome', n=9); M.tube([(-.3, 1.0, .68), (-.18, 1.03, .76), (0, 1.0, .78), (.18, 1.03, .76), (.3, 1.0, .68)], .018, 'Chrome', 7)
+    for s in (-1, 1):
+        M.cyl((s * .24, 1.015, .72), (s * .34, .99, .66), .03, 'Rubber', n=10)
+        M.cyl((s * .6, 1.1, 1.05), (s * .74, 1.2, 1.05), .01, 'Chrome', n=6); M.ball((s * .76, 1.24, 1.05), (.06, .07, .02), 'Chrome', 14, 9)
+        M.ball((s * .5, .74, 1.24), (.04, .04, .025), 'Orange', 12, 8)
+        # cassone
+        M.box((s * .66, .88, -.72), (.06, .36, 1.42), 'CarF', .02); M.tube([(s * .7, 1.08, -.03), (s * .7, 1.08, -1.42)], .02, 'Chrome', 6)
+        q = Mesh('g'); q.soft((s * .62, .42, -.92), (.3, .56, .92), 'CarF', .55, 28, 14); c = Mesh('f'); c.cyl((s * .2, .27, -.92), (s * 1.4, .27, -.92), .31, 'Black', n=26); c.box((s * .6, -.3, -.92), (2, .9, 1.2), 'Black'); carve(M, q, [(c, 'm')], 'CarF')
+        M.ball((s * .56, .62, -1.46), (.05, .07, .03), 'TailLamp', 12, 8)
+    M.box((0, .7, -.72), (1.36, .06, 1.42), 'WoodPale', .01); M.box((0, .88, -1.42), (1.34, .36, .06), 'CarF', .02); M.box((0, .88, -.02), (1.34, .36, .05), 'CarF', .02); M.box((0, .5, -.7), (.5, .3, 1.3), 'Iron', .04)
+    r = random.Random(3)
+    for x, z, k in ((-.33, -.36, 'arancia'), (.33, -.36, 'pomodoro'), (-.33, -1.02, 'mela'), (.33, -1.02, 'insalata')):
+        for sx in (-1, 1):
+            M.box((x + sx * .27, .86, z), (.03, .24, .58), 'WoodPale', .006); M.box((x, .86, z + sx * .29), (.54, .24, .03), 'WoodPale', .006)
+        for i in range(4):
+            for j in range(4):
+                if k == 'insalata' and (i % 2 or j % 2):
+                    continue
+                s_ = .055 if k != 'insalata' else .1; M.ball((x - .19 + i * .125 + (.06 if k == 'insalata' else 0), .95 + r.uniform(-.01, .02), z - .2 + j * .132 + (.06 if k == 'insalata' else 0)), s_, {'arancia': 'Citrus', 'pomodoro': 'Tomato', 'mela': 'Apple', 'insalata': 'Lettuce'}[k], 9, 6, .12 if k == 'insalata' else 0, i + j)
+    # faro tondo e parafango davanti
+    R = .13
+    M.cyl((0, .84, 1.12), (0, .84, 1.27), R * 1.2, 'CarF', R * 1.12, 26); M.cyl((0, .84, 1.26), (0, .84, 1.275), R, 'Chrome', n=26); M.ball((0, .84, 1.274), (R * .94, R * .94, R * .3), 'HeadLamp', 22, 11); M.tube([(R * 1.05 * m.cos(a), .84 + R * 1.05 * m.sin(a), 1.275) for a in np.linspace(0, TAU, 25)], .017, 'Chrome', 6)
+    M.soft((0, .4, 1.1), (.26, .34, .6), 'CarF', .7, 24, 14); M.tube([(-.6, .33, .95), (-.45, .32, 1.22), (0, .31, 1.32), (.45, .32, 1.22), (.6, .33, .95)], .05, 'Chrome', 9)
+    M.box((0, .7, -1.47), (.34, .12, .02), 'White', .005)
+    M.solid((0, .85, -.1), (1.3, 1.6, 2.8))
     return M
 
 
@@ -392,42 +520,171 @@ def Bus():
 
 @prop
 def Scooter():
+    """Motorino panciuto: scudo largo, cromature, sella da nonna."""
     M = Mesh('Scooter')
     for z in (.62, -.56):
-        M.lathe((0, 0, 0), [(.001, 0), (.001, .001)], 'Black', 3)
-        M.cyl((-.05, .22, z), (.05, .22, z), .22, 'Rubber', n=20)
-        M.cyl((-.056, .22, z), (.056, .22, z), .12, 'Chrome', n=16)
-    M.loft([superellipse(a, b, c, d, 16, .7) for a, b, c, d in ((.05, .4, .6, -.95), (.17, .34, .72, -.8), (.2, .3, .76, -.45), (.17, .3, .7, -.12), (.08, .3, .5, -.02))], 'CarF')
-    M.loft([superellipse(a, b, c, d, 14, .8) for a, b, c, d in ((.08, .72, .8, -.82), (.15, .7, .85, -.55), (.13, .7, .83, -.15), (.05, .72, .78, -.02))], 'Leather')
-    M.box((0, .27, .17), (.32, .07, .5), 'CarF', .03)
-    M.prism([(.36, .26), (.42, .26), (.55, .85), (.47, .87)], -.17, .17, 'CarF', 'x')
-    M.cyl((0, .24, .62), (0, 1.02, .42), .035, 'Chrome')
-    M.cyl((-.3, 1.02, .4), (.3, 1.02, .4), .022, 'Chrome', n=8)
+        M.loft([[(x, .22 + r_ * m.sin(a), z + r_ * m.cos(a)) for a in np.linspace(0, TAU, 27)[:-1]] for x, r_ in ((-.03, .13), (-.052, .17), (-.052, .205), (-.03, .222), (.03, .222), (.052, .205), (.052, .17), (.03, .13), (-.03, .13))], 'Rubber', caps=False)
+        for s in (-1, 1):
+            M.lathe((0, 0, 0), [(.001, 0), (.001, .001)], 'Chrome', 3) if False else M.ball((s * .02, .22, z), (.025, .13, .13), 'Chrome', 20, 12)
+    # coda a goccia con le due guance
     for s in (-1, 1):
-        M.cyl((s * .22, 1.02, .4), (s * .34, 1.02, .4), .03, 'Rubber', n=8)
-        M.cyl((s * .2, 1.03, .42), (s * .27, 1.2, .4), .008, 'Chrome', n=5)
-        M.ball((s * .28, 1.23, .39), (.06, .045, .015), 'Chrome', 10, 6)
-    M.ball((0, .98, .5), (.08, .08, .07), 'HeadLamp')
-    M.ball((0, .3, .62), (.08, .17, .3), 'CarF', 12, 8)
+        M.soft((s * .12, .47, -.52), (.26, .42, .84), 'CarF', .8, 30, 18)
+        M.ball((s * .245, .47, -.5), (.012, .1, .22), 'Chrome', 16, 10); M.ball((s * .1, .62, -.95), (.035, .035, .025), 'Orange', 10, 7)
+    M.soft((0, .56, -.45), (.28, .3, .84), 'CarF', .7, 26, 14); M.ball((0, .57, -.94), (.055, .045, .03), 'TailLamp', 14, 9)
+    M.soft((0, .765, -.3), (.32, .15, .46), 'Leather', .6, 28, 14); M.soft((0, .79, -.66), (.28, .14, .34), 'Leather', .6, 28, 14)
+    M.tube([(-.13, .8, -.8), (-.1, .92, -.93), (.1, .92, -.93), (.13, .8, -.8)], .014, 'Chrome', 7)
+    M.soft((0, .27, .1), (.42, .09, .62), 'CarF', .5, 26, 10)
+    for i in range(4):
+        M.box((-.12 + i * .08, .322, .1), (.03, .012, .44), 'Rubber', .005)
+    # scudo curvo
+    g = [[(w * q, y, z - .1 * abs(q) ** 2.2) for q in np.linspace(-1, 1, 13)] for y, z, w in ((.28, .36, .2), (.4, .43, .25), (.6, .47, .27), (.78, .47, .25), (.9, .44, .19))]
+    M.sheet(g, 'CarF', True); M.sheet([[(x, y, z - .018) for x, y, z in r_] for r_ in g], 'Cream', True, flip=True)
+    M.tube([p for p in [r_[0] for r_ in g]] + [p for p in g[-1][1:-1]] + [r_[-1] for r_ in g[::-1]], .014, 'Chrome', 6)
+    M.soft((0, .36, .63), (.2, .24, .56), 'CarF', .8, 26, 14)
+    M.cyl((0, .24, .62), (0, 1.0, .42), .035, 'Chrome'); M.ball((0, .62, .5), (.035, .05, .035), 'Chrome', 14, 9)
+    # testa: manubrio carenato con faro-occhio e palpebra
+    M.soft((0, 1.0, .44), (.34, .19, .22), 'CarF', .8, 26, 14)
+    R = .085; M.ball((0, 1.0, .545), (R, R, .035), 'HeadLamp', 20, 12); M.tube([(R * 1.06 * m.cos(a), 1.0 + R * 1.06 * m.sin(a), .545) for a in np.linspace(0, TAU, 23)], .012, 'Chrome', 6)
+    M.cyl((-.3, 1.03, .4), (.3, 1.03, .4), .02, 'Chrome', n=8)
+    for s in (-1, 1):
+        M.cyl((s * .22, 1.03, .4), (s * .35, 1.03, .4), .031, 'Rubber', n=10); M.cyl((s * .18, 1.04, .42), (s * .27, 1.22, .4), .008, 'Chrome', n=5)
+        M.ball((s * .28, 1.25, .39), (.06, .06, .018), 'Chrome', 14, 9)
+    M.solid((0, .6, -.1), (.5, 1.2, 1.7))
     return M
+
+
+def ring_x(x, r, n=56, f=None):
+    return [(x, r * (f(i) if f else 1) * m.sin(i * TAU / n), r * (f(i) if f else 1) * m.cos(i * TAU / n)) for i in range(n)]
+
+
+def hoop_(M, prof, mat, s=1, thick=.014):
+    """Anello pieno da un profilo (x, raggio): spessore verso l'interno, un volume chiuso."""
+    back = [(x - thick, r) for x, r in prof[::-1]]
+    M.loft([ring_x(s * x, r) for x, r in prof + back + prof[:1]], mat, caps=False)
+
+
+def tyre(M, band=None, chunky=False, inner=.68, w=.1):
+    """Gomma vera: spalla bombata, scanalature, tasselli; band: fascia bianca sul fianco."""
+    block = lambda i: 1 if i % 2 else (.96 if chunky else .994)
+    prof = [(-w * .7, inner), (-w * .98, inner + .06), (-w * 1.08, .84), (-w * 1.0, .93)]
+    tread = [(-w * .9, .985, block), (-w * .55, 1.0, block), (-w * .42, .975 if not chunky else .94, None), (-w * .3, 1.0, block), (w * .3, 1.0, block), (w * .42, .975 if not chunky else .94, None), (w * .55, 1.0, block), (w * .9, .985, block)]
+    M.loft([ring_x(x, r) for x, r in prof] + [ring_x(x, r, f=f) for x, r, f in tread] + [ring_x(-x, r) for x, r in prof[::-1]] + [ring_x(prof[0][0], prof[0][1])], 'Rubber', caps=False)
+    if band:
+        for s in (-1, 1):
+            hoop_(M, [(w * 1.06, .735), (w * 1.15, .78), (w * 1.16, .85), (w * 1.1, .893)], band, s, .03)
+
+
+def rim_(M, mat='Chrome', depth=.03, lip=.7, back='Iron', w=.1):
+    """Cerchio: canale lucido, labbro e fondo scuro."""
+    for s in (-1, 1):
+        hoop_(M, [(depth + .006, .57), (depth + .016, .61), (w * .8, .64), (w * 1.08, lip - .025), (w * 1.13, lip), (w * 1.02, lip + .02)], mat, s, .012)
+    M.cyl((-depth, 0, 0), (depth, 0, 0), .6, back, n=36)
+
+
+def hub_(M, r, x0, x1, mat, n=24):
+    for s in (-1, 1):
+        M.cyl((s * x0, 0, 0), (s * x1, 0, 0), r, mat, r * .82, n)
+
+
+def bolts_(M, k, r, x, size=.035, mat='Chrome'):
+    for s in (-1, 1):
+        for i in range(k):
+            a = i * TAU / k; M.cyl((s * (x - .02), r * m.sin(a), r * m.cos(a)), (s * (x + .012), r * m.sin(a), r * m.cos(a)), size, mat, n=6)
 
 
 @prop
 def Wheel():
-    M = Mesh('Wheel')
-
-    def ringx(x, r, n=36):
-        return [(x, r * m.sin(i * TAU / n), r * m.cos(i * TAU / n)) for i in range(n)]
-    M.loft([ringx(x, r) for x, r in ((-.07, .66), (-.1, .72), (-.105, .9), (-.075, 1), (.075, 1), (.105, .9), (.1, .72), (.07, .66), (-.07, .66))], 'Rubber', caps=False)
+    """Berlina e taxi: copriruota bombato con feritoie e fascia bianca."""
+    M = Mesh('Wheel'); tyre(M, 'White'); rim_(M)
     for s in (-1, 1):
-        M.loft([ringx(s * x, r) for x, r in ((.03, .3), (.045, .56), (.075, .66), (.095, .7), (.07, .71))], 'Chrome', caps=False)
-        M.cyl((s * .02, 0, 0), (s * .035, 0, 0), .64, 'Iron', n=30)
-        M.cyl((s * .03, 0, 0), (s * .1, 0, 0), .2, 'Chrome', .14, 20)
+        hoop_(M, [(.143, .01), (.14, .12), (.125, .24), (.1, .3), (.112, .4), (.1, .54), (.07, .6)], 'Chrome', s, .012)
+        for i in range(12):
+            a = i * TAU / 12; M.ball((s * .106, .47 * m.sin(a), .47 * m.cos(a)), (.012, .035, .035), 'Black', 8, 6)
+    return M
+
+
+@prop
+def WheelCity():
+    """Utilitaria: cerchio in tinta crema, coppetta cromata piccola."""
+    M = Mesh('WheelCity'); tyre(M, None, w=.092); rim_(M, 'Cream', .035, back='Cream', w=.092); hub_(M, .3, .03, .1, 'Chrome')
+    for s in (-1, 1):
+        for i in range(10):
+            a = i * TAU / 10; M.ball((s * .038, .47 * m.sin(a), .47 * m.cos(a)), (.008, .05, .05), 'Black', 9, 6)
+        M.ball((s * .1, 0, 0), (.03, .24, .24), 'Chrome', 22, 10)
+    return M
+
+
+@prop
+def WheelSport():
+    """Sprint GT: cinque razze doppie, canale profondo, disco freno e pinza rossa."""
+    M = Mesh('WheelSport'); tyre(M, None, inner=.72, w=.115); rim_(M, 'Steel', .02, .745, 'Black', .115)
+    for s in (-1, 1):
+        M.cyl((s * .022, 0, 0), (s * .036, 0, 0), .46, 'Steel', n=32); M.box((s * .045, .36, .16), (.03, .2, .16), 'Red', .02)
         for i in range(5):
-            a = i * TAU / 5
-            c, q = m.cos(a), m.sin(a)
-            v = [(s * x, r * q + h * c, r * c - h * q) for x in (.045, .088) for r, h in ((.12, -.1), (.66, -.075), (.66, .075), (.12, .1))]
-            M.add(v, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], 'Chrome')
+            for e in (-.13, .13):
+                a = i * TAU / 5 + e; b = i * TAU / 5 + e * .35
+                M.tube([(s * .085, .12 * m.sin(b), .12 * m.cos(b)), (s * .1, .4 * m.sin(a), .4 * m.cos(a)), (s * .082, .68 * m.sin(a), .68 * m.cos(a))], .036, 'Chrome', 7)
+    hub_(M, .15, .04, .118, 'Chrome'); bolts_(M, 5, .1, .118, .022, 'Black')
+    return M
+
+
+@prop
+def WheelWire():
+    """Spider: raggi sottili incrociati e gallettone centrale."""
+    M = Mesh('WheelWire'); tyre(M, 'White', w=.095); rim_(M, 'Chrome', .012, back='Black', w=.095)
+    for s in (-1, 1):
+        for i in range(24):
+            a = i * TAU / 24; b = a + (.42 if i % 2 else -.42); M.cyl((s * (.09 if i % 4 < 2 else .06), .12 * m.sin(a), .12 * m.cos(a)), (s * .066, .64 * m.sin(b), .64 * m.cos(b)), .008, 'Chrome', n=4)
+        for i in range(2):
+            a = i * m.pi + .4; M.box((s * .14, .1 * m.sin(a), .1 * m.cos(a)), (.03, .11, .07), 'Chrome', .012)
+    hub_(M, .13, .03, .135, 'Chrome'); hub_(M, .07, .12, .155, 'Chrome')
+    return M
+
+
+@prop
+def WheelOff():
+    """Fuoristrada e pickup: tasselli grossi, cerchio in lamiera a otto fori."""
+    M = Mesh('WheelOff'); tyre(M, None, True, .62, .125); rim_(M, 'Steel', .05, .66, 'Steel', .125)
+    for s in (-1, 1):
+        for i in range(24):   # tasselli di spalla
+            a = i * TAU / 24; M.box((s * .125, .95 * m.sin(a), .95 * m.cos(a)), (.03, .05, .05), 'Rubber', .008)
+        for i in range(8):
+            a = i * TAU / 8; M.ball((s * .054, .43 * m.sin(a), .43 * m.cos(a)), (.01, .075, .075), 'Black', 10, 7)
+    hub_(M, .2, .04, .13, 'Steel'); hub_(M, .11, .12, .15, 'Black'); bolts_(M, 6, .27, .06, .03)
+    return M
+
+
+@prop
+def WheelVan():
+    """Furgoni, Apetta e volante: lamiera nera, fori ovali, borchie in vista."""
+    M = Mesh('WheelVan'); tyre(M, None, False, .66, .11); rim_(M, 'Steel', .045, .69, 'Iron', .11)
+    for s in (-1, 1):
+        for i in range(6):
+            a = i * TAU / 6; M.ball((s * .05, .44 * m.sin(a), .44 * m.cos(a)), (.01, .075, .075), 'Black', 10, 7)
+        M.ball((s * .06, 0, 0), (.055, .17, .17), 'Chrome', 20, 10)
+    bolts_(M, 6, .245, .055, .032)
+    return M
+
+
+@prop
+def WheelLux():
+    """Limousine: fascia bianca larga, coppa a turbina e stemma d'oro."""
+    M = Mesh('WheelLux'); tyre(M, 'White', w=.105); rim_(M, 'Chrome', .05, back='Chrome', w=.105)
+    for s in (-1, 1):
+        for i in range(20):
+            a = i * TAU / 20; M.tube([(s * .1, .22 * m.sin(a), .22 * m.cos(a)), (s * .105, .42 * m.sin(a + .1), .42 * m.cos(a + .1)), (s * .07, .6 * m.sin(a + .22), .6 * m.cos(a + .22))], .02, 'Chrome', 5)
+        M.ball((s * .1, 0, 0), (.045, .22, .22), 'Chrome', 24, 12); M.ball((s * .138, 0, 0), (.014, .09, .09), 'Ottone', 16, 8)
+    return M
+
+
+@prop
+def WheelBus():
+    """Autobus: doppio cerchio da lavoro con dieci dadi."""
+    M = Mesh('WheelBus'); tyre(M, None, False, .64, .12); rim_(M, 'Steel', .02, .67, 'Steel', .12)
+    for s in (-1, 1):
+        for i in range(10):
+            a = i * TAU / 10 + .3; M.ball((s * .026, .47 * m.sin(a), .47 * m.cos(a)), (.01, .055, .055), 'Black', 9, 6)
+    hub_(M, .24, .02, .1, 'Steel'); hub_(M, .13, .09, .14, 'Iron'); bolts_(M, 10, .32, .04, .03)
     return M
 
 

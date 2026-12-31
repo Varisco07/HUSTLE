@@ -1,3 +1,13 @@
+# HUSTLE 0.18 | Stampa anni Settanta
+- Interfaccia | Ui.cs riscritto: carta scura a biglietto (Plate), strisce ocra/arancio/vino (Stripes, Bow), adesivi (Label), titoli col contorno (Stamp). Il sospetto è un occhio (Ui.Eye). Guardaroba a figure (icone t_*). Menu con copertina (keyart.jpg) e logo.
+- Titoli di testa | Tre tavole illustrate (intro0-2.jpg) e logo. Script in Tools/Blender/Locandina.
+- Veicoli | props.car rifatta: tonda, fari normali (richiesta esplicita: niente occhi), mascherine, otto ruote diverse (Traffic.WheelOf). Nuovi: Apetta, CarSpider, CarLimo, Gelati.
+- Sensazioni | Walker.Alive: passo, atterraggi, inclinazione, campo in corsa; si spegne da Impostazioni, Movimento di testa.
+- Suono | Sound.Mumble: borbottio con tono per personaggio (Look.Voice), passi sul prato, timbro e tasti.
+- Colore | Dusk03: grana, tinte divise, bianco più caldo.
+- Obiettivi | Vedi PAGELLA.md.
+- **Da provare in Unity:** fluidità, resa del colore, volume dei borbottii.
+
 # HUSTLE 0.17 | La gente di Tutto Cappotto
 - Stile | Scelto dall'utente. Nessuno ha la bocca: la coprono colli, sciarpe, pellicce; occhi pesanti, nasoni, manone a quattro dita. Chi gioca ha sempre la faccia di Tutto Cappotto.
 - folk.py | 146 pezzi del guardaroba. Outfit.cs sceglie pezzi e colori (puro, usato anche dalle anteprime), Puppet.cs li monta, Look.cs contiene passanti, ruoli e divise dei negozi.

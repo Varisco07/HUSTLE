@@ -25,7 +25,7 @@ public partial class Town {
   if(sim.Earned==0&&sim.Done("hand")==0&&!coop.Guest){introAge=0;player.busy=true;}
  }
  bool Intro(Controls input){
-  if(introAge<0)return false;introAge+=Time.unscaledDeltaTime;if(input.use||input.jump||input.escape||introAge>Cards.Opening.Length*3.4f){introAge=-1;player.busy=false;return false;}return true;
+  if(introAge<0)return false;introAge+=Time.unscaledDeltaTime;if(input.use||input.jump||input.escape||introAge>Cards.Opening.Length*Cards.Panel){introAge=-1;player.busy=false;return false;}return true;
  }
  // ---------------------------------------------------------------- Tano e la rata
  Puppet tano;public static readonly Vector3 TanoSpot=new Vector3(4.2f,0,-35.4f);Vector3 TanoAt=>new Vector3(TanoSpot.x,City.Ground(TanoSpot.x,TanoSpot.z),TanoSpot.z);

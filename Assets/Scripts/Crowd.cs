@@ -87,7 +87,8 @@ public class Crowd:MonoBehaviour {
   bankPays={"Lo sapevo io!","Offro da bere a tutti!","Paga, paga!","Che occhio, eh?","Stasera bistecca!"},
   street={"Il Royal? Ci ho lasciato la tredicesima","Hanno riaperto la lavanderia","Che tempo, eh?","Bella giornata per perdere soldi","Ma l'ispettrice Bruni dorme mai?","I piccioni mi giudicano","Una volta qui era tutta campagna","Sai che ore sono? Neanch'io","Dicono che nella grotta ci abiti qualcuno","Il caffè del Luna è peggiorato","Hai visto la nuova Sprint GT?"},
   wetTalk={"Piove, governo ladro","Avevo steso i panni!","Bel tempo per i funghi"};
- public void Speak(Walker w,string text,float life=2.8f){lines.RemoveAll(l=>l.who==w.t);if(lines.Count<5)lines.Add(new Line{who=w.t,text=text,life=life});}
+ void Voice(Transform t,string text){if(!t)return;var p=t.GetComponentInParent<Puppet>();if(!p)p=t.GetComponentInChildren<Puppet>();float d=(t.position-player.position).magnitude,v=.62f*Mathf.Clamp01(1-(d-2)/15);Sound.Mumble(text,p?p.look.Voice:1,v*v+v*.2f);}
+ public void Speak(Walker w,string text,float life=2.8f){Voice(w.t,text);lines.RemoveAll(l=>l.who==w.t);if(lines.Count<5)lines.Add(new Line{who=w.t,text=text,life=life});}
  /// <summary>Una battuta dal gruppo attorno al tavolo.</summary>
  public void Chatter(int kind){var here=people.FindAll(w=>w.here);if(here.Count==0)return;var set=kind==0?arrive:kind==1?follow:kind==2?bankWins:bankPays;Speak(here[random.Next(here.Count)],set[random.Next(set.Length)]);}
  void Gossip(float dt,Vector3 eye){
@@ -123,7 +124,7 @@ public class Crowd:MonoBehaviour {
   }
   if(from[b]<0)return;for(int n=b;n!=a;n=from[n])path.Add(n);path.Reverse();
  }
- public void Say(Transform t,string text){lines.RemoveAll(l=>l.who==t);if(lines.Count<6)lines.Add(new Line{who=t,text=text,life=3});}
+ public void Say(Transform t,string text){Voice(t,text);lines.RemoveAll(l=>l.who==t);if(lines.Count<6)lines.Add(new Line{who=t,text=text,life=3});}
  /// <summary>La folla vive dove c'è il giocatore: chi resta indietro ricompare nella cittadina giusta, fuori vista.</summary>
  void Herd(Vector3 eye){
   int best=-1;float score=110*110;for(int i=0;i<nodes.Length;i+=3){float d=(nodes[i]-eye).sqrMagnitude;if(d<score&&nodesIn[zone[i]].Count>20){score=d;best=zone[i];}}if(best<0)return;int moved=0;

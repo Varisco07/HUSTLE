@@ -29,6 +29,10 @@ public class Walker : MonoBehaviour {
   if(!body)body=GetComponent<CharacterController>();
   body.enabled=false;transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));body.enabled=true;velocity=Vector3.zero;pitch=0;
  }
+ /// <summary>Ampiezza del movimento di testa, dalle impostazioni; 0 lo spegne.</summary>
+ public static float Bob=1;public float view=60;float stride,side=1,dip,dipSpeed,lean,fallen,moving,kick;bool wasGround=true;
+ /// <summary>Contraccolpo: botte, porte, vincite grosse.</summary>
+ public void Jolt(float force){dipSpeed-=force;kick=Mathf.Max(kick,force);}
  float down=-1;Vector3 shove;
  public bool Down=>down>=0;
  /// <summary>Urto: il giocatore viene spinto via, cade e si rialza.</summary>
@@ -43,6 +47,15 @@ public class Walker : MonoBehaviour {
  public bool Low{get;private set;}public float Height=>rise;
  float rise=1.65f;public float pace=1;public bool Grounded{get;private set;}=true;public float Pitch=>pitch;
  public float Speed=>new Vector2(velocity.x,velocity.z).magnitude;
+ /// <summary>Testa che sale e scende col passo, atterraggi che piegano le ginocchia, inclinazione di lato, campo che si allarga in corsa.</summary>
+ void Alive(Controls input,float dt){
+  float v=Speed,run=Mathf.InverseLerp(3.7f,6,v);if(!body.isGrounded)fallen=Mathf.Min(fallen,velocity.y);if(body.isGrounded&&!wasGround){dipSpeed-=Mathf.Clamp(-fallen*.16f,0,1.7f);if(fallen<-4.5f)sound?.Invoke(0);fallen=0;}wasGround=body.isGrounded;
+  dipSpeed+=(-dip*150-dipSpeed*15)*dt;dip+=dipSpeed*dt;kick=Mathf.MoveTowards(kick,0,dt*3);moving=Mathf.MoveTowards(moving,body.isGrounded?Mathf.Clamp01(v/3.4f):0,dt*5);stride=Mathf.Clamp01(1-step/1.65f);
+  float arc=Mathf.Sin(stride*Mathf.PI),k=moving*Bob,breath=Mathf.Sin(Time.time*1.5f)*.0045f*(1-moving)*Bob;lean=Mathf.Lerp(lean,-input.move.x*(1.1f+.8f*run),1-Mathf.Exp(-7*dt));
+  eye.transform.localPosition=new Vector3(side*arc*(.016f+.012f*run)*k,rise+(arc-.5f)*(.034f+.026f*run)*k+Mathf.Clamp(dip,-.32f,.1f)*Mathf.Lerp(.4f,1,Bob)+breath,0);
+  float shake=kick*Bob*.9f;eye.transform.localRotation=Quaternion.Euler(pitch-dip*16*Bob+Mathf.Sin(Time.time*47)*shake,Mathf.Sin(Time.time*39)*shake,(side*arc*(.32f+.3f*run)*moving+lean)*Bob);
+  eye.fieldOfView=Mathf.Lerp(eye.fieldOfView,view+(5.5f*run+(body.isGrounded?0:1.5f))*Bob,1-Mathf.Exp(-6*dt));
+ }
  void Start(){body=GetComponent<CharacterController>();body.minMoveDistance=0;}
  public System.Func<Controls> Read=Controls.Read;
  void Update(){
@@ -70,12 +83,12 @@ public class Walker : MonoBehaviour {
   body.center=Vector3.up*body.height/2;
   }
   float dt=Time.deltaTime;
-  rise=Mathf.MoveTowards(rise,body.height-.15f,dt*4);eye.transform.localPosition=Vector3.up*rise;
+  rise=Mathf.MoveTowards(rise,body.height-.15f,dt*4);Alive(input,dt);
   Grounded=body.isGrounded;
   Vector3 wish=transform.TransformDirection(new Vector3(input.move.x,0,input.move.y)).normalized*(low?2:input.sprint?6:3.6f)*pace;
   float vy=body.isGrounded?(input.jump&&!low?5:-3):velocity.y;
   velocity.y=0; velocity=Vector3.MoveTowards(velocity,wish,23*dt);
-  if(body.isGrounded&&(step-=velocity.magnitude*dt)<0){sound?.Invoke(0);step=1.65f;}
+  if(body.isGrounded&&(step-=velocity.magnitude*dt)<0){sound?.Invoke(0);step=1.65f;side=-side;}
   velocity.y=vy-16*dt;
   if((body.Move(velocity*dt)&CollisionFlags.Above)!=0)velocity.y=0;
  }

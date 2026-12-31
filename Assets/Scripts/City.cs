@@ -196,6 +196,7 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
  }
 /// <summary>Strade, marciapiedi e lotti; oltre comincia la collina, dove si corre bene solo sulla strada bianca.</summary>
  public static bool Paved(Vector3 p)=>p.x<East;
+ public static bool Soft(Vector3 p)=>Chart.Green(p);
  public const float East=286,Rise=4,Top=5;
  static Layout.Pad[] pads;static Layout.Stair[] stairs;
  /// <summary>Rampa quasi lineare con attacchi dolci, uguale a terrain.ease.</summary>

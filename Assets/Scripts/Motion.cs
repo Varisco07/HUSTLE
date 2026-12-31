@@ -32,7 +32,7 @@ public sealed class Motion {
  public void Touch(float force){shock=Mathf.Max(.35f,force);}
  /// <summary>Punti da raggiungere con le mani, nello spazio dell'omino; il peso va da 0 a 1.</summary>
  public readonly Vector3[] grab=new Vector3[2];public readonly float[] hold=new float[2];
- public float shorten=1,seed;public Vector3 cabin=new Vector3(-.38f,.33f,-.02f);public float rim=.4f;
+ public float shorten=1,seed;public Vector3 cabin=new Vector3(-.38f,.33f,-.02f);public float rim=.4f,column=.68f,grip=.17f;
  // uscite
  public Vector3 at;public Quaternion body=Quaternion.identity,spine=Quaternion.identity,head=Quaternion.identity;
  public readonly Quaternion[] arm={Quaternion.identity,Quaternion.identity},elbow={Quaternion.identity,Quaternion.identity},hip={Quaternion.identity,Quaternion.identity},knee={Quaternion.identity,Quaternion.identity},foot={Quaternion.identity,Quaternion.identity};
@@ -137,7 +137,7 @@ public sealed class Motion {
     arm[0]=Quaternion.Slerp(arm[0],Quaternion.Euler(6,0,-22),k);elbow[0]=Quaternion.Slerp(elbow[0],Quaternion.Euler(-20,0,0),k);arm[1]=Quaternion.Slerp(arm[1],Quaternion.Euler(-150,-20,34),k);elbow[1]=Quaternion.Slerp(elbow[1],Quaternion.Euler(-108,-30,0),k);break;}
    case Pose.Wheel:{
     Settle(new Vector3(cabin.x,cabin.y-Hip,cabin.z-.04f),Quaternion.identity,k);Trunk(3+breath*.4f,steer*5,-steer*4,steer*24+gaze*.4f,1,k);
-    for(int i=0;i<2;i++){int s=i*2-1;Plant(i,new Vector3(cabin.x+.1f*s,cabin.y+.08f,cabin.z+.4f),0,-24,k);float a=(-steer*62+(s>0?12:168))*Mathf.Deg2Rad;Reach(i,new Vector3(cabin.x+.17f*Mathf.Cos(a),cabin.y+.68f+.13f*Mathf.Sin(a),cabin.z+rim),k);}break;}
+    for(int i=0;i<2;i++){int s=i*2-1;Plant(i,new Vector3(cabin.x+.1f*s,cabin.y+.08f,cabin.z+.4f),0,-24,k);float a=(-steer*62+(s>0?12:168))*Mathf.Deg2Rad;Reach(i,new Vector3(cabin.x+grip*Mathf.Cos(a),cabin.y+column+Mathf.Min(.13f,grip*.76f)*Mathf.Sin(a)*(grip>.2f?.2f:1),cabin.z+rim),k);}break;}
    case Pose.Drive:case Pose.Ride:{
     // motorino: sedere sulla sella, piedi in pedana, mani sulle manopole che girano col manubrio
     float r=steer*20;var bar=new Vector3(0,1.03f,.4f);Settle(new Vector3(0,.86f-Hip,-.24f),Quaternion.Euler(0,0,0),k);Trunk(17+breath*.4f,steer*4,-steer*3,steer*20+gaze*.3f,-12,k);

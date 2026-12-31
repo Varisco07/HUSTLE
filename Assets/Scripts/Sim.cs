@@ -59,7 +59,7 @@ public sealed class Sim {
 
  public static readonly Dictionary<string,int> Price=new Dictionary<string,int>{
   {"bed1",150},{"light1",120},{"safe1",250},  {"coffee",3},{"crowbar",120},{"cutter",900},{"phone",25},{"skate",60},{"cart",500},
-  {"Scooter",550},{"CarCity",1900},{"CarClassic",4800},{"Van",3600},{"CarSport",26000},{"compare",20}};
+  {"Scooter",550},{"CarCity",1900},{"CarClassic",4800},{"Van",3600},{"CarSport",26000},{"Apetta",1200},{"CarSpider",14500},{"CarLimo",68000},{"compare",20}};
  /// <summary>Oggetti nella borsa comune, nell'ordine della barra.</summary>
  public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela","skate","crowbar","cutter","kit","loot","key"};
  /// <summary>Oggetti posseduti, nell'ordine dei tasti numerici.</summary>
@@ -70,7 +70,7 @@ public sealed class Sim {
  public readonly Dictionary<string,int> Bag=new Dictionary<string,int>();
  public readonly Dictionary<string,int> Stat=new Dictionary<string,int>();
  public int Held(string id)=>id=="cups"?1:id=="loot"?(Loot>0?1:0):id=="skate"?(Has("skate")?1:0):id=="key"?(Car||Has("Scooter")?1:0):Bag.TryGetValue(id,out int n)?n:0;
-  public bool Car=>Has("CarCity")||Has("CarClassic")||Has("CarSport")||Has("Van");
+  public bool Car=>Has("CarCity")||Has("CarClassic")||Has("CarSport")||Has("Van")||Has("CarSpider")||Has("CarLimo")||Has("Apetta");
  /// <summary>Almeno un retro aperto al gioco.</summary>
  public bool Hall=>Mine.Any(Back);
  // ---------------------------------------------------------------- casse: "luogo.arredo", con luogo depot, van o un locale

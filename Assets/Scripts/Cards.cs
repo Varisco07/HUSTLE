@@ -6,7 +6,7 @@ public sealed class Frame {public int kind,stars;public string who,big,small;}
 public static class Cards {
  public const int Notches=40;
  public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:4.6f;
- public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte, lasciando tre bicchieri, un dado e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
+ public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte. Ha lasciato tre bicchieri, un dado e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
  /// <summary>Ampiezza dello spicchio verde e velocità della lancetta: ogni giro è più cattivo del precedente.</summary>
  public static float Arc(int round)=>66-11*round;public static float Pace(int round)=>165+48*round;
  /// <summary>0 presenta un personaggio, 1 apre la giornata, 2 chiude un colpo con le stelle.</summary>
@@ -28,12 +28,17 @@ public static class Cards {
    for(int i=0;i<3;i++){float s=Mathf.Clamp01((t-.6f-i*.22f)*5);Ui.Diamond(Ui.W/2-64+i*64,y+242,(i<f.stars?20:15)*(1.6f-.6f*s)*Mathf.Min(1,s*3),Ui.A(i<f.stars?Ui.Gold:Ui.Ivory,(i<f.stars?1:.18f)*s*a));}
   }
  }
+ public const float Panel=4.6f;
  public static void Titles(float introAge){
-  int i=Mathf.Min(Opening.Length-1,(int)(introAge/3.4f));float t=introAge-i*3.4f,a=Mathf.Clamp01(t*1.8f)*Mathf.Clamp01((3.4f-t)*2);var (big,small)=Opening[i];
-  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.015f,.012f,.016f,i==Opening.Length-1?Mathf.Clamp01((3.4f-t)*.9f):1),0);
-  if(i==Opening.Length-1){float w=Ui.Measure("HUSTLE",240,true);Ui.Text(Ui.W/2-900,Ui.H*.5f-170,"HUSTLE",240,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleCenter,1800);Ui.Slab(Ui.W/2-w/2,Ui.H*.5f+70,w*Mathf.Clamp01(t),12,Ui.A(Ui.Blood,a));Ui.Text(Ui.W/2-900,Ui.H*.5f+98,"Parti da zero. Diventi il banco.",30,Ui.A(Ui.Gold,a*Mathf.Clamp01(t-.5f)),true,TextAnchor.MiddleCenter,1800);}
-  else{Ui.Text(Ui.W/2-900,Ui.H*.5f-90-8*t,big,96,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleCenter,1800);Ui.Text(Ui.W/2-900,Ui.H*.5f+34,small,27,Ui.A(Ui.Gold,a*Mathf.Clamp01((t-.4f)*2)),true,TextAnchor.MiddleCenter,1800);}
-  Ui.Key(Ui.W-150,Ui.H-60,"E","Salta");
+  // tre tavole a fumetti e il logo: ognuna scivola piano, il testo si stampa sopra
+  int i=Mathf.Min(Opening.Length-1,(int)(introAge/Panel));float t=introAge-i*Panel,a=Mathf.Clamp01(t*2.2f)*Mathf.Clamp01((Panel-t)*2.4f);var (big,small)=Opening[i];bool last=i==Opening.Length-1;
+  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.07f,.04f,.05f,last?Mathf.Clamp01((Panel-t)*.9f):1),0);
+  if(last){float k=1-Mathf.Pow(1-Mathf.Clamp01(t*2.6f),3),z=1+.35f*(1-k);Ui.Wash(0,0,Ui.W,Ui.H,.07f*a);Ui.Bow(-10,-10,330,a,90);Ui.Bow(Ui.W+10,Ui.H+10,330,a,-90);float w=880*z,h=331*z;Ui.Picture(Ui.W/2-w/2,Ui.H*.48f-h/2,w,h,"logo",a);}
+  else{
+   Ui.Cover("intro"+i,a,.1f);Ui.FootShade(420,.9f*a);float bar=62*Mathf.Clamp01(introAge*1.4f);Ui.Panel(0,0,Ui.W,bar,Ui.Night,0);Ui.Panel(0,Ui.H-bar,Ui.W,bar,Ui.Night,0);
+   float s=1-Mathf.Pow(1-Mathf.Clamp01((t-.35f)*2.2f),3),y=Ui.H-262;Ui.Stripes(92-60*(1-s),y-16,220*s,7,a);Ui.Stamp(88-60*(1-s),y+14,big,82,Ui.A(Ui.Ivory,a*s),TextAnchor.MiddleLeft,1400);Ui.Text(94,y+112,small,24,Ui.A(Ui.Gold,a*Mathf.Clamp01((t-.9f)*2)),true,TextAnchor.MiddleLeft,1400);
+  }
+  Ui.Key(Ui.W-150,Ui.H-47,"E","Salta");
  }
  /// <summary>Serratura a cerchio: spicchio verde, lancetta, cinque giri.</summary>
  public static void Lock(int lockRound,int lockHits,float lockAngle,float lockMid,float lockFlash,bool lockGood,float lockDone){

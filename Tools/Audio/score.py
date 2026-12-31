@@ -352,6 +352,40 @@ def effects():
     return o
 
 
+def voci():
+    """Nessuno in citta' ha la bocca: si sente un borbottio soffocato dal bavero. Dieci sillabe, piu' timbro, soffio e tasto dell'interfaccia."""
+    r = np.random.default_rng(31)
+    o = {}
+    # (durata, nota di partenza, salto, formanti inizio, formanti fine)
+    syl = [(.15, 128, .10, (320, 820), (620, 1100)), (.17, 122, -.12, (640, 1150), (380, 820)), (.13, 140, .16, (300, 760), (420, 1500)), (.20, 118, -.2, (560, 1000), (300, 720)), (.12, 134, .05, (420, 1650), (420, 1450)),
+           (.18, 126, .22, (350, 800), (700, 1200)), (.14, 131, -.08, (480, 1300), (330, 900)), (.22, 116, -.28, (650, 1100), (320, 700)), (.13, 145, .12, (380, 1700), (560, 1300)), (.26, 120, .3, (330, 760), (520, 980))]
+    for k, (d, f0, jump, a, b) in enumerate(syl):
+        t = t_(d); u = t / d
+        f = f0 * (1 + jump * u) * (1 + .012 * np.sin(2 * np.pi * 6.5 * t))
+        ph = np.cumsum(f) / SR
+        src = (2 * (ph % 1) - 1) * .7 + np.sin(2 * np.pi * ph) * .5 + r.standard_normal(len(t)) * .05
+        x = np.zeros(len(t))
+        for j, (g, w) in enumerate(((1., 90), (.55, 130))):
+            fc = a[j] + (b[j] - a[j]) * u
+            y1 = y2 = 0.
+            rad = np.exp(-np.pi * w / SR); c1 = 2 * rad * np.cos(2 * np.pi * fc / SR); c2 = -rad * rad
+            out = np.empty(len(t))
+            for i in range(len(t)):
+                y = src[i] + c1[i] * y1 + c2 * y2; y2 = y1; y1 = y; out[i] = y
+            x += out / (np.abs(out).max() or 1) * g
+        x = lowpass(x, 1150) + .1 * lowpass(highpass(r.standard_normal(len(t)), 300), 900) * np.sin(np.pi * u)   # stoffa davanti alla voce
+        o['voce%d' % k] = x * np.minimum(1, t * 60) * np.minimum(1, (d - t) * 26)
+    t = t_(.42)
+    o['timbro'] = np.sin(2 * np.pi * (74 * t + 46 * (1 - np.exp(-t * 26)) / 26 * 6)) * np.exp(-t * 13) + lowpass(r.standard_normal(len(t)), 2600) * np.exp(-t * 60) * .7 + lowpass(r.standard_normal(len(t)), 420) * np.exp(-t * 16) * .5
+    t = t_(.34)
+    o['soffio'] = band(r.standard_normal(len(t)), 300, 2400) * np.sin(np.pi * t / .34) ** 2 * .6
+    t = t_(.06)
+    o['tasto'] = np.sin(2 * np.pi * 620 * t) * np.exp(-t * 90) * .5 + lowpass(r.standard_normal(len(t)), 3000) * np.exp(-t * 160) * .25
+    for k in range(3):   # terra ed erba: passo morbido
+        t = t_(.2); o['erba%d' % k] = band(r.standard_normal(len(t)), 500 + 90 * k, 3400) * (np.exp(-t * 26) + .7 * np.exp(-((t - .07) / .02) ** 2)) * .4 + lowpass(r.standard_normal(len(t)), 160) * np.exp(-t * 34)
+    return o
+
+
 def save(name, x, peak=None, rate=5):
     x = np.atleast_2d(x)
     if peak:
@@ -364,10 +398,13 @@ def save(name, x, peak=None, rate=5):
 
 OUT.mkdir(parents=True, exist_ok=True)
 OUT.with_name('Audio.meta').write_text('fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % hashlib.md5(b'hustle05/audio').hexdigest())
-which = sys.argv[1:] or ['giorno', 'notte', 'casino', 'grotta', 'effetti']
+which = sys.argv[1:] or ['giorno', 'notte', 'casino', 'grotta', 'effetti', 'voci']
 for f in (giorno, notte, casino, grotta):
     if f.__name__ in which:
         save('musica_' + f.__name__, f(), None, 5)
 if 'effetti' in which:
     for n, x in effects().items():
         save(('giro_' + n[1:]) if n[0] == '~' else n, x, .5 if n[0] == '~' else .85, 4)
+if 'voci' in which:
+    for n, x in voci().items():
+        save(n, x, {'tasto': .3, 'soffio': .4}.get(n, .6), 4)

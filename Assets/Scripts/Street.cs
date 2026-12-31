@@ -92,7 +92,7 @@ public partial class Street:MonoBehaviour {
  }
  // indici storici: passo, tocco del bicchiere, conferma, incasso, —, presa, alzata, dado, scoperto, delusione, urto
  static readonly string[] names={"passo0","bicchiere","tocco","cassa","tocco","striscio","striscio","dado","sconfitta","delusione","urto"};
- void Play(int i)=>Sound.Play(i==0?"passo"+Random.Range(0,3):names[i],i==0?.32f:i==5||i==6?.45f:.8f);
+ void Play(int i)=>Sound.Play(i==0?(player&&City.Soft(player.transform.position)?"erba":"passo")+Random.Range(0,3):names[i],i==0?.32f:i==5||i==6?.45f:.8f);
  /// <summary>Punto del vicolo dove sta il proprio tavolino: uno per ogni persona della banda.</summary>
  public Vector3 Desk{get;private set;}
  static readonly float[] rows={0,7.3f,14.6f,-7.3f};readonly GameObject[] extra=new GameObject[4];int desks=-1,mine=-1;string signs="";readonly GameObject[] stalls=new GameObject[4];
