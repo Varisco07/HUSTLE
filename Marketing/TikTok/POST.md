@@ -120,3 +120,10 @@ you missed him the first time 👀🍦 HUSTLE, coming soon to PC
 how many times did you see him before the ice cream? wrong answers get pistachio 🍦
 
 (Risposta: tre volte. Partita dei bicchieri, porto, "nobody knew anything".)
+
+# Profilo Reddit
+
+- Nome: HUSTLE | co-op casino game
+- Informazioni: I'm making HUSTLE, a co-op game for 1-4 players. Start with a cardboard box and 3 cups, open a fake laundromat, hide a casino in the back. Coming soon to PC. Feedback welcome, even the brutal kind.
+- Banner: HUSTLE_banner_reddit.png, foto: HUSTLE_profilo_v2.png
+- Link: TikTok @hustlersgameofficial
