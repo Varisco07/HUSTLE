@@ -36,3 +36,12 @@ Ognuno ha i propri soldi e i propri oggetti; un conto comune paga l'impresa. Ogn
 
 ## 0.22
 Il banco non si compra e non sta fermo: si va sempre in giro dalla gente. La città premia chi esplora con luoghi unici, mai ripetuti.
+
+## Prima ora (0.31)
+Le persone si incontrano di persona, non solo in chat. Rosa nella grotta, Gino nel vicolo (due volte: i bicchieri, poi il trucco), la telefonata muta dopo il riscatto del telefono, Rosa la mattina dopo la prima notte, l'inaugurazione della lavanderia con brindisi. Dialoghi in Dialoghi.cs: battute corte, una scelta per scena, nessuna conseguenza punitiva, Esc salta. Ogni scena una volta sola per partita e per persona. Quattro capitoli col cartello: Dal fondo, Il banco, Oltre la baia, In cima al viale.
+
+## Festa alla Rotonda (0.31)
+Giorno 3 e poi ogni quattro giorni, dalle 18 a mezzanotte, a Riva d'Oro. Banda, coppie, luminarie, fuochi alle 23. Ballare nove secondi abbassa il sospetto, una volta a festa. Tombola: cartella $3 per (1 + 3 per ogni locale), stessa estrazione per tutti i giocatori, quattro vicini di tavolo. I numeri si coprono a mano e il premio va gridato: i vicini ci mettono due estrazioni.
+
+## Il quartiere cambia (0.31)
+Davanti a ogni locale non vostro: cartello del Barone e un suo uomo. Comprato il locale spariscono, e sui tre lampioni vicini salgono gli stendardi coi tre bicchieri. Dal secondo locale un filo di luci in piu' sul vicolo per ogni acquisto. I passanti salutano secondo quanti locali avete, fino alla sconfitta del Barone.
