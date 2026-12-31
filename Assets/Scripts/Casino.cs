@@ -16,7 +16,7 @@ public partial class Town {
   if(!at)return;Stand();game=kind;place=at;turnOf=0;gameAge=0;result=null;glance=Vector2.zero;bets.Clear();piles.Clear();mineCards.Clear();dealerCards.Clear();hand=null;deal=null;handAge=9;gesture="";
   felt?.Clear();felt=new Felt(city,at){handed=(p,t)=>{dealAt=p;dealTime=t+.12f;dealAge=0;}};reels=at.GetComponent<Reels>();wheel=at.GetComponent<RouletteWheel>();floor.Dealers.TryGetValue(at,out dealer);
   bool free=kind=="roulette"||kind=="baccarat";player.busy=true;player.gazing=!free;player.Teleport(W(Chair)+Vector3.up*.05f,at.eulerAngles.y+(kind=="deal"?180:0));
-  if(!pawsRoot){pawsRoot=new GameObject("Mani al tavolo").transform;paws=new HandPair(pawsRoot,city);}paws.Tint(Look.Tone(Look.Skins[look.skin]),Look.Tone(Look.Tops[look.top]));pawsRoot.SetParent(at,false);pawsRoot.localPosition=Vector3.zero;pawsRoot.localRotation=Quaternion.Euler(0,kind=="deal"?180:0,0);
+  if(!pawsRoot){pawsRoot=new GameObject("Mani al tavolo").transform;paws=new HandPair(pawsRoot,city);}paws.Tint(look);pawsRoot.SetParent(at,false);pawsRoot.localPosition=Vector3.zero;pawsRoot.localRotation=Quaternion.Euler(0,kind=="deal"?180:0,0);
   bet=Mathf.Max(1,Mathf.Min(bet,sim.Cash));if(kind=="blackjack"||kind=="baccarat")Speak(new[]{"Prego, si accomodi. Quanto puntiamo?","Il tavolo è suo. Faccia il suo gioco."}[luck.Next(2)]);else if(kind=="roulette")Speak("Fate il vostro gioco");
   if(kind=="blackjack")Pile();
  }
@@ -29,7 +29,7 @@ public partial class Town {
  }
  void Speak(string s){dealerSays=s;sayAge=0;}
  void Outcome(string s,bool good){result=s;resultGood=good;}
- void Pay(int value,bool good){Sound.Play(good?"vittoria":"delusione",good?.8f:.5f);if(good)Sound.Play("cassa",.5f);if(value>0)Send("win "+value);if(good&&value>=bet*3)crowd.React(false);}
+ void Pay(int value,bool good){if(good)Sound.Play("vittoria",.7f);else if(game=="slot")Sound.Play("tocco",.3f);else Sound.Play("delusione",.4f);if(good)Sound.Play("cassa",.5f);if(value>0)Send("win "+value);if(good&&value>=bet*3)crowd.React(false);}
  bool Stake(int total){if(total<=0||total>sim.Cash||!Send("bet "+total)){Tell("Contanti insufficienti");return false;}result=null;return true;}
  void Raise(Controls input){
   float x=input.move.x;if(Mathf.Abs(x)>.5f&&Mathf.Abs(pushed)<.5f){int i=System.Array.FindLastIndex(steps,s=>s<=bet);if(i<0)i=0;i=x>0?i+1:bet>steps[i]?i:i-1;int next=steps[Mathf.Clamp(i,0,steps.Length-1)];next=Mathf.Clamp(next,1,Mathf.Max(1,sim.Cash));if(next!=bet){bet=next;Sound.Play("moneta",.5f);if(game=="blackjack")Pile();}}pushed=x;

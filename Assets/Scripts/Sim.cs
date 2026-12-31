@@ -40,6 +40,18 @@ public sealed class Sim {
  public readonly Dictionary<string,int> Count=new Dictionary<string,int>();
  public readonly List<Worker> Staff=new List<Worker>();
  public readonly List<Worker> Candidates=new List<Worker>();
+ // ---------------------------------------------------------------- il colpo in corso
+ /// <summary>Negozio scassinato, refurtiva nella borsa, cose già prese, allarme.</summary>
+ public string Breach{get;private set;}="";public int Haul{get;private set;}public bool Alarm{get;private set;}public readonly HashSet<int> Taken=new HashSet<int>();float breachLeft;
+ public static int HaulMax(string shop)=>shop=="jewel"?620:shop=="fashion"?260:130;
+ void EndBreach(){if(Breach!="")robbed[Breach]=Day;Breach="";Haul=0;Alarm=false;Taken.Clear();breachLeft=0;}
+ // ---------------------------------------------------------------- il debito dello zio col Barone
+ /// <summary>Rate in ordine: si paga ogni due giorni, chi salta paga di più.</summary>
+ public static readonly int[] Rates={40,70,120,200,350,600,1000,1700,2800,4500,7000,11000};
+ public int Paid{get;private set;}=-1;public int DueDay{get;private set;}public int Missed{get;private set;}
+ public int Debt=>Paid<0||Paid>=Rates.Length?0:Rates.Skip(Paid).Sum();
+ public int Rate1=>Debt==0?0:(int)(Rates[Paid]*(1+.25f*Missed));public bool DebtDue=>Debt>0&&Day>=DueDay;
+ int morning1;public int Yesterday{get;private set;}
  readonly Dictionary<string,int> robbed=new Dictionary<string,int>();
  readonly Queue<string> notices=new Queue<string>();
  readonly Random random;
@@ -69,6 +81,7 @@ public sealed class Sim {
  public int Crates(string place,string good)=>Stock.TryGetValue(place+"."+good,out int n)?n:0;
  void Shift(string place,string good,int n){string k=place+"."+good;int v=Crates(place,good)+n;if(v>0)Stock[k]=v;else Stock.Remove(k);}
  public static int Trade(string good)=>Venues.Goods[good].Price*3/4;
+ static readonly HashSet<string> met=new HashSet<string>{"rosa","gino","bruni","nives","barone","tano"};
  public int Done(string id)=>Stat.TryGetValue(id,out int n)?n:0;
  void Mark(string id,int n=1)=>Stat[id]=Done(id)+n;
  static readonly string[] names={"Rita","Gino","Sole","Berto","Lia","Oscar","Nives","Tullio","Ines","Dario","Mara","Elvio","Cleo","Rocco","Vera","Pino"};
@@ -176,6 +189,7 @@ public sealed class Sim {
   while(minutes>0){
    float step=Math.Min(minutes,10);minutes-=step;Minute+=step;clock+=step;
    Income(step/60);
+   if(Breach!=""){breachLeft-=step;if(breachLeft<0||ShopOpen(Breach))EndBreach();}
    if(Raid!=null&&(Raid.Left-=(int)Math.Ceiling(step))<=0)Answer("close");
    if(Brawl!=""&&(BrawlLeft-=(int)Math.Ceiling(step))<=0){int v=Math.Min(Cash,(int)(Cash*.05f)+25);Cash-=v;Warm(.05f);Say("L'ubriaco ha sfasciato mezzo locale: danni per $"+v);Brawl="";}
    if(clock>=60){clock-=60;Hour();}
@@ -237,7 +251,9 @@ public sealed class Sim {
   Raid=null;Mark("raid");return true;
  }
  void NewDay(){
-  Day++;
+  Day++;Yesterday=Math.Max(0,Earned-morning1);morning1=Earned;
+  // la rata saltata: Tano si serve da solo, e la prossima costa di più
+  if(Debt>0&&Day>DueDay){int grab=Math.Min(Cash,Math.Max(20,(int)(Cash*.2f)));Cash-=grab;Missed=Math.Min(4,Missed+1);DueDay=Day+1;Say("Rata saltata: Tano si è preso $"+grab+" e la prossima sale a $"+Rate1);}
   int wages=Staff.Sum(w=>w.Wage);
   if(wages>0){
    if(Cash>=wages){Cash-=wages;Say("Giorno "+Day+"   ·   Incassi $"+LastIncome+", paghe $"+wages);}
@@ -259,7 +275,18 @@ public sealed class Sim {
   int Num(int i)=>a.Length>i&&int.TryParse(a[i],NumberStyles.Integer,CultureInfo.InvariantCulture,out int n)?n:0;
   string Arg(int i)=>a.Length>i?a[i]:"";
   switch(a[0]){
-   case "can":{int v=Arg(1)==""?2:Num(1);if(v<1||v>2)return false;Gain(v);Mark("can");return true;}
+   case "meet":{string w=Arg(1);if(!met.Contains(w)||Done("met_"+w)>0)return false;Mark("met_"+w);return true;}
+   case "debt":{
+    if(Arg(1)=="open"){if(Paid>=0)return false;Paid=0;DueDay=Day+2;return true;}
+    if(Arg(1)!="pay"||!DebtDue||!Pay(Rate1))return false;Paid++;Missed=0;DueDay=Day+2;Learn(30);if(Debt==0){Mark("free");Learn(400);Say("Il debito dello zio è saldato. Siete liberi.");}return true;}
+   case "breach":{string s=Arg(1);int hits=Num(2);if(Breach!=""||ShopOpen(s)||!CanRob(s)||hits<0||hits>5)return false;Breach=s;Haul=0;Taken.Clear();Alarm=hits<4;breachLeft=240;Warm(hits<4?.08f:.02f);return true;}
+   case "grab":{int i=Num(1),v=Num(2);if(Breach==""||i<0||i>40||v<1||v>HaulMax(Breach)/2||!Taken.Add(i))return false;Haul=Math.Min(HaulMax(Breach),Haul+v);return true;}
+   case "alarm":if(Breach==""||Alarm)return false;Alarm=true;Warm(.1f);return true;
+   case "flee":{if(Breach=="")return false;string s=Breach;int v=(int)(Haul*(1+.15f*Rank("ombra")));bool loud=Alarm;
+    if(Num(1)==1){if(v>0){Loot+=v;Mark("rob");if(s=="jewel")Mark("jewel");Learn((s=="jewel"?160:55)+(loud?0:40));Warm((loud?.16f:.05f)*(1-.2f*Rank("ombra")));}}
+    else{int fine=Math.Min(Cash,30+(int)(Cash*.12f));Cash-=fine;Warm(.25f);Say("Vi hanno presi: multa di $"+fine+" e refurtiva sequestrata");}
+    EndBreach();return true;}
+  case "can":{int v=Arg(1)==""?2:Num(1);if(v<1||v>2)return false;Gain(v);Mark("can");return true;}
    case "hand":{ // hand <importo con segno> <scoperto> <in borghese>
     int v=Math.Max(-Cap,Math.Min(Cap,Num(1)));if(-v>Cash)v=-Cash;Gain(v);
     bool caught=Num(2)==1,cop=Num(3)==1;Mark("hand");if(chew>0)chew--;if(tipsy>0)tipsy--;if(v>0)Mark("won");if(caught)Mark("caught");
@@ -371,7 +398,8 @@ public sealed class Sim {
 
  static string F(float v)=>v.ToString("R",CultureInfo.InvariantCulture);
  public string Save(){
-  var b=new StringBuilder("v2");b.Append(";ed=14");
+  var b=new StringBuilder("v2");b.Append(";ed=16");
+  b.Append(";brk=").Append(Breach).Append(";haul=").Append(Haul).Append(";alm=").Append(Alarm?1:0).Append(";tkn=").Append(string.Join("|",Taken)).Append(";paid=").Append(Paid).Append(";due=").Append(DueDay).Append(";miss=").Append(Missed).Append(";morn=").Append(morning1).Append(";yest=").Append(Yesterday);
   b.Append(";cash=").Append(Cash).Append(";day=").Append(Day).Append(";min=").Append(F(Minute)).Append(";heat=").Append(F(Heat));
   b.Append(";loot=").Append(Loot).Append(";sum=").Append(Earned).Append(";inc=").Append(LastIncome);
   string Join(Dictionary<string,int> q)=>string.Join("|",q.Select(p=>p.Key+","+p.Value));
@@ -408,9 +436,13 @@ public sealed class Sim {
    var gifts=Map("gifts");var turf=Map("turf");var morning=Map("dawn");var cups=List("won");int xp=d.ContainsKey("xp")?I("xp"):0,run=d.ContainsKey("run")?I("run"):0,dares=d.ContainsKey("dares")?I("dares"):0,lost=d.ContainsKey("lost")?I("lost"):-1;float k=d.ContainsKey("boost")?R("boost"):1,rest=d.ContainsKey("calm")?R("calm"):8;string trouble=d.TryGetValue("trouble",out var q)?q:"";
    if(turf.Keys.Any(id=>!Fate.Districts.Any(z=>z.Id==id))||xp<0)return false;
    // partite iniziate prima del carretto: chi aveva già il banco se lo tiene, la storia scala di una tappa
-   if(!d.ContainsKey("ed")){if(stat.ContainsKey("hand")||own.Length>0)own=own.Append("cart").Distinct().ToArray();if(story>=Tale.CartStep)story++;}
+   if(!d.ContainsKey("ed")){if(story>=Tale.CartStep)story++;}
+   // il banco si comincia sul cartone: il carretto resta solo a chi ha già comprato un locale
+   if(!d.ContainsKey("ed")||int.Parse(d["ed"])<16){own=own.Where(o=>o!="cart").ToArray();if(own.Any(o=>Venues.Find(o)!=null))own=own.Append("cart").ToArray();else if(story>Tale.CartStep)story=Tale.CartStep;}
    if(story<0||story>Tale.Missions.Length)return false;
    if(cash<0||day<1||min<0||min>=1440)return false;
+   int O(string key,int no)=>d.ContainsKey(key)?I(key):no;string breach=d.TryGetValue("brk",out var z5)?z5:"";if(breach!=""&&!Robbable(breach))return false;int paid=O("paid",-1);if(paid<-1||paid>Rates.Length)return false;var taken=List("tkn").Select(int.Parse).ToArray();
+   Breach=breach;Haul=O("haul",0);Alarm=O("alm",0)==1;Taken.Clear();Taken.UnionWith(taken);if(Breach!=""&&breachLeft<=0)breachLeft=120;Paid=paid;DueDay=O("due",0);Missed=O("miss",0);morning1=O("morn",sum);Yesterday=O("yest",0);
    Cash=cash;Day=day;Loot=loot;Earned=sum;LastIncome=inc;Raid=raid;Brawl=brawl;BrawlLeft=brawlLeft;Sign=sign;Minute=min;Heat=Math.Max(0,Math.Min(1,heat));
    Xp=xp;Streak=run;DaresDone=dares;Lost=lost;boost=k;calm=rest;Trouble=trouble;void Put(Dictionary<string,int> a,Dictionary<string,int> z){a.Clear();foreach(var p in z)a[p.Key]=p.Value;}Put(Gifts,gifts);Put(Turf,turf);Put(dawn,morning);Trophies.Clear();Trophies.UnionWith(cups);
    Put(Sealed,seal);Put(Look,style);Put(Stock,box);chew=d.ContainsKey("chew")?I("chew"):0;tipsy=d.ContainsKey("tipsy")?I("tipsy"):0;Sides.Clear();Sides.UnionWith(sides);Closed.Clear();Closed.UnionWith(closed);

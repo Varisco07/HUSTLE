@@ -11,7 +11,7 @@ public partial class Street {
  /// <summary>Un cliente nuovo a ogni giro. Il nome resta quello del turno.</summary>
  public void Dress(Outfit variant){
   outfit=variant;if(body03){body03.gameObject.SetActive(false);Destroy(body03.gameObject);}foreach(Transform old in milo)old.gameObject.SetActive(false);
-  var dice=new System.Random(++served*7919+(int)variant);var look=Look.Any(dice,variant==Outfit.Nora?1:variant==Outfit.Elia||variant==Outfit.Milo?0:dice.Next(2));if(guise.HasValue)look=guise.Value;else if(client==Client.Riccone){look.style=2;look.top=13;look.pants=4;look.extra=look.sex==0?5:4;look.shoe=1;if(look.sex==0)look.hair=7;}
+  var dice=new System.Random(++served*7919+(int)variant);var look=Look.Any(dice,variant==Outfit.Nora?1:variant==Outfit.Elia||variant==Outfit.Milo?0:dice.Next(2));if(guise.HasValue)look=guise.Value;else if(client==Client.Riccone){look.style=look.sex==0?2:7;look.top=look.sex==0?6:4;look.cloth=look.sex==0?2:0;look.neck=look.sex==0?0:7;look.tone=7;look.pants=0;look.extra=look.sex==0?5:8;look.shoe=1;look.girth=6;if(look.sex==0)look.hair=26;}
   var g=Puppet.Assemble(milo,look);body03=g.body;spine03=g.spine;head=g.head;eyes03=g.eyes;lips03=g.mouth;for(int i=0;i<2;i++){brows[i]=g.brows[i];legs[i]=g.hips[i];arms[i]=g.arms[i];elbows[i]=g.elbows[i];}
  }
  void Expression(float t,float beat,float gaze,float walk,bool won){
@@ -25,7 +25,7 @@ public partial class Street {
   float surprise=beat*(age<.34f?1:0);
   float laugh=won&&!angry?beat*(.5f+.5f*Mathf.Sin(age*23)):0;
   float k=1-Mathf.Exp(-13*Time.deltaTime);
-  eyes03.localPosition=Vector3.Lerp(eyes03.localPosition,new Vector3(-gaze*.026f,.26f-(player.seated?.012f:0),.23f),k);
+  eyes03.localPosition=Vector3.Lerp(eyes03.localPosition,new Vector3(-gaze*.02f,Puppet.Eyes.y-Puppet.Neck-(player.seated?.01f:0),Puppet.Eyes.z-.004f*Mathf.Abs(gaze)),k);
   lips03.localScale=Vector3.Lerp(lips03.localScale,new Vector3(1-.48f*surprise+beat*.12f,1+surprise*2+3*laugh,1),k);
   lips03.localRotation=Quaternion.Euler(0,0,beat*(angry?-9:won?8:-5));
   for(int i=0;i<2;i++){

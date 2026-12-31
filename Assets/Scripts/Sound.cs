@@ -13,7 +13,9 @@ public class Sound:MonoBehaviour {
   for(int i=0;i<2;i++){deck[i]=gameObject.AddComponent<AudioSource>();deck[i].loop=true;deck[i].volume=0;deck[i].ignoreListenerPause=true;}
   Effects=PlayerPrefs.GetFloat("fx",.88f);Music=PlayerPrefs.GetFloat("music",.5f);
  }
- public static void Play(string name,float volume=1,float jitter=.05f){if(!me)return;var c=Clip(name);if(!c)return;me.voice.pitch=Random.Range(1-jitter,1+jitter);me.voice.PlayOneShot(c,volume*Effects);}
+ /// <summary>Correzione dei suoni nati troppo forti: così nessun effetto spacca le orecchie.</summary>
+ static readonly Dictionary<string,float> gain=new Dictionary<string,float>{{"sconfitta",.36f},{"delusione",.4f},{"telefono",.5f},{"clacson",.3f},{"sirena",.3f},{"slot",.7f},{"tocco",.75f},{"esulta",.7f}};
+ public static void Play(string name,float volume=1,float jitter=.05f){if(!me)return;var c=Clip(name);if(!c)return;if(gain.TryGetValue(name,out float g))volume*=g;me.voice.pitch=Random.Range(1-jitter,1+jitter);me.voice.PlayOneShot(c,volume*Effects);}
  /// <summary>Volume che cala con la distanza da chi ascolta.</summary>
  public static void At(string name,Vector3 where,Vector3 ear,float volume=1,float reach=45){float d=(where-ear).magnitude/reach;if(d<1)Play(name,volume*(1-d)*(1-d));}
  public static void Loop(string name,float volume){

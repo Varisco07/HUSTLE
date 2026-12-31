@@ -159,14 +159,14 @@ mat('Screen', '3FB6FF', None, 1, .8, 0, 1.4); mat('HeadLamp', 'FFE08A', None, 1,
 mat('Skin', 'BD805F', None, 1, .28); mat('Nail', 'E3B196', None, 1, .5); mat('Sleeve', '394249', None, 1, .1)
 for n, c in dict(SignalGreen='58F08A', SignalAmber='FFB52E', SignalRed='FF3B30').items():
     mat(n, c, None, 1, .5, 0, 3)
-mat('CarGlass', '3A5560', None, 1, .94, .1); mat('Interior', '2A2528', None, 1, .22); mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
+mat('CarGlass', '3A5560', None, 1, .94, .1); mat('Interior', '54463E', 'Plaster', 1, .3); mat('Seat', 'A9794F', 'Fabric', .4, .22); mat('Beam', 'FFE2A8', None, 1, 0, 0, 1.6); mat('Pane', 'BFE3E6', None, 1, .92)
 for _i in range(6):
     mat(f'HallWall{_i}', '8E7A66', 'Plaster', 3, .16); mat(f'HallFloor{_i}', '7A6A58', 'Wood', 1, .55)
 mat('HallWall', 'A8483C', 'Plaster', 3, .16); mat('HallFloor', 'A8703F', 'Wood', 1, .55); mat('Sand', 'D8C08C', None, 1, .1); mat('Lake', '2C86A6', None, 1, .9, .02, .06); mat('Foam', 'E9F6F8', None, 1, .3, 0, .15)
 for _i, _c in enumerate(('EDE3D0', 'EBCF9C', '5E8068', 'E6C3BC', '3F5478', 'E2A27E', 'A9B894', 'D3E8DF', 'B9D3E4')):
     mat(f'In{_i}', _c, None, 1, .08)   # tinte pulite degli interni
 mat('CaveWall', '8A7058', None, 1, .06); mat('CaveDark', '7D6650', None, 1, .05); mat('CaveFloor', '7A5F48', None, 1, .04)
-mat('Vine', '5C8A3A', None, 1, .1); mat('VineDark', '456F30', None, 1, .1); mat('Cardboard', 'B48A5E', 'Concrete', 1, .08); mat('CardboardDark', '9A7350', 'Concrete', 1, .08); mat('Crust', 'C48A4A', None, 1, .2); mat('Wicker', 'A07440', 'Fabric', .2, .12); mat('Hay', 'D9B24C', None, 1, .05); mat('HayDark', 'B98F36', None, 1, .05); mat('Feather', '8F9BAA', None, 1, .2); mat('FeatherDark', '5D6878', None, 1, .2); mat('FeatherNeck', '4E8F86', None, 1, .55, .2)
+mat('Vine', '5C8A3A', None, 1, .1); mat('VineDark', '456F30', None, 1, .1); mat('Apple', 'C0281F', None, 1, .55); mat('AppleB', 'D9A93A', None, 1, .55); mat('Citrus', 'EE8420', None, 1, .32); mat('Lemon', 'F2CF35', None, 1, .34); mat('Tomato', 'D2371F', None, 1, .62); mat('Pear', 'B9C04A', None, 1, .35); mat('Grape', '5B2A5E', None, 1, .5); mat('GrapeB', 'A9BF55', None, 1, .5); mat('Peach', 'EE9A62', None, 1, .15); mat('Plum', '4A2350', None, 1, .6); mat('Pepper', 'D8B21E', None, 1, .6); mat('Lettuce', '7FB43C', None, 1, .22); mat('LettuceB', 'B9D873', None, 1, .22); mat('Greens', '3F7A2C', None, 1, .2); mat('Stem', '6A5230', None, 1, .1); mat('Bread', 'D9A45C', None, 1, .16); mat('Birch', 'E6E2D8', 'Plaster', .5, .08); mat('Olive', '7E8F5E', 'Grass', 1.4, .1); mat('OliveB', 'A3B07E', 'Grass', 1.4, .1); mat('Blossom', 'EFB4C6', 'Grass', 1.4, .1); mat('BlossomB', 'F7D9E1', 'Grass', 1.4, .1); mat('Birchleaf', 'A9BE4C', 'Grass', 1.4, .1); mat('Rose', 'C22A48', None, 1, .25); mat('Tulip', 'E8562E', None, 1, .3); mat('Lilac', '9A78C8', None, 1, .25); mat('Cardboard', 'B48A5E', 'Concrete', 1, .08); mat('CardboardDark', '9A7350', 'Concrete', 1, .08); mat('Crust', 'C48A4A', None, 1, .2); mat('Wicker', 'A07440', 'Fabric', .2, .12); mat('Hay', 'D9B24C', None, 1, .05); mat('HayDark', 'B98F36', None, 1, .05); mat('Feather', '8F9BAA', None, 1, .2); mat('FeatherDark', '5D6878', None, 1, .2); mat('FeatherNeck', '4E8F86', None, 1, .55, .2)
 mat('Fall', 'E4F4F8', 'Fall', 1, .5, 0, .12); mat('Path', 'B79A72', 'Asphalt', 3, .05); mat('Lot', '4A4C52', 'Asphalt', 4, .08)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
 
@@ -239,7 +239,7 @@ def materials():
         if glow:
             t = t.replace('m_LightmapFlags: 4', 'm_LightmapFlags: 2')
         if name in ('Beam', 'Pane', 'CarGlass'):
-            t = clear(t, *(('0.05', True) if name == 'Beam' else ('0.38', False) if name == 'CarGlass' else ('0.14', False)))
+            t = clear(t, *(('0.05', True) if name == 'Beam' else ('0.24', False) if name == 'CarGlass' else ('0.14', False)))
         (OUT / 'Mats' / f'{name}.mat').write_text(t)
         (OUT / 'Mats' / f'{name}.mat.meta').write_text(re.sub(r'guid: \w+', 'guid: ' + guid(f'Mats/{name}.mat'), meta))
 

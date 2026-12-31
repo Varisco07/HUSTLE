@@ -22,11 +22,11 @@ public static class Shelves {
   {"lotto",new[]{"gratta","giornale","gomme","horn"}},{"jewel",new[]{"orologio","gemelli","dente","collana","anello","spilla"}},{"robi",new[]{"deck","magnet","horn"}},{"farmacia",new[]{"camomilla","kit","gomme","energy"}}};
  public static Product Find(string id)=>All.FirstOrDefault(p=>p.Id==id);
  // --- aspetto: s stile, h testa, x accessorio, f barba, c scarpe, t colore sopra, p colore sotto, d tinta
- static readonly int[] styles={45,30,480,40,45,60,55,220,95,110,25,70,190,140,120},heads={25,25,15,20,20,18,15,180,25,18,350,60,40,90,55,45,30,15,20,22,25,22},extras={0,45,90,60,340,60};
+ static readonly int[] styles={45,30,480,40,45,60,55,650,95,110,25,70,190,140,120,85,260},heads={25,25,15,20,20,18,15,180,25,18,350,60,40,90,55,45,30,15,20,22,25,22,24,20,26,55,140,65,18,70},extras={0,45,90,60,340,60,120,55,280,75,70,160,12},collars={0,5,15,40,35,25,45,900,18,60,30};
  /// <summary>Tagli che fa il barbiere; gli altri numeri sono copricapi venduti da Eleganza.</summary>
- public static readonly int[] Cuts={2,3,4,5,6,8,9,17,18,19,20,21},Hats={0,1,7,10,11,12,13,14,15,16};
+ public static readonly int[] Cuts={2,3,4,5,6,8,9,17,18,19,20,21,22,23,24},Hats={0,1,7,10,11,12,13,14,15,16,25,26,27,28,29};
  /// <summary>Capi che non si possono avere alla creazione del personaggio.</summary>
- public static bool Premium(char kind,int i)=>kind=='s'&&(i==2||i==7||i==12)||kind=='h'&&(i==7||i==10)||kind=='x'&&(i==4||i==2);
- public static int Cost(char kind,int i)=>kind switch{'s'=>styles[Math.Min(i,styles.Length-1)],'h'=>heads[Math.Min(i,heads.Length-1)],'x'=>extras[i],'f'=>10,'c'=>35,_=>12};
+ public static bool Premium(char kind,int i)=>kind=='s'&&(i==2||i==7||i==12)||kind=='h'&&(i==7||i==10)||kind=='x'&&(i==4||i==2||i==8)||kind=='n'&&i==7;
+ public static int Cost(char kind,int i)=>kind switch{'s'=>styles[Math.Min(i,styles.Length-1)],'h'=>heads[Math.Min(i,heads.Length-1)],'x'=>extras[i],'f'=>10,'c'=>35,'n'=>collars[Math.Min(i,collars.Length-1)],'w'=>i==0?0:28,'a'=>i==0?0:12,_=>12};
 }
 }

@@ -34,7 +34,7 @@ class Plan:
             self.owner.append(len(self.items) - 1)
             self.solids.append(dict(x=round(X, 3), y=round(y + b * s, 3), z=round(Z, 3), sx=round(sx * s, 3), sy=round(sy * s, 3), sz=round(sz * s, 3), r=t))
 
-    SOFT = ('Flower', 'Tree', 'Pine', 'Cypress', 'Bush', 'Planter', 'Lamp1', 'Lamp2', 'TrashCan', 'Crates', 'Barrel', 'Rock', 'Hydrant', 'Mailbox', 'ParkBench', 'CafeSet', 'Umbrella', 'Bicycle', 'Hedge', 'Tires', 'BoxStack', 'Container', 'Fence', 'Sunbed', 'Palm', 'PlantPot', 'Pole', 'PhoneBox', 'Billboard', 'HayBale', 'Basket', 'Kiosk', 'MarketStall', 'BusStop', 'Clothesline', 'Ivy', 'SlotCrate', 'Fountain')
+    SOFT = ('BoxAuto', 'Orto', 'Legnaia', 'Stendino', 'Altalena', 'Campetto', 'Pergola', 'Baracca', 'Flower', 'Tree', 'Pine', 'Cypress', 'Bush', 'Planter', 'Lamp1', 'Lamp2', 'TrashCan', 'Crates', 'Barrel', 'Rock', 'Hydrant', 'Mailbox', 'ParkBench', 'CafeSet', 'Umbrella', 'Bicycle', 'Hedge', 'Tires', 'BoxStack', 'Container', 'Fence', 'Sunbed', 'Palm', 'PlantPot', 'Pole', 'PhoneBox', 'Billboard', 'HayBale', 'Basket', 'Kiosk', 'MarketStall', 'BusStop', 'Clothesline', 'Ivy', 'SlotCrate', 'Fountain')
 
     def prune(self):
         """Un arredo che entra in un muro, in un altro arredo o in un'auto parcheggiata viene tolto."""
@@ -110,6 +110,14 @@ class Plan:
         still = [(q['x'], q['z'], 1.5 if q['m'] == 'Umbrella' else .55) for i, q in enumerate(self.items) if i not in gone and q['m'].startswith(('Lamp', 'Umbrella', 'SignRiva', 'SignBorgo', 'TrafficLight', 'BusStop'))]
         walls_ = [(j, rect(s, .0), s) for s, j in zip(self.solids, self.owner) if j >= 0 and j not in gone and not soft(j) and s['sy'] > 1.3 and self.items[j]['m'] not in ('Ground', 'Country', 'Bridge', 'Tunnel', 'Cave', 'Mountains', 'Forest')]
         cars = [dict(x=p['x'], z=p['z'], sx=1.95, sz=4.4, r=p['r']) for p in self.parked]
+        # cestini, idranti e cassette: mai infilati in un lampione, un semaforo o un palo
+        posts = [(q['x'], q['z']) for i, q in enumerate(self.items) if i not in gone and q['m'].startswith(('Lamp', 'Pole'))] + [(s['x'], s['z']) for s in terrain.signals()]
+        for i, q in enumerate(self.items):
+            if q['m'] in ('TrashCan', 'Hydrant', 'Mailbox', 'PhoneBox', 'Barrel', 'Crates', 'Bicycle', 'Planter') and i not in gone:
+                need = .95 if q['m'] != 'PhoneBox' else 1.25
+                near_ = min(posts, key=lambda g: m.dist(g, (q['x'], q['z'])))
+                if m.dist(near_, (q['x'], q['z'])) < need:
+                    gone.add(i)
         green_ = []
         for i, q in enumerate(self.items):
             c = crown(q['m']) * q['s']
@@ -674,6 +682,80 @@ def furnish(P):
             L.put(name, x, z, o[0], o[1], o[2])
 
 
+def species(P):
+    """Sei specie in piu', distribuite per zona: pini marittimi e ulivi sulla riviera, platani e ciliegi nei viali, betulle e salici in collina e vicino all'acqua."""
+    size = dict(TreePino=(1, .9), TreePlatano=(1, .82), TreeBetulla=(1, .9), TreeCiliegio=(1, .92), TreeOlivo=(1, .95), TreeSalice=(1, .85))
+    n = 0
+    for q in P.items:
+        if q['m'] not in ('TreeA', 'TreeB', 'TreeC'):
+            continue
+        n += 1
+        k = (int(abs(q['x'] * 7.3) + abs(q['z'] * 3.1)) + n) % 6
+        if q['x'] > terrain.EAST:
+            to = ('TreeBetulla', None, 'TreeOlivo', 'TreePino', None, 'TreeCiliegio')[k]
+        elif terrain.WATER.distance(Point(q['x'], q['z'])) < 14:
+            to = ('TreePino', 'TreeSalice', 'TreePino', None, 'TreeOlivo', 'TreePino')[k]
+        elif q['m'] == 'TreeC':
+            to = ('TreeCiliegio', None, 'TreeOlivo', 'TreeCiliegio', None, 'TreeBetulla')[k]
+        else:
+            to = ('TreePlatano', None, 'TreeBetulla', 'TreePlatano', 'TreeSalice' if k and q['x'] < 100 else None, 'TreePino')[k]
+        if to:
+            q['m'] = to; q['s'] = round(q['s'] * size[to][1], 3)
+
+
+def backs(P):
+    """Dietro ai palazzi si vive: garage, orti, panni, pergole, capanni. Si riempie solo lo spazio davvero libero."""
+    from shapely.affinity import rotate, translate
+    from shapely.geometry import box as rect_
+    from shapely.strtree import STRtree
+    r = random.Random(23)
+    busy = []
+    for s in P.solids:
+        if s['sx'] < 60 and s['sz'] < 60 and s['sy'] > .3:
+            busy.append(translate(rotate(rect_(-s['sx'] / 2, -s['sz'] / 2, s['sx'] / 2, s['sz'] / 2), -s['r'], origin=(0, 0)), s['x'], s['z']).buffer(.55))
+    for a, b in P.edges:
+        A, B = P.nodes[a], P.nodes[b]
+        busy.append(LineString([(A['x'], A['z']), (B['x'] + .01, B['z'])]).buffer(1.15))
+    for q in P.items:
+        if q['m'].startswith(('Tree', 'Pine', 'Cyp', 'Bush')):
+            busy.append(Point(q['x'], q['z']).buffer(1.5))
+    for i in P.acts:
+        busy.append(Point(i['x'], i['z']).buffer(2.4))
+    for i in P.parked:
+        busy.append(Point(i['x'], i['z']).buffer(2.9))
+    ban = terrain.unary_union([terrain.borgo_roads.buffer(terrain.SIDE + 3.4), terrain.riva_roads.buffer(terrain.SIDE + 3.4), terrain.WATER.buffer(2.6), terrain.PAVED.buffer(1), terrain.ALLEY.buffer(1.5), terrain.WHARF.buffer(.5), rect_(66, 40, 134, 112), rect_(-7, -62, 7, -28)] + [g[0].buffer(2.5) for g in terrain.STAIRS.values()])
+    lots = terrain.unary_union([q[0] for q in terrain.PADS])
+    kinds = [('Campetto', 8.4, 6.8, 2), ('BoxAuto', 9.0, 4.2, 5), ('Orto', 5.0, 4.0, 5), ('Pergola', 5.0, 3.8, 4), ('Altalena', 6.6, 4.2, 4), ('Baracca', 3.6, 3.4, 9), ('Stendino', 5.4, 2.4, 11), ('Legnaia', 3.4, 2.2, 6)]
+    homes = [q for q in P.items if q['m'].startswith('House')]
+    spots = []
+    for i in range(-68, 284, 2):
+        for j in range(-54, 106, 2):
+            p = Point(i, j)
+            if lots.contains(p) and not ban.contains(p):
+                near_ = sorted((m.dist((i, j), (h['x'], h['z'])), h['r']) for h in homes)[:1]
+                if near_ and near_[0][0] < 24:
+                    spots.append((i, j, near_[0][1]))
+    r.shuffle(spots)
+    put_, count = [], {}
+    tree_ = STRtree(busy)
+    full = False
+    for wave in range(2):
+        for n, w, d, most in kinds:
+            for x, z, yaw in spots:
+                if count.get(n, 0) >= most * (wave + 1):
+                    break
+                for turn in (yaw, yaw + 90, yaw + 180):
+                    g = translate(rotate(rect_(-w / 2, -d / 2, w / 2, d / 2), -turn, origin=(0, 0)), x, z)
+                    if not lots.contains(g) or ban.intersects(g) or any(busy[k].intersects(g) for k in tree_.query(g)) or any(q.intersects(g) for q, _ in put_) or any(o == n and q.distance(g) < 16 for q, o in put_):
+                        continue
+                    h = [base(a, b) for a, b in list(g.exterior.coords)[:4] + [(x, z)]]
+                    if max(h) - min(h) > .12:
+                        continue
+                    P.put(n, x, z, turn); put_.append((g.buffer(.7), n)); count[n] = count.get(n, 0) + 1
+                    break
+    print('RETRI', count)
+
+
 def tunnel_lights(P):
     for i in range(6):
         x = 79 + i * 8.6
@@ -713,6 +795,8 @@ def meadows(P):
     cell = {}
     block = {}
     for s in P.solids:
+        if s['sx'] > 60 or s['sz'] > 60 or s['y'] + s['sy'] / 2 < base(s['x'], s['z']) + .22:
+            continue   # il suolo stesso non e' un ostacolo
         k = m.hypot(s['sx'], s['sz']) / 2
         for i in range(int((s['x'] - k) // 4), int((s['x'] + k) // 4) + 1):
             for j in range(int((s['z'] - k) // 4), int((s['z'] + k) // 4) + 1):
@@ -733,7 +817,7 @@ def meadows(P):
     from shapely.prepared import prep
     # le lame si piegano fino a 15 cm: il ciuffo nasce a un palmo abbondante dal bordo del prato
     inside = prep(terrain.unary_union([q.buffer(-.3) for g in terrain.GREEN for q in terrain.parts(g)]).difference(terrain.PAVED.buffer(.3)))
-    lawn_ = lambda x, z: inside.contains(Point(x, z)) and free(x, z) if x < terrain.EAST else min(terrain._lane.distance(Point(x, z)) - 1.4, terrain._foot.distance(Point(x, z))) > 1.2 and free(x, z)
+    lawn_ = lambda x, z: (inside.contains(Point(x, z)) if terrain.padded(x, z) else terrain.unary_union([terrain.borgo_roads, terrain.riva_roads]).distance(Point(x, z)) > 9) and free(x, z) if x < terrain.EAST else min(terrain._lane.distance(Point(x, z)) - 1.4, terrain._foot.distance(Point(x, z))) > 1.2 and free(x, z)
 
     def seed(x, y, z, k):
         cell.setdefault((int(x // 44), int(z // 44)), []).append((x, y, z, k))
@@ -741,12 +825,16 @@ def meadows(P):
         for q in terrain.parts(g):
             a, b, c, d = q.bounds
             rim = q.exterior
-            for i in range(int((c - a) / 1.05) + 1):
-                for j in range(int((d - b) / 1.05) + 1):
-                    x, z = a + i * 1.05 + r.uniform(-.48, .48), b + j * 1.05 + r.uniform(-.48, .48)
+            for i in range(int((c - a) / 1.3) + 1):
+                for j in range(int((d - b) / 1.3) + 1):
+                    x, z = a + i * 1.3 + r.uniform(-.6, .6), b + j * 1.3 + r.uniform(-.6, .6)
                     e = Point(x, z)
                     if lawn_(x, z):
                         seed(x, base(x, z) + WALK + .02, z, .9 if rim.distance(e) < 1 else .35)
+    # le pendici attorno alla citta' fioriscono anche loro
+    for x, y, z, _ in props.mountain_spots(2600, 31):
+        if y < 11 and x < terrain.EAST and not terrain.padded(x, z) and terrain.WATER.distance(Point(x, z)) > 2 and free(x, z):
+            seed(x, y - .02, z, r.uniform(.4, 1)); cell[(int(x // 44), int(z // 44))][-1] += (True,)
     for i in range(5200):
         x, z = r.uniform(terrain.EAST + 1.5, 346), r.uniform(-50, 100)
         e = Point(x, z); d = min(terrain._lane.distance(e), terrain._foot.distance(e) + 1)
@@ -787,7 +875,7 @@ def centre(P):
     for x, z in ((190.0, 51.7), (197.2, 51.7), (190.0, 38.3), (197.2, 38.3)):
         P.put('FlowerBed', x, z, 0 if z > 45 else 180)
     # chi vende sta dietro al banco
-    for x, z, q in ((188.2, 56.55, 0), (192.4, 56.55, 0), (196.6, 56.55, 0), (189.4, 33.45, 180), (198.2, 34.75, 180)):
+    for x, z, q in ((188.2, 56.62, 0), (192.4, 56.62, 0), (196.6, 56.62, 0), (189.4, 33.38, 180), (198.2, 34.68, 180)):
         P.spots.append(dict(node=P.node(x, z), kind='clerk', place='fiera', r=q))
     for x, z, c in ((188, 40, 'FF9AC4'), (188, 50, 'FFC27A'), (199, 40, 'FFC27A'), (199, 50, 'FF9AC4'), (193.6, 55, 'FFC27A'), (193.6, 35.4, 'FFC27A')):
         P.lights.append(dict(x=x, y=terrain.HI + 4.4, z=z, range=13, power=20, color=c, night=1))

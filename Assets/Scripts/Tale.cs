@@ -18,7 +18,7 @@ public static class Tale {
  static Mission X(string who,string title,string task,string place,int reward,int need,Func<Sim,int> count,Func<Sim,bool> when=null)=>
   new Mission{Who=who,Title=title,Task=task,Place=place,Reward=reward,Need=need,Count=count,When=when,Text=task};
  static int Put(Sim s,string venue,params string[] goods)=>goods.Sum(g=>s.Number(Venues.Find(venue),g));
- public const string Rosa="Zia Rosa",Bruni="Ispettrice Bruni",Baron="Il Barone",Gino="Gino il Lesto",Nives="Nives";
+ public const string Rosa="Zia Rosa",Bruni="Ispettrice Bruni",Baron="Il Barone",Gino="Gino il Lesto",Nives="Nives",Tano="Tano il Puntuale";
  public const int CartStep=5;
  public static readonly Mission[] Missions={
   M(Rosa,"Dal fondo","Raccogli 5 lattine o sigarette in giro","",15,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),

@@ -9,7 +9,7 @@ import hashlib, json, pathlib, sys
 H = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(H / 'city'))
 import bpy
-import buildings, icons, kit, people, plan, preview, props, surfaces, terrain
+import buildings, folk, icons, kit, people, plan, preview, props, surfaces, terrain
 from kit import to_blender
 
 P = surfaces.P
@@ -30,7 +30,7 @@ def export(objs, path):
 
 
 old = json.loads(cache.read_text()) if cache.exists() else {}
-new = dict(surf=digest('surfaces.py'), build=digest('kit.py', 'buildings.py'), prop=digest('kit.py', 'props.py', 'terrain.py'), people=digest('kit.py', 'people.py'), icons=digest('kit.py', 'icons.py'), solids=old.get('solids', {}), hulls=old.get('hulls', {}))
+new = dict(surf=digest('surfaces.py'), build=digest('kit.py', 'buildings.py'), prop=digest('kit.py', 'props.py', 'terrain.py'), people=digest('kit.py', 'people.py', 'folk.py'), icons=digest('kit.py', 'icons.py'), solids=old.get('solids', {}), hulls=old.get('hulls', {}))
 surfaces.folder_metas()
 if old.get('surf') != new['surf'] or not (surfaces.OUT / 'Mats/Wall0.mat').exists():
     surfaces.textures()
@@ -124,9 +124,12 @@ if old.get('people') != new['people']:
     export([people.forearm(surfaces.blender)], OUT / 'Forearm.fbx')
     surfaces.model_meta(OUT / 'Forearm.fbx')
     preview.clear()
-    for n, c in dict(people.FIXED, Under='EFE8DE', Shoe='EFE8DE', Hat='3A3A40', Lapel='394249', Stripe='26252B', Skirt='26252B', Cloth='394249', Trim='26252B', Pants='394352', Hair='4A3020', Lip='C97E52').items():
+    export([people.forearm_bare(surfaces.blender)], OUT / 'ForearmBare.fbx')
+    surfaces.model_meta(OUT / 'ForearmBare.fbx')
+    preview.clear()
+    for n, c in dict(folk.FIXED, **folk.DYED).items():
         surfaces.mat(n, c)
-    export(people.extras(surfaces.blender), OUT / 'Extras.fbx')
+    export(folk.extras(surfaces.blender), OUT / 'Extras.fbx')
     surfaces.model_meta(OUT / 'Extras.fbx')
 import felts
 felts.draw()
@@ -135,6 +138,8 @@ if '--fast' in sys.argv:
 elif old.get('icons') != new['icons']:
     icons.render(surfaces.OUT / 'Icons')
 L = plan.compose(S)
+plan.species(L)
+plan.backs(L)
 plan.litter(L)
 plan.tunnel_lights(L)
 # prati: dipendono da quello che e' stato piazzato, quindi si seminano per ultimi

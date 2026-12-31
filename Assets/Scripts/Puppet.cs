@@ -22,72 +22,81 @@ public class Puppet:MonoBehaviour {
  public bool air{get=>move.air;set=>move.air=value;}
  public bool low{get=>move.low;set=>move.low=value;}
  /// <summary>Quote dei perni, uguali a quelle di people.py.</summary>
+ /// <summary>Dove guarda la camera: chi le finisce addosso diventa invisibile invece di mostrarsi da dentro.</summary>
+ public static Vector3 Lens=Vector3.down*999;public static float Bubble=.14f;
+ public bool mine;bool shy;
  public const float Hip=.66f,Neck=1.24f;
- public static readonly Vector3 Eyes=new Vector3(0,1.5f,.23f),Lip=new Vector3(0,1.362f,.23f),Shoulder=new Vector3(.235f,1.12f,0);public const float Elbow=.885f,Knee=.37f,Ankle=.095f,Leg=.112f,Brow=1.572f;
+ public static readonly Vector3 Eyes=new Vector3(0,1.496f,.15f),Lip=new Vector3(0,1.4f,.16f),Shoulder=new Vector3(.2f,1.12f,0);public const float Elbow=.885f,Knee=.37f,Ankle=.095f,Leg=.112f,Brow=1.572f;
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){extras=null;lit=null;paints.Clear();}
- static Material Paint(string hex){
-  if(paints.TryGetValue(hex,out var m)&&m)return m;
+ /// <summary>Pennellata leggera su pelle e stoffa: toglie l'effetto plastica.</summary>
+ static Texture2D brush;static readonly Dictionary<string,Texture2D> prints=new Dictionary<string,Texture2D>();
+ static float Wash(float x,float y){float a=Mathf.PerlinNoise(x*4,y*4),b=Mathf.PerlinNoise(9+x*11,5+y*11);return .86f+.2f*Mathf.Lerp(a,b,.35f);}
+ static Texture2D Brush(){
+  if(brush)return brush;const int n=128;brush=new Texture2D(n,n,TextureFormat.RGB24,true){name="Pennellata",wrapMode=TextureWrapMode.Mirror,filterMode=FilterMode.Bilinear};var px=new Color[n*n];
+  for(int y=0;y<n;y++)for(int x=0;x<n;x++){float v=Wash(x/(float)n,y/(float)n);px[y*n+x]=new Color(v,v,Mathf.Min(1,v*1.01f));}brush.SetPixels(px);brush.Apply(true,true);return brush;
+ }
+ static Texture2D Print(string a,string b,int kind){
+  string key=a+b+kind;if(prints.TryGetValue(key,out var t)&&t)return t;const int n=64;t=new Texture2D(n,n,TextureFormat.RGB24,true){name="Stoffa "+key,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Bilinear,anisoLevel=2};
+  Color ca=Look.Tone(a),cb=Look.Tone(b);var px=new Color[n*n];
+  for(int y=0;y<n;y++)for(int x=0;x<n;x++){float u=x/(float)n,v=y/(float)n,k=0;
+   if(kind==1)k=Mathf.Repeat(u*2,1)<.1f?1:0;else if(kind==2)k=(u<.42f?.45f:0)+(v<.42f?.45f:0);else if(kind==4)k=v<.3f?1:0;
+   else{float du=Mathf.Repeat(u*2+(v<.5f?0:.5f),1)-.5f,dv=Mathf.Repeat(v*2,1)-.5f;k=du*du+dv*dv<.055f?1:0;}
+   px[y*n+x]=Color.Lerp(ca,cb,k);}
+  t.SetPixels(px);t.Apply(true,true);prints[key]=t;return t;
+ }
+ static Material Paint(string hex,bool soft=false,int print=0,string second=null){
+  string key=hex+(soft?"~":"")+(print>0?second+print:"");if(paints.TryGetValue(key,out var m)&&m)return m;
   if(!lit)lit=Resources.Load<Material>("City/Mats/Cream").shader;
-  ColorUtility.TryParseHtmlString("#"+hex,out var c);m=new Material(lit){name=hex,color=c,enableInstancing=true};m.SetFloat("_Smoothness",hex=="15161C"?.8f:.24f);paints[hex]=m;return m;
+  ColorUtility.TryParseHtmlString("#"+hex,out var c);m=new Material(lit){name=key,color=c,enableInstancing=true};m.SetFloat("_Smoothness",hex=="101216"?.85f:hex=="F3EDE0"||hex=="17120F"?.7f:soft?.12f:.3f);
+  if(print>0){m.color=Color.white;m.mainTexture=Print(hex,second,print);m.mainTextureScale=Vector2.one*(print==1?5.5f:print==4?12f:6f);}else if(soft){m.mainTexture=Brush();m.mainTextureScale=Vector2.one*1.6f;}
+  paints[key]=m;return m;
  }
  public static Transform Source(string key){if(!extras)extras=Resources.Load<GameObject>("City/Models/Extras").transform;return extras.Find(key);}
  static Transform Joint(Transform parent,string label,Vector3 p){var t=new GameObject(label).transform;t.SetParent(parent,false);t.localPosition=p;return t;}
- static bool Pale(string hex){var c=Look.Tone(hex);return c.r+c.g+c.b>1.6f;}
- /// <summary>Colore di un materiale del guardaroba per un dato aspetto.</summary>
- static string Dye(string id,Look l){
-  string top=Look.Tops[l.top],pants=Look.Bottoms[l.pants];
-  switch(id){
-   case "Skin":return Look.Skins[l.skin];case "Lip":return Look.Lips[l.skin];case "Hair":return Look.Shades[l.shade];case "Cloth":case "Lapel":return l.style>=Look.Police?"27325C":top;
-   case "Pants":return l.style>=Look.Police?"27325C":pants;case "Skirt":return pants;case "Shoe":return Look.Shoes[l.shoe];
-   case "Under":return l.style==10?top:l.style==7?"C8B08C":l.style==2&&Pale(top)?"26252B":"EFE8DE";
-   case "Hat":return Pale(top)?"EFE6D8":"3A3A40";case "Trim":return l.style==7?"6A4A34":l.hair==11&&Pale(top)?"6A5A4A":"26252B";case "Stripe":return Pale(top)?"26252B":"EFE8DE";case "Hi":return l.style==Look.Traffic?"C6F01E":"FF7A1C";
-   case "Eye":case "Shine":return "FFFFFF";case "Ink":return "1B191D";case "Sole":return "EFE8DE";case "Leather":return "7A4B2C";case "GoldTrim":return "E8AE36";case "Ember":return "FF6A2A";case "Steel1":return "9AA0A8";case "Navy":return "27325C";
-   case "Lens":return "15161C";case "Fur":return "E8D9B8";case "Hard":return "FFC21E";case "Reflex":return "E8ECE4";case "Stain":return "C9775A";case "Tatt":return "6A4A40";case "Vest":return "2A292E";case "Leaf1":return "B98545";case "Seam":return "C9C0B4";case "Rouge":return "C4434A";
-  }
-  return "292729";
- }
  public static Transform Piece(string key,Transform parent,Vector3 offset,Look l,float mirror=1){
   var source=Source(key);if(!source){Debug.LogError("Pezzo mancante: "+key);return null;}
   var holder=Joint(parent,key,offset);holder.localScale=new Vector3(mirror,1,1);
   var t=Instantiate(source,holder,false);t.gameObject.layer=1;var r=t.GetComponent<Renderer>();var list=r.sharedMaterials;
-  for(int i=0;i<list.Length;i++)list[i]=Paint(Dye(list[i].name.Split('.')[0],l));r.sharedMaterials=list;return holder;
+  for(int i=0;i<list.Length;i++){string id=list[i].name.Split('.')[0];list[i]=Paint(Outfit.Dye(id,l),id is "Skin" or "Cloth" or "Collar" or "Pants" or "Skirt" or "Hat" or "Hair" or "Palm" or "Apron",Outfit.Print(id,l),Outfit.Second(l));}r.sharedMaterials=list;return holder;
  }
- static readonly string[] caps={"Beanie","Cap","Crop","LongHair","Bun","Curly","Balding","Fedora","Mohawk","Ponytail","TopHat","FlatCap","HardHat","Headphones","Bucket","HoodUp","CookCap","Thinning","Bob","Waves","Afro","Braid","PoliceCap"};
- static readonly string[][] wear={new[]{"Torso","Hood"},new[]{"Torso"},new[]{"Base","Suit","Tie"},new[]{"Base","Apron"},new[]{"Torso","Skirt"},new[]{"Torso","Hood","Skirt"},new[]{"Torso","Shirt"},new[]{"Base","Jacket"},new[]{"Torso","Track"},new[]{"TorsoSlim","Hood","Puffer"},new[]{"BaseSkin"},new[]{"TorsoSlim","HiVis"},new[]{"Base","Waistcoat"},new[]{"Base","OpenShirt"},new[]{"SkinTorso","Dress"},new[]{"Torso","Uniform"},new[]{"TorsoSlim","HiVis"},new[]{"TorsoSlim","Uniform","Tactical"}};
- static readonly string[] sleeve={"Upper","Upper","Upper","UpperShort","Upper","Upper","Upper","Upper","Upper","Upper","UpperSkin","UpperShort","UpperWhite","UpperShort","UpperSkin","UpperShort","UpperShort","UpperShort"},
-  wrist={"Fore","Fore","ForeSuit","ForeBare","Fore","Fore","Fore","Fore","Fore","Fore","ForeBare","ForeGlove","ForeWhite","ForeBare","ForeBare","ForeBare","ForeBare","ForeBare"};
  /// <summary>Ossatura completa: la usano i passanti e il cliente seduto al banco.</summary>
- public sealed class Rig {public Transform body,spine,head,mouth,lids,eyes;public readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],feet=new Transform[2],brows=new Transform[2];}
+ public sealed class Rig {public Transform body,spine,head,mouth,lids,eyes;public readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],feet=new Transform[2],brows=new Transform[2];public readonly List<GameObject> upright=new List<GameObject>(),laps=new List<GameObject>();}
  public static Rig Assemble(Transform root,Look l){
-  var g=new Rig();g.body=Joint(root,"Corpo",Vector3.zero);g.spine=Joint(g.body,"Busto",Vector3.up*Hip);var low=Vector3.down*Hip;
-  void Put(string key,Transform parent,Vector3 offset,float mirror=1)=>Piece(key,parent,offset,l,mirror);
-  foreach(var k in wear[l.style])Put(k,g.spine,low);
-  if(l.extra==4&&l.style!=9)Put("Chain",g.spine,low);if(l.extra==3)Put(l.style==2||l.style==7||l.style==9||l.style==11||l.style==13?"BagOut":"Bag",g.spine,low);if((l.top+l.pants+l.skin)%6==0&&l.sex==0&&l.style==1)Put("Belly",g.spine,low);
-  var pivot=Vector3.up*Neck;g.head=Joint(g.spine,"Collo",pivot-Vector3.up*Hip);bool girl=l.sex==1;
-  Put("Face",g.head,-pivot);Put(caps[l.hair],g.head,-pivot);
-  if(l.extra==1)Put("Glasses",g.head,-pivot);if(l.extra==2)Put("Shades",g.head,-pivot);if(l.extra==5)Put("Cigar",g.head,-pivot);
-  if(!girl&&l.face==1)Put("Moustache",g.head,-pivot);if(!girl&&l.face==2)Put("Beard",g.head,-pivot);
-  if(girl){Put("Lashes",g.head,-pivot);if((l.skin+l.shade+l.top)%2==0&&l.hair!=Look.Badge)Put("Hoops",g.head,-pivot);}
-  Transform Feature(string key,Vector3 p){var t=Joint(g.head,key+" perno",p-pivot);Put(key,t,-p);return t;}
-  g.eyes=Feature("Pupils",Eyes);g.lids=Piece("Blink",g.head,-pivot,l);g.lids.gameObject.SetActive(false);
-  g.mouth=girl?Feature("LipsF",Lip):l.face==2?Joint(g.head,"Bocca",Lip-pivot):Feature("Mouth",Lip);
-  for(int i=0;i<2;i++){
-   int side=i*2-1;g.brows[i]=Feature("Brow"+side,new Vector3(-side*.089f,Brow,.21f));if(girl){g.brows[i].localScale=new Vector3(.92f,.6f,1);g.brows[i].localPosition+=Vector3.up*.012f;}
-   g.hips[i]=Joint(g.body,"Anca",new Vector3(side*Leg,Hip,0));Put("Thigh",g.hips[i],low,side);g.knees[i]=Joint(g.hips[i],"Ginocchio",Vector3.up*(Knee-Hip));Put("Shin",g.knees[i],Vector3.down*Knee,side);g.feet[i]=Joint(g.knees[i],"Caviglia",Vector3.up*(Ankle-Knee));Put("Foot",g.feet[i],Vector3.down*Ankle,side);
-   g.arms[i]=Joint(g.spine,"Spalla",new Vector3(Shoulder.x*side,Shoulder.y-Hip,0));Put(sleeve[l.style],g.arms[i],Vector3.down*Shoulder.y,side);
-   g.elbows[i]=Joint(g.arms[i],"Gomito",Vector3.up*(Elbow-Shoulder.y));Put(wrist[l.style],g.elbows[i],Vector3.down*Elbow,-side);
-   if(l.style==8){Put("ArmStripe",g.arms[i],Vector3.down*Shoulder.y,side);Put("ForeStripe",g.elbows[i],Vector3.down*Elbow,-side);Put("ThighStripe",g.hips[i],low,side);Put("ShinStripe",g.knees[i],Vector3.down*Knee,side);}
-   if(l.style==10&&l.sex==0&&l.top%2==1)Put("Tattoo",g.arms[i],Vector3.down*Shoulder.y,side);if(l.style>=Look.Police)Put("Patch",g.arms[i],Vector3.down*Shoulder.y,side);
+  var g=new Rig();g.body=Joint(root,"Corpo",Vector3.zero);g.spine=Joint(g.body,"Busto",Vector3.up*Hip);var pivot=Vector3.up*Neck;g.head=Joint(g.spine,"Collo",pivot-Vector3.up*Hip);
+  for(int i=0;i<2;i++){int side=i*2-1;
+   g.hips[i]=Joint(g.body,"Anca",new Vector3(side*Leg,Hip,0));g.knees[i]=Joint(g.hips[i],"Ginocchio",Vector3.up*(Knee-Hip));g.feet[i]=Joint(g.knees[i],"Caviglia",Vector3.up*(Ankle-Knee));
+   g.arms[i]=Joint(g.spine,"Spalla",new Vector3(Shoulder.x*side,Shoulder.y-Hip,0));g.elbows[i]=Joint(g.arms[i],"Gomito",Vector3.up*(Elbow-Shoulder.y));}
+  foreach(var b in Outfit.Kit(l)){
+   Transform at;Vector3 off;int k=b.joint[b.joint.Length-1]=='1'?1:0;
+   switch(b.joint){case "body":at=g.body;off=Vector3.zero;break;case "spine":at=g.spine;off=Vector3.down*Hip;break;case "head":at=g.head;off=-pivot;break;
+    case "arm0":case "arm1":at=g.arms[k];off=Vector3.down*Shoulder.y;break;case "elbow0":case "elbow1":at=g.elbows[k];off=Vector3.down*Elbow;break;case "hip0":case "hip1":at=g.hips[k];off=Vector3.down*Hip;break;case "knee0":case "knee1":at=g.knees[k];off=Vector3.down*Knee;break;default:at=g.feet[k];off=Vector3.down*Ankle;break;}
+   var piece=Piece(b.key,at,off,l,b.mirror);if(!piece)continue;if(b.wide!=1)piece.localScale=new Vector3(b.mirror*b.wide,1,b.wide);if(b.when==0)continue;if(b.when==1)g.upright.Add(piece.gameObject);else{g.laps.Add(piece.gameObject);piece.gameObject.SetActive(false);}
   }
-  return g;
+  Transform Feature(string label,string key,Vector3 p,float mirror=1){var t=Joint(g.head,label,p-pivot);if(key!=null)Piece(key,t,new Vector3(-p.x*0,-p.y,-p.z),l,mirror);return t;}
+  g.eyes=Feature("Pupille","Pupils",Eyes);g.lids=Piece("Blink",g.head,-pivot,l);g.lids.gameObject.SetActive(false);g.mouth=Feature("Bocca",null,Lip);
+  bool show=Outfit.Brows(l);for(int i=0;i<2;i++){int side=i*2-1;var p=new Vector3(-side*.057f,Brow,.13f);g.brows[i]=Joint(g.head,"Sopracciglio",p-pivot);var q=Piece("Brow",g.brows[i],new Vector3(side*.057f,-Brow,-.13f),l,-side);if(q){if(l.sex==1)q.localScale=new Vector3(-side,.985f,1);q.gameObject.SetActive(show);}}
+  Proportion(g,l);return g;
  }
+ /// <summary>Statura e stazza: la testa segue solo in parte, così ognuno resta caricatura.</summary>
+ static Vector2 Proportion(Rig g,Look l){
+  float tall=Look.Heights[l.size],wide=Look.Widths[l.girth]*(l.sex==1?.96f:1);g.body.localScale=new Vector3(wide,tall,Mathf.Lerp(wide,1,.25f));
+  var h=Outfit.Head(l.skull);float near=Mathf.Lerp(wide,1,.45f);g.head.localScale=new Vector3(h.x*near/wide,h.y/Mathf.Lerp(tall,1,.4f)*1f,h.z*near/Mathf.Lerp(wide,1,.25f));return new Vector2(wide,tall);
+ }
+ GameObject[] upright={},laps={};bool sat;float tall=1;
  public void Build(Look l,string livery=""){
   look=l;uniform=livery;if(body)Destroy(body.gameObject);var g=Assemble(transform,l);
   body=g.body;spine=g.spine;head=g.head;mouth=g.mouth;lids=g.lids;for(int i=0;i<2;i++){arms[i]=g.arms[i];elbows[i]=g.elbows[i];hips[i]=g.hips[i];knees[i]=g.knees[i];feet[i]=g.feet[i];brows[i]=g.brows[i];}
-  // corporature diverse dalla stessa base
-  float girth=(l.sex==1?.9f:.95f)+(l.top*7+l.skin*3+l.shade)%5*.028f,tall=(l.sex==1?.93f:.97f)+(l.skin*5+l.hair*3+l.pants)%6*.018f;body.localScale=new Vector3(girth,tall,girth);head.localScale=new Vector3(1/girth,1/tall,1/girth);move.seed=UnityEngine.Random.value*90;move.Reset(transform.eulerAngles.y,UnityEngine.Random.value);
-  // gonne, vestiti e grembiuli: passo più corto, così le gambe non bucano la stoffa
-  move.shorten=l.style==3||l.style==4||l.style==5||l.style==Look.Dress?.62f:1;
+  upright=g.upright.ToArray();laps=g.laps.ToArray();sat=false;tall=Look.Heights[l.size];full=body.localScale;
+  move.walkStyle=Mathf.Clamp(l.walk,0,Motion.Walks-1);move.tall=tall;move.seed=UnityEngine.Random.value*90;move.Reset(transform.eulerAngles.y,UnityEngine.Random.value);
+  // cappotti, gonne e grembiuli: passo più corto, così le gambe non bucano la stoffa
+  move.shorten=l.style is 7 or Look.Long or Look.Dress?.66f:l.style is 3 or 4 or 5?.74f:1;
+ }
+ Vector3 full=Vector3.one;
+ /// <summary>Seduti o accovacciati la falda si apre e segue le cosce; le misure tornano medie perché mani e sedili combacino.</summary>
+ void Drape(){
+  bool seat=pose is Motion.Pose.Sit or Motion.Pose.Stool or Motion.Pose.Lie or Motion.Pose.Lounge or Motion.Pose.Skate or Motion.Pose.Ride or Motion.Pose.Wheel or Motion.Pose.Drive,open=seat||low;
+  if(open!=sat){sat=open;foreach(var o in upright)if(o)o.SetActive(!open);foreach(var o in laps)if(o)o.SetActive(open);}
+  body.localScale=seat?Vector3.Lerp(full,Vector3.one,.7f):full;
  }
  GameObject held;
  /// <summary>Oggetto nella mano destra; null lo toglie.</summary>
@@ -98,8 +107,9 @@ public class Puppet:MonoBehaviour {
  public void Reveal(bool on){if(body&&body.gameObject.activeSelf!=on)body.gameObject.SetActive(on);}
  void Update(){
   if(!body)return;
+  if(!mine){bool close=(transform.position+Vector3.up*(pose==Motion.Pose.Stool?1.55f:1.45f)-Lens).sqrMagnitude<Bubble;if(close!=shy){shy=close;Reveal(!close);}if(shy)return;}
   float dt=Time.deltaTime;if(dt<=0)return;move.Step(dt,transform.eulerAngles.y,Time.time);
-  body.localPosition=move.at;body.localRotation=move.body;spine.localRotation=move.spine;head.localRotation=move.head;
+  Drape();body.localPosition=move.at;body.localRotation=move.body;spine.localRotation=move.spine;head.localRotation=move.head;
   for(int i=0;i<2;i++){arms[i].localRotation=move.arm[i];elbows[i].localRotation=move.elbow[i];hips[i].localRotation=move.hip[i];knees[i].localRotation=move.knee[i];if(feet[i])feet[i].localRotation=move.foot[i];}
   // ciò che si beve resta dritto, si inclina solo alla bocca
   if(held&&!phoning)held.transform.rotation=Quaternion.Slerp(Quaternion.Euler(0,transform.eulerAngles.y,0),transform.rotation*Quaternion.Euler(-38,0,0),eating);

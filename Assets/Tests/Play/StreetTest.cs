@@ -7,6 +7,18 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using Hustle;
 public class StreetTest {
+ [Test] public void EveryLookHasItsPieces(){
+  var r=new System.Random(4);var all=new System.Collections.Generic.List<Look>();for(int i=0;i<400;i++)all.Add(Look.Any(r));
+  foreach(var w in new[]{"Croupier","Bodyguard","Manager","Palo","Polizia","Rosa","Gino","Bruni","Nives","Tano","Barone","Cameriera"})all.Add(Look.Role(w,r));
+  foreach(var w in new[]{"market","barber","farmacia","fashion","jewel","pawn","robi","lotto","pizzeria","osteria","laundry","gym","cars","depot","garage","cafe","fiera","club"})all.Add(Look.Clerk(w,r));
+  for(int s=0;s<Look.Styles.Length;s++)for(int h=0;h<Look.HairNames.Length;h++)all.Add(new Look{style=s,hair=h,neck=(s+h)%Look.Necks.Length,extra=h%Look.Extras.Length,face=h%Look.Faces.Length});
+  foreach(var l in all){Assert.AreEqual(l.Pack(),Look.Unpack(l.Pack()).Pack());foreach(var b in Outfit.Kit(l))Assert.IsTrue(Puppet.Source(b.key),b.key);}
+ }
+ [Test] public void ThePlayerAlwaysKeepsTheSameFace(){var r=new System.Random(9);for(int i=0;i<200;i++){var l=Look.Mine(r);Assert.AreEqual(0,l.nose+l.skull+l.lid+l.walk+l.size+l.girth);}}
+ [Test] public void LockGetsHarderAndDialIsFelt(){
+  for(int i=1;i<5;i++){Assert.Less(Cards.Arc(i),Cards.Arc(i-1));Assert.Greater(Cards.Pace(i),Cards.Pace(i-1));}Assert.Greater(Cards.Arc(4),12);
+  Assert.True(Town.LockHit(5,355,0));Assert.False(Town.LockHit(90,355,0));Assert.AreEqual(1,Town.Feel(12,12),.001f);Assert.Greater(Town.Feel(39,1),.7f);Assert.AreEqual(0,Town.Feel(0,20),.001f);
+ }
  [Test] public void CarsPushYouOut(){
   var v=Traffic.Slip(new Vector3(.5f,0,.2f),1.2f,2.3f);Assert.AreEqual(.7f,v.x,.001f);Assert.AreEqual(0,v.z);v=Traffic.Slip(new Vector3(0,0,-2.2f),1.2f,2.3f);Assert.AreEqual(-.1f,v.z,.001f);Assert.AreEqual(0,Traffic.Slip(new Vector3(1.3f,0,0),1.2f,2.3f).sqrMagnitude);
  }
