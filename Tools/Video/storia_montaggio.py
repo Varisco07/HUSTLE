@@ -17,7 +17,7 @@ FORTI = dict(cardboard=GIALLO, box=GIALLO, debt=ROSSO, uncle=VERDE, half=GIALLO,
              laundromat=(88, 224, 255), laundry=(88, 224, 255), nobody=GIALLO, friends=VERDE, tables=GIALLO, door=GIALLO, cops=(110, 160, 255), hide=GIALLO, everything=ROSSO, robbed=ROSSO, jewelry=(88, 224, 255), judge=GIALLO, one=ROSSO, smiled=GIALLO, mouth=ROSSO, baron=ROSSO, three=ROSSO, red=ROSSO, shuffling=GIALLO, hustle=GIALLO, pc=VERDE, play=GIALLO)
 # scritte grandi: (scena, ritardo, testo, colore, altezza, corpo, dal, al)
 GRANDI = [('debito', .0, '-$29,380', ROSSO, 330, 150), ('rate', .55, '$40', VERDE, 330, 190), ('rate2', .55, '$11,000', ROSSO, 330, 200), ('coppe', .95, 'EMPTY!', ROSSO, 330, 170), ('bucato', .75, '-$900', ROSSO, 330, 150), ('retro', .7, '+$$$', VERDE, 330, 170),
-          ('colpo', 1.7, 'WANTED', ROSSO, 330, 160), ('undici', .1, None, VERDE, 330, 170), ('fine', 1.05, None, VERDE, 330, 10)]
+          ('colpo', 1.7, 'WANTED', ROSSO, 330, 160), ('undici', .1, None, VERDE, 215, 150), ('fine', 1.05, None, VERDE, 330, 10)]
 
 
 def parole():
