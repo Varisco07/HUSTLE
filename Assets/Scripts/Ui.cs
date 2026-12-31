@@ -14,7 +14,7 @@ public static class Ui {
  public static bool Loud;
  /// <summary>Grandezza dell'interfaccia scelta nelle impostazioni.</summary>
  public static readonly float[] Sizes={.9f,1,1.12f,1.25f};public static int Size{get=>Mathf.Clamp(PlayerPrefs.GetInt("testo",1),0,3);set=>PlayerPrefs.SetInt("testo",value);}
- public static float Begin(bool plain=false){Loud=plain;
+ public static float Begin(bool plain=false){Loud=plain;Sharp=plain?11:Square;
   if(type==null){regular=Resources.Load<Font>("Voce");bold=Resources.Load<Font>("VoceForte");title=Resources.Load<Font>("Locandina");type=new GUIStyle(GUI.skin.label){padding=new RectOffset(),wordWrap=false,clipping=TextClipping.Overflow};}
   Scale=Mathf.Min(Screen.height/900f,Screen.width/1360f)*(plain?1:Sizes[Size]);GUI.matrix=Matrix4x4.Scale(Vector3.one*Scale);W=Screen.width/Scale;H=Screen.height/Scale;return Scale;
  }
