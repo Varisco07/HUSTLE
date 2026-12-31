@@ -97,7 +97,7 @@ public partial class Town {
  struct Ware1 {public string icon,name,text,own;public int price;public bool can,common;public System.Action buy;}
  /// <summary>Tutti i banconi della città sono questa finestra: immagini grandi in griglia, un tasto solo per ognuna.</summary>
  void Counter1(string title,string sub,List<Ware1> list,string extra=null,bool extraOn=false,System.Action more=null){
-  int n=list.Count,cols=n<=3?Mathf.Max(2,n):n<=6?3:4,rows=(n+cols-1)/cols;const float cw=212,ch=252;float w=cols*(cw+12)+56,h=112+rows*(ch+12)+(extra!=null?62:16);Window(title,sub,w,h);
+  int n=list.Count,cols=n<=4?Mathf.Max(2,n):n<=6?3:4,rows=(n+cols-1)/cols;const float cw=212,ch=252;float w=cols*(cw+12)+56,h=112+rows*(ch+12)+(extra!=null?62:16);Window(title,sub,w,h);
   for(int i=0;i<n;i++){var g=list[i];float x=px+34+i%cols*(cw+12),y=py+i/cols*(ch+12);bool over=Ui.Hover(x,y,cw,ch);Ui.Panel(x,y,cw,ch,new Color(1,.95f,.86f,over?.1f:.055f),14);float z=over&&g.own==null?6:0;Ui.Picture(x+36-z,y+10-z,cw-72+2*z,112+2*z,g.icon,g.own!=null||g.can||g.price==0?1:.45f);
    Ui.Text(x,y+126,g.name,17,Ui.Ivory,true,TextAnchor.MiddleCenter,cw,false);Ui.Block(x+14,y+153,g.text,14,Ui.Soft,cw-28,false,true);if(g.own!=null)Ui.Text(x,y+ch-42,g.own,16,Ui.Mint,true,TextAnchor.MiddleCenter,cw,false);else if(Ui.Button(x+14,y+ch-48,cw-28,38,g.price>0?Ui.Money(g.price):"Scegli",g.can&&(g.common?sim.Bank:sim.Cash)>=g.price,Ui.Gold,17))g.buy();}
   if(extra!=null&&Ui.Button(px+34,py+rows*(ch+12)+4,w-68,42,extra,extraOn,Ui.Loss,16))more();

@@ -46,7 +46,8 @@ public partial class Town {
   if(player.Down)Screens.Curtain2(downText,downTip);
   // i camerini e il barbiere tengono il loro aspetto da locandina, con l'omino in vista e le miniature
   if(panel!=null&&Fitting){Ui.Begin(true);Page();Ui.Begin();if(panel!=null)AlertHud();return;}
-  if(panel!=null){var flat=GUI.matrix;Page();GUI.matrix=flat;}
+  // banconi e finestre: cornice, strisce e titolo da locandina come i camerini; la grandezza scelta resta valida
+  if(panel!=null){var flat=GUI.matrix;Ui.Loud=true;Ui.Sharp=11;Page();Ui.Loud=false;Ui.Sharp=Ui.Square;GUI.matrix=flat;}
   phone.Draw(sim,Send);
   if(!table)HeistHud();
   if(finaleAge>0&&finaleAge<22){Screens.Finale(sim,finaleAge);return;}

@@ -8,6 +8,7 @@
 - Prima ora | Sim.Novelty: nei primi quattro giorni, se per cinque ore di gioco non succede niente, succede qualcosa.
 - Interfaccia | Avvisi.cs: una striscia sola, uno alla volta. Ui.Loud: caratteri da locandina solo in menu e storia. Counter1: tutti i negozi uguali, a griglia. Ui.Sizes: quattro grandezze dalle impostazioni. Barra oggetti e sospetto compaiono quando servono, i tasti solo i primi due giorni.
 - Camerini | Eleganza, barbiere e creazione del personaggio tengono l'aspetto da locandina (preferito dall'autore): omino in vista, miniature. Non semplificarli.
+- Negozi | Griglia con immagini grandi dentro la cornice da locandina: scelta dell'autore. Telefono e schermo di gioco restano sobri.
 - Ritmo | Simulazione: 16 storie finite su 16, mediana 652 minuti.
 - **Da provare in Unity:** tutto ciò che è elencato sopra compila ed è provato nelle regole, ma non è mai stato visto in movimento.
 
