@@ -103,7 +103,7 @@ public partial class Town:MonoBehaviour {
   people.Clear();people.Add(player.transform.position);foreach(var w in crowd.people)if(w.body.gameObject.activeSelf&&!w.clerk)people.Add(w.t.position);coop.Positions(people);
   city.Swing(sim,people,dt);weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);
   crowd.hurry=1+weather.rain*.35f;
-  Tidings(dt);Pins(dt);Errand(dt);Collector();Trail(dt);Happen(dt);Foes(dt);Mood(dt);Routes(dt);Cargo();
+  Tidings(dt);Pins(dt);Errand(dt);Collector();Trail(dt);Explore(dt);Happen(dt);Foes(dt);Mood(dt);Routes(dt);Cargo();
   if(player.transform.position.y<-1.1f){Drowned();return;}
   player.pointing=map||phone.Open||lockShop!=null;Reel();
   if(player.paused)return;
@@ -159,6 +159,7 @@ public partial class Town:MonoBehaviour {
    string icon=p.id switch{"cave"=>"m_casa","alley"=>"m_bicchieri","royal"=>"m_dadi","depot"=>"m_cassa","cars"=>"m_auto","cafe"=>"m_tazza","pawn"=>"m_dollaro","market"=>"m_carrello","fashion"=>"m_maglia","jewel"=>"m_gemma","osteria"=>"m_bottiglia","lotto"=>"m_biglietto","robi"=>"m_lampada","farmacia"=>"m_croce","barber"=>"m_forbici","laundry"=>"m_lavatrice","garage"=>"m_chiave","pizzeria"=>"m_pizza","gym"=>"m_guantone","club"=>"m_luna","palace"=>"m_corona",_=>null};
    pins.Add(new Chart.Pin{at=new Vector3(p.x,0,p.z),icon=icon,rank=1,color=mine?(Color)new Color32(38,166,98,255):p.id=="royal"?(Color)new Color32(214,62,62,255):v!=null?(Color)new Color32(232,158,30,255):!sim.ShopOpen(p.id)?new Color(.45f,.45f,.52f):p.id=="alley"?(Color)new Color32(140,84,200,255):(Color)new Color32(66,122,214,255),label=p.title});
   }
+  foreach(var f in city.plan.finds)if(sim.Done("f_"+f.id)>0)pins.Add(new Chart.Pin{at=f.Pos,icon="m_lampada",rank=1,color=new Color32(214,105,42,255),label=Tale.Finds[f.id].name});
   foreach(var a in city.plan.acts)if(a.kind=="bus")pins.Add(new Chart.Pin{at=a.Pos,icon="m_autobus",rank=1,color=new Color32(40,160,180,255),label="Fermata del bus"});
   if(ride!=null&&!driving)pins.Add(new Chart.Pin{at=ride.root.position,icon=ride.model=="Scooter"?"m_scooter":ride.model=="Van"?"m_furgone":"m_auto",rank=2,color=new Color32(110,180,240,255),label="Il tuo mezzo"});
   if(job!=Job.None)pins.Add(new Chart.Pin{at=loaded?drop:pick,color=new Color32(96,214,232,255),label=loaded?"Consegna":"Ritiro",big=true});
@@ -171,7 +172,7 @@ public partial class Town:MonoBehaviour {
  void Belt(int i){
   var own=sim.Belt;if(i<0||i>=own.Count)return;string id=own[i];belt=i;beltAge=0;if(Sim.Food.Contains(id)){Eat(id);return;}
   switch(id){
-   case "cups":Present(id);if(sim.Has("cart")){target="alley";Tell("Carretto nel vicolo segnato sulla mappa");}else Tell("Avvicinati a un passante e proponi una mano: il cartone fa da banco");break;case "kit":Medikit();break;
+   case "cups":Present(id);Tell("Avvicinati a un passante e proponi una mano: il cartone fa da banco");break;case "kit":Medikit();break;
    case "loot":Present(id);target="pawn";Tell("Il banco dei pegni è segnato sulla mappa");break;case "skate":Board();break;case "key":if(sim.HasPhone){phone.Toggle();phone.App=4;player.busy=true;}break;default:Present(id);Tell(Screens.ItemName(id)+": serve per i colpi. Guarda i dettagli sul telefono");break;
   }
  }
@@ -270,10 +271,9 @@ public partial class Town:MonoBehaviour {
  float Ledge(Vector3 p,float floor)=>Physics.Raycast(p+Vector3.up*.35f,Vector3.down,out var hit,.8f,1,QueryTriggerInteraction.Ignore)&&hit.normal.y>.8f&&!hit.rigidbody&&!(hit.collider is CharacterController)&&!(hit.collider is CapsuleCollider)?hit.point.y:floor;
  // ---------------------------------------------------------------- proporre una mano per strada
  static readonly string[] nope={"No grazie, ci sono già cascato","Ho il gas acceso","Mia madre mi ha avvertito","Un'altra volta, forse","Con quelle mani? No","Sto al verde, amico"},sure={"E va bene, una sola","Facile, guarda e impara","Cinque minuti ce li ho","Tanto vinco io"};
- /// <summary>Senza carretto il banco si porta dalla gente: si guarda un passante e ci si propone.</summary>
+ /// <summary>Il banco si porta dalla gente: si guarda un passante e ci si propone.</summary>
  void Hawk(Vector3 p,Transform eye){
-  if(sim.Has("cart")||hot!=null||near!=null)return;
-  if(new Vector2(p.x,p.z+.2f).sqrMagnitude<6.5f){hotText="Rimetti in sesto il carretto  ·  "+Ui.Money(Sim.Price["cart"]);hot=()=>{if(sim.Cash<Sim.Price["cart"]){Tell("Ti mancano "+Ui.Money(Sim.Price["cart"]-sim.Cash)+": continua col cartone");return;}if(Send("buy cart")){Sound.Play("missione",.8f);life.Burst(new Vector3(0,1.2f,0),24,8);Tell("Il carretto è vostro: ora è la gente che viene da voi");}};return;}
+  if(Street.Fixed||hot!=null||near!=null)return;
   var w=crowd.Facing(p,eye.forward,2.5f);if(w==null)return;w.held=Time.time+.25f;
   hotText="Proponi una mano";hot=()=>Propose(w);
  }

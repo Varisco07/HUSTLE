@@ -80,7 +80,7 @@ public class SimTest {
   var s=Rich(900000);Assert.False(s.Execute("claim"));int guard=0;var seen=new HashSet<string>();
   while(s.Current!=null&&guard++<600){
    Assert.True(s.Current.Text.Length>40&&s.Current.Task.Length>5);seen.Add(s.Current.Title);
-   foreach(var c in new[]{"can","hand 5 0 0","win 1","buy phone","buy cart","buy coffee","drink","buy Van","order slot","load depot slot","unload garage","deal 20 0","hand 9 0 1","bribe","bribe"})s.Execute(c);
+   foreach(var c in new[]{"can","hand 5 0 0","win 1","buy phone","find Tram","find Faro","find Domino","buy coffee","drink","buy Van","order slot","load depot slot","unload garage","deal 20 0","hand 9 0 1","bribe","bribe"})s.Execute(c);
    foreach(var v in Venues.All){s.Execute("venue "+v.Id);s.Execute("back "+v.Id);foreach(var g in v.Room.Keys)s.Execute("fit "+v.Id+" "+g);}
    s.Execute("hire 0 "+(s.Has("palace")?"palace":"laundry"));if(s.Has("palace"))foreach(var d in Fate.Districts)s.Execute("turf "+d.Id);
    if(s.Cash<200000)s.Execute("win 900000");if(s.Raid!=null)s.Execute("raid pay");if(s.Brawl!="")s.Execute("bounce "+s.Brawl);
@@ -89,19 +89,18 @@ public class SimTest {
   Assert.Null(s.Current,"ferma a: "+s.Current?.Title);Assert.AreEqual(Tale.Missions.Length,seen.Count);Assert.False(s.Execute("claim"));
   var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Story,t.Story);
  }
- [Test] public void CardboardFirstThenTheCart(){
-  // sul cartone poca gente e puntate più basse; il carretto costa 500 e cambia tutto
-  var s=Rich(499);Assert.False(s.Execute("buy cart"));int few=s.Audience;Assert.LessOrEqual(few,3);int low=0,high=0;for(int i=0;i<60;i++)low+=s.Observe(Client.Attento,i).stake;
-  s.Execute("win 1");Assert.True(s.Execute("buy cart"));Assert.AreEqual(0,s.Cash);Assert.False(s.Execute("buy cart"));Assert.Greater(s.Audience,few);s.Execute("win 500");for(int i=0;i<60;i++)high+=s.Observe(Client.Attento,i).stake;Assert.Greater(high,low);
-  // un salvataggio vecchio senza locali riparte dal cartone; chi ha già un locale tiene il carretto
-  string Aged(Sim q,int story)=>q.Save().Replace(";ed=16","").Replace(";story=0",";story="+story);
-  var old=Rich(5000);old.Execute("hand 5 0 0");var t=new Sim(1);Assert.True(t.Load(Aged(old,6)));Assert.False(t.Has("cart"));Assert.AreEqual(Tale.CartStep,t.Story);
-  var boss=Rich(5000);boss.Execute("venue laundry");var u=new Sim(1);Assert.True(u.Load(Aged(boss,6)));Assert.True(u.Has("cart"));Assert.AreEqual(7,u.Story);var again=new Sim(1);Assert.True(again.Load(u.Save()));Assert.AreEqual(7,again.Story);Assert.True(again.Has("cart"));
-  Assert.AreEqual("Il carretto dello zio",Tale.Missions[Tale.CartStep].Title);
+ [Test] public void AlwaysOutAndAboutAndTheOldCartIsRefunded(){
+  // niente bancarella: gente e puntate crescono con le mani vinte
+  var s=Rich(900);Assert.False(s.Execute("buy cart"));int few=s.Audience;Assert.AreEqual(Punters.Street,s.Cap);int low=0,high=0;for(int i=0;i<60;i++)low+=s.Observe(Client.Attento,i).stake;
+  for(int i=0;i<60;i++)s.Execute("hand 5 0 0");Assert.AreEqual(Punters.Limit,s.Cap);Assert.Greater(s.Audience,few);for(int i=0;i<60;i++)high+=s.Observe(Client.Attento,i).stake;Assert.Greater(high,low);
+  var old=Rich(100);string saved=old.Save();int k=saved.IndexOf(";own=")+5;string had=saved.Substring(0,k)+(saved[k]==';'?"cart":"cart|")+saved.Substring(k);var t=new Sim(1);Assert.True(t.Load(had),had.Substring(0,200));Assert.AreEqual(600,t.Cash);Assert.False(t.Has("cart"));var u=new Sim(1);Assert.True(u.Load(t.Save()));Assert.AreEqual(600,u.Cash);
+  Assert.AreEqual("Chi gira, trova",Tale.Missions[Tale.CartStep].Title);
  }
+ [Test] public void PlacesAreFoundOnce(){var s=Rich(10);foreach(var f in Tale.Finds.Keys){int c=s.Cash;Assert.True(s.Execute("find "+f));Assert.AreEqual(c+15,s.Cash);Assert.False(s.Execute("find "+f));}Assert.False(s.Execute("find Luna"));Assert.AreEqual(14,s.Done("find"));}
+
  [Test] public void ThreeCupsStayCheap(){
   // cliente e curiosi stanno sotto lo stesso tetto: si vince ciò che c'è sul tavolo, né più né meno
-  var r=new Random(8);foreach(bool cart in new[]{false,true}){var s=Rich(5000);if(cart)s.Execute("buy cart");Assert.AreEqual(cart?30:15,s.Cap);for(int i=0;i<60;i++)s.Execute("hand 5 0 0");
+  var r=new Random(8);foreach(bool known in new[]{false,true}){var s=Rich(5000);if(known)for(int q=0;q<60;q++)s.Execute("hand 1 0 0");Assert.AreEqual(known?30:15,s.Cap);for(int i=0;i<60;i++)s.Execute("hand 5 0 0");
    foreach(Client c in Enum.GetValues(typeof(Client)))for(int i=0;i<80;i++){int main=s.Observe(c,i).stake;Assert.That(main,Is.InRange(2,s.Cap));var p=new Punters(r);for(int k=0;k<12;k++)p.Join(s.Cap-main,8);Assert.LessOrEqual(main+p.Total,s.Cap);Assert.AreEqual(p.Total,p.Settle(0,1,false));Assert.AreEqual(-p.Total,p.Settle(1,1,false));}
    int cash=s.Cash;s.Execute("hand 325 0 0");Assert.AreEqual(cash+s.Cap,s.Cash);}
   Assert.False(Guard.Allow("hand 325 0 0"));

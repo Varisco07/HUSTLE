@@ -21,3 +21,6 @@ Tavolino, lavanderia (solo slot), officina (blackjack), pizzeria (baccarat), pal
 
 ## 0.19
 Lo zio Ottavio è nascosto in piena vista: guida il furgone dei gelati. Otto biglietti portano a lui e al registro dei debiti. Alla fine si sceglie che banco essere: il nuovo Barone, il falò dei debiti, la sedia per lo zio (solo col registro). Ogni scelta fa voler bene o temere, e la città si comporta di conseguenza.
+
+## 0.22
+Il banco non si compra e non sta fermo: si va sempre in giro dalla gente. La città premia chi esplora con luoghi unici, mai ripetuti.

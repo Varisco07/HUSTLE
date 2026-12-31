@@ -44,7 +44,7 @@ public class StreetTest {
    // prima il cartone: un passante accetta, si gioca dove si è, poi torna per la sua strada
    {var cw=s.town.crowd.people.Find(w=>!w.clerk&&!w.inside&&w.body.uniform=="");Assert.NotNull(cw);s.player.Teleport(new Vector3(0,.3f,-20),0);cw.t.position=new Vector3(.4f,0,-18.4f);yield return null;Assert.True(s.Pitch(cw),"cartone");Assert.True(s.Pitched);Assert.False(cw.body.gameObject.activeSelf);
     c=default;s.player.Read=()=>c;yield return new WaitForSeconds(2);Assert.AreEqual(Phase.PlaceBet,s.game.State);c=new Controls{escape=true};yield return null;c=default;yield return null;Assert.False(s.Pitched);Assert.True(cw.body.gameObject.activeSelf);yield return new WaitForSeconds(1.5f);
-    s.town.Send("win 500");Assert.True(s.town.Send("buy cart"));s.player.Teleport(new Vector3(0,.3f,-4),0);yield return new WaitForSeconds(1);Assert.AreEqual(0,s.Desk.z,.01f);}
+    s.town.Send("win 500");Street.Fixed=true;s.player.Teleport(new Vector3(0,.3f,-4),0);yield return new WaitForSeconds(1);Assert.AreEqual(0,s.Desk.z,.01f);}
    int reads=0;s.player.Read=()=>{reads++;return c;};s.player.transform.rotation=Quaternion.identity;c.move=Vector2.up;yield return null;yield return null;
    yield return new WaitForSeconds(1.2f);
    c=default;yield return null;

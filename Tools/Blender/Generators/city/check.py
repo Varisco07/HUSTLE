@@ -109,6 +109,11 @@ for a in d['acts']:
     if not any((x + i, z + j) in seen and m.hypot(i, j) * q < a['reach'] - .1 for i in range(-k, k + 1) for j in range(-k, k + 1)):
         bad += 1
         print('IRRAGGIUNGIBILE', a)
+for f in d['finds']:   # ogni luogo da scoprire si raggiunge a piedi
+    k = int(f['reach'] / q); x, z = round(f['x'] / q), round(f['z'] / q)
+    if not any((x + i, z + j) in seen and m.hypot(i, j) * q < f['reach'] - 1 for i in range(-k, k + 1) for j in range(-k, k + 1)):
+        bad += 1
+        print('LUOGO CHIUSO', f)
 for c in d['cans']:
     x, z = round(c['x'] / q), round(c['z'] / q)
     if not any((x + i, z + j) in seen for i in range(-3, 4) for j in range(-3, 4)):

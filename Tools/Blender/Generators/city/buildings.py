@@ -614,9 +614,13 @@ def casino_royal():
             M.lathe((x, q, 1.6), [(2.4, 0), (2.42, .14), (2.4, .2)], gold, 28)
         M.tube([(x + 2.75 * m.cos(i * TAU / 24), 11.55, 1.6 + 2.75 * m.sin(i * TAU / 24)) for i in range(25)], .05, 'NeonPink', 6)
     # insegna a bandiera
-    M.box((-w / 2 + 6.4, 11.4, -.7), (1.5, 5, .45), 'Black', .15)
+    # insegna a bandiera: due bracci di ferro la tengono alla torre, si legge da entrambi i lati
+    sx = -w / 2 + 6.0
+    M.box((sx, 11.4, 1.0), (1.5, 5, .45), 'Black', .15)
     for i, c in enumerate('CASINO'):
-        M.text(c, (-w / 2 + 6.4, 13.35 - i * .78, -.97), .78, 'NeonCyan', .08)
+        M.text(c, (sx, 13.35 - i * .78, .73), .78, 'NeonCyan', .08); M.text(c, (sx, 13.35 - i * .78, 1.27), .78, 'NeonCyan', .08, yaw=180)
+    for y in (9.8, 12.9):
+        M.cyl((-w / 2 + 3.6, y, 1.25), (sx, y, 1.05), .09, 'Iron', n=10); M.tube([(-w / 2 + 4.3, y - .9, 1.25), (sx - .5, y - .06, 1.06)], .05, 'Iron', 7)
     return M
 
 

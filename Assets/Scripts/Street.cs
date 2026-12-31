@@ -28,15 +28,16 @@ public partial class Street:MonoBehaviour {
  Vector3 offset;
  bool lifted;
  // ---------------------------------------------------------------- il cartone: il banco va dalla gente
- bool Cart=>!town||town.sim.Has("cart");
+ bool Cart=>!town||Fixed;/// <summary>Solo per le prove automatiche: monta il banco nel vicolo.</summary>
+ public static bool Fixed;
  public bool Pitched{get;private set;}
  GameObject carton,tarp;bool covered;Look? guise;Crowd.Walker mark;Vector3 intro;Quaternion introLook;
- /// <summary>Finché il carretto non è riscattato resta sotto un telo e i bicchieri viaggiano in tasca.</summary>
+ /// <summary>Il banco fisso non fa parte del gioco: resta nascosto, si lavora sempre in giro col cartone.</summary>
  void Cover(bool on){
   if(on==covered)return;covered=on;GetComponent<MeshRenderer>().enabled=!on;foreach(var c in GetComponents<Collider>())c.enabled=!on;foreach(var c in cups)c.gameObject.SetActive(!on);signs="";desks=-1;
   for(int k=0;k<4;k++){if(stalls[k])Destroy(stalls[k]);if(extra[k])Destroy(extra[k]);stalls[k]=extra[k]=null;}
   if(!on){if(tarp)Destroy(tarp);return;}
-  tarp=town.city.Spawn("CarrettoTelo",null,Vector3.zero,0);var b=tarp.AddComponent<BoxCollider>();b.center=new Vector3(0,.5f,0);b.size=new Vector3(1.9f,1,1.25f);
+  // niente bancarella: il vicolo resta libero, i bicchieri viaggiano in tasca
  }
  void Shift(Vector3 to){var move=to-Desk;Desk=to;stake.position+=move;for(int i=0;i<3;i++){slots[i]=i;cups[i].position=Seat(i);}}
  static readonly Collider[] around=new Collider[24];
@@ -55,7 +56,7 @@ public partial class Street:MonoBehaviour {
   carton=town.city.Spawn("Cartone",null,Desk,0);foreach(var c in cups)c.gameObject.SetActive(true);
   player.Teleport(Desk+new Vector3(0,.05f,-1.1f),0);home=player.transform.position+Vector3.up*1.65f;look=Quaternion.identity;
   NewHand();Dress((Outfit)(((int)outfit+1)%4));milo.position=w.t.position;milo.rotation=w.t.rotation;milo.gameObject.SetActive(true);town.crowd.Lend(w);
-  age=0;player.seated=true;game.Enter();Play(5);town.crowd.Gather(Desk,Mathf.Min(3,town.sim.Audience));return true;
+  age=0;player.seated=true;game.Enter();Play(5);town.crowd.Gather(Desk,Mathf.Min(6,town.sim.Audience));return true;
  }
  void Fold(){
   if(!Pitched)return;Pitched=false;guise=null;if(carton)Destroy(carton);foreach(var c in cups)c.gameObject.SetActive(false);if(mark!=null)town.crowd.Return(mark,milo.position);mark=null;milo.gameObject.SetActive(false);

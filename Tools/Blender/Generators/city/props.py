@@ -1379,11 +1379,6 @@ def Pole():
         M.box((0, y, 0), (1.9, .1, .1), 'WoodDark', .015)
         for x in (-.8, -.3, .3, .8):
             M.lathe((x, y + .05, 0), [(.03, 0), (.05, .06), (.03, .1), (.045, .14)], 'TilesTeal', 8)
-    for y in (6.32, 6.78):
-        M.box((.24, y, 0), (.36, .05, .07), 'Iron', .01); M.tube([(.115 * m.cos(a), y, .115 * m.sin(a)) for a in np.linspace(0, TAU, 13)], .014, 'Iron', 5)
-    M.lathe((.58, 6.15, 0), [(.001, 0), (.17, .01), (.2, .05), (.2, .72), (.17, .78), (.001, .8)], 'Steel', 18)
-    for q in (-.08, .08):
-        M.lathe((.58 + q, 6.94, 0), [(.03, 0), (.045, .05), (.025, .1), (.035, .15), (.001, .16)], 'TilesTeal', 8); M.tube([(.58 + q, 7.08, 0), (.45 + q, 7.3, .02), (.3 + q * .3, 7.18, 0)], .008, 'Black', 4)
     M.solid((0, 1.5, 0), (.25, 3, .25))
     return M
 
@@ -4975,3 +4970,6 @@ def Splash():
         M.ball((x, .05, -.2 + r.uniform(-.5, .9)), (q, q * .7, q), 'Foam', 11, 7, .1, i)
     return M
 
+
+
+import wonders  # noqa: E402  luoghi da scoprire e cose dei cortili: si registrano da soli in ALL

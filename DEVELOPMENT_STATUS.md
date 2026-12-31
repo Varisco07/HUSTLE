@@ -1,3 +1,10 @@
+# HUSTLE 0.22 | Una città da scoprire
+- Luoghi | wonders.py: 14 luoghi unici (plan.WONDERS), uno solo per tipo. Layout.finds, Tale.Finds (nome e battuta), comando `find`, cartolina (Cards kind 4), segno sulla mappa, missioni e traguardi. check.py controlla che si raggiungano a piedi.
+- Cortili | Sette cose nuove (pollaio, grigliata, piscinetta, ping pong, auto sui mattoni, amaca, nani) usabili con E; dimezzati garage, baracche, stendini. Due copie dello stesso tipo stanno almeno a 26 metri.
+- Niente bancarella | Richiesta esplicita: si gioca sempre in giro col cartone. Sim.Cap (15-30) e Sim.Audience crescono con le mani vinte. Chi aveva comprato il carretto riceve 500 dollari al caricamento. Street.Fixed serve solo alle prove.
+- Correzioni | Insegna CASINO agganciata alla torre del Royal, via il trasformatore dai pali, motorini fuori dal semaforo, divano fuori dalla spider.
+- **Da provare in Unity:** fluidità coi luoghi nuovi, collisioni di labirinto e skatepark.
+
 # HUSTLE 0.21 | Mani in tasca, o in faccia
 - Vita | Vigor.cs (numeri puri) e Boxe.cs. Personale, non condivisa: PlayerPrefs `vita`. Barra piccola in basso (Screens.Life). Cibi, medikit (`mend`, fino a tre) e sonno curano.
 - Pugni | Sinistro colpisce, destro para, Ctrl schiva. Motion.Throw e Motion.Punch: carica, scatto, ritorno; piedi piantati, anca e busto ruotano. Mani Fore/Semi/Fist in folk.py. In prima persona Town.FistPose.

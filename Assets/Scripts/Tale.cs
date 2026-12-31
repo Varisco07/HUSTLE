@@ -19,6 +19,7 @@ public static class Tale {
   new Mission{Who=who,Title=title,Task=task,Place=place,Reward=reward,Need=need,Count=count,When=when,Text=task};
  static int Put(Sim s,string venue,params string[] goods)=>goods.Sum(g=>s.Number(Venues.Find(venue),g));
  public const string Rosa="Zia Rosa",Bruni="Ispettrice Bruni",Baron="Il Barone",Gino="Gino il Lesto",Nives="Nives",Tano="Tano il Puntuale";
+ /// <summary>La tappa in cui si impara a girare la città.</summary>
  public const int CartStep=5;public const string Uncle="Zio Ottavio";
  /// <summary>I biglietti dello zio, sparsi per la città. Letti tutti, dicono dov'è.</summary>
  public static readonly string[] Notes={
@@ -30,13 +31,20 @@ public static class Tale {
   "Del registro dei debiti esistono due copie. Una la tiene il Barone sotto il cuscino. L'altra tiene in fresco la panna.",
   "Da quassù si vede tutto: il Royal, la grotta e un furgone color crema che suona la stessa canzone tutto l'anno. Anche a gennaio. Nessuno si chiede mai perché.",
   "Quella notte al Royal non ho perso. Ho pagato, che è diverso. Ho comprato il tempo che ti serviva. Il resto te lo racconto davanti a un cono. Pistacchio, grazie."};
+ /// <summary>I luoghi da scoprire: ce n'è uno solo di ognuno, e nessuno è segnato finché non ci si arriva.</summary>
+ public static readonly Dictionary<string,(string name,string line)> Finds=new Dictionary<string,(string,string)>{
+  {"CinemaStella",("Cinema Stella","In cartellone dal 1971: «Lo zio che visse due volte».")},{"Insegne",("Cimitero delle insegne","Qui finiscono i casinò che hanno smesso di vincere.")},{"Bocciofila",("La bocciofila","Si gioca a soldi, ma nessuno lo ammette.")},
+  {"Serra",("La serra di Ada","I pomodori vengono benissimo. Il resto è meglio non chiedere.")},{"BarcaSecca",("La Rosa in secca","Il peschereccio dello zio. L'ha perso a carte, ma non l'hanno mai spostato.")},{"Skatepark",("Lo skatepark","«Salta o spostati». Un consiglio valido anche altrove.")},
+  {"Mongolfiera",("La mongolfiera","Costa meno di un taxi e arriva dove vuole lei.")},{"Domino",("Il cerchio del domino","Pietre alte tre metri. L'ultima è caduta, la partita no.")},{"Tram",("Tram 5","Il capolinea è diventato un bar. Il caffè passa ogni dieci minuti.")},
+  {"Aereo",("L'aereo nel prato","Il pilota sta bene. È sceso, ha chiesto un panino e non è più tornato.")},{"Giostra",("La giostra ferma","L'ultima canzone non è mai finita.")},{"Osservatorio",("L'osservatorio","Da qui si contano le stelle. E chi entra al Royal.")},
+  {"Labirinto",("Il labirinto","Tre clienti dello zio sono ancora dentro, pare.")},{"Faro",("Il faro","Fa luce sul porto e, volendo, sugli affari.")}};
  public static readonly Mission[] Missions={
   M(Rosa,"Dal fondo","Raccogli 5 lattine o sigarette in giro","",15,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),
   M(Rosa,"Mani veloci","Proponi 3 mani ai passanti: basta un cartone","",40,3,s=>s.Done("hand"),"Tre bicchieri e un dado: tuo zio ha cominciato così, su uno scatolone. Vai dalla gente e proponiti, qualcuno dirà di no. Mostra il dado, mescola, lasciali guardare. E ricorda: il banco sorride sempre."),
   M(Gino,"Il trucco","Vinci 4 mani in totale","",60,4,s=>s.Done("won"),"Ti ho visto lavorare, socio. Premi Q al momento giusto e il dado cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente."),
   M(Rosa,"Un filo col mondo","Riscatta il telefono dello zio al banco dei pegni","pawn",10,1,s=>Yes(s.HasPhone),"Il telefono di tuo zio è ancora al banco dei pegni. Venticinque dollari e torna in famiglia. Dentro ci sono i numeri di mezza città, e l'altra metà gli deve dei soldi."),
   M(Rosa,"Una notte asciutta","Dormi nella caverna","cave",40,1,s=>s.Done("slept"),"Torna a dormire quando fa buio. Chi lavora stanco si fa beccare. Col sonno si calma anche la voce che gira su di te."),
-  M(Gino,"Il carretto dello zio","Metti da parte $500 e rimetti in sesto il carretto nel vicolo","alley",40,1,s=>Yes(s.Has("cart")),"Socio, basta rincorrere la gente. Nel vicolo c'è il carretto di tuo zio sotto un telo: cinquecento dollari e torna nuovo. Con quello sono loro che vengono da te, e si portano gli amici."),
+  M(Gino,"Chi gira, trova","Scopri 3 luoghi curiosi in giro per la città","",60,3,s=>s.Done("find"),"Socio, i clienti migliori non passano da qui: sono in giro. E la città è piena di posti che nessuno guarda più. Un aereo in un prato, un tram senza rotaie. Trovane tre, col cartone sottobraccio. Più ti vedono, più puntano."),
   M(Rosa,"Panni puliti","Compra la lavanderia","laundry",100,1,s=>Yes(s.Has("laundry")),"La vecchia lavanderia sul Corso è in vendita. Davanti le vecchiette fanno il bucato, dietro… dietro c'è uno sgabuzzino. Tuo zio diceva che ogni impero comincia da uno sgabuzzino."),
   M(Bruni,"Occhi addosso","Compra un caffè al Luna e bevilo dalla barra","cafe",20,1,s=>s.Done("coffee"),"Sono l'ispettrice Bruni. In quel vicolo passa troppa gente contenta quando arriva e troppo poca quando se ne va. La tengo d'occhio. Si rilassi, beva un caffè. Io ne bevo sei."),
   M(Nives,"La porta sul retro","Apri il retro della lavanderia e mettici 2 slot","laundry",200,3,s=>Yes(s.Back(Venues.All[0]))+Math.Min(2,Put(s,"laundry","slot")),"Ciao, sono Nives. Facevo la croupier al Royal, finché il Barone ha deciso che sorridevo troppo ai clienti. Il tuo retro è minuscolo: due slot e una tenda. Ma le slot non dormono, non mangiano e non chiedono ferie."),
@@ -84,6 +92,7 @@ public static class Tale {
   X(Rosa,"Come un signore","Compra la Sprint GT","cars",1500,1,s=>Yes(s.Has("CarSport")),s=>s.Has("gym")),
   X(Rosa,"Posta dello zio","Trova gli 8 biglietti dello zio, sparsi per la città","",400,8,s=>s.Done("note"),s=>s.Done("note")>0||s.Day>2),
   X(Rosa,"Pistacchio","Parla col gelataio vicino alla ruota panoramica","",600,1,s=>s.Done("ledger"),s=>s.Done("note")>=8),
+  X(Nives,"Cartolina","Scopri tutti i 14 luoghi della città","",900,14,s=>s.Done("find"),s=>s.Done("find")>=3),
   X(Baron,"Tutto il tavolo","Controlla tutti e sei i quartieri","palace",60000,6,s=>s.Held3(),s=>s.Current==null)};
 }
 }
