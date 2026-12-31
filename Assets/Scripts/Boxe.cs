@@ -9,7 +9,7 @@ public partial class Town {
  readonly float[] fist={9,9};readonly int[] blow=new int[2];float raised;int combo,nextFist=1;float lastPunch=9,fistsUp=-1;bool guarding,landedHit;
  /// <summary>Quanto carica il colpo chi attacca: è il tempo per alzare la guardia.</summary>
  const float Charge=.33f,Wind=.05f;
- static readonly string[] insults={"Il dado era nella manica!","Mi hai preso per scemo?","Ridammi i soldi!","Adesso il trucco te lo faccio io!","Con me non funziona, baro!"},
+ static readonly string[] insults={"La pallina era nella manica!","Mi hai preso per scemo?","Ridammi i soldi!","Adesso il trucco te lo faccio io!","Con me non funziona, baro!"},
   beaten={"Va bene, va bene… hai vinto tu","Mamma che destro","Non è finita! Cioè, sì, è finita","Tieniti i soldi, tieniti tutto"},boast={"Così impari!","E salutami lo zio!","La prossima volta gioca pulito"};
  /// <summary>Qualcuno vuole fare a pugni nei paraggi.</summary>
  bool Fighting{get{foreach(var f in foes)if(!f.flee&&f.down<0)return true;return false;}}

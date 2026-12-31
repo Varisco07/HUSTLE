@@ -17,23 +17,6 @@ def disc(M, y, r, h, mat, edge, n=36, x=0, z=0):
 
 
 @prop
-def Bancomat():
-    """Sportello del conto comune: colonna verde con tettuccio, schermo acceso, tastiera e fessura."""
-    M = Mesh('Bancomat')
-    M.box((0, .06, 0), (1.0, .12, .8), 'StoneDark', .02); M.box((0, 1.05, .06), (.82, 1.9, .56), 'Green', .05)
-    M.box((0, 1.05, -.235), (.68, 1.7, .06), 'Cream', .03); M.box((0, 1.42, -.265), (.5, .36, .04), 'Black', .02); M.box((0, 1.42, -.288), (.44, .3, .01), 'NeonGreen')
-    M.box((0, 1.0, -.36), (.56, .05, .24), 'Steel', .012, tilt=(-14, 0))
-    for i in range(12):
-        M.box((-.12 + i % 3 * .08, 1.045 - (i // 3) * .012, -.29 - (i // 3) * .05), (.055, .022, .036), 'White' if i != 11 else 'Yellow', .006)
-    M.box((.19, 1.05, -.33), (.09, .02, .12), 'Black', .004); M.box((0, .78, -.27), (.36, .05, .03), 'Black', .008); M.box((0, .62, -.265), (.4, .012, .02), 'Gold')
-    M.prism([(-.62, 2.0), (.62, 2.0), (.62, 2.1), (-.62, 2.1)], -.52, .38, 'Green', 'z'); M.box((0, 2.26, -.1), (1.1, .32, .3), 'Green', .05); M.text('BANCA', (0, 2.26, -.262), .22, 'White', .02)
-    M.box((0, 1.98, -.36), (.7, .03, .08), 'Bulb', .01)
-    for s in (-1, 1):
-        M.box((s * .36, .5, -.27), (.05, .5, .02), 'Gold', .008)
-    M.solid((0, 1.1, .04), (.95, 2.2, .7)); return M
-
-
-@prop
 def Racchetta():
     M = Mesh('Racchetta')
     M.cyl((0, .085, -.008), (0, .085, .008), .078, 'Red', n=28); M.cyl((0, .085, -.0045), (0, .085, .0045), .081, 'WoodPale', n=28)

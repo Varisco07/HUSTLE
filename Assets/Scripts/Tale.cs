@@ -24,7 +24,7 @@ public static class Tale {
  /// <summary>I biglietti dello zio, sparsi per la città. Letti tutti, dicono dov'è.</summary>
  public static readonly string[] Notes={
   "Nipote, se leggi questo la grotta gocciola ancora. Bene: vuol dire che nessuno l'ha comprata. Non cercarmi. O meglio, cercami male, così ci metti di più e intanto impari.",
-  "Il dado non è mai stato il trucco. Il trucco è far guardare gli altri dove vuoi tu. Io, per esempio, sto facendo guardare tutti verso la stazione.",
+  "La pallina non è mai stata il trucco. Il trucco è far guardare gli altri dove vuoi tu. Io, per esempio, sto facendo guardare tutti verso la stazione.",
   "Ho impegnato il telefono apposta. Chi lo riscatta è uno che vuole davvero rispondere. Se squilla e nessuno parla, sono io che controllo se mangi.",
   "Il giovedì, in palestra, il Barone mi prendeva a pugni. Pagavo io. Sapevo contare anche allora: ogni pugno costava meno di una rata.",
   "Nove volte su dieci, chi sparisce sta a meno di un chilometro da casa. La decima ha perso le chiavi. Io le chiavi le ho ancora.",
@@ -40,8 +40,8 @@ public static class Tale {
   {"Labirinto",("Il labirinto","Tre clienti dello zio sono ancora dentro, pare.")},{"Faro",("Il faro","Fa luce sul porto e, volendo, sugli affari.")}};
  public static readonly Mission[] Missions={
   M(Rosa,"Dal fondo","Raccogli 5 lattine o sigarette in giro","",15,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),
-  M(Rosa,"Mani veloci","Proponi 3 mani ai passanti: basta un cartone","",80,3,s=>s.Done("hand"),"Tre bicchieri e un dado: tuo zio ha cominciato così, su uno scatolone. Vai dalla gente e proponiti, qualcuno dirà di no. Mostra il dado, mescola, lasciali guardare. E ricorda: il banco sorride sempre."),
-  M(Gino,"Il trucco","Vinci 4 mani in totale","",120,4,s=>s.Done("won"),"Ti ho visto lavorare, socio. Premi Q al momento giusto e il dado cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente."),
+  M(Rosa,"Mani veloci","Proponi 3 mani ai passanti: basta un cartone","",80,3,s=>s.Done("hand"),"Tre bicchieri e una pallina: tuo zio ha cominciato così, su uno scatolone. Vai dalla gente e proponiti, qualcuno dirà di no. Mostra la pallina, mescola, lasciali guardare. E ricorda: il banco sorride sempre."),
+  M(Gino,"Il trucco","Vinci 4 mani in totale","",120,4,s=>s.Done("won"),"Ti ho visto lavorare, socio. Premi Q al momento giusto e la pallina cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente."),
   M(Rosa,"Un filo col mondo","Riscatta il telefono dello zio al banco dei pegni","pawn",10,1,s=>Yes(s.HasPhone),"Il telefono di tuo zio è ancora al banco dei pegni. Venticinque dollari e torna in famiglia. Dentro ci sono i numeri di mezza città, e l'altra metà gli deve dei soldi."),
   M(Rosa,"Una notte asciutta","Dormi nella caverna","cave",80,1,s=>s.Done("slept"),"Torna a dormire quando fa buio. Chi lavora stanco si fa beccare. Col sonno si calma anche la voce che gira su di te."),
   M(Gino,"Chi gira, trova","Scopri 3 luoghi curiosi in giro per la città","",400,3,s=>s.Done("find"),"Socio, i clienti migliori non passano da qui: sono in giro. E la città è piena di posti che nessuno guarda più. Un aereo in un prato, un tram senza rotaie. Trovane tre, col cartone sottobraccio. Più ti vedono, più puntano."),

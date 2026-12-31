@@ -25,10 +25,10 @@ public partial class Street {
   int marked=end?game.Die:choosing&&!game.Caught?npc.Choose():play&&!busy&&age>=1.1f&&armed<0?(drag>=0?drag:current):-1;
   if(marked>=0){
    Vector3 q=cam.WorldToScreenPoint(cups[marked].position+Vector3.up*.16f);float x=q.x/Ui.Scale,y=h-q.y/Ui.Scale;Ui.Diamond(x,y-8,6,choosing?Ui.Amber:Ui.Mint);
-   if(choosing||end){string s=end?"Il dado":GuestName;float k=Ui.Measure(s,15,true)+26;Ui.Panel(x-k/2,y-50,k,30,Ui.Ink,15);Ui.Text(x-k/2,y-48,s,15,Ui.Ivory,true,TextAnchor.MiddleCenter,k);}
+   if(choosing||end){string s=end?"La pallina":GuestName;float k=Ui.Measure(s,15,true)+26;Ui.Panel(x-k/2,y-50,k,30,Ui.Ink,15);Ui.Text(x-k/2,y-48,s,15,Ui.Ivory,true,TextAnchor.MiddleCenter,k);}
   }
   // dopo il trucco chi tiene banco sa sempre dov'è finito il dado
-  if((play||choosing)&&game.Used&&!game.Caught&&!busy){Vector3 q=cam.WorldToScreenPoint(cups[game.Die].position+Vector3.up*.16f);float x=q.x/Ui.Scale,y=h-q.y/Ui.Scale;Ui.Diamond(x,y-8,6,Ui.Gold);float k=Ui.Measure("Il dado è qui",15,true)+26;Ui.Panel(x-k/2,y-50,k,30,Ui.Ink,15);Ui.Text(x-k/2,y-48,"Il dado è qui",15,Ui.Gold,true,TextAnchor.MiddleCenter,k);}
+  if((play||choosing)&&game.Used&&!game.Caught&&!busy){Vector3 q=cam.WorldToScreenPoint(cups[game.Die].position+Vector3.up*.16f);float x=q.x/Ui.Scale,y=h-q.y/Ui.Scale;Ui.Diamond(x,y-8,6,Ui.Gold);float k=Ui.Measure("La pallina è qui",15,true)+26;Ui.Panel(x-k/2,y-50,k,30,Ui.Ink,15);Ui.Text(x-k/2,y-48,"La pallina è qui",15,Ui.Gold,true,TextAnchor.MiddleCenter,k);}
   void Say(string s,Color tone){float k=Ui.Measure(s,20,true)+56;Ui.Panel(c-k/2,h-158,k,48,Ui.Ink,24);Ui.Text(c-k/2,h-149,s,20,tone,true,TextAnchor.MiddleCenter,k);}
   void Row(params (string key,string text)[] keys){
    float k=24;foreach(var (a,b) in keys)k+=Mathf.Max(26,14+a.Length*9)+Ui.Measure(b,17,true)+42;float x=c-k/2+18;Ui.Panel(c-k/2,h-94,k,52,Ui.Ink,26);
@@ -39,7 +39,7 @@ public partial class Street {
    else{Say(npc.stake>Offer?GuestName+" ci pensa, poi annuisce":GuestName+" mette sul tavolo "+Ui.Money(game.Bet),Ui.Ivory);if(Gig>0)Row(("E","Accetta "+Ui.Money(game.Bet)));else if(Pitched)Row(("A",none),("D","Tratta"),("E","Accetta "+Ui.Money(game.Bet)));else Row(("A",none),("D","Tratta"),("S","Un altro cliente"),("E","Accetta "+Ui.Money(game.Bet)));}
   }
   if(play){
-   if(age<1.1f)Say("Guarda bene dov'è il dado",Ui.Ivory);
+   if(age<1.1f)Say("Guarda bene dov'è la pallina",Ui.Ivory);
    else if(armed>=0){Gauge(c,h-77);}
    else if(!busy){
     if(drag>=0)Row(("DX",lifted?"Abbassa":"Solleva"));

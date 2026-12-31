@@ -1151,44 +1151,6 @@ def cover(M, x, y, z, w, h, seed, yaw=0, tilt=0):
 
 
 @prop
-def Kiosk():
-    """Edicola: vetrina di riviste vere, quotidiani sul banco, tettuccio smaltato."""
-    M = Mesh('Kiosk')
-    M.prism(rounded(-1.5, -.9, 1.5, .9, .5, 5), 0, 1, 'FrameGreen')
-    M.prism(rounded(-1.55, -.95, 1.55, .95, .5, 5), 1, 1.08, 'WoodPale')
-    M.prism(rounded(-1.4, -.06, 1.4, .85, .3, 4), 1.05, 2.4, 'FrameGreen')
-    for s in (-1, 1):
-        M.box((s * 1.31, 1.74, -.14), (.09, 1.34, .2), 'FrameGreen', .02)
-    M.box((0, 1.74, -.07), (2.56, 1.3, .02), 'WoodDark')
-    n = 0
-    for j in range(3):
-        M.box((0, 1.13 + j * .42, -.15), (2.54, .025, .15), 'WoodPale', .006); M.box((0, 1.2 + j * .42, -.222), (2.54, .012, .012), 'Gold')
-        for i in range(9):
-            n += 1
-            cover(M, -1.12 + i * .28, 1.325 + j * .42, -.135, .24, .35, 40 + n, 0, 9)
-    M.box((0, 2.36, -.12), (2.5, .04, .08), 'Bulb', .012)
-    M.loft([[(p[0] * a, 2.4 + b, p[1] * a) for p in rounded(-1.8, -1.2, 1.8, 1.1, .6, 5)] for a, b in ((.95, 0), (1, .02), (1, .16), (.7, .5), (.3, .75), (.05, .8))], 'FrameGreen')
-    M.ball((0, 3.3, 0), .1, 'Gold')
-    M.text('EDICOLA', (0, 2.49, -1.21), .22, 'Gold', .04)
-    for i in range(5):
-        # pile di quotidiani: titolo, colonne e foto
-        x = -1.08 + i * .54
-        for k in range(6):
-            M.box((x + .004 * (k % 3), 1.09 + k * .013, -.55), (.4, .011, .29), 'White' if i % 3 else 'Pink')
-        y = 1.09 + 5 * .013 + .007
-        M.box((x, y, -.44), (.34, .002, .045), 'Black')
-        for k in range(3):
-            M.box((x - .12 + k * .12, y, -.62 + .03 * (k == 1)), (.1, .002, .12), 'StoneDark' if k != 1 else ['Red', 'Blue', 'Teal'][i % 3])
-        for k in range(3):
-            M.box((x, y, -.49 - k * .018), (.34, .002, .006), 'StoneDark')
-    for i in range(8):
-        cover(M, -1.05 + i * .3, .6, -.925, .25, .36, 90 + i)
-        M.box((-1.05 + i * .3, .415, -.94), (.27, .02, .06), 'Gold', .004)
-    M.solid((0, 1.3, 0), (3, 2.6, 1.8))
-    return M
-
-
-@prop
 def BusStop():
     """Pensilina con vetri veri, panchina, tabellone e palina. Si apre verso la strada (-z)."""
     M = Mesh('BusStop')
@@ -1390,25 +1352,6 @@ def Pole():
 
 
 @prop
-def GasStation():
-    M = Mesh('GasStation')
-    M.prism(rounded(-5.5, -3.2, 5.5, 3.2, 1.2, 6), 4, 4.5, 'White')
-    M.prism(rounded(-5.55, -3.25, 5.55, 3.25, 1.2, 6), 4.12, 4.34, 'Red')
-    M.text('STELLA', (0, 4.24, -3.3), .4, 'White', .06)
-    for x in (-3, 3):
-        M.lathe((x, 0, 0), [(.3, 0), (.26, .3), (.24, 3.5), (.5, 4)], 'White', 16)
-        M.prism(rounded(x - 1.4, -.55, x + 1.4, .55, .5, 6), 0, .16, 'Curb')
-        for q in (-.85, .85):
-            M.box((x + q, .95, 0), (.62, 1.6, .5), 'Red', .08)
-            M.box((x + q, 1.4, -.255), (.42, .3, .02), 'Screen', .01)
-            M.box((x + q, 1.88, 0), (.66, .28, .54), 'White', .08)
-            M.tube([(x + q + .32, 1.3, 0), (x + q + .45, .9, 0), (x + q + .42, .5, 0), (x + q + .34, .9, -.1)], .022, 'Rubber', 6)
-        M.solid((x, 1, 0), (2.6, 2, .8))
-        M.box((x, 3.97, 0), (1.6, .05, 1.6), 'Bulb', .02)
-    return M
-
-
-@prop
 def Billboard():
     M = Mesh('Billboard')
     for s in (-1, 1):
@@ -1595,31 +1538,6 @@ def Showcase():
     return M
 
 
-@prop
-def SlotMachine():
-    M = Mesh('SlotMachine')
-    M.prism([(-.3, 0), (.3, 0), (.3, 1.75), (.1, 1.95), (-.12, 1.95), (-.2, 1.72), (-.14, 1.12), (-.34, .98), (-.34, .84), (-.28, .8)], -.36, .36, 'Red', 'x')
-    for s in (-1, 1):
-        M.prism([(-.31, 0), (.31, 0), (.31, 1.77), (.1, 1.98), (-.14, 1.98), (-.23, 1.72), (-.17, 1.12), (-.37, .98), (-.37, .82), (-.3, .78)], s * .36 - .025, s * .36 + .025, 'Gold', 'x')
-    M.box((0, 1.4, -.17), (.6, .44, .06), 'Black', .02, tilt=(-7, 0))
-    for y in (1.2, 1.6):
-        M.box((0, y, -.215 + (y - 1.4) * .12), (.62, .07, .09), 'Gold', .02, tilt=(-7, 0))
-    for x in (-.3, -.095, .095, .3):
-        M.box((x, 1.4, -.215), (.022, .4, .09), 'Gold', .006, tilt=(-7, 0))
-    M.box((0, 1.84, -.17), (.62, .2, .05), 'NeonGold', .02, tilt=(-10, 0))
-    M.text('JACKPOT', (0, 1.84, -.215), .13, 'Red', .02)
-    for i in range(5):
-        M.cyl((-.2 + i * .1, .93, -.3), (-.2 + i * .1, .96, -.31), .03, ['NeonGreen', 'NeonCyan', 'NeonPink', 'NeonGold', 'NeonRed'][i], n=12)
-    M.box((0, .5, -.31), (.5, .36, .03), 'NeonPink', .02)
-    M.text('LUCKY', (0, .5, -.335), .16, 'White', .015)
-    M.box((0, .2, -.36), (.4, .06, .16), 'Chrome', .02)
-    M.cyl((.37, 1.15, -.05), (.41, 1.15, -.05), .065, 'Chrome', n=18)
-    M.box((0, .66, -.3), (.5, .05, .06), 'Chrome', .015)
-    M.ball((0, 2.06, 0), (.1, .1, .1), 'NeonGold')
-    M.solid((0, 1, 0), (.8, 2, .7))
-    return M
-
-
 def stool(M, x, z, seat='FabricRed'):
     """Sgabello girevole: base svasata, seduta imbottita con fascia cromata."""
     M.lathe((x, 0, z), [(.21, 0), (.215, .015), (.12, .035), (.034, .07), (.026, .16), (.026, .68)], 'Chrome', 24)
@@ -1686,27 +1604,6 @@ def flat_text(s, size):
 
 
 @prop
-def BlackjackTable():
-    return dtable('BlackjackTable', 'Felt', 'BLACKJACK PAGA 3 A 2')
-
-
-@prop
-def BaccaratTable():
-    return dtable('BaccaratTable', 'FeltRed', 'BACCARAT')
-
-
-@prop
-def RouletteHub():
-    """Rotore: cono in legno e torretta dorata, gira con le caselle disegnate dal gioco."""
-    M = Mesh('RouletteHub')
-    M.lathe((0, 0, 0), [(.27, 0), (.25, .012), (.1, .05), (.04, .07), (.03, .16), (.05, .18), (.01, .21)], 'Gold', 28)
-    for i in range(4):
-        a = i * TAU / 4
-        M.cyl((0, .13, 0), (.13 * m.cos(a), .12, .13 * m.sin(a)), .009, 'Gold', n=7); M.ball((.13 * m.cos(a), .12, .13 * m.sin(a)), .016, 'Gold', 10, 7)
-    return M
-
-
-@prop
 def Chip():
     """Fiche: bordo a tacche, tinta scelta dal gioco."""
     M = Mesh('Chip')
@@ -1733,13 +1630,6 @@ def Dado():
 
 
 @prop
-def SlotLever():
-    M = Mesh('SlotLever')
-    M.cyl((-.02, 0, 0), (.03, 0, 0), .05, 'Chrome', n=20); M.cyl((.01, 0, 0), (.03, .4, -.04), .016, 'Chrome', n=10); M.ball((.03, .42, -.045), .052, 'Red', 20, 14)
-    return M
-
-
-@prop
 def Stall():
     """Banchetto con nome: due pali, tettuccio a righe e tabella illuminata."""
     M = Mesh('Stall')
@@ -1757,25 +1647,6 @@ def Stall():
     M.box((0, 2.14, -.4), (1.5, .28, .05), 'WoodDark', .02); M.box((0, 2.14, -.43), (1.42, .2, .012), 'Black', .006)
     for s in (-1, 1):
         M.cyl((s * .6, 2.28, -.4), (s * .6, 2.44, -.4), .008, 'Iron', n=6); M.cyl((s * .62, 2.32, -.46), (s * .62, 2.36, -.46), .03, 'Iron', n=12); M.ball((s * .62, 2.3, -.46), .032, 'Bulb', 12, 9)
-    return M
-
-
-@prop
-def RouletteTable():
-    M = Mesh('RouletteTable')
-    M.prism(rounded(-1.7, -.72, 1.7, .72, .3, 6), .84, .93, 'WoodDark')
-    M.prism(rounded(-1.62, -.64, 1.62, .64, .24, 6), .925, .936, 'Felt')
-    pts = rounded(-1.68, -.7, 1.68, .7, .3, 6)
-    M.tube([(a, .95, b) for a, b in pts + pts[:1]], .05, 'Leather', 9)
-    for x in (-1.2, 1.2):
-        for z in (-.42, .42):
-            M.lathe((x, 0, z), [(.12, 0), (.06, .14), (.055, .6), (.13, .84)], 'WoodDark', 14)
-    cx = -1.0
-    M.lathe((cx, .93, 0), [(.52, 0), (.56, .1), (.53, .14), (.47, .1), (.42, .07), (.05, .07)], 'Wood', 40)
-    for i in range(5):
-        stool(M, -.5 + i * .5, -1.05)
-    M.box((1.3, .96, .5), (.5, .05, .16), 'Gold', .01)
-    M.solid((0, .5, 0), (3.4, 1, 1.5))
     return M
 
 
@@ -2104,24 +1975,6 @@ def Parcel2():
     M.box((0, .17, 0), (.5, .34, .38), 'WoodPale', .02)
     M.box((0, .17, 0), (.07, .35, .39), 'Red', .004)
     M.box((0, .17, 0), (.51, .35, .07), 'Red', .004)
-    return M
-
-
-@prop
-def Jukebox():
-    M = Mesh('Jukebox')
-    M.prism(arch(0, 0, 1, 1.62, 16), -.32, .3, 'WoodDark', 'z')
-    for r, c in ((.92, 'NeonPink'), (.8, 'NeonGold'), (.68, 'NeonCyan')):
-        q = arch(0, .1, r, 1.42 - (.92 - r) * .5, 16)
-        M.tube([(x, y, -.33) for x, y in q[1:-1]], .024, c, 7)
-    M.prism(arch(0, .82, .52, .5, 12), -.36, -.3, 'Glass', 'z')
-    M.cyl((0, 1.0, -.37), (0, 1.0, -.375), .17, 'Black', n=28)
-    M.cyl((0, 1.0, -.376), (0, 1.0, -.38), .06, 'Red', n=20)
-    for i in range(7):
-        M.box((-.24 + i * .08, .56, -.33), (.045, .34, .03), 'Gold', .012)
-    for i in range(8):
-        M.box((-.23 + i * .066, .78, -.35), (.045, .03, .04), ['White', 'Red'][i % 2], .008)
-    M.solid((0, .8, 0), (1, 1.6, .6))
     return M
 
 
@@ -3696,26 +3549,6 @@ def BarberMirror():
 
 
 @prop
-def MedShelf():
-    """Scaffale da farmacia: cornice ad arco, ripiani chiari, scatole in file ordinate, croce luminosa."""
-    M = Mesh('MedShelf')
-    r = random.Random(2)
-    M.prism(arch(0, 0, 2.12, 2.3, 16, .3), .1, .15, 'Cream', 'z')
-    for x in (-1.03, 1.03):
-        M.box((x, 1.0, 0), (.06, 2.0, .3), 'Cream', .02)
-    M.box((0, .2, -.01), (2.06, .4, .3), 'Teal', .02)
-    for x in (-.52, .52):
-        M.box((x, .2, -.17), (.96, .32, .02), 'Cream', .012); M.ball((x, .28, -.19), .02, 'Gold', 10, 7)
-    for j in range(5):
-        M.box((0, .42 + j * .36, 0), (2.02, .03, .28), 'Cream', .01)
-        if j < 4:
-            goods(M, r, -.95, .95, .435 + j * .36, 0, .15, .26)
-    M.box((0, 2.12, .07), (.46, .15, .05), 'NeonGreen', .02); M.box((0, 2.12, .068), (.15, .46, .05), 'NeonGreen', .02)
-    M.solid((0, 1.05, 0), (2.1, 2.1, .34))
-    return M
-
-
-@prop
 def LottoWheel():
     """Urna: la gabbia trasparente e le palline sono un pezzo a parte, che gira."""
     M = Mesh('LottoWheel')
@@ -4560,23 +4393,6 @@ def FlowerRound():
 
 
 @prop
-def Cartone():
-    """Il primo banco: uno scatolone in piedi con sopra un cartone piatto, nastro e falde aperte."""
-    M = Mesh('Cartone')
-    M.box((0, .36, 0), (.78, .72, .5), 'CardboardDark', .012)
-    for s in (-1, 1):
-        # falde piegate in giu' sui fianchi, nastro adesivo
-        v = [(s * .39, .72, -.24), (s * .39, .72, .24), (s * .52, .5, .25), (s * .52, .5, -.25)]
-        M.add(v, [(0, 1, 2, 3)], 'Cardboard', False, orient=False); M.add(v, [(3, 2, 1, 0)], 'Cardboard', False, orient=False)
-    M.box((0, .36, -.2515), (.07, .72, .004), 'Cream'); M.box((0, .36, .2515), (.07, .72, .004), 'Cream')
-    M.prism([(-.56, -.33), (-.2, -.345), (.3, -.33), (.57, -.34), (.555, .1), (.57, .335), (.1, .33), (-.55, .345), (-.565, 0)], .752, .7805, 'Cardboard'); M.box((0, .737, 0), (.72, .034, .46), 'CardboardDark', .008)
-    M.text('FRAGILE', (0, .4, -.255), .12, 'Red', .003); M.text('ALTO', (.26, .6, -.255), .06, 'FabricDark', .003)
-    for s in (-1, 1):
-        M.tube([(-.3 + s * .04, .56, -.254), (-.3 + s * .04, .64, -.254)], .006, 'FabricDark', 4)
-    return M
-
-
-@prop
 def CarrettoTelo():
     """Il carretto dello zio sotto un telo: in attesa di essere rimesso in sesto."""
     M = Mesh('CarrettoTelo')
@@ -4787,3 +4603,4 @@ import wonders  # noqa: E402  luoghi da scoprire e cose dei cortili: si registra
 import angoli  # noqa: E402  un pezzo diverso a ogni angolo
 import negozi  # noqa: E402  prodotti con una marca, rifatti sulle tavole disegnate
 import luoghi  # noqa: E402  cinema, rotonda, skatepark, faro, mulino, orti
+import gioco  # noqa: E402  slot, tavoli, bicchieri, jukebox, cabinati, bancomat, edicola, benzinaio

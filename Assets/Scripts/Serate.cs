@@ -22,7 +22,7 @@ public partial class Town {
     var goal=play?street.Desk+Quaternion.Euler(0,(i%2==0?-1:1)*(34+i*13),0)*Vector3.forward*(1.75f+.12f*i):b.transform.position;var d=goal-b.transform.position;d.y=0;
     if(play&&d.sqrMagnitude>.03f){var n=City.Slide(b.transform.position,b.transform.position+d.normalized*Mathf.Min(d.magnitude,dt*1.7f));n.y=City.Near(n);b.speed=1.6f;b.pose=Motion.Pose.Stand;b.transform.position=n;Turn1(b,d,dt);continue;}
     b.speed=0;var eye=play?street.Desk:player.transform.position;var to=eye-b.transform.position;to.y=0;bool near1=to.sqrMagnitude<60;b.pose=play&&cheer>0?Motion.Pose.Cheer:i%3==1?Motion.Pose.Cross:Motion.Pose.Stand;if(play||near1)Turn1(b,to,dt);
-    if(i==0&&near1&&!play&&p.quip<0){p.quip=9+(float)dice.NextDouble()*6;var o=sim.Invites.Find(z=>z.Id==q.Key);if(o!=null)crowd.Say(b.transform,o.State==4?"Ah. Sei tu. Che piacere.":sim.Now<o.From?"Siamo in anticipo, ma scalpitiamo":new[]{"Eccolo! Tira fuori i bicchieri","Chi comincia? Comincio io","Ce l'hai il dado buono, vero?"}[dice.Next(3)]);}}}
+    if(i==0&&near1&&!play&&p.quip<0){p.quip=9+(float)dice.NextDouble()*6;var o=sim.Invites.Find(z=>z.Id==q.Key);if(o!=null)crowd.Say(b.transform,o.State==4?"Ah. Sei tu. Che piacere.":sim.Now<o.From?"Siamo in anticipo, ma scalpitiamo":new[]{"Eccolo! Tira fuori i bicchieri","Chi comincia? Comincio io","Ce l'hai la pallina buona, vero?"}[dice.Next(3)]);}}}
   if(cheer>0)cheer-=dt;
   for(int i=bye.Count-1;i>=0;i--){var (b,to,age)=bye[i];age+=dt;if(!b){bye.RemoveAt(i);continue;}if(age>1.4f){b.pose=Motion.Pose.Stand;var p=b.transform.position;var n=City.Slide(p,Vector3.MoveTowards(p,to,dt*1.5f));n.y=City.Near(n);var d=n-p;b.speed=d.sqrMagnitude>1e-6f?1.5f:0;Turn1(b,d,dt);b.transform.position=n;}bye[i]=(b,to,age);if(age>9){Destroy(b.gameObject);bye.RemoveAt(i);}}
  }
@@ -68,7 +68,7 @@ public partial class Town {
   Say1(0,s.soft);Say1(1,s.hard);
  }
  // ---------------------------------------------------------------- i suoi uomini in strada
- Puppet thug;Foe brawler;string thugFor="";float thugIn;static readonly string[] shouts={"I bicchieri sono truccati! Tutti!","Io c'ero! Il dado sparisce!","Non giocate! Venite al Royal!"},lures={"Al Royal si beve gratis, signori!","Qui dentro? Solo polvere. Venga di là.","Per il Royal, da questa parte!"};
+ Puppet thug;Foe brawler;string thugFor="";float thugIn;static readonly string[] shouts={"I bicchieri sono truccati! Tutti!","Io c'ero! La pallina sparisce!","Non giocate! Venite al Royal!"},lures={"Al Royal si beve gratis, signori!","Qui dentro? Solo polvere. Venga di là.","Per il Royal, da questa parte!"};
  Vector3 ThugAt(){if(sim.Plot=="esca"){var p=Spot(sim.PlotAt);var q=new Vector3(p.x,p.y,p.z)+Quaternion.Euler(0,p.r,0)*new Vector3(2.4f,0,-2.6f);q.y=City.Near(q);return q;}return crowd.Corner(-14,16);}
  void Thugs(float dt){
   bool on=(sim.Plot=="strillone"||sim.Plot=="esca")&&(ThugAt()-player.transform.position).sqrMagnitude<70*70;string key=sim.Plot+sim.PlotAt;

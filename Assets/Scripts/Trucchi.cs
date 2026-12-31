@@ -8,7 +8,7 @@ public partial class Street {
  bool Knows(int i)=>town&&town.sim.Done("won")>=Learned[i].won;
  bool lookUsed,feintUsed,bait;int feint,lastStake;float glancing;
  static readonly string[] hey={"Guarda là, un gabbiano!","Quello non è il Barone?","Le si è slacciata la scarpa"};
- List<(string,string)> Moves(){var l=new List<(string,string)>{("Q","Scambia il dado")};if(Knows(0)&&!lookUsed)l.Add(("1",Learned[0].name));if(Knows(1)&&!feintUsed)l.Add(("2",Learned[1].name));if(Knows(2)&&Gig==0)l.Add(("3",Learned[2].name));l.Add(("Spazio","Fai scegliere"));return l;}
+ List<(string,string)> Moves(){var l=new List<(string,string)>{("Q","Scambia la pallina")};if(Knows(0)&&!lookUsed)l.Add(("1",Learned[0].name));if(Knows(1)&&!feintUsed)l.Add(("2",Learned[1].name));if(Knows(2)&&Gig==0)l.Add(("3",Learned[2].name));l.Add(("Spazio","Fai scegliere"));return l;}
  bool Tricks(Controls input){
   if(game.Moves==0||game.Used||input.slot<1||input.slot>3||!Knows(input.slot-1))return false;
   if(input.slot==1&&!lookUsed){lookUsed=true;glancing=1.7f;npc.suspicion=Mathf.Min(1,npc.suspicion+.12f);town.crowd.Say(player.transform,hey[draw.Next(hey.Length)]);feedback="Si è girato: adesso";flash=1.2f;Play(2);return true;}
