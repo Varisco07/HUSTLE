@@ -95,12 +95,14 @@ def carve(M, solid, holes, paint):
         bpy.data.objects.remove(o)
 
 
-def cabin(M, W, belt, roof, za, zb, doors, lo=.22):
+def cabin(M, W, belt, roof, za, zb, doors, lo=.22, hang=None):
     """Interno vero, dal pavimento in su: moquette, sedili in pelle, plancia con strumenti, leva, pannelli porta, volante a sinistra."""
     zd = za - (.98 if za - zb > 1.2 else .49)
     zw = min(zd + .48, za - .15)
     zs, yf, X = zw - .42, lo + .05, W * .42
     M.box((0, yf, (za + zb) / 2), (2 * (W - .14), .03, za - zb - .16), 'FabricDark')
+    if hang:   # sulle scoperte si vede fino in fondo: il pavimento arriva sotto le portiere
+        M.box((0, yf - .012, (za + zb) / 2), (2 * (W - .075), .02, za - zb - .14), 'Interior')
     for s in (-1, 1):
         x = s * X
         # sedile: seduta, fianchetti, schienale imbottito, poggiatesta sulle sue aste
@@ -137,7 +139,9 @@ def cabin(M, W, belt, roof, za, zb, doors, lo=.22):
     for a in (0, 2.2, 4.08):
         M.cyl(c, (c[0] + .165 * m.cos(a), c[1] + .155 * m.sin(a), c[2] + .048 * m.sin(a)), .013, 'Chrome', n=7)
     M.ball(c, (.05, .045, .03), 'Black', 16, 10)
-    M.cyl((0, roof - .05, za - .5), (0, roof - .11, za - .5), .01, 'Black', n=7); M.box((0, roof - .13, za - .5), (.2, .06, .022), 'Black', .012); M.box((0, roof - .13, za - .513), (.18, .046, .004), 'Chrome')
+    # lo specchietto pende dal tetto; sulle scoperte (hang) dalla cornice del parabrezza, mai a mezz'aria
+    y_, z_ = hang or (roof - .05, za - .5)
+    M.cyl((0, y_ + .01, z_ + (.02 if hang else 0)), (0, y_ - .06, z_ - (.05 if hang else 0)), .01, 'Black', n=7); z_ -= .05 if hang else 0; M.box((0, y_ - .08, z_), (.2, .06, .022), 'Black', .012); M.box((0, y_ - .08, z_ - .013), (.18, .046, .004), 'Chrome')
 
 
 def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', bumper='Black', doors=2, tail=None, extra=None, snout='scudo', eye=.125, collar='Chrome', two=None, open_=False, soft_=.4):
@@ -239,8 +243,10 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
         M.tube(fr, .026, 'Chrome', 8); M.soft((0, belt + .05, zed(0, False) + .16), (W * 1.7, .2, .34), 'Leather', .6, 30, 14); M.soft((0, belt + .13, zed(0, False) + .13), (W * 1.5, .1, .2), 'FabricCream', .6, 30, 12)
     a_, b_ = zed(0, True) - .09, zed(0, False) + .1
     tub = Mesh('vasca'); tub.prism(rounded(-(W - .11), b_, W - .11, a_, .12, 4), lo + .035, belt + .3, 'Interior'); carve(M, shell_, [(tub, 'm')], paint)
-    cabin(M, W, belt, roof, zed(0, True), zed(0, False), doors, lo)
+    cabin(M, W, belt, roof, zed(0, True), zed(0, False), doors, lo, (y0 + H * .98, zed(.98, True)) if open_ else None)
     for q in (-1, 1):
+        if open_:   # appoggiati fuori, sul vetro
+            M.cyl((q * .3 - .16, y0 + H * .1, zed(.1, True) + .035), (q * .3 + .2, y0 + H * .2, zed(.2, True) + .03), .01, 'Black', n=6); continue
         M.cyl((q * .08, belt + .03, zed(.1, True) + .03), (q * .08 + .4, y0 + H * .24, zed(.24, True) + .025), .012, 'Black', n=6)
     # ruote: passaruota profondo dentro un parafango a goccia, gonfio come una guancia
     flare = trim if trim != 'Black' else paint

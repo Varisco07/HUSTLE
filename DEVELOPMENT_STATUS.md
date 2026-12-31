@@ -1,3 +1,11 @@
+# HUSTLE 0.26 | Bordi della mappa composti
+- Bordi | plan.py, YARDS: undici zone scritte a mano (giardinetti, orti, campo sportivo, stenditoi, merenda sul lago...) al posto del riempimento casuale di backs(). Ogni pezzo deve stare in piano, sul prato e fuori dalla roccia (FOOT_), altrimenti la generazione lo elenca come SENZA POSTO.
+- Verde | terrain.py, RING: prato continuo dal retro delle case al monte, solo fuori dall'anello di strade. Fila di alberi ai piedi del monte. Cespugli solo sul prato.
+- Tolti | Voliera, mattoni, nani, carcassa, piscinetta, amaca, garage e due parcheggi dove non arriva la strada.
+- Corretti | Commesso della lavanderia e della palestra dentro uno scaffale; finestre del faro; specchietto e tergicristalli della spider.
+- Camerini | Miniature grandi, nome e prezzo sotto.
+- **Da provare in Unity:** passeggiata lungo tutto il bordo.
+
 # HUSTLE 0.25 | Meno cose, fatte meglio
 - Tolti | Produzione (Bottega, Laboratorio, banchi e modelli), livelli ed esperienza, sfide, giornale, sei app su dodici. Chi aveva comprato le macchine riprende i soldi al caricamento.
 - Inviti | Ingaggi.cs: numeri, chat, tre tipi di invito (bicchieri, tavolo, prestito), fiducia. Serate.cs li mostra in città: gruppi, debitori. Agli inviti si punta fino a $50 (Sim.GigLimit).

@@ -22,6 +22,9 @@ Tavolino, lavanderia (solo slot), officina (blackjack), pizzeria (baccarat), pal
 ## 0.19
 Lo zio Ottavio è nascosto in piena vista: guida il furgone dei gelati. Otto biglietti portano a lui e al registro dei debiti. Alla fine si sceglie che banco essere: il nuovo Barone, il falò dei debiti, la sedia per lo zio (solo col registro). Ogni scelta fa voler bene o temere, e la città si comporta di conseguenza.
 
+## 0.26
+Niente oggetti a riempire. Ai bordi ogni cosa sta in una zona che si spiega da sola; tra una zona e l'altra c'e' solo verde.
+
 ## 0.25
 Il gioco è il banco: tre bicchieri, tavoli, locali. La produzione è stata provata e tolta. Si cresce imparando trucchi, non salendo di livello. La gente cerca voi per giocare; il Barone vi cerca per fermarvi, e alla fine lo si batte al suo tavolo.
 

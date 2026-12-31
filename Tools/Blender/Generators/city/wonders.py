@@ -434,7 +434,10 @@ def Faro():
     M.lathe((0, 14, 0), [(1.3, 0), (1.15, .25), (.5, .9), (.08, 1.2), (.05, 2.1)], 'Red', 28)
     M.box((0, 1.85, -1.92), (1.0, 2.2, .2), 'WoodDark', .05)
     for i, y in enumerate((4.2, 6.9, 9.6)):
-        a = 200 + i * 75; q = 1.8 - y * .035; M.ball((-q * m.sin(m.radians(a)), y, -q * m.cos(m.radians(a))), (.32, .42, .32), 'Window', 16, 10)
+        # finestre vere: cornice di pietra, vetro incassato, davanzale
+        q = float(np.interp(y, [p[1] for p in prof], [p[0] for p in prof]))
+        with M.at(yaw=(0, 130, 250)[i]):
+            M.box((0, y, -q + .04), (.72, 1.06, .2), 'Stone', .05); M.box((0, y, -q - .05), (.5, .84, .06), 'Window', .02); M.box((0, y, -q - .085), (.04, .84, .03), 'WoodDark'); M.box((0, y + .06, -q - .085), (.5, .04, .03), 'WoodDark'); M.box((0, y - .56, -q - .04), (.84, .09, .3), 'Stone', .03)
     for q in (0, 45, 90, 135):
         with M.at(yaw=q):
             M.solid((0, 1.6, 0), (4.4, 3.2, 1.8))
