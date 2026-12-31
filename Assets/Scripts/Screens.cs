@@ -103,7 +103,7 @@ public static class Screens {
  }
  /// <summary>La vita: un filo sotto la barra degli oggetti. A posto quasi sparisce, ferito si fa vedere.</summary>
  public static void Life(float v,float age,bool fight){
-  bool worry=v<99.5f||fight;float a=age<3||fight?1:worry?.75f:.3f,x=Ui.W/2-352,y=Ui.H-14;var c=v>60?Ui.Ivory:v>30?Ui.Amber:Ui.Loss;if(v<=30)a*=.72f+.28f*Mathf.Sin(Time.unscaledTime*6);
+  bool worry=v<99.5f||fight;float a=age<3||fight?1:worry?.85f:.55f,x=Ui.W/2-352,y=Ui.H-14;var c=v>35?Ui.Mint:Ui.Loss;if(v<=35)a=.85f+.15f*Mathf.Sin(Time.unscaledTime*6);
   Ui.SuitAt(x-19,y-5.5f,14,0,Ui.A(v<=30?Ui.Loss:c,a));Ui.Panel(x-1,y-1,78,6,Ui.A(Ui.Night,.6f*a),3);Ui.Panel(x,y,76,4,Ui.A(Ui.Ivory,.18f*a),2);if(v>1)Ui.Panel(x,y,76*v/100,4,Ui.A(c,a),2);if(age<3||fight)Ui.Text(x+118,y-11,Mathf.CeilToInt(v).ToString(),13,Ui.A(c,a),true);
  }
  /// <summary>Colpo subito: un lampo rosso solo ai bordi.</summary>

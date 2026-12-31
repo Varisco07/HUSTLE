@@ -265,12 +265,14 @@ public partial class Street:MonoBehaviour {
   if(dir.sqrMagnitude>.001f)milo.rotation=Quaternion.Slerp(milo.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-9*dt));
   head.localRotation=Quaternion.Slerp(head.localRotation,Quaternion.Euler((player.seated?-3:2)+Mathf.Sin(t*2)*2+beat*(game.Caught?-25:won?-18:16),-gaze*73+Mathf.Sin(t)*4,beat*9),dt*8);
   head.localPosition=Vector3.up*(Puppet.Neck-Puppet.Hip+.005f*Mathf.Sin(t*3));
-  reach=Mathf.MoveTowards(reach,p==Phase.ChooseCup?1:0,dt*4);
+  bool points=!game.Caught&&(p==Phase.ChooseCup||end&&age<.9f);reach=Mathf.MoveTowards(reach,points?1:0,dt*4);
   for(int i=0;i<2;i++){
    float side=i*2-1;
    legs[i].localRotation=Quaternion.Euler(walk*21*side,0,0);
    arms[i].localRotation=Quaternion.Slerp(arms[i].localRotation,Quaternion.Euler(-walk*19*side-(player.seated?(i==0?16:23):7)+Mathf.Sin(t*2)*2-(i==1?reach*35:0)-beat*(game.Caught?77:won?51:8),(player.seated?-side*(i==0?12:26):0)-(i==1?reach*(21+gaze*80):0),side*(4+beat*16)),dt*10);
   }
+  // il braccio va dritto sul bicchiere scelto, senza approssimare
+  if(reach>.01f){var to=cups[npc.Choose()].position+Vector3.up*.16f-arms[1].position;arms[1].rotation=Quaternion.Slerp(arms[1].rotation,Quaternion.FromToRotation(Vector3.down,to.normalized),Mathf.SmoothStep(0,1,reach));}
  }
 }
 }

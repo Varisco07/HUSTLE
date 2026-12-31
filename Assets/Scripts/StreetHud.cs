@@ -27,6 +27,8 @@ public partial class Street {
    Vector3 q=cam.WorldToScreenPoint(cups[marked].position+Vector3.up*.16f);float x=q.x/Ui.Scale,y=h-q.y/Ui.Scale;Ui.Diamond(x,y-8,6,choosing?Ui.Amber:Ui.Mint);
    if(choosing||end){string s=end?"Il dado":GuestName;float k=Ui.Measure(s,15,true)+26;Ui.Panel(x-k/2,y-50,k,30,Ui.Ink,15);Ui.Text(x-k/2,y-48,s,15,Ui.Ivory,true,TextAnchor.MiddleCenter,k);}
   }
+  // dopo il trucco chi tiene banco sa sempre dov'è finito il dado
+  if((play||choosing)&&game.Used&&!game.Caught&&!busy){Vector3 q=cam.WorldToScreenPoint(cups[game.Die].position+Vector3.up*.16f);float x=q.x/Ui.Scale,y=h-q.y/Ui.Scale;Ui.Diamond(x,y-8,6,Ui.Gold);float k=Ui.Measure("Il dado è qui",15,true)+26;Ui.Panel(x-k/2,y-50,k,30,Ui.Ink,15);Ui.Text(x-k/2,y-48,"Il dado è qui",15,Ui.Gold,true,TextAnchor.MiddleCenter,k);}
   void Say(string s,Color tone){float k=Ui.Measure(s,20,true)+56;Ui.Panel(c-k/2,h-158,k,48,Ui.Ink,24);Ui.Text(c-k/2,h-149,s,20,tone,true,TextAnchor.MiddleCenter,k);}
   void Row(params (string key,string text)[] keys){
    float k=24;foreach(var (a,b) in keys)k+=Mathf.Max(26,14+a.Length*9)+Ui.Measure(b,17,true)+42;float x=c-k/2+18;Ui.Panel(c-k/2,h-94,k,52,Ui.Ink,26);
@@ -47,7 +49,7 @@ public partial class Street {
   }
   if(choosing)Say(game.Caught?"Ti ha visto la mano":GuestName+" indica il bicchiere "+(slots[npc.Choose()]+1),Ui.Amber);
   if(end){
-   int total=delta+SideDelta;Say(game.Caught?"Trucco scoperto: pagate tutti":total>=0?"Il banco incassa "+Ui.Money(total):"Il banco paga "+Ui.Money(-total),total>=0?Ui.Mint:Ui.Loss);
+   int total=delta+SideDelta;Say(game.Caught?"Trucco scoperto: pagate tutti":total<0?GuestName+" ha indovinato: il banco paga "+Ui.Money(-total):total>=0?"Il banco incassa "+Ui.Money(total):"Il banco paga "+Ui.Money(-total),total>=0?Ui.Mint:Ui.Loss);
    if(age>.6f)Row(("E",town&&town.sim.Cash>=2?"Un'altra mano":"Lascia il tavolo"),("Esc","Alzati"));
   }else if(armed<0)Ui.Key(34,h-60,"Esc",game.funds.Pot>0?"Cedi la puntata":"Alzati");
  }
