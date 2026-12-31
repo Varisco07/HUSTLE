@@ -1,6 +1,7 @@
 # HUSTLE 0.21 | Mani in tasca, o in faccia
 - Vita | Vigor.cs (numeri puri) e Boxe.cs. Personale, non condivisa: PlayerPrefs `vita`. Barra piccola in basso (Screens.Life). Cibi, medikit (`mend`, fino a tre) e sonno curano.
 - Pugni | Sinistro colpisce, destro para, Ctrl schiva. Motion.Throw e Motion.Punch: carica, scatto, ritorno; piedi piantati, anca e busto ruotano. Mani Fore/Semi/Fist in folk.py. In prima persona Town.FistPose.
+- 0.21.2 | Il carretto si scopre prima di potersi sedere (Street.Update), telo col verso giusto, clienti al tavolo senza oggetti in mano.
 - 0.21.1 | Gomiti davanti al petto nei pugni (Motion.Reach con pole), tracolla del borsello appoggiata tutto attorno, bavero del cappotto senza fessure dietro (NeckLapel).
 - Clienti beffati | Street.rage: chi scopre il trucco può venire alle mani (Town.Offend). Comandi `fight start|win|bully|law`.
 - Amici | Coop: messaggi J (gesto) e F (colpo). L'host controlla distanza e ritmo. Dieci danni, tre in guardia.

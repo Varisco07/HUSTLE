@@ -4782,9 +4782,9 @@ def CarrettoTelo():
         w = 1 + (.05 * m.sin(a * 9) + .035 * m.sin(a * 14 + 1)) * k
         return x * w, z * w
     rings = []
-    for y, sx, sz, k in ((.12, 1.02, .66, 1), (.35, .98, .62, .9), (.62, .92, .56, .6), (.8, .87, .5, .25), (.86, .8, .44, .1), (.93, .5, .3, .0), (1.02, .22, .16, 0), (1.03, .02, .02, 0)):
+    for y, sx, sz, k in ((.12, 1.02, .66, 1), (.35, .98, .62, .9), (.62, .92, .56, .6), (.8, .87, .5, .25), (.86, .8, .44, .1), (.93, .5, .3, .0), (1.02, .22, .16, 0), (1.03, .001, .001, 0)):
         rings.append([(edge(u, k)[0] * sx, y + .03 * k * m.sin(u * TAU * 5), edge(u, k)[1] * sz) for u in np.linspace(0, 1, 49)])
-    M.sheet(rings, 'FabricGreen', True, flip=True)
+    M.sheet(rings, 'FabricGreen', True); M.sheet([[(x * .985, y - .008, z * .985) for x, y, z in q] for q in rings], 'FabricGreen', True, flip=True)
     for s in (-1, 1):
         M.tube([(s * .55, y, z) for y, z in ((.2, -.7), (.6, -.63), (.86, -.5), (.95, 0), (.86, .5), (.6, .63), (.2, .7))], .012, 'Hay', 6)
         for z in (-.42, .42):

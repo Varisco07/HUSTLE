@@ -148,7 +148,9 @@ public partial class Street:MonoBehaviour {
   stake.gameObject.SetActive(game.funds.Pot>0);
   if(!player.seated){
    if(p==Phase.Leave&&age>1.3f){game.Next();NewHand();Dress((Outfit)(((int)outfit+1)%4));}
-   near=Cart&&p==Phase.Idle&&!player.busy&&(player.transform.position-Desk).magnitude<2&&player.transform.position.z<Desk.z-.4f;
+   // il telo si toglie appena il carretto è vostro; finché il banco non è montato non ci si siede
+   if(town)Cover(!Cart);
+   near=Cart&&!covered&&(!town||desks>0)&&p==Phase.Idle&&!player.busy&&(player.transform.position-Desk).magnitude<2&&player.transform.position.z<Desk.z-.4f;
    if(near&&input.use&&player.GetComponent<CharacterController>().isGrounded){
     NewHand();intro=home=cam.transform.position;introLook=look=cam.transform.rotation;age=0;player.seated=true;game.Enter();Play(2);
     if(town){milo.position=Desk+new Vector3(2.5f,0,2.3f);town.crowd.Gather(Desk,Mathf.Min(12,town.sim.Audience+hype));}

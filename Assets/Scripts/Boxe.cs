@@ -22,7 +22,7 @@ public partial class Town {
   if(from!=null)crowd.Lend(from);var f=Challenge(l,at,from,"");Send("fight start");crowd.Say(f.body.transform,insults[dice.Next(insults.Length)]);Tell("Vuole le mani: sinistro per colpire, destro per la guardia, Ctrl per schivare");Sound.Play("sconfitta",.5f);
  }
  Foe Challenge(Look l,Vector3 at,Crowd.Walker from,string livery){
-  var o=new GameObject("Avversario");o.transform.SetParent(transform,false);at.y=City.Near(at)+.03f;o.transform.position=at;o.layer=1;
+  l.tool=0;var o=new GameObject("Avversario");o.transform.SetParent(transform,false);at.y=City.Near(at)+.03f;o.transform.position=at;o.layer=1;
   var f=new Foe{body=o.AddComponent<Puppet>(),from=from,cool=.7f+(float)dice.NextDouble()*.6f,law=livery!=""};f.body.Build(l,livery);f.life=Vigor.Stamina(Look.Heights[l.size]*Look.Widths[l.girth]);var d=player.transform.position-at;d.y=0;if(d.sqrMagnitude>.01f)o.transform.rotation=Quaternion.LookRotation(d);
   f.legs=o.AddComponent<CharacterController>();f.legs.radius=.24f;f.legs.height=1.7f;f.legs.center=Vector3.up*.88f;f.legs.stepOffset=.3f;f.legs.minMoveDistance=0;foes.Add(f);return f;
  }

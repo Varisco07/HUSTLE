@@ -12,6 +12,7 @@ public partial class Street {
  public void Dress(Outfit variant){
   outfit=variant;if(body03){body03.gameObject.SetActive(false);Destroy(body03.gameObject);}foreach(Transform old in milo)old.gameObject.SetActive(false);
   var dice=new System.Random(++served*7919+(int)variant);var look=Look.Any(dice,variant==Outfit.Nora?1:variant==Outfit.Elia||variant==Outfit.Milo?0:dice.Next(2));if(guise.HasValue)look=guise.Value;else if(client==Client.Riccone){look.style=look.sex==0?2:7;look.top=look.sex==0?6:4;look.cloth=look.sex==0?2:0;look.neck=look.sex==0?0:7;look.tone=7;look.pants=0;look.extra=look.sex==0?5:8;look.shoe=1;look.girth=6;if(look.sex==0)look.hair=26;}
+  look.tool=0; // al tavolo le mani servono libere: niente valigette né bastoni
   worn=look;var g=Puppet.Assemble(milo,look);body03=g.body;spine03=g.spine;head=g.head;eyes03=g.eyes;lips03=g.mouth;for(int i=0;i<2;i++){brows[i]=g.brows[i];legs[i]=g.hips[i];arms[i]=g.arms[i];elbows[i]=g.elbows[i];}
  }
  void Expression(float t,float beat,float gaze,float walk,bool won){
