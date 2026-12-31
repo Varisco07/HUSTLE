@@ -82,7 +82,7 @@ public partial class Town {
   if(nap>3.4f&&!napped){napped=true;if(sim.Crowded<2&&Send("sleep"))Rested();}
   if(startled&&nap-dt<5.15f&&nap>=5.15f){player.Jolt(1.2f);Sound.Play("soffio",.9f);}
   if(startled&&nap>6.3f){nap=-1;startled=false;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;Tell("Ti svegli di soprassalto. Penalità: "+Ui.Money(lostCash));Save();return true;}
-  if(nap>7.4f){nap=-1;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;Tell(sim.Paper.Title+": "+sim.Paper.Text);}return true;
+  if(nap>7.4f){nap=-1;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;}return true;
  }
  bool NapView(){
   if(nap<0)return false;var eye=player.eye.transform;
@@ -136,7 +136,7 @@ public partial class Town {
   if(t<1)return;string id=snack;snack=null;Release();Send("eat "+id);Cure(id);if(id=="energy")boostLeft=120;
  }
  // ---------------------------------------------------------------- acqua
- void Drowned(){Stand();if(driving)Leave();player.Teleport(new Vector3(0,.3f,-46),0);curtain="Bagno fuori stagione";prize="Ti risvegli nella grotta, coi vestiti stesi";curtainAge=0;soaked=1.6f;Sound.Play("striscio",.9f);}
+ void Drowned(){Stand();if(driving)Leave();player.Teleport(new Vector3(0,.3f,-46),0);News("Ops","Bagno fuori stagione","Ti risvegli nella grotta, coi vestiti stesi",Ui.Amber);soaked=1.6f;Sound.Play("striscio",.9f);}
  float soaked;
 }
 }

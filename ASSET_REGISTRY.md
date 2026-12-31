@@ -78,6 +78,9 @@ Nuovi: FisarFianco, FisarMantice, Custodia, controfigure *_far (stessi modelli a
 ## 0.21
 Nuovi: mani Semi* e Fist* in Extras.fbx, face_mood0-4. Rifatti: prati Meadow*. Tutto originale.
 
+## 0.25
+Tolti i modelli e le icone del laboratorio (tre banchi, scaffale, casse, merce) e i volti di artigiano e corriere. Nessun modello nuovo.
+
 ## 0.24
 Generati da bottega.py: BancoDadi, BancoCarte, BancoStampa, Scaffale, CassaMerce, MerceDadi, MerceMazzi, MerceGratta. Direzione ha ora computer e sedia. Icone: w_dadi, w_mazzi, w_gratta, merce, i tre banchi, volti di artigiano e corriere.
 

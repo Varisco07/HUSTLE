@@ -5,7 +5,10 @@ namespace Hustle {
 public partial class Town {
  readonly Queue<Frame> reel=new Queue<Frame>();float reelAge;bool slowed;int daySeen=-1;
  static readonly Dictionary<string,(string id,string line)> cast1=new Dictionary<string,(string,string)>{{Tale.Rosa,("rosa","Ha cresciuto mezzo Borgo. L'altra metà la teme.")},{Tale.Gino,("gino","Mani veloci, gambe di più.")},{Tale.Bruni,("bruni","Sei caffè al giorno. Zero sorrisi.")},{Tale.Nives,("nives","La miglior croupier del Royal. Ex.")},{Tale.Baron,("barone","Possiede la città. Quasi tutta.")},{Tale.Tano,("tano","Non è cattivo. È puntuale.")},{Tale.Uncle,("ottavio","Sparito a novecento metri da casa.")}};
- void Card(Frame f){if(SkipLobby||Capture.Enabled)return;reel.Enqueue(f);if(reel.Count==1)reelAge=0;}
+ /// <summary>Volti e biglietti fermano la scena; il resto passa dalla striscia degli avvisi.</summary>
+ void Card(Frame f){if(SkipLobby||Capture.Enabled)return;
+  switch(f.kind){case 1:News(sim.DebtDue?"Oggi scade la rata":"Buongiorno",f.big,f.small,sim.DebtDue?Ui.Amber:Ui.Gold);return;case 2:News(f.stars==0?"Andata male":f.stars==3?"Tre stelle su tre":f.stars+(f.stars==1?" stella su tre":" stelle su tre"),f.big,f.small,f.stars==0?Ui.Loss:Ui.Mint);return;case 4:News("Scoperta "+f.stars+" di "+Tale.Finds.Count,f.big,f.small,Ui.Amber,"m_lampada",5);return;case 5:News(f.who,f.big,f.small,Ui.Gold);return;}
+  reel.Enqueue(f);if(reel.Count==1)reelAge=0;}
  /// <summary>Il primo incontro con ognuno è un fermo immagine: nome, faccia e una riga.</summary>
  readonly HashSet<string> seenNow=new HashSet<string>();
  void Meet(string who){if(SkipLobby||Capture.Enabled||!cast1.TryGetValue(who,out var c)||sim.Done("met_"+c.id)>0||!seenNow.Add(c.id))return;Send("meet "+c.id);Card(new Frame{kind=0,who=who,big=who,small=c.line});Sound.Play("missione",.7f);}
@@ -14,8 +17,7 @@ public partial class Town {
   if(freeze){Time.timeScale=.04f;slowed=true;}else if(slowed&&!player.paused){Time.timeScale=1;slowed=false;}
   if(reel.Count>0&&!player.paused&&(reelAge+=Time.unscaledDeltaTime)>Cards.Length(reel.Peek())){reel.Dequeue();reelAge=0;}
   if(introAge>=0||nap>=0)return;
-  if(letter!=null&&letterAge>0&&letterAge<1)Meet(letter.Who);if(sim.Pending!=null&&troubleAge<1)Meet(sim.Pending.Who);
-  if(daySeen!=sim.Day){bool first=daySeen<0;daySeen=sim.Day;if(!first)Card(new Frame{kind=1,big="Giorno "+sim.Day,small=(sim.Tallied>0?"Ieri i locali hanno reso "+Ui.Money(sim.Tallied):sim.Paper.Title)+(sim.Debt==0||!sim.DebtDue?"":"  ·  "+Ui.Money(sim.Rate1)+" al Barone"+(sim.Missed>0?", ritardo compreso":""))});}
+  if(daySeen!=sim.Day){bool first=daySeen<0;daySeen=sim.Day;if(!first)Card(new Frame{kind=1,big="Giorno "+sim.Day,small=(sim.Tallied>0?"Ieri i locali hanno reso "+Ui.Money(sim.Tallied):"")+(sim.Debt==0||!sim.DebtDue?"":(sim.Tallied>0?"  ·  ":"")+Ui.Money(sim.Rate1)+" al Barone, Tano aspetta fuori dalla grotta"+(sim.Missed>0?", ritardo compreso":""))});}
  }
  // ---------------------------------------------------------------- titoli di testa
  float introAge=-1;
@@ -39,6 +41,5 @@ public partial class Town {
   hotText="Paga la rata del Barone  ·  "+Ui.Money(sim.Rate1);hot=()=>{int n=sim.Rate1;if(sim.Cash<n&&sim.Bank<n){crowd.Say(tano.transform,"Mancano "+Ui.Money(n-Mathf.Max(sim.Cash,sim.Bank))+". Passo domani, ma costa un quarto in più.");return;}
    if(Send("debt pay")){Sound.Play("cassa",.8f);if(sim.Debt==0&&!coop.Guest)Card(new Frame{kind=2,big="Debito saldato",small="Il Barone non ha più niente da chiedervi",stars=3});else Tell("Rata pagata. Al Barone restano "+Ui.Money(sim.Debt));}};
  }
- void DebtHud(){if(sim.DebtDue){Ui.Diamond(36,172,5,Ui.Loss);Ui.Text(52,156,"Rata del Barone  ·  "+Ui.Money(sim.Rate1)+"  ·  Tano aspetta fuori dalla grotta",17,Ui.Amber,true,TextAnchor.MiddleLeft,620);}}
 }
 }
