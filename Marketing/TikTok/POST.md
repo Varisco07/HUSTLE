@@ -127,3 +127,13 @@ how many times did you see him before the ice cream? wrong answers get pistachio
 - Informazioni: I'm making HUSTLE, a co-op game for 1-4 players. Start with a cardboard box and 3 cups, open a fake laundromat, hide a casino in the back. Coming soon to PC. Feedback welcome, even the brutal kind.
 - Banner: HUSTLE_banner_reddit.png, foto: HUSTLE_profilo_v2.png
 - Link: TikTok @hustlersgameofficial
+
+# Post 10 (HUSTLE_eyes_EN.mp4, 11 secondi, voce ed effetti: la musica si aggiunge in TikTok)
+
+**Caption**
+nobody gets all 5 on the first try 👀 #hustlegame #indiegame #spotthedifference #cupgame
+
+**Pinned comment**
+be honest, how many did you see BEFORE rewatching?
+
+(Risposta: cappello, felpa, la donna che diventa il Barone, il furgone dei gelati, il cielo.)
