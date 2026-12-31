@@ -71,8 +71,8 @@ public static class Ui {
   rect.x=x;rect.y=y;type.normal.textColor=color.gamma;GUI.Label(rect,value,type);
  }
  /// <summary>Paragrafo a capo automatico. Restituisce l'altezza occupata.</summary>
- public static float Block(float x,float y,string value,int size,Color color,float width,bool strong=false){
-  type.wordWrap=true;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=TextAnchor.UpperLeft;type.normal.textColor=color.gamma;
+ public static float Block(float x,float y,string value,int size,Color color,float width,bool strong=false,bool center=false){
+  type.wordWrap=true;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=center?TextAnchor.UpperCenter:TextAnchor.UpperLeft;type.normal.textColor=color.gamma;
   float h=type.CalcHeight(new GUIContent(value),width);GUI.Label(new Rect(x,y,width,h+4),value,type);type.wordWrap=false;return h;
  }
  public static float Measure(string value,int size,bool strong=false){if(strong&&size>=24)value=value.ToUpperInvariant();type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);return type.CalcSize(new GUIContent(value)).x;}

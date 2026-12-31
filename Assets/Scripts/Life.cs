@@ -77,11 +77,18 @@ public class Life:MonoBehaviour {
  void Ripples(float dt){for(int i=ripples.Count-1;i>=0;i--){var r=ripples[i];r.age+=dt;float t=r.age/.55f;if(t>1){Destroy(r.line.material);Destroy(r.line.gameObject);ripples.RemoveAt(i);continue;}r.line.enabled=t>0;if(t<=0)continue;float e=1-(1-t)*(1-t),q=.05f+.5f*e;r.line.widthMultiplier=.022f*(1-t);for(int k=0;k<40;k++){float a=k*Mathf.PI*2/40;r.line.SetPosition(k,r.at+new Vector3(Mathf.Cos(a)*q,.006f+.03f*Mathf.Sin(a*6+t*9)*(1-t),Mathf.Sin(a)*q));}}}
  /// <summary>Una moneta lanciata ad arco da un punto a un altro.</summary>
  public void Toss(Vector3 from,Vector3 to){const float time=.85f;var c=city.Spawn("Coin",transform,from,0,.42f).transform;bits.Add(new Bit{t=c,speed=(to-from)/time+Vector3.up*(8.5f*time*.5f),spin=new Vector3(720,90,0),life=time});}
+ class Fluff {public Transform t;public Vector3 speed;public float age,life,size;}readonly List<Fluff> fluff=new List<Fluff>();Mesh round;
+ /// <summary>Sbuffi di polvere da fumetto: palline che si gonfiano, rallentano e spariscono.</summary>
+ public void Puff(Vector3 at,int count,float size=.16f,float push=1.4f){
+  if(!round){var probe=GameObject.CreatePrimitive(PrimitiveType.Sphere);round=probe.GetComponent<MeshFilter>().sharedMesh;Destroy(probe);}
+  for(int i=0;i<count&&fluff.Count<48;i++){var o=new GameObject("Sbuffo",typeof(MeshFilter),typeof(MeshRenderer));o.transform.SetParent(transform,false);o.GetComponent<MeshFilter>().sharedMesh=round;var r=o.GetComponent<MeshRenderer>();r.sharedMaterial=city.Mat("Cream");r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;float a=i*Mathf.PI*2/count+R(-.3f,.3f);o.transform.position=at+new Vector3(Mathf.Cos(a),.1f,Mathf.Sin(a))*.12f;o.transform.localScale=Vector3.zero;fluff.Add(new Fluff{t=o.transform,speed=new Vector3(Mathf.Cos(a)*push,R(.3f,.9f),Mathf.Sin(a)*push),life=R(.38f,.62f),size=size*R(.6f,1.25f)});}
+ }
+ void Fluffs(float dt){for(int i=fluff.Count-1;i>=0;i--){var f=fluff[i];f.age+=dt;float u=f.age/f.life;if(u>=1){Destroy(f.t.gameObject);fluff.RemoveAt(i);continue;}f.speed*=1-Mathf.Min(1,4.5f*dt);f.t.position+=f.speed*dt;f.t.localScale=Vector3.one*f.size*Mathf.Sin(Mathf.Pow(u,.45f)*Mathf.PI);}}
  public void Burst(Vector3 at,int coins,int bills){
   for(int i=0;i<coins+bills&&bits.Count<90;i++){bool bill=i>=coins;var t=city.Spawn(bill?"Bill":"Coin",transform,at,R(0,360),bill?1:.42f).transform;bits.Add(new Bit{t=t,speed=new Vector3(R(-1.3f,1.3f),R(1.7f,3.4f)*(bill?.75f:1),R(-.9f,1.1f)),spin=new Vector3(R(-500,500),R(-300,300),R(-500,500)),life=bill?R(1.8f,2.8f):R(1,1.7f)});}
  }
  void Update(){
-  if(!city)return;float dt=Time.deltaTime;flutter-=dt;Ripples(dt);Wheel(dt);Sea(dt);
+  if(!city)return;float dt=Time.deltaTime;flutter-=dt;Fluffs(dt);Ripples(dt);Wheel(dt);Sea(dt);
   for(int i=bits.Count-1;i>=0;i--){
    var b=bits[i];b.age+=dt;if(b.age>b.life){Destroy(b.t.gameObject);bits.RemoveAt(i);continue;}
    bool bill=b.life>1.75f;b.speed+=Vector3.down*(bill?2.6f:8.5f)*dt;if(bill)b.speed*=1-1.6f*dt;b.t.position+=b.speed*dt;b.t.Rotate(b.spin*dt,Space.Self);if(b.age>b.life-.25f)b.t.localScale*=1-6*dt;

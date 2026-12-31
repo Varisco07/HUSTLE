@@ -14,6 +14,7 @@ public static class Screens {
   Ui.Veil(-190,-150,740,430,.62f);Ui.Bow(-6,-6,92,.95f,90);float pulse=Mathf.Clamp01(1-age*2);var tone=delta>=0?Ui.Mint:Ui.Loss;string cash=Ui.Money(Mathf.RoundToInt(shown));int size=52+(int)(8*pulse);float w=Ui.Measure(cash,size,true);
   Ui.Stamp(74,12-pulse*5,cash,size,Color.Lerp(Ui.Ivory,tone,pulse),TextAnchor.MiddleLeft,600);
   if(age<2.2f&&delta!=0){float a=Mathf.Clamp01((2.2f-age)*2),pop=1-Mathf.Pow(1-Mathf.Clamp01(age*5),3);Ui.Stamp(94+w,24-age*11+14*(1-pop),(delta>0?"+":"−")+Ui.Money(Mathf.Abs(delta)),30,Ui.A(tone,a));}
+  if(delta>=5&&age<1.3f){int n=Mathf.Clamp(3+delta/40,3,12);for(int i=0;i<n;i++){float u=Mathf.Clamp01((age-i*.045f)*1.55f);if(u<=0||u>=1)continue;float e=u*u*(3-2*u),x=Mathf.Lerp(Ui.W*.5f+(i%5-2)*34,96+w*.4f,e),y=Mathf.Lerp(Ui.H*.62f,40,e)-Mathf.Sin(u*Mathf.PI)*(90+i%3*40),d=22*(1-.35f*u),turn=Mathf.Abs(Mathf.Cos(age*9+i));Ui.Panel(x-d/2*turn-2,y-d/2-2,d*turn+4,d+4,Ui.Night,d/2+2);Ui.Panel(x-d/2*turn,y-d/2,d*turn,d,i%3==0?Ui.Orange:Ui.Gold,d/2);}}
   int level=Mathf.Min(4,(int)(heat*5));var c=level>=3?Ui.Loss:level==2?Ui.Amber:Ui.Ivory;float t=Time.unscaledTime,open=Mathf.Lerp(.2f,1,heat);if(level<4&&t%5.3f<.14f)open=0;
   if((int)(t*.55f)!=(int)((t-Time.unscaledDeltaTime)*.55f))glanceTo=Mathf.Sin((int)(t*.55f)*12.9f);glance=Mathf.Lerp(glance,glanceTo,Mathf.Clamp01(Time.unscaledDeltaTime*9));float shake=level==4?Mathf.Sin(t*42)*1.4f:0;
   Ui.Eye(74+shake,84,52,open,glance,Lid,level>=3?Ui.Blood:Ui.Teal);Ui.Text(140,81,mood[level],17,level==0?Ui.Soft:c,true);Ui.Bar(141,109,112,6,heat,c);if(loot>0){Ui.Picture(268,84,34,34,"loot");Ui.Text(306,88,Ui.Money(loot),18,Ui.Amber,true);}
@@ -43,10 +44,21 @@ public static class Screens {
  /// <summary>Titoli di coda della storia, poi si continua a giocare.</summary>
  public static void Finale(Sim s,float age){
   float a=Mathf.Clamp01(age*.7f)*Mathf.Clamp01((22-age)*.8f);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.03f,.03f,.05f,.93f*a),0);float c=Ui.W/2-500;
-  void Say(float at,float y,string t,int size,Color tone,bool strong=true){float k=Mathf.Clamp01((age-at)*.9f)*a;Ui.Text(c,y,t,size,Ui.A(tone,k),strong,TextAnchor.MiddleCenter,1000);}
-  Say(1,Ui.H*.2f,"Siete il banco",74,Ui.Ivory);Say(3,Ui.H*.2f+104,"Il Barone posa le chiavi del Royal sul tavolo dello zio e, per la prima volta, perde sorridendo.",19,Ui.Soft);
+  void Say(float at,float y,string t,int size,Color tone,bool strong=true){float k=Mathf.Clamp01((age-at)*.9f)*a;if(t.Length>110)Ui.Block(c+40,y,t,size,Ui.A(tone,k),920,strong,true);else Ui.Text(c,y,t,size,Ui.A(tone,k),strong,TextAnchor.MiddleCenter,1000);}
+  int end=s.Done("end");Ui.Cover(end==1?"intro2":end==3?"keyart":"intro0",.3f*a,.08f);Ui.Bow(-10,-10,240,.8f*a,90);Ui.Bow(Ui.W+10,Ui.H+10,240,.8f*a,-90);
+  Say(1,Ui.H*.2f,end==1?"Viva il Barone":end==3?"Di nuovo in tre":"Siete il banco",74,Ui.Ivory);Say(3,Ui.H*.2f+104,end==1?"La poltrona è comoda, il cappello un po' largo. In strada abbassano la voce quando passi. Il silenzio, scopri, ha un prezzo e adesso lo riscuoti tu.":end==2?"Il registro brucia per un'ora. Qualcuno porta le castagne. Il vecchio Barone guarda da lontano e, per la prima volta, perde sorridendo.":end==3?"Zia Rosa non dice una parola: gli mette davanti un piatto. Lui rimescola i tre bicchieri, piano. Il dado, come sempre, è dove non guardavi.":"Il Barone posa le chiavi del Royal sul tavolo dello zio e, per la prima volta, perde sorridendo.",19,Ui.Soft);
   Say(6,Ui.H*.46f,s.Day+(s.Day==1?" giorno   ·":" giorni   ·")+"    "+s.Done("won")+" mani vinte   ·   "+Ui.Money(s.Earned)+" incassati",24,Ui.Gold);Say(8,Ui.H*.46f+44,s.Done("can")+" lattine raccolte, "+s.Done("coffee")+" caffè, "+s.Done("caught")+" figuracce",18,Ui.Soft);
-  Say(11,Ui.H*.66f,"«Te l'avevo detto che gocciolava.»",24,Ui.Ivory);Say(11.6f,Ui.H*.66f+40,"Zia Rosa",16,Ui.Soft);Say(15,Ui.H*.84f,"La città resta aperta. Buon divertimento.",18,Ui.Gold);
+  Say(11,Ui.H*.66f,end==1?"«Bravo. Adesso tocca a lei non dormire.»":end==3?"«Pistacchio. Ti avevo detto pistacchio.»":"«Te l'avevo detto che gocciolava.»",24,Ui.Ivory);Say(11.6f,Ui.H*.66f+40,end==1?"Il Barone, uscendo":end==3?"Zio Ottavio":"Zia Rosa",16,Ui.Soft);Say(15,Ui.H*.84f,"La città resta aperta. Buon divertimento.",18,Ui.Gold);
+ }
+ /// <summary>Fine della storia: 1, 2 o 3 la scelta, 4 ci si pensa ancora.</summary>
+ public static int Fork(bool found){
+  int r=0;Ui.Panel(0,0,Ui.W,Ui.H,Ui.Night,0);Ui.Cover("intro2",.55f,.06f);Ui.FootShade(Ui.H,.8f);Ui.Stripes(Ui.W/2-150,44,300,6);Ui.Stamp(Ui.W/2-600,60,"Che banco vuoi essere?",58,Ui.Ivory,TextAnchor.MiddleCenter,1200);Ui.Text(Ui.W/2-600,138,"Le chiavi del Royal sono sul tavolo. Quello che scegli adesso, la città se lo ricorda.",18,Ui.Soft,true,TextAnchor.MiddleCenter,1200);
+  const float w=392,h=520;float x=Ui.W/2-(w*3+48)/2,y=196;
+  void Way(int n,string face,Color tone,string title,string text,string gain,bool on){float cx=x+(n-1)*(w+24);bool over=on&&Ui.Hover(cx,y,w,h);float q=y-(over?7:0);Ui.Sheet(cx,q,w,h);Ui.Panel(cx+w/2-80,q+36,160,160,Ui.Night,80);Ui.Panel(cx+w/2-76,q+40,152,152,on?tone:Ui.A(tone,.3f),76);Ui.Picture(cx+w/2-70,q+44,140,140,face,on?1:.12f);Ui.Text(cx,q+214,on?title:"? ? ?",30,on?Ui.Ivory:Ui.Soft,true,TextAnchor.MiddleCenter,w);Ui.Block(cx+36,q+266,on?text:"Manca qualcuno all'appello. I suoi biglietti sono ancora in giro per la città.",16,Ui.Soft,w-72,false,true);if(on)Ui.Text(cx,q+398,gain,16,Ui.Gold,true,TextAnchor.MiddleCenter,w);if(Ui.Primary(cx+36,q+h-80,w-72,50,"Scelgo questo",on))r=n;}
+  Way(1,"face_barone",new Color32(124,62,84,255),"Il nuovo Barone","Tieni il Royal, i debiti e la paura che si portano dietro. Domani Tano lavora per te. È quello che volevi, no?","+$50.000  ·  La città vi teme",true);
+  Way(2,"face_rosa",new Color32(200,104,112,255),"Falò in piazza","Si bruciano i debiti di tutti, davanti a tutti. Il Royal resta aperto, ma si entra per giocare e non per obbligo.","La città vi vuole bene",true);
+  Way(3,"face_ottavio",new Color32(74,122,96,255),"Una sedia per lo zio","Il registro al fuoco e lui al suo vecchio tavolo, col grembiule da gelataio. La famiglia, finalmente, al completo.","Il finale di chi ha cercato bene",found);
+  if(Ui.Button(Ui.W/2-90,y+h+26,180,40,"Ci penso ancora",true,null,16))r=4;return r;
  }
  static readonly Dictionary<string,string> items=new Dictionary<string,string>{{"cups","Kit del banco"},{"skate","Skateboard"},{"crowbar","Piede di porco"},{"cutter","Tagliavetro"},{"loot","Refurtiva"},{"key","Garage"},{"kit","Kit di pronto soccorso"}};
  public static string ItemName(string id)=>items.TryGetValue(id,out var s)?s:Shelves.Find(id)?.Name??id;
@@ -67,9 +79,9 @@ public static class Screens {
   float k=Mathf.Clamp01(age*5),pop=1+.16f*Mathf.Sin(k*Mathf.PI)*(1-k*.3f),a=Mathf.Clamp01((4.8f-age)*3),w=Ui.Measure(text,20,true)+58;if(a<=0)return;var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(Ui.W/2,158,0),Quaternion.Euler(0,0,-1.1f+4*(1-k)),Vector3.one*Mathf.Lerp(.7f,1,k)*pop);
   Ui.Label(-w/2,-23,w,46,Ui.A(Ui.Ivory,a),5,13,3);Ui.Panel(-w/2+10,18,w-20,2.5f,Ui.A(Ui.Orange,a),1);Ui.Text(-w/2,-17,text,20,Ui.A(Ui.Night,a),true,TextAnchor.MiddleCenter,w,false);GUI.matrix=old;
  }
- public static readonly Dictionary<string,Color> Faces=new Dictionary<string,Color>{{Tale.Rosa,new Color32(200,104,112,255)},{Tale.Bruni,new Color32(86,122,150,255)},{Tale.Baron,new Color32(124,62,84,255)},{Tale.Gino,new Color32(206,138,52,255)},{Tale.Nives,new Color32(52,152,142,255)},{Tale.Tano,new Color32(120,52,46,255)}};
+ public static readonly Dictionary<string,Color> Faces=new Dictionary<string,Color>{{Tale.Rosa,new Color32(200,104,112,255)},{Tale.Bruni,new Color32(86,122,150,255)},{Tale.Baron,new Color32(124,62,84,255)},{Tale.Gino,new Color32(206,138,52,255)},{Tale.Nives,new Color32(52,152,142,255)},{Tale.Tano,new Color32(120,52,46,255)},{Tale.Uncle,new Color32(74,122,96,255)}};
  public static void Avatar(float x,float y,float d,string who,string role=null){
-  Ui.Panel(x-3,y+1,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x-3,y-3,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x,y,d,d,Faces.TryGetValue(who,out var c)?c:role!=null?(Color)new Color32(74,88,124,255):Ui.Gold,d/2);string key="face_"+(who==Tale.Rosa?"rosa":who==Tale.Bruni?"bruni":who==Tale.Baron?"barone":who==Tale.Gino?"gino":who==Tale.Nives?"nives":who==Tale.Tano?"tano":role!=null?role.ToLowerInvariant():"rosa");
+  Ui.Panel(x-3,y+1,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x-3,y-3,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x,y,d,d,Faces.TryGetValue(who,out var c)?c:role!=null?(Color)new Color32(74,88,124,255):Ui.Gold,d/2);string key="face_"+(who==Tale.Rosa?"rosa":who==Tale.Bruni?"bruni":who==Tale.Baron?"barone":who==Tale.Gino?"gino":who==Tale.Nives?"nives":who==Tale.Tano?"tano":who==Tale.Uncle?"ottavio":role!=null?role.ToLowerInvariant():"rosa");
   Ui.Picture(x+d*.04f,y+d*.02f,d*.92f,d*.92f,key);Ui.Frame(x,y,d,d,Ui.Ivory,d/2,2.5f);
  }
  /// <summary>Messaggio in arrivo: una vignetta con chi parla che sbuca dal bordo.</summary>

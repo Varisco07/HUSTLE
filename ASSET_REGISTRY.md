@@ -71,3 +71,6 @@ Extras.fbx rifatto per intero da folk.py (volti, capelli, cappelli, colli, capi,
 
 ## 0.18
 Rifatti: tutti i veicoli, motorino. Nuovi: CarSpider, CarLimo, Gelati, Apetta, WheelCity, WheelSport, WheelWire, WheelOff, WheelVan, WheelLux, WheelBus; logo, keyart, intro0-2, 81 miniature t_*; suoni voce0-9, erba0-2, timbro, soffio, tasto. Tutto originale.
+
+## 0.19
+Nuovi: FisarFianco, FisarMantice, Custodia, controfigure *_far (stessi modelli alleggeriti), Cielo.shader, face_ottavio; musica_tema, musica_fuga, giro_mare, giro_uccelli, giro_fisarmonica, giro_carillon. Rifatti: Bus. Tutto originale.

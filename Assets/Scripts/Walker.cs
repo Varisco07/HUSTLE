@@ -30,7 +30,7 @@ public class Walker : MonoBehaviour {
   body.enabled=false;transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));body.enabled=true;velocity=Vector3.zero;pitch=0;
  }
  /// <summary>Ampiezza del movimento di testa, dalle impostazioni; 0 lo spegne.</summary>
- public static float Bob=1;public float view=60;float stride,side=1,dip,dipSpeed,lean,fallen,moving,kick;bool wasGround=true;
+ public static float Bob=1;public System.Action<float> landed;public float view=60;float stride,side=1,dip,dipSpeed,lean,fallen,moving,kick;bool wasGround=true;
  /// <summary>Contraccolpo: botte, porte, vincite grosse.</summary>
  public void Jolt(float force){dipSpeed-=force;kick=Mathf.Max(kick,force);}
  float down=-1;Vector3 shove;
@@ -49,7 +49,7 @@ public class Walker : MonoBehaviour {
  public float Speed=>new Vector2(velocity.x,velocity.z).magnitude;
  /// <summary>Testa che sale e scende col passo, atterraggi che piegano le ginocchia, inclinazione di lato, campo che si allarga in corsa.</summary>
  void Alive(Controls input,float dt){
-  float v=Speed,run=Mathf.InverseLerp(3.7f,6,v);if(!body.isGrounded)fallen=Mathf.Min(fallen,velocity.y);if(body.isGrounded&&!wasGround){dipSpeed-=Mathf.Clamp(-fallen*.16f,0,1.7f);if(fallen<-4.5f)sound?.Invoke(0);fallen=0;}wasGround=body.isGrounded;
+  float v=Speed,run=Mathf.InverseLerp(3.7f,6,v);if(!body.isGrounded)fallen=Mathf.Min(fallen,velocity.y);if(body.isGrounded&&!wasGround){dipSpeed-=Mathf.Clamp(-fallen*.16f,0,1.7f);if(fallen<-4.5f){sound?.Invoke(0);landed?.Invoke(-fallen);}fallen=0;}wasGround=body.isGrounded;
   dipSpeed+=(-dip*150-dipSpeed*15)*dt;dip+=dipSpeed*dt;kick=Mathf.MoveTowards(kick,0,dt*3);moving=Mathf.MoveTowards(moving,body.isGrounded?Mathf.Clamp01(v/3.4f):0,dt*5);stride=Mathf.Clamp01(1-step/1.65f);
   float arc=Mathf.Sin(stride*Mathf.PI),k=moving*Bob,breath=Mathf.Sin(Time.time*1.5f)*.0045f*(1-moving)*Bob;lean=Mathf.Lerp(lean,-input.move.x*(1.1f+.8f*run),1-Mathf.Exp(-7*dt));
   eye.transform.localPosition=new Vector3(side*arc*(.016f+.012f*run)*k,rise+(arc-.5f)*(.034f+.026f*run)*k+Mathf.Clamp(dip,-.32f,.1f)*Mathf.Lerp(.4f,1,Bob)+breath,0);

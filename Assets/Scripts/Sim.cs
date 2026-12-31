@@ -81,7 +81,7 @@ public sealed class Sim {
  public int Crates(string place,string good)=>Stock.TryGetValue(place+"."+good,out int n)?n:0;
  void Shift(string place,string good,int n){string k=place+"."+good;int v=Crates(place,good)+n;if(v>0)Stock[k]=v;else Stock.Remove(k);}
  public static int Trade(string good)=>Venues.Goods[good].Price*3/4;
- static readonly HashSet<string> met=new HashSet<string>{"rosa","gino","bruni","nives","barone","tano"};
+ static readonly HashSet<string> met=new HashSet<string>{"rosa","gino","bruni","nives","barone","tano","ottavio"};
  public int Done(string id)=>Stat.TryGetValue(id,out int n)?n:0;
  void Mark(string id,int n=1)=>Stat[id]=Done(id)+n;
  static readonly string[] names={"Rita","Gino","Sole","Berto","Lia","Oscar","Nives","Tullio","Ines","Dario","Mara","Elvio","Cleo","Rocco","Vera","Pino"};
@@ -108,6 +108,8 @@ public sealed class Sim {
  static News PaperOf(int day)=>day<2?Fate.Papers[0]:Fate.Papers[new Random(day*7919+17).Next(Fate.Papers.Length)];
  public News Paper=>PaperOf(Day);
  int chew,tipsy;
+ /// <summary>Come vi vede la città: sopra zero vi vuole bene, sotto vi teme.</summary>
+ public int Heart=>Done("cuore")-Done("paura");
  public Dilemma Pending=>Fate.Dilemmas.FirstOrDefault(d=>d.Id==Trouble);
  /// <summary>Tre sfide al giorno, uguali per tutta la banda, diverse fra loro.</summary>
  public List<Dare> Today(){
@@ -364,7 +366,15 @@ public sealed class Sim {
    case "claim":return Claim();
    case "talent":{string id=Arg(1);if(!Fate.Talents.Any(q=>q.Id==id)||Points<1||Rank(id)>=3)return false;Gifts[id]=Rank(id)+1;return true;}
    case "dare":{int i=Num(1);if(i<0||i>2||DareTaken(i))return false;var d=Today()[i];if(DareProgress(d)<d.Need)return false;DaresDone|=1<<i;int m=DareMoney(d);Gain(m);Learn(45);Mark("dare");Say("Sfida completata: "+d.Text+"  ·  +$"+m);return true;}
-   case "choose":{var d=Pending;if(d==null)return false;Trouble="";Mark("choice");Mark("d_"+d.Id);Say((Num(1)==0?d.Left:d.Right)(this,random));return true;}
+   case "street":{ if(Arg(1)=="tip"){if(!Pay(1))return false;Mark("tip");if(Done("tip")%5==1)Mark("cuore");return true;} // incontri per strada: al massimo otto al giorno
+    int k=Done("stday");if(k/100!=Day)k=Day*100;if(k%100>=8)return false;string w=Arg(1);int pay=0;
+    if(w=="thief"){pay=12+random.Next(20);Mark("cuore");Mark("hero");Give("heat",-6);}else if(w=="guide"){pay=5+random.Next(8);Mark("cuore");}else if(w=="wrong")Mark("paura");else if(w=="gift"&&Math.Abs(Heart)>=4)pay=8+random.Next(16);else return false;
+    Stat["stday"]=k+1;if(pay>0)Gain(pay);Learn(18);return true;}
+   case "note":{int i=Num(1);if(i<0||i>=Tale.Notes.Length||Done("n_"+i)>0)return false;Mark("n_"+i);Mark("note");Give("xp",35);return true;}
+   case "cone":if(!Pay(2))return false;Mark("cone");Give("heat",-3);return true;
+   case "ledger":if(Done("note")<Tale.Notes.Length||Done("ledger")>0)return false;Mark("ledger");Give("xp",250);return true;
+   case "end":{int n=Num(1);if(Current!=null||Done("end")>0||n<1||n>3||n==3&&Done("ledger")==0)return false;Mark("end",n);if(n==1){Give("cash",50000);Mark("paura",5);}else if(n==2){Give("heat",-100);Boost(1.6f);Mark("cuore",5);}else{Give("xp",400);Boost(1.4f);Mark("cuore",3);}return true;}
+   case "choose":{var d=Pending;if(d==null)return false;Trouble="";Mark("choice");if(Fate.Souls.TryGetValue(d.Id,out var soul)){int h=Num(1)==0?soul.a:soul.b;if(h>0)Mark("cuore",h);else if(h<0)Mark("paura",-h);}Mark("d_"+d.Id);Say((Num(1)==0?d.Left:d.Right)(this,random));return true;}
    case "job":case "taxi":{int v=Num(1);if(v<=0||v>150)return false;v=(int)(v*(1+.2f*Rank("volante")));Gain(v);Learn(28);Mark(a[0]);Say(a[0]=="job"?"Consegna fatta  ·  +$"+v:"Corsa pagata  ·  +$"+v);return true;}
    case "turf":{string id=Arg(1);var d=Fate.Districts.FirstOrDefault(q=>q.Id==id);if(d==null||!Has("palace"))return false;int l=Turf.TryGetValue(id,out int n)?n:0;if(l>=3||!Pay(TurfPrice(d)))return false;Turf[id]=l+1;Learn(150);Say(l==0?d.Name+" è vostro":d.Name+" sale al livello "+(l+1));return true;}
    case "bribe":{if(!Pay(BribeCost))return false;Warm(-.3f);Mark("bribe");Say("Qualcuno ha chiuso un occhio.");return true;}

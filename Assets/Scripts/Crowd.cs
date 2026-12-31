@@ -38,6 +38,11 @@ public class Crowd:MonoBehaviour {
   people.Add(w);traffic.obstacles.Add(o.transform);return w;
  }
  public void Attach(Sim s)=>sim=s;
+ public Vector3 Node(int i)=>nodes[Mathf.Clamp(i,0,nodes.Length-1)];
+ /// <summary>Fra gli incroci vicini, quello che allontana di più da chi insegue.</summary>
+ public int Away(int from,Vector3 hunter){int best=from;float score=-1e9f;foreach(int n in near[from]){float s=(nodes[n]-hunter).magnitude+(float)random.NextDouble()*3-(near[n].Count<2?14:0);if(s>score){score=s;best=n;}}return best;}
+ /// <summary>Un punto di marciapiede alla distanza voluta, possibilmente davanti a chi guarda.</summary>
+ public int Spot(Vector3 p,Vector3 view,float least,float most){int best=-1;float score=1e9f;view.y=0;for(int i=0;i<nodes.Length;i++){if(near[i].Count<2)continue;var d=nodes[i]-p;if(Mathf.Abs(d.y)>2.5f)continue;d.y=0;float m=d.magnitude;if(m<least||m>most)continue;float s=-Vector3.Dot(d/m,view.normalized)*6+(float)random.NextDouble()*5;if(s<score){score=s;best=i;}}return best;}
  /// <summary>Il passante che si ha davanti e a cui si può rivolgere la parola.</summary>
  public Walker Facing(Vector3 p,Vector3 view,float range){
   Walker best=null;view.y=0;view.Normalize();foreach(var w in people){if(w.clerk||w.inside||w.lent||w.watch>=0||w.body.uniform!=""||!w.t.gameObject.activeInHierarchy)continue;var d=w.t.position-p;if(Mathf.Abs(d.y)>1)continue;d.y=0;float m=d.magnitude;if(m<range&&m>.2f&&Vector3.Dot(view,d/m)>.75f){range=m;best=w;}}

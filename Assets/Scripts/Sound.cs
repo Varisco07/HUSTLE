@@ -5,7 +5,8 @@ namespace Hustle {
 public class Sound:MonoBehaviour {
  static Sound me;static readonly Dictionary<string,AudioClip> clips=new Dictionary<string,AudioClip>();
  readonly AudioSource[] deck=new AudioSource[2];readonly Dictionary<string,(AudioSource source,float aim)> loops=new Dictionary<string,(AudioSource,float)>();
- AudioSource voice;int live;readonly AudioSource[] talk=new AudioSource[4];readonly List<(float at,int k,float pitch,float volume,int seat)> words=new List<(float,int,float,float,int)>();int seat;string song="";public static float Effects=.88f,Music=.5f;
+ AudioSource voice;int live;readonly AudioSource[] talk=new AudioSource[4];readonly List<(float at,int k,float pitch,float volume,int seat)> words=new List<(float,int,float,float,int)>();int seat;string song="";public static float Effects=.88f,Music=.5f,/// <summary>La colonna sonora si abbassa quando qualcuno suona dal vivo.</summary>
+  Duck=1;
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){me=null;clips.Clear();}
  public static AudioClip Clip(string name){if(!clips.TryGetValue(name,out var c)){c=Resources.Load<AudioClip>("City/Audio/"+name);if(!c)Debug.LogWarning("Suono mancante: "+name);clips[name]=c;}return c;}
  public void Begin(){
@@ -34,7 +35,7 @@ public class Sound:MonoBehaviour {
  readonly List<string> keys=new List<string>();
  void Update(){
   for(int i=words.Count-1;i>=0;i--){var w=words[i];if(Time.unscaledTime<w.at)continue;words.RemoveAt(i);if(AudioListener.pause)continue;var c=Clip("voce"+w.k);if(!c)continue;var s=talk[w.seat];s.pitch=w.pitch;s.PlayOneShot(c,w.volume*Effects);}
-  float dt=Time.unscaledDeltaTime;for(int i=0;i<2;i++){deck[i].volume=Mathf.MoveTowards(deck[i].volume,i==live?Music*.42f:0,dt*.22f);if(i!=live&&deck[i].volume<=0&&deck[i].isPlaying)deck[i].Stop();}
+  float dt=Time.unscaledDeltaTime;for(int i=0;i<2;i++){deck[i].volume=Mathf.MoveTowards(deck[i].volume,i==live?Music*.42f*Duck:0,dt*.22f);if(i!=live&&deck[i].volume<=0&&deck[i].isPlaying)deck[i].Stop();}
   keys.Clear();keys.AddRange(loops.Keys);foreach(var k in keys){var (s,aim)=loops[k];s.volume=Mathf.MoveTowards(s.volume,aim*Effects,dt*.6f);}
  }
 }

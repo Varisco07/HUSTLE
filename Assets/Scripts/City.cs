@@ -45,7 +45,7 @@ public class City:MonoBehaviour {
   if(!models.TryGetValue(model,out var source)){source=Resources.Load<GameObject>("City/Models/"+model);models[model]=source;}
   var root=new GameObject(model).transform;root.SetParent(parent,false);
   if(!source){Debug.LogError("Modello mancante: "+model);return root.gameObject;}
-  Instantiate(source,root,false);
+  Instantiate(source,root,false);var twin=Twin(model);Transform low=null;if(twin)low=Instantiate(twin,root,false).transform;
   foreach(var r in root.GetComponentsInChildren<Renderer>()){
    var list=r.sharedMaterials;
    for(int i=0;i<list.Length;i++){
@@ -55,11 +55,22 @@ public class City:MonoBehaviour {
    }
    r.sharedMaterials=list;
   }
+  if(low)Distance(root,low);
   root.localPosition=position;root.localRotation=Quaternion.Euler(0,yaw,0);root.localScale=Vector3.one*size;
   // slot e roulette sono vive ovunque si trovino
   if(model=="SlotMachine")root.gameObject.AddComponent<Reels>().Begin(this);else if(model=="RouletteTable")root.gameObject.AddComponent<RouletteWheel>().Begin(this);
   if(model=="SlotMachine"||model.EndsWith("Table"))tables.Add((model,root));
   return root.gameObject;
+ }
+ /// <summary>Controfigura leggera del modello, se il generatore ne ha preparata una.</summary>
+ readonly Dictionary<string,GameObject> twins=new Dictionary<string,GameObject>();
+ GameObject Twin(string model){if(!twins.TryGetValue(model,out var t)){t=Resources.Load<GameObject>("City/Models/"+model+"_far");twins[model]=t;}return t;}
+ /// <summary>Da vicino il modello intero, da lontano la controfigura: stessa sagoma, un quinto del peso.</summary>
+ static void Distance(Transform root,Transform low){
+  var far=low.GetComponentsInChildren<Renderer>();var near=new List<Renderer>();foreach(var r in root.GetComponentsInChildren<Renderer>())if(!r.transform.IsChildOf(low))near.Add(r);
+  var g=root.gameObject.AddComponent<LODGroup>();g.SetLODs(new[]{new LOD(.2f,near.ToArray()),new LOD(.0004f,far)});g.RecalculateBounds();
+  // le cose piccole cambiano alla stessa distanza di un'auto, non sotto il naso
+  g.SetLODs(new[]{new LOD(.2f*Mathf.Clamp(g.size/6,.05f,1),near.ToArray()),new LOD(.0004f,far)});
  }
  /// <summary>Tavoli e macchine da gioco presenti in città.</summary>
  public readonly List<(string model,Transform at)> tables=new List<(string,Transform)>();
@@ -80,12 +91,12 @@ public class City:MonoBehaviour {
    if(i.m.StartsWith("Meadow")){Layer(o,Small);foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
    if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
-  string[] paint={"CarA","CarB","CarC","CarD","CarE","CarF","CarG"};
+  string[] paint={"CarA","CarH","CarC","CarD","CarE","CarF","CarG","CarJ","CarB","CarI"};
   for(int i=0;i<plan.parked.Length;i++){
-   var p=plan.parked[i];bool own=p.m=="CarPolice"||p.m=="CarTaxi";
+   var p=plan.parked[i];bool own=p.m=="CarPolice"||p.m=="CarTaxi"||p.m=="CarLimo"||p.m=="Gelati";
    var o=Traffic.Dress(this,p.m,world,own?null:paint[(i*3+1)%paint.Length]).root;
    o.position=new Vector3(p.x,p.y,p.z);o.rotation=Quaternion.Euler(0,p.r,0);
-   Box(o,new Vector3(0,.8f,0),p.m=="Scooter"?new Vector3(.6f,1.6f,1.7f):new Vector3(1.8f,1.6f,4.1f));
+   Box(o,new Vector3(0,.8f,0),p.m=="Scooter"?new Vector3(.6f,1.6f,1.7f):new Vector3(1.8f,1.6f,p.m=="CarLimo"?5.8f:p.m=="Apetta"?2.8f:4.1f));
   }
   var hull=new GameObject("Collisioni").transform;hull.SetParent(transform,false);
   foreach(var h in plan.hulls){

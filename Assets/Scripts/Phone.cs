@@ -43,7 +43,7 @@ public sealed class Phone {
   Hand("mano_davanti",Skin);GUI.matrix=old;Ui.Sharp=Ui.Square;
  }
  public Color Skin=Color.white,Sleeve=Color.white;
- static void Hand(string layer,Color tone){var p=Ui.Icon(layer);if(!p)return;var c=GUI.color;GUI.color=tone;GUI.DrawTexture(new Rect(-120,H-600,920,920),p);GUI.color=c;}
+ static void Hand(string layer,Color tone){var p=Ui.Icon(layer);if(!p)return;var c=GUI.color;GUI.color=tone;GUI.DrawTexture(new Rect(layer=="mano_davanti"?-138:-120,H-600,920,920),p);GUI.color=c;}
  static void Glyph(int app,float x,float y,float d){
   var c=Ui.Ivory;
   if(app==0){Ui.Panel(x+d*.2f,y+d*.26f,d*.6f,d*.4f,c,d*.15f);Ui.Diamond(x+d*.36f,y+d*.66f,d*.07f,c);for(int i=0;i<3;i++)Ui.Panel(x+d*(.33f+i*.14f),y+d*.43f,d*.07f,d*.07f,new Color32(60,140,88,255),d*.04f);}
@@ -120,7 +120,7 @@ int last=Mathf.Min(sim.Story,Tale.Missions.Length-1);if(thread<0||thread>last)th
  void Business(Sim sim,Func<string,bool> send){
   float ay=108;foreach(var v in Venues.All){
    bool own=sim.Has(v.Id),back=sim.Back(v),on=own&&(sim.BackOpen(v)||sim.FrontOpen(v));int shut=sim.Reopens(v);Ui.Panel(In,ay,W-2*In,72,new Color(1,1,1,own?.07f:.03f),18);Ui.Panel(In+14,ay+15,12,12,!own?Ui.A(Ui.Ivory,.2f):shut>0?Ui.Loss:on?Ui.Mint:Ui.Amber,6);Ui.Text(In+36,ay+6,v.Name,17,own?Ui.Ivory:Ui.Soft,true);
-   Ui.Text(In+36,ay+34,!own?(sim.Unlocked(v)?"In vendita: "+Ui.Money(v.Price):"Più avanti"):shut>0?"Sigillato fino al giorno "+shut:!back?"Manca il retro: "+Ui.Money(v.Back):sim.Guests(v)+" clienti  ·  "+sim.Staff.Count(w=>w.Place==v.Id)+" al lavoro",14,shut>0?Ui.Loss:Ui.Soft);
+   Ui.Text(In+36,ay+34,!own?(sim.Unlocked(v)?"In vendita: "+Ui.Money(v.Price):"Più avanti"):shut>0?"Sigillato fino al giorno "+shut:!back?"Manca il retro: "+Ui.Money(v.Back):sim.Guests(v)+(sim.Guests(v)==1?" cliente  ·  ":" clienti  ·  ")+sim.Staff.Count(w=>w.Place==v.Id)+" al lavoro",14,shut>0?Ui.Loss:Ui.Soft);
    if(own)Ui.Text(In,ay+6,Ui.Money(Mathf.RoundToInt(sim.Rate(v)))+"/h",16,Ui.Mint,true,TextAnchor.MiddleRight,W-2*In-16);if(back){bool c=sim.Closed.Contains(v.Id);if(Ui.Button(W-In-92,ay+36,80,28,c?"Apri":"Chiudi",true,c?Ui.Mint:null,12))send("open "+v.Id+" "+(c?1:0));}ay+=78;}
   ay+=2;Ui.Panel(In,ay,W-2*In,118,new Color32(30,74,62,255),22);Ui.Over(In+20,ay+10,"Incasso all'ora",Ui.A(Ui.Ivory,.7f));Ui.Text(In+20,ay+28,Ui.Money(Mathf.RoundToInt(sim.Rate())),36,Ui.Ivory,true);Ui.Text(In+20,ay+82,"Oggi "+Ui.Money(sim.LastIncome)+"   ·   Paghe "+Ui.Money(sim.Staff.Sum(w=>w.Wage)),15,Ui.Ivory);
   Ui.Text(In,ay+130,"Il sospetto sale con la folla. I retri chiudono a mezzanotte.",13,Ui.Soft);
@@ -163,7 +163,8 @@ int last=Mathf.Min(sim.Story,Tale.Missions.Length-1);if(thread<0||thread>last)th
   Ui.Text(In,304,"Sfide di oggi",22,Ui.Ivory,true);var l=sim.Today();
   for(int i=0;i<3;i++){var d=l[i];float ay=344+i*102;int done=sim.DareProgress(d);bool taken=sim.DareTaken(i),ok=done>=d.Need;Ui.Panel(In,ay,W-2*In,92,new Color(1,1,1,taken?.03f:.06f),20);if(ok&&!taken)Ui.Frame(In,ay,W-2*In,92,Ui.Gold,20,2);Ui.Text(In+18,ay+10,d.Text,18,taken?Ui.Soft:Ui.Ivory,true);Ui.Bar(In+18,ay+56,170,7,done/(float)d.Need,taken?Ui.Mint:Ui.Gold);Ui.Text(In+198,ay+44,done+"/"+d.Need,14,Ui.Soft,true);
    if(taken)Ui.Text(W-In-126,ay+42,"Riscossa",16,Ui.Mint,true,TextAnchor.MiddleCenter,110);else if(Ui.Button(W-In-126,ay+38,110,40,Ui.Money(sim.DareMoney(d)),ok,Ui.Gold,15))send("dare "+i);}
-  Ui.Block(In,660,"Cambiano ogni giorno. Dormire nella caverna porta al giorno dopo.",14,Ui.Soft,W-2*In);
+  int heart=sim.Heart;float mid=W/2;Ui.Over(In,652,"Che cosa dice la città di voi");Ui.Text(In,676,heart>=8?"Vi vogliono bene":heart>=3?"Brave persone, dicono":heart>-3?"Non hanno ancora deciso":heart>-8?"Meglio non incrociarvi":"Abbassano la voce",19,heart>=3?Ui.Mint:heart<=-3?Ui.Loss:Ui.Ivory,true);Ui.Bar(In,712,W-2*In,8,0,Ui.Gold);float reach=(W-2*In)/2*Mathf.Clamp(heart/12f,-1,1);Ui.Panel(reach<0?mid+reach:mid,712,Mathf.Max(4,Mathf.Abs(reach)),8,heart<0?Ui.Loss:Ui.Mint,4);Ui.Panel(mid-2,707,4,18,Ui.Ivory,2);Ui.Text(In,722,"temuti",13,Ui.Soft);Ui.Text(In,722,"amati",13,Ui.Soft,false,TextAnchor.MiddleRight,W-2*In);
+  if(sim.Done("note")>0||sim.Day>2)Ui.Text(In,744,"Biglietti dello zio: "+sim.Done("note")+" su "+Tale.Notes.Length,15,Ui.Gold,true,TextAnchor.MiddleCenter,W-2*In);
  }
  void Cups(Sim sim){
   int have=sim.Trophies.Count,per=9,pages=(Fate.Trophies.Length+per-1)/per;page=Mathf.Clamp(page,0,pages-1);Ui.Text(In,106,have+" su "+Fate.Trophies.Length,18,Ui.Gold,true);Ui.Bar(In+110,117,W-2*In-110,7,have/(float)Fate.Trophies.Length,Ui.Gold);

@@ -222,6 +222,93 @@ def grotta():
     return T.room(.7, 3.2, 2600).master(.7)
 
 
+def wah(n, s, v=1., rate=1.):
+    """Chitarra col pedale: dente di sega filtrato che apre e chiude la bocca. L'unica in citta' ad averla."""
+    t = t_(s + .05); f = hz(n)
+    x = sum(np.sin(2 * np.pi * f * k * t) / k for k in range(1, 16)) * .5
+    out = np.zeros(len(t)); m = 512; win = np.hanning(m * 2)
+    for i in range(0, len(t), m):   # filtro mobile a finestre sovrapposte
+        seg = np.zeros(m * 2); q = x[i:i + m * 2]; seg[:len(q)] = q
+        u = min(1, i / max(1, len(t) - 1)); fc = 420 + 1500 * np.sin(np.pi * min(1, u * rate)) ** 2
+        F = np.fft.rfft(seg * win); fr = np.fft.rfftfreq(m * 2, 1 / SR); y = np.fft.irfft(F * (.12 + 1.6 / (1 + ((fr - fc) / 260) ** 2)), m * 2)
+        e = min(len(t), i + m * 2); out[i:e] += y[:e - i]
+    return out * np.minimum(1, t * 300) * np.exp(-t * 5.5) * np.where(t > s, np.exp(-(t - s) * 60), 1) * v * .34
+
+
+def conga(v=1., high=False):
+    t = t_(.24); f = (330 if high else 205) * (1 + .25 * np.exp(-t * 60))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * (17 if high else 13)) * v * .5 + lowpass(rng.standard_normal(len(t)), 3000) * np.exp(-t * 130) * v * .2
+
+
+def hum(n, s, v=1.):
+    """La melodia la canta qualcuno a bocca coperta: un mugolio col vibrato."""
+    t = t_(s + .12); f = hz(n) * (1 - .035 * np.exp(-t * 16)) * (1 + .009 * np.sin(2 * np.pi * 5.3 * t) * np.clip(t * 3 - .5, 0, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(ph) + .42 * np.sin(2 * ph) + .16 * np.sin(3 * ph) + .07 * np.sin(4 * ph)
+    return x * np.minimum(1, t * 22) * np.where(t > s, np.exp(-(t - s) * 26), 1) * v * .25
+
+
+def tema():
+    """Titoli di testa: poliziottesco in mi minore, 108 bpm. Basso a ottave, wah, congas, fiati e il motivo mugolato."""
+    T = Track(108, 24, .52)
+    ch = [((52, 59, 62, 67), 28), ((52, 59, 62, 67), 28), ((57, 60, 64, 67), 33), ((57, 60, 64, 66), 33), ((48, 55, 59, 64), 36), ((47, 54, 57, 63), 35), ((52, 59, 62, 66), 28), ((52, 59, 62, 67), 28)]
+    mel = [[(0, 71, 1), (1.5, 74, .5), (2, 76, 1.8)], [(.5, 79, .5), (1, 76, .5), (1.5, 74, .5), (2, 71, 1.6)], [(0, 72, 1), (1.5, 76, .5), (2, 79, 1.8)], [(.5, 78, .5), (1, 76, .5), (1.5, 72, .5), (2, 69, 1.6)],
+           [(0, 71, 1.4), (1.5, 72, .5), (2, 76, 1.8)], [(0, 75, 1.4), (1.5, 78, .5), (2, 81, 1.6)], [(0, 79, 1.5), (2, 76, 1.8)], [(0, 71, .5), (.5, 74, .5), (1, 76, 2.4)]]
+    for b in range(24):
+        c, r = ch[b % 8]; q = b * 4; full = b >= 8
+        for p, n, l in ((0, r + 12, .3), (.75, r + 12, .2), (1, r + 24, .2), (1.5, r + 12, .2), (2, r + 12, .3), (2.5, r + 22, .2), (2.75, r + 24, .2), (3.5, r + 19, .3)):
+            T.at(q + p, bass(n, l * T.beat, .95), 0, 1.05)
+        for p, v in ((0, .5), (.5, .9), (.75, .6), (1.5, .8), (2, .4), (2.5, .95), (2.75, .6), (3.25, .7), (3.5, .85)):
+            for n in c[1:3]:
+                T.at(q + p, wah(n + 12, .16, v * .8, 1.4), -.45, .8)
+        for p, h, v in ((.5, True, .6), (.75, True, .8), (1.5, False, .9), (2.25, True, .5), (2.75, False, .7), (3, False, .9), (3.5, True, .8), (3.75, True, .5)):
+            T.at(q + p, conga(v, h), .42, .8)
+        if b >= 2:
+            for p in (0, 1.75, 2.5):
+                T.at(q + p, kick(.95 if p == 0 else .7))
+            for p in (1, 3):
+                T.at(q + p, snare(.85), .05)
+            for k in range(16):
+                T.at(q + k / 4, hat(.34 + .4 * (k % 4 == 2), k == 14), .3)
+        if full:
+            T.at(q, pad([n + 12 for n in c], 4 * T.beat, .55), .1, .8)
+            for p, n, l in mel[b % 8]:
+                T.at(q + p, hum(n, l * T.beat, .95), -.05, 1.)
+                if b >= 16:
+                    T.at(q + p, hum(n - 5 if n - 5 in (66, 67, 69, 71, 74) else n - 8, l * T.beat, .4), .3, .8)
+        if b % 8 in (5, 7) and full:
+            for p in (2, 2.75, 3.5) if b % 8 == 7 else (0, 3):
+                for i, n in enumerate(c[1:]):
+                    T.at(q + p, brass(n + 12, .2, .55), -.3 + .3 * i, .8)
+    return T.room(.17, 1.3).master()
+
+
+def fuga():
+    """Rapina e inseguimento: 138 bpm, basso ostinato, wah nervoso e colpi di fiati."""
+    T = Track(138, 16, .5)
+    for b in range(16):
+        q = b * 4; r = (28, 28, 31, 30)[b // 2 % 4]; c = {28: (59, 62, 66), 31: (62, 65, 69), 30: (60, 64, 67)}[r]
+        for k in range(8):
+            T.at(q + k / 2, bass(r + 12 + (12 if k in (3, 6) else 1 if k == 7 else 0), .2 * T.beat * 2, .9), 0, 1.)
+        for k in range(16):
+            if k % 4 != 0:
+                T.at(q + k / 4, wah(c[k % 3] + (12 if k % 5 == 0 else 0), .09, .5 + .3 * (k % 4 == 2), 2), -.4, .7)
+            T.at(q + k / 4, hat(.3 + .35 * (k % 4 == 2)), .3)
+        for p in (0, 1.5, 2, 3.25):
+            T.at(q + p, kick(.9))
+        for p in (1, 3):
+            T.at(q + p, snare(.9), .05)
+        for p, h in ((.5, True), (1.25, False), (1.75, True), (2.75, True), (3.5, False), (3.75, True)):
+            T.at(q + p, conga(.75, h), .45, .8)
+        if b % 4 == 3:
+            for p in (0, .75, 1.5, 2.5, 3):
+                for i, n in enumerate(c):
+                    T.at(q + p, brass(n + 5 + (1 if p == 3 else 0), .14, .6), -.3 + .3 * i, .85)
+        if b >= 8 and b % 2 == 0:
+            T.at(q, pad([n + 12 for n in c], 8 * T.beat, .4), .1, .7)
+    return T.room(.12, 1.).master()
+
+
 def loop(x, fade=.5):
     """Chiude un rumore continuo con dissolvenza incrociata."""
     n = int(SR * fade)
@@ -386,6 +473,57 @@ def voci():
     return o
 
 
+def natura():
+    """La citta' oltre la strada: onde del porto, passeri, una fisarmonica al caffe' e il carillon della giostra."""
+    r = np.random.default_rng(77); o = {}
+    def noi(s): return r.standard_normal(int(SR * s))
+    s = 16.5; t = t_(s); sea = []
+    for c in range(2):
+        swell = .35 + .65 * (.5 + .5 * np.sin(2 * np.pi * t / 5.33 + c * .5)) ** 2.4
+        sea.append(lowpass(noi(s), 420) * 1.3 * swell + band(noi(s), 700, 4200) * .11 * np.roll(swell, int(SR * .5)) ** 2)
+    o['~mare'] = loop(np.array(sea))
+    n = int(SR * 15); bird = np.zeros((2, n))
+    for _ in range(13):
+        i, p, f0, k = r.integers(0, n), r.random(), r.uniform(2700, 4600), r.integers(2, 7)
+        for j in range(k):
+            d = r.uniform(.05, .13); u = t_(d) / d
+            y = np.sin(2 * np.pi * np.cumsum(f0 * (1 + r.uniform(-.22, .22) * u + .1 * np.sin(u * 9))) / SR) * np.sin(np.pi * u) ** 1.5 * .06
+            idx = (i + int(j * r.uniform(.1, .17) * SR) + np.arange(len(y))) % n
+            np.add.at(bird[0], idx, y * np.sqrt(p)); np.add.at(bird[1], idx, y * np.sqrt(1 - p))
+    o['~uccelli'] = bird
+    def reed(m_, l, v):   # ance appena scordate fra loro
+        q = t_(l + .06); x = 0
+        for det in (.9955, 1, 1.0055):
+            ph = hz(m_) * det * q
+            x = x + sum(np.sin(2 * np.pi * ph * h) / h ** 1.15 for h in range(1, 11))
+        return x * np.minimum(1, q * 26) * np.where(q > l, np.exp(-(q - l) * 60), 1) * (.88 + .12 * np.sin(2 * np.pi * 5.1 * q)) * v * .1
+    W = Track(150, 24, .5); W.n = int(SR * W.beat * 3 * 24); W.x = np.zeros((2, W.n))
+    ch = [(45, (60, 64, 69)), (45, (60, 64, 69)), (50, (57, 62, 65)), (50, (57, 62, 65)), (40, (56, 62, 64)), (40, (56, 62, 64)), (45, (60, 64, 69)), (45, (60, 64, 69)),
+          (43, (59, 62, 65)), (43, (59, 62, 65)), (48, (60, 64, 67)), (48, (60, 64, 67)), (50, (57, 62, 65)), (40, (56, 62, 64)), (45, (60, 64, 69)), (40, (56, 62, 64))]
+    mel = {0: [(0, 76, 2), (2, 77, 1)], 1: [(0, 76, 1), (1, 72, 1), (2, 69, 1)], 2: [(0, 74, 2), (2, 77, 1)], 3: [(0, 81, 3)], 4: [(0, 80, 1), (1, 81, 1), (2, 83, 1)], 5: [(0, 80, 1), (1, 76, 1), (2, 74, 1)], 6: [(0, 72, 3)], 7: [(1, 71, 1), (2, 72, 1)],
+           8: [(0, 74, 2), (2, 79, 1)], 9: [(0, 77, 1), (1, 74, 1), (2, 71, 1)], 10: [(0, 76, 2), (2, 79, 1)], 11: [(0, 84, 3)], 12: [(0, 81, 1), (1, 77, 1), (2, 74, 1)], 13: [(0, 76, 1), (1, 80, 1), (2, 83, 1)], 14: [(0, 81, 3)], 15: [(0, 80, 2), (2, 76, 1)]}
+    for b in range(24):
+        root, tri = ch[b % 16]; q = b * 3
+        W.at(q, reed(root, .3, 1.2), -.1)
+        for p in (1, 2):
+            for m_ in tri:
+                W.at(q + p, reed(m_, .14, .45), -.1)
+        for p, m_, l in mel[b % 16]:
+            W.at(q + p, reed(m_, l * W.beat * .92, 1.15), .1)
+    o['~fisarmonica'] = W.room(.14, 1.1, 3200).x
+    C = Track(132, 16, .5); C.n = int(SR * C.beat * 3 * 16); C.x = np.zeros((2, C.n))
+    for b in range(16):
+        q = b * 3; root = (60, 60, 65, 67)[b // 2 % 4]
+        C.at(q, bell(hz(root), .8, .3, 5), -.2)
+        for p in (1, 2):
+            for m_ in (4, 7):
+                C.at(q + p, bell(hz(root + 12 + m_), .4, .16, 8), .2)
+        for p, m_ in enumerate(((12, 16, 19), (24, 19, 16), (17, 21, 24), (23, 19, 14))[b % 4] if root == 60 else ((12, 16, 19), (24, 21, 16))[b % 2]):
+            C.at(q + p, bell(hz(root + m_), .6, .3, 6), .1)
+    o['~carillon'] = C.room(.2, 1.3, 5000).x
+    return o
+
+
 def save(name, x, peak=None, rate=5):
     x = np.atleast_2d(x)
     if peak:
@@ -398,8 +536,8 @@ def save(name, x, peak=None, rate=5):
 
 OUT.mkdir(parents=True, exist_ok=True)
 OUT.with_name('Audio.meta').write_text('fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % hashlib.md5(b'hustle05/audio').hexdigest())
-which = sys.argv[1:] or ['giorno', 'notte', 'casino', 'grotta', 'effetti', 'voci']
-for f in (giorno, notte, casino, grotta):
+which = sys.argv[1:] or ['giorno', 'notte', 'casino', 'grotta', 'tema', 'fuga', 'effetti', 'voci', 'natura']
+for f in (giorno, notte, casino, grotta, tema, fuga):
     if f.__name__ in which:
         save('musica_' + f.__name__, f(), None, 5)
 if 'effetti' in which:
@@ -408,3 +546,6 @@ if 'effetti' in which:
 if 'voci' in which:
     for n, x in voci().items():
         save(n, x, {'tasto': .3, 'soffio': .4}.get(n, .6), 4)
+if 'natura' in which:
+    for n, x in natura().items():
+        save('giro_' + n[1:], x, .5, 4)

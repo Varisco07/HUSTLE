@@ -497,24 +497,49 @@ def Apetta():
 
 @prop
 def Bus():
-    st = [(4.6, 1, .5, 2.5), (4.5, 1.14, .36, 2.85), (4.2, 1.2, .3, 2.98), (0, 1.2, .3, 3), (-4.2, 1.2, .3, 2.98), (-4.5, 1.14, .36, 2.85), (-4.58, 1, .5, 2.6)]
+    """Corriera anni Sessanta: rossa sotto, crema sopra, muso tondo, mascherina e fari cromati."""
+    st = [(4.62, .94, .52, 2.42), (4.52, 1.1, .38, 2.8), (4.2, 1.2, .3, 2.98), (0, 1.2, .3, 3), (-4.2, 1.2, .3, 2.98), (-4.5, 1.14, .36, 2.85), (-4.58, 1, .5, 2.42)]
     M = Mesh('Bus')
     M.loft([superellipse(b, c, d, a, 28, .28) for a, b, c, d in st], 'Red')
-    M.loft([superellipse(b + .012, 1.34, 2.44, a, 28, .22) for a, b, c, d in st if abs(a) < 4.55], 'Glass')
-    M.box((0, 1.02, 0), (2.44, .22, 8.7), 'Cream', .04)
-    M.box((0, 3.02, 0), (1.6, .16, 6), 'Cream', .06)
-    M.box((0, 1.85, 4.55), (1.9, 1.1, .1), 'Glass', .05)
-    M.box((0, 2.66, 4.56), (1.5, .26, .1), 'Black', .04)
-    M.text('7  CENTRO', (0, 2.66, 4.63), .2, 'NeonGold', .02, yaw=180)
+    M.loft([superellipse(b + .006, 1.2, d + .008, a * 1.003, 28, .24) for a, b, c, d in st], 'Cream')
+    M.box((0, 3.04, -.2), (1.7, .1, 6.4), 'Cream', .045)
     for s in (-1, 1):
+        for z in np.linspace(-3.1, 2.7, 7):
+            M.cyl((s * .8, 3.06, z), (s * .8, 3.2, z), .014, 'Chrome', n=8)
+        M.tube([(s * .8, 3.2, z) for z in (-3.2, 0, 2.8)], .02, 'Chrome', 8)
         for i in range(8):
-            M.box((s * 1.215, 1.89, -3.7 + i * 1.03), (.04, 1.1, .1), 'Red', .015)
-        M.box((s * .85, .82, 4.62), (.3, .2, .08), 'HeadLamp', .04)
-        M.box((s * .9, .85, -4.6), (.22, .3, .08), 'TailLamp', .04)
+            M.box((s * 1.2, 1.88, -3.62 + i * 1.03), (.05, .92, .9), 'Glass', .022)
+            M.box((s * 1.2, 2.2, -3.62 + i * 1.03), (.062, .025, .88), 'Chrome', .008)
+        # filo cromato lungo la cintura, che scende a punta sul muso
+        M.tube([(s * 1.222, 1.2, z) for z in (-4.15, 0, 4.0)] + [(s * 1.13, 1.17, 4.5), (s * .92, 1.08, 4.7), (s * .45, .86, 4.76), (0, .7, 4.77)], .024, 'Chrome', 8)
+        M.tube([(s * 1.222, .58, z) for z in (-2.0, 0, 2.2)], .02, 'Chrome', 8)
         for z in (2.9, -2.7):
-            M.cyl((s * .9, .45, z), (s * 1.215, .45, z), .58, 'Black', n=24)
-    for q in (4.6, -4.58):
-        M.box((0, .5, q), (2.1, .22, .16), 'Black', .06)
+            M.cyl((s * .9, .45, z), (s * 1.215, .45, z), .58, 'Black', n=28)
+            M.tube([(s * 1.21, .45 + .6 * m.sin(a), z + .6 * m.cos(a)) for a in np.linspace(-.06, m.pi + .06, 19)], .045, 'Red', 8)
+        # fari tondi con la ghiera
+        M.cyl((s * .72, .84, 4.55), (s * .72, .84, 4.72), .165, 'Red', n=28); M.torus((s * .72, .84, 4.72), .15, .026, 'Chrome', 28, 8, axis='z') if hasattr(M, 'torus') else M.tube([(s * .72 + .15 * m.cos(a), .84 + .15 * m.sin(a), 4.72) for a in np.linspace(0, TAU, 25)], .026, 'Chrome', 8)
+        M.ball((s * .72, .84, 4.71), (.136, .136, .05), 'HeadLamp', 22, 12)
+        M.ball((s * .98, 1.1, 4.62), (.05, .05, .05), 'NeonGold', 14, 10)
+        # parabrezza in due metà, tergicristalli, specchi a orecchio
+        M.box((s * .43, 1.84, 4.62), (.78, .92, .06), 'Glass', .028)
+        M.tube([(s * .1, 1.42, 4.665), (s * .5, 1.68, 4.665)], .012, 'Black', 6)
+        M.tube([(s * 1.08, 2.3, 4.42), (s * 1.32, 2.36, 4.72), (s * 1.36, 2.2, 4.74)], .02, 'Chrome', 8); M.box((s * 1.36, 2.03, 4.74), (.17, .32, .06), 'Black', .025); M.box((s * 1.36, 2.03, 4.708), (.13, .27, .01), 'Steel', .004)
+        M.ball((s * .86, .95, -4.6), (.1, .15, .05), 'TailLamp', 18, 10); M.ball((s * .86, .68, -4.6), (.07, .07, .04), 'NeonGold', 14, 8)
+        M.text('BAR LUNA   il caffè che ti guarda', (s * 1.232, .8, 0), .27, 'Cream', .012, yaw=-90 * s)
+    M.box((0, 1.84, 4.63), (.06, .96, .07), 'Chrome', .02)
+    # mascherina a listelli e stemma
+    M.box((0, .62, 4.7), (.86, .3, .05), 'Black', .02)
+    for k in range(5):
+        M.box((0, .52 + k * .052, 4.735), (.84, .018, .03), 'Chrome', .006)
+    M.ball((0, .95, 4.72), (.12, .12, .04), 'Chrome', 22, 10); M.ball((0, .95, 4.745), (.085, .085, .03), 'Red', 20, 10)
+    # tabella luminosa
+    M.box((0, 2.62, 4.6), (1.56, .32, .14), 'Red', .05); M.box((0, 2.62, 4.665), (1.42, .22, .04), 'Black', .015)
+    M.text('7  CENTRO', (0, 2.62, 4.69), .19, 'NeonGold', .02, yaw=180)
+    M.box((0, 1.95, -4.6), (1.4, .8, .06), 'Glass', .028); M.box((0, 1.16, -4.62), (.62, .2, .04), 'Cream', .01); M.text('LE DUE RIVE', (0, 1.16, -4.645), .1, 'Black', .008)
+    for q, d in ((4.78, 1), (-4.68, -1)):
+        M.tube([(-1.12, .42, q - .32 * d), (-1.0, .42, q - .06 * d), (-.6, .42, q), (0, .42, q + .02 * d), (.6, .42, q), (1.0, .42, q - .06 * d), (1.12, .42, q - .32 * d)], .075, 'Chrome', 10)
+        for s in (-1, 1):
+            M.ball((s * .42, .45, q + .03 * d), (.055, .12, .07), 'Chrome', 14, 10)
     return M
 
 
@@ -2146,6 +2171,46 @@ def Beam():
         ring = lambda y, r: [(r * m.cos(i * TAU / n), y, r * m.sin(i * TAU / n)) for i in range(n + 1)]
         M.sheet([ring(a, .35), ring(b, 5.2)], 'Beam', True)
         M.sheet([ring(a, .35), ring(b, 5.2)], 'Beam', True, flip=True)
+    return M
+
+
+@prop
+def FisarFianco():
+    """Un fianco della fisarmonica: cassa bombata, tastiera davanti e cinghia. L'altro fianco e' lo stesso girato."""
+    M = Mesh('FisarFianco')
+    M.box((.055, 0, 0), (.11, .34, .19), 'Red', .025)
+    M.box((.055, 0, 0), (.116, .30, .10), 'Gold', .006)
+    M.box((.06, 0, .105), (.085, .32, .035), 'Cream', .008)
+    for i in range(9):
+        if i % 7 not in (2, 6):
+            M.box((.045, -.135 + i * .033, .124), (.05, .014, .016), 'Rubber', .003)
+    M.tube([(.112, .12, -.02), (.15, .08, -.02), (.155, 0, -.02), (.15, -.08, -.02), (.112, -.12, -.02)], .012, 'Leather', 6)
+    return M
+
+
+@prop
+def FisarMantice():
+    """Mantice largo un metro: chi suona lo allarga e lo stringe."""
+    M = Mesh('FisarMantice')
+    n = 11
+    for i in range(n):
+        x = -.5 + (i + .5) / n
+        M.box((x, 0, 0), (.62 / n, .30, .155), 'Rubber' if i % 2 else 'Cream', .003)
+        M.box((x, 0, 0), (.9 / n, .27, .13), 'Rubber', .003)
+    return M
+
+
+@prop
+def Custodia():
+    """La custodia aperta a terra, foderata di rosso, con le prime monete."""
+    M = Mesh('Custodia')
+    M.box((0, .05, 0), (.52, .10, .34), 'Rubber', .02)
+    M.box((0, .098, 0), (.46, .012, .28), 'Red', .004)
+    M.box((0, .20, -.215), (.52, .30, .06), 'Rubber', .02, tilt=(-14, 0))
+    for i in range(9):
+        a = i * 2.4
+        M.cyl((.13 * m.cos(a) * (.4 + i * .07), .104, .07 * m.sin(a) * (.4 + i * .07)), (.13 * m.cos(a) * (.4 + i * .07), .112, .07 * m.sin(a) * (.4 + i * .07)), .017, 'Gold', n=10)
+    M.box((.08, .108, .05), (.11, .004, .05), 'Green', .001)
     return M
 
 

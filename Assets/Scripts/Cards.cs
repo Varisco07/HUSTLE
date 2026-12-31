@@ -5,27 +5,39 @@ public sealed class Frame {public int kind,stars;public string who,big,small;}
 /// <summary>Grafica da locandina anni Settanta: titoli di testa, fermo immagine, giornate, colpi, serrature.</summary>
 public static class Cards {
  public const int Notches=40;
- public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:4.6f;
+ public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:f.kind==3?60:4.6f;
  public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte. Ha lasciato tre bicchieri, un dado e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
  /// <summary>Ampiezza dello spicchio verde e velocità della lancetta: ogni giro è più cattivo del precedente.</summary>
  public static float Arc(int round)=>66-11*round;public static float Pace(int round)=>165+48*round;
  /// <summary>0 presenta un personaggio, 1 apre la giornata, 2 chiude un colpo con le stelle.</summary>
  public static void Draw(Frame f,float t,bool due){
   float end=Length(f),k=1-Mathf.Pow(1-Mathf.Clamp01(t*3.4f),4),o=Mathf.Clamp01((t-end+.45f)*2.4f),a=1-o;
+  if(f.kind==3){   // un biglietto scritto a mano, appoggiato storto
+   Ui.Panel(0,0,Ui.W,Ui.H,new Color(.07f,.04f,.05f,.55f*k),0);const float pw=640;float tall=Ui.Block(-9999,-9999,f.small,23,Color.clear,pw-110),ph=tall+190;var was=GUI.matrix;GUI.matrix=was*Matrix4x4.TRS(new Vector3(Ui.W/2,Ui.H*.48f+260*(1-k),0),Quaternion.Euler(0,0,-2.2f+6*(1-k)),Vector3.one);
+   Ui.Label(-pw/2,-ph/2,pw,ph,new Color32(240,228,200,255),9,6,3);Ui.Wash(-pw/2+6,-ph/2+6,pw-12,ph-12,.35f);for(int i=0;i<(int)(ph/34)-3;i++)Ui.Panel(-pw/2+40,-ph/2+104+i*34,pw-80,1.2f,new Color(.45f,.3f,.2f,.18f),0);Ui.Panel(-46,-ph/2-16,92,30,new Color(.93f,.75f,.4f,.8f),2);
+   Ui.Text(-pw/2+54,-ph/2+38,f.big,26,Ui.Blood,true,TextAnchor.MiddleLeft,500,false);Ui.Block(-pw/2+55,-ph/2+94,f.small,23,new Color32(58,34,30,255),pw-110);Ui.Text(pw/2-260,ph/2-62,"— O.",30,new Color32(58,34,30,255),true,TextAnchor.MiddleRight,200,false);GUI.matrix=was;if(t>.5f)Ui.Key(Ui.W/2-60,Ui.H-88,"E","Metti via");return;
+  }
   if(f.kind==0){
    var tone=Screens.Faces.TryGetValue(f.who,out var c)?c:(Color)new Color32(150,40,44,255);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.02f,.5f*a),0);
    // bande da cinema, lama di colore e il nome stampato come su una locandina
    Ui.Panel(0,0,Ui.W,92*k*a,Color.black,0);Ui.Panel(0,Ui.H-92*k*a,Ui.W,92*k*a+2,Color.black,0);float y=Ui.H*.5f-110,x=-300-Ui.W*(1-k)+Ui.W*1.4f*o;
    Ui.Slab(x,y+14,Ui.W+600,214,Ui.A(Color.black,.55f*a),-.12f);Ui.Slab(x,y,Ui.W+600,214,new Color(.045f,.03f,.045f,.95f*a),-.12f);Ui.Slab(x,y-10,Ui.W+600,10,Ui.A(tone,a),-.12f);Ui.Slab(x,y+210,Ui.W+600,10,Ui.A(tone,a),-.12f);Ui.Slab(x+Ui.W*.5f,y+224,Ui.W,4,Ui.A(Ui.Gold,a),-.12f);
-   float d=300,ax=Ui.W*.13f-160*(1-k)+30*t;Screens.Avatar(ax,Ui.H*.5f-d/2,d,f.who,f.who==Tale.Tano?"Bodyguard0":null);
-   Ui.Text(ax+d+44+90*(1-k)-14*t,y+26,f.big,96,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleLeft,1400);Ui.Text(ax+d+50+190*(1-k)-6*t,y+142,f.small,27,Ui.A(Ui.Gold,a*Mathf.Clamp01((t-.35f)*4)),true,TextAnchor.MiddleLeft,1400);
+   float d=300,ax=Ui.W*.13f-160*(1-k)+30*t;
+   // il sole a tre cerchi della locandina si apre dietro la faccia
+   void Disc(float r,Color q,float late){float g=Mathf.Clamp01((t-late)*4);g=1-(1-g)*(1-g)*(1-g);r*=g;Ui.Panel(ax+d/2-r,Ui.H*.5f-r,r*2,r*2,Ui.A(q,a),r);}Disc(262,Ui.Blood,.02f);Disc(228,Ui.Orange,.08f);Disc(194,Ui.Gold,.14f);if(k>.9f)Ui.Stripes(ax+d+142-14*t,y-2,210,6,a*Mathf.Clamp01((t-.3f)*5));
+Screens.Avatar(ax,Ui.H*.5f-d/2,d,f.who,f.who==Tale.Tano?"Bodyguard0":null);
+   Ui.Text(ax+d+140+90*(1-k)-14*t,y+26,f.big,96,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleLeft,1400);Ui.Text(ax+d+146+190*(1-k)-6*t,y+142,f.small,27,Ui.A(Ui.Gold,a*Mathf.Clamp01((t-.35f)*4)),true,TextAnchor.MiddleLeft,1400);
   }else if(f.kind==1){
-   float y=Ui.H*.3f;Ui.Veil(Ui.W/2-760,y-170,1520,460,.85f*a);float w=Ui.Measure(f.big,150,true);Ui.Slab(Ui.W/2-w/2-40,y+150,(w+80)*k,9,Ui.A(Ui.Blood,a));Ui.Slab(Ui.W/2+w/2+52,y+150,18*k,9,Ui.A(Ui.Gold,a));
-   Ui.Text(Ui.W/2-900,y-30*(1-k),f.big,150,Ui.A(Ui.Ivory,a*k),true,TextAnchor.MiddleCenter,1800);Ui.Text(Ui.W/2-900,y+176,f.small,24,Ui.A(due?Ui.Amber:Ui.Gold,a*Mathf.Clamp01((t-.4f)*3)),true,TextAnchor.MiddleCenter,1800);
+   // il giorno sorge: tre cerchi dietro al numero, le strisce sotto
+   float y=Ui.H*.3f;Ui.Veil(Ui.W/2-820,y-220,1640,620,.8f*a);float up=60*(1-k);void Sun(float r,Color q,float late){float g=Mathf.Clamp01((t-late)*3);g=1-Mathf.Pow(1-g,3);r*=g;Ui.Panel(Ui.W/2-r,y+66+up-r,r*2,r*2,Ui.A(q,a*.94f),r);}Sun(236,Ui.Blood,0);Sun(196,Ui.Orange,.07f);Sun(156,Ui.Gold,.14f);
+   Ui.Stamp(Ui.W/2-900,y-30-30*(1-k),f.big,150,Ui.A(Ui.Ivory,a*k),TextAnchor.MiddleCenter,1800);float w=Mathf.Max(Ui.Measure(f.small,24,true)+70,320)*k;Ui.Panel(Ui.W/2-w/2,y+168,w,50,Ui.A(Ui.Night,.94f*a),10);Ui.Stripes(Ui.W/2-w/2+12,y+212,w-24,4,a);
+   Ui.Text(Ui.W/2-900,y+172,f.small,24,Ui.A(due?Ui.Amber:Ui.Ivory,a*Mathf.Clamp01((t-.4f)*3)),true,TextAnchor.MiddleCenter,1800);
   }else{
-   float y=Ui.H*.28f;var tone=f.stars==0?Ui.Loss:Ui.Gold;Ui.Slab(-200-Ui.W*(1-k)+Ui.W*1.4f*o,y,Ui.W+400,196,new Color(.045f,.03f,.045f,.94f),-.12f);Ui.Slab(-200-Ui.W*(1-k)+Ui.W*1.4f*o,y+190,Ui.W+400,8,tone,-.12f);
-   Ui.Text(Ui.W/2-900,y+14,f.big,92,Ui.A(Ui.Ivory,a*k),true,TextAnchor.MiddleCenter,1800);Ui.Text(Ui.W/2-900,y+124,f.small,22,Ui.A(Ui.Soft,a*k),true,TextAnchor.MiddleCenter,1800);
-   for(int i=0;i<3;i++){float s=Mathf.Clamp01((t-.6f-i*.22f)*5);Ui.Diamond(Ui.W/2-64+i*64,y+242,(i<f.stars?20:15)*(1.6f-.6f*s)*Mathf.Min(1,s*3),Ui.A(i<f.stars?Ui.Gold:Ui.Ivory,(i<f.stars?1:.18f)*s*a));}
+   float y=Ui.H*.28f,w=Ui.W+200;Color[] tone={Ui.Gold,Ui.Orange,Ui.Blood};bool flop=f.stars==0;float Slide(float d)=>1-Mathf.Pow(1-Mathf.Clamp01((t-d)*2.6f),4);
+   for(int i=0;i<3;i++){float g=Slide(i*.07f);var q=flop?Color.Lerp(Ui.Loss,Ui.Night,i*.3f):tone[i];Ui.Panel(-100-w*(1-g)+w*o*o,y-40+i*13,w,10,q,0);Ui.Panel(-100+w*(1-g)-w*o*o,y+206-i*13,w,10,q,0);}
+   float b=Slide(.1f);Ui.Panel(-100,y+2+80*(1-b),w,170*b*(1-o),new Color(.115f,.075f,.088f,.97f),0);Ui.Wash(0,y+2,Ui.W,170,.06f*b*a);
+   Ui.Stamp(Ui.W/2-900+420*(1-b),y+14,f.big,86,Ui.A(Ui.Ivory,a*b),TextAnchor.MiddleCenter,1800);Ui.Text(Ui.W/2-900-300*(1-b),y+122,f.small,22,Ui.A(Ui.Gold,a*b),true,TextAnchor.MiddleCenter,1800);
+   for(int i=0;i<3;i++){float s=Mathf.Clamp01((t-.6f-i*.22f)*5);var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(Ui.W/2-96+i*96,y+262+(i==1?10:0),0),Quaternion.Euler(0,0,(i-1)*-7+40*(1-s)),Vector3.one*(2-s));bool won=i<f.stars;Ui.Panel(-36,-36,72,72,Ui.A(Ui.Night,s*a),36);Ui.Panel(-32,-32,64,64,Ui.A(won?Ui.Gold:new Color(.2f,.14f,.15f),s*a),32);if(won)Ui.Panel(-26,-26,52,52,Ui.A(Ui.Orange,s*a*.55f),26);Ui.SuitAt(-17,-17,34,i,Ui.A(won?Ui.Night:Ui.Ivory,s*a*(won?1:.16f)));GUI.matrix=old;}
   }
  }
  public const float Panel=4.6f;

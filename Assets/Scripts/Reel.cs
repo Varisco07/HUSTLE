@@ -4,7 +4,7 @@ namespace Hustle {
 /// <summary>La regia: titoli di testa, fermo immagine sui personaggi, cartelli del giorno, il debito col Barone e Tano che lo riscuote.</summary>
 public partial class Town {
  readonly Queue<Frame> reel=new Queue<Frame>();float reelAge;bool slowed;int daySeen=-1;
- static readonly Dictionary<string,(string id,string line)> cast1=new Dictionary<string,(string,string)>{{Tale.Rosa,("rosa","Ha cresciuto mezzo Borgo. L'altra metà la teme.")},{Tale.Gino,("gino","Mani veloci, gambe di più.")},{Tale.Bruni,("bruni","Sei caffè al giorno. Zero sorrisi.")},{Tale.Nives,("nives","La miglior croupier del Royal. Ex.")},{Tale.Baron,("barone","Possiede la città. Quasi tutta.")},{Tale.Tano,("tano","Non è cattivo. È puntuale.")}};
+ static readonly Dictionary<string,(string id,string line)> cast1=new Dictionary<string,(string,string)>{{Tale.Rosa,("rosa","Ha cresciuto mezzo Borgo. L'altra metà la teme.")},{Tale.Gino,("gino","Mani veloci, gambe di più.")},{Tale.Bruni,("bruni","Sei caffè al giorno. Zero sorrisi.")},{Tale.Nives,("nives","La miglior croupier del Royal. Ex.")},{Tale.Baron,("barone","Possiede la città. Quasi tutta.")},{Tale.Tano,("tano","Non è cattivo. È puntuale.")},{Tale.Uncle,("ottavio","Sparito a novecento metri da casa.")}};
  void Card(Frame f){if(SkipLobby||Capture.Enabled)return;reel.Enqueue(f);if(reel.Count==1)reelAge=0;}
  /// <summary>Il primo incontro con ognuno è un fermo immagine: nome, faccia e una riga.</summary>
  readonly HashSet<string> seenNow=new HashSet<string>();
