@@ -217,7 +217,10 @@ def padded(x, z):
 
 # --------------------------------------------------------------- verde
 GREEN = [p for p in (
-    box(-25.5, -11, -14, 3.2), box(14, -11, 25.5, 3.2), box(-66, -53, -54, 108), box(54, -53, 70, 12), box(54, 32, 70, 60), box(54, 73, 73, 108), box(62, -40, 80, -12), box(-35, 44, -24, 46.6), box(-54, -57, -13, -46), box(13, -57, 60, -46), box(-54, 88, -20, 109), box(20, 88, 54, 109), box(27.5, -21.5, 37, -12))]
+    box(-25.5, -11, -14, 3.2), box(14, -11, 25.5, 3.2), box(54, 32, 70, 60), box(-35, 44, -24, 46.6), box(27.5, -21.5, 37, -12))]
+# tutt'attorno, dal retro delle case fino al monte: prato continuo, non riquadri. Restano lastricati grotta, Palace e testa di ponte
+RING = box(-66.4, -53, 81, 103.8).difference(unary_union([Polygon(max(parts(borgo_roads), key=lambda g: g.area).exterior).buffer(8.6), box(-13, -60, 13, -28), box(-21, 60, 21, 112), box(66, 8, 82, 36), box(66, 54, 82, 78)]))
+GREEN += [g for g in parts(RING) if g.area > 30]
 inner = unary_union(BORGO).buffer(-SIDE).difference(WATER.buffer(2.6))
 GREEN = [q for g in GREEN for q in parts(soften(g.intersection(inner), 1))] + parts(soften(PARK.buffer(-.6), 1.5))
 RIVA_GREEN = [q for p in RIVA if p is not big for q in parts(soften(p.difference(riva_roads.buffer(SIDE + (3.6 if p.bounds[3] > 100 else 0), 8)), 1.2))]

@@ -8,7 +8,7 @@ public static class Uses {
  public static readonly Dictionary<string,Chore> All=new Dictionary<string,Chore>();
  /// <summary>Modello → azione. Quelli con ! aprono una schermata del gioco.</summary>
  public static readonly Dictionary<string,string> Model=new Dictionary<string,string>{
-  {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"Washer","wash"},{"GumStand","gum"},{"StallFruit","fruit"},{"StallCheese","bite"},{"StallFlower","posy"},{"StallBooks","rummage"},{"LottoWheel","draw"},{"Kiosk","gum"},{"Fountain","coin"},{"Pollaio","eggs"},{"Grigliata","grill"},{"PingPong","!pong"},{"Cannocchiale","!scope"},{"Mascherone","sip"},{"Piscinetta","pool"},{"Amaca","sit"},{"TrashCan","trash"},{"OldStuff","rummage"},{"Mailbox","post"},
+  {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"Washer","wash"},{"GumStand","gum"},{"StallFruit","fruit"},{"StallCheese","bite"},{"StallFlower","posy"},{"StallBooks","rummage"},{"LottoWheel","draw"},{"Kiosk","gum"},{"Fountain","coin"},{"Pollaio","eggs"},{"Grigliata","grill"},{"PingPong","!pong"},{"Cannocchiale","!scope"},{"Mascherone","sip"},{"TrashCan","trash"},{"OldStuff","rummage"},{"Mailbox","post"},
   {"ParkBench","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
   {"SlotMachine","!slot"},{"BarberChair","!barber"},{"MirrorStand","!fashion"},{"ClothesRack","!fashion"},{"ShoeWall","!fashion"},{"DisplayTable","!fashion"},{"Mannequin","!fashion"},{"Shelf","!shop"},{"WallShelf","!shop"},{"Fridge","!shop"},{"MedShelf","!shop"},{"BreadShelf","!shop"},{"Showcase","!shop"},{"PhoneBox","!bus"}};
  /// <summary>Arredi comprati e montati nei propri locali.</summary>
@@ -20,7 +20,7 @@ public static class Uses {
    C("trash","Fruga nel cestino","Le mani, dopo, lavale",0,12),C("rummage","Rovista fra le cianfrusaglie","Polvere e ricordi",0,2),C("sip","Bevi dalla fontanella","Acqua fresca. Lui ti guarda male",0,6),C("post","Spedisci una cartolina  ·  $1","Zia Rosa ne sarà felice",1,1),C("sit","Siediti","Un attimo di pace",0,12),
    C("toast","Offri un giro  ·  $15","I prossimi puntano di più",15,3),C("spin","Gira la ruota della fortuna","Un giro al giorno, offre la casa",0,1),
    C("fruit","Una mela dal banco  ·  $4","Nella borsa",4),C("bite","Panino coi sapori  ·  $5","Nella borsa",5),C("posy","Un mazzo per l'ispettrice  ·  $9","Bruni ha arrossito, dicono",9,2),
-   C("eggs","Cerca le uova","Un uovo, e una gallina offesa",0,1),C("grill","Ruba una salsiccia dalla griglia","Panino nella borsa",0,1),C("pong","Ping pong","Vittoria pulita: +$6",0,5),C("pool","Metti i piedi a mollo","La paperella ti giudica",0,2),
+   C("eggs","Cerca le uova","Un uovo, e una gallina offesa",0,1),C("grill","Ruba una salsiccia dalla griglia","Panino nella borsa",0,1),C("pong","Ping pong","Vittoria pulita: +$6",0,5),
    C("ferris","Sali sulla ruota  ·  $3","Da lassù si vede tutto",3)})All[c.Id]=c;
  }
 }

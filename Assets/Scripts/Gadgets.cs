@@ -43,8 +43,7 @@ public partial class Town {
  public bool Perched=>perch!=null;
  bool lounging;
  void Sit(Thing t){
-  lounging=t.model=="Sunbed";if(t.model=="Amaca"){var net=t.at;Hold(()=>net+t.turn*new Vector3(0,1.42f+.015f*Mathf.Sin(Time.time*1.3f),0),t.turn.eulerAngles.y,0);perchSit=true;perchFeet=net+t.turn*new Vector3(0,.16f,0);Send("use sit");Tell("E o un passo per alzarti");return;}
-  if(t.model=="Piscinetta"){var pool=t.at;Hold(()=>pool+t.turn*new Vector3(0,.95f,-.1f),t.turn.eulerAngles.y,0);perchSit=true;perchFeet=pool-Vector3.up*.2f;Send("use pool");Tell("A mollo. E per uscire");return;}
+  lounging=t.model=="Sunbed";
   if(lounging){var bed=t.at;Hold(()=>bed+t.turn*new Vector3(0,.99f,-.62f),t.turn.eulerAngles.y,0);perchPitch=6;perchSit=true;perchFeet=bed;Send("use sit");Tell("E o un passo per alzarti");return;}
   // le sedute hanno lo schienale verso +z; ai tavolini si prende la sedia più vicina
   var local=new Vector3(0,0,-.06f);float yaw=180;var me=Quaternion.Inverse(t.turn)*(player.transform.position-t.at);
