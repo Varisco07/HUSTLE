@@ -50,7 +50,7 @@ public partial class Town {
  void LessonHud(){
   if(praise<1.6f&&lesson==null){float a=Mathf.Clamp01((1.6f-praise)*3);Ui.Text(32,122,"Fatto: "+praised,17,Ui.A(Ui.Mint,a),true);return;}
   if(lesson==null||nap>=0||Raiding)return;string s=lesson.Text();if(s=="")return;float k=1-Mathf.Pow(1-Mathf.Clamp01(lessonAge*4),3);const float w=330;float h=Ui.Block(-9999,-9999,s,16,Color.clear,w-40)+54,x=24-30*(1-k),y=122;
-  Ui.Panel(x,y,w,h,Ui.A(new Color(.115f,.075f,.088f),.9f*k),14);Ui.Panel(x,y+14,3,h-28,Ui.A(Ui.Mint,k),1.5f);Ui.Text(x+20,y+8,lesson.Title,18,Ui.A(Ui.Mint,k),true);Ui.Block(x+20,y+34,s,16,Ui.A(Ui.Ivory,k),w-40);
+  Ui.Panel(x,y,w,h,Ui.A(new Color(.06f,.2f,.195f),.9f*k),14);Ui.Panel(x,y+14,3,h-28,Ui.A(Ui.Mint,k),1.5f);Ui.Text(x+20,y+8,lesson.Title,18,Ui.A(Ui.Mint,k),true);Ui.Block(x+20,y+34,s,16,Ui.A(Ui.Ivory,k),w-40);
  }
 }
 }

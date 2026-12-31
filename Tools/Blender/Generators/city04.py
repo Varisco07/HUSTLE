@@ -156,6 +156,7 @@ plan.wonders(L)
 plan.corners(L)
 plan.species(L)
 plan.backs(L)
+plan.retouch(L)
 plan.litter(L)
 plan.tunnel_lights(L)
 # prati: dipendono da quello che e' stato piazzato, quindi si seminano per ultimi

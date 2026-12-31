@@ -24,7 +24,7 @@ def FilaCinema():
     M = Mesh('FilaCinema')
     for i in range(5):
         x = (i - 2) * .62
-        M.soft((x, .43, -.04), (.5, .13, .48), 'FabricRed', .4, 14, 8); M.prism([(x + u * .25, .5 + v) for u, v in ((-1, 0), (1, 0), (1, .42), (.8, .54), (.4, .6), (-.4, .6), (-.8, .54), (-1, .42))], .2, .28, 'FabricRed', 'z'); M.box((x, .8, .295), (.46, .5, .02), 'Noce', .01)
+        M.soft((x, .43, -.04), (.57, .13, .48), 'FabricRed', .4, 14, 8); M.prism([(x + u * .25, .5 + v) for u, v in ((-1, 0), (1, 0), (1, .42), (.8, .54), (.4, .6), (-.4, .6), (-.8, .54), (-1, .42))], .2, .28, 'FabricRed', 'z'); M.box((x, .8, .295), (.46, .5, .02), 'Noce', .01)
     for i in range(6):
         x = (i - 2.5) * .62
         M.box((x, .62, -.02), (.06, .05, .46), 'Noce', .015); M.box((x, .3, .02), (.045, .6, .34), 'Iron', .01); M.box((x, .015, .02), (.09, .03, .44), 'Iron')
@@ -78,7 +78,7 @@ def CinemaStella():
     M.prism(rounded(-4.2, -9.1, 4.2, -6.7, .7, 8), 3.4, 6.1, 'Corallo'); M.prism(rounded(-4.3, -9.2, 4.3, -6.6, .74, 8), 6.1, 6.28, 'Noce'); M.prism(rounded(-2.8, -8.9, 2.8, -6.9, .6, 8), 6.28, 6.9, 'Crema'); M.prism(rounded(-2.9, -9.0, 2.9, -6.8, .62, 8), 6.9, 7.02, 'Noce'); M.solid((0, 5.2, -7.9), (8.4, 3.4, 2.4))
     for k in range(3):
         M.prism(rounded(-4.24, -9.14, 4.24, -6.66, .72, 8), 3.62 + k * .13, 3.69 + k * .13, 'Ocra' if k % 2 else 'Crema')
-    M.text('CINEMA', (0, 5.68, -9.14), .42, 'Crema', .05); M.text('STELLA', (0, 4.72, -9.16), 1.05, 'NeonGold', .08); star(M, 0, 7.75, -8.3, .85, 'NeonGold', .16); M.cyl((0, 7.0, -8.3), (0, 7.3, -8.3), .06, 'Ottone', n=10)
+    M.text('CINEMA', (0, 5.68, -9.14), .42, 'Crema', .05); M.text('STELLA', (0, 4.72, -9.16), 1.05, 'NeonGold', .08); star(M, 0, 7.75, -8.3, .85, 'NeonGold', .16); M.cyl((0, 7.0, -8.3), (0, 7.5, -8.3), .06, 'Ottone', n=10)
     # pensilina con le lampadine
     M.prism(rounded(-4.4, -10.7, 4.4, -8.9, .6, 8), 3.0, 3.42, 'Vino'); M.prism(rounded(-4.46, -10.76, 4.46, -8.9, .62, 8), 3.42, 3.5, 'Ottone'); M.prism(rounded(-4.46, -10.76, 4.46, -8.9, .62, 8), 2.94, 3.0, 'Ottone'); M.box((0, 3.21, -10.72), (6.6, .34, .04), 'White', .01); M.text('OGGI  ·  LO ZIO CHE VISSE DUE VOLTE', (0, 3.2, -10.75), .27, 'Vino', .02)
     for i in range(19):
@@ -98,7 +98,7 @@ def CinemaStella():
     for s in (-1, 1):   # tende raccolte e casse
         g = [[(s * (5.75 - u * (.55 + .5 * (1 - y_)) + .0), .92 + y_ * 6.0, 7.5 + .11 * m.sin(u * 22)) for u in np.linspace(0, 1, 15)] for y_ in (0, .25, .4, .7, 1)]; M.sheet(g, 'FabricRed', True); M.sheet(g, 'FabricRed', True, flip=True); M.tube([(s * 5.85, 3.3, 7.42), (s * 5.2, 3.2, 7.32), (s * 4.75, 3.3, 7.42)], .05, 'Ottone', 8)
         M.box((s * 5.6, 1.75, 6.3), (.7, 1.7, .6), 'Noce', .06); M.cyl((s * 5.6, 1.45, 6.0), (s * 5.6, 1.45, 5.97), .24, 'Black', n=20); M.cyl((s * 5.6, 2.1, 6.0), (s * 5.6, 2.1, 5.97), .15, 'Black', n=18)
-    star(M, 0, 8.3, 7.7, .6, 'NeonGold')
+    star(M, 0, 8.3, 7.86, .6, 'NeonGold', .2)
     for z in (-3.8, -.6, 2.6):   # lucine da muro a muro
         bulbs(M, (-6.85, 3.5, z), (6.85, 3.5, z), 15, .55)
     # aiuole ai lati dell'ingresso
@@ -139,7 +139,7 @@ def Rotonda():
     dome = [(4.95, 4.1), (4.7, 4.42), (4.1, 4.95), (3.2, 5.45), (2.1, 5.85), (1.0, 6.1), (.6, 6.16)]
     for k in range(16):
         a, b = k * TAU / 16, (k + 1) * TAU / 16; M.sheet([[(q * (1 + .012 * m.sin(m.pi * u)) * m.cos(a + (b - a) * u), y, q * (1 + .012 * m.sin(m.pi * u)) * m.sin(a + (b - a) * u)) for u in np.linspace(0, 1, 5)] for q, y in dome], 'Petrolio' if k % 2 else 'Turchese', True)
-    M.lathe((0, 0, 0), [(4.9, 4.09), (3.9, 4.6), (2.6, 5.2), (.02, 5.6)][::-1], 'Crema', 40); M.lathe((0, 6.12, 0), [(.66, 0), (.66, .1), (.5, .12), (.5, .62), (.7, .66), (.4, .95), (.06, 1.15)], 'Crema', 24); M.lathe((0, 6.3, 0), [(.51, 0), (.51, .38)], 'Bulb', 24); star(M, 0, 7.65, 0, .42, 'NeonGold'); M.cyl((0, 7.2, 0), (0, 7.35, 0), .04, 'Ottone', n=8)
+    M.lathe((0, 0, 0), [(4.9, 4.09), (3.9, 4.6), (2.6, 5.2), (.02, 5.6)][::-1], 'Crema', 40); M.lathe((0, 6.12, 0), [(.66, 0), (.66, .1), (.5, .12), (.5, .62), (.7, .66), (.4, .95), (.06, 1.15)], 'Crema', 24); M.lathe((0, 6.3, 0), [(.51, 0), (.51, .38)], 'Bulb', 24); star(M, 0, 7.65, 0, .42, 'NeonGold'); M.cyl((0, 7.2, 0), (0, 7.55, 0), .04, 'Ottone', n=8)
     M.cyl((0, 5.55, 0), (0, 4.6, 0), .02, 'Black', n=6); M.lathe((0, 4.2, 0), [(.02, .42), (.3, .34), (.42, .1), (.4, .08)], 'Corallo', 24); M.ball((0, 4.26, 0), .16, 'Bulb', 14, 10)
     for s, q in ((-1, 0), (1, 180)):
         with M.at(yaw=q):
@@ -321,7 +321,7 @@ def Warehouse():
             M.box((x, 2.1, -.23), (5.0, .22, .05), 'Crema', tilt=(0, 42 * s)); M.box((x + s * 1.9, 2.1, -.23), (.24, 3.6, .06), 'Crema')
         for y in (.4, 3.8):
             M.box((x, y, -.235), (4.0, .24, .06), 'Crema')
-        M.box((x - m.copysign(1.5, x), 2.0, -.29), (.07, .5, .06), 'Iron', .02)
+        M.box((x - m.copysign(1.5, x), 2.0, -.255), (.07, .5, .1), 'Iron', .02)
     M.box((0, 4.18, -.2), (13.2, .12, .2), 'Iron', .02)
     slab(M, -4.4, 4.45, 4.4, 5.65, -.34, -.05, 'Vino', .3); M.text('MAGAZZINO', (0, 5.05, -.38), .85, 'NeonGold', .06)
     for s in (-1, 1):   # finestre alte sui fianchi e grondaie

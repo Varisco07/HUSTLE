@@ -47,7 +47,7 @@ public partial class Town {
   // i camerini e il barbiere tengono il loro aspetto da locandina, con l'omino in vista e le miniature
   if(panel!=null&&Fitting){Ui.Begin(true);Page();Ui.Begin();if(panel!=null)AlertHud();return;}
   // banconi e finestre: cornice, strisce e titolo da locandina come i camerini; la grandezza scelta resta valida
-  if(panel!=null){var flat=GUI.matrix;Ui.Loud=true;Ui.Sharp=11;Page();Ui.Loud=false;Ui.Sharp=Ui.Square;GUI.matrix=flat;}
+  if(panel!=null){var flat=GUI.matrix;Page();GUI.matrix=flat;}
   phone.Draw(sim,Send);
   if(!table)HeistHud();
   if(finaleAge>0&&finaleAge<22){Screens.Finale(sim,finaleAge);return;}
@@ -119,14 +119,14 @@ public partial class Town {
  float px,py,pw;
  void Window(string title,string sub,float w,float h){
   // con il testo grande la finestra può non starci: si rimpicciolisce attorno al centro
-  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.035f,.04f,.5f),0);float fit=Mathf.Min(1,Mathf.Min((Ui.H-28)/h,(Ui.W-28)/w));if(fit<1)GUI.matrix=GUI.matrix*Matrix4x4.TRS(new Vector3(Ui.W/2*(1-fit),Ui.H/2*(1-fit),0),Quaternion.identity,new Vector3(fit,fit,1));pw=w;px=(Ui.W-w)/2;py=(Ui.H-h)/2;
-  Ui.Sheet(px,py,w,h,28);Ui.Text(px+34,py+22,title,28,Ui.Ivory,true,TextAnchor.MiddleLeft,w);Ui.Text(px+34,py+60,sub,16,Ui.Soft,false,TextAnchor.MiddleLeft,w);
-  if(Ui.Button(px+w-104,py+26,72,36,"Esc",true,null,14))Close();py+=112;
+  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.035f,.04f,.5f),0);float fit=Mathf.Min(1,Mathf.Min((Ui.H-84)/h,(Ui.W-60)/w));if(fit<1)GUI.matrix=GUI.matrix*Matrix4x4.TRS(new Vector3(Ui.W/2*(1-fit),Ui.H/2*(1-fit),0),Quaternion.identity,new Vector3(fit,fit,1));pw=w;px=(Ui.W-w)/2;py=(Ui.H-h)/2;
+  Ui.Sheet(px,py,w,h,28);Ui.Sign(px+26,py-24,title,30);Ui.Text(px+38,py+56,sub,16,Ui.Soft,false,TextAnchor.MiddleLeft,w);
+  if(Ui.Button(px+w-104,py+20,72,36,"Esc",true,null,14))Close();py+=112;
  }
  bool Offer(string title,string detail,int price,bool done,bool can=true,string icon=null,bool common=false){
-  bool over=Ui.Hover(px+30,py,pw-60,72);Ui.Panel(px+30,py,pw-60,72,new Color(1,.93f,.8f,over?.13f:.06f),14);if(over)Ui.Panel(px+30,py+14,4,44,Ui.Gold,2);float x=px+50;if(icon!=null){Ui.Picture(px+40,py+6,70,60,icon);x=px+124;}
-  Ui.Text(x,py+9,title,19,Ui.Ivory,true,TextAnchor.MiddleLeft,pw);Ui.Text(x,py+39,detail,15,Ui.Soft,false,TextAnchor.MiddleLeft,pw);
-  bool hit=false;if(done)Ui.Text(px+pw-190,py+20,"Vostro",18,Ui.Mint,true,TextAnchor.MiddleCenter,140);else hit=Ui.Button(px+pw-186,py+15,136,42,price>0?Ui.Money(price):"Scegli",can&&(common?sim.Bank:sim.Cash)>=price,Ui.Gold);py+=82;return hit;
+  bool over=Ui.Hover(px+30,py,pw-60,72);Ui.Panel(px+30,py,pw-60,72,over?Ui.Gold:new Color32(9,32,31,255),20);Ui.Panel(px+32,py+2,pw-64,68,Ui.Cream,18);float x=px+50;if(icon!=null){Ui.Picture(px+40,py+6,70,60,icon);x=px+124;}
+  Ui.Text(x,py+9,title,19,Ui.Brown,true,TextAnchor.MiddleLeft,pw,false);Ui.Text(x,py+39,detail,15,Ui.A(Ui.Brown,.8f),false,TextAnchor.MiddleLeft,pw,false);
+  bool hit=false;if(done)Ui.Text(px+pw-190,py+20,"Vostro",18,Ui.Teal,true,TextAnchor.MiddleCenter,140,false);else hit=Ui.Button(px+pw-186,py+15,136,42,price>0?Ui.Money(price):"Scegli",can&&(common?sim.Bank:sim.Cash)>=price,Ui.Gold);py+=82;return hit;
  }
  void Page(){
   if(panel.StartsWith("rob:")){Robbery(panel.Substring(4));return;}

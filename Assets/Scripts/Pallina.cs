@@ -79,7 +79,7 @@ public partial class Town {
   eye.SetPositionAndRotation(Vector3.Lerp(eye.position,at,k),Quaternion.Slerp(eye.rotation,turn,k));player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,54,k);if(self){Destroy(self.gameObject);self=null;}return true;
  }
  void PongHud(){
-  string his=Human?coop.NameOf(foeId):"Sfidante";float c=Ui.W/2;Ui.Panel(c-150,24,300,64,new Color(.115f,.075f,.088f,.9f),14);Ui.Text(c-140,28,"Tu",13,Ui.Soft,true,TextAnchor.MiddleCenter,130);Ui.Text(c+10,28,his,13,Ui.Soft,true,TextAnchor.MiddleCenter,130);
+  string his=Human?coop.NameOf(foeId):"Sfidante";float c=Ui.W/2;Ui.Panel(c-150,24,300,64,new Color(.06f,.2f,.195f,.9f),14);Ui.Text(c-140,28,"Tu",13,Ui.Soft,true,TextAnchor.MiddleCenter,130);Ui.Text(c+10,28,his,13,Ui.Soft,true,TextAnchor.MiddleCenter,130);
   Ui.Text(c-140,42,pong.Score[end1].ToString(),32,Ui.Ivory,true,TextAnchor.MiddleCenter,130);Ui.Text(c+10,42,pong.Score[1-end1].ToString(),32,Ui.Ivory,true,TextAnchor.MiddleCenter,130);Ui.Text(c-20,48,"a",18,Ui.Soft,false,TextAnchor.MiddleCenter,40);Ui.Panel(pong.Server==end1?c-130:c+122,54,8,8,Ui.Gold,4);
   if(pongSaysAge<2.6f||overs)Ui.Text(c-400,104,pongSays,overs?30:20,overs&&pong.Winner==end1?Ui.Mint:Ui.Ivory,true,TextAnchor.MiddleCenter,800);
   if(overs)Hints(("E","Rivincita"),("Esc","Basta così"));else if(!pong.Live&&pong.Server==end1)Hints(("SX","Servi"),("Esc","Basta così"));else Hints(("Mouse","Muovi"),("SX","Colpisci sul bordo"),("Esc","Basta così"));

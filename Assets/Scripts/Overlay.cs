@@ -28,7 +28,7 @@ public partial class Street {
   if(player.paused&&pick>=0){if(pick==0)Pause(false);else if(pick==3&&town){Pause(false);town.ToMenu(true);}else if(pick==4){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}else menuPage=menuPage==pick?0:pick;}
   if(menuPage==0)return;var before=GUI.color;GUI.color=new Color(1,1,1,fade);
   const float pw=720;float ph=menuPage==1?736:470,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
-  Ui.Text(x,y,menuPage==1?"Impostazioni":"Comandi",30,Ui.Ivory,true);y+=66;
+  Ui.Sign(px+26,py-24,menuPage==1?"Impostazioni":"Comandi",32);y+=66;
   if(menuPage==2)Screens.Controls(x,y);
   else{
    float half=(k-40)/2;
@@ -58,7 +58,7 @@ public partial class Street {
    float d=Mathf.Abs(Mathf.Sqrt(x*x+y*y)-575);
    if(u<0||u>1||d>14)continue;
    pixels[j*width+i]=d>12||u<.004f||u>.996f?new Color32(239,227,208,240):
-    u<.22f?new Color32(31,26,25,228):safe?new Color32(86,186,98,245):new Color32(203,134,54,245);
+    u<.22f?new Color32(19,60,58,235):safe?new Color32(86,186,98,245):new Color32(203,134,54,245);
   }
   texture.SetPixels32(pixels);texture.Apply(false,true);return texture;
  }
