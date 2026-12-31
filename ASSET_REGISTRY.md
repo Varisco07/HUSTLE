@@ -78,6 +78,9 @@ Nuovi: FisarFianco, FisarMantice, Custodia, controfigure *_far (stessi modelli a
 ## 0.21
 Nuovi: mani Semi* e Fist* in Extras.fbx, face_mood0-4. Rifatti: prati Meadow*. Tutto originale.
 
+## 0.24
+Generati da bottega.py: BancoDadi, BancoCarte, BancoStampa, Scaffale, CassaMerce, MerceDadi, MerceMazzi, MerceGratta. Direzione ha ora computer e sedia. Icone: w_dadi, w_mazzi, w_gratta, merce, i tre banchi, volti di artigiano e corriere.
+
 ## 0.23
 Generati da angoli.py: Bancomat, Racchetta, Pallina, Pallone, Direzione, Orologio, Fiches, GattoFortuna, Moka, Guantone, Cartelli, Ancora, Vasca, Edicoletta, Cannocchiale, Mascherone, PupazzoLatta, Arnie, Voliera, Carcassa. Rifatti: Labirinto, BoxingRing (pedana calpestabile), Campetto, PingPong, Forest, Extras, i cinque locali con porta sul retro. Icone: m_banca, face_commesso0-1.
 

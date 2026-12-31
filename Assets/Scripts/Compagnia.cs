@@ -16,11 +16,23 @@ public partial class Town {
   if(ride!=null&&!driving)yield return ("car",ride.model+":"+Paint1,ride.root.position,ride.root.eulerAngles.y,Motion.Pose.Stand,0,false);
  }
  // ---------------------------------------------------------------- torna al menu
- public void ToMenu(bool save){
-  if(save)Save();coop.Stop();Time.timeScale=1;AudioListener.pause=false;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+ bool leaving1;
+ /// <summary>Si salva subito, ma la scena si ricarica al fotogramma dopo: mai mentre si sta disegnando il menu.</summary>
+ public void ToMenu(bool save){if(leaving1)return;if(save)Save();leaving1=true;Time.timeScale=1;AudioListener.pause=false;}
+ void GoToMenu(){leaving1=false;street.enabled=false;enabled=false;coop.Stop();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);}
+ /// <summary>Macchine piene in un locale.</summary>
+ int FullIn(Venue v){int n=0;foreach(var (unit,_) in sim.Units(v))if(sim.Full(v,unit))n++;return n;}
+ // ---------------------------------------------------------------- dove un mezzo non entra
+ /// <summary>Soglie dei negozi, porte sul retro e grotta: con le ruote ci si ferma fuori.</summary>
+ bool Doorstep(Vector3 p,float reach){
+  if(Mathf.Abs(p.x)<5&&p.z<-39.2f+reach&&p.z>-57)return true;
+  bool In(float x,float y,float z,float r,float w){if(Mathf.Abs(p.y-y)>2.4f)return false;var o=Quaternion.Inverse(Quaternion.Euler(0,r,0))*(p-new Vector3(x,p.y,z));return Mathf.Abs(o.x)<w*.5f+.9f&&o.z>-reach-.1f&&o.z<1.6f;}
+  foreach(var q in city.plan.places)if(q.w>0&&In(q.x,q.y,q.z,q.r,q.w))return true;if(city.plan.rears!=null)foreach(var q in city.plan.rears)if(In(q.x,q.y,q.z,q.r,q.w))return true;return Inside(p)!=null;
  }
+ /// <summary>Al chiuso o nella propria grotta: da qui la gente di strada non segue.</summary>
+ bool Sheltered(Vector3 p){if(Mathf.Abs(p.x)<5.5f&&p.z<-38.8f&&p.z>-57||Inside(p)!=null)return true;foreach(var q in city.plan.places)if(q.w>0&&City.Indoors(q,p))return true;return false;}
  // ---------------------------------------------------------------- colpi in compagnia
- int bustSeen=-1;string lastBreach="";float shutIn;bool bedTold;
+ int bustSeen=-1;string lastBreach="";float shutIn;
  /// <summary>Chi entra partecipa al colpo; se beccano uno, beccano tutti; e nessuno resta chiuso in un negozio.</summary>
  void Together(float dt){
   if(bustSeen<0)bustSeen=sim.Done("busted");var me=player.transform.position;
@@ -58,7 +70,7 @@ public partial class Town {
   int i=0;foreach(var (_,q) in sim.Extra()){
    var c=Screens.Tones[i++%Screens.Tones.Length];var at=Where(q.Place);quests.Add(new Chart.Quest{color=c,title=q.Title,text=q.Task+(q.Text!=q.Task?". "+q.Text:"."),state=Step1(q,sim),prize="+"+Ui.Money(q.Reward),at=at});
    if(at.HasValue)pins.Add(new Chart.Pin{at=at.Value,icon="m_esclama",rank=2,color=c,label=q.Title});
-   if(q.Place=="@desk"){bedHint=at;if(!bedTold&&sim.HasPhone&&panel==null){bedTold=true;Tell("Il letto si compra qui nella grotta, al tavolo segnato, oppure dal telefono: Arredi, Caverna");}}
+   if(q.Place=="@desk")bedHint=at;
   }
  }
  // ---------------------------------------------------------------- lo sportello

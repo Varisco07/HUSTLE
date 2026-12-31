@@ -27,7 +27,17 @@ public sealed class Steam:IDisposable {
  public string Code{get;private set;}="";
  /// <summary>Inviti ricevuti mentre il gioco è aperto.</summary>
  public readonly List<(ulong lobby,string from,float at)> Invites=new List<(ulong,string,float)>();
- CallResult<LobbyMatchList_t> search;
+ CallResult<LobbyMatchList_t> search,watch;/// <summary>Partita aperta da chi ospita: serve a scoprire se un amico la sta già giocando.</summary>
+ public string World="";/// <summary>Esito della ricerca di una partita già aperta: stanza (0 nessuna) e chi la ospita.</summary>
+ public Action<ulong,string> Seen;
+ /// <summary>C'è già qualcuno dentro questa partita?</summary>
+ public void Watch(string world){if(!On){Seen?.Invoke(0,"");return;}SteamMatchmaking.AddRequestLobbyListStringFilter("game",Tag,ELobbyComparison.k_ELobbyComparisonEqual);SteamMatchmaking.AddRequestLobbyListStringFilter("world",world,ELobbyComparison.k_ELobbyComparisonEqual);SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);watch.Set(SteamMatchmaking.RequestLobbyList());}
+ static Steam shared;
+ /// <summary>Steam si accende una volta sola per tutta la durata del gioco: spegnerlo e riaccenderlo fra una scena e l'altra lo fa cadere.</summary>
+ public static Steam Shared{get{if(shared==null||!shared.On){shared=new Steam();if(shared.On){Application.quitting-=Close;Application.quitting+=Close;}}return shared;}}
+ static void Close(){shared?.Dispose();shared=null;}
+ /// <summary>Chi usciva dalla scena non deve più ricevere nulla.</summary>
+ public void Detach(){Quit();Arrived=Reached=null;Failed=null;Leaving=null;Seen=null;Invites.Clear();}
  public string Problem{get;private set;}
  /// <summary>Nuovo arrivato nella stanza ospitata, oppure collegamento all'host dopo un invito accettato.</summary>
  public Action<Link> Arrived,Reached;public Action<string> Failed;public Action Leaving;
@@ -39,10 +49,11 @@ public sealed class Steam:IDisposable {
    Environment.SetEnvironmentVariable("SteamAppId","480");Environment.SetEnvironmentVariable("SteamGameId","480");
    var r=SteamAPI.InitEx(out string why);if(r!=ESteamAPIInitResult.k_ESteamAPIInitResult_OK){Problem="Apri Steam per invitare gli amici";Debug.Log("Steam non attivo: "+why);return;}
    On=true;SteamNetworkingUtils.InitRelayNetworkAccess();
-   hooks.Add(Callback<LobbyCreated_t>.Create(e=>{if(e.m_eResult!=EResult.k_EResultOK){Failed?.Invoke("Steam non ha creato la stanza");return;}room=new CSteamID(e.m_ulSteamIDLobby);owner=true;SteamMatchmaking.SetLobbyData(room,"game",Tag);const string set="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";var dice=new System.Random();Code="";for(int i=0;i<5;i++)Code+=set[dice.Next(set.Length)];SteamMatchmaking.SetLobbyData(room,"code",Code);SteamMatchmaking.SetLobbyJoinable(room,true);SteamFriends.SetRichPresence("connect","+connect_lobby "+room.m_SteamID);}));
+   hooks.Add(Callback<LobbyCreated_t>.Create(e=>{if(e.m_eResult!=EResult.k_EResultOK){Failed?.Invoke("Steam non ha creato la stanza");return;}room=new CSteamID(e.m_ulSteamIDLobby);owner=true;SteamMatchmaking.SetLobbyData(room,"game",Tag);const string set="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";var dice=new System.Random();Code="";for(int i=0;i<5;i++)Code+=set[dice.Next(set.Length)];SteamMatchmaking.SetLobbyData(room,"code",Code);SteamMatchmaking.SetLobbyData(room,"world",World);SteamMatchmaking.SetLobbyData(room,"boss",SteamFriends.GetPersonaName());SteamMatchmaking.SetLobbyJoinable(room,true);SteamFriends.SetRichPresence("connect","+connect_lobby "+room.m_SteamID);}));
    hooks.Add(Callback<LobbyInvite_t>.Create(e=>{var who=SteamFriends.GetFriendPersonaName(new CSteamID(e.m_ulSteamIDUser));Invites.RemoveAll(q=>q.lobby==e.m_ulSteamIDLobby);Invites.Add((e.m_ulSteamIDLobby,who,Time.unscaledTime));}));
    hooks.Add(Callback<GameRichPresenceJoinRequested_t>.Create(e=>{var q=e.m_rgchConnect.Split(' ');if(q.Length>1&&ulong.TryParse(q[q.Length-1],out ulong id))Join(id);}));
    search=CallResult<LobbyMatchList_t>.Create((e,fail)=>{if(fail||e.m_nLobbiesMatching==0){Failed?.Invoke("Nessuna stanza con questo codice");return;}Join(SteamMatchmaking.GetLobbyByIndex(0).m_SteamID);});
+   watch=CallResult<LobbyMatchList_t>.Create((e,fail)=>{if(fail||e.m_nLobbiesMatching==0){Seen?.Invoke(0,"");return;}var id=SteamMatchmaking.GetLobbyByIndex(0);Seen?.Invoke(id.m_SteamID,SteamMatchmaking.GetLobbyData(id,"boss"));});
    hooks.Add(Callback<LobbyEnter_t>.Create(Entered));
    hooks.Add(Callback<GameLobbyJoinRequested_t>.Create(e=>Join(e.m_steamIDLobby.m_SteamID)));
    hooks.Add(Callback<LobbyChatUpdate_t>.Create(e=>{if(e.m_ulSteamIDLobby!=room.m_SteamID)return;bool gone=(e.m_rgfChatMemberStateChange&(uint)EChatMemberStateChange.k_EChatMemberStateChangeEntered)==0;if(gone&&lines.TryGetValue(e.m_ulSteamIDUserChanged,out var l)){l.Dispose();lines.Remove(e.m_ulSteamIDUserChanged);}}));

@@ -53,6 +53,8 @@ public class Life:MonoBehaviour {
   var p=at.Value;p.y=City.Ground(p.x,p.z);float far=Mathf.Clamp((p-me.position).magnitude/26,1,4);beacon.position=p;beacon.localScale=Vector3.one*(1.3f+.12f*Mathf.Sin(Time.time*3));
   arrow.position=p+Vector3.up*(ring?1.9f:4.2f)+Vector3.up*(.22f*Mathf.Sin(Time.time*2.6f));arrow.rotation=Quaternion.Euler(0,Time.time*80,0);arrow.localScale=Vector3.one*far;
  }
+ /// <summary>Freccia del tutorial: esattamente sopra la cosa da usare, piccola da vicino, visibile da lontano.</summary>
+ public void Point(Vector3 at){if(!arrow.gameObject.activeSelf)arrow.gameObject.SetActive(true);if(beacon.gameObject.activeSelf)beacon.gameObject.SetActive(false);float far=(at-me.position).magnitude;arrow.position=at+Vector3.up*(.1f+.13f*Mathf.Sin(Time.time*3.4f));arrow.rotation=Quaternion.Euler(0,Time.time*110,0);arrow.localScale=Vector3.one*Mathf.Lerp(.42f,3.4f,Mathf.InverseLerp(4,90,far));}
  class Gull {public Transform t;public Transform[] wings=new Transform[2];public Vector3 center;public float radius,high,speed,phase;}
  readonly List<Gull> gulls=new List<Gull>();readonly List<(Transform t,Vector3 at,Quaternion turn,float k)> hulls=new List<(Transform,Vector3,Quaternion,float)>();readonly Transform[] mist=new Transform[14];
  /// <summary>Barche che dondolano, gabbiani in volo sulla baia, vapore ai piedi della cascata.</summary>

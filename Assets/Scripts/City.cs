@@ -153,7 +153,7 @@ public class City:MonoBehaviour {
   foreach(var (m,o) in mounts){
    bool show;var v=Venues.Find(m.place);
    if(v!=null&&v.Room.ContainsKey(m.kind)){string k=m.place+m.kind;used.TryGetValue(k,out int n);used[k]=n+1;show=n<sim.Number(v,m.kind);}
-   else show=m.kind switch{"backdoor"=>!sim.Has(m.place),"desk"=>v!=null&&sim.Hired(v,"Manager")>0,"bed0"=>!sim.Has("bed1"),_=>m.kind.IndexOf(':') is var c0&&c0>0?m.kind[c0+1]-'0'<sim.Crowded&&sim.Has("bed1")==(m.kind[3]=='1'):sim.Has(m.kind)};
+   else show=m.kind switch{"backdoor"=>!sim.Has(m.place),"scaffale"=>sim.LabOpen,"desk"=>v!=null&&sim.Hired(v,"Manager")>0,"bed0"=>!sim.Has("bed1"),_=>m.kind.IndexOf(':') is var c0&&c0>0?m.kind[c0+1]-'0'<sim.Crowded&&sim.Has("bed1")==(m.kind[3]=='1'):sim.Has(m.kind)};
    if(o.activeSelf!=show)o.SetActive(show);
   }
   if(lettered!=sim.Sign)Letters(sim.Sign);
@@ -183,6 +183,11 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
 /// <summary>Le porte si spingono: si aprono dal lato opposto a chi arriva, entrando come uscendo.</summary>
  /// <summary>Dentro il locale di quella porta: larghezza e profondità valgono per tutti i negozi.</summary>
  public static bool Indoors(Layout.Place p,Vector3 q){if(Mathf.Abs(q.y-p.y)>2.4f)return false;var o=Quaternion.Inverse(Quaternion.Euler(0,p.r,0))*(q-new Vector3(p.x,q.y,p.z));return Mathf.Abs(o.x)<4.6f&&o.z>.3f&&o.z<10;}
+ /// <summary>Un passo che non attraversa muri, vetrine e porte chiuse: se c'è un ostacolo si scivola lungo la parete, o ci si ferma.</summary>
+ public static Vector3 Slide(Vector3 from,Vector3 to){
+  for(int k=0;k<2;k++){var d=to-from;d.y=0;float m=d.magnitude;if(m<1e-4f)return from;if(!Physics.SphereCast(from+Vector3.up*.95f-d/m*.05f,.24f,d/m,out var hit,m+.1f,1,QueryTriggerInteraction.Ignore)||hit.rigidbody||hit.collider is CharacterController||hit.collider is CapsuleCollider)return to;var n=hit.normal;n.y=0;if(n.sqrMagnitude<.01f)return to;n.Normalize();var s=d-n*Vector3.Dot(d,n);to=new Vector3(from.x+s.x,to.y,from.z+s.z);}
+  return from;
+ }
  /// <summary>Locali chiusi da cui qualcuno sta ancora uscendo: la porta si apre per lui.</summary>
  public readonly HashSet<string> leaving=new HashSet<string>();
  static bool Behind(Layout.Place p,Vector3 q){var o=Quaternion.Inverse(Quaternion.Euler(0,p.r,0))*(q-new Vector3(p.x,q.y,p.z));return Mathf.Abs(q.y-p.y)<2.4f&&Mathf.Abs(o.x)<2.5f&&o.z>0&&o.z<3;}

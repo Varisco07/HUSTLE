@@ -81,7 +81,7 @@ public sealed partial class Sim {
   float from=(float)Math.Ceiling((Now+70+random.Next(120))/30)*30;if(from%1440>21*60||from%1440<9*60)from=(float)Math.Floor(from/1440+(from%1440>21*60?1:0))*1440+10*60+random.Next(6)*30;
   int pay=(int)(w.Price*qty*(1+trust*.004f)*(min==3?1.35f:min==2?1.12f:1)*(.92f+random.Next(20)*.01f));
   var o=new Order{Id=++orderIds,Who=b.Id,Ware=w.Id,Qty=qty,Min=min,Pay=pay,From=from,To=from+210,Sent=Now};Orders.Add(o);string where=Shady.Spots[b.Place].name;
-  Write(b.Id,b.Name,(w.Id==b.Likes?b.Ask[Done("sold_"+b.Id)==0?0:1]+" ":"")+"Mi servono "+Piece(w,qty)+(min==3?", ma perfetti":min==2?", fatti bene":"")+". Ci vediamo "+where+", "+(from-Now>1440||(int)(from/1440)>Day?"domani ":"")+"dalle "+Hourly(from)+" alle "+Hourly(o.To)+". Ti do $"+pay+".");
+  Write(b.Id,b.Name,(w.Id!=b.Likes?"":Done("ask_"+b.Id)==0?b.Ask[0]+" ":Done("sold_"+b.Id)>0&&random.Next(2)==0?b.Ask[1]+" ":new[]{"Ehi, ci sei? ","Rieccomi. ","Ho bisogno di te. "}[random.Next(3)])+"Mi servono "+Piece(w,qty)+(min==3?", ma perfetti":min==2?", fatti bene":"")+". Ci vediamo "+where+", "+(from-Now>1440||(int)(from/1440)>Day?"domani ":"")+"dalle "+Hourly(from)+" alle "+Hourly(o.To)+". Ti do $"+pay+".");Mark("ask_"+b.Id);
   if(AutoSell&&Ready(w.Id,min)-Orders.Where(q=>q.State>0&&q.Ware==w.Id).Sum(q=>q.Qty)>=qty)Accept(o,true);else if(!asleep)Say(b.Name+" ti ha scritto: "+Piece(w,qty)+", $"+pay);
  }
  void Accept(Order o,bool courier){o.State=courier?2:1;Mark("deal1");Write(o.Who,"",courier?"Affare fatto. Ti mando il mio corriere.":"Affare fatto. Ci vediamo lì.");}
