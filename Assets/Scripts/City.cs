@@ -153,7 +153,7 @@ public class City:MonoBehaviour {
   foreach(var (m,o) in mounts){
    bool show;var v=Venues.Find(m.place);
    if(v!=null&&v.Room.ContainsKey(m.kind)){string k=m.place+m.kind;used.TryGetValue(k,out int n);used[k]=n+1;show=n<sim.Number(v,m.kind);}
-   else show=m.kind switch{"backdoor"=>!sim.Has(m.place),"scaffale"=>sim.LabOpen,"desk"=>v!=null&&sim.Hired(v,"Manager")>0,"bed0"=>!sim.Has("bed1"),_=>m.kind.IndexOf(':') is var c0&&c0>0?m.kind[c0+1]-'0'<sim.Crowded&&sim.Has("bed1")==(m.kind[3]=='1'):sim.Has(m.kind)};
+   else show=m.kind switch{"backdoor"=>!sim.Has(m.place),"desk"=>v!=null&&sim.Hired(v,"Manager")>0,"bed0"=>!sim.Has("bed1"),_=>m.kind.IndexOf(':') is var c0&&c0>0?m.kind[c0+1]-'0'<sim.Crowded&&sim.Has("bed1")==(m.kind[3]=='1'):sim.Has(m.kind)};
    if(o.activeSelf!=show)o.SetActive(show);
   }
   if(lettered!=sim.Sign)Letters(sim.Sign);

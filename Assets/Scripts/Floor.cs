@@ -15,6 +15,8 @@ public class Floor:MonoBehaviour {
  public readonly List<(string kind,Transform at,bool staffed)> tables=new List<(string,Transform,bool)>();
  /// <summary>Croupier in servizio, per tavolo.</summary>
  public readonly Dictionary<Transform,Puppet> Dealers=new Dictionary<Transform,Puppet>();
+ /// <summary>Al Royal, il tavolo a cui aspetta il Barone.</summary>
+ public Transform BaronTable{get;private set;}
  public void Begin(Town t){town=t;city=t.city;}
  static readonly string[] order=Venues.Goods.Values.Where(g=>g.Table).OrderByDescending(g=>g.Hour).Select(g=>g.Id).ToArray();
  void Put(string key,Vector3 at,float yaw,Motion.Pose pose,System.Func<Look> look){
@@ -117,6 +119,7 @@ public class Floor:MonoBehaviour {
   // al Royal lavora gente vera: un croupier per tavolo e qualche cliente, un posto resta sempre libero
   if((me-new Vector3(194,me.y,90)).sqrMagnitude<38*38){int n=0;foreach(var (model,m) in city.tables){
    if(m.position.z<80||m.position.z>101||Mathf.Abs(m.position.x-194)>16)continue;string kind=model=="RouletteTable"?"roulette":model=="BlackjackTable"?"blackjack":model=="BaccaratTable"?"baccarat":null;if(kind==null)continue;n++;string id="royal/t"+n;int q=n;
+   if(town.Duelling&&kind=="blackjack"&&(BaronTable==null||BaronTable==m)){BaronTable=m;Put("royal/barone",m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,Motion.Pose.Deal,()=>Look.Role("Barone",new System.Random(5)));Dealers[m]=cast["royal/barone"].body;continue;}
    Put(id,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,Motion.Pose.Deal,()=>Look.Role("Croupier",new System.Random(q*17+4)));Dealers[m]=cast[id].body;
    foreach(int i in new[]{0,4}){if((q*3+i+sim.Day)%5==0)continue;var p=m.TransformPoint(kind=="roulette"?new Vector3(i==0?-.5f:1.5f,0,-1.05f):Seat(kind,i,out _));Seat(kind,i,out float y);string key=id+"/"+i+"/"+sim.Day;Put(key,p,m.eulerAngles.y+(kind=="roulette"?0:y),Motion.Pose.Stool,()=>Look.Any(new System.Random(Seed(key))));}}}
   // la polizia aspetta davanti al locale

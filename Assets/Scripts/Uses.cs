@@ -8,15 +8,15 @@ public static class Uses {
  public static readonly Dictionary<string,Chore> All=new Dictionary<string,Chore>();
  /// <summary>Modello → azione. Quelli con ! aprono una schermata del gioco.</summary>
  public static readonly Dictionary<string,string> Model=new Dictionary<string,string>{
-  {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"Washer","wash"},{"GumStand","gum"},{"StallFruit","fruit"},{"StallCheese","bite"},{"StallFlower","posy"},{"StallBooks","paper"},{"LottoWheel","draw"},{"Kiosk","paper"},{"Fountain","coin"},{"Pollaio","eggs"},{"Grigliata","grill"},{"PingPong","!pong"},{"Cannocchiale","!scope"},{"Mascherone","sip"},{"Piscinetta","pool"},{"Amaca","sit"},{"TrashCan","trash"},{"OldStuff","rummage"},{"Mailbox","post"},
+  {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"Washer","wash"},{"GumStand","gum"},{"StallFruit","fruit"},{"StallCheese","bite"},{"StallFlower","posy"},{"StallBooks","rummage"},{"LottoWheel","draw"},{"Kiosk","gum"},{"Fountain","coin"},{"Pollaio","eggs"},{"Grigliata","grill"},{"PingPong","!pong"},{"Cannocchiale","!scope"},{"Mascherone","sip"},{"Piscinetta","pool"},{"Amaca","sit"},{"TrashCan","trash"},{"OldStuff","rummage"},{"Mailbox","post"},
   {"ParkBench","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
   {"SlotMachine","!slot"},{"BarberChair","!barber"},{"MirrorStand","!fashion"},{"ClothesRack","!fashion"},{"ShoeWall","!fashion"},{"DisplayTable","!fashion"},{"Mannequin","!fashion"},{"Shelf","!shop"},{"WallShelf","!shop"},{"Fridge","!shop"},{"MedShelf","!shop"},{"BreadShelf","!shop"},{"Showcase","!shop"},{"PhoneBox","!bus"}};
  /// <summary>Arredi comprati e montati nei propri locali.</summary>
  public static readonly Dictionary<string,string> Mount=new Dictionary<string,string>{{"bar","!till"},{"wheel","!till"},{"blackjack","!till"},{"baccarat","!till"},{"dice","!till"},{"roulette","!till"},{"poker","!till"},{"jukebox","juke"},{"sofa","sit"},{"slot","!till"}};
  static Uses(){
   foreach(var c in new[]{
-   C("soda","Bibita energetica  ·  $4","Nella borsa",4),C("juke","Metti un disco  ·  $1","La sala si anima",1,4),C("punch","Sacco","Braccia calde: un po' di esperienza",0,6),C("spar","Sali sul ring","Borsa del vincitore: +$15",0,4),
-   C("wash","Fai il bucato  ·  $2","Vestiti puliti, faccia pulita",2,3),C("gum","Gomme alla menta  ·  $3","Nella borsa",3),C("draw","Gira l'urna  ·  $5","I numeri sono usciti",5,6),C("paper","Compra il giornale  ·  $4","Fresco di stampa",4),C("coin","Lancia una moneta  ·  $1","Esprimi un desiderio",1,5),
+   C("soda","Bibita energetica  ·  $4","Nella borsa",4),C("juke","Metti un disco  ·  $1","La sala si anima",1,4),C("punch","Sacco","Braccia calde, pensieri zero",0,6),C("spar","Sali sul ring","Borsa del vincitore: +$15",0,4),
+   C("wash","Fai il bucato  ·  $2","Vestiti puliti, faccia pulita",2,3),C("gum","Gomme alla menta  ·  $3","Nella borsa",3),C("draw","Gira l'urna  ·  $5","I numeri sono usciti",5,6),C("coin","Lancia una moneta  ·  $1","Esprimi un desiderio",1,5),
    C("trash","Fruga nel cestino","Le mani, dopo, lavale",0,12),C("rummage","Rovista fra le cianfrusaglie","Polvere e ricordi",0,2),C("sip","Bevi dalla fontanella","Acqua fresca. Lui ti guarda male",0,6),C("post","Spedisci una cartolina  ·  $1","Zia Rosa ne sarà felice",1,1),C("sit","Siediti","Un attimo di pace",0,12),
    C("toast","Offri un giro  ·  $15","I prossimi puntano di più",15,3),C("spin","Gira la ruota della fortuna","Un giro al giorno, offre la casa",0,1),
    C("fruit","Una mela dal banco  ·  $4","Nella borsa",4),C("bite","Panino coi sapori  ·  $5","Nella borsa",5),C("posy","Un mazzo per l'ispettrice  ·  $9","Bruni ha arrossito, dicono",9,2),

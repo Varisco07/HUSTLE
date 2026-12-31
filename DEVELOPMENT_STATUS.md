@@ -1,3 +1,15 @@
+# HUSTLE 0.25 | Meno cose, fatte meglio
+- Tolti | Produzione (Bottega, Laboratorio, banchi e modelli), livelli ed esperienza, sfide, giornale, sei app su dodici. Chi aveva comprato le macchine riprende i soldi al caricamento.
+- Inviti | Ingaggi.cs: numeri, chat, tre tipi di invito (bicchieri, tavolo, prestito), fiducia. Serate.cs li mostra in città: gruppi, debitori. Agli inviti si punta fino a $50 (Sim.GigLimit).
+- Barone | Barone.cs: tre incontri di persona (limousine), quattro mosse (strillone, clienti rubati, champagne, soffiata), ognuna con una risposta in strada. Missione finale "Al suo tavolo": blackjack, primo a tre, F quando infila la mano nella manica (Croupier.cs).
+- Bicchieri | Trucchi.cs: tre trucchi imparati a 8, 18 e 30 mani vinte (tasti 1, 2, 3), nove reazioni col corpo. Scambi morbidi, bicchieri che si inclinano.
+- Croupier | Banco.cs (regole, provate) e Croupier.cs (tavolo): blackjack servito cliente per cliente, roulette con puntate, tardivi, lancio, annuncio e pagamenti. Servizio da 0 a 100 decide le mance. Dadi, poker e baccarat come prima.
+- Barare in due | Accanto a un amico che gioca, E lo copre per qualche secondo: messaggio di rete X in Coop.
+- Prima ora | Sim.Novelty: nei primi quattro giorni, se per cinque ore di gioco non succede niente, succede qualcosa.
+- Interfaccia | Avvisi.cs: una striscia sola, uno alla volta. Ui.Loud: caratteri da locandina solo in menu e storia. Counter1: tutti i negozi uguali, a griglia. Ui.Sizes: quattro grandezze dalle impostazioni. Barra oggetti e sospetto compaiono quando servono, i tasti solo i primi due giorni.
+- Ritmo | Simulazione: 16 storie finite su 16, mediana 652 minuti.
+- **Da provare in Unity:** tutto ciò che è elencato sopra compila ed è provato nelle regole, ma non è mai stato visto in movimento.
+
 # HUSTLE 0.24 | Roba truccata
 - Laboratorio | Bottega.cs (Shady: articoli, clienti, luoghi; Sim: scaffale, ordini, chat, corrieri), Laboratorio.cs (banchi, incontri, furgoncino, perquisizioni). Dadi, mazzi, gratta e vinci: un banco alla volta, un gioco di mano per ognuno, tre qualità. Si apre con 4 mani vinte.
 - Clienti | Dodici, coi numeri presi ai bicchieri. Chat in Phone (Inbox, Conversation): accettare, trattare, rifiutare, mandare il corriere. Fiducia da 0 a 100. Chi non arriva perde 10.

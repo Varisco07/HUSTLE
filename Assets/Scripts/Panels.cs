@@ -21,7 +21,7 @@ public partial class Town {
 
  // ---------------------------------------------------------------- HUD
  void OnGUI(){
-  if(street.hideHud||player.paused&&!Lobbying)return;Ui.Begin();
+  if(street.hideHud||player.paused&&!Lobbying)return;Ui.Begin(Lobbying);
   if(Lobbying){LobbyPage();Invited();return;}if(soaked>0){soaked-=Time.unscaledDeltaTime*.5f;Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.3f,.42f,Mathf.Clamp01(soaked)),0);}
   if(coop.steam!=null&&coop.steam.Invites.Count>0&&panel==null&&!phone.Open)Invited();
   if(lastCash<0){lastCash=sim.Cash;shown=sim.Cash;}
@@ -31,25 +31,24 @@ public partial class Town {
   Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated||game!=null||fair!=null;
   if(!table&&!phone.Open)Screens.Clock(sim.Day,sim.Minute,weather.sky.ToString(),sim.Night,coop.Online?coop.Label:"");
   if(!table&&panel==null){
-   if(!phone.Open)Screens.Task(sim.Current,sim.Current!=null?sim.Current.Progress(sim):0,sim.Raid!=null?null:sim.Extra(),sim);if(job!=Job.None)Screens.Errand(JobLine(),loaded?left/total:1);DebtHud();BedHud();BagHud();GoalHud();LessonHud();float yaw=driving?ride.root.eulerAngles.y:player.eye.transform.eulerAngles.y;
-   chart.Mini(30,Ui.H-222,184,Here,yaw,pins,TownAt(Here)>=0?TownNames[TownAt(Here)]:"Campagna",driving&&ride.model!="Skateboard"?64:46);
-   if(driving){Ui.Text(Ui.W/2-140,Ui.H-112,Mathf.RoundToInt(Mathf.Abs(rideSpeed)*3.6f).ToString(),64,Ui.Ivory,true,TextAnchor.MiddleCenter,280);Ui.Text(Ui.W/2-140,Ui.H-42,"km/h",16,Ui.Soft,true,TextAnchor.MiddleCenter,280);if(Worn>0){Ui.Bar(Ui.W/2-60,Ui.H-14,120,5,1-Worn/100f,Worn>60?Ui.Loss:Worn>30?Ui.Amber:Ui.Mint);Ui.Text(Ui.W/2+72,Ui.H-26,Worn>=100?"rottame":Worn>60?"da riparare":"ammaccata",13,Ui.Soft,true);}Ui.Key(Ui.W-150,Ui.H-60,"E","Scendi");}
+   if(!phone.Open)Screens.Task(sim.Current,sim.Current!=null?sim.Current.Progress(sim):0);if(job!=Job.None)Screens.Errand(JobLine(),loaded?left/total:1);BedHud();BagHud();GoalHud();LessonHud();float yaw=driving?ride.root.eulerAngles.y:player.eye.transform.eulerAngles.y;
+   chart.Mini(26,Ui.H-190,160,Here,yaw,pins,TownAt(Here)>=0?TownNames[TownAt(Here)]:"Campagna",driving&&ride.model!="Skateboard"?64:46);
+   if(driving){Ui.Text(Ui.W/2-140,Ui.H-112,Mathf.RoundToInt(Mathf.Abs(rideSpeed)*3.6f).ToString(),64,Ui.Ivory,true,TextAnchor.MiddleCenter,280);Ui.Text(Ui.W/2-140,Ui.H-42,"km/h",16,Ui.Soft,true,TextAnchor.MiddleCenter,280);if(Worn>0){Ui.Bar(Ui.W/2-60,Ui.H-14,120,5,1-Worn/100f,Worn>60?Ui.Loss:Worn>30?Ui.Amber:Ui.Mint);Ui.Text(Ui.W/2+72,Ui.H-26,Worn>=100?"rottame":Worn>60?"da riparare":"ammaccata",13,Ui.Soft,true);}if(sim.Day<3)Ui.Key(Ui.W-150,Ui.H-60,"E","Scendi");}
    else if(!phone.Open){
-    LifeHud();Screens.Belt(sim,belt,beltAge);Screens.Growth(sim,levelAge);if(sim.HasPhone)Ui.Key(Ui.W-160,Ui.H-96,"T","Telefono");Ui.Key(Ui.W-160,Ui.H-58,"M","Mappa");Ui.Key(Ui.W-160,Ui.H-134,"V","Vista");
+    LifeHud();Screens.Belt(sim,belt,beltAge,sim.Day<2);
+    // i tasti si leggono i primi due giorni, poi si sanno
+    if(sim.Day<3){if(sim.HasPhone)Ui.Key(Ui.W-150,Ui.H-92,"T","Telefono");Ui.Key(Ui.W-150,Ui.H-54,"M","Mappa");}
     string prompt=street.NearTable?null:Prompt();if(prompt!=null)Screens.Prompt("E",prompt);var door=ClosedDoor();if(door!=null)Door(door,prompt==null);
    }
   }
-  Voices();if(!phone.Open&&panel==null&&!table)Banner();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
-  if(game!=null&&!phone.Open&&!map)GameHud();if(ponging)PongHud();if(scope)Ui.Vignette();CraftHud();if(copNear&&!table&&panel==null&&!phone.Open)Ui.Text(Ui.W/2-300,132,"Un agente qui vicino: attento alla borsa",17,Ui.Amber,true,TextAnchor.MiddleCenter,600);if(!table&&panel==null&&!phone.Open){floor.Bids(player.eye);floor.Drawers(player.eye);}if(fair!=null&&!phone.Open&&!map)FairHud();
+  Voices();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
+  if(game!=null&&!phone.Open&&!map)GameHud();if(ponging)PongHud();if(scope)Ui.Vignette();if(!table&&panel==null&&!phone.Open){floor.Bids(player.eye);floor.Drawers(player.eye);}if(fair!=null&&!phone.Open&&!map)FairHud();
   if(player.Down)Screens.Curtain2(downText,downTip);
-  if(panel!=null)Page();if(panel!=null&&Fitting){if(note!=null&&noteAge<4.8f)Screens.Toast(note,noteAge);return;}
+  if(panel!=null){var flat=GUI.matrix;Page();GUI.matrix=flat;if(panel!=null&&Fitting){AlertHud();return;}}
   phone.Draw(sim,Send);
-  if(!table&&!phone.Open&&panel==null&&letter!=null&&letterAge>0&&letterAge<8)Screens.Incoming(letter.Who,letter.Text,letterAge,sim.HasPhone);
-  if(!table&&!phone.Open&&panel==null&&sim.Pending!=null&&troubleAge<9)Screens.Incoming(sim.Pending.Who,sim.Pending.Title+". "+sim.Pending.Text,troubleAge);
   if(!table)HeistHud();
   if(finaleAge>0&&finaleAge<22){Screens.Finale(sim,finaleAge);return;}
-  if(curtainAge<4.2f&&!table)Screens.Notice(done,curtain,prize,curtainAge,4.2f,Ui.Mint);
-  if(!table&&reel.Count>0)Cards.Draw(reel.Peek(),reelAge,sim.DebtDue);if(introAge>=0){Cards.Titles(introAge);return;}Lids();if(note!=null&&noteAge<4.8f&&nap<0)Screens.Toast(note,noteAge);
+  if(!table&&reel.Count>0)Cards.Draw(reel.Peek(),reelAge);if(introAge>=0){Cards.Titles(introAge);return;}Lids();AlertHud();
  }
  /// <summary>Fumetti sopra la testa di chi parla.</summary>
  void Voices(){
@@ -116,8 +115,9 @@ public partial class Town {
  // ---------------------------------------------------------------- pannelli
  float px,py,pw;
  void Window(string title,string sub,float w,float h){
-  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.07f,.035f,.045f,.5f),0);pw=w;px=(Ui.W-w)/2;py=Mathf.Max(20,(Ui.H-h)/2);
-  Ui.Sheet(px,py,w,h,28);Ui.Text(px+34,py+22,title,32,Ui.Ivory,true,TextAnchor.MiddleLeft,w);Ui.Text(px+35,py+66,sub,16,Ui.Soft,false,TextAnchor.MiddleLeft,w);
+  // con il testo grande la finestra può non starci: si rimpicciolisce attorno al centro
+  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.035f,.04f,.5f),0);float fit=Mathf.Min(1,Mathf.Min((Ui.H-28)/h,(Ui.W-28)/w));if(fit<1)GUI.matrix=GUI.matrix*Matrix4x4.TRS(new Vector3(Ui.W/2*(1-fit),Ui.H/2*(1-fit),0),Quaternion.identity,new Vector3(fit,fit,1));pw=w;px=(Ui.W-w)/2;py=(Ui.H-h)/2;
+  Ui.Sheet(px,py,w,h,28);Ui.Text(px+34,py+22,title,28,Ui.Ivory,true,TextAnchor.MiddleLeft,w);Ui.Text(px+34,py+60,sub,16,Ui.Soft,false,TextAnchor.MiddleLeft,w);
   if(Ui.Button(px+w-104,py+26,72,36,"Esc",true,null,14))Close();py+=112;
  }
  bool Offer(string title,string detail,int price,bool done,bool can=true,string icon=null,bool common=false){
@@ -131,20 +131,9 @@ public partial class Town {
    Offer("Collana di diamanti","Vetro spesso, allarme nuovo. Non è per voi. Non ancora.",25000,false,false,"Showcase");if(Offer("Mani svelte","Con il commesso davanti il sospetto sale molto",0,false,sim.CanRob(s)))Show("rob:"+s);return;}
   if(Fitting){FitPage(panel=="barber");return;}
   if(panel.StartsWith("venue:")){VenuePage(panel.Substring(6));return;}if(panel.StartsWith("dock:")){DockPage(panel.Substring(5));return;}if(panel.StartsWith("bus:")){BusPage(panel.Substring(4));return;}
-  if(panel=="bivio"){Fork();return;}if(panel=="atm"){Counter();return;}if(panel=="materiale"){Dealer();return;}
+  if(panel=="bivio"){Fork();return;}if(panel=="atm"){Counter();return;}
   switch(panel){
-   case "desk":Window("La caverna","Umida, sporca, vostra",700,466);
-    if(Offer("Letto vero","Il sonno abbassa il sospetto il doppio",Sim.Price["bed1"],sim.Has("bed1"),true,"Bed"))Send("buy bed1");if(Offer("Stufa e luce","Calda contro il gocciolio",Sim.Price["light1"],sim.Has("light1"),true,"Stove"))Send("buy light1");
-    if(Offer("Cassaforte","Dimezza multe e sequestri",Sim.Price["safe1"],sim.Has("safe1"),true,"Safe"))Send("buy safe1");if(Offer("Compare per oggi","Un finto cliente: puntate più alte del 50%",Sim.Price["compare"],sim.Has("compare"),true,"cups"))Send("buy compare");break;
-   case "pawn":Window("Banco dei pegni","Sopra il bancone nessuna domanda, sotto nessuna risposta",760,690);
-    if(!sim.HasPhone&&Offer("Il telefono di tuo zio","Rubrica piena, credito finito, batteria eterna",Sim.Price["phone"],false,true,"telefono")&&Send("buy phone")){Sound.Play("telefono",.9f);Tell("Premi T per aprire il telefono");}
-    if(Offer("Skateboard usato","Si sale dalla barra in basso. Più veloce che a piedi",Sim.Price["skate"],sim.Has("skate"),true,"Skateboard"))Send("buy skate");
-    if(Offer("Vendi la merce",sim.Loot>0?"Vale "+Ui.Money(sim.Loot)+", ne paga il "+Mathf.RoundToInt(sim.FenceShare*100)+"%":"Non avete merce",0,false,sim.Loot>0,"loot"))Send("fence");
-    if(Offer("Piede di porco","Apre i negozi dopo la chiusura",Sim.Price["crowbar"],sim.Held("crowbar")>0,true,"crowbar"))Send("buy crowbar");
-    if(Offer("Tagliavetro",sim.Mine.Any()?"Per vetrine che non si rompono":"Solo ai clienti con un'attività vera",Sim.Price["cutter"],sim.Held("cutter")>0,sim.Mine.Any(),"cutter"))Send("buy cutter");
-    if(Offer("Una buona parola","Il sospetto scende del 30%",sim.BribeCost,false,sim.Heat>.05f,"cash",sim.Cash<sim.BribeCost))Send("bribe");break;
-   case "cars":Window("Auto Sprint","Consegna e colore si scelgono dal Garage sul telefono",760,800);
-    foreach(var (id,n,d) in Phone.Rides)if(Offer(n,id=="Van"&&sim.Shared?d+"  ·  dal conto comune":d,Sim.Price[id],sim.Has(id),id!="Van"||sim.Bank>=Sim.Price[id],id,id=="Van")&&Send("buy "+id))Tell("Preso. Apri il telefono, app Garage");break;
+   case "desk":CavePage();break;case "pawn":PawnPage();break;case "cars":CarsPage();break;case "barone":BaronPage();break;case "sgherro":ThugPage();break;
   }
  }
  void Robbery(string shop){

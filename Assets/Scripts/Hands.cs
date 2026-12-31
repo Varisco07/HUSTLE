@@ -95,6 +95,7 @@ public partial class Street {
  /// <summary>Fa partire lo scatto delle mani e l'onda sul tavolo.</summary>
  void Snap(bool caught){snap=0;if(town)town.life.Wave(cups[game.Die].position-Vector3.up*.02f,caught?new Color(1,.32f,.28f):new Color(.35f,1,.6f));}
  Vector3 lastCup;
+ readonly Vector3[] cupWas=new Vector3[3];readonly Vector2[] tip1=new Vector2[3];
  void SetTable(){
   if(town){pair=new HandPair(new GameObject("Mani").transform,town.city);pair.Tint(town.look);}
   for(int c=0;c<3;c++)cupRest[c]=cups[c].localRotation;
@@ -112,7 +113,7 @@ public partial class Street {
   int a=drag>=0?drag:busy?heldCup:-1;
   // impulso: le dita si caricano, poi uno scatto fra i due bicchieri e un'onda sul tavolo
   snap+=Time.deltaTime;float kick=snap<.6f?snap/.6f:-1;
-  for(int c=0;c<3;c++){float hop=kick>=0?Mathf.Sin(kick*Mathf.PI*5)*(1-kick)*9:armed>=0?Mathf.Sin(Time.time*46+c*2)*.7f:0;cups[c].localRotation=cupRest[c]*Quaternion.Euler(hop,0,hop*.7f);}
+  for(int c=0;c<3;c++){float hop=kick>=0?Mathf.Sin(kick*Mathf.PI*5)*(1-kick)*9:armed>=0?Mathf.Sin(Time.time*46+c*2)*.7f:0;var run=(cups[c].position-cupWas[c])/Mathf.Max(.001f,Time.deltaTime);cupWas[c]=cups[c].position;tip1[c]=Vector2.Lerp(tip1[c],new Vector2(Mathf.Clamp(run.z*7,-9,9),Mathf.Clamp(-run.x*7,-9,9)),1-Mathf.Exp(-14*Time.deltaTime));cups[c].rotation=Quaternion.Euler(tip1[c].x,0,tip1[c].y)*(cups[c].parent?cups[c].parent.rotation:Quaternion.identity)*cupRest[c]*Quaternion.Euler(hop,0,hop*.7f);}
   bool reveal=game.State==Phase.ReactToResult||game.State==Phase.FollowCups&&age<1.1f;
   if(reveal)a=game.Die;
   for(int i=0;i<2;i++){

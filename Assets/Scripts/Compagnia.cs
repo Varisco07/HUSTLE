@@ -5,7 +5,6 @@ namespace Hustle {
 public partial class Town {
  /// <summary>Chi sei tu, sempre uguale su questo computer: così ritrovi la tua tasca nella partita di un amico.</summary>
  public static string Pid{get{string s=PlayerPrefs.GetString("pid","");if(s.Length!=8){s=System.Guid.NewGuid().ToString("N").Substring(0,8);PlayerPrefs.SetString("pid",s);PlayerPrefs.Save();}return s;}}
- string done="Missione compiuta";
  // ---------------------------------------------------------------- quello che gli altri devono vedere accanto a me
  /// <summary>Personaggi e mezzi che esistono per causa mia: il cliente al tavolo, chi mi insegue, chi ho davanti, l'auto parcheggiata.</summary>
  public IEnumerable<(string key,string look,Vector3 at,float yaw,Motion.Pose pose,float speed,bool law)> Cast2(){
@@ -13,6 +12,7 @@ public partial class Town {
   if(player.seated&&street.Pitched&&street.milo&&street.milo.gameObject.activeSelf)yield return ("cliente",street.Guest.Pack(),street.milo.position,street.milo.eulerAngles.y,Motion.Pose.Bar,0,false);
   for(int i=0;i<foes.Count&&i<3;i++)if(foes[i].body)yield return Of("rissa"+i,foes[i].body);for(int i=0;i<cops.Count;i++)if(cops[i])yield return Of("volante"+i,cops[i]);
   if(figure)yield return Of("incontro",figure);if(victim)yield return Of("vittima",victim);if(fare&&fare.gameObject.activeSelf)yield return Of("corsa",fare);
+  if(limo!=null&&limo.boss)yield return Of("barone",limo.boss);
   if(ride!=null&&!driving)yield return ("car",ride.model+":"+Paint1,ride.root.position,ride.root.eulerAngles.y,Motion.Pose.Stand,0,false);
  }
  // ---------------------------------------------------------------- torna al menu
@@ -58,12 +58,12 @@ public partial class Town {
  void Rested(){health=Vigor.Max;healthAge=0;PlayerPrefs.SetFloat("vita",health);foreach(var c in city.cans)c.gameObject.SetActive(true);Save();}
  void BedHud(){
   int all=sim.Crowded,down=sim.Abed.Count;if(all<2||down==0&&!sim.Late)return;
-  Ui.Text(Ui.W-560,120-6,down>0?down+" su "+all+" a dormire":"È mezzanotte: per passare al giorno "+(sim.Day+1)+" andate tutti a letto",16,Ui.Gold,true,TextAnchor.MiddleRight,528);
+  Ui.Text(Ui.W-558,146,down>0?down+" su "+all+" a dormire":"È mezzanotte: per passare al giorno "+(sim.Day+1)+" andate tutti a letto",16,Ui.Gold,true,TextAnchor.MiddleRight,528);
  }
  // ---------------------------------------------------------------- missioni sulla mappa e in legenda
  readonly List<Chart.Quest> quests=new List<Chart.Quest>();Vector3? bedHint;
  Layout.Act ActNear(string kind){Layout.Act best=null;float d=1e9f;foreach(var a in city.plan.acts)if(a.kind==kind){float q=(a.Pos-Here).sqrMagnitude;if(q<d){d=q;best=a;}}return best;}
- Vector3? Where(string place){if(string.IsNullOrEmpty(place))return null;if(place[0]=='@')return ActNear(place.Substring(1))?.Pos;var p=Spot(place);return p==null?(Vector3?)null:new Vector3(p.x,0,p.z);}
+ Vector3? Where(string place){if(string.IsNullOrEmpty(place))return null;if(place=="@duello"){var q=Spot("royal");return new Vector3(q.x,0,q.z);}if(place[0]=='@')return ActNear(place.Substring(1))?.Pos;var p=Spot(place);return p==null?(Vector3?)null:new Vector3(p.x,0,p.z);}
  static string Step1(Mission m,Sim s)=>m.Need>1?m.Progress(s)+"/"+m.Need:"";
  void Sides1(){
   quests.Clear();bedHint=null;var m=sim.Current;if(m!=null)quests.Add(new Chart.Quest{color=Ui.Gold,title=m.Title,text=m.Task+".",state=Step1(m,sim),prize=m.Reward>0?"+"+Ui.Money(m.Reward):"",at=Where(m.Place)});

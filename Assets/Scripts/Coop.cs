@@ -42,10 +42,10 @@ public sealed class Wire:Link {
 }
 /// <summary>Comandi che un ospite può inviare all'host. Le vincite restano limitate.</summary>
 public static class Guard {
- static readonly HashSet<string> known=new HashSet<string>{"tool","raw","ship","stow","haul","craft","store","fetch","chat","switch","give","auto","search","settle","can","hand","bet","win","buy","sell","pay","hire","fire","move","rob","fence","dare","choose","taxi","turf","drink","bump","ko","mend","fight","claim","side","bribe","sleep","venue","till","bank","dent","fix","rise","fit","style","open","raid","bounce","deal","name","order","pack","set","load","unload","see","bus","use","eat","meet","debt","street","find","note","cone","ledger","breach","grab","alarm","flee"};
+ static readonly HashSet<string> known=new HashSet<string>{"chat","gig","collect","baron","foil","duel","settle","can","hand","bet","win","buy","sell","pay","hire","fire","move","rob","fence","choose","taxi","turf","drink","bump","ko","mend","fight","claim","side","bribe","sleep","venue","till","bank","dent","fix","rise","fit","style","open","raid","bounce","deal","name","order","pack","set","load","unload","see","bus","use","eat","meet","debt","street","find","note","cone","ledger","breach","grab","alarm","flee"};
  public static bool Allow(string line){
   if(string.IsNullOrEmpty(line)||line.Length>64)return false;var a=line.Split(' ');if(!known.Contains(a[0]))return false;
-  if(a[0]=="win"||a[0]=="hand"||a[0]=="bet"||a[0]=="deal")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>=(a[0]=="hand"?-Punters.Limit:-19999)&&v<=(a[0]=="hand"?Punters.Limit:a[0]=="deal"?4000:30000);
+  if(a[0]=="win"||a[0]=="hand"||a[0]=="bet"||a[0]=="deal")return a.Length>1&&int.TryParse(a[1],NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)&&v>=(a[0]=="hand"?-Sim.GigLimit:-19999)&&v<=(a[0]=="hand"?Sim.GigLimit:a[0]=="deal"?4000:30000);
   return true;
  }
 }
@@ -132,6 +132,10 @@ public class Coop:MonoBehaviour {
  /// <summary>La pallina del ping pong: dall'uno all'altro, senza passare dai conti.</summary>
  public void Rally(string s){if(host!=null)host.Send("B;"+s);else Ball(0,("B;"+s).Split(';'));}
  void Ball(int from,string[] a){string l="B;"+from+";"+string.Join(";",a.Skip(1));if(from!=0)town.Rally(l.Split(';'));foreach(var w in wires)if(w.Greeted&&w.Id!=from)w.Send(l);}
+ /// <summary>L'amico più vicino che sta giocando: gli si può dare una mano distraendo chi ha davanti.</summary>
+ public int Busy(Vector3 p,float reach,out string name){int best=-1;name="";float d=reach*reach;foreach(var q in ghosts){var g=q.Value;if(!g.body||g.mode!="=carton"&&g.mode!="=deal"&&g.mode!="=stool")continue;var v=g.body.transform.position-p;if(Mathf.Abs(v.y)>2)continue;v.y=0;if(v.sqrMagnitude<d){d=v.sqrMagnitude;best=q.Key;name=g.name;}}return best;}
+ public void Decoy(int to,int kind){if(host!=null)host.Send("X;"+to+";"+kind);else foreach(var w in wires)if(w.Greeted&&w.Id==to)w.Send("X;0;"+kind);}
+ void Cover(int from,int kind){ghosts.TryGetValue(from,out var g);town.Covered(g?.name??"Socio",g?.body?g.body.transform:null,kind);}
  public int Me1=>host!=null?me:0;
  public string NameOf(int id)=>ghosts.TryGetValue(id,out var g)?g.name:"Socio";
  public void Command(string c)=>host?.Send("C;"+c);
@@ -169,6 +173,7 @@ public class Coop:MonoBehaviour {
      else if(!w.Greeted)continue;
      else if(a[0]=="C"&&a.Length>1){if(Guard.Allow(a[1])){town.SendAs(w.Key,a[1]);state=0;}}
      else if(a[0]=="F")Strike(w.Id,a);
+     else if(a[0]=="X"&&a.Length>2&&int.TryParse(a[1],out int to1)&&int.TryParse(a[2],out int what1)){if(to1==0)Cover(w.Id,what1);else foreach(var o in wires)if(o.Greeted&&o.Id==to1)o.Send("X;"+w.Id+";"+what1);}
      else if(a[0]=="E"&&a.Length>2){a[1]=w.Id.ToString();Troupe(a);string line=string.Join(";",a);foreach(var o in wires)if(o!=w&&o.Greeted)o.Send(line);}
      else if(a[0]=="M"&&a.Length>2)town.crowd.Serve(w.Id,a.Skip(1).ToArray());
      else if(a[0]=="B"&&a.Length>1)Ball(w.Id,a);
@@ -185,6 +190,7 @@ public class Coop:MonoBehaviour {
     else if(a[0]=="Q")town.crowd.Unpack(a[1]);else if(a[0]=="U")town.traffic.flow.Unpack(a[1]);else if(a[0]=="E")Troupe(l.Split(';'));else if(a[0]=="B")town.Rally(l.Split(';'));
     else if(a[0]=="S"){if(town.sim.Load(a[1])){Ready=true;town.Synced();if(town.Lobbying)town.Welcome();}}
     else if(a[0]=="N")town.Tell(a[1]);
+    else if(a[0]=="X"){var q=a[1].Split(';');if(q.Length>1&&int.TryParse(q[0],out int who1)&&int.TryParse(q[1],out int what1))Cover(who1,what1);}
     else if(a[0]=="P")Place(l.Split(';'));else if(a[0]=="F")Hurt(l.Split(';'));else if(a[0]=="J")Gesture(l.Split(';'));
     else if(a[0]=="T"){var q=a[1].Split(';');if(q.Length>1&&int.TryParse(q[0],out int n)&&int.TryParse(q[1],out int k)){Desks=n;Desk=k;crew=q.Skip(2).Take(4).ToArray();}}
    }

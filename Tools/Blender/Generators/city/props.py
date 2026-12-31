@@ -4984,4 +4984,3 @@ def Splash():
 
 import wonders  # noqa: E402  luoghi da scoprire e cose dei cortili: si registrano da soli in ALL
 import angoli  # noqa: E402  un pezzo diverso a ogni angolo
-import bottega  # noqa: E402  il laboratorio nella grotta
