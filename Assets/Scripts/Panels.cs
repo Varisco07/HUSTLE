@@ -73,7 +73,7 @@ public partial class Town {
  void LobbyPage(){
   if(!looked){looked=true;var s=new Sim(0);bool ok=false;try{ok=System.IO.File.Exists(File_)&&s.Load(System.IO.File.ReadAllText(File_));}catch(System.IO.IOException){}summary=ok?Screens.Week[(s.Day-1)%7]+", giorno "+s.Day+". In cassa "+Ui.Money(s.Cash)+(s.Current!=null?". Prossima tappa: "+s.Current.Title+".":"."):null;}
   if(lobbyPage==0){
-   int go=Screens.Wardrobe(ref look,ref nick,ref tab,Field,out bool changed);if(go==2){look=Look.Any(luck);if(look.style==2)look.style=6;changed=true;}
+   int go=Screens.Wardrobe(ref look,ref nick,ref tab,Field,out bool changed);if(go==2){look=Look.Mine(luck);changed=true;}
    if(changed&&model)model.Build(look);if(go==1){if(string.IsNullOrWhiteSpace(nick))nick="Socio";lobbyPage=1;}return;
   }
   int door=Screens.Doorway(nick,summary,coop.Online,coop.Guest,coop.Ready,coop.Label,coop.Online&&!coop.Guest?coop.LocalAddress:"",new List<string>(coop.Names()),ref address,ref roomCode,coop.Error,Field,coop.steam!=null?coop.steam.Code:null,coop.steam!=null&&coop.steam.On);if(coop.Online&&!coop.Guest)Invites(Ui.W-466,Mathf.Max(230,Ui.H*.3f),400,430);else if(!coop.Online&&coop.steam!=null&&coop.steam.On)Ui.Text(66,Ui.H-112,coop.steam.On?"Steam collegato: "+coop.steam.Persona+". Ospita e invita, oppure accetta un invito dalla chat":coop.steam.Problem,15,coop.steam.On?Ui.Mint:Ui.Amber,true,TextAnchor.MiddleLeft,900);

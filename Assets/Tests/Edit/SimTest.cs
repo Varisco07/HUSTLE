@@ -192,7 +192,7 @@ public class SimTest {
   foreach(var u in Uses.Model.Values)Assert.True(u[0]=='!'||Uses.All.ContainsKey(u),u);foreach(var u in Uses.Mount.Values)Assert.True(Uses.All.ContainsKey(u),u);Assert.False(Rich(50).Execute("use nulla"));
  }
  static int c0;
- [Test] public void LooksArePricedAndSplit(){Assert.AreEqual(22,Shelves.Cuts.Concat(Shelves.Hats).Distinct().Count());foreach(var k in "shxfctpd")for(int i=0;i<3;i++)Assert.Greater(Shelves.Cost(k,i)+(k=='x'&&i==0?1:0),0);}
+ [Test] public void LooksArePricedAndSplit(){Assert.AreEqual(30,Shelves.Cuts.Concat(Shelves.Hats).Distinct().Count());foreach(var k in "shxfctpd")for(int i=0;i<3;i++)Assert.Greater(Shelves.Cost(k,i)+(k=='x'&&i==0?1:0),0);}
  [Test] public void SlotReturn(){
   var r=new Random(1);double back=0;const int n=400000;for(int i=0;i<n;i++)back+=Games.Slot(Games.Spin(r));Assert.That(back/n,Is.InRange(.80,.98),"ritorno "+back/n);
  }

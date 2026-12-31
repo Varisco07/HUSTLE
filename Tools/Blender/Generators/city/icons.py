@@ -374,42 +374,34 @@ def telefono():
     return M
 
 
-# ritratti: (nome, pelle, capelli, tinta, sopra, sotto, stile, accessorio, baffi/barba, donna, fondo della camicia, cappello)
-FACES = [('rosa', 2, 4, 'B9AFA4', 'C2436A', '4A3A30', 0, 1, 0, 1, 'EFE8DE', '26252B'), ('gino', 0, 11, '4A2E20', '5B3826', '4A3A30', 7, 5, 1, 0, 'C8B08C', '6A4A34'), ('bruni', 3, 22, '4A2E20', '27325C', '27325C', 14, 0, 0, 1, 'EFE8DE', '26252B'),
-         ('nives', 4, 3, '231F22', '26252B', '26252B', 12, 0, 0, 1, 'EFE8DE', '26252B'), ('barone', 0, 7, '4A2E20', 'EFE6D8', 'EFE6D8', 2, 5, 1, 0, '26252B', 'EFE6D8'),
-         ('croupier0', 2, 2, '231F22', '26252B', '26252B', 12, 0, 0, 0, 'EFE8DE', '26252B'), ('croupier1', 5, 9, '231F22', '7A2230', '26252B', 12, 0, 0, 1, 'EFE8DE', '26252B'), ('bodyguard0', 0, 6, '231F22', '26252B', '26252B', 2, 2, 0, 0, 'EFE8DE', '26252B'), ('bodyguard1', 3, 4, '4A2E20', '26252B', '26252B', 2, 2, 0, 1, 'EFE8DE', '26252B'),
-         ('manager0', 4, 2, '8A5230', '2B2D38', '26252B', 2, 1, 0, 0, 'EFE8DE', '26252B'), ('manager1', 2, 18, 'D9A95C', '5B3826', '26252B', 2, 1, 0, 1, 'EFE8DE', '26252B'), ('palo0', 1, 15, '231F22', '26252B', '26252B', 0, 0, 0, 0, 'EFE8DE', '26252B'), ('palo1', 6, 15, '8E3B2A', '26252B', '26252B', 0, 0, 0, 1, 'EFE8DE', '26252B')]
-
-
 def portraits(out):
-    import people
+    """Ritratti: gli stessi pezzi e colori scelti da Outfit.cs, scritti in ritratti.json dallo strumento di anteprima."""
+    import folk, json, pathlib
     from mathutils import Matrix
     s = bpy.context.scene
     preview.clear()
-    ex = {o.name: o for o in people.extras(lambda n: bpy.data.materials.get(n) or bpy.data.materials.new(n))}
-    for name, skin, hair, shade, top, pants, style, extra, face, girl, under, hat in FACES:
-        col = dict(people.FIXED, Skin=people.SKINS[skin], Lip=['C97E52', '8F5334', 'D79A70', 'A5683F', 'DDA680', '55301F', 'E0B498', '74452B'][skin], Hair=shade, Cloth=top, Lapel=top, Pants=pants, Skirt=pants, Under=under, Trim=hat if hair == 11 else '26252B', Hat=hat, Shoe='1E1C20', Stripe='EFE8DE')
-        T, up, fo = people.parts(style, extra, hair, face)
-        use = [(n, 0, 1) for n in T + ['Face', 'Pupils', 'Brow-1', 'Brow1', people.HAIRPART[hair]] + (['LipsF', 'Lashes'] if girl else ['Mouth']) + {1: ['Glasses'], 2: ['Shades'], 5: ['Cigar']}.get(extra, []) + {1: ['Moustache'], 2: ['Beard']}.get(face, [])] + [(n, d * .235, d * (1 if n == up else -1)) for d in (-1, 1) for n in (up, fo)]
-        keep = []
-        for n, dx, mir in use:
-            q = ex[n]
-            q = q.copy(); q.data = q.data.copy(); q.hide_render = False
+    ex = {o.name: o for o in folk.extras(lambda n: bpy.data.materials.get(n) or bpy.data.materials.new(n))}
+    for d in json.loads((pathlib.Path(__file__).parent / 'ritratti.json').read_text()):
+        keep, hs = [], d['hs']
+        kit = [k for k in d['kit'] if not k[1].startswith(('knee', 'foot', 'hip', 'body'))] + [['Pupils', 'head', 1]] + ([['Brow', 'head', 1], ['Brow', 'head', -1]] if d['brow'] else [])
+        for n, j, mir, *w in kit:
+            q = ex[n].copy(); q.data = q.data.copy(); q.hide_render = False
             s.collection.objects.link(q)
-            q.matrix_world = Matrix.Translation((-dx, 0, 0)) @ Matrix.Diagonal((mir, 1, 1, 1)) @ ex[n].matrix_world
-            if girl and n[:4] == 'Brow':
-                q.matrix_world = Matrix.Translation((0, 0, 1.585)) @ Matrix.Diagonal((.94, 1, .62, 1)) @ Matrix.Translation((0, 0, -1.572)) @ q.matrix_world
+            dx = .2 * mir if j[:3] in ('arm', 'elb') else 0
+            head = Matrix.Translation((0, 0, 1.24)) @ Matrix.Diagonal((hs[0], hs[2], hs[1], 1)) @ Matrix.Translation((0, 0, -1.24)) if j == 'head' else Matrix.Identity(4)
+            q.matrix_world = head @ Matrix.Translation((-dx, 0, 0)) @ Matrix.Diagonal((mir * (w[0] if w else 1), w[0] if w else 1, 1, 1)) @ ex[n].matrix_world
             for i, mt in enumerate(q.data.materials):
-                h = col.get(mt.name.split('.')[0], 'FF00FF')
-                surfaces.MATS['X' + h] = (h, None, 1, .25, 0, 0)
+                h = d['col'][mt.name.split('.')[0]][0]
+                surfaces.MATS['X' + h] = (h, None, 1, .2, 0, 0)
                 q.data.materials[i] = surfaces.blender('X' + h)
             keep.append(q)
         for o in ex.values():
             o.hide_render = True
-        preview.stage((38, 160), 3.2, (.85, .85, .95), 1.0, 18, (192, 192))
+        preview.stage((38, 160), 3.2, (.85, .85, .95), 1.0, 18, (256, 256))
         s.render.film_transparent = True
-        preview.shot(out / f'face_{name}.png', (-.5, 1.56, 2.6), (0, 1.47, 0), 19 if hair not in (7, 22) else 21)
-        surfaces.icon_meta(out / f'face_{name}.png')
+        top = 1.24 + .4 * hs[1]
+        preview.shot(out / f"face_{d['n']}.png", (-.55, top - .06, 2.7), (0, top - .12, 0), 18)
+        surfaces.icon_meta(out / f"face_{d['n']}.png")
         for q in keep + [o for o in bpy.data.objects if o.type in ('LIGHT', 'CAMERA')]:
             bpy.data.objects.remove(q)
 

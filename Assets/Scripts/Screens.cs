@@ -64,7 +64,7 @@ public static class Screens {
  }
  public static readonly Dictionary<string,Color> Faces=new Dictionary<string,Color>{{Tale.Rosa,new Color32(214,92,106,255)},{Tale.Bruni,new Color32(74,118,190,255)},{Tale.Baron,new Color32(122,74,168,255)},{Tale.Gino,new Color32(206,138,52,255)},{Tale.Nives,new Color32(52,152,142,255)}};
  public static void Avatar(float x,float y,float d,string who,string role=null){
-  Ui.Panel(x,y,d,d,Faces.TryGetValue(who,out var c)?c:role!=null?(Color)new Color32(74,88,124,255):Ui.Gold,d/2);string key="face_"+(who==Tale.Rosa?"rosa":who==Tale.Bruni?"bruni":who==Tale.Baron?"barone":who==Tale.Gino?"gino":who==Tale.Nives?"nives":role!=null?role.ToLowerInvariant():"rosa");
+  Ui.Panel(x,y,d,d,Faces.TryGetValue(who,out var c)?c:role!=null?(Color)new Color32(74,88,124,255):Ui.Gold,d/2);string key="face_"+(who==Tale.Rosa?"rosa":who==Tale.Bruni?"bruni":who==Tale.Baron?"barone":who==Tale.Gino?"gino":who==Tale.Nives?"nives":who==Tale.Tano?"tano":role!=null?role.ToLowerInvariant():"rosa");
   Ui.Picture(x+d*.04f,y+d*.02f,d*.92f,d*.92f,key);Ui.Frame(x,y,d,d,Ui.A(Ui.Ivory,.55f),d/2,1.5f);
  }
  /// <summary>Messaggio in arrivo, in alto al centro.</summary>
@@ -85,26 +85,27 @@ public static class Screens {
   float w=Ui.Measure("HUSTLE",(int)(118*k),true);Ui.Slab(x-90,y+104*k,w+128*k,9*k,Ui.Blood);Ui.Slab(x+w+44*k,y+104*k,16*k,9*k,Ui.Gold);Ui.Text(x,y-6*k,"HUSTLE",(int)(118*k),Ui.Ivory,true,TextAnchor.MiddleLeft,900);
   Ui.Text(x+4*k,y+124*k,"Parti da zero. Diventi il banco.",(int)(24*k)<24?18:(int)(24*k),Ui.Gold,true,TextAnchor.MiddleLeft,700);
  }
- static readonly string[] tabs={"Volto","Capelli","Vestiti","Accessori"};
+ static readonly string[] tabs={"Volto","Capelli","Vestiti","Stoffa","Dettagli"};
  /// <summary>Restituisce 1 per proseguire, 2 per un aspetto a caso.</summary>
  public static int Wardrobe(ref Look look,ref string nick,ref int tab,Func<Rect,string,int,string> field,out bool changed){
-  int result=0;bool diff=false;const float w=500;float x=Ui.W-w-54,h=Mathf.Min(Ui.H-90,770),y=(Ui.H-h)/2;
+  int result=0;bool diff=false;const float w=580;float x=Ui.W-w-54,h=Mathf.Min(Ui.H-60,800),y=(Ui.H-h)/2;
   Ui.SideShade(0,0,Ui.W*.5f,Ui.H,.55f,false);Title(64,46);
   Ui.Text(66,Ui.H-150,nick==""?"Senza nome":nick,40,Ui.Ivory,true);Ui.Text(68,Ui.H-98,"Trascina per girare il personaggio",15,Ui.Soft);
   Ui.Sheet(x,y,w,h,28);float px=x+32,pw=w-64,cy=y+26;
   Ui.Text(px,cy,"Il tuo omino",28,Ui.Ivory,true);if(Ui.Button(px+pw-138,cy+3,138,36,"A caso",true,Ui.Gold,15))result=2;cy+=62;
   Ui.Panel(px,cy,pw,46,Ui.Lift,14);Ui.Text(px+18,cy+10,"Nome",15,Ui.Soft,true);nick=field(new Rect(px+82,cy+8,pw-100,30),nick,14);cy+=64;
-  for(int i=0;i<4;i++)if(Ui.Chip(px+i*(pw/4),cy,pw/4-7,38,tabs[i],tab==i))tab=i;cy+=62;
-  void Colors(string label,string[] set,ref int v){Ui.Over(px,cy-6,label);cy+=22;int per=9;for(int i=0;i<set.Length;i++)if(Ui.Swatch(px+3+i%per*48,cy+i/per*50,34,Look.Tone(set[i]),v==i)){v=i;diff=true;}cy+=50*((set.Length-1)/per+1)+12;}
-  void Choices(string label,string[] set,ref int v,int per,int locked=-1){
+  for(int i=0;i<tabs.Length;i++)if(Ui.Chip(px+i*(pw/tabs.Length),cy,pw/tabs.Length-6,38,tabs[i],tab==i))tab=i;cy+=62;
+  void Colors(string label,string[] set,ref int v){Ui.Over(px,cy-6,label);cy+=22;int per=10;for(int i=0;i<set.Length;i++)if(Ui.Swatch(px+3+i%per*48,cy+i/per*50,34,Look.Tone(set[i]),v==i)){v=i;diff=true;}cy+=50*((set.Length-1)/per+1)+12;}
+  void Choices(string label,string[] set,ref int v,int per,int locked=-1,int shut=-1){
    Ui.Over(px,cy-6,label);cy+=20;float cw=pw/per;for(int i=0;i<set.Length;i++){float cx=px+i%per*cw,q=cy+i/per*44;
-    if(i==locked&&v!=i){Ui.Panel(cx,q,cw-8,36,new Color(1,1,1,.03f),13);Ui.Text(cx,q+6,set[i]+"  $",14,Ui.A(Ui.Ivory,.3f),true,TextAnchor.MiddleCenter,cw-8,false);continue;}
+    if((i==locked||i==shut)&&v!=i){Ui.Panel(cx,q,cw-8,36,new Color(1,1,1,.03f),13);Ui.Text(cx,q+6,set[i]+"  $",14,Ui.A(Ui.Ivory,.3f),true,TextAnchor.MiddleCenter,cw-8,false);continue;}
     if(Ui.Chip(cx,q,cw-8,36,set[i],v==i)){v=i;diff=true;}}cy+=44*((set.Length-1)/per+1)+14;}
   switch(tab){
    case 0:Colors("Carnagione",Look.Skins,ref look.skin);Choices("Corporatura",Look.Sexes,ref look.sex,3);if(look.sex==0)Choices("Barba e baffi",Look.Faces,ref look.face,3);break;
-   case 1:Choices("Taglio o cappello",Look.HairNames,ref look.hair,3);Colors("Colore",Look.Shades,ref look.shade);break;
-   case 2:Choices("Capo",Look.Styles,ref look.style,3,2);Colors("Sopra",Look.Tops,ref look.top);Colors("Sotto",Look.Bottoms,ref look.pants);break;
-   default:Choices("Tocco finale",Look.Extras,ref look.extra,3);Colors("Scarpe",Look.Shoes,ref look.shoe);Ui.Block(px,cy,"Completi, occhiali firmati e altro si comprano in città, da Eleganza sul Corso.",15,Ui.Soft,pw);break;
+   case 1:Choices("Taglio o cappello",Look.HairNames,ref look.hair,4);Colors("Colore",Look.Shades,ref look.shade);break;
+   case 2:Choices("Capo",Look.Styles,ref look.style,4,2,7);Colors("Sopra",Look.Tops,ref look.top);Colors("Sotto",Look.Bottoms,ref look.pants);break;
+   case 3:Choices("Collo",Look.Necks,ref look.neck,4,7);Choices("Disegno",Look.Cloths,ref look.cloth,4);{int v=look.tone-1;Colors("Colore di collo, disegno e finiture",Look.Tops,ref v);if(v!=look.tone-1)look.tone=v+1;}if(look.tone>0&&Ui.Chip(px,cy-6,200,34,"Come il capo",false)){look.tone=0;diff=true;}break;
+   default:Choices("Tocco finale",Look.Extras,ref look.extra,4);Colors("Scarpe",Look.Shoes,ref look.shoe);Ui.Block(px,cy,"Il completo, il cappotto e la pelliccia si comprano in città, da Eleganza sul Corso.",15,Ui.Soft,pw);break;
   }
   if(Ui.Primary(px,y+h-82,pw,54,"Avanti",true,21))result=1;changed=diff;return result;
  }

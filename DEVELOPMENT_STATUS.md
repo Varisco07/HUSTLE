@@ -1,3 +1,11 @@
+# HUSTLE 0.17 | La gente di Tutto Cappotto
+- Stile | Scelto dall'utente. Nessuno ha la bocca: la coprono colli, sciarpe, pellicce; occhi pesanti, nasoni, manone a quattro dita. Chi gioca ha sempre la faccia di Tutto Cappotto.
+- folk.py | 146 pezzi del guardaroba. Outfit.cs sceglie pezzi e colori (puro, usato anche dalle anteprime), Puppet.cs li monta, Look.cs contiene passanti, ruoli e divise dei negozi.
+- Andature | Motion.manner: nove camminate (giocatore 0; spavaldo, anziano, molleggiato, impettito, pesante, di fretta, passerella, furtivo) con velocità proprie.
+- Cappotti | In piedi la falda è intera, da seduti si apre e segue le cosce (Puppet.Drape).
+- Negozi | Look.Clerk: una divisa per ogni luogo.
+- **Da provare in Unity:** fluidità con la folla nuova.
+
 # HUSTLE 0.16 | Un poliziottesco giocato, e un debito da saldare
 - Identità | Film italiano anni Settanta: titoli di testa (Cards.Titles), fermo immagine al primo incontro (Reel.Meet), cartello del giorno, cartello del colpo con le stelle.
 - Debito | Sim.Rates: dodici rate ogni due giorni, Tano riscuote fuori dalla grotta (Reel.Dun). Chi salta perde il 20% e paga di più la volta dopo.

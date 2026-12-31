@@ -31,7 +31,7 @@ public partial class Town {
  Puppet tano;public static readonly Vector3 TanoSpot=new Vector3(4.2f,0,-35.4f);Vector3 TanoAt=>new Vector3(TanoSpot.x,City.Ground(TanoSpot.x,TanoSpot.z),TanoSpot.z);
  /// <summary>Il giorno della scadenza Tano aspetta fuori dalla grotta.</summary>
  void Collector(){
-  bool here=sim.DebtDue&&(TanoAt-player.transform.position).sqrMagnitude<70*70;if(here&&!tano){tano=new GameObject(Tale.Tano).AddComponent<Puppet>();tano.transform.position=TanoAt;tano.Build(Look.Role("Bodyguard",new System.Random(77)));tano.pose=Motion.Pose.Cross;}else if(!here&&tano){Destroy(tano.gameObject);tano=null;}
+  bool here=sim.DebtDue&&(TanoAt-player.transform.position).sqrMagnitude<70*70;if(here&&!tano){tano=new GameObject(Tale.Tano).AddComponent<Puppet>();tano.transform.position=TanoAt;tano.Build(Look.Role("Tano",new System.Random(77)));tano.pose=Motion.Pose.Cross;}else if(!here&&tano){Destroy(tano.gameObject);tano=null;}
   if(tano){var d=player.transform.position-tano.transform.position;d.y=0;if(d.sqrMagnitude<60)tano.transform.rotation=Quaternion.Slerp(tano.transform.rotation,Quaternion.LookRotation(d),Time.deltaTime*4);}
  }
  void Dun(Vector3 p){

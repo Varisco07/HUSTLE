@@ -5,7 +5,25 @@ namespace Hustle {
 /// Solo calcolo: riceve lo stato e restituisce le rotazioni delle giunture. Mani e piedi seguono punti reali.
 /// </summary>
 public sealed class Motion {
- public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Lounge,Skate,Ride,Wheel}
+ public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Lounge,Skate,Ride,Wheel,Host}
+ /// <summary>
+ /// Le andature: 0 Tutto Cappotto (chi gioca), 1 spavaldo, 2 anziano, 3 molleggiato, 4 impettito, 5 pesante, 6 di fretta, 7 da passerella, 8 furtivo.
+ /// passo, rimbalzo, ondeggio, busto avanti, torsione, braccia, gomiti, larghezza braccia, punte in fuori, testa avanti, piega ginocchia, rollio
+ /// </summary>
+ public const int Walks=9;
+ static readonly float[,] manner={
+  {1f,1f,1.25f,0f,1.15f,.85f,0f,0f,6f,0f,0f,1.6f},
+  {1.12f,1.25f,2.1f,-4f,2f,1.25f,-10f,4f,12f,-2f,0f,3.6f},
+  {.56f,.5f,1.5f,15f,.5f,.35f,-26f,0f,9f,-9f,.035f,2.2f},
+  {1.02f,2.6f,1f,-1f,1.3f,1.35f,-22f,3f,4f,0f,.012f,1.4f},
+  {1.05f,.45f,.35f,-3f,.45f,.6f,2f,-2f,2f,-3f,0f,0f},
+  {.82f,1.15f,3.1f,-3f,.8f,.55f,-8f,5f,16f,0f,0f,6.2f},
+  {.74f,.8f,.7f,9f,1.2f,1.5f,-46f,1f,1f,-3f,.01f,.8f},
+  {.96f,.7f,2.7f,-4f,2.2f,.7f,-14f,5f,-3f,-4f,0f,-5.4f},
+  {.88f,.4f,.9f,12f,.6f,.4f,-38f,-1f,3f,4f,.045f,1f}};
+ /// <summary>Velocità naturale di ogni andatura rispetto al passo medio.</summary>
+ public static readonly float[] Tempo={1,1,.58f,1.06f,1,.82f,1.38f,.94f,.86f};
+ public int walkStyle;public float tall=1;float W(int k)=>manner[walkStyle,k];
  // ingressi
  public Pose pose;public float speed,eating,steer,push,seat=.46f;public bool air,phoning,low;
  /// <summary>Skate: fase del salto da 0 a 1 (-1 a terra), carica sulle ginocchia, inclinazione della tavola in gradi.</summary>
@@ -56,30 +74,31 @@ public sealed class Motion {
   walk=Mathf.MoveTowards(walk,going?1:0,dt*(going?6:4.5f));fall=Mathf.MoveTowards(fall,air?1:0,dt*(air?5:9));
   if(wasAir&&!air)landed=1;wasAir=air;landed=Mathf.MoveTowards(landed,0,dt*3.4f);
   crouch=Mathf.MoveTowards(crouch,low&&!planted?1:0,dt*5);tired=Mathf.MoveTowards(tired,pace>4.6f?1:0,dt*(pace>4.6f?.22f:.16f));
-  float v=Mathf.Max(.3f,pace),run=Gait.Run(v)*walk*(1-crouch);phase+=v/(Gait.Stride(v)*shorten*(1-.28f*crouch))*dt*(walk>.02f?1:0);phase-=Mathf.Floor(phase);
+  float v=Mathf.Max(.3f,pace),run=Gait.Run(v)*walk*(1-crouch);phase+=v/(tall*Gait.Stride(v)*shorten*Mathf.Lerp(W(0),1,run)*(1-.28f*crouch))*dt*(walk>.02f?1:0);phase-=Mathf.Floor(phase);
   float turn1=Mathf.DeltaAngle(heading,yaw)/dt;heading=yaw;bank=Mathf.Lerp(bank,Mathf.Clamp(-turn1*.035f*Mathf.Clamp01(pace/3),-9,9),Soft(6,dt));
   float swing=Mathf.Cos(2*Mathf.PI*(phase-.02f)),still=1-walk,ease=Mathf.Sin(t*.62f),breath=Mathf.Sin(t*Mathf.Lerp(1.9f,4.6f,tired))*(1+2.4f*tired),k=Mathf.Max(snap,Soft(11,dt));
   if(planted){Planted(dt,t,breath,Mathf.Max(snap,Soft(settle<.5f?9:16,dt)));Hands(dt);return;}
   // ammortizza l'atterraggio e si raccoglie da accovacciato
   float dip=.13f*Mathf.Sin(landed*Mathf.PI)*landed,squat=.215f*crouch;
-  float drop=Gait.Bob(phase,v,walk)*(1-.5f*crouch)-.02f*fall-dip-squat,sway=-Mathf.Sin(2*Mathf.PI*(phase-.05f))*.016f*walk*(1-run*.6f)+ease*.008f*still;
+  float calm=1-run,hop=Mathf.Lerp(W(1),1,run),knees=W(10)*calm*(.45f+.55f*walk);float drop=Gait.Bob(phase,v,walk)*hop*(1-.5f*crouch)-.02f*fall-dip-squat-knees,beat=Mathf.Sin(2*Mathf.PI*(phase-.05f)),sway=-beat*.016f*Mathf.Lerp(W(2),1,run)*walk*(1-run*.6f)+ease*.008f*still*(.6f+.4f*W(2));
   at=Vector3.Lerp(at,new Vector3(sway,drop-.004f*still*(1+breath*.4f),-.03f*crouch),Mathf.Max(snap,Soft(24,dt)));
   body=Quaternion.Slerp(body,Quaternion.Euler(0,0,bank),Mathf.Max(snap,Soft(16,dt)));
   float use=pose==Pose.Use&&!going?1:0,lean=Mathf.Lerp(2.5f*walk,13,run)+9*use+4*fall+26*crouch+60*dip+5*tired*still;
-  spine=Quaternion.Slerp(spine,Quaternion.Euler(lean+breath*.7f*still,-swing*Mathf.Lerp(5,9,run)*walk+ease*1.6f*still,-sway*150+Mathf.Sin(4*Mathf.PI*phase)*.8f*walk),Mathf.Max(snap,k*1.2f));
-  head=Quaternion.Slerp(head,Quaternion.Euler((phoning?20:0)-lean*.78f+18*use+Mathf.Sin(t*.7f)*2.4f*(.35f+.65f*still),swing*Mathf.Lerp(3.5f,6,run)*walk+Mathf.Sin(t*.43f)*Mathf.Lerp(20,5,walk),sway*90),Mathf.Max(snap,k*.7f));
+  lean+=W(3)*calm*(.55f+.45f*walk);spine=Quaternion.Slerp(spine,Quaternion.Euler(lean+breath*.7f*still,-swing*Mathf.Lerp(5*W(4),9,run)*walk+ease*1.6f*still,-sway*Mathf.Lerp(150/Mathf.Max(1,W(2)),150,run)+beat*W(11)*walk*calm+Mathf.Sin(4*Mathf.PI*phase)*.8f*walk),Mathf.Max(snap,k*1.2f));
+  head=Quaternion.Slerp(head,Quaternion.Euler((phoning?20:0)-lean*.78f+W(9)*calm+18*use+Mathf.Sin(t*.7f)*2.4f*(.35f+.65f*still),swing*Mathf.Lerp(3.5f,6,run)*walk+Mathf.Sin(t*.43f)*Mathf.Lerp(20,5,walk),sway*90/Mathf.Max(1,W(2))-beat*W(11)*.7f*walk*calm),Mathf.Max(snap,k*.7f));
   for(int i=0;i<2;i++){
    float side=i*2-1,p=phase+i*.5f,cross=i==0?swing:-swing;
-   var leg=Gait.Leg(p,v,walk,Gait.Bob(phase,v,walk)*(1-.5f*crouch)-.006f*still-dip-squat,shorten);
+   var leg=Gait.Leg(p,v,walk,Gait.Bob(phase,v,walk)*hop*(1-.5f*crouch)-.006f*still-dip-squat-knees,shorten*Mathf.Lerp(W(0),1,run));
    if(fall>0){var tuck=i==0?new Vector3(-52,74,-6):new Vector3(-14,48,20);leg=Vector3.Lerp(leg,tuck,fall*.85f);}
-   var hq=Quaternion.Euler(leg.x,0,side*(1.2f*still+5*crouch)-bank*.6f);var kq=Quaternion.Euler(leg.y,0,0);var fq=Quaternion.Euler(leg.z,side*6*still,0);float w=Mathf.Max(snap,settle<.35f?Soft(14,dt):Soft(40,dt));
+   var hq=Quaternion.Euler(leg.x,0,side*(1.2f*still+5*crouch+(walkStyle==5?2.4f:walkStyle==7?-1.6f*walk:0)*calm)-bank*.6f);var kq=Quaternion.Euler(leg.y,0,0);var fq=Quaternion.Euler(leg.z,side*(6*still+W(8)*calm*(1-.4f*still)),0);float w=Mathf.Max(snap,settle<.35f?Soft(14,dt):Soft(40,dt));
    hip[i]=Quaternion.Slerp(hip[i],hq,w);knee[i]=Quaternion.Slerp(knee[i],kq,w);foot[i]=Quaternion.Slerp(foot[i],fq,w);
-   float forward=Mathf.Max(0,-cross),raise=cross*Mathf.Lerp(19,38,run)*walk*(1-.5f*crouch)+6*run+breath*1.2f*still,bend=Mathf.Lerp(-12-10*forward*walk,-84-16*forward,run)-3*still,outward=side*(Mathf.Lerp(5,9,run)+1.2f*still*ease),turn=0,twist=-side*Mathf.Lerp(4,20,run)*walk;
+   float forward=Mathf.Max(0,-cross),raise=cross*Mathf.Lerp(19*W(5),38,run)*walk*(1-.5f*crouch)+6*run+breath*1.2f*still,bend=Mathf.Lerp(-14-10*forward*walk+W(6)*(.6f+.4f*walk),-84-16*forward,run)-3*still,outward=side*(Mathf.Lerp(9+W(7),14,run)+1.2f*still*ease),turn=0,twist=-side*Mathf.Lerp(4,20,run)*walk;
    if(crouch>0){raise=Mathf.Lerp(raise,-34+raise*.5f,crouch);bend=Mathf.Lerp(bend,-52,crouch);twist=Mathf.Lerp(twist,-side*24,crouch);}
    if(fall>0){raise=Mathf.Lerp(raise,-34,fall);outward=Mathf.Lerp(outward,side*46,fall);bend=Mathf.Lerp(bend,-36,fall);}
    if(!going)switch(pose){
     case Pose.Use:raise=-48-10*Mathf.Sin(t*2.6f+i*1.7f);bend=-46-12*Mathf.Sin(t*3.1f+i);break;
     case Pose.Bar:raise=i==1?-35-24*Mathf.Max(0,Mathf.Sin(t*.8f)):-26;bend=i==1?-64-42*Mathf.Max(0,Mathf.Sin(t*.8f)):-52;break;
+    case Pose.Host:raise=-10+breath;bend=-62;twist=-side*46;outward=side*17;break;
     case Pose.Cross:raise=i==0?-34:-26;bend=i==0?-88:-80;twist=-side*(66+2*Mathf.Sin(t));outward=side*9;break;
     case Pose.Deal:raise=-40-4*Mathf.Sin(t*1.3f+i*2);bend=-52-6*Mathf.Max(0,Mathf.Sin(t*1.1f+i*2.4f));turn=-side*10;break;
     case Pose.Cheer:raise=-150-14*Mathf.Sin(t*9);bend=-22;break;
@@ -92,7 +111,7 @@ public sealed class Motion {
  /// <summary>Mangiare, telefonare, tenere qualcosa: vince sul resto delle braccia.</summary>
  void Hands(float dt){
   for(int i=0;i<2;i++){
-   float w=hold[i];var p=grab[i];var chest=at+body*(up*Hip);var mouth=chest+body*spine*(up*(Puppet.Neck-Hip)+head*new Vector3(.03f,.075f,.32f));
+   float w=hold[i];var p=grab[i];var chest=at+body*(up*Hip);var mouth=chest+body*spine*(up*(Puppet.Neck-Hip)+head*new Vector3(.02f,.13f,.27f));
    if(i==1&&eating>0){w=1;p=Vector3.Lerp(chest+body*new Vector3(.2f,.2f,.34f),mouth,eating);}
    if(i==1&&phoning){w=1;p=chest+body*spine*new Vector3(.12f,.33f,.36f);}
    reach[i]=Mathf.MoveTowards(reach[i],w,dt*5);if(w>0)target[i]=target[i]==Vector3.zero||reach[i]<.05f?p:Vector3.Lerp(target[i],p,Soft(16,dt));if(reach[i]>0)Reach(i,target[i],Mathf.SmoothStep(0,1,reach[i]));

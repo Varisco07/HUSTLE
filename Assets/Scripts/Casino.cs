@@ -16,7 +16,7 @@ public partial class Town {
   if(!at)return;Stand();game=kind;place=at;turnOf=0;gameAge=0;result=null;glance=Vector2.zero;bets.Clear();piles.Clear();mineCards.Clear();dealerCards.Clear();hand=null;deal=null;handAge=9;gesture="";
   felt?.Clear();felt=new Felt(city,at){handed=(p,t)=>{dealAt=p;dealTime=t+.12f;dealAge=0;}};reels=at.GetComponent<Reels>();wheel=at.GetComponent<RouletteWheel>();floor.Dealers.TryGetValue(at,out dealer);
   bool free=kind=="roulette"||kind=="baccarat";player.busy=true;player.gazing=!free;player.Teleport(W(Chair)+Vector3.up*.05f,at.eulerAngles.y+(kind=="deal"?180:0));
-  if(!pawsRoot){pawsRoot=new GameObject("Mani al tavolo").transform;paws=new HandPair(pawsRoot,city);}paws.Tint(Look.Tone(Look.Skins[look.skin]),Look.Tone(Look.Tops[look.top]));pawsRoot.SetParent(at,false);pawsRoot.localPosition=Vector3.zero;pawsRoot.localRotation=Quaternion.Euler(0,kind=="deal"?180:0,0);
+  if(!pawsRoot){pawsRoot=new GameObject("Mani al tavolo").transform;paws=new HandPair(pawsRoot,city);}paws.Tint(look);pawsRoot.SetParent(at,false);pawsRoot.localPosition=Vector3.zero;pawsRoot.localRotation=Quaternion.Euler(0,kind=="deal"?180:0,0);
   bet=Mathf.Max(1,Mathf.Min(bet,sim.Cash));if(kind=="blackjack"||kind=="baccarat")Speak(new[]{"Prego, si accomodi. Quanto puntiamo?","Il tavolo è suo. Faccia il suo gioco."}[luck.Next(2)]);else if(kind=="roulette")Speak("Fate il vostro gioco");
   if(kind=="blackjack")Pile();
  }

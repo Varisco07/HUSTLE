@@ -65,3 +65,6 @@ Rifatti: tutti i tagli di capelli e le sopracciglia, insegne di Lotto, Farmacia 
 
 ## 0.16
 Nuovi: BoxAuto, Orto, Legnaia, Stendino, Altalena, Campetto, Pergola, Baracca; TreePino, TreeOlivo, TreeBetulla, TreeCiliegio, TreePlatano, TreeSalice. Rifatti: interni delle auto, frutta, verdura, fiori, bancarelle, fioriere. Tutti originali.
+
+## 0.17
+Extras.fbx rifatto per intero da folk.py (volti, capelli, cappelli, colli, capi, arti, accessori). Hand.bytes e Hand.fbx: manone. Nuovo ForearmBare.fbx. Ritratti rifatti. Tutto originale.

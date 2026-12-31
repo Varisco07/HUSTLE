@@ -29,7 +29,7 @@ public partial class Town:MonoBehaviour {
  }
  void Begin(Street s){
   street=s;player=s.player;s.town=this;
-  look=Look.Unpack(PlayerPrefs.GetString("look","0.0.0.0.0.0.0.0"));nick=PlayerPrefs.GetString("nick","Socio");
+  look=Look.Unpack(PlayerPrefs.GetString("look",Look.Fresh.Pack()));nick=PlayerPrefs.GetString("nick","Socio");
   Clean();
   sound=gameObject.AddComponent<Sound>();sound.Begin();city=gameObject.AddComponent<City>();city.Build();life=gameObject.AddComponent<Life>();life.Begin(city,player.transform);
   traffic=gameObject.AddComponent<Traffic>();traffic.Begin(city,player.transform);traffic.obstacles.Add(player.transform);traffic.struck=Struck;

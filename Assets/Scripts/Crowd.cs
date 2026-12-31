@@ -21,9 +21,9 @@ public class Crowd:MonoBehaviour {
   for(int i=0;i<nodes.Length;i++)if(near[i].Count>1)nodesIn[zone[i]].Add(i);for(int i=0;i<c.plan.spots.Length;i++)spotsIn[zone[c.plan.spots[i].node]].Add(i);
   for(int i=0;i<c.plan.spots.Length;i++){
    var s=c.plan.spots[i];if(s.kind!="clerk")continue;taken[i]=true;
-   var look=Look.Any(random);look.style=3;look.extra=0;if(look.sex==0)look.hair=s.place=="pizzeria"?16:2;var w=Make(s.place=="club"?Look.Role("Croupier",random):look,nodes[s.node]);
+   var w=Make(Look.Clerk(s.place,random),nodes[s.node]);
    if(s.place=="fiera")w.t.position+=Vector3.up*.32f; // sulla pedana della bancarella
-   w.clerk=true;w.post=s;w.t.rotation=Quaternion.Euler(0,s.r+180,0);w.body.pose=Motion.Pose.Use;
+   w.clerk=true;w.post=s;w.t.rotation=Quaternion.Euler(0,s.r+180,0);w.body.pose=i%3==0?Motion.Pose.Use:i%3==1?Motion.Pose.Host:Motion.Pose.Cross;
   }
   for(int i=0;i<count;i++){
    int z0=zone[0];int n;do n=nodesIn[z0][random.Next(nodesIn[z0].Count)];while(nodes[n].x>74);
@@ -33,7 +33,7 @@ public class Crowd:MonoBehaviour {
  Walker Make(Look look,Vector3 p,string livery=""){
   var o=new GameObject("Passante");o.transform.SetParent(transform,false);p.y=City.Near(p);o.transform.position=p;
   var w=new Walker{t=o.transform,body=o.AddComponent<Puppet>(),side=(float)random.NextDouble()*1.1f-.55f,pace=1.05f+(float)random.NextDouble()*.6f};
-  w.body.Build(look,livery);
+  w.body.Build(look,livery);w.pace*=Motion.Tempo[look.walk];
   var c=o.AddComponent<CapsuleCollider>();c.radius=.24f;c.height=1.8f;c.center=Vector3.up*.9f;o.layer=1;
   people.Add(w);traffic.obstacles.Add(o.transform);return w;
  }

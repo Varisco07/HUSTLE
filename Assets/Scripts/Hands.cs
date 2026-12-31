@@ -33,7 +33,7 @@ public class HandPair {
  /// <summary>Distanza fra il centro dell'oggetto e la mano destra, quando lo si tiene in due.</summary>
  public static float Span(Way w)=>w.two?Mathf.Abs(w.at.x)*w.size:0;
  public readonly Transform[] hands=new Transform[2];
- readonly Transform[] sleeves=new Transform[2];
+ readonly Transform[] sleeves=new Transform[2],skinArms=new Transform[2];
  readonly Mesh[] skins=new Mesh[2];readonly float[,] seen=new float[2,8];
  /// <summary>Punti della mano per ogni posa, letti una volta sola da Hand.bytes.</summary>
  static Vector3[][] shapes;static int[] skinTris,nailTris;static Vector3[] blend;
@@ -57,11 +57,13 @@ public class HandPair {
     skins[i]=new Mesh{name="Mano"};skins[i].MarkDynamic();skins[i].vertices=shapes[0];skins[i].subMeshCount=2;skins[i].SetTriangles(skinTris,0);skins[i].SetTriangles(nailTris,1);skins[i].RecalculateNormals();
     var o=new GameObject("Pelle").transform;o.SetParent(hands[i],false);o.localScale=new Vector3(i==0?-1.12f:1.12f,1.12f,1.12f);o.gameObject.AddComponent<MeshFilter>().sharedMesh=skins[i];o.gameObject.AddComponent<MeshRenderer>().sharedMaterials=new[]{city.Mat("Skin"),city.Mat("Nail")};
    }
-   sleeves[i]=city.Spawn("Forearm",hands[i],Vector3.zero,0).transform;sleeves[i].localScale=Vector3.one*1.12f;
+   sleeves[i]=city.Spawn("Forearm",hands[i],Vector3.zero,0).transform;sleeves[i].localScale=Vector3.one*1.12f;skinArms[i]=city.Spawn("ForearmBare",sleeves[i],Vector3.zero,0).transform;skinArms[i].gameObject.SetActive(false);
    weights[i,0]=1;hands[i].gameObject.SetActive(false);
   }
  }
  /// <summary>Pelle e manica del proprio omino.</summary>
+ /// <summary>Le mani del giocatore: pelle, manica del capo che indossa, braccio nudo con le maniche corte.</summary>
+ public void Tint(Look l){bool bare=Outfit.Bare(l.style);for(int i=0;i<2;i++){skinArms[i].gameObject.SetActive(bare);foreach(var r in sleeves[i].GetComponentsInChildren<Renderer>(true))if(!r.transform.IsChildOf(skinArms[i]))r.enabled=!bare;}Tint(Look.Tone(Outfit.Dye("Palm",l)),Look.Tone(Outfit.Dye(l.style==12?"Under":"Cloth",l)));}
  public void Tint(Color skin,Color cloth){for(int i=0;i<2;i++)foreach(var r in hands[i].GetComponentsInChildren<Renderer>(true)){var l=r.materials;foreach(var m in l){string n=m.name.Split(' ')[0];if(n=="Skin")m.SetColor("_BaseColor",skin);else if(n=="Nail")m.SetColor("_BaseColor",Color.Lerp(skin,new Color(1,.86f,.8f),.45f));else if(n=="Sleeve")m.SetColor("_BaseColor",cloth);}r.materials=l;}}
  public void Show(bool on){foreach(var h in hands)if(h.gameObject.activeSelf!=on)h.gameObject.SetActive(on);}
  /// <summary>Porta la presa sul punto, con l'avambraccio diretto verso la spalla fuori campo.</summary>
@@ -92,7 +94,7 @@ public partial class Street {
  void Snap(bool caught){snap=0;if(town)town.life.Wave(cups[game.Die].position-Vector3.up*.02f,caught?new Color(1,.32f,.28f):new Color(.35f,1,.6f));}
  Vector3 lastCup;
  void SetTable(){
-  if(town){pair=new HandPair(new GameObject("Mani").transform,town.city);pair.Tint(Look.Tone(Look.Skins[town.look.skin]),Look.Tone(Look.Tops[town.look.top]));}
+  if(town){pair=new HandPair(new GameObject("Mani").transform,town.city);pair.Tint(town.look);}
   for(int c=0;c<3;c++)cupRest[c]=cups[c].localRotation;
   stake.position=Desk+new Vector3(-.535f,.782f,.116f);notes[0]=stake;
   for(int j=1;j<notes.Length;j++){

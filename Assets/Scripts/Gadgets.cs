@@ -102,7 +102,7 @@ public partial class Town {
  /// <summary>Prepara la mano e ci mette l'oggetto, nel punto e col verso giusto per quella forma.</summary>
  bool Grasp(string id){
   if(!HandPair.Ways.TryGetValue(id,out var w))return false;Release();var eye=player.eye.transform;
-  if(!rig){rig=new GameObject("Mani in vista").transform;rig.SetParent(eye,false);palm=new HandPair(rig,city);}palm.Tint(Look.Tone(Look.Skins[look.skin]),Look.Tone(Look.Tops[look.top]));palm.Tip=0;
+  if(!rig){rig=new GameObject("Mani in vista").transform;rig.SetParent(eye,false);palm=new HandPair(rig,city);}palm.Tint(look);palm.Tip=0;
   snackView=new GameObject("Oggetto in mano").transform;snackView.SetParent(rig,false);var o=city.Spawn("Food_"+id,snackView,Vector3.zero,0,w.size).transform;o.localRotation=Quaternion.Euler(w.turn);var at=w.two?new Vector3(0,w.at.y,w.at.z):w.at;o.localPosition=-(o.localRotation*(at*w.size));
   foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;if(self)self.Hold(city.Spawn("Food_"+id,transform,Vector3.zero,0,w.size*.9f));return true;
  }
