@@ -13,5 +13,5 @@ Saldo e cliente agli angoli, arco con cursore bianco in basso, comandi contestua
 ## Oggetti dei negozi (0.27)
 Smalto crema, rosso corallo e verde petrolio; angoli tondi, cornici spesse, onda o archi di colore sui fianchi, cartellini crema. Ogni prodotto porta una marca della città, sempre le stesse. Ripiani mai identici, qualche posto vuoto.
 
-## Interfaccia (0.30)
-Stesso smalto dei distributori e delle insegne: cornice crema spessa e tonda, campo verde petrolio, archi ocra, arancio e vino in un angolo. Titolo su targa crema in corsivo grasso vino con tre raggi per lato (Ui.Sign). Merce su schede crema, prezzo su bottone vino bordato d'ocra (Ui.Button con Ui.Gold), azione principale ocra (Ui.Primary). In gioco targhette piccole (Screens.Plate): crema per soldi e ora, verdi per il resto. Verde menta solo per i guadagni, corallo solo per il pericolo.
+## Interfaccia
+Resta quella della 0.29: carta scura calda, cornice da locandina con le tre strisce per finestre e negozi, titoli in corsivo forte, HUD sobrio senza riquadri. La versione smaltata crema e verde (0.30) e' stata provata e scartata dall'autore: non riproporla.

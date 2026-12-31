@@ -1,3 +1,6 @@
+# HUSTLE 0.30.1 | Torna l'interfaccia di prima
+- Interfaccia | L'autore preferisce quella della 0.29: ripristinata per intero (Ui, Screens, Panels, Trade, Phone, Chart, Overlay, Lezioni, Pallina). Via il carattere Insegna. Restano tutte le correzioni alla mappa della 0.30.
+
 # HUSTLE 0.30 | Mappa ricontrollata, interfaccia smaltata
 - Mappa | incroci.py confronta le forme vere di tutti gli oggetti a tre altezze, compresi quelli del vicolo che stanno nella scena, e trova chi sta dentro a chi. Trentuno spostati (ritocchi.json, plan.retouch). Il lampione del vicolo e' uscito dal cassonetto.
 - Bar e pizzeria | Tavolini staccati dalla vetrina; tolti gli ombrelloni che finivano dentro la tenda. Autosalone: due auto si toccavano.

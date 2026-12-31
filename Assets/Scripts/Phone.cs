@@ -34,7 +34,7 @@ public sealed class Phone {
   Ui.Sharp=80;float sway=3*Mathf.Sin(Time.unscaledTime*1.3f);GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(0,sway,0));Hand("mano_manica",Sleeve);Hand("mano_dietro",Skin);
   for(int i=3;i>0;i--)Ui.Panel(-i*7,-i*4+10,W+i*14,H+i*8,new Color(0,0,0,.1f),60+i*6);
   Ui.Panel(-9,-9,W+18,H+18,new Color32(206,186,148,255),62);Ui.Panel(-7,-7,W+14,H+14,new Color32(8,9,14,255),60);
-  Ui.Panel(0,0,W,H,App<0?new Color32(94,34,44,255):new Color32(15,48,47,255),53);
+  Ui.Panel(0,0,W,H,App<0?new Color32(94,34,44,255):new Color32(33,23,26,255),53);
   if(App<0)for(int i=0;i<10;i++)Ui.Panel(0,H*.2f+i*46,W,H*.8f-i*46,new Color(.95f,.5f,.16f,.05f),53);
   Ui.Panel(W/2-54,12,108,27,new Color32(8,9,14,255),14);Ui.Text(In+8,10,((int)sim.Minute/60).ToString("00")+":"+((int)sim.Minute/10%6)+"0",16,Ui.Ivory,true);
   for(int i=0;i<4;i++)Ui.Panel(W-74+i*7,28-i*3-4,5,6+i*3,Ui.Ivory,2);Ui.Frame(W-42,18,22,12,Ui.Ivory,4,1.5f);Ui.Panel(W-39,21,15,6,Ui.Ivory,2);
@@ -93,7 +93,7 @@ public sealed class Phone {
   bool boss=room==Sim.BaronRoom;var b=boss?null:People.Who(room);if(!boss&&b==null){room="";return;}read[room]=sim.Chats.Where(c=>c.Room==room).Select(c=>c.At).DefaultIfEmpty(0).Max();
   Coin(In,106,46,room);Ui.Text(In+60,102,boss?Tale.Baron:b.Name,20,Ui.Ivory,true);if(boss)Ui.Text(In+60,130,"Mosse sventate: "+sim.Defied,14,Ui.Soft);else{int t=sim.Trust(room);Ui.Text(In+60,130,t>70?"Si fida di te":t>35?"Ti conosce":"Ti sta studiando",14,Ui.Soft);Ui.Bar(W-In-110,141,110,5,t/100f,Ui.Mint);}
   var o=boss?null:sim.Invites.Find(q=>q.Who==room);bool plot=boss&&sim.Plot!="";float foot=plot?H-140:o==null?H-44:o.State==0?H-236:o.State==3?H-128:H-188,q0=foot-10;var talk=sim.Chats.Where(c=>c.Room==room).ToList();
-  for(int i=talk.Count-1;i>=0;i--){var m=talk[i];bool me=m.From=="";string s=m.Text;const float bw=300;float h=Measure(s,16,bw-30)+22;q0-=h+8;if(q0<166)break;float w=Mathf.Min(bw,Ui.Measure(s,16)+34);if(h>46)w=bw;float bx=me?W-In-w:In;Ui.Panel(bx,q0,w,h,me?new Color32(140,28,42,255):new Color32(36,88,84,255),16);Ui.Block(bx+15,q0+9,s,16,Ui.Ivory,w-28);}
+  for(int i=talk.Count-1;i>=0;i--){var m=talk[i];bool me=m.From=="";string s=m.Text;const float bw=300;float h=Measure(s,16,bw-30)+22;q0-=h+8;if(q0<166)break;float w=Mathf.Min(bw,Ui.Measure(s,16)+34);if(h>46)w=bw;float bx=me?W-In-w:In;Ui.Panel(bx,q0,w,h,me?new Color32(46,104,80,255):new Color32(62,54,60,255),16);Ui.Block(bx+15,q0+9,s,16,Ui.Ivory,w-28);}
   if(plot){var s=Sim.Schemes[sim.Plot];Ui.Panel(In,foot,W-2*In,108,new Color(1,1,1,.07f),18);Ui.Text(In+18,foot+8,s.name,17,Ui.Gold,true);Ui.Block(In+18,foot+36,s.todo,14,Ui.Ivory,W-2*In-36);return;}
   if(o==null)return;Ui.Panel(In,foot,W-2*In,74,new Color(1,1,1,.07f),18);bool loan=o.Kind=="prestito";string day=(int)(o.From/1440)>sim.Day?"Domani ":"";
   Ui.Text(In+18,foot+8,loan?"Prestito":o.Kind=="tavolo"?o.N+" amici al tavolo":o.N+" mani coi bicchieri",17,Ui.Ivory,true);Ui.Text(In+18,foot+38,loan?o.State>2?"Ti deve "+Ui.Money(o.State==4?o.Pay*12/10:Sim.Back1(o.Pay)):"Domani ne torna "+Ui.Money(Sim.Back1(o.Pay)):day+Sim.Hourly(o.From)+" - "+Sim.Hourly(o.To)+"  ·  "+(o.Kind=="tavolo"?sim.TableAt?.Name??"nessun tavolo pronto":People.Spots[b.Place].name),14,Ui.Soft);Ui.Text(In,foot+8,Ui.Money(o.Pay),22,Ui.Mint,true,TextAnchor.MiddleRight,W-2*In-18);

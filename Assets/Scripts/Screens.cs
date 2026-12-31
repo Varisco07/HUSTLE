@@ -12,27 +12,25 @@ public static class Screens {
  /// <summary>I soldi, sempre. La faccia della guardia compare solo quando c'è da stare attenti.</summary>
  public static void Purse(float shown,int delta,float age,float heat,int loot){
   float pulse=Mathf.Clamp01(1-age*2);var tone=delta>=0?Ui.Mint:Ui.Loss;string cash=Ui.Money(Mathf.RoundToInt(shown));const int size=34;float w=Ui.Measure(cash,size,true);
-  Plate(20,14,w+40,52,true);Ui.Text(40,17,cash,size,Color.Lerp(Ui.Wine,delta>=0?Ui.Teal:Ui.Loss,pulse),true,TextAnchor.MiddleLeft,600,false);if(age<2.2f&&delta!=0)Ui.Text(72+w,27,(delta>0?"+":"−")+Ui.Money(Mathf.Abs(delta)),20,Ui.A(tone,Mathf.Clamp01((2.2f-age)*2)),true);
+  Ui.Text(30,20,cash,size,Color.Lerp(Ui.Ivory,tone,pulse),true,TextAnchor.MiddleLeft,600);if(age<2.2f&&delta!=0)Ui.Text(44+w,27,(delta>0?"+":"−")+Ui.Money(Mathf.Abs(delta)),20,Ui.A(tone,Mathf.Clamp01((2.2f-age)*2)),true);
   int level=Mathf.Min(4,(int)(heat*5));if(level!=moodSeen){if(moodSeen>=0)notice=0;moodSeen=level;}notice+=Event.current.type==EventType.Repaint?Time.unscaledDeltaTime:0;needle=Mathf.MoveTowards(needle,heat,Time.unscaledDeltaTime*.6f);float x=30;
-  if(level>0||notice<4){var c=level>=3?Ui.Loss:level==2?Ui.Amber:Ui.Soft;float a=level>1?1:Mathf.Clamp01(notice<4?1:.9f),r=17,cx=x+r-2,cy=98,t=Time.unscaledTime;bool beat=(int)(t*4)%2==0;Plate(20,76,58+Ui.Measure(mood[level],16,true),44,false);Ui.Panel(cx-r,cy-r,r*2,r*2,Ui.A(Ui.Night,.8f*a),r);Ui.Ring(cx,cy,r,needle,Ui.A(level==4&&!beat?new Color32(96,148,255,255):c,a),60,3);Ui.Picture(cx-14+(level==4?Mathf.Sin(t*42):0),cy-16,28,28,"face_mood"+level,a);Ui.Text(cx+26,cy-13,mood[level],16,Ui.A(c,a),true);x+=70+Ui.Measure(mood[level],16,true);}
-  if(loot>0){Plate(x-8,76,58+Ui.Measure(Ui.Money(loot),16,true),44,false);Ui.Picture(x,82,30,30,"loot");Ui.Text(x+36,86,Ui.Money(loot),16,Ui.Amber,true);}
+  if(level>0||notice<4){var c=level>=3?Ui.Loss:level==2?Ui.Amber:Ui.Soft;float a=level>1?1:Mathf.Clamp01(notice<4?1:.75f),r=17,cx=x+r,cy=84,t=Time.unscaledTime;bool beat=(int)(t*4)%2==0;Ui.Panel(cx-r,cy-r,r*2,r*2,Ui.A(Ui.Night,.8f*a),r);Ui.Ring(cx,cy,r,needle,Ui.A(level==4&&!beat?new Color32(96,148,255,255):c,a),60,3);Ui.Picture(cx-14+(level==4?Mathf.Sin(t*42):0),cy-16,28,28,"face_mood"+level,a);Ui.Text(cx+26,cy-13,mood[level],16,Ui.A(c,a),true);x+=60+Ui.Measure(mood[level],16,true);}
+  if(loot>0){Ui.Picture(x,68,30,30,"loot");Ui.Text(x+34,71,Ui.Money(loot),16,Ui.Amber,true);}
  }
- /// <summary>Targhetta smaltata: crema col bordo verde, o verde col bordo crema.</summary>
- public static void Plate(float x,float y,float w,float h,bool light,float a=1){var edge=light?Ui.Board:Ui.Cream;float q=Mathf.Min(18,h/2);Ui.Panel(x-3,y+1,w+6,h+5,new Color(0,0,0,.28f*a),q+3);Ui.Panel(x-3,y-3,w+6,h+6,Ui.A(edge,a),q+3);Ui.Panel(x,y,w,h,Ui.A(light?Ui.Cream:Ui.Board,a),q);}
  /// <summary>L'ora, e sotto il giorno. Niente altro.</summary>
  public static void Clock(int day,float minute,string sky,bool night,string online){
-  string time=((int)minute/60).ToString("00")+":"+((int)minute/10%6)+"0";float r=Ui.W-38;string when=Week[(day-1)%7]+", giorno "+day+(string.IsNullOrEmpty(online)?"":"  ·  "+online);float w=Mathf.Max(Ui.Measure(when,14),Ui.Measure(time,28,true))+36;Plate(Ui.W-20-w,14,w,66,true);Ui.Text(r-300,16,time,28,Ui.Wine,true,TextAnchor.MiddleRight,300,false);Ui.Text(r-400,50,when,14,Ui.Brown,true,TextAnchor.MiddleRight,400,false);
+  string time=((int)minute/60).ToString("00")+":"+((int)minute/10%6)+"0";float r=Ui.W-30;Ui.Text(r-300,20,time,30,Ui.Ivory,true,TextAnchor.MiddleRight,300);Ui.Text(r-400,58,Week[(day-1)%7]+", giorno "+day+(string.IsNullOrEmpty(online)?"":"  ·  "+online),14,Ui.Soft,false,TextAnchor.MiddleRight,400);
  }
  /// <summary>Una missione sola. Le altre stanno sulla mappa.</summary>
  public static void Task(Mission m,int progress){
-  if(m==null)return;float r=Ui.W-38;string job=m.Task+(m.Need>1?"  0000/0000":"");float w=Mathf.Max(Ui.Measure(m.Title,18,true),Ui.Measure(job,15))+36;Plate(Ui.W-20-w,92,w,60,false);Ui.Text(r-520,95,m.Title,18,Ui.Gold,true,TextAnchor.MiddleRight,520);Ui.Text(r-560,121,m.Task+(m.Need>1?"  "+progress.ToString("N0",System.Globalization.CultureInfo.InvariantCulture).Replace(',','.')+"/"+m.Need:""),15,Ui.Ivory,false,TextAnchor.MiddleRight,560);
+  if(m==null)return;float r=Ui.W-30;Ui.Text(r-520,92,m.Title,18,Ui.Gold,true,TextAnchor.MiddleRight,520);Ui.Text(r-560,118,m.Task+(m.Need>1?"  "+progress.ToString("N0",System.Globalization.CultureInfo.InvariantCulture).Replace(',','.')+"/"+m.Need:""),15,Ui.Ivory,false,TextAnchor.MiddleRight,560);
  }
  /// <summary>Un colore per ogni secondaria: lo stesso accanto al testo, sulla minimappa e nella legenda.</summary>
  public static readonly Color[] Tones={new Color32(72,196,186,255),new Color32(236,120,150,255),new Color32(150,196,84,255)};
  /// <summary>La striscia degli avvisi: sempre questa, sempre lì. Con titolo, con faccia o solo una riga.</summary>
  public static void Strip(string over,string big,string small,float age,float life,Color tone,string icon,string who,bool phone,float y){
   float k=1-Mathf.Pow(1-Mathf.Clamp01(age*5),3),a=k*Mathf.Clamp01((life-age)*4);if(a<=0)return;bool title=!string.IsNullOrEmpty(big),sub=!string.IsNullOrEmpty(small),head=!string.IsNullOrEmpty(over);float left=who!=null?66:icon!=null?58:22,body=sub?Mathf.Min(480,Ui.Measure(small,16,!title)):0,w=Mathf.Max(body,Mathf.Max(title?Ui.Measure(big,20,true):0,head?Ui.Measure(over,13,true):0))+left+24+(phone?34:0);
-  float tall=sub?Ui.Block(-9999,-9999,small,16,Color.clear,481,!title):0,h=18+(head?19:0)+(title?28:0)+tall,x=Ui.W/2-w/2;if(who!=null)h=Mathf.Max(h,68);y-=14*(1-k);Plate(x,y,w,h,false,a);if(title)Ui.Panel(x+10,y+14,3,h-28,Ui.A(tone,a),1.5f);
+  float tall=sub?Ui.Block(-9999,-9999,small,16,Color.clear,481,!title):0,h=18+(head?19:0)+(title?28:0)+tall,x=Ui.W/2-w/2;if(who!=null)h=Mathf.Max(h,68);y-=14*(1-k);Ui.Panel(x,y+3,w,h,new Color(0,0,0,.25f*a),16);Ui.Panel(x,y,w,h,new Color(.106f,.082f,.09f,.95f*a),16);if(title)Ui.Panel(x+10,y+14,3,h-28,Ui.A(tone,a),1.5f);
   if(who!=null){var old=GUI.color;GUI.color=new Color(1,1,1,a*old.a);Avatar(x+20,y+h/2-18,36,who);GUI.color=old;}else if(icon!=null)Ui.Picture(x+20,y+h/2-16,32,32,icon,a);
   float q=y+8;if(head){Ui.Text(x+left,q-2,over,13,Ui.A(tone,a),true,TextAnchor.MiddleLeft,w,false);q+=19;}if(title){Ui.Text(x+left,q-1,big,20,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleLeft,w,false);q+=28;}if(sub)Ui.Block(x+left,q,small,16,Ui.A(title?Ui.Soft:Ui.Ivory,a),481,!title);if(phone)Ui.Cap(x+w-38,y+h/2-14,"T",22);
  }
@@ -67,12 +65,12 @@ public static class Screens {
   var own=sim.Belt;int n=Mathf.Min(9,own.Count);if(n==0)return;const float d=56,gap=12;float x=Ui.W/2-(n*d+(n-1)*gap)/2,y=Ui.H-d-30+90*(1-show);
   for(int i=0;i<n;i++){
    string id=own[i];int held=sim.Held(id);float q=x+i*(d+gap);bool on=i==selected&&age<2.4f;hop[i]=Mathf.Lerp(hop[i],on?1:0,Mathf.Clamp01(Time.unscaledDeltaTime*14));float up=12*hop[i];
-   Ui.Label(q,y-up,d,d,Color.Lerp(Ui.Cream,Ui.Gold,hop[i]),2,16,1.5f);bool deck=id=="skate";Ui.Picture(q+(deck?-10:5),y-up+(deck?-10:4),deck?d+20:d-10,deck?d+20:d-10,deck?"Skateboard":id);
-   Ui.Panel(q-8,y-up-9,22,22,Ui.Cream,11);Ui.Panel(q-7,y-up-8,20,20,Ui.Board,10);Ui.Text(q-7,y-up-11,(i+1).ToString(),13,Ui.Ivory,true,TextAnchor.MiddleCenter,20,false);if(held>1){float w=Ui.Measure("×"+held,14,true)+12;Ui.Panel(q+d-w+6,y-up+d-17,w,21,Ui.Wine,10);Ui.Text(q+d-w+6,y-up+d-19,"×"+held,14,Ui.Cream,true,TextAnchor.MiddleCenter,w,false);}
+   Ui.Label(q,y-up,d,d,Color.Lerp(new Color32(44,34,37,235),Ui.Gold,hop[i]),2,16,1.5f);bool deck=id=="skate";Ui.Picture(q+(deck?-10:5),y-up+(deck?-10:4),deck?d+20:d-10,deck?d+20:d-10,deck?"Skateboard":id);
+   Ui.Panel(q-7,y-up-8,20,20,Ui.Night,10);Ui.Text(q-7,y-up-11,(i+1).ToString(),13,Ui.Ivory,true,TextAnchor.MiddleCenter,20,false);if(held>1){float w=Ui.Measure("×"+held,14,true)+12;Ui.Panel(q+d-w+6,y-up+d-17,w,21,Ui.Ivory,10);Ui.Text(q+d-w+6,y-up+d-19,"×"+held,14,Ui.Night,true,TextAnchor.MiddleCenter,w,false);}
   }
   if(selected>=0&&selected<n&&age<2.4f)Ui.Stamp(Ui.W/2-300,y-62,ItemName(own[selected]),26,Ui.A(Ui.Ivory,Mathf.Clamp01((2.4f-age)*3)),TextAnchor.MiddleCenter,600);
  }
- public static void Prompt(string key,string text,float lift=0){float w=Ui.Measure(text,18,true)+Mathf.Max(26,16+key.Length*9)+42,y=Ui.H-190-lift,x=Ui.W/2-w/2;Plate(x,y,w,44,false);Ui.Cap(x+12,y+8,key);Ui.Text(x+Mathf.Max(26,16+key.Length*9)+23,y+8,text,18,Ui.Ivory,true);}
+ public static void Prompt(string key,string text,float lift=0){float w=Ui.Measure(text,18,true)+Mathf.Max(26,16+key.Length*9)+42,y=Ui.H-190-lift,x=Ui.W/2-w/2;Ui.Panel(x,y,w,44,new Color(.106f,.082f,.09f,.9f),14);Ui.Cap(x+12,y+8,key);Ui.Text(x+Mathf.Max(26,16+key.Length*9)+23,y+8,text,18,Ui.Ivory,true);}
  public static readonly Dictionary<string,Color> Faces=new Dictionary<string,Color>{{Tale.Rosa,new Color32(200,104,112,255)},{Tale.Bruni,new Color32(86,122,150,255)},{Tale.Baron,new Color32(124,62,84,255)},{Tale.Gino,new Color32(206,138,52,255)},{Tale.Nives,new Color32(52,152,142,255)},{Tale.Tano,new Color32(120,52,46,255)},{Tale.Uncle,new Color32(74,122,96,255)}};
  public static void Avatar(float x,float y,float d,string who,string role=null){
   Ui.Panel(x-3,y+1,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x-3,y-3,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x,y,d,d,Faces.TryGetValue(who,out var c)?c:role!=null?(Color)new Color32(74,88,124,255):Ui.Gold,d/2);string key="face_"+(who==Tale.Rosa?"rosa":who==Tale.Bruni?"bruni":who==Tale.Baron?"barone":who==Tale.Gino?"gino":who==Tale.Nives?"nives":who==Tale.Tano?"tano":who==Tale.Uncle?"ottavio":role!=null?role.ToLowerInvariant():"rosa");
@@ -141,7 +139,7 @@ public static class Screens {
  /// <summary>Restituisce cosa fare: play:id, force:id, new:0|1:nome, code:, addr:, look, quit, delete:id, rename:id:nome, leave, enter, inside, steam. Vuoto se si sta ancora scegliendo.</summary>
  public static string Doorway(string nick,List<World> worlds,bool guest,bool ready,ref string address,ref string room,string error,string inside,bool looking,Func<Rect,string,int,string> field,bool steam){
   string r="";if(!Ui.Cover("keyart",1,.05f))Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.04f,.45f),0);Ui.SideShade(0,0,Ui.W*.62f,Ui.H,.82f,false);Ui.FootShade(200,.55f);Title(70,64);float x=76,y=Mathf.Max(276,Ui.H*.33f);const float w=640;
-  void Head(string s,string sub,float h){Ui.Sheet(x,y,w,h);Ui.Sign(x+26,y-24,s,32);if(sub!="")Ui.Block(x+37,y+72,sub,16,Ui.Soft,w-76);}
+  void Head(string s,string sub,float h){Ui.Sheet(x,y,w,h);Ui.Text(x+36,y+24,s,32,Ui.Ivory,true,TextAnchor.MiddleLeft,w-190);if(sub!="")Ui.Block(x+37,y+72,sub,16,Ui.Soft,w-76);}
   bool Back1(){if(Ui.Button(x+w-140,y+28,104,36,"Indietro",true,null,14)){door=door==4||door==5?1:0;return true;}return false;}
   if(guest){Head("Entri nella partita di un amico",ready?"Ci siamo…":"Collegamento in corso. Ci vogliono pochi secondi.",170);if(Ui.Button(x+36,y+110,180,42,"Annulla",true,Ui.Loss,16))r="leave";}
   else if(inside!=null&&marked!=null){
