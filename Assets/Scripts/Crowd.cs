@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Hustle {
 /// <summary>Passanti: scelgono una meta, attraversano, entrano, usano il locale, escono.</summary>
 public class Crowd:MonoBehaviour {
- public class Walker {public Puppet body;public Transform t;public List<int> path=new List<int>();public int step,at,spot=-1;public float wait,side,pace,stuck;public bool inside,clerk,here,lent;public float held,refused;public int watch=-1;public Vector3 stand;public Layout.Spot post;}
+ public class Walker {public Puppet body;public Transform t;public List<int> path=new List<int>();public int step,at,spot=-1;public float wait,side,pace,stuck;public bool inside,clerk,here,lent;public float held,refused,dodge;public int watch=-1;public Vector3 stand;public Layout.Spot post;}
  public readonly List<Walker> people=new List<Walker>();
  City city;Traffic traffic;Sim sim;Transform player;
  List<int>[] near;int[] zone;List<int>[] spotsIn,nodesIn;float herd;
@@ -174,14 +174,15 @@ public class Crowd:MonoBehaviour {
    float wide=near[w.at].Count>1&&near[next].Count>1&&len>3?1:0;
    var target=b+Vector3.Cross(Vector3.up,along)*w.side*wide;target.y=pos.y;
    var step=target-pos;step.y=0;
-   if(step.magnitude<.22f){w.at=next;w.step++;w.stuck=0;continue;}
+   if(step.magnitude<(wide>0?.4f:.24f)){w.at=next;w.step++;w.stuck=0;continue;}
    var dir=step.normalized;float speed=w.pace*hurry*(w.watch>=0?1.55f:1);
    bool kerb=City.Walk(pos.x,pos.z)&&!City.Walk(pos.x+dir.x*1.1f,pos.z+dir.z*1.1f);
    if(kerb&&Mathf.Abs(pos.x)>5.2f&&traffic.Danger(pos+dir*3)){w.body.speed=0;continue;}
    var gap=eye-pos;gap.y=0;
    if(gap.sqrMagnitude<.9f&&Vector3.Dot(gap,dir)>0){dir=(dir+Vector3.Cross(Vector3.up,dir)*1.3f).normalized;w.stuck+=dt;if(w.stuck<.8f)speed*=.3f;}
    // si scansano fra loro: chi viene incontro passa a destra, chi segue rallenta
-   foreach(var o in people){if(o==w||o.inside||!o.t.gameObject.activeSelf)continue;var g=o.t.position-pos;g.y=0;float q=g.sqrMagnitude;if(q>1.1f||q<.0001f)continue;float ahead1=Vector3.Dot(g,dir);if(ahead1>0){var right=Vector3.Cross(Vector3.up,dir);float s=Vector3.Dot(g,right)>.05f?-1:1;dir=(dir+right*s*(1.15f-Mathf.Sqrt(q))*1.2f).normalized;if(q<.3f&&o.body.speed>.1f&&Vector3.Dot(o.t.forward,dir)>.3f)speed*=.35f;}if(q<.2f)pos-=g.normalized*Mathf.Min(.5f*dt,.45f-Mathf.Sqrt(q));}
+   bool close1=false;foreach(var o in people){if(o==w||o.inside||!o.t.gameObject.activeSelf)continue;var g=o.t.position-pos;g.y=0;float q=g.sqrMagnitude;if(q>1.1f||q<.0001f)continue;float ahead1=Vector3.Dot(g,dir);if(ahead1>0){var right=Vector3.Cross(Vector3.up,dir);if(w.dodge==0)w.dodge=Vector3.Dot(g,right)>.05f?-1:1;close1=true;dir=(dir+right*w.dodge*(1.15f-Mathf.Sqrt(q))*1.2f).normalized;if(q<.3f&&o.body.speed>.1f&&Vector3.Dot(o.t.forward,dir)>.3f)speed*=.35f;}if(q<.2f)pos-=g.normalized*Mathf.Min(.5f*dt,.45f-Mathf.Sqrt(q));}
+   if(!close1)w.dodge=0; // il lato scelto per scansarsi non cambia a metà
    pos+=dir*speed*dt;pos.y=Mathf.MoveTowards(pos.y,City.Near(pos),dt*1.6f);
    w.t.position=pos;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-8*dt));
    w.body.speed=speed;

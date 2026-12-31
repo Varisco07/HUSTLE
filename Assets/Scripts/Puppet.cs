@@ -15,7 +15,7 @@ public class Puppet:MonoBehaviour {
  /// <summary>Tutto il movimento sta qui; l'omino applica solo le rotazioni.</summary>
  public readonly Motion move=new Motion();
  public Motion.Pose pose{get=>move.pose;set=>move.pose=value;}
- public float speed{get=>move.speed;set=>move.speed=value;}
+ public float speed;
  public float eating{get=>move.eating;set=>move.eating=value;}
  public bool phoning{get=>move.phoning;set=>move.phoning=value;}
  /// <summary>In salto o in caduta: ginocchia raccolte, braccia larghe.</summary>
@@ -89,7 +89,7 @@ public class Puppet:MonoBehaviour {
   look=l;uniform=livery;if(body)Destroy(body.gameObject);var g=Assemble(transform,l);
   body=g.body;spine=g.spine;head=g.head;mouth=g.mouth;lids=g.lids;for(int i=0;i<2;i++){arms[i]=g.arms[i];elbows[i]=g.elbows[i];hips[i]=g.hips[i];knees[i]=g.knees[i];feet[i]=g.feet[i];brows[i]=g.brows[i];}
   upright=g.upright.ToArray();laps=g.laps.ToArray();fine=g.fine.ToArray();every=body.GetComponentsInChildren<Renderer>(true);tier=-1;shift=UnityEngine.Random.Range(0,3);sat=false;tall=Look.Heights[l.size];full=body.localScale;
-  move.walkStyle=Mathf.Clamp(l.walk,0,Motion.Walks-1);move.tall=tall;move.seed=UnityEngine.Random.value*90;move.Reset(transform.eulerAngles.y,UnityEngine.Random.value);
+  move.walkStyle=Mathf.Clamp(l.walk,0,Motion.Walks-1);move.tall=full.z;move.seed=UnityEngine.Random.value*90;move.Reset(transform.eulerAngles.y,UnityEngine.Random.value);
   // cappotti, gonne e grembiuli: passo più corto, così le gambe non bucano la stoffa
   move.shorten=l.style is 7 or Look.Long or Look.Dress?.66f:l.style is 3 or 4 or 5?.74f:1;
  }
@@ -107,15 +107,29 @@ public class Puppet:MonoBehaviour {
  public void Headless(bool on){if(head)head.gameObject.SetActive(!on);}
  /// <summary>Nasconde l'omino senza fermarlo, quando la camera gli finisce addosso.</summary>
  public void Reveal(bool on){if(body&&body.gameObject.activeSelf!=on)body.gameObject.SetActive(on);}
+ Vector3 show,drift;float showYaw,spin,climb;bool shown;
+ /// <summary>
+ /// Il corpo insegue la posizione vera con un attimo di inerzia: partenze, arresti, curve e gradini diventano morbidi per chiunque.
+ /// Il passo si regola sulla velocità che si vede, così i piedi restano fermi a terra. Chi è seduto o guida resta incollato al posto.
+ /// </summary>
+ void Follow(float dt){
+  var goal=transform.position;float yaw=transform.eulerAngles.y;
+  bool fixed1=mine||pose is Motion.Pose.Sit or Motion.Pose.Stool or Motion.Pose.Lie or Motion.Pose.Lounge or Motion.Pose.Skate or Motion.Pose.Ride or Motion.Pose.Wheel or Motion.Pose.Drive;
+  if(!shown||(goal-show).sqrMagnitude>1.7f){shown=true;show=goal;showYaw=yaw;drift=Vector3.zero;spin=climb=0;move.speed=speed;return;}
+  if(fixed1){if(mine||pose!=Motion.Pose.Sit&&pose!=Motion.Pose.Stool){show=goal;showYaw=yaw;}else{show=Vector3.Lerp(show,goal,1-Mathf.Exp(-12*dt));showYaw=Mathf.LerpAngle(showYaw,yaw,1-Mathf.Exp(-12*dt));}drift=Vector3.zero;spin=0;move.speed=speed;return;}
+  float high=Mathf.SmoothDamp(show.y,goal.y,ref climb,.05f,20,dt);show=Vector3.SmoothDamp(show,goal,ref drift,.13f,20,dt);show.y=high;showYaw=Mathf.SmoothDampAngle(showYaw,yaw,ref spin,.1f,720,dt);
+  float v=new Vector2(drift.x,drift.z).magnitude;move.speed=v<.1f?0:v;
+ }
  void Update(){
   if(!body)return;
   if(!mine){bool close=(transform.position+Vector3.up*(pose==Motion.Pose.Stool?1.55f:1.45f)-Lens).sqrMagnitude<Bubble;if(close!=shy){shy=close;Reveal(!close);}if(shy)return;}
   float dt=Time.deltaTime;if(dt<=0)return;
   // lontano: niente bottoni e ciglia, poi niente ombra, poi si muove a scatti che nessuno nota
-  if(!mine&&(glanceIn-=dt)<0){glanceIn=.4f;float d=Lens.y<-900?0:(transform.position-Lens).sqrMagnitude;int now=d<900?0:d<2300?1:2;if(now!=tier){tier=now;foreach(var r in fine)if(r)r.enabled=now==0;foreach(var r in every)if(r)r.shadowCastingMode=now<2?UnityEngine.Rendering.ShadowCastingMode.On:UnityEngine.Rendering.ShadowCastingMode.Off;}}
-  if(tier==2){owed+=dt;if((Time.frameCount+shift)%3!=0)return;dt=owed;owed=0;}
-  move.Step(dt,transform.eulerAngles.y,Time.time);
-  Drape();body.localPosition=move.at;body.localRotation=move.body;spine.localRotation=move.spine;head.localRotation=move.head;
+  if(!mine&&(glanceIn-=dt)<0){glanceIn=.4f;float d=Lens.y<-900?0:(transform.position-Lens).sqrMagnitude;int now=d<900?0:d<4900?1:2;if(now!=tier){tier=now;foreach(var r in fine)if(r)r.enabled=now==0;foreach(var r in every)if(r)r.shadowCastingMode=now<2?UnityEngine.Rendering.ShadowCastingMode.On:UnityEngine.Rendering.ShadowCastingMode.Off;}}
+  if(tier==2){owed+=dt;if((Time.frameCount+shift)%2!=0)return;dt=owed;owed=0;}
+  Follow(dt);move.Step(dt,showYaw,Time.time);
+  var turned=Quaternion.Euler(0,Mathf.DeltaAngle(transform.eulerAngles.y,showYaw),0);
+  Drape();body.localPosition=Quaternion.Inverse(transform.rotation)*(show-transform.position)+turned*move.at;body.localRotation=turned*move.body;spine.localRotation=move.spine;head.localRotation=move.head;
   for(int i=0;i<2;i++){arms[i].localRotation=move.arm[i];elbows[i].localRotation=move.elbow[i];hips[i].localRotation=move.hip[i];knees[i].localRotation=move.knee[i];if(feet[i])feet[i].localRotation=move.foot[i];}
   // ciò che si beve resta dritto, si inclina solo alla bocca
   if(held&&!phoning)held.transform.rotation=Quaternion.Slerp(Quaternion.Euler(0,transform.eulerAngles.y,0),transform.rotation*Quaternion.Euler(-38,0,0),eating);

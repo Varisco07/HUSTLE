@@ -94,8 +94,9 @@ public partial class Town:MonoBehaviour {
    var seen=player.Read();if(seen.held&&seen.pointer.x<Screen.width*.6f)turn-=seen.look.x*.45f;else turn=Mathf.MoveTowardsAngle(turn,Mathf.Sin(Time.time*.4f)*14,dt*9);
    if(model)model.transform.rotation=Quaternion.Euler(0,turn,0);
    // volto e capelli da vicino, il resto a figura intera
-   bool close=lobbyPage==0&&tab!=2;float k=1-Mathf.Exp(-5*dt);var shot=lobbyPage==1?new Vector3(1.1f,1.5f,-42.9f):close?new Vector3(-.42f,1.7f,-44.75f):new Vector3(-.92f,1.28f,-43.15f);
-   player.eye.transform.position=Vector3.Lerp(player.eye.transform.position,shot,(player.eye.transform.position-shot).sqrMagnitude>9?1:k);player.eye.transform.rotation=Quaternion.Slerp(player.eye.transform.rotation,Quaternion.Euler(close?4:3,lobbyPage==1?188:180,0),k);player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,close?46:50,k);
+   // figura intera, volto, busto oppure scarpe: segue ciò che si sta scegliendo
+   int aim=lobbyPage==0?Screens.Focus:-1;float k=1-Mathf.Exp(-5*dt);var shot=aim switch{-1=>new Vector3(1.1f,1.5f,-42.9f),1=>new Vector3(-.46f,1.72f,-44.7f),2=>new Vector3(-.58f,1.42f,-44.35f),3=>new Vector3(-.42f,.88f,-45.05f),_=>new Vector3(-1.02f,1.28f,-43.15f)};
+   player.eye.transform.position=Vector3.Lerp(player.eye.transform.position,shot,(player.eye.transform.position-shot).sqrMagnitude>9?1:k);player.eye.transform.rotation=Quaternion.Slerp(player.eye.transform.rotation,Quaternion.Euler(aim==3?25:aim==1?4:3,aim<0?188:180,0),k);player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,aim>0?46:50,k);
    weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);Sound.Song("tema");Sound.Loop("goccia",0);return;
   }
   if(!coop.Guest){sim.Tick(dt);Drain();if((saveIn-=Time.unscaledDeltaTime)<0){saveIn=30;Save();}}

@@ -21,6 +21,16 @@ namespace Hustle {
  public const int Dress=14,Long=15,Livery=16,Police=17,Traffic=18,Tactical=19,Badge=30,Maid=31,Kerchief=32;
  public static readonly float[] Heights={1,.82f,.88f,.93f,.97f,1.04f,1.08f,1.12f},Widths={1,.86f,.91f,.96f,1.06f,1.12f,1.2f,1.28f};
  public string Pack()=>string.Join(".",new[]{skin,hair,shade,top,pants,style,extra,face,shoe,sex,neck,tone,cloth,nose,skull,lid,size,girth,walk,glove,badge,tool});
+ /// <summary>Ordine in cui mostrare una tavolozza: la pelle dalla più chiara alla più scura, il resto prima i neutri e poi seguendo l'arcobaleno. Gli indici salvati non cambiano.</summary>
+ public static int[] Ordered(string[] set){
+  if(orders.TryGetValue(set,out var o))return o;o=new int[set.Length];var key=new float[set.Length];
+  for(int i=0;i<set.Length;i++){o[i]=i;var c=Tone(set[i]);float max=Mathf.Max(c.r,Mathf.Max(c.g,c.b)),min=Mathf.Min(c.r,Mathf.Min(c.g,c.b)),d=max-min,light=c.r*.3f+c.g*.59f+c.b*.11f;
+   if(set==Skins){key[i]=-light;continue;}
+   if(set==Shades){key[i]=i>=7?20+i:-light;continue;} // capelli: dal bianco al nero, poi le tinte
+   float hue=d<.001f?0:max==c.r?((c.g-c.b)/d+6)%6:max==c.g?(c.b-c.r)/d+2:(c.r-c.g)/d+4;if(hue>5.6f)hue-=6;key[i]=d<.075f||max>.88f&&d<.2f?-10-light:hue+(1-light)*.05f;}
+  Array.Sort(key,o);orders[set]=o;return o;
+ }
+ static readonly System.Collections.Generic.Dictionary<string[],int[]> orders=new System.Collections.Generic.Dictionary<string[],int[]>();
  public static Color Tone(string hex){ColorUtility.TryParseHtmlString("#"+hex,out var c);return c;}
  public static Look Unpack(string s){
   var l=new Look();var a=(s??"").Split('.');int At(int i,int n)=>a.Length>i&&int.TryParse(a[i],out int v)?Math.Max(0,Math.Min(n-1,v)):0;

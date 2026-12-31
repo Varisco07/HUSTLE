@@ -1,3 +1,12 @@
+# HUSTLE 0.20 | Piedi per terra
+- Personalizzazione | Screens.Wardrobe rifatta: niente pannello con la griglia di faccine, una giostra per ogni cosa con la scelta grande al centro (frecce, rotella, clic). Sezioni: Viso, Testa, Vestiti, Scarpe, Dettagli.
+- Colori | Look.Ordered: pelle dalla più chiara alla più scura, capelli dal bianco al nero, stoffe per sfumatura. Cambia solo l'ordine a schermo, non gli indici salvati.
+- Inquadratura | Screens.Focus: volto, busto, scarpe o figura intera secondo ciò che si sceglie (Town.Update, lobby).
+- Passo | Gait riscritto: tallone, rullata sulla punta, volo raccordato alla velocità del suolo, gamba mai in fine corsa. Scivolamento del piede a passo normale da 11,6 a 2,9 cm/s, in corsa da 71 a 6,3.
+- Corpo | Motion: anticipo in partenza e in frenata, peso che passa da una gamba all'altra da fermi, passetti per girarsi sul posto, testa che precede la curva, avambracci in ritardo.
+- Tutti gli omini | Puppet.Follow: il corpo insegue la posizione con inerzia, il passo segue la velocità che si vede. Chi siede o guida resta fisso.
+- **Da provare in Unity:** folla in movimento, inquadratura delle scarpe, giostre col mouse.
+
 # HUSTLE 0.19 | Lo zio non è mai andato via
 - Storia | Ottavio.cs: otto biglietti (Tale.Notes, posti in Town.corners), il gelataio in TruckSpot accanto alla ruota è lo zio, il registro. Fine a tre scelte (Screens.Fork, comando `end`), Finale cambia testo e sfondo. Comandi `note`, `cone`, `ledger`, `end`.
 - Scelte | Nove dilemmi nuovi in Fate. Fate.Souls pesa ogni scelta: contatori `cuore` e `paura`, Sim.Heart; la gente accetta di giocare più o meno volentieri. Si legge in Telefono, Oggi.
