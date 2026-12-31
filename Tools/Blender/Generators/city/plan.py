@@ -341,6 +341,8 @@ def compose(models):
         L.put('Washer', -5.2, 1.7 + i * .95, -90)
     for i in range(3):
         L.put('Washer', 5.2, 1.7 + i * .95, 90)
+    for i, n in enumerate(('CabinatoRazzo', 'CabinatoCorsa', 'CabinatoPesca')):   # si gioca mentre gira il bucato
+        L.put(n, 5.22, 4.86 + i * .84, 90)
     L.put('LaundryBench', 0, 5.2, 90); L.put('Counter', -1.6, 7, 0); L.act('venue', -1.6, 6.6)
     for i in range(3):
         L.spot(h, -4.2, 1.9 + i * 1.1, -90, 'wash')
@@ -670,7 +672,7 @@ INSIDE = dict(
     fashion=[('MirrorStand', -4.4, 6.5, -90), ('MirrorStand', 4.45, 5.9, 90), ('ShoeWall', .7, 9.55), ('DisplayTable', -.5, 6.5), ('Rug', 0, 2.6, 0, .02), ('PlantPot', 4.3, 9.0), ('PlantPot', -4.4, 8.9), ('WallClock', 3.3, 9.6, 0, 2.6), ('PaintingB', -4.62, 3.4, -90, 2.2), ('OpenSign', 3, .5, 0, 2.95), ('StringLights', 0, 5.2, 0, 3.35)],
     jewel=[('GumStand', 3.2, 6.6), ('PaintingA', -3.6, 5.2, -90, 1.8), ('PaintingB', 3.6, 5.2, 90, 1.8), ('Rug', 0, 3.0, 0, .02), ('PlantPot', -3.3, 1.0), ('PlantPot', 3.3, 1.0), ('Chandelier', 0, 3.3, 0, 3.45, .7), ('MirrorStand', -2.9, 9.2), ('WallClock', 0, 9.6, 0, 2.6), ('Sofa', -.6, 9.0, 0, 0, .8)],
     cars=[('PlantPot', -7.7, 1.1), ('PlantPot', 7.7, 1.1), ('PaintingA', -3.2, 11.55, 0, 2), ('PaintingB', -1.6, 11.55, 0, 2), ('Vending', 1.0, 11.1), ('WallClock', -5.4, 11.55, 0, 2.9), ('Rug', 0, 6, 90, .02, 1.3), ('Tires', -7.4, 8.4), ('CoatStand', -7.6, 10.9)],
-    laundry=[('Vending', 5.1, 5.6, 90), ('BoxStack', -5.1, 6.7, 0, 0, .8), ('WallClock', .4, 7.92, 0, 2.7), ('PaintingB', 2.0, 7.92, 0, 1.9), ('PlantPot', -5.1, .95), ('PlantPot', 5.1, .95), ('Posters', -2.2, 7.9, 0, 2.0), ('OpenSign', -3.2, .5, 0, 2.95), ('Rug', 0, 2.4, 0, .02)],
+    laundry=[('BoxStack', -5.1, 6.7, 0, 0, .8), ('WallClock', .4, 7.92, 0, 2.7), ('PaintingB', 2.0, 7.92, 0, 1.9), ('PlantPot', -5.1, .95), ('PlantPot', 5.1, .95), ('Posters', -2.2, 7.9, 0, 2.0), ('OpenSign', -3.2, .5, 0, 2.95), ('Rug', 0, 2.4, 0, .02)],
     garage=[('BoxStack', 5.7, 5.0, 90), ('Vending', -6.25, 1.3, -90), ('WallClock', 1.6, 7.92, 0, 3.1), ('WallShelf', .1, 7.9, 0, 1.3), ('Tires', 3.2, 1.6, 90, 0, .9), ('PaintingA', 6.62, 2.9, 90, 2), ('Barrel', -6.3, 5.4), ('Barrel', -6.3, 6.1)],
     pizzeria=[('WineRack', 2.4, 7.62), ('PaintingA', -7.1, 4.3, -90, 1.9), ('PaintingB', 7.1, 4.6, 90, 1.9), ('PlantPot', 6.8, 1.0), ('PlantPot', -6.8, 1.0), ('StringLights', 0, 4.4, 0, 3.35, 1.3), ('CoatStand', 6.7, 6.4), ('WallClock', .3, 7.92, 0, 2.7), ('OpenSign', -4, .5, 0, 2.95), ('Rug', 0, 1.9, 0, .02)],
     gym=[('WallClock', .3, 6.92, 0, 3.3), ('Vending', 9.2, 6.0, 90), ('Posters', -1.9, 6.9, 0, 2.2), ('MirrorStand', 9.4, 1.1, 90), ('LaundryBench', 6.0, 6.3), ('PlantPot', -9.1, 1.1), ('PunchBag', 7.7, 4.9, 0, .9), ('PaintingB', 3, 6.92, 0, 2.0)],

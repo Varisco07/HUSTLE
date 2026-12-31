@@ -18,7 +18,7 @@ public partial class Town {
   thing=null;if(Perched||nap>=0||near!=null||hot!=null||canAt)return;float best=2.6f;var head=p+Vector3.up*1.5f;var view=eye.forward;view.y=0;view.Normalize();
   void Try(Thing t){
    var d=t.at-p;if(Mathf.Abs(d.y)>1.7f)return;d.y=0;float far=d.magnitude,m=Mathf.Max(.01f,far-(t.model=="Fountain"?3.2f*t.size:0));if(m>best||m>1.9f&&t.model=="Fountain"||far>.6f&&Vector3.Dot(view,d/far)<.55f)return;
-   if(t.use=="!shop"&&!Shelves.Shops.ContainsKey(t.place)||t.use[0]=='!'&&t.use!="!slot"&&t.use!="!bus"&&t.use!="!pong"&&t.use!="!till"&&t.use!="!scope"&&!sim.ShopOpen(t.use=="!barber"?"barber":t.use=="!fashion"?"fashion":t.place))return;best=m;thing=t;
+   if(t.use=="!shop"&&!Shelves.Shops.ContainsKey(t.place)||t.use[0]=='!'&&t.use!="!slot"&&t.use!="!bus"&&t.use!="!pong"&&t.use!="!arcade"&&t.use!="!till"&&t.use!="!scope"&&!sim.ShopOpen(t.use=="!barber"?"barber":t.use=="!fashion"?"fashion":t.place))return;best=m;thing=t;
   }
   foreach(var t in things)Try(t);
   if(hallNow!=null){bool boss=sim.Hired(hallNow,"Manager")>0;seats1.Clear();foreach(var (kind,at) in city.Fitted(hallNow.Id)){seats1.TryGetValue(kind,out int n);seats1[kind]=n+1;if(!Uses.Mount.TryGetValue(kind,out var u)||u=="!till"&&(boss||!sim.Has(hallNow.Id)))continue;Try(new Thing{model=kind,use=u,at=at.position,turn=at.rotation,size=1,place=hallNow.Id,unit=kind+n});}}
@@ -27,11 +27,11 @@ public partial class Town {
  string DrawerText(Thing t){int sum=sim.Till(hallNow,t.unit),room=Sim.Drawer(hallNow,t.unit);return sum<1?"Cassetta vuota":"Svuota la cassetta  ·  "+Ui.Money(sum)+(sum>=room?"  ·  piena":"");}
  string ThingText(){
   if(thing==null)return null;var t=thing.Value;if(t.use[0]!='!')return Uses.All[t.use].Verb;
-  return t.use switch{"!slot"=>"Gioca alla slot","!barber"=>"Siediti dal barbiere","!fashion"=>t.model=="MirrorStand"?"Guardati allo specchio":"Prova qualcosa","!scope"=>"Guarda nel cannocchiale","!pong"=>heardDesk>=0&&Time.unscaledTime-heardAt<2.5f?"Ping pong  ·  sfida chi sta giocando":"Gioca a ping pong","!till"=>DrawerText(t),"!bus"=>"Chiama l'autobus  ·  $5",_=>"Guarda gli scaffali"};
+  return t.use switch{"!slot"=>"Gioca alla slot","!barber"=>"Siediti dal barbiere","!fashion"=>t.model=="MirrorStand"?"Guardati allo specchio":"Prova qualcosa","!scope"=>"Guarda nel cannocchiale","!arcade"=>"Gioca a "+cabinNames[Mathf.Max(0,System.Array.IndexOf(cabins,t.model))]+"  ·  $1","!pong"=>heardDesk>=0&&Time.unscaledTime-heardAt<2.5f?"Ping pong  ·  sfida chi sta giocando":"Gioca a ping pong","!till"=>DrawerText(t),"!bus"=>"Chiama l'autobus  ·  $5",_=>"Guarda gli scaffali"};
  }
  void UseThing(){
   var t=thing.Value;switch(t.use){case "!slot":Play("slot",city.Nearest("SlotMachine",t.at));return;case "!barber":case "!fashion":Fit(t.use.Substring(1));return;case "!shop":Show("shop:"+t.place);return;case "!bus":Show("bus:"+townIds[Mathf.Max(0,TownAt(Here))]);return;}
-  if(t.use=="!pong"){SitPong(t.at);return;}if(t.use=="!scope"){var q=t.at+Vector3.up*1.56f+t.turn*new Vector3(0,0,.55f);Hold(()=>q,t.turn.eulerAngles.y,0);scope=true;Tell("Rotella per avvicinare. E per smettere");return;}if(t.use=="!till"){int sum=sim.Till(hallNow,t.unit);if(sum<1){Tell("La cassetta è ancora vuota: lascia giocare la gente");return;}if(Send("till "+hallNow.Id+" "+t.unit)){Sound.Play("cassa",.9f);life.Burst(t.at+Vector3.up,8,3);if(sim.Shared)Tell(Ui.Money(sum)+" in tasca tua");}return;}if(t.use=="sit"||t.use=="pool"){Sit(t);return;}var c=Uses.All[t.use];if(sim.Cash<c.Price){Tell("Servono $"+c.Price);return;}
+  if(t.use=="!pong"){SitPong(t.at);return;}if(t.use=="!arcade"){SitArcade(t);return;}if(t.use=="!scope"){var q=t.at+Vector3.up*1.56f+t.turn*new Vector3(0,0,.55f);Hold(()=>q,t.turn.eulerAngles.y,0);scope=true;Tell("Rotella per avvicinare. E per smettere");return;}if(t.use=="!till"){int sum=sim.Till(hallNow,t.unit);if(sum<1){Tell("La cassetta è ancora vuota: lascia giocare la gente");return;}if(Send("till "+hallNow.Id+" "+t.unit)){Sound.Play("cassa",.9f);life.Burst(t.at+Vector3.up,8,3);if(sim.Shared)Tell(Ui.Money(sum)+" in tasca tua");}return;}if(t.use=="sit"||t.use=="pool"){Sit(t);return;}var c=Uses.All[t.use];if(sim.Cash<c.Price){Tell("Servono $"+c.Price);return;}
   if(!Send("use "+t.use))return;useAge=0;useText=t.use;
   switch(t.use){
    case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;

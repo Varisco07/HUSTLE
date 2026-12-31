@@ -17,13 +17,13 @@ def label(M, name, p, w, h=None, R=None, tilt=0, cone=0):
     f = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
     for j in range(len(rings) - 2):
         a, b = 1 + j * n, 1 + (j + 1) * n; f += [(a + i, b + i, b + (i + 1) % n, a + (i + 1) % n) for i in range(n)]
-    M.add(pts, f, 'Etichette', bool(R), orient=False, uvs=[[uv[i] for i in q] for q in f])
+    M.add(pts, f, etichette.paint_of(name), bool(R), orient=False, uvs=[[uv[i] for i in q] for q in f])
 
 
 def card(M, box, p, w, h):
     """Cartellino piatto preso da un riquadro della tavola."""
     q = [(p[0] - w / 2, p[1] - h / 2, p[2]), (p[0] + w / 2, p[1] - h / 2, p[2]), (p[0] + w / 2, p[1] + h / 2, p[2]), (p[0] - w / 2, p[1] + h / 2, p[2])]
-    M.add(q, [(0, 1, 2, 3)], 'Etichette', False, orient=False, uvs=[etichette.corners(box)])
+    M.add(q, [(0, 1, 2, 3)], etichette.paint_of(box) if isinstance(box, str) else 'Etichette', False, orient=False, uvs=[etichette.corners(box)])
 
 
 def tag(M, name, x, y, z, w=.1):

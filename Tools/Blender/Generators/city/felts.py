@@ -2,7 +2,7 @@
 import math as m, pathlib, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import surfaces
+import surfaces, etichette
 
 FONT = surfaces.P / 'Assets/Resources'
 face = lambda n, k: ImageFont.truetype(str(FONT / (n + '.ttf')), k)
@@ -86,16 +86,7 @@ def deck():
             c.alpha_composite(corner, (2, 6))
             c.alpha_composite(corner.rotate(180), (w - 72, h - 132))
             A.paste(c, ((r - 1) * w, s * h))
-    b = Image.new('RGBA', (w, h), IVORY + (255,))
-    g = ImageDraw.Draw(b)
-    g.rounded_rectangle((14, 14, w - 14, h - 14), 12, fill=(112, 22, 36))
-    for i in range(-14, 28):
-        g.line((i * 22, 14, i * 22 + 330, 344), fill=(140, 36, 48), width=3)
-        g.line((i * 22, 344, i * 22 + 330, 14), fill=(140, 36, 48), width=3)
-    g.rounded_rectangle((14, 14, w - 14, h - 14), 12, outline=GOLD, width=5)
-    g.rectangle((0, 0, w, 13), fill=IVORY); g.rectangle((0, h - 13, w, h), fill=IVORY); g.rectangle((0, 0, 13, h), fill=IVORY); g.rectangle((w - 13, 0, w, h), fill=IVORY)
-    g.ellipse((w / 2 - 66, h / 2 - 66, w / 2 + 66, h / 2 + 66), fill=(74, 14, 26), outline=GOLD, width=6)
-    b.alpha_composite(suit(3, 84, GOLD), (int(w / 2 - 42), int(h / 2 - 44)))
+    b = Image.new('RGBA', (w, h), IVORY + (255,)); q = etichette.scan('blackjack').crop(etichette.TAVOLE2[0][2]['dorso']); a = etichette.cutout(q).getbbox(); q = etichette.cutout(q).crop(a).resize((w, h), Image.LANCZOS); b.alpha_composite(q)
     for i in range(13):
         A.paste(b, (i * w, 4 * h))
     return A.convert('RGB')
@@ -108,13 +99,11 @@ def rotor():
     g = ImageDraw.Draw(im)
     c = n / 2
     ring = lambda r, f: g.ellipse((c - r * c, c - r * c, c + r * c, c + r * c), fill=f)
-    ring(1, GOLD); ring(.985, (30, 26, 28))
+    ring(1, GOLD); ring(.985, (52, 28, 18))
     for i, k in enumerate(WHEEL):
         a = -90 + (i - .5) * 360 / 37
-        g.pieslice((c * .03, c * .03, n - c * .03, n - c * .03), a, a + 360 / 37, fill=(28, 120, 72) if k == 0 else RED if k in REDS else (26, 24, 30), outline=GOLD, width=3)
-    ring(.6, GOLD); ring(.588, (92, 52, 28))
-    for q in range(12, 0, -1):
-        ring(.58 * q / 12, (92 + (12 - q) * 5, 52 + (12 - q) * 4, 28 + (12 - q) * 2))
+        g.pieslice((c * .03, c * .03, n - c * .03, n - c * .03), a, a + 360 / 37, fill=(36, 128, 66) if k == 0 else RED if k in REDS else (26, 24, 30), outline=GOLD, width=3)
+    ring(.61, GOLD); q = etichette.scan('roulette').crop(etichette.TAVOLE2[2][2]['sole']); k = etichette.cutout(q); k = k.crop(k.getbbox()); d = int(1.196 * c); k = k.resize((d, d), Image.LANCZOS); im.alpha_composite(k, (int(c - d / 2), int(c - d / 2)))
     f = face('TestoForte', 54)
     for i, k in enumerate(WHEEL):
         a = m.radians(i * 360 / 37)
@@ -126,18 +115,18 @@ def cloth():
     """Panno della roulette: x -0.36..1.46, z -0.39..0.39; misure uguali a quelle di Casino.cs."""
     k = 1100
     W, H = int(1.82 * k), int(.78 * k)
-    im = Image.new('RGBA', (W, H), (18, 104, 62, 255))
+    im = Image.new('RGBA', (W, H), (12, 74, 66, 255))
     g = ImageDraw.Draw(im)
     X = lambda x: (x + .36) * k
     Y = lambda z: (.39 - z) * k
 
-    def cell(x0, z0, x1, z1, fill, s, size, tint=(255, 250, 238, 255)):
-        g.rectangle((X(x0), Y(z1), X(x1), Y(z0)), fill=fill, outline=(238, 226, 190), width=5)
+    def cell(x0, z0, x1, z1, fill, s, size, tint=(250, 232, 196, 255)):
+        g.rectangle((X(x0), Y(z1), X(x1), Y(z0)), fill=fill, outline=(226, 176, 72), width=5)
         if s:
             words(im, ((X(x0) + X(x1)) / 2, (Y(z0) + Y(z1)) / 2), s, face('Titolo', size), tint)
-    felt = (18, 104, 62)
-    g.pieslice((X(-.34), Y(.36), X(-.06), Y(-.15)), 90, 270, fill=(28, 120, 72), outline=(238, 226, 190), width=5)
-    words(im, (X(-.262), Y(.105)), '0', face('Titolo', 120), (255, 250, 238, 255))
+    felt = (12, 74, 66)
+    g.pieslice((X(-.34), Y(.36), X(-.06), Y(-.15)), 90, 270, fill=(36, 128, 66), outline=(226, 176, 72), width=5)
+    words(im, (X(-.262), Y(.105)), '0', face('Titolo', 120), (250, 232, 196, 255))
     for i in range(12):
         for q in range(3):
             v = i * 3 + q + 1
@@ -149,21 +138,17 @@ def cloth():
         cell(-.2 + i * .405, -.37, -.2 + (i + 1) * .405, -.26, felt, s, 58)
     for i, c in ((1, RED), (2, (24, 22, 28))):
         x, z = -.2 + (i + .5) * .405, -.315
-        g.polygon([(X(x - .11), Y(z)), (X(x), Y(z + .043)), (X(x + .11), Y(z)), (X(x), Y(z - .043))], fill=c, outline=(238, 226, 190))
+        g.polygon([(X(x - .11), Y(z)), (X(x), Y(z + .043)), (X(x + .11), Y(z)), (X(x), Y(z - .043))], fill=c, outline=(226, 176, 72))
     return im.convert('RGB')
 
 
 def reels():
+    """Sei simboli dalla tavola disegnata, nell'ordine di Games.Reel."""
     n = 256
-    im = Image.new('RGBA', (n, n * 6), (250, 245, 230, 255))
-    g = ImageDraw.Draw(im)
-    for i in range(6):
-        g.line((0, i * n, n, i * n), fill=(214, 200, 170), width=4)
-    words(im, (n / 2 + 5, n / 2 + 6), '7', face('Titolo', 250), (96, 12, 18, 255)); words(im, (n / 2, n / 2), '7', face('Titolo', 250), (226, 36, 40, 255))
-    g.rounded_rectangle((14, n + 74, n - 14, 2 * n - 74), 18, fill=(28, 26, 34), outline=GOLD, width=8); words(im, (n / 2, n * 1.5), 'BAR', face('Titolo', 88), GOLD + (255,))
-    words(im, (n / 2 + 4, n * 2.5 + 5), '$', face('Titolo', 220), (14, 62, 36, 255)); words(im, (n / 2, n * 2.5), '$', face('Titolo', 220), (34, 140, 82, 255))
-    for i, (s, t) in enumerate(((0, (214, 44, 60)), (2, (36, 116, 74)), (3, (44, 48, 92)))):
-        im.alpha_composite(suit(s, 176, t), (40, n * (3 + i) + 40))
+    im = Image.new('RGBA', (n, n * 6), (250, 240, 216, 255)); g = ImageDraw.Draw(im); box_ = etichette.TAVOLE2[1][2]
+    for i, s in enumerate(etichette.REEL):
+        q = etichette.cutout(etichette.scan('slot').crop(box_[s])); q = q.crop(q.getbbox()); q.thumbnail((206, 206), Image.LANCZOS); im.alpha_composite(q, (int(n / 2 - q.width / 2), int(n * (i + .5) - q.height / 2)))
+        g.line((0, i * n, n, i * n), fill=(224, 204, 164), width=3)
     return im.convert('RGB')
 
 

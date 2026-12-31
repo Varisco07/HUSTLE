@@ -1,3 +1,12 @@
+# HUSTLE 0.29 | Casino', strada e negozi dai disegni
+- Seconda tavola | Tex/Etichette2 (4096), da dodici disegni in Generators/city/etichette. Riviste, giornali e cartoline dell'edicola raddrizzate dal disegno.
+- gioco.py | Slot FORTUNA con la tabella dei premi vera (PAGHE = Games.Slot), blackjack, baccarat, roulette, cinque fiches col valore scritto, banchetto dei tre bicchieri, jukebox, bancomat, edicola, benzinaio con casotto, scaffale della farmacia.
+- Stampe | felts.py: rulli coi sei simboli disegnati, ruota col sole, panno verde petrolio, dorso delle carte.
+- Bicchieri | Bicchiere smaltato e pallina rossa al posto di bicchieri e dado (Street.Enamel monta i modelli sui pezzi della scena). Nei testi il dado dei bicchieri ora e' la pallina.
+- Cabinati | Tre in lavanderia, giocabili per $1: Razzo, Gran Corsa, Pescatore (Sala.cs). Partita disegnata sullo schermo della macchina, tre vite, record salvato sul PC.
+- In mano | Caffe' Tosto, panino, Scossa, Menta, Notte, spritz, mela, filato, cornetto, pronto soccorso, piede di porco, tagliavetro, chiavi, refurtiva: modelli e miniature nuovi.
+- **Da provare in Unity:** presa dei bicchieri, leggibilita' dei rulli, le tre partite dei cabinati, misura degli oggetti in mano.
+
 # HUSTLE 0.28 | Mappa aggiustata, cinema, skatepark
 - Cinema Stella | Arena vera: facciata, botteghino, cabina di proiezione, gradoni, 70 poltroncine in cui ci si siede (FilaCinema), palco e schermo. Al posto del cimitero delle insegne: La Rotonda, con jukebox usabile.
 - Skatepark | Rampe curve la cui superficie e' la collisione (hulls in Layout.json, City.Deck). Town.Drive: in discesa la tavola accelera, in salita rallenta, in cima alla rampa si stacca.

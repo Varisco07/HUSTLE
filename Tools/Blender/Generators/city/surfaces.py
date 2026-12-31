@@ -170,7 +170,7 @@ for _i, _c in enumerate(('EDE3D0', 'EBCF9C', '5E8068', 'E6C3BC', '3F5478', 'E2A2
     mat(f'In{_i}', _c, None, 1, .08)   # tinte pulite degli interni
 mat('CaveWall', '8A7058', None, 1, .06); mat('CaveDark', '7D6650', None, 1, .05); mat('CaveFloor', '7A5F48', None, 1, .04)
 mat('Vine', '5C8A3A', None, 1, .1); mat('VineDark', '456F30', None, 1, .1); mat('Apple', 'C0281F', None, 1, .55); mat('AppleB', 'D9A93A', None, 1, .55); mat('Citrus', 'EE8420', None, 1, .32); mat('Lemon', 'F2CF35', None, 1, .34); mat('Tomato', 'D2371F', None, 1, .62); mat('Pear', 'B9C04A', None, 1, .35); mat('Grape', '5B2A5E', None, 1, .5); mat('GrapeB', 'A9BF55', None, 1, .5); mat('Peach', 'EE9A62', None, 1, .15); mat('Plum', '4A2350', None, 1, .6); mat('Pepper', 'D8B21E', None, 1, .6); mat('Lettuce', '7FB43C', None, 1, .22); mat('LettuceB', 'B9D873', None, 1, .22); mat('Greens', '3F7A2C', None, 1, .2); mat('Stem', '6A5230', None, 1, .1); mat('Bread', 'D9A45C', None, 1, .16); mat('Birch', 'E6E2D8', 'Plaster', .5, .08); mat('Olive', '7E8F5E', 'Grass', 1.4, .1); mat('OliveB', 'A3B07E', 'Grass', 1.4, .1); mat('Blossom', 'EFB4C6', 'Grass', 1.4, .1); mat('BlossomB', 'F7D9E1', 'Grass', 1.4, .1); mat('Birchleaf', 'A9BE4C', 'Grass', 1.4, .1); mat('Rose', 'C22A48', None, 1, .25); mat('Tulip', 'E8562E', None, 1, .3); mat('Lilac', '9A78C8', None, 1, .25); mat('Cardboard', 'B48A5E', 'Concrete', 1, .08); mat('CardboardDark', '9A7350', 'Concrete', 1, .08); mat('Crust', 'C48A4A', None, 1, .2); mat('Wicker', 'A07440', 'Fabric', .2, .12); mat('Hay', 'D9B24C', None, 1, .05); mat('HayDark', 'B98F36', None, 1, .05); mat('Feather', '8F9BAA', None, 1, .2); mat('FeatherDark', '5D6878', None, 1, .2); mat('FeatherNeck', '4E8F86', None, 1, .55, .2)
-mat('Etichette', 'FFFFFF', 'Etichette', 1, .42); mat('Crema', 'EDD6A2', None, 1, .38); mat('Corallo', 'CE4527', None, 1, .42); mat('Petrolio', '1C4747', None, 1, .4); mat('Vino', 'A3161F', None, 1, .5); mat('Fondo', '3A302B', None, 1, .3)
+mat('Etichette', 'FFFFFF', 'Etichette', 1, .42); mat('Pelle', '6E1A28', None, 1, .42); mat('Etichette2', 'FFFFFF', 'Etichette2', 1, .38); mat('TuboArancio', 'FF7A2E', None, 1, .5, 0, .9); mat('TuboGiallo', 'FFC53A', None, 1, .5, 0, .9); mat('Crema', 'EDD6A2', None, 1, .38); mat('Corallo', 'CE4527', None, 1, .42); mat('Petrolio', '1C4747', None, 1, .4); mat('Vino', '861826', None, 1, .5); mat('Fondo', '3A302B', None, 1, .3)
 mat('VetroPetrolio', '2C7C6E', None, 1, .92); mat('VetroBruno', '80430F', None, 1, .92); mat('VetroVino', '7C1420', None, 1, .92); mat('VetroVerde', '1F6B35', None, 1, .92); mat('VetroAcqua', 'A6CFC9', None, 1, .94); mat('VetroChiaro', 'CFE0DC', None, 1, .95); mat('VetroBottiglia', '1D3A26', None, 1, .94); mat('VetroOliva', '7FA045', None, 1, .92)
 mat('Ambra', 'C46A14', None, 1, .92); mat('Sughero', 'C99A62', None, 1, .12); mat('Noce', '7E4526', 'Wood', 1.1, .42); mat('Graniglia', 'EAD7B2', 'Marble', 1.1, .62); mat('Ocra', 'F2BC26', None, 1, .35); mat('Caffe', '4A2A20', None, 1, .4); mat('Rosso', 'C5251C', None, 1, .5); mat('Turchese', '2B8A87', None, 1, .5)
 mat('Fall', 'E4F4F8', 'Fall', 1, .5, 0, .12); mat('Path', 'B79A72', 'Asphalt', 3, .05); mat('Lot', '4A4C52', 'Asphalt', 4, .08)
@@ -207,9 +207,10 @@ def textures():
             path.with_name(path.name + '.meta').write_text(t)
     # tavola delle etichette: niente ripetizione, niente rilievo
     import etichette
-    path = OUT / 'Tex/Etichette.png'; etichette.texture().save(path, optimize=True)
-    t = re.sub(r'guid: \w+', 'guid: ' + guid('Tex/' + path.name), meta).replace('enableMipMap: 0', 'enableMipMap: 1').replace('filterMode: 0', 'filterMode: 2').replace('aniso: 1', 'aniso: 8').replace('alphaIsTransparency: 1', 'alphaIsTransparency: 0').replace('textureType: 2', 'textureType: 0')
-    path.with_name(path.name + '.meta').write_text(t)
+    for two in (False, True):
+        path = OUT / ('Tex/Etichette2.png' if two else 'Tex/Etichette.png'); etichette.texture(4096 if two else 2048, two).save(path, optimize=not two)
+        t = re.sub(r'guid: \w+', 'guid: ' + guid('Tex/' + path.name), meta).replace('enableMipMap: 0', 'enableMipMap: 1').replace('filterMode: 0', 'filterMode: 2').replace('aniso: 1', 'aniso: 8').replace('alphaIsTransparency: 1', 'alphaIsTransparency: 0').replace('textureType: 2', 'textureType: 0').replace('maxTextureSize: 2048', 'maxTextureSize: 4096')
+        path.with_name(path.name + '.meta').write_text(t)
 
 
 def clear(t, alpha, add):

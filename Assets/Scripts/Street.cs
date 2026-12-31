@@ -41,6 +41,12 @@ public partial class Street:MonoBehaviour {
   if(!on){if(tarp)Destroy(tarp);return;}
   // niente bancarella: il vicolo resta libero, i bicchieri viaggiano in tasca
  }
+ /// <summary>Bicchieri smaltati e pallina di panno al posto dei pezzi della scena: si montano una volta sola, sugli stessi punti.</summary>
+ bool enamel;void Enamel(){
+  if(enamel||!town)return;enamel=true;
+  void Swap(Transform t,string model){foreach(var r in t.GetComponentsInChildren<Renderer>(true))r.enabled=false;var o=town.city.Spawn(model,t,Vector3.zero,0).transform;o.rotation=Quaternion.identity;var s=t.lossyScale;o.localScale=new Vector3(1/s.x,1/s.y,1/s.z);foreach(var q in o.GetComponentsInChildren<Transform>())q.gameObject.layer=t.gameObject.layer;}
+  foreach(var c in cups)Swap(c,"Bicchiere");Swap(die,"PallinaRossa");
+ }
  void Shift(Vector3 to){var move=to-Desk;Desk=to;stake.position+=move;for(int i=0;i<3;i++){slots[i]=i;cups[i].position=Seat(i);}}
  static readonly Collider[] around=new Collider[24];
  /// <summary>C'è posto per il cartone, chi tiene banco e il cliente? Terreno in piano, fuori dalla strada, senza ostacoli.</summary>
@@ -62,7 +68,7 @@ public partial class Street:MonoBehaviour {
   for(int i=0;i<40&&!found;i++){float a=i*2.4f,r=.55f*Mathf.Sqrt(i);var at=mid+new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r);at.y=City.Near(at);if(Mathf.Abs(at.y-mid.y)<.5f&&Room(at)){mid=at;found=true;}}
   if(!found)return false;
   intro=cam.transform.position;introLook=cam.transform.rotation;mark=w;guise=guest1;Shift(mid);Pitched=true;hype=0;town.crowd.Table(mid);
-  carton=town.city.Spawn("Cartone",null,Desk,0);foreach(var c in cups)c.gameObject.SetActive(true);
+  Enamel();carton=town.city.Spawn("Cartone",null,Desk,0);foreach(var c in cups)c.gameObject.SetActive(true);
   player.Teleport(Desk+new Vector3(0,.05f,-1.1f),0);home=player.transform.position+Vector3.up*1.65f;look=Quaternion.identity;
   NewHand();Dress((Outfit)(((int)outfit+1)%4));milo.position=from;milo.rotation=turn;milo.gameObject.SetActive(true);if(w!=null)town.crowd.Lend(w);
   age=0;player.seated=true;game.Enter();Play(5);if(Gig==0)town.crowd.Gather(Desk,Mathf.Min(6,town.sim.Audience));return true;

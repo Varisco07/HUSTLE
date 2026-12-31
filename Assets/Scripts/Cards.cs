@@ -6,7 +6,7 @@ public sealed class Frame {public int kind,stars;public string who,big,small;}
 public static class Cards {
  public const int Notches=40;
  public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:f.kind==3?60:f.kind==4?5.6f:4.6f;
- public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte. Ha lasciato tre bicchieri, un dado e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
+ public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte. Ha lasciato tre bicchieri, una pallina e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
  /// <summary>Ampiezza dello spicchio verde e velocità della lancetta: ogni giro è più cattivo del precedente.</summary>
  public static float Arc(int round)=>66-11*round;public static float Pace(int round)=>165+48*round;
  /// <summary>0 presenta un personaggio, 1 apre la giornata, 2 chiude un colpo con le stelle.</summary>

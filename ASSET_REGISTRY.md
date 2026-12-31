@@ -92,3 +92,6 @@ Nuovi: CinemaStella, Insegne, Bocciofila, Serra, BarcaSecca, Skatepark, Mongolfi
 
 ## 0.27
 Generati da negozi.py: Vending, Fridge, Bar, Shelf, WallShelf, Washer, Drum, GumStand. Grafiche dalle tavole dell'autore (create con ChatGPT) in Tools/Blender/Generators/city/etichette. Nuovi materiali: Etichette, Crema, Corallo, Petrolio, Noce, Graniglia, vetri colorati.
+
+## 0.28 e 0.29
+luoghi.py: CinemaStella, FilaCinema, Rotonda, Skatepark, Faro, LampadaFaro, RaggioFaro, Windmill, PaleMulino, PierHead, Warehouse, Pollaio, Orto, OrtoZucche, OrtoGirasoli, OrtoFagioli. gioco.py: SlotMachine, SlotLever, Fiche1/5/25/100/500, BlackjackTable, BaccaratTable, RouletteTable, RouletteHub, Bicchiere, PallinaRossa, Cartone, Jukebox, CabinatoRazzo/Corsa/Pesca, Bancomat, Kiosk, GasStation, MedShelf. Grafiche dalle tavole dell'autore (create con ChatGPT). Tolti: Insegne, Giostra.
