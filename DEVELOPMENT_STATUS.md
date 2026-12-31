@@ -7,6 +7,7 @@
 - Versione 0.14 | nuovo.py, diciotto inquadrature nella città aggiornata, dal cartone alla cima dell'insegna. finale.py ha i vestiti e gli oggetti della fase finale. I video precedenti usavano la 0.7.
 - Volo di drone | volo.py e volo_montaggio.py, città 0.15, ripresa unica di 19,6 secondi con scia di movimento, muta. `controllo` verifica che la rotta non tocchi niente.
 - "In this game..." | gente.py (omini della 0.17, legge le tabelle da Look.cs e Outfit.cs), storia.py (copione e voce), storia_scene.py (25 scene), storia_montaggio.py. Circa 52 secondi, senza musica. Storia di fantasia sul debito con Tano: il finale con il Barone non è nella trama del gioco.
+- Profilo | profilo.py d: il ragazzino col bicchiere in testa (HUSTLE_profilo_v2.png).
 - "My uncle's notes" | zio.py (copione, voce Kokoro fp32 senza vocoder, parole allineate all'audio), zio_scene.py (20 scene sulla 0.19), zio_montaggio.py. Lo zio gelataio si nasconde in tre scene: coppe, molo, chiedi. Il video anticipa la sorpresa di Ottavio.
 - Uscita | Marketing/TikTok. Verticale 1080x1920, 24 fotogrammi al secondo, circa 30 secondi.
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
