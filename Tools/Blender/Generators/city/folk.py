@@ -300,8 +300,8 @@ def necks():
         base(G)
         for k in range(84):
             a = -1.57 + .42 + k * (TAU - .84) / 83; h = .2 + .07 * m.cos(a - 1.57)
-            for t in range(5):
-                G.ball((.215 * (1 + .1 * t / 4) * m.cos(a), 1.3 + h * t / 4, .02 + .215 * .88 * (1 + .1 * t / 4) * m.sin(a)), .021, 'x', 7, 5)
+            for t in range(12):   # fitti: il bavero dietro e' piu' alto e non deve restare a fessure
+                G.ball((.215 * (1 + .1 * t / 11) * m.cos(a), 1.3 + h * t / 11, .02 + .215 * .88 * (1 + .1 * t / 11) * m.sin(a)), .021, 'x', 7, 5)
     torso('NeckLapel', ('Collar', lapel, 1300, .0105, 2))
 
     def shirt(M):
@@ -435,7 +435,10 @@ def trunk():
     # accessori del busto
     torso('Chain', plain=lambda M: M.tube([(.13 * m.sin(a), 1.24 - .13 * m.cos(a), fz(1.14) - .022 + .06 * abs(m.sin(a)) ** 3) for a in np.linspace(-1.5, 1.5, 21)], .011, 'GoldTrim', 7))
     torso('Pearls', plain=lambda M: [M.ball((.15 * m.sin(a), 1.25 - .11 * m.cos(a), fz(1.17) - .02 + .07 * abs(m.sin(a)) ** 3), .019, 'Pale', 9, 7) for a in np.linspace(-1.4, 1.4, 15)])
-    torso('Bag', plain=lambda M: (M.tube([(-.14, 1.27, -.06), (-.09, 1.17, fz(1.17, .1) - .012), (0, 1.03, fz(1.03) - .012), (.13, .85, fz(.85, .13) - .012), (.24, .72, -.05), (.2, .75, .12), (.05, 1.0, .19), (-.1, 1.25, .12), (-.14, 1.27, -.06)], .013, 'Leather', 6), M.box((.13, .78, fz(.78, .13) - .045), (.2, .13, .08), 'Leather', .03), M.box((.13, .79, fz(.78, .13) - .088), (.12, .012, .01), 'GoldTrim', .003)))
+    # la tracolla gira tutto attorno appoggiata al corpo: spalla sinistra in alto, fianco destro in basso
+    def strap(a):
+        y = 1.0 - .275 * m.cos(a); rx, rz = C(y); k = 1.075 + .05 * max(0, -m.cos(a)); return (rx * k * m.cos(a), y, rz * k * m.sin(a))
+    torso('Bag', plain=lambda M: (M.tube([strap(a) for a in np.linspace(0, TAU, 41)], .013, 'Leather', 6), M.box((.13, .78, fz(.78, .13) - .045), (.2, .13, .08), 'Leather', .03), M.box((.13, .79, fz(.78, .13) - .088), (.12, .012, .01), 'GoldTrim', .003)))
 
     def pack(M):
         M.box((0, 1.0, .275), (.34, .44, .19), 'Band', .06); M.box((0, .9, .375), (.24, .2, .06), 'Band', .025)

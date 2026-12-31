@@ -80,10 +80,11 @@ public sealed class Motion {
   Bend(v,inv*(toe*Vector3.forward)+new Vector3(side*.12f,0,0),Thigh,Shank,true,out var u,out var l);
   hip[i]=Quaternion.Slerp(hip[i],u,k);knee[i]=Quaternion.Slerp(knee[i],l,k);foot[i]=Quaternion.Slerp(foot[i],Quaternion.Inverse(body*u*l)*(toe*Quaternion.Euler(roll,0,0)),k);
  }
- void Reach(int i,Vector3 p,float k){
+ void Reach(int i,Vector3 p,float k)=>Reach(i,p,k,new Vector3((i*2-1)*.55f,-.7f,-.55f));
+ void Reach(int i,Vector3 p,float k,Vector3 pole){
   int side=i*2-1;var shoulder=new Vector3(Puppet.Shoulder.x*side,Puppet.Shoulder.y-Hip,0);
   var v=Quaternion.Inverse(body*spine)*(p-at-body*(up*Hip))-shoulder;
-  Bend(v,new Vector3(side*.55f,-.7f,-.55f),Arm,Fore,false,out var u,out var l);arm[i]=Quaternion.Slerp(arm[i],u,k);elbow[i]=Quaternion.Slerp(elbow[i],l,k);
+  Bend(v,pole,Arm,Fore,false,out var u,out var l);arm[i]=Quaternion.Slerp(arm[i],u,k);elbow[i]=Quaternion.Slerp(elbow[i],l,k);
  }
  /// <summary>Dove si trova il palmo, nello spazio dell'omino: lì si appoggia l'oggetto tenuto.</summary>
  public Vector3 Palm(int i){int side=i*2-1;var s=body*spine;return at+body*(up*Hip)+s*(new Vector3(Puppet.Shoulder.x*side,Puppet.Shoulder.y-Hip,0)+arm[i]*(Vector3.down*Arm+elbow[i]*(Vector3.down*Fore)));}
@@ -141,7 +142,8 @@ public sealed class Motion {
   if(Stance>0){
    // piedi piantati, tallone destro che spinge; i gomiti restano sotto ai pugni
    Plant(0,new Vector3(-.13f,Ankle,.17f),6,0,feet);float drive=Mathf.Max(0,hit1);Plant(1,new Vector3(.15f,Ankle+.045f*drive,-.17f+.03f*drive),36-22*drive,24*drive,feet);
-   for(int i=0;i<2;i++)Reach(i,FistAt(i,i==0?hit0:hit1,t),Mathf.SmoothStep(0,1,Stance));
+   for(int i=0;i<2;i++){ // il gomito sta sotto al pugno e davanti al petto, nel gancio si apre di lato: mai dietro, dove bucherebbe la schiena
+    float s=i*2-1,go1=Mathf.Max(0,i==0?hit0:hit1);var elbowTo=Vector3.Lerp(new Vector3(.62f*s,-1,.35f),kind[i]==2?new Vector3(1.1f*s,-.15f,.25f):new Vector3(.55f*s,-.8f,.2f),go1);var p=FistAt(i,i==0?hit0:hit1,t);Reach(i,p,Mathf.SmoothStep(0,1,Stance),elbowTo);}
   }
   Hands(dt);
  }
