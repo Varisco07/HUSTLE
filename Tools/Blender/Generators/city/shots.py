@@ -125,7 +125,7 @@ if sys.argv[1] == 'assemble':
                 put('FerrisCabin', i['x'] + u * m.cos(q), i['y'] + (14.2 + 11 * m.sin(a)) * i['s'], i['z'] - u * m.sin(q), i['r'], i['s'])
         elif i['m'] == 'Washer':
             q = m.radians(i['r'])
-            put('Drum', i['x'] - .27 * m.sin(q), i['y'] + .47, i['z'] - .27 * m.cos(q), i['r'])
+            put('Drum', i['x'] - .27 * m.sin(q), i['y'] + .59, i['z'] - .27 * m.cos(q), i['r'])
     # moduli del vicolo gia' in scena
     for i in (-1, 1):
         for j in range(-2, 3):

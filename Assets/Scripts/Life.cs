@@ -32,7 +32,7 @@ public class Life:MonoBehaviour {
     wheelSize=i.s;hub=new GameObject("Ruota").transform;hub.SetParent(transform,false);hub.SetPositionAndRotation(at+Vector3.up*14.2f*i.s,turn);city.Spawn("FerrisRim",hub,Vector3.zero,0,i.s);
     for(int k=0;k<12;k++)cabins[k]=city.Spawn("FerrisCabin",transform,Vector3.zero,i.r,i.s,tones[k%tones.Length]).transform;
    }else if(i.m=="LottoWheel"){var o=city.Spawn("LottoDrum",transform,at+Vector3.up*1.36f,i.r).transform;foreach(var w in o.GetComponentsInChildren<Transform>())w.gameObject.layer=1;urns.Add(o);
-   }else if(i.m=="Washer"){var d=new GameObject("Bucato").transform;d.SetParent(transform,false);d.SetPositionAndRotation(at+turn*new Vector3(0,.47f,-.27f),turn);var q=city.Spawn("Drum",d,Vector3.zero,0);foreach(var w in q.GetComponentsInChildren<Transform>())w.gameObject.layer=1;tubs.Add(new Tub{drum=d,at=at,seed=n++});}
+   }else if(i.m=="Washer"){var d=new GameObject("Bucato").transform;d.SetParent(transform,false);d.SetPositionAndRotation(at+turn*new Vector3(0,.59f,-.27f),turn);var q=city.Spawn("Drum",d,Vector3.zero,0);foreach(var w in q.GetComponentsInChildren<Transform>())w.gameObject.layer=1;tubs.Add(new Tub{drum=d,at=at,seed=n++});}
   }
  }
  /// <summary>Metà delle macchine lavora sempre quando la lavanderia è aperta; quella avviata dal giocatore gira per un po'.</summary>
