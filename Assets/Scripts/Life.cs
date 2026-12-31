@@ -22,6 +22,12 @@ public class Life:MonoBehaviour {
  // ---------------------------------------------------------------- ruota panoramica e lavatrici
  Transform hub;readonly Transform[] cabins=new Transform[12];float wheelSize=1,wheelTurn;const float Radius=11,Degrees=7.5f;
  public float Turn=>360/Degrees;public float WheelYaw=>hub?hub.eulerAngles.y:0;
+ /// <summary>Pale del mulino, col vento che cambia, e lanterna del faro: il fascio si accende di notte.</summary>
+ readonly List<Transform> sails=new List<Transform>();Transform lantern;GameObject ray;
+ void Winds(float dt){
+  float wind=16+7*Mathf.Sin(Time.time*.13f)+3*Mathf.Sin(Time.time*.41f);foreach(var s in sails)if(s)s.Rotate(0,0,wind*dt,Space.Self);
+  if(lantern){lantern.Rotate(0,24*dt,0,Space.Self);if(ray&&ray.activeSelf!=city.night)ray.SetActive(city.night);}
+ }
  class Tub {public Transform drum;public Vector3 at;public float left,speed;public int seed;}
  readonly List<Tub> tubs=new List<Tub>();
  void Machinery(){
@@ -31,6 +37,8 @@ public class Life:MonoBehaviour {
    if(i.m=="FerrisWheel"&&!hub){
     wheelSize=i.s;hub=new GameObject("Ruota").transform;hub.SetParent(transform,false);hub.SetPositionAndRotation(at+Vector3.up*14.2f*i.s,turn);city.Spawn("FerrisRim",hub,Vector3.zero,0,i.s);
     for(int k=0;k<12;k++)cabins[k]=city.Spawn("FerrisCabin",transform,Vector3.zero,i.r,i.s,tones[k%tones.Length]).transform;
+   }else if(i.m=="Windmill"){var o=new GameObject("Pale").transform;o.SetParent(transform,false);o.SetPositionAndRotation(at+turn*new Vector3(0,8.15f,-2.75f)*i.s,turn);city.Spawn("PaleMulino",o,Vector3.zero,0,i.s);sails.Add(o);
+   }else if(i.m=="Faro"){lantern=new GameObject("Lanterna").transform;lantern.SetParent(transform,false);lantern.position=at+Vector3.up*13.1f*i.s;city.Spawn("LampadaFaro",lantern,Vector3.zero,0,i.s);ray=city.Spawn("RaggioFaro",lantern,Vector3.zero,0,i.s);foreach(var r in ray.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
    }else if(i.m=="LottoWheel"){var o=city.Spawn("LottoDrum",transform,at+Vector3.up*1.36f,i.r).transform;foreach(var w in o.GetComponentsInChildren<Transform>())w.gameObject.layer=1;urns.Add(o);
    }else if(i.m=="Washer"){var d=new GameObject("Bucato").transform;d.SetParent(transform,false);d.SetPositionAndRotation(at+turn*new Vector3(0,.59f,-.27f),turn);var q=city.Spawn("Drum",d,Vector3.zero,0);foreach(var w in q.GetComponentsInChildren<Transform>())w.gameObject.layer=1;tubs.Add(new Tub{drum=d,at=at,seed=n++});}
   }
@@ -108,7 +116,7 @@ public class Life:MonoBehaviour {
    if(step.sqrMagnitude>.004f){p+=step.normalized*Mathf.Min(step.magnitude,.42f*dt);p.y=b.home.y;b.t.position=p;b.t.rotation=Quaternion.Slerp(b.t.rotation,Quaternion.LookRotation(step)*Quaternion.Euler(Mathf.Sin(Time.time*17+b.phase)*5,0,0),dt*8);}
    else{float peck=Mathf.Max(0,Mathf.Sin(Time.time*6+b.phase*3))*(Mathf.Sin(Time.time*.7f+b.phase)>0?34:0);b.t.rotation=Quaternion.Euler(peck,b.t.eulerAngles.y,0);if(b.wait<0){b.wait=R(1.5f,5);b.goal=b.home+new Vector3(R(-1.5f,1.5f),0,R(-1.1f,1.1f));}}
   }
-  for(int i=0;i<beams.Count;i++){bool on=city.night;if(beams[i].gameObject.activeSelf!=on)beams[i].gameObject.SetActive(on);if(on)beams[i].rotation=Quaternion.Euler(24+9*Mathf.Sin(Time.time*.31f+i*2),Time.time*(i==0?13:-16)+i*140,0);}
+  Winds(dt);for(int i=0;i<beams.Count;i++){bool on=city.night;if(beams[i].gameObject.activeSelf!=on)beams[i].gameObject.SetActive(on);if(on)beams[i].rotation=Quaternion.Euler(24+9*Mathf.Sin(Time.time*.31f+i*2),Time.time*(i==0?13:-16)+i*140,0);}
  }
 }
 }

@@ -35,10 +35,10 @@ public partial class Town {
    chart.Mini(26,Ui.H-190,160,Here,yaw,pins,TownAt(Here)>=0?TownNames[TownAt(Here)]:"Campagna",driving&&ride.model!="Skateboard"?64:46);
    if(driving){Ui.Text(Ui.W/2-140,Ui.H-112,Mathf.RoundToInt(Mathf.Abs(rideSpeed)*3.6f).ToString(),64,Ui.Ivory,true,TextAnchor.MiddleCenter,280);Ui.Text(Ui.W/2-140,Ui.H-42,"km/h",16,Ui.Soft,true,TextAnchor.MiddleCenter,280);if(Worn>0){Ui.Bar(Ui.W/2-60,Ui.H-14,120,5,1-Worn/100f,Worn>60?Ui.Loss:Worn>30?Ui.Amber:Ui.Mint);Ui.Text(Ui.W/2+72,Ui.H-26,Worn>=100?"rottame":Worn>60?"da riparare":"ammaccata",13,Ui.Soft,true);}if(sim.Day<3)Ui.Key(Ui.W-150,Ui.H-60,"E","Scendi");}
    else if(!phone.Open){
-    LifeHud();Screens.Belt(sim,belt,beltAge,sim.Day<2);
+    LifeHud();if(!ponging)Screens.Belt(sim,belt,beltAge,true);
     // i tasti si leggono i primi due giorni, poi si sanno
     if(sim.Day<3){if(sim.HasPhone)Ui.Key(Ui.W-150,Ui.H-92,"T","Telefono");Ui.Key(Ui.W-150,Ui.H-54,"M","Mappa");}
-    string prompt=street.NearTable?null:Prompt();if(prompt!=null)Screens.Prompt("E",prompt);var door=ClosedDoor();if(door!=null)Door(door,prompt==null);
+    string prompt=street.NearTable||ponging?null:Prompt();if(prompt!=null)Screens.Prompt("E",prompt);var door=ponging?null:ClosedDoor();if(door!=null)Door(door,prompt==null);
    }
   }
   Voices();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();

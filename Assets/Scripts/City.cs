@@ -81,7 +81,7 @@ public class City:MonoBehaviour {
  /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
  const int Wide=4;
  static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace"||m=="Faro"||m=="Mongolfiera";
- static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"CinemaStella","Insegne","BarcaSecca","Skatepark","Domino","Tram","Aereo","Giostra","Osservatorio","Labirinto","Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
+ static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"CinemaStella","Rotonda","BarcaSecca","Skatepark","Domino","Tram","Aereo","Osservatorio","Labirinto","Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
  public void Build(){
   plan=Layout.Read();pads=plan.pads;stairs=plan.stairs;
@@ -237,6 +237,12 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
  }
  /// <summary>Suolo più vicino alla quota data: distingue l'impalcato del ponte dalla passeggiata sottostante.</summary>
  public static float Near(Vector3 p){float g=Ground(p.x,p.z);return g-p.y>2.2f&&p.x>125&&p.x<140.3f&&Mathf.Abs(p.z-22)<6.2f?.14f:g;}
+ /// <summary>Superficie su cui rotola lo skateboard: rampe, gobbe, pedane. Dove non c'è niente sopra resta il suolo.</summary>
+ public static float Deck(Vector3 p,float floor,bool climbing){
+  if(!Physics.Raycast(p+Vector3.up*.75f,Vector3.down,out var hit,1.7f,1,QueryTriggerInteraction.Ignore)||hit.rigidbody||hit.collider is CharacterController||hit.collider is CapsuleCollider||hit.normal.y<.3f||hit.point.y<floor)return floor;
+  // un gradino si sale solo saltando; una rampa, che è una superficie continua, sempre
+  return hit.point.y-p.y>.35f&&!climbing&&!(hit.collider is MeshCollider)?floor:hit.point.y;
+ }
  /// <summary>Quota del suolo sotto un punto, marciapiede compreso.</summary>
  public static float Ground(float x,float z){
   if(Mathf.Abs(x)<5&&z>-25.5f&&z<17.5f)return Mathf.Abs(x)>3.34f&&Mathf.Abs(z)<12.5f?.14f:0;

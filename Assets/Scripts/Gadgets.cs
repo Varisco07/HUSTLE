@@ -48,7 +48,7 @@ public partial class Town {
   // le sedute hanno lo schienale verso +z; ai tavolini si prende la sedia più vicina
   var local=new Vector3(0,0,-.06f);float yaw=180;var me=Quaternion.Inverse(t.turn)*(player.transform.position-t.at);
   if(t.model=="CafeSet"){float s=me.x>0?1:-1;local=new Vector3(.74f*s,0,0);yaw=s>0?-90:90;}else if(t.model=="PizzaTable"){float s=me.z>0?1:-1;local=new Vector3(0,0,.98f*s);yaw=s>0?180:0;}
-  else if(t.model=="Sofa"||t.model=="sofa")local.x=Mathf.Clamp(me.x,-.45f,.45f);else if(t.model=="ParkBench"||t.model=="LaundryBench")local.x=Mathf.Clamp(me.x,-.5f,.5f);
+  else if(t.model=="Sofa"||t.model=="sofa")local.x=Mathf.Clamp(me.x,-.45f,.45f);else if(t.model=="FilaCinema")local.x=Mathf.Round(Mathf.Clamp(me.x,-1.24f,1.24f)/.62f)*.62f;else if(t.model=="ParkBench"||t.model=="LaundryBench")local.x=Mathf.Clamp(me.x,-.5f,.5f);
   var seat=t.at+t.turn*(local*t.size);Hold(()=>seat+Vector3.up*1.17f,t.turn.eulerAngles.y+yaw,0);perchSit=true;perchFeet=seat;Send("use sit");Tell("E o un passo per alzarti");
  }
  void Hold(System.Func<Vector3> eye,float yaw,float lasts){perch=eye;perchBase=yaw;perchYaw=0;perchPitch=4;perchAge=0;perchEnd=lasts;perchSit=false;player.busy=player.gazing=true;}

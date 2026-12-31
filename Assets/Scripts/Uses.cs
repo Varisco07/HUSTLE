@@ -9,7 +9,7 @@ public static class Uses {
  /// <summary>Modello → azione. Quelli con ! aprono una schermata del gioco.</summary>
  public static readonly Dictionary<string,string> Model=new Dictionary<string,string>{
   {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"Washer","wash"},{"GumStand","gum"},{"StallFruit","fruit"},{"StallCheese","bite"},{"StallFlower","posy"},{"StallBooks","rummage"},{"LottoWheel","draw"},{"Kiosk","gum"},{"Fountain","coin"},{"Pollaio","eggs"},{"Grigliata","grill"},{"PingPong","!pong"},{"Cannocchiale","!scope"},{"Mascherone","sip"},{"TrashCan","trash"},{"OldStuff","rummage"},{"Mailbox","post"},
-  {"ParkBench","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
+  {"ParkBench","sit"},{"FilaCinema","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
   {"SlotMachine","!slot"},{"BarberChair","!barber"},{"MirrorStand","!fashion"},{"ClothesRack","!fashion"},{"ShoeWall","!fashion"},{"DisplayTable","!fashion"},{"Mannequin","!fashion"},{"Shelf","!shop"},{"WallShelf","!shop"},{"Fridge","!shop"},{"MedShelf","!shop"},{"BreadShelf","!shop"},{"Showcase","!shop"},{"PhoneBox","!bus"}};
  /// <summary>Arredi comprati e montati nei propri locali.</summary>
  public static readonly Dictionary<string,string> Mount=new Dictionary<string,string>{{"bar","!till"},{"wheel","!till"},{"blackjack","!till"},{"baccarat","!till"},{"dice","!till"},{"roulette","!till"},{"poker","!till"},{"jukebox","juke"},{"sofa","sit"},{"slot","!till"}};

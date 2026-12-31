@@ -133,6 +133,9 @@ mat('FrameBrown', '5A3A2A', None, 1, .35); mat('FrameBlue', '35577A', None, 1, .
 mat('Glass', '24424F', None, 1, .93, .1); mat('Window', 'FFC97A', None, 1, .8, 0, .35)
 mat('Rock', 'A3968A', 'Rock', 7, .08); mat('RockWarm', 'BFA281', 'Rock', 7, .08); mat('RockDark', '6B6567', 'Rock', 6, .16)
 mat('Snow', 'F2F5FA', 'Plaster', 6, .3); mat('Alpine', '5F7449', 'Grass', 5, .05)
+# dal prato della citta' all'erba di montagna, un passo alla volta: il cambio non si vede piu' come una riga
+for i, (c, k) in enumerate((('779852', 2.4), ('719052', 2.8), ('6B884F', 3.4), ('657E4C', 4.1))):
+    mat(f'Prato{i}', c, 'Grass', k, .055)
 mat('CaveRock', '6A625C', 'Rock', 3, .5)
 mat('Bark', '5C4637', 'Wood', .7, .08)
 for i, c in enumerate(['5E8A3E', '7FA04A', '3F6E45', 'C28A3A']):

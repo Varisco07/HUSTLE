@@ -33,10 +33,10 @@ public static class Tale {
   "Quella notte al Royal non ho perso. Ho pagato, che è diverso. Ho comprato il tempo che ti serviva. Il resto te lo racconto davanti a un cono. Pistacchio, grazie."};
  /// <summary>I luoghi da scoprire: ce n'è uno solo di ognuno, e nessuno è segnato finché non ci si arriva.</summary>
  public static readonly Dictionary<string,(string name,string line)> Finds=new Dictionary<string,(string,string)>{
-  {"CinemaStella",("Cinema Stella","In cartellone dal 1971: «Lo zio che visse due volte».")},{"Insegne",("Cimitero delle insegne","Qui finiscono i casinò che hanno smesso di vincere.")},{"Bocciofila",("La bocciofila","Si gioca a soldi, ma nessuno lo ammette.")},
+  {"CinemaStella",("Cinema Stella","In cartellone dal 1971: «Lo zio che visse due volte».")},{"Rotonda",("La Rotonda","L'orchestra è in pausa dal 1974. Il jukebox no.")},{"Bocciofila",("La bocciofila","Si gioca a soldi, ma nessuno lo ammette.")},
   {"Serra",("La serra di Ada","I pomodori vengono benissimo. Il resto è meglio non chiedere.")},{"BarcaSecca",("La Rosa in secca","Il peschereccio dello zio. L'ha perso a carte, ma non l'hanno mai spostato.")},{"Skatepark",("Lo skatepark","«Salta o spostati». Un consiglio valido anche altrove.")},
   {"Mongolfiera",("La mongolfiera","Costa meno di un taxi e arriva dove vuole lei.")},{"Domino",("Il cerchio del domino","Pietre alte tre metri. L'ultima è caduta, la partita no.")},{"Tram",("Tram 5","Il capolinea è diventato un bar. Il caffè passa ogni dieci minuti.")},
-  {"Aereo",("L'aereo nel prato","Il pilota sta bene. È sceso, ha chiesto un panino e non è più tornato.")},{"Giostra",("La giostra ferma","L'ultima canzone non è mai finita.")},{"Osservatorio",("L'osservatorio","Da qui si contano le stelle. E chi entra al Royal.")},
+  {"Aereo",("L'aereo nel prato","Il pilota sta bene. È sceso, ha chiesto un panino e non è più tornato.")},{"Osservatorio",("L'osservatorio","Da qui si contano le stelle. E chi entra al Royal.")},
   {"Labirinto",("Il labirinto","Tre clienti dello zio sono ancora dentro, pare.")},{"Faro",("Il faro","Fa luce sul porto e, volendo, sugli affari.")}};
  public static readonly Mission[] Missions={
   M(Rosa,"Dal fondo","Raccogli 5 lattine o sigarette in giro","",15,5,s=>s.Done("can"),"Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più."),

@@ -715,8 +715,8 @@ def species(P):
 
 
 # (modello, x, z, rotazione, scala, raggio di scoperta): un esemplare solo per ognuno
-WONDERS = (('CinemaStella', 230.5, -14, 90, 1, 10), ('Insegne', 212, -13, 180, 1, 8), ('Bocciofila', -20, -4, 90, 1, 8), ('Serra', 20, -4, 0, 1, 8), ('BarcaSecca', 250, -48, 78, 1, 12), ('Skatepark', 274, -47, 0, 1, 13),
-           ('Mongolfiera', 280, 24, 0, 1, 12), ('Domino', 280, 74, 0, 1, 10), ('Tram', 57, 82, 90, 1, 11), ('Aereo', -53, 89, 35, 1, 12), ('Giostra', -57, -46, 0, 1, 10), ('Osservatorio', 46, 98, 0, 1, 10), ('Labirinto', 152, 102, 0, .82, 13), ('Faro', 50, -52, 200, 1, 12))
+WONDERS = (('CinemaStella', 230.4, -14.2, 90, 1, 12), ('Rotonda', 211.6, -11.6, 0, 1, 9), ('Bocciofila', -20, -4, 90, 1, 8), ('Serra', 20, -4, 0, 1, 8), ('BarcaSecca', 250, -48, 78, 1, 12), ('Skatepark', 273.6, -46.4, 0, 1, 13),
+           ('Mongolfiera', 280, 24, 0, 1, 12), ('Domino', 280, 74, 0, 1, 10), ('Tram', 57, 82, 90, 1, 11), ('Aereo', -53, 89, 35, 1, 12), ('Osservatorio', 46, 98, 0, 1, 10), ('Labirinto', 152, 102, 0, .82, 13), ('Faro', 50, -52, 200, 1, 12))
 
 
 def wonders(P):
@@ -737,9 +737,19 @@ def wonders(P):
         bad = [i['m'] for i in P.items if i['m'].startswith('House') and g.distance(Point(i['x'], i['z'])) < 3]
         cut = sum(1 for a, b in P.edges if LineString([(P.nodes[a]['x'], P.nodes[a]['z']), (P.nodes[b]['x'], P.nodes[b]['z'] + .01)]).intersects(g))
         h = [base(a, b) for a, b in list(g.exterior.coords)[:4]]
-        P.zones.append(g); P.put(n, x, z, yaw, s=s); P.finds.append(dict(id=n, x=x, y=round(base(x, z) + WALK, 2), z=z, reach=reach + 0.))
+        P.zones.append(g); P.put(n, x, z, yaw, s=s)
+        W = Local(P, x, z, yaw, n.lower())
+        if n == 'CinemaStella':   # poltroncine vere: ci si siede
+            for v, up in ((3.5, 0), (2.4, 0), (.7, .18), (-.4, .18), (-2.2, .36), (-3.3, .36), (-5.0, .54)):
+                for u in (-2.95, 2.95):
+                    a, b = W.w(u, v); P.put('FilaCinema', a, b, yaw + 180, y=WALK + up)
+        elif n == 'Rotonda':
+            a, b = W.w(-2.5, 1.9); P.put('Jukebox', a, b, yaw + 40, y=WALK + .54)
+            for u in (-6.5, 6.5):
+                a, b = W.w(u, 0); P.put('ParkBench', a, b, yaw + (90 if u > 0 else -90))
+        P.finds.append(dict(id=n, x=x, y=round(base(x, z) + WALK, 2), z=z, reach=reach + 0.))
         print('LUOGO', n, 'tolti', len(gone), 'case', bad, 'sentieri tagliati', cut, 'dislivello', round(max(h) - min(h), 2), 'sull acqua' if terrain.WATER.intersects(g) else '', 'su strada' if terrain.unary_union([terrain.borgo_roads, terrain.riva_roads]).intersects(g) else '')
-    for x, y, z, c, w in ((230.5, 4, -14, 'FFC27A', 16), (212, 2.2, -13, 'FF9AC4', 14), (57, 7, 79, 'FFC27A', 14), (-57, 3, -46, 'FFC27A', 13), (152, 8, 102, 'FFE2AE', 9), (280, 8, 74, 'FFE2AE', 9), (274, 4, -47, 'BFE0FF', 14), (50, 13, -52, 'FFE2AE', 26)):
+    for x, y, z, c, w in ((230.5, 4, -14, 'FFC27A', 16), (211.6, 4.6, -11.6, 'FFC27A', 18), (57, 7, 79, 'FFC27A', 14), (152, 8, 102, 'FFE2AE', 9), (280, 8, 74, 'FFE2AE', 9), (274, 4, -47, 'BFE0FF', 14), (50, 13, -52, 'FFE2AE', 26)):
         P.lights.append(dict(x=x, y=y, z=z, range=17, power=w, color=c, night=1))
 
 
@@ -786,8 +796,9 @@ def corners(P):
 
 # I bordi della citta': poche zone, ognuna con un senso, e verde in mezzo. (nome, [(pezzo, x, z, verso)]); verso puo' essere un punto da guardare
 YARDS = (
-    ('giardinetti, accanto alla giostra', [('Altalena', -59.2, -32.5, 90), ('ParkBench', -57, -39.2, (-57, -46)), ('ParkBench', -51.8, -42.8, (-57, -46)), ('ParkBench', -55.4, -27.6, (-59, -32)), ('Lamp1', -54.4, -37.4, 0)]),
-    ('orti del Borgo, in fila dietro le case', [('Orto', -45.4, -48.6, 0), ('Orto', -39.6, -48.8, 0), ('Baracca', -34.8, -49.9, 0), ('Legnaia', -30.8, -50.4, 0), ('Pollaio', -26.4, -49.9, 0), ('Orto', -19.8, -49.4, 0)]),
+    ('campi del Borgo, uno diverso dall\'altro', [('OrtoGirasoli', -60.4, -48.4, 0), ('OrtoZucche', -54.6, -48.4, 0), ('OrtoFagioli', -60.4, -43.4, 0), ('Pollaio', -54.4, -43.2, 0)]),
+    ('giardinetti, accanto ai campi', [('Altalena', -59.2, -32.5, 90), ('ParkBench', -57, -38.4, (-57, -46)), ('ParkBench', -55.4, -27.6, (-59, -32)), ('Lamp1', -54.4, -37.4, 0)]),
+    ('orti del Borgo, in fila dietro le case', [('OrtoFagioli', -45.4, -48.6, 0), ('Orto', -39.6, -48.8, 0), ('Baracca', -34.8, -49.9, 0), ('Legnaia', -30.8, -50.4, 0), ('OrtoZucche', -19.2, -49.4, 0)]),
     ('prato del faro', [('ParkBench', 43.6, -48.6, (50, -52)), ('ParkBench', 50.4, -45.6, (50, -52)), ('Lamp1', 46, -46.2, 0)]),
     ('merenda sul lago', [('Pergola', 60.6, -16.2, 90), ('Grigliata', 62.4, -22.4, 180), ('ParkBench', 66.4, -10.6, (74, -10)), ('ParkBench', 65.6, 2.4, (74, 2)), ('Lamp1', 65.8, -4.4, 0)]),
     ('campo sportivo', [('Campetto', -30.6, 97.4, 0), ('PingPong', -41.4, 98.2, 0), ('ParkBench', -36.8, 95.4, (-30, 97)), ('ParkBench', -36.8, 99.6, (-41, 98)), ('Lamp1', -36.6, 92.6, 0)]),
@@ -796,7 +807,7 @@ YARDS = (
     ('stenditoi dietro le case di Riva', [('Stendino', 217, 90.4, 0), ('Stendino', 223.4, 90.4, 0), ('Stendino', 229.8, 90.4, 0), ('ParkBench', 235.8, 90, (229, 90))]),
     ('giochi di Riva', [('Altalena', 258.6, 95.4, 0), ('PingPong', 267.6, 95.2, 0), ('ParkBench', 252.8, 95.2, (258, 95)), ('ParkBench', 263.6, 90.6, (263, 96)), ('Lamp1', 255.4, 90.6, 0)]),
     ('prato della mongolfiera', [('ParkBench', 273.4, 27.6, (280, 24)), ('ParkBench', 274.8, 18.4, (280, 24))]),
-    ('orti di Riva', [('Baracca', 209.4, -49, 0), ('Orto', 214.8, -48.8, 0), ('Orto', 220.6, -48.8, 0), ('Arnie', 226, -49, 0)]),
+    ('orti di Riva', [('Baracca', 209.4, -49, 0), ('OrtoGirasoli', 214.8, -48.8, 0), ('OrtoZucche', 220.6, -48.8, 0), ('Arnie', 226, -49, 0)]),
 )
 # dove il monte comincia davvero: oltre, tutto finirebbe dentro la roccia
 FOOT_ = dict(south=-51.8, north=102.8, west=-65.0)
@@ -808,7 +819,7 @@ def backs(P):
     from shapely.geometry import box as rect_
     from shapely.strtree import STRtree
     size = {n: (max(abs(a) + sx / 2 for a, b, c, sx, sy, sz, r in P.models[n]), max(abs(c) + sz / 2 for a, b, c, sx, sy, sz, r in P.models[n])) for n in {q[0] for _, row in YARDS for q in row} if P.models.get(n)}
-    size.update(Altalena=(3.7, 2.1), Campetto=(4.2, 3.4), PingPong=(2.0, 3.4), Orto=(2.5, 2.0), Pergola=(2.5, 1.9), Grigliata=(2.4, 1.6), Stendino=(2.7, 1.1), ParkBench=(1.0, .5), Lamp1=(.3, .3), Pollaio=(2.3, 1.6), Baracca=(1.8, 1.6), Arnie=(1.6, 1.0), Legnaia=(1.7, .8))
+    size.update(Altalena=(3.7, 2.1), Campetto=(4.2, 3.4), PingPong=(2.0, 3.4), Orto=(2.5, 1.95), OrtoZucche=(2.45, 1.95), OrtoGirasoli=(2.45, 1.95), OrtoFagioli=(2.4, 1.85), Pergola=(2.5, 1.9), Grigliata=(2.4, 1.6), Stendino=(2.7, 1.1), ParkBench=(1.0, .5), Lamp1=(.3, .3), Pollaio=(2.8, 1.9), Baracca=(1.8, 1.6), Arnie=(1.6, 1.0), Legnaia=(1.7, .8))
     busy = [translate(rotate(rect_(-s['sx'] / 2, -s['sz'] / 2, s['sx'] / 2, s['sz'] / 2), -s['r'], origin=(0, 0)), s['x'], s['z']).buffer(.35) for s in P.solids if s['sx'] < 60 and s['sz'] < 60 and s['sy'] > .3]
     busy += [LineString([(P.nodes[a]['x'], P.nodes[a]['z']), (P.nodes[b]['x'] + .01, P.nodes[b]['z'])]).buffer(.9) for a, b in P.edges]
     busy += [LineString([(q['x'], q['z']) for q in r_['p']]).buffer(1.0) for r_ in P.rears] + [Point(q['x'], q['z']).buffer(1.6) for q in P.items if q['m'].startswith(('Tree', 'Pine', 'Cyp'))]
@@ -1143,16 +1154,17 @@ def towns(P, house, shop):
     P.quay = False
     for x, z, k in PIERS:
         for i in range(2):
-            P.put('Pier', x + k * i * 10, z, 90 if k > 0 else -90, WALK - .1, up=0)
+            P.put('Pier', x + k * i * 10, z, 90 if k > 0 else -90, WALK + (terrain.shore_y(x, z) if x < 90 else 0), up=0)
+        P.put('PierHead', x, z, 90 if k > 0 else -90, WALK, up=0)
         P.owner.append(-1); P.solids.append(dict(x=x + k * 20.2, y=1, z=z, sx=.4, sy=2.6, sz=3.4, r=0))
-    for n, x, z, q, s in (('FishingBoat', 85, -1.6, 90, 1), ('FishingBoat', 87, -8.6, -88, 1), ('FishingBoat', 100.4, 33.6, 0, 1), ('Yacht', 117, 12.4, 88, 1), ('Yacht', 94, -33, 200, 1), ('FishingBoat', 77, 11, 4, .8), ('NoteBuoy', 100, -36, 0, 1), ('NoteBuoy', 96, 14, 0, 1)):
+    for n, x, z, q, s in (('FishingBoat', 85, -1.6, 90, 1), ('FishingBoat', 87, -8.6, -88, 1), ('FishingBoat', 100.4, 33.6, 0, 1), ('Yacht', 117, 12.4, 88, 1), ('Yacht', 86, -36, 200, 1), ('FishingBoat', 77, 11, 4, .8), ('NoteBuoy', 95, -19, 0, 1), ('NoteBuoy', 96, 14, 0, 1)):
         P.put(n, x, z, q, -1.5 if n == 'NoteBuoy' else -1.35, s, up=0)
     for x, z, k in PIERS:
         for s in (-1, 1):
             P.owner.append(-1); P.solids.append(dict(x=x + k * 1, y=1, z=z + s * 2.05, sx=2.4, sy=2.6, sz=1.0, r=0))
     # ------------------------------------------------ molo: magazzino in punta, gru e casse
     L = Local(P, 108.4, -18.2, 238, 'molo')
-    P.put('Crane', 124.4, -28.6, 60)
+    P.put('Crane', 124.8, -33.4, 60)
     # ------------------------------------------------ collina: ville, mulino, belvedere
     for n, x, z, yy, rad, tint in (('House12', 0, 0, 0, 0, ''),):
         pass

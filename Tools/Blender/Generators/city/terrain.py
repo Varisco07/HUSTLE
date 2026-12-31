@@ -15,6 +15,7 @@ SIDE = 3.4                       # larghezza del marciapiede
 QUAY = 140.3                     # fra banchina bassa e strada alta
 EAST = 286                       # dove comincia la collina
 FALL = 90                        # ascissa della cascata
+EDGE_S = -53                     # dove comincia il monte a sud
 TERRACE, STEP = -5.0, 47.2       # muri fra parte alta e bassa: Riva, Borgo
 N = dict(A=(-44, -30), B=(44, -30), C=(44, 22), D=(0, 22), E=(-44, 22), F=(0, 66), G=(54, 66),
          H=(148, 22), T=(148, 66), K=(215, 29), R=(211, 66), L=(262, 18))
@@ -98,7 +99,7 @@ def smooth(pts, k=5):
     return out + [tuple(P[-1])]
 
 
-MOLE = Polygon([(128, -36.5), (103, -21.5), (109.8, -10.2), (131, -23)])
+MOLE = Polygon([(122.6, -45.4), (97.6, -30.4), (109.8, -10.2), (131, -23)])   # largo quanto basta a reggere tutto il magazzino
 WATER = Polygon(smooth(SHORE_W) + smooth(SHORE_E)).buffer(0).difference(MOLE)
 WATER = max(parts(WATER), key=lambda g: g.area)
 # lotti: poligono, tipo (0 piano, 1 segue la strada, 2 scala), quota
@@ -231,6 +232,24 @@ GREEN += RIVA_GREEN + GARDEN
 # vialetti e piazzole posati sopra il prato: li' non cresce niente
 PAVED = unary_union([box(-23.2, 47.8, -20.8, 58), box(-31, 51.8, -8.2, 54.2), Point(-22, 53).buffer(5, 12), box(-12.8, 47.4, -9.2, 54), box(-18, 71, 18, 80)] + PLAZA + [g[0].buffer(.6) for g in STAIRS.values()])
 green = unary_union(GREEN + [box(EAST, -60, 358, 120)])
+
+
+SPUR = (74.3, 127.6)            # lati dello sperone della galleria
+
+
+def spur(x, z):
+    """Cresta dello sperone: la stessa funzione disegna la roccia sopra la galleria e il monte in cui si innesta."""
+    from mathutils import noise
+    d = max(0, min(x - SPUR[0], SPUR[1] - x, z - 47.4)); k = min(1, d / 9)
+    lip = 14.4 + 1.5 * noise.noise(Vector((x * .11, min(z, 118) * .13, 9)))
+    return max(pipe(x) + 11.6, lip) + (6 + 7 * noise.noise(Vector((x * .07, z * .07, 4)))) * k ** .7 + max(0, z - 74) * .42 * k
+
+
+def meadow_mat(t, x, z):
+    """Erba a sfumare: t = 0 prato di citta', 1 erba di montagna. Il confine fra una tinta e l'altra e' mosso."""
+    from mathutils import noise
+    t += .3 * noise.noise(Vector((x * .16, z * .16, 6))) + .16 * noise.noise(Vector((x * .55, z * .55, 2)))
+    return 'Grass' if t < .1 else 'Alpine' if t >= .9 else f'Prato{min(3, int((t - .1) * 5))}'
 
 
 # --------------------------------------------------------------- mesh
@@ -595,20 +614,34 @@ def country():
     piers(M)
     paint(M, ('HT', 'HK', 'KL', 'KR', 'TR', 'RL', 'HS', 'SL', 'GT', 'CH'), lambda x, z: x < 128 or x < QUAY and z < 47)
     # collina
-    xs, zs = np.arange(EAST, 352.1, 2.2), np.arange(-60, 112.1, 2.2)
+    xs, zs = np.arange(EAST, 352.1, 1.5), np.arange(-60, 112.1, 1.5)
     H = {(i, j): hill(x, z) for i, x in enumerate(xs) for j, z in enumerate(zs)}
     M.skin = True
     v = [(x, H[i, j], z) for j, z in enumerate(zs) for i, x in enumerate(xs)]
     n = len(xs)
-    M.add(v, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(zs) - 1) for i in range(n - 1)], 'Alpine', True, orient=False)
+    first = len(M.mat); M.add(v, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(zs) - 1) for i in range(n - 1)], 'Alpine', True, orient=False)
+    for j in range(len(zs) - 1):
+        for i in range(n - 1):
+            M.mat[first + j * (n - 1) + i] = M.slot(meadow_mat((xs[i] - EAST) / 30, xs[i], zs[j]))
+
+    def turf(x, z):
+        """Quota della collina disegnata, non di quella teorica: il sentiero ci si appoggia senza affondare."""
+        i, j = min(n - 2, max(0, int((x - EAST) / 1.5))), min(len(zs) - 2, max(0, int((z + 60) / 1.5))); u, w = (x - xs[i]) / 1.5, (z - zs[j]) / 1.5
+        a, b, c, d = H[i, j], H[i + 1, j], H[i + 1, j + 1], H[i, j + 1]
+        return max(a + (b - a) * u + (c - b) * w if u > w else a + (c - d) * u + (d - a) * w, a + (b - a) * u + (d - a) * w if u + w < 1 else c + (d - c) * (1 - u) + (b - c) * (1 - w))
     for path, w, mt in ((LANE, 2.1, 'Path'), (FOOT, .8, 'Path')):
         L = LineString(path)
         g = []
-        for k in range(int(L.length / 1.1) + 1):
-            p, q = L.interpolate(max(0, k * 1.1 - .4)), L.interpolate(k * 1.1 + .4)
+        # passo fitto, bordi che entrano nel prato: ne' buchi ne' gradini, anche dove la strada attraversa il marciapiede
+        flat_ = lambda x, z: base(x, z) + (WALK if padded(x, z) else 0) + (.024 if padded(x, z) else 0)
+        for k in range(int(L.length / .6) + 1):
+            p, q = L.interpolate(max(0, k * .6 - .9)), L.interpolate(min(L.length, k * .6 + .9))
             u = np.array((q.x - p.x, q.y - p.y)); u /= np.linalg.norm(u) or 1
-            c = L.interpolate(k * 1.1)
-            g.append([(c.x - u[1] * w * s, (hill(c.x - u[1] * w * s, c.y + u[0] * w * s) + (.05 if abs(s) < 1 else -.02) if c.x - u[1] * w * s > EAST else slope(c.y + u[0] * w * s) + WALK + (.03 if abs(s) < 1 else .004)), c.y + u[0] * w * s) for s in (1, .8, .3, -.3, -.8, -1)])
+            c = L.interpolate(k * .6); wob = 1 + .07 * m.sin(k * .37) + .05 * m.sin(k * .9 + 2); row = []
+            for s in (1.12, .98, .7, .35, 0, -.35, -.7, -.98, -1.12):
+                x, z = c.x - u[1] * w * s * wob, c.y + u[0] * w * s * wob
+                row.append((x, (turf(x, z) if x > EAST else max(flat_(x, z), slope(z) + WALK + .024 if x > EAST - 2.5 else -9)) + (.06 if abs(s) < .8 else .045 if abs(s) < 1 else -.05), z))
+            g.append(row)
         M.sheet(g, mt, True)
     M.skin = False
     return M
