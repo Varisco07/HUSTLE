@@ -107,7 +107,7 @@ public class SimTest {
   var old=Rich(100);string had=System.Text.RegularExpressions.Regex.Replace(old.Save(),";purse=[^;]*",";cash=100;bag=coffee,2").Replace(";ed=17",";ed=16");int k=had.IndexOf(";own=")+5;had=had.Substring(0,k)+"cart|phone|skate"+had.Substring(k);var t=new Sim(1);Assert.True(t.Load(had),had.Substring(0,200));Assert.AreEqual(600,t.Cash);Assert.False(t.Has("cart"));Assert.True(t.HasPhone);Assert.AreEqual(2,t.Held("coffee"));var u=new Sim(1);Assert.True(u.Load(t.Save()));Assert.AreEqual(600,u.Cash);Assert.AreEqual(t.Save(),u.Save());
   Assert.AreEqual("Chi gira, trova",Tale.Missions[Tale.CartStep].Title);
  }
- [Test] public void PlacesAreFoundOnce(){var s=Rich(10);foreach(var f in Tale.Finds.Keys){int c=s.Cash;Assert.True(s.Execute("find "+f));Assert.AreEqual(c+15,s.Cash);Assert.False(s.Execute("find "+f));}Assert.False(s.Execute("find Luna"));Assert.AreEqual(14,s.Done("find"));}
+ [Test] public void PlacesAreFoundOnce(){var s=Rich(10);foreach(var f in Tale.Finds.Keys){int c=s.Cash;Assert.True(s.Execute("find "+f));Assert.AreEqual(c+15,s.Cash);Assert.False(s.Execute("find "+f));}Assert.False(s.Execute("find Luna"));Assert.AreEqual(13,s.Done("find"));}
 
  [Test] public void ThreeCupsStayCheap(){
   // cliente e curiosi stanno sotto lo stesso tetto: si vince ciò che c'è sul tavolo, né più né meno

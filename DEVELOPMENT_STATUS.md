@@ -1,3 +1,14 @@
+# HUSTLE 0.28 | Mappa aggiustata, cinema, skatepark
+- Cinema Stella | Arena vera: facciata, botteghino, cabina di proiezione, gradoni, 70 poltroncine in cui ci si siede (FilaCinema), palco e schermo. Al posto del cimitero delle insegne: La Rotonda, con jukebox usabile.
+- Skatepark | Rampe curve la cui superficie e' la collisione (hulls in Layout.json, City.Deck). Town.Drive: in discesa la tavola accelera, in salita rallenta, in cima alla rampa si stacca.
+- Terreno | terrain.spur: lo sperone della galleria continua nel monte. STREAM: il torrente scende dalle nevi. Il piede del monte entra in mare. meadow_mat: erba sfumata, stessa funzione su collina e pendii. Sentiero posato sulla collina disegnata (turf).
+- Molo | MOLE allargato: il magazzino (rifatto) poggia tutto. PierHead collega i pontili alla banchina.
+- Faro e mulino | Portone in pietra con scalini, ingombri tondi (disc). Pale e lanterna girano: Life.Winds.
+- Campagna | Quattro coltivazioni diverse, pollaio nuovo. Tolta la giostra coi cavalli.
+- Schermo | La barra oggetti resta sempre (Screens.Belt). Durante il ping pong niente scritta "Gioca".
+- Ingombri | ingombri.py confronta sagoma e collisione di ogni oggetto: corretti ruota panoramica (muro invisibile di 22 metri), tiro a segno, barca, aereo, osservatorio, bar.
+- **Da provare in Unity:** skate sulle rampe, sedersi al cinema, porta del faro, lanterna di notte.
+
 # HUSTLE 0.27 | Oggetti con una marca
 - Metodo | L'autore approva un disegno e la tavola piatta delle etichette; negozi.py ricostruisce l'oggetto, etichette.py mette le tavole in una texture sola (Tex/Etichette) e ritaglia ogni grafica sul suo bordo.
 - Rifatti | Distributore, frigo, bancone con bottigliera, scaffale a due facce, mensole a muro, lavatrice (il bucato gira ancora: Drum a .59 da terra), distributore di palline.

@@ -17,81 +17,6 @@ def bulbs(M, a, b, n, sag=.5, r=.055):
 
 
 @prop
-def CinemaStella():
-    """Cinema all'aperto: schermo, platea di sedie spaiate, cabina di proiezione e tende."""
-    M = Mesh('CinemaStella')
-    for s in (-1, 1):
-        M.cyl((s * 5.2, 0, 6.2), (s * 5.2, 7.2, 6.2), .16, 'Iron', n=12); M.tube([(s * 5.2, 5.6, 6.2), (s * 5.2, 0, 7.6)], .07, 'Iron', 8)
-        M.loft([[(s * (5.35 + .16 * m.sin(k * 2.1)) + s * .5 * u, y, 5.95 + .13 * m.cos(k * 2.6)) for k, u in [(j, j / 9) for j in range(10)]] for y in (.3, 2, 4, 6.4)], 'FabricRed', True, caps=False)
-        M.loft([[(s * (5.35 + .16 * m.sin(k * 2.1)) + s * .5 * u, y, 5.95 + .13 * m.cos(k * 2.6)) for k, u in [(j, j / 9) for j in range(9, -1, -1)]] for y in (.3, 2, 4, 6.4)], 'FabricRed', True, caps=False)
-        M.solid((s * 5.3, 2, 6.2), (.8, 4, .8))
-    M.box((0, 4.3, 6.2), (10.2, 5.2, .18), 'WoodDark', .05); M.box((0, 4.3, 6.09), (9.6, 4.6, .05), 'Cream')
-    # fotogramma: luna, citta' e un signore col cappello
-    M.prism([(-4.7, 2.1), (4.7, 2.1), (4.7, 6.5), (-4.7, 6.5)], 6.03, 6.06, 'FabricDark', 'z'); M.ball((2.4, 5.4, 6.03), (.75, .75, .03), 'Bulb', 24, 8)
-    r = random.Random(5); x = -4.6
-    while x < 4.4:
-        w, h = r.uniform(.5, .95), r.uniform(.6, 1.9); M.box((x + w / 2, 2.1 + h / 2, 6.0), (w, h, .03), 'StoneDark'); x += w
-    M.ball((-1.7, 4.0, 5.98), (.5, .62, .03), 'Cream', 18, 8); M.box((-1.7, 4.5, 5.965), (1.5, .1, .03), 'Black'); M.box((-1.7, 4.83, 5.965), (.86, .62, .03), 'Black'); M.prism([(-2.7, 2.1), (-.7, 2.1), (-1.05, 3.5), (-2.35, 3.5)], 5.95, 5.985, 'Black', 'z')
-    M.text('LO ZIO CHE VISSE DUE VOLTE', (0, 2.35, 5.93), .34, 'NeonGold', .015)
-    M.box((0, 7.35, 6.1), (6.6, .95, .3), 'Red', .08); M.text('CINEMA STELLA', (0, 7.35, 5.93), .62, 'NeonGold', .05)
-    for i in range(16):
-        M.ball((-3.15 + i * .42, 7.92, 5.98), .07, 'Bulb', 8, 6)
-    # platea
-    tone = ('Red', 'Teal', 'Orange', 'Wood', 'Cream', 'Green')
-    for row in range(4):
-        for i in range(9):
-            if i == 4 or r.random() < .12:
-                continue
-            px, pz = (i - 4) * .82, 1.4 - row * 1.35; t = r.choice(tone)
-            with M.at(px + r.uniform(-.06, .06), 0, pz + r.uniform(-.06, .06), r.uniform(-9, 9)):
-                M.box((0, .45, 0), (.44, .05, .42), t, .02); M.box((0, .78, -.2), (.44, .42, .04), t, .02)
-                for a in (-.19, .19):
-                    M.cyl((a, 0, .18), (a, .44, .16), .016, 'Iron', n=6); M.cyl((a, 0, -.22), (a, .98, -.2), .016, 'Iron', n=6)
-    for row in range(4):
-        for s in (-1, 1):
-            M.solid((s * 2.05, .5, 1.4 - row * 1.35), (3.2, 1, .5))
-    # cabina e proiettore, col fascio di luce
-    M.box((0, 1.3, -5.6), (2.6, 2.6, 1.8), 'BrickPale', .04); M.box((0, 2.68, -5.6), (3, .16, 2.2), 'RoofTile', .04); M.box((0, 1.95, -4.68), (.7, .5, .06), 'Black'); M.cyl((0, 1.95, -4.72), (0, 1.95, -4.42), .13, 'Steel', n=18); M.ball((0, 1.95, -4.42), (.1, .1, .03), 'HeadLamp', 14, 8)
-    M.box((.8, .95, -6.53), (.8, 1.9, .06), 'WoodDark'); M.text('BIGLIETTI', (-.55, 2.1, -6.52), .2, 'Red', .02); M.solid((0, 1.3, -5.6), (2.6, 2.6, 1.8))
-    for s in (-1, 1):
-        bulbs(M, (s * 5.2, 7.1, 6.2), (s * 4.6, 3.2, -5.4), 16, .8); M.cyl((s * 4.6, 0, -5.4), (s * 4.6, 3.3, -5.4), .06, 'WoodDark', n=8); M.solid((s * 4.6, 1.5, -5.4), (.2, 3, .2))
-    return M
-
-
-@prop
-def Insegne():
-    """Il cimitero delle insegne: neon di casino' chiusi, appoggiati gli uni agli altri."""
-    M = Mesh('Insegne')
-    with M.at(-2.6, 0, 1.2, 14):
-        M.box((0, 1.5, 0), (4.4, 2.6, .3), 'Black', .1, tilt=(0, 6)); M.text('FORTUNA', (0, 1.75, -.2), .8, 'NeonPink', .06); M.text('CHIUSO DAL 1974', (0, .9, -.2), .26, 'Cream', .03)
-        for i in range(12):
-            M.ball((-2 + i * .364, 2.75, -.12), .07, 'Bulb' if i % 3 else 'Black', 8, 6)
-        M.solid((0, 1.4, 0), (4.4, 2.8, .7))
-    with M.at(2.4, 0, 1.7, -20):   # freccia
-        M.prism([(-1.7, .7), (.5, .7), (.5, .1), (2.1, 1.3), (.5, 2.5), (.5, 1.9), (-1.7, 1.9)], -.15, .15, 'Red', 'z'); M.text('QUI SI VINCE', (-.55, 1.3, -.18), .34, 'NeonGold', .04)
-        for a, b in (((-1.6, .78), (.45, .78)), ((-1.6, 1.82), (.45, 1.82))):
-            for i in range(9):
-                M.ball((a[0] + (b[0] - a[0]) * i / 8, a[1], -.17), .05, 'Bulb', 7, 5)
-        M.solid((0, 1.2, 0), (3.8, 2.4, .5))
-    with M.at(.2, 0, -.9, 32):     # sette rosso caduto
-        M.prism([(-.9, 2.3), (.9, 2.3), (.9, 1.85), (.05, 0), (-.5, 0), (.3, 1.8), (-.9, 1.8)], -.18, .18, 'Red', 'z'); M.tube([(-.8, 2.2, -.2), (.8, 2.2, -.2), (.8, 1.9, -.2), (-.02, .12, -.2)], .04, 'NeonGold', 6); M.solid((0, 1.1, 0), (1.8, 2.2, .5))
-    with M.at(-3.4, 0, -1.7, -25):  # bicchiere da cocktail
-        M.lathe((0, 0, 0), [(.55, 0), (.5, .1), (.07, .2), (.06, 1.1), (.9, 2.2), (.86, 2.22), (.03, 1.2)], 'Teal', 26); M.tube(ring_(.9, 2.22, 30), .04, 'NeonCyan', 6); M.ball((.3, 2.25, 0), .2, 'Green', 14, 10); M.tube([(-.6, 1.8, 0), (.75, 2.75, 0)], .025, 'Gold', 6); M.solid((0, 1.1, 0), (1.2, 2.2, 1.2))
-    with M.at(3.9, 0, -1.2, 40):    # lettere sparse
-        for i, (c, q, t) in enumerate((('R', 'NeonGold', 0), ('O', 'NeonPink', 12), ('Y', 'Cream', -8))):
-            with M.at(i * .9 - .9, .55, i * .25, t):
-                M.box((0, 0, .06), (.8, 1.05, .12), 'Black', .04); M.text(c, (0, 0, -.03), .85, q, .05)
-        M.solid((0, .6, .2), (2.7, 1.2, .7))
-    r = random.Random(8)
-    for i in range(16):
-        a, q = r.uniform(0, TAU), r.uniform(1.4, 4.6); M.ball((q * m.cos(a), .06, q * .55 * m.sin(a) - .3), .06, r.choice(('Bulb', 'Red', 'Teal')), 8, 6)
-    for s in (-1, 1):
-        M.cyl((s * 5.2, 0, -2.9), (s * 5.2, 2.6, -2.9), .06, 'Iron', n=8); M.solid((s * 5.2, 1.2, -2.9), (.2, 2.4, .2))
-    M.box((0, 2.7, -2.9), (4.6, .62, .1), 'WoodDark', .03); M.cyl((-5.2, 2.5, -2.9), (5.2, 2.5, -2.9), .035, 'Iron', n=6); M.text('CIMITERO DELLE INSEGNE', (0, 2.7, -2.97), .28, 'NeonGold', .03)
-    return M
-
-
-@prop
 def Bocciofila():
     M = Mesh('Bocciofila')
     M.box((0, .03, 0), (3.0, .06, 9.6), 'Sand'); r = random.Random(3)
@@ -155,34 +80,7 @@ def BarcaSecca():
     r = random.Random(9)
     for i in range(14):
         M.tube([(r.uniform(-1.5, 1.5), 2.42, r.uniform(1, 4)) for _ in range(4)], .02, 'Hay', 4)
-    M.tube([(1.9, 2.9, 2), (2.5, 1.4, 2.2), (2.6, .05, 2.6), (3.2, .05, 3.2)], .04, 'Rust', 6); M.solid((0, 1.9, 0), (3.6, 2.6, 11.4)); M.solid((0, 2.6, 5.9), (1.2, 2, 1.6))
-    return M
-
-
-@prop
-def Skatepark():
-    M = Mesh('Skatepark')
-    M.box((0, .02, 0), (18, .04, 11), 'Asphalt')
-    def quarter(x, z, w, h, yaw, mt):
-        with M.at(x, 0, z, yaw):
-            n = 12; P = [(-w / 2, 0)]; arc_ = [(h * 1.2 * m.sin(m.pi / 2 * i / n) - h * 1.2, h * (1 - m.cos(m.pi / 2 * i / n))) for i in range(n + 1)]
-            poly = arc_ + [(.8, h), (.8, 0)]
-            M.prism(poly, -w / 2, w / 2, mt, 'x'); M.cyl((-w / 2, h + .01, 0), (w / 2, h + .01, 0), .035, 'Steel', n=10)
-            M.solid((0, h / 2, .35), (w, h, 1.0)); M.solid((0, h * .22, -h * .35), (w, h * .44, .3)); return poly
-    quarter(0, 4.2, 9, 1.7, 0, 'WoodPale'); quarter(0, -4.2, 6, 1.2, 180, 'WoodPale'); quarter(-7.8, 0, 5, 1.4, -90, 'Orange')
-    M.prism([(-2, 0), (-.8, .6), (.8, .6), (2, 0)], 2.2, 5.4, 'Teal', 'z') if False else None
-    with M.at(3.4, 0, 0, 0):   # piramide bassa
-        M.loft([[(-1.9, .04, -1.9), (1.9, .04, -1.9), (1.9, .04, 1.9), (-1.9, .04, 1.9)], [(-.7, .55, -.7), (.7, .55, -.7), (.7, .55, .7), (-.7, .55, .7)]], 'Teal', False); M.solid((0, .28, 0), (2.4, .5, 2.4))
-    for z in (-1.2, 1.4):
-        M.cyl((-4.6, .45, z), (-1.2, .45, z), .035, 'Steel', n=10)
-        for x in (-4.4, -1.4):
-            M.cyl((x, 0, z), (x, .45, z), .03, 'Steel', n=8)
-        M.solid((-2.9, .25, z), (3.4, .45, .1))
-    with M.at(7.6, 0, -1, 90):  # muro dipinto
-        M.box((0, 1.3, 0), (7, 2.6, .25), 'BrickPale', .03); M.solid((0, 1.3, 0), (7, 2.6, .3))
-        for s, q in ((-1, 0), (1, 180)):
-            with M.at(0, 0, 0, q):
-                M.ball((-2.1, 1.5, -.14), (.85, .85, .03), 'Orange', 24, 8); M.ball((-2.1, 1.5, -.16), (.55, .55, .03), 'Yellow', 24, 8); M.prism([(-1, .3), (3.2, .3), (3.2, 1.0), (-.4, 1.0)], -.15, -.13, 'Teal', 'z'); M.text('SALTA', (1.0, 1.6, -.14), 1.0, 'Purple', .02); M.text('O SPOSTATI', (1.2, .62, -.16), .42, 'Cream', .02)
+    M.tube([(1.9, 2.9, 2), (2.5, 1.4, 2.2), (2.6, .05, 2.6), (3.2, .05, 3.2)], .04, 'Rust', 6); M.solid((0, 1.9, 0), (3.6, 2.6, 11.4)); M.solid((0, 2.6, 5.9), (1.2, 2, 1.6)); M.solid((0, 1.9, -5.95), (2.0, 2.6, .8))
     return M
 
 
@@ -285,34 +183,8 @@ def Aereo():
     r = random.Random(4)
     for i in range(18):
         a = r.uniform(0, TAU); M.ball((1.3 * m.cos(a), .02, -3.9 + 1.0 * m.sin(a)), (r.uniform(.2, .45), r.uniform(.1, .28), r.uniform(.2, .45)), 'Soil', 10, 7, .15, i)
-    M.solid((0, 1.2, -1.2), (1.6, 2.4, 6.2)); M.solid((0, 1.2, -1.7), (10.6, 1.2, 1.5))
+    M.solid((0, 1.2, -1.2), (1.6, 2.4, 6.2)); M.solid((0, 1.2, -1.7), (10.8, 1.2, 1.7)); M.solid((0, 1.5, 3.3), (.7, 1.8, 2.8))
     return M
-
-
-@prop
-def Giostra():
-    """Giostra coi cavalli, ferma da anni sull'ultima canzone."""
-    M = Mesh('Giostra')
-    M.lathe((0, 0, 0), [(4.1, 0), (4.1, .3), (3.95, .36), (.4, .37)], 'WoodPale', 44); M.tube(ring_(4.08, .2, 44), .05, 'Gold', 6); M.lathe((0, .36, 0), [(.75, 0), (.75, 3.1), (.95, 3.2)], 'Cream', 24)
-    for i in range(12):
-        a0, a1 = i * TAU / 12, (i + 1) * TAU / 12; mt = 'FabricRed' if i % 2 else 'FabricCream'
-        g = [[(r * m.cos(a0 + (a1 - a0) * u), y, r * m.sin(a0 + (a1 - a0) * u)) for u in (0, .5, 1)] for r, y in ((.05, 5.1), (1.6, 4.5), (4.3, 3.6))]
-        M.sheet(g, mt); M.sheet(g, mt, flip=True)
-        M.prism([(-1.12, 3.15), (0, 2.95), (1.12, 3.15), (1.12, 3.62), (-1.12, 3.62)], 0, .05, 'Gold' if i % 2 else 'Red', 'z') if False else None
-        b = (a0 + a1) / 2; M.ball((4.28 * m.cos(b), 3.45, 4.28 * m.sin(b)), (.3, .22, .3), 'Gold' if i % 2 else 'Teal', 12, 8); M.ball((4.32 * m.cos(a0), 3.62, 4.32 * m.sin(a0)), .09, 'Bulb', 9, 7)
-    M.tube(ring_(4.3, 3.6, 44), .07, 'Gold', 7); M.ball((0, 5.25, 0), .22, 'Gold', 16, 10)
-    for i in range(8):
-        a = i * TAU / 8 + .2; hy = 1.25 + .28 * m.sin(i * 2.2); mt = ('White', 'Teal', 'Cream', 'Pink')[i % 4]
-        x, z = 2.9 * m.cos(a), 2.9 * m.sin(a); M.cyl((x, .36, z), (x, 3.7, z), .035, 'Gold', n=10)
-        with M.at(x, hy, z, -m.degrees(a)):
-            M.soft((0, 0, 0), (.36, .42, .98), mt, .75, 20, 12); M.tube([(0, .1, -.38), (0, .42, -.58), (0, .55, -.62)], .12, mt, 10); M.soft((0, .58, -.76), (.17, .2, .4), mt, .7, 14, 8); M.box((0, .23, .02), (.34, .07, .34), 'Red', .03)
-            M.tube([(0, .32, -.44), (0, .62, -.56), (0, .7, -.7)], .05, 'Gold', 6); M.tube([(0, .1, .46), (0, .0, .66), (0, -.25, .7)], .05, 'Gold', 6)
-            for s in (-1, 1):
-                M.tube([(s * .12, -.12, -.32), (s * .13, -.36, -.52), (s * .13, -.52, -.36)], .045, mt, 6); M.tube([(s * .12, -.12, .32), (s * .13, -.4, .42), (s * .13, -.56, .58)], .045, mt, 6)
-    for q in range(0, 180, 30):
-        with M.at(yaw=q):
-            M.solid((0, .18, 0), (7.8, .36, 2.1))
-    M.solid((0, 2, 0), (1.6, 3.6, 1.6)); return M
 
 
 @prop
@@ -335,7 +207,7 @@ def Osservatorio():
         a, y = r.uniform(0, TAU), r.uniform(.8, 3); M.ball((2.82 * m.cos(a), y, 2.82 * m.sin(a)), .035, 'NeonGold', 7, 5)
     for q in range(0, 180, 45):
         with M.at(yaw=q):
-            M.solid((0, 1.7, 0), (5.7, 3.4, 2.3))
+            M.solid((0, 1.7, 0), (6.2, 3.4, 2.5))
     return M
 
 
@@ -418,55 +290,7 @@ def block(M, x, z, w, d, r):
         M.add([tuple(e) for e in c], [(0, 1, 2, 3)], ('Greens', 'Leaf2', 'Vine', 'Leaf0')[q % 4], False, orient=False)
 
 
-@prop
-def Faro():
-    M = Mesh('Faro')
-    M.lathe((0, 0, 0), [(3.0, 0), (2.9, .5), (2.3, .7)], 'Rock', 30)
-    prof = [(2.0, .7), (1.9, 2.6), (1.78, 4.5), (1.66, 6.4), (1.55, 8.3), (1.45, 10.2), (1.36, 12)]
-    for i in range(6):
-        M.lathe((0, 0, 0), [prof[i], prof[i + 1]], 'White' if i % 2 else 'Red', 36)
-    M.lathe((0, 12, 0), [(1.4, 0), (2.1, .15), (2.1, .3), (1.1, .32)], 'Iron', 36); M.tube(ring_(2.02, 13.1, 34), .035, 'White', 6); M.tube(ring_(2.02, 12.7, 34), .025, 'White', 6)
-    for i in range(16):
-        a = i * TAU / 16; M.cyl((2.02 * m.cos(a), 12.3, 2.02 * m.sin(a)), (2.02 * m.cos(a), 13.1, 2.02 * m.sin(a)), .025, 'White', n=6)
-    M.lathe((0, 12.3, 0), [(1.0, 0), (1.0, 1.7)], 'Pane', 24); M.ball((0, 13.1, 0), (.45, .6, .45), 'HeadLamp', 18, 12)
-    for i in range(8):
-        a = i * TAU / 8; M.cyl((1.0 * m.cos(a), 12.3, 1.0 * m.sin(a)), (1.0 * m.cos(a), 14, 1.0 * m.sin(a)), .035, 'Iron', n=6)
-    M.lathe((0, 14, 0), [(1.3, 0), (1.15, .25), (.5, .9), (.08, 1.2), (.05, 2.1)], 'Red', 28)
-    M.box((0, 1.85, -1.92), (1.0, 2.2, .2), 'WoodDark', .05)
-    for i, y in enumerate((4.2, 6.9, 9.6)):
-        # finestre vere: cornice di pietra, vetro incassato, davanzale
-        q = float(np.interp(y, [p[1] for p in prof], [p[0] for p in prof]))
-        with M.at(yaw=(0, 130, 250)[i]):
-            M.box((0, y, -q + .04), (.72, 1.06, .2), 'Stone', .05); M.box((0, y, -q - .05), (.5, .84, .06), 'Window', .02); M.box((0, y, -q - .085), (.04, .84, .03), 'WoodDark'); M.box((0, y + .06, -q - .085), (.5, .04, .03), 'WoodDark'); M.box((0, y - .56, -q - .04), (.84, .09, .3), 'Stone', .03)
-    for q in (0, 45, 90, 135):
-        with M.at(yaw=q):
-            M.solid((0, 1.6, 0), (4.4, 3.2, 1.8))
-    return M
-
-
 # ---------------------------------------------------------------- cortili: poche copie, tutte diverse
-@prop
-def Pollaio():
-    M = Mesh('Pollaio')
-    M.box((-.9, .95, .3), (1.5, 1.1, 1.3), 'Red', .03); M.prism([(-.45, 1.45), (1.05, 1.45), (.3, 2.05)], -1.8, 0, 'RoofTile', 'x'); M.box((-.9, .85, -.36), (.45, .55, .04), 'Black'); M.prism([(-1.2, 0), (-.36, .58), (-.36, .52), (-1.2, -.05)], -1.1, -.7, 'WoodPale', 'x')
-    for x in (-1.55, -.25):
-        for z in (-.25, .85):
-            M.cyl((x, 0, z), (x, .45, z), .04, 'WoodDark', n=6)
-    for x0, z0, x1, z1 in ((0, -1.3, 2.2, -1.3), (2.2, -1.3, 2.2, 1.2), (0, 1.2, 2.2, 1.2)):
-        for i in range(7):
-            u = i / 6; M.box((x0 + (x1 - x0) * u, .45, z0 + (z1 - z0) * u), (.07, .9, .07), 'WoodPale', .01)
-        for y in (.3, .7):
-            M.cyl((x0, y, z0), (x1, y, z1), .02, 'WoodPale', n=5)
-        M.solid(((x0 + x1) / 2, .45, (z0 + z1) / 2), (abs(x1 - x0) + .08, .9, abs(z1 - z0) + .08))
-    r = random.Random(3)
-    for x, z, t in ((.7, -.4, 'White'), (1.4, .4, 'Rust'), (1.7, -.7, 'White'), (.5, .6, 'Cream')):
-        with M.at(x, 0, z, r.uniform(0, 360)):
-            M.ball((0, .24, 0), (.13, .13, .19), t, 14, 10); M.ball((0, .43, -.16), .07, t, 10, 8); M.box((0, .43, -.25), (.025, .025, .06), 'Yellow'); M.ball((0, .51, -.16), (.015, .035, .045), 'Red', 8, 6); M.tube([(0, .28, .14), (0, .42, .26)], .05, t, 6)
-            for s in (-1, 1):
-                M.cyl((s * .05, 0, 0), (s * .05, .14, 0), .01, 'Yellow', n=5)
-    M.solid((-.9, 1, .3), (1.6, 2, 1.4)); return M
-
-
 @prop
 def Grigliata():
     M = Mesh('Grigliata')
