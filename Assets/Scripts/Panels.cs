@@ -44,7 +44,9 @@ public partial class Town {
   Voices();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
   if(game!=null&&!phone.Open&&!map)GameHud();if(ponging)PongHud();if(scope)Ui.Vignette();if(!table&&panel==null&&!phone.Open){floor.Bids(player.eye);floor.Drawers(player.eye);}if(fair!=null&&!phone.Open&&!map)FairHud();
   if(player.Down)Screens.Curtain2(downText,downTip);
-  if(panel!=null){var flat=GUI.matrix;Page();GUI.matrix=flat;if(panel!=null&&Fitting){AlertHud();return;}}
+  // i camerini e il barbiere tengono il loro aspetto da locandina, con l'omino in vista e le miniature
+  if(panel!=null&&Fitting){Ui.Begin(true);Page();Ui.Begin();if(panel!=null)AlertHud();return;}
+  if(panel!=null){var flat=GUI.matrix;Page();GUI.matrix=flat;}
   phone.Draw(sim,Send);
   if(!table)HeistHud();
   if(finaleAge>0&&finaleAge<22){Screens.Finale(sim,finaleAge);return;}
