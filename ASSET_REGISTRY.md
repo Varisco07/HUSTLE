@@ -79,3 +79,12 @@ Rifatti: tutti i veicoli, motorino. Nuovi: CarSpider, CarLimo, Gelati, Apetta, W
 
 ## 0.19
 Nuovi: FisarFianco, FisarMantice, Custodia, controfigure *_far (stessi modelli alleggeriti), Cielo.shader, face_ottavio; musica_tema, musica_fuga, giro_mare, giro_uccelli, giro_fisarmonica, giro_carillon. Rifatti: Bus. Tutto originale.
+
+## 0.21
+Nuovi: mani Semi* e Fist* in Extras.fbx, face_mood0-4. Rifatti: prati Meadow*. Tutto originale.
+
+## 0.23
+Generati da angoli.py: Bancomat, Racchetta, Pallina, Pallone, Direzione, Orologio, Fiches, GattoFortuna, Moka, Guantone, Cartelli, Ancora, Vasca, Edicoletta, Cannocchiale, Mascherone, PupazzoLatta, Arnie, Voliera, Carcassa. Rifatti: Labirinto, BoxingRing (pedana calpestabile), Campetto, PingPong, Forest, Extras, i cinque locali con porta sul retro. Icone: m_banca, face_commesso0-1.
+
+## 0.22
+Nuovi: CinemaStella, Insegne, Bocciofila, Serra, BarcaSecca, Skatepark, Mongolfiera, Domino, Tram, Aereo, Giostra, Osservatorio, Labirinto, Faro, Pollaio, Grigliata, Piscinetta, PingPong, Mattoni, Amaca, Nani. Rifatti: CasinoRoyal, Pole. Tutto originale.

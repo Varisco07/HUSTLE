@@ -5,7 +5,7 @@ public sealed class Frame {public int kind,stars;public string who,big,small;}
 /// <summary>Grafica da locandina anni Settanta: titoli di testa, fermo immagine, giornate, colpi, serrature.</summary>
 public static class Cards {
  public const int Notches=40;
- public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:f.kind==3?60:4.6f;
+ public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:f.kind==3?60:f.kind==4?5.6f:4.6f;
  public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte. Ha lasciato tre bicchieri, un dado e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
  /// <summary>Ampiezza dello spicchio verde e velocità della lancetta: ogni giro è più cattivo del precedente.</summary>
  public static float Arc(int round)=>66-11*round;public static float Pace(int round)=>165+48*round;
@@ -17,6 +17,10 @@ public static class Cards {
    Ui.Label(-pw/2,-ph/2,pw,ph,new Color32(240,228,200,255),9,6,3);Ui.Wash(-pw/2+6,-ph/2+6,pw-12,ph-12,.35f);for(int i=0;i<(int)(ph/34)-3;i++)Ui.Panel(-pw/2+40,-ph/2+104+i*34,pw-80,1.2f,new Color(.45f,.3f,.2f,.18f),0);Ui.Panel(-46,-ph/2-16,92,30,new Color(.93f,.75f,.4f,.8f),2);
    Ui.Text(-pw/2+54,-ph/2+38,f.big,26,Ui.Blood,true,TextAnchor.MiddleLeft,500,false);Ui.Block(-pw/2+55,-ph/2+94,f.small,23,new Color32(58,34,30,255),pw-110);Ui.Text(pw/2-260,ph/2-62,"— O.",30,new Color32(58,34,30,255),true,TextAnchor.MiddleRight,200,false);GUI.matrix=was;if(t>.5f)Ui.Key(Ui.W/2-60,Ui.H-88,"E","Metti via");return;
   }
+  if(f.kind==4){Screens.Notice("Scoperta "+f.stars+" di "+Tale.Finds.Count,f.big,f.small,t,end,Ui.Amber,"m_lampada");return;}
+  if(f.kind==5){Screens.Notice(f.who,f.big,f.small,t,end,Ui.Gold);return;}
+  if(f.kind==1){Screens.Notice(due?"Oggi scade la rata":"Buongiorno",f.big,f.small,t,end,due?Ui.Amber:Ui.Gold);return;}
+  if(f.kind==2){Screens.Notice(f.stars==0?"Andata male":f.stars==3?"Tre stelle su tre":f.stars+(f.stars==1?" stella su tre":" stelle su tre"),f.big,f.small,t,end,f.stars==0?Ui.Loss:Ui.Mint);return;}
   if(f.kind==0){
    var tone=Screens.Faces.TryGetValue(f.who,out var c)?c:(Color)new Color32(150,40,44,255);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.02f,.5f*a),0);
    // bande da cinema, lama di colore e il nome stampato come su una locandina
@@ -27,17 +31,6 @@ public static class Cards {
    void Disc(float r,Color q,float late){float g=Mathf.Clamp01((t-late)*4);g=1-(1-g)*(1-g)*(1-g);r*=g;Ui.Panel(ax+d/2-r,Ui.H*.5f-r,r*2,r*2,Ui.A(q,a),r);}Disc(262,Ui.Blood,.02f);Disc(228,Ui.Orange,.08f);Disc(194,Ui.Gold,.14f);if(k>.9f)Ui.Stripes(ax+d+142-14*t,y-2,210,6,a*Mathf.Clamp01((t-.3f)*5));
 Screens.Avatar(ax,Ui.H*.5f-d/2,d,f.who,f.who==Tale.Tano?"Bodyguard0":null);
    Ui.Text(ax+d+140+90*(1-k)-14*t,y+26,f.big,96,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleLeft,1400);Ui.Text(ax+d+146+190*(1-k)-6*t,y+142,f.small,27,Ui.A(Ui.Gold,a*Mathf.Clamp01((t-.35f)*4)),true,TextAnchor.MiddleLeft,1400);
-  }else if(f.kind==1){
-   // il giorno sorge: tre cerchi dietro al numero, le strisce sotto
-   float y=Ui.H*.3f;Ui.Veil(Ui.W/2-820,y-220,1640,620,.8f*a);float up=60*(1-k);void Sun(float r,Color q,float late){float g=Mathf.Clamp01((t-late)*3);g=1-Mathf.Pow(1-g,3);r*=g;Ui.Panel(Ui.W/2-r,y+66+up-r,r*2,r*2,Ui.A(q,a*.94f),r);}Sun(236,Ui.Blood,0);Sun(196,Ui.Orange,.07f);Sun(156,Ui.Gold,.14f);
-   Ui.Stamp(Ui.W/2-900,y-30-30*(1-k),f.big,150,Ui.A(Ui.Ivory,a*k),TextAnchor.MiddleCenter,1800);float w=Mathf.Max(Ui.Measure(f.small,24,true)+70,320)*k;Ui.Panel(Ui.W/2-w/2,y+168,w,50,Ui.A(Ui.Night,.94f*a),10);Ui.Stripes(Ui.W/2-w/2+12,y+212,w-24,4,a);
-   Ui.Text(Ui.W/2-900,y+172,f.small,24,Ui.A(due?Ui.Amber:Ui.Ivory,a*Mathf.Clamp01((t-.4f)*3)),true,TextAnchor.MiddleCenter,1800);
-  }else{
-   float y=Ui.H*.28f,w=Ui.W+200;Color[] tone={Ui.Gold,Ui.Orange,Ui.Blood};bool flop=f.stars==0;float Slide(float d)=>1-Mathf.Pow(1-Mathf.Clamp01((t-d)*2.6f),4);
-   for(int i=0;i<3;i++){float g=Slide(i*.07f);var q=flop?Color.Lerp(Ui.Loss,Ui.Night,i*.3f):tone[i];Ui.Panel(-100-w*(1-g)+w*o*o,y-40+i*13,w,10,q,0);Ui.Panel(-100+w*(1-g)-w*o*o,y+206-i*13,w,10,q,0);}
-   float b=Slide(.1f);Ui.Panel(-100,y+2+80*(1-b),w,170*b*(1-o),new Color(.115f,.075f,.088f,.97f),0);Ui.Wash(0,y+2,Ui.W,170,.06f*b*a);
-   Ui.Stamp(Ui.W/2-900+420*(1-b),y+14,f.big,86,Ui.A(Ui.Ivory,a*b),TextAnchor.MiddleCenter,1800);Ui.Text(Ui.W/2-900-300*(1-b),y+122,f.small,22,Ui.A(Ui.Gold,a*b),true,TextAnchor.MiddleCenter,1800);
-   for(int i=0;i<3;i++){float s=Mathf.Clamp01((t-.6f-i*.22f)*5);var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(Ui.W/2-96+i*96,y+262+(i==1?10:0),0),Quaternion.Euler(0,0,(i-1)*-7+40*(1-s)),Vector3.one*(2-s));bool won=i<f.stars;Ui.Panel(-36,-36,72,72,Ui.A(Ui.Night,s*a),36);Ui.Panel(-32,-32,64,64,Ui.A(won?Ui.Gold:new Color(.2f,.14f,.15f),s*a),32);if(won)Ui.Panel(-26,-26,52,52,Ui.A(Ui.Orange,s*a*.55f),26);Ui.SuitAt(-17,-17,34,i,Ui.A(won?Ui.Night:Ui.Ivory,s*a*(won?1:.16f)));GUI.matrix=old;}
   }
  }
  public const float Panel=4.6f;
@@ -61,8 +54,8 @@ Screens.Avatar(ax,Ui.H*.5f-d/2,d,f.who,f.who==Tale.Tano?"Bodyguard0":null);
   if(lockDone<0){Spoke(cx,cy,lockAngle,r-8,54,6,Ui.Ivory);Spoke(cx,cy,lockAngle,r-46,20,3,Ui.Gold);}
   Ui.Panel(cx-46,cy-46,92,92,lockFlash>0?lockGood?Ui.A(Ui.Mint,.9f):Ui.A(Ui.Loss,.9f):new Color(.07f,.06f,.08f,.95f),46);Ui.Text(cx-60,cy-26,lockDone>=0?lockHits+"/5":(lockRound+1).ToString(),44,Ui.Ivory,true,TextAnchor.MiddleCenter,120);
   for(int i=0;i<5;i++)Ui.Diamond(cx-72+i*36,cy+r+58,9,i<lockHits?Ui.Mint:i<lockRound?Ui.Loss:Ui.A(Ui.Ivory,.25f));
-  string s=lockDone>=0?lockHits>=4?"Dentro, e nessuno ha sentito niente":"L'allarme! Prendi quello che puoi e scappa":"Ferma la lancetta nel verde. Con almeno 4 su 5 l'allarme resta muto";
-  Ui.Text(cx-460,cy+r+84,s,20,lockDone>=0?lockHits>=4?Ui.Mint:Ui.Loss:Ui.Soft,true,TextAnchor.MiddleCenter,920);if(lockDone<0){Ui.Key(cx-128,cy+r+132,"E","Forza");Ui.Key(cx+16,cy+r+132,"Esc","Lascia stare");}
+  string s=lockDone>=0?lockHits>=5?"Dentro, e nessuno ha sentito niente: fai con calma":lockHits>=2?"Dentro, ma qualcosa si è sentito: occhio alle ronde":"L'allarme! Prendi quello che puoi e scappa":"Ferma la lancetta nel verde. Cinque su cinque: nessuno sente niente. Ogni errore, una ronda in più";
+  Ui.Text(cx-460,cy+r+84,s,20,lockDone>=0?lockHits>=5?Ui.Mint:lockHits>=2?Ui.Amber:Ui.Loss:Ui.Soft,true,TextAnchor.MiddleCenter,920);if(lockDone<0){Ui.Key(cx-128,cy+r+132,"E","Forza");Ui.Key(cx+16,cy+r+132,"Esc","Lascia stare");}
  }
  static void Spoke(float cx,float cy,float angle,float r,float len,float wide,Color c){var old=GUI.matrix;GUI.matrix=old*Matrix4x4.TRS(new Vector3(cx,cy,0),Quaternion.Euler(0,0,angle),Vector3.one);Ui.Panel(-wide/2,-r,wide,len,c,0);GUI.matrix=old;}
  /// <summary>Combinazione: la ghiera gira, la barra dice quanto si sente il numero sotto le dita.</summary>

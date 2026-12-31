@@ -386,7 +386,7 @@ def house(name, w, d, floors, st, seed, sides='LR'):
     return M
 
 
-def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor='Tiles', inner='Wall9', parts=(), glass=True, dx=0, panel='WoodDark'):
+def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor='Tiles', inner='Wall9', parts=(), glass=True, dx=0, panel='WoodDark', rear=None):
     """Locale accessibile: pianterreno cavo con varco, pavimento, soffitto e tramezzi.
 
     parts: tramezzi (z, x del varco, larghezza del varco).
@@ -426,31 +426,63 @@ def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor
     # interno
     M.box((0, .0, d / 2), (w - .1, .04, d - .1), floor)
     M.box((0, height - .1, d / 2), (w - .1, .2, d - .1), 'White')
+    # porta sul retro: varco vero nel muro, a destra (R) o in fondo (B)
+    RW, RH = 1.4, 2.4
+
+    def pierced(put, a, b, at):
+        """Muro da a a b alto fino al soffitto, con il varco centrato in at."""
+        if at is None:
+            put((a + b) / 2, height / 2, b - a, height); return
+        for p, q in ((a, at - RW / 2), (at + RW / 2, b)):
+            if q - p > .02:
+                put((p + q) / 2, height / 2, q - p, height)
+        put(at, (height + RH) / 2, RW, height - RH)
+    gate = lambda side: rear[1] if rear and rear[0] == side else None
     # guscio del pianterreno: mattone fuori, intonaco dentro
     for s in (-1, 1):
-        M.box((s * (w / 2 - .1), height / 2, d / 2 + t / 2), (.2, height, d - t), wm)
-        M.box((s * (w / 2 - .26), height / 2, d / 2 + t / 2), (.12, height, d - t), inner)
-        M.box((s * (w / 2 - .33), .1, d / 2), (.04, .2, d - .7), tr, .01)
-        M.solid((s * (w / 2 - .16), height / 2, d / 2), (.32, height, d))
+        at = gate('R') if s > 0 else None
+        pierced(lambda c, y, l, h: M.box((s * (w / 2 - .1), y, c), (.2, h, l), wm), t, d, at)
+        pierced(lambda c, y, l, h: M.box((s * (w / 2 - .26), y, c), (.12, h, l), inner), t, d, at)
+        pierced(lambda c, y, l, h: M.solid((s * (w / 2 - .16), y, c), (.32, h, l)), 0, d, at)
+        for p, q in (((.35, d - .35),) if at is None else ((.35, at - RW / 2), (at + RW / 2, d - .35))):
+            M.box((s * (w / 2 - .33), .1, (p + q) / 2), (.04, .2, q - p), tr, .01)
     # fianchi e retro: zoccolo, lesene, finestre cieche con persiane e lampade a muro, non pareti vuote
     lat = st.get('shutters') or 'WoodDark'
     n = max(1, round((d - 1.6) / 3.4))
     for s in (-1, 1):
         with M.at(s * w / 2, 0, d / 2 + t / 2, -90 * s):
-            M.box((0, .3, -.03), (d - t, .6, .1), tr, .02); M.box((0, height - .3, -.03), (d - t, .16, .1), tr, .02)
+            # nel riferimento del fianco destro x cresce verso il fondo
+            g_ = None if s < 0 or gate('R') is None else gate('R') - (d / 2 + t / 2)
+            for p, q in (((-(d - t) / 2, (d - t) / 2),) if g_ is None else ((-(d - t) / 2, g_ - RW / 2 - .1), (g_ + RW / 2 + .1, (d - t) / 2))):
+                M.box(((p + q) / 2, .3, -.03), (q - p, .6, .1), tr, .02)
+            M.box((0, height - .3, -.03), (d - t, .16, .1), tr, .02)
             for i in range(n + 1):
-                M.box((-(d - .9) / 2 + i * (d - .9) / n, height / 2, -.03), (.34, height - .1, .1), tr, .02)
+                if g_ is None or abs(-(d - .9) / 2 + i * (d - .9) / n - g_) > RW / 2 + .3:
+                    M.box((-(d - .9) / 2 + i * (d - .9) / n, height / 2, -.03), (.34, height - .1, .1), tr, .02)
             for i in range(n):
                 x = -(d - .9) / 2 + (i + .5) * (d - .9) / n
+                if g_ is not None and abs(x - g_) < RW / 2 + .8:
+                    continue
                 M.box((x, 1.95, -.02), (1.3, 1.7, .06), tr, .02)
                 for q in (-1, 1):
                     M.box((x + q * .29, 1.95, -.065), (.54, 1.5, .05), lat, .012)
                     for k in range(9):
                         M.box((x + q * .29, 1.32 + k * .155, -.1), (.44, .05, .02), lat)
                 M.box((x, 2.86, -.1), (1.5, .1, .24), tr, .02); M.box((x, 1.06, -.1), (1.44, .08, .22), tr, .02)
-    M.box((0, height / 2, d - .1), (w, height, .2), wm)
-    M.box((0, height / 2, d - .26), (w - .5, height, .12), inner)
-    M.solid((0, height / 2, d - .16), (w, height, .32))
+    pierced(lambda c, y, l, h: M.box((c, y, d - .1), (l, h, .2), wm), -w / 2, w / 2, gate('B'))
+    pierced(lambda c, y, l, h: M.box((c, y, d - .26), (l, h, .12), inner), -w / 2 + .25, w / 2 - .25, gate('B'))
+    pierced(lambda c, y, l, h: M.solid((c, y, d - .16), (l, h, .32)), -w / 2, w / 2, gate('B'))
+    if rear:
+        with (M.at(w / 2, 0, rear[1], -90) if rear[0] == 'R' else M.at(rear[1], 0, d, 180)):
+            # telaio, gradino, lampada e tettoia: chi sa, sa
+            for s in (-1, 1):
+                M.box((s * (RW / 2 + .06), RH / 2, .1), (.14, RH, .46), 'Iron', .02)
+            M.box((0, RH + .06, .1), (RW + .26, .14, .46), 'Iron', .02); M.box((0, .015, .1), (RW, .03, .5), 'Steel')
+            M.prism([(-.0, 0), (-.95, -.22), (-.95, -.28), (0, -.08)], -RW / 2 - .3, RW / 2 + .3, 'FeltRed', 'x') if False else M.box((0, RH + .34, -.42), (RW + .7, .06, .95), 'FeltRed', .015, tilt=(-12, 0))
+            for s in (-1, 1):
+                M.cyl((s * (RW / 2 + .25), RH + .3, -.8), (s * (RW / 2 + .25), RH + .05, 0), .02, 'Iron', n=6)
+            M.cyl((0, RH + .22, -.02), (0, RH + .22, -.12), .09, 'Iron', n=12); M.ball((0, RH + .18, -.16), .075, 'NeonRed', 14, 10)
+            M.box((0, .02, -.75), (1.3, .03, .8), 'Rubber', .01)
     for z, cx, cw in parts:
         with M.at(0, 0, z):
             wall(M, w - .6, height - .2, [(cx, 0, cw, 2.3, 0)], inner, .16)
@@ -614,9 +646,13 @@ def casino_royal():
             M.lathe((x, q, 1.6), [(2.4, 0), (2.42, .14), (2.4, .2)], gold, 28)
         M.tube([(x + 2.75 * m.cos(i * TAU / 24), 11.55, 1.6 + 2.75 * m.sin(i * TAU / 24)) for i in range(25)], .05, 'NeonPink', 6)
     # insegna a bandiera
-    M.box((-w / 2 + 6.4, 11.4, -.7), (1.5, 5, .45), 'Black', .15)
+    # insegna a bandiera: due bracci di ferro la tengono alla torre, si legge da entrambi i lati
+    sx = -w / 2 + 6.0
+    M.box((sx, 11.4, 1.0), (1.5, 5, .45), 'Black', .15)
     for i, c in enumerate('CASINO'):
-        M.text(c, (-w / 2 + 6.4, 13.35 - i * .78, -.97), .78, 'NeonCyan', .08)
+        M.text(c, (sx, 13.35 - i * .78, .73), .78, 'NeonCyan', .08); M.text(c, (sx, 13.35 - i * .78, 1.27), .78, 'NeonCyan', .08, yaw=180)
+    for y in (9.8, 12.9):
+        M.cyl((-w / 2 + 3.6, y, 1.25), (sx, y, 1.05), .09, 'Iron', n=10); M.tube([(-w / 2 + 4.3, y - .9, 1.25), (sx - .5, y - .06, 1.06)], .05, 'Iron', 7)
     return M
 
 
@@ -646,52 +682,59 @@ def palazzi():
     return [house(f'House{i}', *size[i], st, 40 + i) for i, st in enumerate(STY)]
 
 
-def back(M, w, z0, z1, n, h=3.7, neon='NeonPink'):
+def back(M, w, z0, z1, n, h=3.7, neon='NeonPink', rear=None):
     """Rivestimento del retro: colori propri del locale, zoccolo al neon, lampade basse."""
     d = z1 - z0
     M.box((0, .025, (z0 + z1) / 2), (w - .7, .03, d - .3), f'HallFloor{n}')
+    def panel(put, a, b, at, y, t):
+        for p, q in (((a, b),) if at is None else ((a, at - .78), (at + .78, b))):
+            if q > p:
+                put((p + q) / 2, y, q - p, t)
+    top = lambda put, at: at is not None and put(at, (h - .25 + 2.48) / 2, 1.56, h - .25 - 2.48)
     for s in (-1, 1):
-        M.box((s * (w / 2 - .345), h / 2 - .1, (z0 + z1) / 2), (.05, h - .3, d - .3), f'HallWall{n}')
-        M.box((s * (w / 2 - .39), .42, (z0 + z1) / 2), (.04, .8, d - .5), 'WoodDark', .01)
+        at = rear[1] if rear and rear[0] == 'R' and s > 0 else None
+        f = lambda c, y, l, t: M.box((s * (w / 2 - .345), y, c), (.05, t, l), f'HallWall{n}'); panel(f, z0 + .15, z1 - .15, at, h / 2 - .1, h - .3); top(f, at)
+        panel(lambda c, y, l, t: M.box((s * (w / 2 - .39), y, c), (.04, t, l), 'WoodDark', .01), z0 + .25, z1 - .25, at, .42, .8)
         M.box((s * (w / 2 - .42), h - .34, (z0 + z1) / 2), (.05, .06, d - .8), neon)
-    M.box((0, h / 2 - .1, z1 - .34), (w - .7, h - .3, .05), f'HallWall{n}')
+    at = rear[1] if rear and rear[0] == 'B' else None
+    f = lambda c, y, l, t: M.box((c, y, z1 - .34), (l, t, .05), f'HallWall{n}'); panel(f, -w / 2 + .35, w / 2 - .35, at, h / 2 - .1, h - .3); top(f, at)
     M.box((0, h - .34, z1 - .4), (w - 1, .06, .05), neon)
 
 
 def venues():
     """Attivita' di copertura: facciata pulita davanti, retro sempre piu' grande."""
     out = []
-    s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='In7', parts=[(8, 4.3, 1.05)], panel='Teal')
+    s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='In7', parts=[(8, 4.3, 1.05)], panel='Teal', rear=('R', 11.0))
     signboard(s, 'LAVANDERIA', 3.2, 6.4, 'NeonCyan', 'White', size=.6)
     s.cyl((4.6, 4.3, -.55), (4.6, 4.3, -.7), .75, 'White', n=28)
     s.cyl((4.6, 4.3, -.7), (4.6, 4.3, -.74), .52, 'NeonCyan', n=28)
-    back(s, 12, 8.2, 13, 0, neon='NeonCyan')
+    back(s, 12, 8.2, 13, 0, neon='NeonCyan', rear=('R', 11.0))
     lamps(s, [(-3, 3), (3, 3), (-3, 6), (3, 6), (-2.5, 10.4), (2, 10.4)], 3.5)
     out.append(s)
-    s = shell('Garage', 14, 16, 0, dict(wall='BrickDark', frame='Yellow', roof='flat', base='BrickDark', trim='StoneDark'), 21, floor='TilesDark', inner='In0', parts=[(8, 5.2, 1.05)], height=4.4, doorw=3.4, panel='Blue')
+    s = shell('Garage', 14, 16, 0, dict(wall='BrickDark', frame='Yellow', roof='flat', base='BrickDark', trim='StoneDark'), 21, floor='TilesDark', inner='In0', parts=[(8, 5.2, 1.05)], height=4.4, doorw=3.4, panel='Blue', rear=('B', -4.4))
     s.box((0, 4.55, 8), (14.4, .3, 16.4), 'Tar', .05)
     for k in range(5):
         s.prism([(-7.1, 0), (-7.1 + .0, 1.5), (-4.3, 0)], 1 + k * 3, 3.6 + k * 3, 'Rust', 'z') if False else s.box((0, 4.95, 1.8 + k * 3), (13.6, .55, 1.2), 'Window' if k % 2 else 'Steel', .06)
     signboard(s, 'OFFICINA', 3.7, 7, 'NeonGold', 'Black', size=.75, h=.95)
     s.lathe((5.8, 4.7, -.4), [(.3, 0), (.75, 0), (.8, .12), (.75, .24), (.3, .24)], 'Rubber', 24)
-    back(s, 14, 8.2, 16, 1, 4.4, 'NeonGold')
+    back(s, 14, 8.2, 16, 1, 4.4, 'NeonGold', ('B', -4.4))
     lamps(s, [(-3.5, 4), (3.5, 4), (-3.5, 11), (3, 11), (0, 14)], 4.2)
     out.append(s)
-    s = shell('Pizzeria', 15, 18, 1, dict(wall='Wall0', frame='FrameGreen', roof='hip', shutters='FrameGreen', balcony=True, arch=.3, base='Stone'), 22, floor='Tiles', inner='In1', parts=[(8, 5.6, 1.05)], panel='FrameGreen')
+    s = shell('Pizzeria', 15, 18, 1, dict(wall='Wall0', frame='FrameGreen', roof='hip', shutters='FrameGreen', balcony=True, arch=.3, base='Stone'), 22, floor='Tiles', inner='In1', parts=[(8, 5.6, 1.05)], panel='FrameGreen', rear=('B', 0))
     signboard(s, 'PIZZERIA DA ALFIO', 3.2, 8.8, 'NeonRed', 'Cream', size=.62)
     for q in (-1, 1):
         awning(s, q * 4.1, 2.8, 5.4, 'FabricRed', 'FabricCream', 1.2)
-    back(s, 15, 8.2, 18, 2, neon='NeonRed')
+    back(s, 15, 8.2, 18, 2, neon='NeonRed', rear=('B', 0))
     lamps(s, [(-4, 3), (0, 3), (4, 3), (-4, 11), (0, 11), (4, 11), (-4, 15), (3, 15)], 3.5)
     out.append(s)
-    s = shell('Gym', 20, 17, 1, dict(wall='BrickPale', frame='Black', roof='curve', arch=.4, trim='StoneDark'), 23, height=4.6, floor='Parquet', inner='In0', parts=[(7, 8, 1.05)], doorw=2.4, panel='FabricRed')
+    s = shell('Gym', 20, 17, 1, dict(wall='BrickPale', frame='Black', roof='curve', arch=.4, trim='StoneDark'), 23, height=4.6, floor='Parquet', inner='In0', parts=[(7, 8, 1.05)], doorw=2.4, panel='FabricRed', rear=('R', 13.4))
     signboard(s, 'PALESTRA DEL CORSO', 3.75, 10, 'NeonRed', size=.72, h=.95)
     for x in (-8.6, 8.6):
         s.ball((x, 3.5, -.45), (.42, .5, .36), 'Red', 18, 12); s.cyl((x, 3.0, -.45), (x, 2.8, -.45), .3, 'White', n=16)
-    back(s, 20, 7.2, 17, 3, 4.6, 'NeonGreen')
+    back(s, 20, 7.2, 17, 3, 4.6, 'NeonGreen', ('R', 13.4))
     lamps(s, [(-6, 3.5), (0, 3.5), (6, 3.5), (-6, 10), (0, 10), (6, 10), (-6, 14), (0, 14), (6, 14)], 4.4)
     out.append(s)
-    s = shell('Club', 20, 22, 1, dict(wall='Purple', frame='Gold', roof='flat', base='MarbleDark', trim='StoneDark'), 24, height=4.8, floor='MarbleDark', inner='Black', parts=[(8, 8, 1.05)], doorw=2.4, panel=None)
+    s = shell('Club', 20, 22, 1, dict(wall='Purple', frame='Gold', roof='flat', base='MarbleDark', trim='StoneDark'), 24, height=4.8, floor='MarbleDark', inner='Black', parts=[(8, 8, 1.05)], doorw=2.4, panel=None, rear=('B', 8.6))
     signboard(s, 'CLUB LUNA ROSSA', 3.9, 10.4, 'NeonPink', size=.82, h=1.1)
     s.cyl((0, 8.4, -.5), (0, 8.4, -.75), 1.6, 'NeonRed', n=40); s.cyl((.65, 8.65, -.5), (.65, 8.65, -.8), 1.35, 'Purple', n=40)
     for x in (-9.4, 9.4):
@@ -702,7 +745,7 @@ def venues():
         for z in (-3.7, -2.2, -.8):
             s.lathe((x, 0, z), [(.18, 0), (.03, .06), (.03, .9), (.07, .95)], 'Gold', 12)
         s.tube([(x, .86 - .14 * abs(m.sin(i * m.pi / 6)), -3.7 + i * .24) for i in range(13)], .022, 'Red', 6)
-    back(s, 20, 8.2, 22, 4, 4.8, 'NeonPink')
+    back(s, 20, 8.2, 22, 4, 4.8, 'NeonPink', ('B', 8.6))
     lamps(s, [(-6, 11), (0, 11), (6, 11), (-6, 15), (0, 15), (6, 15), (-6, 19), (6, 19)], 4.6)
     out.append(s)
     out.append(palace())

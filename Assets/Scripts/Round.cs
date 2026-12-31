@@ -39,10 +39,13 @@ public enum Phase {Idle,ApproachTable,Observe,PlaceBet,FollowCups,ChooseCup,Reac
  public void See(int cup){memory=cup;suspicion=0;}
  public float Focus(float time)=>Math.Max(0,Math.Min(1,attention*.71f+.33f*(float)Math.Sin(time*2.35)+suspicion*.14f));
  public float Limit=>.35f+risk*.35f;
- public void Track(int a,int b,float speed){
+ /// <summary>avoid: il bicchiere in cui il trucco ha nascosto il dado. Chi è stato fregato non ci finisce sopra per caso.</summary>
+ public void Track(int a,int b,float speed,int avoid=-1){
+  int before=memory;
   float loss=(1-recall)*.52f+Math.Max(0,speed-skill)*.38f*(1-attention);
   if(speed>.12f&&random.NextDouble()<loss)
    memory=memory==a?b:memory==b?a:random.Next(3);
+  if(memory==avoid)memory=before;
  }
  public int Choose()=>memory;
 }
@@ -81,13 +84,14 @@ public sealed class Round {
  }
  public void Swap(int a,int b,float speed){
   if(State!=Phase.FollowCups||a==b||a<0||b<0||a>2||b>2)return;
-  npc.Track(a,b,speed);Moves++;
+  npc.Track(a,b,speed,Used&&!Caught?Die:-1);Moves++;
  }
  public void Pulse(float elapsed,float focus){
   if(Used||State!=Phase.FollowCups||Moves==0)return;
   Used=true;Caught=elapsed<window*.22f||elapsed>window||focus>npc.Limit;
   if(Caught){npc.suspicion=1;Finish();}
-  else {Die=(Die+1)%3;npc.suspicion=Math.Min(1,npc.suspicion+.24f);}
+  // il dado va in un bicchiere che il cliente non ha in mente: trucco riuscito, mano vinta
+  else {int from=Die;Die=npc.Choose()==from?(from+1+random.Next(2))%3:3-from-npc.Choose();npc.suspicion=Math.Min(1,npc.suspicion+.24f);}
  }
  public void Finish(){if(State==Phase.FollowCups&&Moves>0)State=Phase.ChooseCup;}
 }

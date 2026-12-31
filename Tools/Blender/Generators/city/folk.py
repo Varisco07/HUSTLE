@@ -49,8 +49,11 @@ def limb(G, pts, r, n=6):
 
 def shell(G, y0, y1, gap, grow=.02, r=.02, dz=0., wob=0.):
     """Guscio attorno alla testa, aperto davanti: capelli, cappucci, foulard."""
-    for i in range(int((y1 - y0) / .02) + 1):
-        y = y0 + i * .02
+    cap = y1 - TOP + .05   # la calotta si chiude davvero: anelli ad angolo costante fino in cima
+    rows = [y0 + i * .02 for i in range(int((min(y1, TOP - .05) - y0) / .02) + 1)] + ([TOP - .05 + cap * m.sin(q * m.pi / 22) for q in range(12)] if cap > .03 else [])
+    for y in rows:
+        if y > TOP - .05 + cap * .9 and cap > .03:
+            G.ball((0, y - .004, dz), (r * 1.6, r, r * 1.6), 'x', 9, 6)
         g = gap(y) if callable(gap) else gap
         k = m.sqrt(max(0, 1 - max(0, (y - TOP + .05) / max(.02, y1 - TOP + .055)) ** 2)) if y > TOP - .05 else 1
         q = max(1.44, min(y, TOP - .05))
@@ -300,8 +303,8 @@ def necks():
         base(G)
         for k in range(84):
             a = -1.57 + .42 + k * (TAU - .84) / 83; h = .2 + .07 * m.cos(a - 1.57)
-            for t in range(5):
-                G.ball((.215 * (1 + .1 * t / 4) * m.cos(a), 1.3 + h * t / 4, .02 + .215 * .88 * (1 + .1 * t / 4) * m.sin(a)), .021, 'x', 7, 5)
+            for t in range(12):   # fitti: il bavero dietro e' piu' alto e non deve restare a fessure
+                G.ball((.215 * (1 + .1 * t / 11) * m.cos(a), 1.3 + h * t / 11, .02 + .215 * .88 * (1 + .1 * t / 11) * m.sin(a)), .021, 'x', 7, 5)
     torso('NeckLapel', ('Collar', lapel, 1300, .0105, 2))
 
     def shirt(M):
@@ -435,7 +438,10 @@ def trunk():
     # accessori del busto
     torso('Chain', plain=lambda M: M.tube([(.13 * m.sin(a), 1.24 - .13 * m.cos(a), fz(1.14) - .022 + .06 * abs(m.sin(a)) ** 3) for a in np.linspace(-1.5, 1.5, 21)], .011, 'GoldTrim', 7))
     torso('Pearls', plain=lambda M: [M.ball((.15 * m.sin(a), 1.25 - .11 * m.cos(a), fz(1.17) - .02 + .07 * abs(m.sin(a)) ** 3), .019, 'Pale', 9, 7) for a in np.linspace(-1.4, 1.4, 15)])
-    torso('Bag', plain=lambda M: (M.tube([(-.14, 1.27, -.06), (-.09, 1.17, fz(1.17, .1) - .012), (0, 1.03, fz(1.03) - .012), (.13, .85, fz(.85, .13) - .012), (.24, .72, -.05), (.2, .75, .12), (.05, 1.0, .19), (-.1, 1.25, .12), (-.14, 1.27, -.06)], .013, 'Leather', 6), M.box((.13, .78, fz(.78, .13) - .045), (.2, .13, .08), 'Leather', .03), M.box((.13, .79, fz(.78, .13) - .088), (.12, .012, .01), 'GoldTrim', .003)))
+    # la tracolla gira tutto attorno appoggiata al corpo: spalla sinistra in alto, fianco destro in basso
+    def strap(a):
+        y = 1.0 - .275 * m.cos(a); rx, rz = C(y); k = 1.075 + .05 * max(0, -m.cos(a)); return (rx * k * m.cos(a), y, rz * k * m.sin(a))
+    torso('Bag', plain=lambda M: (M.tube([strap(a) for a in np.linspace(0, TAU, 41)], .013, 'Leather', 6), M.box((.13, .78, fz(.78, .13) - .045), (.2, .13, .08), 'Leather', .03), M.box((.13, .79, fz(.78, .13) - .088), (.12, .012, .01), 'GoldTrim', .003)))
 
     def pack(M):
         M.box((0, 1.0, .275), (.34, .44, .19), 'Band', .06); M.box((0, .9, .375), (.24, .2, .06), 'Band', .025)
@@ -471,6 +477,26 @@ def hand(G, y=.665, s=1.28):
     a = (0, y - .005, .05 * s); b = (-.006, y - .035 * s, .092 * s); limb(G, [a, b, (-.012, y - .08 * s, .1 * s)], (.025 * s, .023 * s, .0195 * s))
 
 
+def half(G, y=.665, s=1.28):
+    """Mano che si sta chiudendo: dita a uncino."""
+    for t in (0, .5, .9):
+        for q in (-.6, 0, .6):
+            G.ball((0, y - .072 * t * s, q * .044 * s), .034 * s, 'x', 12, 8)
+    for q in (-1, 0, 1):
+        limb(G, [(.004 * s, y - .08 * s, q * .042 * s), (-.006 * s, y - .128 * s, q * .045 * s), (-.05 * s, y - .138 * s, q * .044 * s), (-.066 * s, y - .104 * s, q * .042 * s)], (.0235 * s, .0235 * s, .021 * s, .0185 * s))
+    limb(G, [(0, y - .008 * s, .05 * s), (-.018 * s, y - .042 * s, .086 * s), (-.05 * s, y - .078 * s, .07 * s)], (.025 * s, .023 * s, .0195 * s))
+
+
+def fist(G, y=.665, s=1.28):
+    """Pugno chiuso: dita arrotolate sul palmo e pollice di traverso."""
+    for t in (0, .55):
+        for q in (-.7, 0, .7):
+            G.ball((-.006 * s, y - .068 * t * s, q * .042 * s), .036 * s, 'x', 12, 8)
+    for q in (-1, 0, 1):
+        limb(G, [(.012 * s, y - .06 * s, q * .041 * s), (.004 * s, y - .102 * s, q * .042 * s), (-.044 * s, y - .098 * s, q * .041 * s), (-.052 * s, y - .058 * s, q * .039 * s)], (.0245 * s, .0255 * s, .0235 * s, .02 * s))
+    limb(G, [(.0, y - .012 * s, .05 * s), (-.034 * s, y - .046 * s, .071 * s), (-.074 * s, y - .066 * s, .03 * s)], (.025 * s, .023 * s, .02 * s))
+
+
 def limbs():
     S, E_ = 1.13, .885
     up = lambda G: limb(G, [(0, S - .005, 0), (0, E_ - .005, 0)], (.081, .074), 8)
@@ -486,6 +512,13 @@ def limbs():
     member('ForeUnder', ('Under', fore, 330, .011), H, plain=cuff('Under'))
     member('ForeBare', ('Skin', lambda G: limb(G, [(0, E_, 0), (0, .67, 0)], (.054, .048), 8), 300, .011), H)
     member('Stripe', plain=lambda M: [M.tube([(.083, S - .02, z), (.077, E_ + .02, z)], .008, 'Pale', 5) for z in (-.02, .02)])
+    # le stesse maniche col pugno chiuso: si montano solo quando si fa a botte
+    for q, F in (('Semi', ('Palm', half, 620, .0095)), ('Fist', ('Palm', fist, 620, .0095))):
+        member(q, ('Cloth', fore, 330, .011), F)
+        member(q + 'Cuff', ('Cloth', fore, 330, .011), F, plain=cuff('Trim'))
+        member(q + 'Suit', ('Cloth', fore, 330, .011), F, plain=cuff('Under'))
+        member(q + 'Under', ('Under', fore, 330, .011), F, plain=cuff('Under'))
+        member(q + 'Bare', ('Skin', lambda G: limb(G, [(0, E_, 0), (0, .67, 0)], (.054, .048), 8), 300, .011), F)
     member('ForeStripe', plain=lambda M: [M.tube([(.076, E_, z), (.0775, .72, z)], .008, 'Pale', 5) for z in (-.02, .02)])
     member('Patch', plain=lambda M: M.box((.08, 1.05, 0), (.02, .07, .06), 'GoldTrim', .01))
     # gambe: anca .66, ginocchio .37, caviglia .095

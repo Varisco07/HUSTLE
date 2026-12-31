@@ -13,6 +13,50 @@
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
 
+# HUSTLE 0.23 | Ognuno il suo, e un conto in comune
+- Soldi | Sim.Purses (tasca, oggetti e borsa per persona, chiave Town.Pid), Sim.Bank conto comune, Sim.Moves. Sim.Who dice chi agisce; l'host usa Town.SendAs. Dal conto: locali, arredi, stipendi, furgone, quartieri. Sportelli `atm` (Compagnia.Counter), app Banca.
+- Locali | Prezzo unico col retro (1.600, 7.500, 24.000, 52.000, 115.000, 250.000). Porta vera dietro: shell(rear=), Local.rear, Layout.rears. Floor fa arrivare e uscire i clienti da lì, con percorso attorno ai tavoli; si leggono le puntate. Commesso da assumere, tranne in lavanderia.
+- Slot | Ogni quattro ore le monete diventano ritirabili con avviso e segno verde (Sim.Ring4, comando `till`). Col manager vanno subito sul conto; lui siede alla scrivania `Direzione` nel retro.
+- In compagnia | La folla e il traffico li muove l'host (Crowd.Pack/Unpack, Flow.Pack/Glide, messaggi Q, U, M); comparse e mezzi parcheggiati di ognuno col messaggio E. Un letto a testa, la notte passa quando dormono tutti (Sim.Roll, Abed). Chi perde il collegamento torna al menu.
+- Colpi | Sim.Finesse: 5 su 5 niente ronde né rumore, sotto cresce il rischio, 0 o 1 allarme. Se prendono uno prendono tutti; Town.Together non lascia nessuno chiuso in un negozio.
+- Mezzi | Carrozzeria.cs: lamiera piegata, fumo, officina (`dent`, `fix`). Town.Unstick impedisce di finire dentro muri e auto. Sul motorino il corpo si piega col mezzo; Esc mette in pausa anche alla guida.
+- Cose vere | Pong.cs e Pallina.cs (anche fra amici, messaggio B), Quadrato.cs (ring, sfida, sacco), Pallone.cs, cannocchiale, fontanella. Tolti gli oggetti che rispondevano solo con una scritta.
+- Interfaccia | Screens.Notice unico per giorno, missioni, scoperte, livelli. Niente archi né monete volanti. Missioni in legenda coi colori della minimappa. Torna al menu dalla pausa.
+- Tolti | Talenti e consegne. Rata saltata: +25% al giorno, fino al doppio, nessun prelievo.
+- Città | angoli.py: 12 pezzi unici più gli sportelli; cortili senza doppioni; siepi del labirinto rifatte; niente erba sui pavimenti; pini piantati nella roccia; capelli chiusi in cima.
+- Salvataggi | ed=17: i vecchi si caricano; chi aveva già un locale trova metà dei soldi sul conto.
+- **Da provare in Unity:** tutto, soprattutto la rete fra due PC, i clienti dal retro, il ping pong e il ring.
+
+# HUSTLE 0.22 | Una città da scoprire
+- Luoghi | wonders.py: 14 luoghi unici (plan.WONDERS), uno solo per tipo. Layout.finds, Tale.Finds (nome e battuta), comando `find`, cartolina (Cards kind 4), segno sulla mappa, missioni e traguardi. check.py controlla che si raggiungano a piedi.
+- Cortili | Sette cose nuove (pollaio, grigliata, piscinetta, ping pong, auto sui mattoni, amaca, nani) usabili con E; dimezzati garage, baracche, stendini. Due copie dello stesso tipo stanno almeno a 26 metri.
+- Niente bancarella | Richiesta esplicita: si gioca sempre in giro col cartone. Sim.Cap (15-30) e Sim.Audience crescono con le mani vinte. Chi aveva comprato il carretto riceve 500 dollari al caricamento. Street.Fixed serve solo alle prove.
+- Correzioni | Insegna CASINO agganciata alla torre del Royal, via il trasformatore dai pali, motorini fuori dal semaforo, divano fuori dalla spider.
+- **Da provare in Unity:** fluidità coi luoghi nuovi, collisioni di labirinto e skatepark.
+
+# HUSTLE 0.21 | Mani in tasca, o in faccia
+- Vita | Vigor.cs (numeri puri) e Boxe.cs. Personale, non condivisa: PlayerPrefs `vita`. Barra piccola in basso (Screens.Life). Cibi, medikit (`mend`, fino a tre) e sonno curano.
+- Pugni | Sinistro colpisce, destro para, Ctrl schiva. Motion.Throw e Motion.Punch: carica, scatto, ritorno; piedi piantati, anca e busto ruotano. Mani Fore/Semi/Fist in folk.py. In prima persona Town.FistPose.
+- 0.21.3 | Tre bicchieri: il trucco riuscito sposta il dado dove il cliente non guarda (Round.Pulse, Observer.Track avoid), cartellino sul dado, braccio puntato sul bicchiere scelto. Vita verde, rossa sotto 35.
+- 0.21.2 | Il carretto si scopre prima di potersi sedere (Street.Update), telo col verso giusto, clienti al tavolo senza oggetti in mano.
+- 0.21.1 | Gomiti davanti al petto nei pugni (Motion.Reach con pole), tracolla del borsello appoggiata tutto attorno, bavero del cappotto senza fessure dietro (NeckLapel).
+- Clienti beffati | Street.rage: chi scopre il trucco può venire alle mani (Town.Offend). Comandi `fight start|win|bully|law`.
+- Amici | Coop: messaggi J (gesto) e F (colpo). L'host controlla distanza e ritmo. Dieci danni, tre in guardia.
+- Al tappeto o arrestati | Town.Floored, Faint: buio e risveglio di soprassalto nel letto. `ko` toglie il 10% (da 10 a 2500 dollari); chi viene preso in una rapina paga la multa.
+- Negozi chiusi | Crowd.shopAt: chi passeggia non entra più nei locali, chi è dentro alla chiusura esce. Le porte si aprono sempre a chi è dentro (City.Indoors).
+- Interfaccia | Il sospetto è una guardia che dorme, sbircia, fissa (face_mood0-4). Davanti a una porta chiusa compare una sola scritta E.
+- Erba | plan.meadows guarda il terreno vero dall'alto prima di seminare. weeds.py controlla.
+- **Da provare in Unity:** tutto quanto sopra, soprattutto pugni fra amici in rete e arresto.
+
+# HUSTLE 0.20 | Piedi per terra
+- Personalizzazione | Screens.Wardrobe rifatta: niente pannello con la griglia di faccine, una giostra per ogni cosa con la scelta grande al centro (frecce, rotella, clic). Sezioni: Viso, Testa, Vestiti, Scarpe, Dettagli.
+- Colori | Look.Ordered: pelle dalla più chiara alla più scura, capelli dal bianco al nero, stoffe per sfumatura. Cambia solo l'ordine a schermo, non gli indici salvati.
+- Inquadratura | Screens.Focus: volto, busto, scarpe o figura intera secondo ciò che si sceglie (Town.Update, lobby).
+- Passo | Gait riscritto: tallone, rullata sulla punta, volo raccordato alla velocità del suolo, gamba mai in fine corsa. Scivolamento del piede a passo normale da 11,6 a 2,9 cm/s, in corsa da 71 a 6,3.
+- Corpo | Motion: anticipo in partenza e in frenata, peso che passa da una gamba all'altra da fermi, passetti per girarsi sul posto, testa che precede la curva, avambracci in ritardo.
+- Tutti gli omini | Puppet.Follow: il corpo insegue la posizione con inerzia, il passo segue la velocità che si vede. Chi siede o guida resta fisso.
+- **Da provare in Unity:** folla in movimento, inquadratura delle scarpe, giostre col mouse.
+
 # HUSTLE 0.19 | Lo zio non è mai andato via
 - Storia | Ottavio.cs: otto biglietti (Tale.Notes, posti in Town.corners), il gelataio in TruckSpot accanto alla ruota è lo zio, il registro. Fine a tre scelte (Screens.Fork, comando `end`), Finale cambia testo e sfondo. Comandi `note`, `cone`, `ledger`, `end`.
 - Scelte | Nove dilemmi nuovi in Fate. Fate.Souls pesa ogni scelta: contatori `cuore` e `paura`, Sim.Heart; la gente accetta di giocare più o meno volentieri. Si legge in Telefono, Oggi.

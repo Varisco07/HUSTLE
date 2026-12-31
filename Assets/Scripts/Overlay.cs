@@ -19,13 +19,13 @@ public partial class Street {
   PlayerPrefs.SetInt("size8",resolution);PlayerPrefs.SetInt("full8",full?1:0);PlayerPrefs.Save();
  }
  void Pause(bool value){
-  player.paused=value;menuPage=0;Time.timeScale=value?0:1;AudioListener.pause=value;
+  player.paused=value;menuPage=0;bool alone=!town||!town.coop||!town.coop.Online;Time.timeScale=value&&alone?0:1;AudioListener.pause=value&&alone;
   Cursor.lockState=value||player.seated?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=value||player.seated;
   if(!value)PlayerPrefs.Save();
  }
  void Menu(float w,float h){
   int pick=Screens.PauseMenu(menuPage,fade,town?town.sim:null);
-  if(player.paused&&pick>=0){if(pick==0)Pause(false);else if(pick==3){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}else menuPage=menuPage==pick?0:pick;}
+  if(player.paused&&pick>=0){if(pick==0)Pause(false);else if(pick==3&&town){Pause(false);town.ToMenu(true);}else if(pick==4){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}else menuPage=menuPage==pick?0:pick;}
   if(menuPage==0)return;var before=GUI.color;GUI.color=new Color(1,1,1,fade);
   const float pw=720;float ph=menuPage==1?670:470,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
   Ui.Text(x,y,menuPage==1?"Impostazioni":"Comandi",30,Ui.Ivory,true);y+=66;

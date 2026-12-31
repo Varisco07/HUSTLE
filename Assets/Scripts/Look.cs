@@ -21,6 +21,16 @@ namespace Hustle {
  public const int Dress=14,Long=15,Livery=16,Police=17,Traffic=18,Tactical=19,Badge=30,Maid=31,Kerchief=32;
  public static readonly float[] Heights={1,.82f,.88f,.93f,.97f,1.04f,1.08f,1.12f},Widths={1,.86f,.91f,.96f,1.06f,1.12f,1.2f,1.28f};
  public string Pack()=>string.Join(".",new[]{skin,hair,shade,top,pants,style,extra,face,shoe,sex,neck,tone,cloth,nose,skull,lid,size,girth,walk,glove,badge,tool});
+ /// <summary>Ordine in cui mostrare una tavolozza: la pelle dalla più chiara alla più scura, il resto prima i neutri e poi seguendo l'arcobaleno. Gli indici salvati non cambiano.</summary>
+ public static int[] Ordered(string[] set){
+  if(orders.TryGetValue(set,out var o))return o;o=new int[set.Length];var key=new float[set.Length];
+  for(int i=0;i<set.Length;i++){o[i]=i;var c=Tone(set[i]);float max=Mathf.Max(c.r,Mathf.Max(c.g,c.b)),min=Mathf.Min(c.r,Mathf.Min(c.g,c.b)),d=max-min,light=c.r*.3f+c.g*.59f+c.b*.11f;
+   if(set==Skins){key[i]=-light;continue;}
+   if(set==Shades){key[i]=i>=7?20+i:-light;continue;} // capelli: dal bianco al nero, poi le tinte
+   float hue=d<.001f?0:max==c.r?((c.g-c.b)/d+6)%6:max==c.g?(c.b-c.r)/d+2:(c.r-c.g)/d+4;if(hue>5.6f)hue-=6;key[i]=d<.075f||max>.88f&&d<.2f?-10-light:hue+(1-light)*.05f;}
+  Array.Sort(key,o);orders[set]=o;return o;
+ }
+ static readonly System.Collections.Generic.Dictionary<string[],int[]> orders=new System.Collections.Generic.Dictionary<string[],int[]>();
  public static Color Tone(string hex){ColorUtility.TryParseHtmlString("#"+hex,out var c);return c;}
  public static Look Unpack(string s){
   var l=new Look();var a=(s??"").Split('.');int At(int i,int n)=>a.Length>i&&int.TryParse(a[i],out int v)?Math.Max(0,Math.Min(n-1,v)):0;
@@ -82,6 +92,7 @@ namespace Hustle {
   int sex=r.Next(2);bool girl=sex==1;var l=Any(r,sex);l.extra=l.tool=l.cloth=l.neck=l.tone=l.glove=l.badge=0;l.walk=4;
   switch(who){
    case "Croupier":l.style=12;l.top=Of(r,8,8,11,9);l.tone=Of(r,0,0,11);l.pants=0;l.shoe=2;l.hair=girl?Of(r,4,9,18,20):Of(r,2,22,17,5);l.face=girl?0:Of(r,0,0,4,1);l.lid=Of(r,4,4,3,0);l.neck=5;break;
+   case "Commesso":l.style=3;l.top=Of(r,14,2,11,7);l.pants=Of(r,0,5);l.shoe=0;l.hair=girl?Of(r,9,4,3):Of(r,2,22,5);l.face=girl?0:Of(r,0,1);l.neck=0;l.walk=3;break;
    case "Bodyguard":l.style=7;l.top=0;l.pants=0;l.shoe=2;l.extra=2;l.neck=4;l.hair=girl?Of(r,4,9):Of(r,6,6,17);l.face=girl?0:Of(r,0,2);l.size=7;l.girth=7;l.skull=Of(r,2,3);l.walk=5;break;
    case "Manager":l.style=2;l.top=Of(r,9,5,8);l.pants=0;l.shoe=1;l.extra=Of(r,1,7);l.hair=girl?Of(r,18,4):Of(r,2,17,22);break;
    case "Palo":l.style=0;l.top=Of(r,0,16,10);l.pants=0;l.hair=15;l.face=0;l.size=2;l.lid=1;l.walk=8;l.glove=0;break;

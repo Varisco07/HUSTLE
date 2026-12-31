@@ -2,9 +2,10 @@ using UnityEngine;
 namespace Hustle {
 /// <summary>Coppia di mani del banco con pose miscelate. Condivisa dai due tavolini.</summary>
 public class HandPair {
- public enum Grip{Rest,Cup,Point,Pinch,Hold,Fist,Show,Stem,Case,Bite,Snack,Key,Sheet}
+ public enum Grip{Rest,Cup,Point,Pinch,Hold,Fist,Show,Stem,Case,Bite,Snack,Key,Sheet,Punch}
  /// <summary>Inclinazione della presa: il bicchiere alla bocca si piega insieme alla mano.</summary>
- public float Tip;
+ public float Tip;/// <summary>Rotazione del polso attorno all'avambraccio, in gradi.</summary>
+ public readonly float[] Roll=new float[2];
  /// <summary>Un modo di tenere: forma delle dita, dove punta la mano, dove guarda il dorso, punto della presa e spalla.</summary>
  public readonly struct Style {public readonly int shape;public readonly Vector3 fore,back,at,arm;public Style(int s,float a,float b,float c,float d,float e,float f,float g,float h,float i,float j,float k,float l){shape=s;fore=new Vector3(a,b,c);back=new Vector3(d,e,f);at=new Vector3(g,h,i);arm=new Vector3(j,k,l);}}
  /// <summary>Forme: 0 riposo, 1 da sopra, 2 indice, 3 punta delle dita, 4 lattina, 5 pugno, 6 pollice sul pulsante, 7 panino.</summary>
@@ -17,6 +18,7 @@ public class HandPair {
   {Grip.Bite,new Style(7,-.62f,.34f,.70f,.62f,-.42f,.66f,-.01f,-.060f,.080f,.36f,-.62f,.02f)},
   {Grip.Snack,new Style(1,-.50f,.72f,.42f,.50f,-.15f,.85f,-.01f,-.050f,.090f,.36f,-.68f,.08f)},
   {Grip.Key,new Style(6,-.50f,.25f,.80f,.80f,.05f,.55f,-.050f,-.032f,.078f,.4f,-.6f,-.02f)},
+  {Grip.Punch,new Style(5,-.16f,.2f,1f,.42f,1f,-.1f,0,0,.06f,.34f,-.5f,-.1f)},
   {Grip.Sheet,new Style(3,-.30f,.80f,.45f,.40f,-.25f,.86f,-.036f,-.046f,.108f,.34f,-.66f,.08f)}};
  /// <summary>Come si tiene un oggetto: scala, punto del modello nella presa, rotazione, stile. two: la sinistra tiene il punto speculare.</summary>
  public readonly struct Way {public readonly float size;public readonly Vector3 at,turn;public readonly Grip grip;public readonly bool two;public Way(float s,float x,float y,float z,float a,float b,float c,Grip g,bool both=false){size=s;at=new Vector3(x,y,z);turn=new Vector3(a,b,c);grip=g;two=both;}}
@@ -75,7 +77,7 @@ public class HandPair {
   float pitch=grip==Grip.Cup?21:grip==Grip.Pinch?24:grip==Grip.Point?20:8;
   float yaw=Mathf.Atan2(forward.x,forward.z)*Mathf.Rad2Deg*.55f;
   var look=Quaternion.Euler(pitch,yaw,side*(grip==Grip.Rest?-9:-4));
-  Vector3 grab;if(Styles.TryGetValue(grip,out var way)){look=Quaternion.Euler(Tip,0,0)*Quaternion.LookRotation(new Vector3(way.fore.x*side,way.fore.y,way.fore.z),new Vector3(way.back.x*side,way.back.y,way.back.z));grab=way.at*1.12f;}
+  Vector3 grab;if(Styles.TryGetValue(grip,out var way)){look=Quaternion.Euler(Tip,0,0)*Quaternion.LookRotation(new Vector3(way.fore.x*side,way.fore.y,way.fore.z),new Vector3(way.back.x*side,way.back.y,way.back.z));if(grip==Grip.Punch)look*=Quaternion.Euler(0,0,Roll[i]*side);grab=way.at*1.12f;}
   else grab=hold[(int)grip]*1.12f;grab.x*=side;
   var wrist=target-look*grab;
   float t=1-Mathf.Exp(-follow*dt);

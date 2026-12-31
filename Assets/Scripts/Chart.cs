@@ -3,6 +3,8 @@ using UnityEngine;
 namespace Hustle {
 /// <summary>Mappa illustrata: minimappa orientata col giocatore e carta grande con zoom, trascinamento e destinazione.</summary>
 public sealed class Chart {
+ /// <summary>Una missione nella legenda: colore, titolo, che cosa fare, a che punto si è, premio.</summary>
+ public struct Quest {public Color color;public string title,text,state,prize;public Vector3? at;}
  public struct Pin {public Vector3 at;public Color color;public string label,icon;public int rank;public bool big;}
  /// <summary>Limiti in metri dell'immagine disegnata da atlas.py.</summary>
  const float X0=-84,Z0=-70,X1=366,Z1=122;const int N=184;public const float Wide=X1-X0,High=Z1-Z0;
@@ -54,7 +56,7 @@ public sealed class Chart {
  }
  static readonly (string name,float x,float z,Color32 c)[] towns={("BORGO GROTTA",0,116,new Color32(82,140,86,255)),("RIVA D'ORO",212,116,new Color32(130,84,176,255))};
  /// <summary>Carta a tutto schermo. Restituisce vero se è stata scelta una destinazione.</summary>
- public bool Full(Vector3 at,float yaw,List<Pin> pins,string task,int visited,Vector3? way,out Vector3 chosen){
+ public bool Full(Vector3 at,float yaw,List<Pin> pins,List<Quest> quests,int visited,Vector3? way,out Vector3 chosen){
   chosen=default;bool picked=false;var ev=Event.current;if(Time.unscaledTime-opened>.5f){zoom=1;mid=new Vector2((X0+X1)/2,(Z0+Z1)/2);}opened=Time.unscaledTime;
   Ui.Panel(0,0,Ui.W,Ui.H,new Color(.12f,.08f,.09f,.97f),0);const float side=330;float vx=26,vy=26,vw=Ui.W-side-52,vh=Ui.H-52,fit=Mathf.Min(vw/Wide,vh/High),k=fit*zoom;
   float hw=vw/2/k,hh=vh/2/k;mid.x=hw*2>=Wide?(X0+X1)/2:Mathf.Clamp(mid.x,X0+hw,X1-hw);mid.y=hh*2>=High?(Z0+Z1)/2:Mathf.Clamp(mid.y,Z0+hh,Z1-hh);
@@ -75,9 +77,11 @@ public sealed class Chart {
   else if(drag&&ev.type==EventType.MouseDrag){var d=mouse-grab;if(moved||d.sqrMagnitude>25){moved=true;mid.x-=d.x/k;mid.y+=d.y/k;grab=mouse;}ev.Use();}
   else if(drag&&ev.type==EventType.MouseUp){drag=false;if(!moved&&inside){chosen=new Vector3(mid.x+(mouse.x-vw/2)/k,0,mid.y-(mouse.y-vh/2)/k);if(tip.HasValue)chosen=tip.Value.at;picked=true;}ev.Use();}
   GUI.EndGroup();
-  float lx=Ui.W-side+4,ly=30;Ui.Text(lx,ly,"Le due rive",34,Ui.Ivory,true);Ui.Text(lx,ly+44,"Un ponte, una galleria, una baia in mezzo",15,Ui.Soft);Ui.Stripes(lx,ly+70,side-60,3);Ui.Text(lx,ly+92,"Adesso",14,Ui.Gold,true);Ui.Block(lx,ly+116,task,16,Ui.Ivory,side-40);ly+=196;
-  Ui.Over(lx,ly,"Legenda");ly+=26;foreach(var (c,s) in new[]{((Color)new Color32(38,166,98,255),"Vostro"),((Color)new Color32(232,158,30,255),"Attività in vendita"),((Color)new Color32(66,122,214,255),"Negozio aperto"),(new Color(.45f,.45f,.52f),"Negozio chiuso"),((Color)new Color32(214,62,62,255),"Il rivale"),((Color)new Color32(170,92,230,255),"Amici")}){Ui.Panel(lx+2,ly+6,14,14,c,7);Ui.Text(lx+30,ly,s,16,Ui.Ivory);ly+=28;}
-  ly+=12;Ui.Over(lx,ly,"Vicino a te");ly+=24;var near=new List<Pin>(pins);near.RemoveAll(p=>string.IsNullOrEmpty(p.label)||p.big);near.Sort((a,b)=>(a.at-at).sqrMagnitude.CompareTo((b.at-at).sqrMagnitude));
+  float lx=Ui.W-side+4,ly=30;Ui.Text(lx,ly,"Le due rive",34,Ui.Ivory,true);Ui.Text(lx,ly+44,"Un ponte, una galleria, una baia in mezzo",15,Ui.Soft);Ui.Stripes(lx,ly+70,side-60,3);ly+=88;Ui.Over(lx,ly,"Missioni");ly+=26;
+  foreach(var q in quests){float qh=Ui.Block(-9999,-9999,q.text,14,Color.clear,side-74);bool over=q.at.HasValue&&Ui.Hover(lx-6,ly-3,side-34,qh+34);if(over)Ui.Panel(lx-6,ly-3,side-34,qh+34,new Color(1,1,1,.07f),10);Ui.Panel(lx+1,ly+4,16,16,Ui.Ivory,8);Ui.Panel(lx+3,ly+6,12,12,q.color,6);Ui.Text(lx+30,ly-1,q.title,16,q.color,true);Ui.Text(lx,ly,q.prize,13,Ui.Mint,true,TextAnchor.MiddleRight,side-46);Ui.Block(lx+30,ly+23,q.text+(q.state!=""?"  "+q.state:""),14,Ui.Ivory,side-74);if(q.at.HasValue&&Ui.Tap(lx-6,ly-3,side-34,qh+34)){chosen=q.at.Value;picked=true;}ly+=qh+38;}
+  ly+=6;
+  Ui.Over(lx,ly,"Legenda");ly+=26;foreach(var (c,s) in new[]{((Color)new Color32(38,166,98,255),"Vostro"),((Color)new Color32(232,158,30,255),"Attività in vendita"),((Color)new Color32(66,122,214,255),"Negozio aperto"),(new Color(.45f,.45f,.52f),"Negozio chiuso"),((Color)new Color32(214,62,62,255),"Il rivale"),((Color)new Color32(24,132,96,255),"Sportello del conto comune"),((Color)new Color32(170,92,230,255),"Amici")}){Ui.Panel(lx+2,ly+6,14,14,c,7);Ui.Text(lx+30,ly,s,16,Ui.Ivory);ly+=24;}
+  ly+=8;Ui.Over(lx,ly,"Vicino a te");ly+=24;var near=new List<Pin>(pins);near.RemoveAll(p=>string.IsNullOrEmpty(p.label)||p.big);near.Sort((a,b)=>(a.at-at).sqrMagnitude.CompareTo((b.at-at).sqrMagnitude));
   for(int i=0;i<near.Count&&i<8&&ly<Ui.H-150;i++){var p=near[i];bool over=Ui.Hover(lx-6,ly-2,side-34,30);if(over)Ui.Panel(lx-6,ly-2,side-34,30,new Color(1,1,1,.07f),10);Badge(lx+10,ly+13,p,p.icon!=null?26:13);Ui.Text(lx+32,ly,p.label,15,Ui.Ivory,true);Ui.Text(lx,ly,Mathf.RoundToInt((p.at-at).magnitude)+" m",14,Ui.Soft,false,TextAnchor.MiddleRight,side-46);if(Ui.Tap(lx-6,ly-2,side-34,30)){chosen=p.at;picked=true;}ly+=32;}
   Ui.Text(lx,Ui.H-104,"Rotella per ingrandire, trascina per spostarti",13,Ui.Soft);Ui.Text(lx,Ui.H-84,"Clic su un punto: destinazione",13,Ui.Soft);Ui.Key(lx,Ui.H-54,"M","Chiudi");return picked;
  }

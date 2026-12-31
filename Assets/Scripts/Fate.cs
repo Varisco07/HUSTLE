@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace Hustle {
-public sealed class Talent {public string Id,Name,Text,Icon;}
 public sealed class News {public string Title,Text;public float Crowd=1,Income=1,Offer=1,Cool=1;}
 /// <summary>Imprevisto con due strade. Gli esiti restituiscono la frase da mostrare.</summary>
 public sealed class Dilemma {public string Id,Who,Title,Text,A,B;public Func<Sim,bool> When;public Func<Sim,Random,string> Left,Right;}
@@ -11,15 +10,6 @@ public sealed class District {public string Id,Name,Text;public int Price,Income
 public sealed class Trophy {public string Name,Text;public Func<Sim,bool> Won;}
 /// <summary>Contenuti che fanno girare le giornate: talenti, notizie, imprevisti, sfide, quartieri, traguardi.</summary>
 public static class Fate {
- public static readonly Talent[] Talents={
-  new Talent{Id="mano",Name="Mano svelta",Text="Finestra del trucco più larga del 14%"},
-  new Talent{Id="bronzo",Name="Faccia di bronzo",Text="I clienti ti fissano meno le mani"},
-  new Talent{Id="voce",Name="Parlantina",Text="Due curiosi in più e offerte +12%"},
-  new Talent{Id="occhio",Name="Occhio clinico",Text="Leggi i clienti: agenti, memoria, tasche"},
-  new Talent{Id="conti",Name="Contabile",Text="Tutte le attività rendono il 9% in più"},
-  new Talent{Id="ombra",Name="Ombra",Text="Colpi: meno sospetto, bottino +15%"},
-  new Talent{Id="amici",Name="Buoni agganci",Text="Tangenti e ricettatore più generosi"},
-  new Talent{Id="volante",Name="Volante",Text="Auto più veloci, lavoretti pagati +20%"}};
  public static readonly News[] Papers={
   new News{Title="Giornata tranquilla",Text="Nessuna notizia, che è già una notizia."},
   new News{Title="Festa di quartiere",Text="Banda, frittelle e gente ovunque. I tavolini vanno a ruba.",Crowd=1.6f,Offer=1.15f},
@@ -81,7 +71,7 @@ public static class Fate {
  public static readonly Dictionary<string,(int a,int b)> Souls=new Dictionary<string,(int,int)>{{"cane",(1,-1)},{"lampadario",(-1,0)},{"vecchietta",(2,-2)},{"gemello",(1,0)},{"blackout",(1,0)},{"apprendista",(-1,1)},{"ispezione",(1,-1)},{"musicista",(1,0)},{"gelati",(1,1)},{"nozze",(2,-1)},{"scommessa",(2,-2)},{"sciopero",(1,-2)},{"pittore",(1,0)},{"vedova",(2,-2)},{"registro",(-1,1)},{"orfanotrofio",(2,-1)}};
  public static readonly Dare[] Dares={
   new Dare{Key="won",Need=4,Money=60,Text="Vinci 4 mani"},new Dare{Key="won",Need=8,Money=140,Text="Vinci 8 mani"},new Dare{Key="streak3",Need=1,Money=90,Text="Vinci 3 mani di fila"},new Dare{Key="side",Need=30,Money=40,Text="Incassa $30 dalla folla"},
-  new Dare{Key="can",Need=8,Money=30,Text="Raccogli 8 lattine"},new Dare{Key="job",Need=2,Money=110,Text="Completa 2 consegne"},new Dare{Key="taxi",Need=2,Money=140,Text="Porta a destinazione 2 clienti"},new Dare{Key="coffee",Need=2,Money=25,Text="Bevi 2 caffè"},
+  new Dare{Key="can",Need=8,Money=30,Text="Raccogli 8 lattine"},new Dare{Key="taxi",Need=2,Money=140,Text="Porta a destinazione 2 clienti"},new Dare{Key="coffee",Need=2,Money=25,Text="Bevi 2 caffè"},
   new Dare{Key="rob",Need=1,Money=120,Text="Metti a segno un colpo"},new Dare{Key="luck",Need=3,Money=90,Text="Vinci 3 puntate al Royal"},new Dare{Key="rich",Need=1,Money=130,Text="Spenna un riccone"},new Dare{Key="clean",Need=5,Money=100,Text="Vinci 5 mani senza farti scoprire"}};
  public static readonly District[] Districts={
   new District{Id="mercato",Name="Mercato vecchio",Text="Banchi, urla e tombola nel retro",Price=9000,Income=48,Heat=.004f},new District{Id="stazione",Name="Stazione",Text="Chi aspetta un treno, gioca",Price=16000,Income=82,Heat=.006f},
@@ -94,14 +84,14 @@ public static class Fate {
   new Trophy{Name="Incantatore di folle",Text="Incassa $2.000 dai curiosi",Won=s=>s.Done("side")>=2000},new Trophy{Name="Pollo d'oro",Text="Spenna 10 ricconi",Won=s=>s.Done("rich")>=10},
   new Trophy{Name="Fegato",Text="Batti un agente in borghese",Won=s=>s.Done("cop")>0},new Trophy{Name="Beccato",Text="Fatti scoprire 5 volte",Won=s=>s.Done("caught")>=5},
   new Trophy{Name="Mattiniero",Text="Dormi 7 notti in grotta",Won=s=>s.Done("slept")>=7},new Trophy{Name="Insonnia",Text="Bevi 20 caffè",Won=s=>s.Done("coffee")>=20},
-  new Trophy{Name="Corriere fidato",Text="Completa 15 consegne",Won=s=>s.Done("job")>=15},new Trophy{Name="Dove la porto?",Text="Completa 15 corse",Won=s=>s.Done("taxi")>=15},
+  new Trophy{Name="Dove la porto?",Text="Completa 15 corse",Won=s=>s.Done("taxi")>=15},
   new Trophy{Name="Il colpo della vita",Text="Svaligia la gioielleria",Won=s=>s.Done("jewel")>0},new Trophy{Name="Attraversamento pericoloso",Text="Fatti investire 3 volte",Won=s=>s.Done("hurt")>=3},
   new Trophy{Name="Padroni di casa",Text="Apri il primo retro",Won=s=>s.Hall},new Trophy{Name="Il Palace",Text="Compra il casinò su tre piani",Won=s=>s.Has("palace")},
   new Trophy{Name="Tutto esaurito",Text="Riempi ogni posto di un locale",Won=s=>s.Mine.Any(v=>v.Room.All(r=>s.Number(v,r.Key)>=r.Value))},new Trophy{Name="Croupier onorario",Text="Dirigi 50 mani",Won=s=>s.Done("dealt")>=50},
   new Trophy{Name="Niente da vedere",Text="Nascondi tutto alla polizia 3 volte",Won=s=>s.Done("hidden")>=3},new Trophy{Name="Traslochi",Text="Scarica 25 casse",Won=s=>s.Done("unload")>=25},
   new Trophy{Name="Fortuna del principiante",Text="Vinci 25 puntate al Royal",Won=s=>s.Done("luck")>=25},new Trophy{Name="Decisioni difficili",Text="Affronta 10 imprevisti",Won=s=>s.Done("choice")>=10},
   new Trophy{Name="Mezza città",Text="Controlla 3 quartieri",Won=s=>s.Held3()>=3},new Trophy{Name="L'impero",Text="Controlla tutti i quartieri",Won=s=>s.Held3()>=6},
-  new Trophy{Name="Milionario",Text="Incassa un milione in totale",Won=s=>s.Earned>=1000000},new Trophy{Name="Posta dello zio",Text="Trova tutti i suoi biglietti",Won=s=>s.Done("note")>=Tale.Notes.Length},new Trophy{Name="Giustiziere di quartiere",Text="Ferma 5 scippatori",Won=s=>s.Done("hero")>=5},new Trophy{Name="Pistacchio",Text="Scopri chi guida il furgone dei gelati",Won=s=>s.Done("ledger")>0},new Trophy{Name="Uno di noi",Text="Fatti voler bene dalla città",Won=s=>s.Heart>=8},new Trophy{Name="Silenzio in sala",Text="Fatti temere dalla città",Won=s=>s.Heart<=-8},
+  new Trophy{Name="Milionario",Text="Incassa un milione in totale",Won=s=>s.Earned>=1000000},new Trophy{Name="Posta dello zio",Text="Trova tutti i suoi biglietti",Won=s=>s.Done("note")>=Tale.Notes.Length},new Trophy{Name="Giustiziere di quartiere",Text="Ferma 5 scippatori",Won=s=>s.Done("hero")>=5},new Trophy{Name="Turista per caso",Text="Scopri 7 luoghi",Won=s=>s.Done("find")>=7},new Trophy{Name="La mappa sei tu",Text="Scopri tutti i 14 luoghi",Won=s=>s.Done("find")>=14},new Trophy{Name="Destro proibito",Text="Stendi 5 clienti arrabbiati",Won=s=>s.Done("box")>=5},new Trophy{Name="Pistacchio",Text="Scopri chi guida il furgone dei gelati",Won=s=>s.Done("ledger")>0},new Trophy{Name="Uno di noi",Text="Fatti voler bene dalla città",Won=s=>s.Heart>=8},new Trophy{Name="Silenzio in sala",Text="Fatti temere dalla città",Won=s=>s.Heart<=-8},
   new Trophy{Name="Il banco",Text="Porta a termine la storia",Won=s=>s.Current==null}};
 }
 }

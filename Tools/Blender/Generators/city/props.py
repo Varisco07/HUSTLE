@@ -1379,11 +1379,6 @@ def Pole():
         M.box((0, y, 0), (1.9, .1, .1), 'WoodDark', .015)
         for x in (-.8, -.3, .3, .8):
             M.lathe((x, y + .05, 0), [(.03, 0), (.05, .06), (.03, .1), (.045, .14)], 'TilesTeal', 8)
-    for y in (6.32, 6.78):
-        M.box((.24, y, 0), (.36, .05, .07), 'Iron', .01); M.tube([(.115 * m.cos(a), y, .115 * m.sin(a)) for a in np.linspace(0, TAU, 13)], .014, 'Iron', 5)
-    M.lathe((.58, 6.15, 0), [(.001, 0), (.17, .01), (.2, .05), (.2, .72), (.17, .78), (.001, .8)], 'Steel', 18)
-    for q in (-.08, .08):
-        M.lathe((.58 + q, 6.94, 0), [(.03, 0), (.045, .05), (.025, .1), (.035, .15), (.001, .16)], 'TilesTeal', 8); M.tube([(.58 + q, 7.08, 0), (.45 + q, 7.3, .02), (.3 + q * .3, 7.18, 0)], .008, 'Black', 4)
     M.solid((0, 1.5, 0), (.25, 3, .25))
     return M
 
@@ -2527,9 +2522,18 @@ def Forest():
     """Pini e massi dei pendii in un'unica mesh."""
     M = Mesh('Forest')
     kit = [ALL['PineA'](), ALL['PineB'](), ALL['RockA']()]
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    G = ALL['Mountains'](); rock = BVHTree.FromPolygons([Vector(q) for q in G.v], [tuple(f) for f in G.f])
+    skipped = 0
     for i, (x, y, z, r) in enumerate(mountain_spots(520)):
         q = kit[2 if i % 7 == 0 else i % 2]
         s = r.uniform(.75, 1.4) * (1.5 if i % 7 == 0 else 1)
+        # il tronco parte dalla roccia vera, sotto il punto piu' basso della sua base; dove e' parete non ci cresce niente
+        foot = [rock.ray_cast(Vector((x + a * s, 90, z + b * s)), Vector((0, -1, 0)))[0] for a, b in ((0, 0), (.4, 0), (-.4, 0), (0, .4), (0, -.4))]
+        if any(h is None for h in foot) or max(h.y for h in foot) - min(h.y for h in foot) > 1.5 * s:
+            skipped += 1; r.uniform(0, 360); continue
+        y = min(h.y for h in foot) + .1
         with M.at(x, y - .3, z, r.uniform(0, 360), s):
             for mt in q.slots:
                 k = q.slots.index(mt)
@@ -2758,7 +2762,9 @@ def BoxingRing():
         y = .92 + k * .3
         for a, b in (((-2.1, -2.1), (2.1, -2.1)), ((2.1, -2.1), (2.1, 2.1)), ((2.1, 2.1), (-2.1, 2.1)), ((-2.1, 2.1), (-2.1, -2.1))):
             M.cyl((a[0], y, a[1]), (b[0], y, b[1]), .025, t, n=8)
-    M.solid((0, .9, 0), (4.6, 1.8, 4.6))
+    M.solid((0, .305, 0), (4.6, .61, 4.6))   # pedana: ci si sale, le corde tengono dentro
+    for s in (-1, 1):
+        M.solid((s * 2.1, 1.25, 0), (.12, 1.3, 4.3)); M.solid((0, 1.25, s * 2.1), (4.3, 1.3, .12))
     return M
 
 
@@ -4515,7 +4521,7 @@ def tuft_(M, x, y, z, r, h=.26, n=7, mt='Vine'):
 WILD = (('White', 0), ('Yellow', 0), ('Red', 1), ('Purple', 2), ('Pink', 0), ('Blue', 2))
 
 
-def meadow(name, spots, seed=1, ok=lambda x, z: True):
+def meadow(name, spots, seed=1, ok=lambda x, z, y=None: True):
     """Erba alta e fiori a macchie su una zona di prato; spots = (x, y, z, forza)."""
     M = Mesh(name)
     r = random.Random(seed)
@@ -4527,14 +4533,14 @@ def meadow(name, spots, seed=1, ok=lambda x, z: True):
         if q > -.02:   # macchia: erba piu' fitta attorno ai fiori
             for i in range(2):
                 tx, tz = x + r.uniform(-.5, .5), z + r.uniform(-.5, .5)
-                if not ok(tx, tz):
+                if not ok(tx, tz, y):
                     continue
                 tuft_(M, tx, y, tz, r, .14 + .1 * r.random(), 5, r.choice(['Vine', 'Leaf1', 'VineDark']))
         if q > -.02 and r.random() < .62 + q or r.random() < .06:
             c, kind = WILD[int((noise.noise(Vector((x * .05, z * .05, 21))) + 1) * 3 * .999) % 6 if r.random() < .75 else r.randrange(6)]
             for i in range(r.randint(1, 4)):
                 fx, fz, h = x + r.uniform(-.42, .42), z + r.uniform(-.42, .42), r.uniform(.14, .28)
-                if not ok(fx, fz):
+                if not ok(fx, fz, y):
                     continue
                 M.cyl((fx, y - .02, fz), (fx, y + h, fz), .005, 'Vine', n=3, caps=False); corolla_(M, fx, y + h, fz, c, r.uniform(1.0, 1.5), kind, r.random(), True)
     return M
@@ -4684,8 +4690,7 @@ def Campetto():
     for y in (.3, .7, 1.1, 1.5):
         M.cyl((-1.5, y, 3.1), (1.5, y, 3.1), .006, 'White', n=3)
     M.cyl((-3.4, 0, -2.6), (-3.4, 3.2, -2.6), .06, 'Steel', n=9); M.box((-3.1, 3.05, -2.4), (.08, .8, 1.1), 'White', .01); M.tube([(-2.8 + .22 * m.cos(a), 2.8, -2.4 + .22 * m.sin(a)) for a in np.linspace(0, TAU, 17)], .015, 'Orange', 6)
-    M.ball((1.2, .15, .6), .12, 'White', 16, 11); M.ball((1.2, .16, .6), (.1, .122, .1), 'Black', 6, 5)
-    M.solid((0, 1.0, 2.9), (3.2, 2.0, .5)); M.solid((-3.4, 1.5, -2.6), (.14, 3, .14))
+    M.solid((0, 1.0, 3.12), (3.1, 2.0, .06)); [M.solid((s * 1.5, 1.0, 2.9), (.1, 2.0, .45)) for s in (-1, 1)]; M.solid((-3.4, 1.5, -2.6), (.14, 3, .14))
     return M
 
 
@@ -4782,9 +4787,9 @@ def CarrettoTelo():
         w = 1 + (.05 * m.sin(a * 9) + .035 * m.sin(a * 14 + 1)) * k
         return x * w, z * w
     rings = []
-    for y, sx, sz, k in ((.12, 1.02, .66, 1), (.35, .98, .62, .9), (.62, .92, .56, .6), (.8, .87, .5, .25), (.86, .8, .44, .1), (.93, .5, .3, .0), (1.02, .22, .16, 0), (1.03, .02, .02, 0)):
+    for y, sx, sz, k in ((.12, 1.02, .66, 1), (.35, .98, .62, .9), (.62, .92, .56, .6), (.8, .87, .5, .25), (.86, .8, .44, .1), (.93, .5, .3, .0), (1.02, .22, .16, 0), (1.03, .001, .001, 0)):
         rings.append([(edge(u, k)[0] * sx, y + .03 * k * m.sin(u * TAU * 5), edge(u, k)[1] * sz) for u in np.linspace(0, 1, 49)])
-    M.sheet(rings, 'FabricGreen', True, flip=True)
+    M.sheet(rings, 'FabricGreen', True); M.sheet([[(x * .985, y - .008, z * .985) for x, y, z in q] for q in rings], 'FabricGreen', True, flip=True)
     for s in (-1, 1):
         M.tube([(s * .55, y, z) for y, z in ((.2, -.7), (.6, -.63), (.86, -.5), (.95, 0), (.86, .5), (.6, .63), (.2, .7))], .012, 'Hay', 6)
         for z in (-.42, .42):
@@ -4975,3 +4980,7 @@ def Splash():
         M.ball((x, .05, -.2 + r.uniform(-.5, .9)), (q, q * .7, q), 'Foam', 11, 7, .1, i)
     return M
 
+
+
+import wonders  # noqa: E402  luoghi da scoprire e cose dei cortili: si registrano da soli in ALL
+import angoli  # noqa: E402  un pezzo diverso a ogni angolo

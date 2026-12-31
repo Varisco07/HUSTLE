@@ -11,6 +11,8 @@ public class City:MonoBehaviour {
  readonly List<Light> lamps=new List<Light>(),rooms=new List<Light>();
  readonly List<Door> doors=new List<Door>();
  readonly List<(Layout.Mount data,GameObject view)> mounts=new List<(Layout.Mount,GameObject)>();
+ /// <summary>I sacchi della palestra: dondolano quando li si colpisce.</summary>
+ public readonly List<Transform> bags=new List<Transform>();
  public readonly List<Transform> cans=new List<Transform>();
  /// <summary>Quanto vale ciò che si raccoglie da terra: solo dollari interi.</summary>
  public static int Worth(string model)=>model=="Can"||model=="Pacchetto"?2:1;
@@ -18,7 +20,7 @@ public class City:MonoBehaviour {
  const int Small=1;
  public bool night;readonly Light[] cast=new Light[2];
  float tick;
- class Door {public Layout.Place place;public Transform[] leaves;public BoxCollider block;public float open;public int way=1;}
+ class Door {public bool rear;public Layout.Place place;public Transform[] leaves;public BoxCollider block;public float open;public int way=1;}
 
  public Material Mat(string key){
   if(mats.TryGetValue(key,out var m))return m;
@@ -78,15 +80,15 @@ public class City:MonoBehaviour {
  static void Layer(GameObject o,int layer){foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;}
  /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
  const int Wide=4;
- static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace";
- static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
+ static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace"||m=="Faro"||m=="Mongolfiera";
+ static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"CinemaStella","Insegne","BarcaSecca","Skatepark","Domino","Tram","Aereo","Giostra","Osservatorio","Labirinto","Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
  public void Build(){
   plan=Layout.Read();pads=plan.pads;stairs=plan.stairs;
   var world=new GameObject("Città").transform;world.SetParent(transform,false);
   foreach(var i in plan.items){
    var o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
-   if(i.m=="Splash")splash=o.transform;if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
+   if(i.m=="Splash")splash=o.transform;if(i.m=="PunchBag")bags.Add(o.transform);if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
    if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
    if(i.m.StartsWith("Meadow")){Layer(o,Small);foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
    if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -114,6 +116,7 @@ public class City:MonoBehaviour {
    ColorUtility.TryParseHtmlString("#"+g.color,out var c);l.color=c;l.enabled=false;(g.night==1?lamps:rooms).Add(l);
   }
   foreach(var p in plan.places)if(p.w>0)doors.Add(Hang(p));
+  if(plan.rears!=null)foreach(var q in plan.rears){var d=Hang(new Layout.Place{id=q.place,title="retro "+q.place,x=q.x,y=q.y,z=q.z,r=q.r,w=q.w});d.rear=true;doors.Add(d);}
   foreach(var m in plan.mounts){
    GameObject o;
    if(m.kind=="backdoor"){
@@ -150,7 +153,7 @@ public class City:MonoBehaviour {
   foreach(var (m,o) in mounts){
    bool show;var v=Venues.Find(m.place);
    if(v!=null&&v.Room.ContainsKey(m.kind)){string k=m.place+m.kind;used.TryGetValue(k,out int n);used[k]=n+1;show=n<sim.Number(v,m.kind);}
-   else show=m.kind switch{"backdoor"=>!sim.Has(m.place+"*"),"bed0"=>!sim.Has("bed1"),_=>sim.Has(m.kind)};
+   else show=m.kind switch{"backdoor"=>!sim.Has(m.place),"desk"=>v!=null&&sim.Hired(v,"Manager")>0,"bed0"=>!sim.Has("bed1"),_=>m.kind.IndexOf(':') is var c0&&c0>0?m.kind[c0+1]-'0'<sim.Crowded&&sim.Has("bed1")==(m.kind[3]=='1'):sim.Has(m.kind)};
    if(o.activeSelf!=show)o.SetActive(show);
   }
   if(lettered!=sim.Sign)Letters(sim.Sign);
@@ -178,9 +181,14 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
   if(made.Count==0){Destroy(row.gameObject);return;}float k=Mathf.Min(height/Mathf.Max(.1f,tall),width/Mathf.Max(.1f,x));row.localScale=Vector3.one*k;foreach(var h in made)h.localPosition-=new Vector3((x-.16f)/2,0,0);
  }
 /// <summary>Le porte si spingono: si aprono dal lato opposto a chi arriva, entrando come uscendo.</summary>
+ /// <summary>Dentro il locale di quella porta: larghezza e profondità valgono per tutti i negozi.</summary>
+ public static bool Indoors(Layout.Place p,Vector3 q){if(Mathf.Abs(q.y-p.y)>2.4f)return false;var o=Quaternion.Inverse(Quaternion.Euler(0,p.r,0))*(q-new Vector3(p.x,q.y,p.z));return Mathf.Abs(o.x)<4.6f&&o.z>.3f&&o.z<10;}
+ /// <summary>Locali chiusi da cui qualcuno sta ancora uscendo: la porta si apre per lui.</summary>
+ public readonly HashSet<string> leaving=new HashSet<string>();
+ static bool Behind(Layout.Place p,Vector3 q){var o=Quaternion.Inverse(Quaternion.Euler(0,p.r,0))*(q-new Vector3(p.x,q.y,p.z));return Mathf.Abs(q.y-p.y)<2.4f&&Mathf.Abs(o.x)<2.5f&&o.z>0&&o.z<3;}
  public void Swing(Sim sim,List<Vector3> people,float dt){
   foreach(var d in doors){
-   bool allowed=sim.ShopOpen(d.place.id)||sim.Breach==d.place.id;float best=6.2f,front=0;var c=new Vector3(d.place.x,0,d.place.z);var n=Quaternion.Euler(0,d.place.r,0)*Vector3.forward;
+   var own=d.rear?Venues.Find(d.place.id):null;bool allowed=d.rear?sim.Has(own.Id)&&sim.Reopens(own)==0||people.Count>0&&Behind(d.place,people[0]):sim.ShopOpen(d.place.id)||sim.Breach==d.place.id||leaving.Contains(d.place.id)||people.Count>0&&Indoors(d.place,people[0]);float best=6.2f,front=0;var c=new Vector3(d.place.x,0,d.place.z);var n=Quaternion.Euler(0,d.place.r,0)*Vector3.forward;
    foreach(var p in people){float x=p.x-c.x,z=p.z-c.z,q=x*x+z*z;if(q<best&&Mathf.Abs(p.y-d.place.y)<2.5f){best=q;front=x*n.x+z*n.z;}}
    bool near=best<6.2f;d.block.enabled=!allowed;
    // il verso si sceglie a porta chiusa e resta quello finché non si richiude

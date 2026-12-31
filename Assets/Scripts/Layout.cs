@@ -8,7 +8,10 @@ namespace Hustle {
  [Serializable] public class Point {public string m;public float x,y,z;public Vector3 Pos=>new Vector3(x,y,z);}
  [Serializable] public class Link {public int a,b;}
  [Serializable] public class Place {public string id,title;public float x,y,z,r,w,cx,cz;}
+ /// <summary>Porta posteriore e strada per arrivarci: p va dal marciapiede alla sala, d è l'indice del punto davanti alla porta.</summary>
+ [Serializable] public class Rear {public string place;public float x,y,z,r,w;public int d;public Point[] p;}
  [Serializable] public class Act {public string kind,place;public float x,y,z,reach;public Vector3 Pos=>new Vector3(x,y,z);}
+ [Serializable] public class Find {public string id;public float x,y,z,reach;public Vector3 Pos=>new Vector3(x,y,z);}
  [Serializable] public class Spot {public int node;public string kind,place;public float r;}
  [Serializable] public class Glow {public float x,y,z,range,power;public string color;public int night;}
  [Serializable] public class Mount {public string kind,place,model;public float x,y,z,r;}
@@ -28,7 +31,8 @@ namespace Hustle {
  [Serializable] public class Hull {public float[] v;public int[] t;}
  /// <summary>Contorno dello specchio d'acqua e ingombri dei piloni.</summary>
  public float[] water,piers;public Signal[] signals;public Pad[] pads;public Stair[] stairs;public Hull[] hulls;
- public Item[] items,parked;public Solid[] solids;public Point[] nodes,cans;public Link[] links;public Place[] places;public Act[] acts;
+ public Item[] items,parked;public Solid[] solids;public Point[] nodes,cans;public Link[] links;public Place[] places;public Act[] acts;/// <summary>Porte sul retro: dal marciapiede fin dentro la sala.</summary>
+ public Rear[] rears;public Find[] finds;
  public Spot[] spots;public Glow[] lights;public Mount[] mounts;public Loop[] loops;
  public static Layout Read(){var l=JsonUtility.FromJson<Layout>(Resources.Load<TextAsset>("City/Layout").text);foreach(var p in l.pads)p.Fit();return l;}
 }

@@ -109,6 +109,11 @@ for a in d['acts']:
     if not any((x + i, z + j) in seen and m.hypot(i, j) * q < a['reach'] - .1 for i in range(-k, k + 1) for j in range(-k, k + 1)):
         bad += 1
         print('IRRAGGIUNGIBILE', a)
+for f in d['finds']:   # ogni luogo da scoprire si raggiunge a piedi
+    k = int(f['reach'] / q); x, z = round(f['x'] / q), round(f['z'] / q)
+    if not any((x + i, z + j) in seen and m.hypot(i, j) * q < f['reach'] - 1 for i in range(-k, k + 1) for j in range(-k, k + 1)):
+        bad += 1
+        print('LUOGO CHIUSO', f)
 for c in d['cans']:
     x, z = round(c['x'] / q), round(c['z'] / q)
     if not any((x + i, z + j) in seen for i in range(-3, 4) for j in range(-3, 4)):
@@ -146,5 +151,40 @@ x = [a * q for a, _ in seen]; z = [b * q for _, b in seen]
 if min(x) < -68 or max(x) > 350 or min(z) < -55 or max(z) > 106:
     bad += 1
     print('CONFINE APERTO')
+# porte sul retro: la strada dal marciapiede alla sala dev'essere libera, e ogni posto da gioco raggiungibile a piedi con tutto montato
+HALL = dict(laundry=(12, 13, 8), garage=(14, 16, 8), pizzeria=(15, 18, 8), gym=(20, 17, 7), club=(20, 22, 8))
+BULK = dict(slot=(.42, .42), blackjack=(1.15, .8), baccarat=(1.3, .8), dice=(1.35, .75), roulette=(1.4, .8), wheel=(.95, .4), bar=(1.6, .6), sofa=(1, .5), desk=(.85, .75), aquarium=(.9, .4), chandelier=None)
+for r in d.get('rears', []):
+    for a, b in zip(r['p'], r['p'][1:]):
+        n = max(2, int(m.dist((a['x'], a['z']), (b['x'], b['z'])) / .2))
+        for k in range(n + 1):
+            q = (a['x'] + (b['x'] - a['x']) * k / n, a['z'] + (b['z'] - a['z']) * k / n); s = hit(*q, .24, r['y'] + T.WALK)
+            if s:
+                bad += 1; print('RETRO CHIUSO', r['place'], [round(c, 1) for c in q], s); break
+    p = next(q for q in d['places'] if q['id'] == r['place']); w, e, z0 = HALL[r['place']]; C = .35; a = m.radians(p['r']); z0 += .4
+    loc = lambda X, Z: ((X - p['x']) * m.cos(a) - (Z - p['z']) * m.sin(a), (X - p['x']) * m.sin(a) + (Z - p['z']) * m.cos(a))
+    W, D = m.ceil(w / C), m.ceil((e - z0) / C); wall = set(); seats = []
+    for q in d['mounts']:
+        if q['place'] != r['place'] or q['kind'] == 'backdoor' or BULK.get(q['kind'], (.4, .4)) is None:
+            continue
+        cx, cz = loc(q['x'], q['z']); t = abs(m.sin(m.radians(q['r'] - p['r']))); bx, bz = BULK.get(q['kind'], (.4, .4)); hx, hz = bx + (bz - bx) * t + .24, bz + (bx - bz) * t + .24
+        wall |= {(i, j) for i in range(W) for j in range(D) if abs((i + .5) * C - w / 2 - cx) < hx and abs(z0 + (j + .5) * C - cz) < hz}
+        if q['kind'] in ('slot', 'blackjack', 'baccarat', 'dice', 'roulette', 'wheel'):
+            f = m.radians(q['r'] - p['r']); o = {'slot': .95, 'wheel': 1.8}.get(q['kind'], 1.35); seats.append((q['kind'], cx - o * m.sin(f), cz - o * m.cos(f)))
+
+    def cell_(x_, z_):
+        i, j = min(W - 2, max(1, int((x_ + w / 2) / C))), min(D - 2, max(0, int((z_ - z0) / C)))
+        return min(((abs(u) + abs(v), i + u, j + v) for u in range(-6, 7) for v in range(-6, 7) if 0 < i + u < W - 1 and 0 <= j + v < D - 1 and (i + u, j + v) not in wall), default=(99, 0, 0))
+    go = cell_(*loc(r['p'][-1]['x'], r['p'][-1]['z']))[1:]; ok, todo = {go}, [go]
+    while todo:
+        i, j = todo.pop()
+        for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (i + u, j + v)
+            if 0 < q[0] < W - 1 and 0 <= q[1] < D - 1 and q not in wall and q not in ok:
+                ok.add(q); todo.append(q)
+    for k, x_, z_ in seats:
+        far, i, j = cell_(x_, z_)
+        if (i, j) not in ok or far > 3:
+            bad += 1; print('POSTO IRRAGGIUNGIBILE', r['place'], k, round(x_, 1), round(z_, 1), far)
 print('area', round(min(x)), round(max(x)), round(min(z)), round(max(z)), 'celle', len(seen), 'zone', len([z for z in zones if len(z) > 20]), 'problemi', bad)
 sys.exit(bad > 0)

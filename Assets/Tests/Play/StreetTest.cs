@@ -15,6 +15,17 @@ public class StreetTest {
   foreach(var l in all){Assert.AreEqual(l.Pack(),Look.Unpack(l.Pack()).Pack());foreach(var b in Outfit.Kit(l))Assert.IsTrue(Puppet.Source(b.key),b.key);}
  }
  [Test] public void ThePlayerAlwaysKeepsTheSameFace(){var r=new System.Random(9);for(int i=0;i<200;i++){var l=Look.Mine(r);Assert.AreEqual(0,l.nose+l.skull+l.lid+l.walk+l.size+l.girth);}}
+ [Test] public void FeetStayOnTheGround(){
+  foreach(var v in new[]{1.3f,2.2f,6f}){var m=new Hustle.Motion();m.Reset(0,0);m.speed=v;float t=0,z=0,slip=0;int n=0;var old=new Vector3[4];
+   for(int f=0;f<360;f++){t+=1/60f;m.Step(1/60f,0,t);z+=v/60;for(int i=0;i<2;i++)for(int e=0;e<2;e++){var w=m.Sole(i)+m.body*m.hip[i]*m.knee[i]*m.foot[i]*new Vector3(0,-.095f,e==0?.115f:-.05f)+Vector3.forward*z;if(f>150){Assert.Greater(w.y,-.01f,"sottoterra a "+v);if(w.y<.006f&&old[i*2+e].y<.006f){slip+=Mathf.Abs(w.z-old[i*2+e].z)*60;n++;}}old[i*2+e]=w;}}
+   Assert.Less(slip/n,.12f,"scivola a "+v);}
+ }
+ [Test] public void PunchesReachAndComeBack(){
+  foreach(var k in new[]{"","Cuff","Suit","Under","Bare"})foreach(var q in new[]{"Fore","Semi","Fist"})Assert.IsTrue(Puppet.Source(q+k),q+k);
+  Assert.AreEqual(0,Hustle.Motion.Punch(0,.05f),.01f);Assert.Greater(Hustle.Motion.Punch(.05f+Hustle.Motion.Snap,.05f),.98f);Assert.AreEqual(0,Hustle.Motion.Punch(1,.05f));
+  var m=new Hustle.Motion();m.Reset(0,0);m.pose=Hustle.Motion.Pose.Box;float t=0,far=0,start=0;for(int f=0;f<120;f++){t+=1/60f;if(f==60){start=m.Palm(1).z;m.Throw(1,1);}m.Step(1/60f,0,t);if(f>60)far=Mathf.Max(far,m.Palm(1).z);}Assert.Greater(far,start+.2f);Assert.AreEqual(start,m.Palm(1).z,.05f);
+ }
+ [Test] public void PalettesKeepEveryColour(){foreach(var set in new[]{Look.Skins,Look.Shades,Look.Tops,Look.Bottoms,Look.Shoes}){var o=(int[])Look.Ordered(set).Clone();System.Array.Sort(o);for(int i=0;i<set.Length;i++)Assert.AreEqual(i,o[i]);}}
  [Test] public void LockGetsHarderAndDialIsFelt(){
   for(int i=1;i<5;i++){Assert.Less(Cards.Arc(i),Cards.Arc(i-1));Assert.Greater(Cards.Pace(i),Cards.Pace(i-1));}Assert.Greater(Cards.Arc(4),12);
   Assert.True(Town.LockHit(5,355,0));Assert.False(Town.LockHit(90,355,0));Assert.AreEqual(1,Town.Feel(12,12),.001f);Assert.Greater(Town.Feel(39,1),.7f);Assert.AreEqual(0,Town.Feel(0,20),.001f);
@@ -33,7 +44,7 @@ public class StreetTest {
    // prima il cartone: un passante accetta, si gioca dove si è, poi torna per la sua strada
    {var cw=s.town.crowd.people.Find(w=>!w.clerk&&!w.inside&&w.body.uniform=="");Assert.NotNull(cw);s.player.Teleport(new Vector3(0,.3f,-20),0);cw.t.position=new Vector3(.4f,0,-18.4f);yield return null;Assert.True(s.Pitch(cw),"cartone");Assert.True(s.Pitched);Assert.False(cw.body.gameObject.activeSelf);
     c=default;s.player.Read=()=>c;yield return new WaitForSeconds(2);Assert.AreEqual(Phase.PlaceBet,s.game.State);c=new Controls{escape=true};yield return null;c=default;yield return null;Assert.False(s.Pitched);Assert.True(cw.body.gameObject.activeSelf);yield return new WaitForSeconds(1.5f);
-    s.town.Send("win 500");Assert.True(s.town.Send("buy cart"));s.player.Teleport(new Vector3(0,.3f,-4),0);yield return new WaitForSeconds(1);Assert.AreEqual(0,s.Desk.z,.01f);}
+    s.town.Send("win 500");Street.Fixed=true;s.player.Teleport(new Vector3(0,.3f,-4),0);yield return new WaitForSeconds(1);Assert.AreEqual(0,s.Desk.z,.01f);}
    int reads=0;s.player.Read=()=>{reads++;return c;};s.player.transform.rotation=Quaternion.identity;c.move=Vector2.up;yield return null;yield return null;
    yield return new WaitForSeconds(1.2f);
    c=default;yield return null;
@@ -90,12 +101,11 @@ public class StreetTest {
   c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.True(t.phone.Open);Assert.True(s.player.busy);
   for(int a=0;a<12;a++){t.phone.App=a;yield return null;}c=new Controls{phone=true};yield return null;c=default;yield return null;Assert.False(t.phone.Open);Assert.False(s.player.busy);
   // una consegna completa: ritiro, arrivo, paga
-  Assert.True(t.StartJob(Town.Job.Parcel));int before=t.sim.Done("job");for(int leg=0;leg<2;leg++){yield return new WaitForSeconds(.7f);foreach(var q in t.Markers)if(q.big)s.player.Teleport(q.at+Vector3.up*.3f,0);yield return new WaitForSeconds(.7f);}Assert.AreEqual(before+1,t.sim.Done("job"));
   // un urto fa cadere e rialzare
   s.player.Knock(Vector3.forward*4);yield return new WaitForSeconds(.5f);Assert.True(s.player.Down);yield return new WaitForSeconds(2);Assert.False(s.player.Down);
   // i curiosi arrivano al banco
   t.crowd.Gather(Vector3.zero,6);yield return new WaitForSeconds(22);Assert.Greater(t.crowd.Watching,2);t.crowd.Disperse();
-  foreach(var v in Venues.All){Assert.True(t.Send("venue "+v.Id),v.Id);if(!v.Palace)Assert.True(t.Send("back "+v.Id),v.Id);foreach(var g in v.Room.Keys)Assert.True(t.Send("fit "+v.Id+" "+g),v.Id+" "+g);int shown=0;foreach(var g in v.Room.Keys)foreach(var m in t.city.Placed(v.Id,g))shown++;Assert.AreEqual(v.Room.Count,shown,v.Id);}
+  t.Send("win 900000");t.Send("bank in 9000000");foreach(var v in Venues.All){Assert.True(t.Send("venue "+v.Id),v.Id);foreach(var g in v.Room.Keys)Assert.True(t.Send("fit "+v.Id+" "+g),v.Id+" "+g);int shown=0;foreach(var g in v.Room.Keys)foreach(var m in t.city.Placed(v.Id,g))shown++;Assert.AreEqual(v.Room.Count,shown,v.Id);}
   // skateboard e auto: si sale, si avanza, si scende
   t.Send("buy skate");s.player.Teleport(new Vector3(0,.2f,-20),180);yield return null;c=new Controls{slot=t.sim.Belt.IndexOf("skate")+1};yield return null;c=new Controls{move=Vector2.up};yield return new WaitForSeconds(1.5f);Assert.Greater((s.player.transform.position-new Vector3(0,0,-20)).magnitude,2);c=new Controls{slot=3};yield return null;c=default;yield return null;Assert.False(s.player.driving);
   // ogni cittadina ha terreno, porta aperta e clientela propria

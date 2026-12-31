@@ -374,22 +374,40 @@ def telefono():
     return M
 
 
-def portraits(out):
+def moods(d):
+    """La guardia secondo il sospetto: dorme, sbircia, guarda, fissa, vi ha visti."""
+    base = [k for k in d['kit'] if k[0][:3] != 'Lid' and k[0] != 'Cheeks']
+    for i, (lid_, gaze, up, tilt) in enumerate(((None, 0, -.012, -10), (.5, .021, -.004, -4), (.38, 0, .012, 0), (.24, 0, -.004, 20), (.1, 0, .004, 27))):
+        lids = [['Blink', 'head', 1]] if lid_ is None else [[{.5: 'Lid4', .38: 'Lid0', .24: 'Lid2', .1: 'Lid1'}[lid_], 'head', s] for s in (1, -1)]
+        yield dict(d, n=f'mood{i}', kit=base + lids, gaze=gaze, up=up, tilt=tilt)
+
+
+def portraits(out, only=None):
     """Ritratti: gli stessi pezzi e colori scelti da Outfit.cs, scritti in ritratti.json dallo strumento di anteprima."""
     import folk, json, pathlib
-    from mathutils import Matrix
+    from mathutils import Matrix, Vector
+    import math
     s = bpy.context.scene
     preview.clear()
     ex = {o.name: o for o in folk.extras(lambda n: bpy.data.materials.get(n) or bpy.data.materials.new(n))}
-    for d in json.loads((pathlib.Path(__file__).parent / 'ritratti.json').read_text()):
+    cast = json.loads((pathlib.Path(__file__).parent / 'ritratti.json').read_text())
+    cast += moods(next(d for d in cast if d['n'] == 'guardia'))
+    for d in cast:
+        if only and not d['n'].startswith(only):
+            continue
         keep, hs = [], d['hs']
-        kit = [k for k in d['kit'] if not k[1].startswith(('knee', 'foot', 'hip', 'body'))] + [['Pupils', 'head', 1]] + ([['Brow', 'head', 1], ['Brow', 'head', -1]] if d['brow'] else [])
+        kit = [k for k in d['kit'] if not k[1].startswith(('knee', 'foot', 'hip', 'body'))] + ([] if d['n'] == 'mood0' else [['Pupils', 'head', 1]]) + ([['Brow', 'head', 1], ['Brow', 'head', -1]] if d['brow'] else [])
         for n, j, mir, *w in kit:
             q = ex[n].copy(); q.data = q.data.copy(); q.hide_render = False
             s.collection.objects.link(q)
             dx = .2 * mir if j[:3] in ('arm', 'elb') else 0
             head = Matrix.Translation((0, 0, 1.24)) @ Matrix.Diagonal((hs[0], hs[2], hs[1], 1)) @ Matrix.Translation((0, 0, -1.24)) if j == 'head' else Matrix.Identity(4)
             q.matrix_world = head @ Matrix.Translation((-dx, 0, 0)) @ Matrix.Diagonal((mir * (w[0] if w else 1), w[0] if w else 1, 1, 1)) @ ex[n].matrix_world
+            if n == 'Pupils' and d.get('gaze'):
+                q.matrix_world = Matrix.Translation((d['gaze'], 0, 0)) @ q.matrix_world
+            if n == 'Brow' and 'tilt' in d:
+                c = Matrix.Translation(q.matrix_world @ (sum((v.co for v in q.data.vertices), Vector()) / len(q.data.vertices)))
+                q.matrix_world = Matrix.Translation((0, 0, d['up'])) @ c @ Matrix.Rotation(math.radians(d['tilt'] * mir), 4, 'Y') @ c.inverted() @ q.matrix_world
             for i, mt in enumerate(q.data.materials):
                 h = d['col'][mt.name.split('.')[0]][0]
                 surfaces.MATS['X' + h] = (h, None, 1, .2, 0, 0)
@@ -400,7 +418,8 @@ def portraits(out):
         preview.stage((38, 160), 3.2, (.85, .85, .95), 1.0, 18, (256, 256))
         s.render.film_transparent = True
         top = 1.24 + .4 * hs[1]
-        preview.shot(out / f"face_{d['n']}.png", (-.55, top - .06, 2.7), (0, top - .12, 0), 18)
+        near = d['n'].startswith('mood')
+        preview.shot(out / f"face_{d['n']}.png", (-.3, 1.62, 2.7) if near else (-.55, top - .06, 2.7), (0, 1.585, 0) if near else (0, top - .12, 0), 10.6 if near else 18)
         surfaces.icon_meta(out / f"face_{d['n']}.png")
         for q in keep + [o for o in bpy.data.objects if o.type in ('LIGHT', 'CAMERA')]:
             bpy.data.objects.remove(q)

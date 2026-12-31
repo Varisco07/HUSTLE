@@ -35,6 +35,11 @@ public class Walker : MonoBehaviour {
  public void Jolt(float force){dipSpeed-=force;kick=Mathf.Max(kick,force);}
  float down=-1;Vector3 shove;
  public bool Down=>down>=0;
+ /// <summary>Le spalle che accompagnano un pugno.</summary>
+ public void Sway(float v){lean+=v;}
+ public void Revive(){down=-1;if(!body)body=GetComponent<CharacterController>();body.height=1.8f;body.center=Vector3.up*.9f;}
+ /// <summary>Spintone: si perde un passo, non l'equilibrio.</summary>
+ public void Shove(Vector3 v){velocity+=v*2.2f;}
  /// <summary>Urto: il giocatore viene spinto via, cade e si rialza.</summary>
  public void Knock(Vector3 push){if(down>=0||busy||seated)return;down=0;shove=push;velocity=Vector3.zero;sound?.Invoke(10);}
  bool Tumble(float dt){
