@@ -96,7 +96,7 @@ def quadro(cart, f):
             e = t - a_
             M.incolla(im, M.cartello([(w_, c)], 122, False), W / 2, 1330, 1 + .30 * m.exp(-e * 22), 0)
     if nome == 'fine' and u > 2.45:
-        ImageDraw.Draw(im).text((W / 2, 1650), '1-4 player co-op', font=font(46, True), anchor='mm', fill=BIANCO, stroke_width=5, stroke_fill=(16, 12, 20))
+        ImageDraw.Draw(im).text((W / 2, 1650), '1-4 player co-op', font=font(46), anchor='mm', fill=BIANCO, stroke_width=5, stroke_fill=(16, 12, 20))
     return im
 
 

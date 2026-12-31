@@ -207,7 +207,7 @@ _f = {}
 
 def font(s, lato=False):
     if (s, lato) not in _f:
-        _f[s, lato] = ImageFont.truetype(str(ROOT / 'Assets/Resources/Lato-Bold.ttf' if lato else QUI / 'Fonts/BowlbyOne.ttf'), s)
+        _f[s, lato] = ImageFont.truetype(str(ROOT / 'Assets/Resources/TestoForte.ttf' if lato else QUI / 'Fonts/BowlbyOne.ttf'), s)
     return _f[s, lato]
 
 
