@@ -108,3 +108,15 @@ would you pay Tano or run? 😭 HUSTLE, coming soon to PC
 
 **Pinned comment**
 part 2 = what happens at the Baron's table. who wins? 👀
+
+# Post 9 (HUSTLE_uncle_EN.mp4, voce ed effetti: la musica si aggiunge in TikTok)
+
+**Caption**
+you missed him the first time 👀🍦 HUSTLE, coming soon to PC
+
+#inthisgame #indiegame #coopgames #plottwist #hustlegame
+
+**Pinned comment**
+how many times did you see him before the ice cream? wrong answers get pistachio 🍦
+
+(Risposta: tre volte. Partita dei bicchieri, porto, "nobody knew anything".)

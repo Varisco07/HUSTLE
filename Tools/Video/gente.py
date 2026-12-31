@@ -29,6 +29,7 @@ RUOLI = dict(
     nives=dict(sex=1, skin=4, hair=18, shade=6, top=4, style=7, neck=7, tone=6, extra=8, shoe=3, nose=2, lid=4, size=5, glove=1),
     tano=dict(skin=4, hair=6, top=0, style=7, neck=4, extra=2, shoe=2, nose=5, skull=2, size=7, girth=7, glove=1),
     barone=dict(skin=0, hair=10, shade=3, top=8, style=7, neck=7, tone=18, extra=5, shoe=2, nose=2, skull=2, lid=4, size=6, girth=7, glove=1, badge=9),
+    ottavio=dict(skin=0, hair=16, shade=3, top=17, style=3, neck=6, tone=13, pants=6, shoe=0, face=3, nose=0, lid=0, size=2, girth=5),
     palo=dict(top=0, pants=0, style=0, hair=15, size=2, lid=1),
     poliziotto=dict(skin=2, style=17, top=9, pants=6, shoe=2, hair=30, face=3, neck=5, girth=6, nose=5, lid=3, size=5), poliziotta=dict(sex=1, skin=3, style=17, top=9, pants=6, shoe=2, hair=30, neck=5, girth=0, nose=2, lid=3),
     croupier=dict(skin=0, style=12, top=8, pants=0, shoe=2, hair=22, shade=1, neck=5, lid=4, face=4, nose=2), croupiera=dict(sex=1, skin=3, style=12, top=11, tone=11, pants=0, shoe=2, hair=4, shade=0, neck=5, lid=3, nose=3),
@@ -69,7 +70,7 @@ def kit(l):
     if l['hair'] != 15:
         S_('Throat')
     if COLLARS[neck]:
-        k.append((COLLARS[neck], 'spine', 1, 0, 1 if neck in (2, 10) else {3: 1.24, 2: 1.12}.get(sk, 1)))
+        k.append((COLLARS[neck], 'spine', 1, 0, 1 if neck in (2, 10) else {3: 1.24, 2: 1.2}.get(sk, 1)))
     if l['girth'] >= 6 and st not in (7, LONG, 11, 9):
         S_('Belly')
     if st == 8:
