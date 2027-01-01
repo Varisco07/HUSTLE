@@ -153,3 +153,11 @@ tag the friend who would touch the bananas 🍌 #hustlegame #coopgames #gamingwi
 
 **Pinned comment**
 every group has a Leo. tag yours 👇
+
+# Post 13 (HUSTLE_3cups_EN.mp4, 21 secondi, con musica originale)
+
+**Caption**
+started with 3 cups. do NOT look behind me 🥤🚔 #hustlegame #indiegame #coopgames #tycoon
+
+**Pinned comment**
+what would you buy first: laundromat or limo?
