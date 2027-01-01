@@ -6,14 +6,14 @@ namespace Hustle {
 /// <summary>Qualcosa che un cliente vuole adesso: cosa, a quale macchina o tavolo, e quanto aspetta ancora.</summary>
 public sealed class Need {
  public const int Drink=0,Chips=1,Jam=2,Drunk=3;
- public static readonly float[] Patience={27,25,23,21};
+ public static readonly float[] Patience={21,20,18,17};
  public int Id,Kind;public string At="";public float Left;
 }
 /// <summary>Due minuti e mezzo di locale pieno: si serve, si ripara, si butta fuori, e la serie moltiplica le mance.</summary>
 public sealed class Rush {
  public const float Length=150;
  public string Venue="";public float Left=Length,Next=2;public int Made,Lost,Combo,Best,Tips,Serial;public readonly List<Need> Asks=new List<Need>();
- public static int Stars(int made,int lost){int n=made+lost;if(made<4||n<1)return 0;float k=made/(float)n;return k>=.88f?3:k>=.66f?2:k>=.4f?1:0;}
+ public static int Stars(int made,int lost){int n=made+lost;if(made<4||n<1)return 0;float k=made/(float)n;return k>=.9f?3:k>=.7f?2:k>=.45f?1:0;}
  static string F(float v)=>v.ToString("R",CultureInfo.InvariantCulture);static float R(string s)=>float.Parse(s,CultureInfo.InvariantCulture);
  public string Pack()=>string.Join(",",Venue,F(Left),F(Next),Made,Lost,Combo,Best,Tips,Serial)+string.Concat(Asks.Select(a=>"|"+a.Id+","+a.Kind+","+a.At+","+F(a.Left)));
  public static Rush Unpack(string s){
@@ -26,7 +26,7 @@ public sealed partial class Sim {
  // ---------------------------------------------------------------- serata piena
  public Rush Party;/// <summary>Ultima serata finita: locale, serviti, persi, mance, stelle, serie migliore.</summary>
  public string LastRush{get;private set;}="";public int RushDay{get;private set;}
- public static int Stake(Venue v,Sim s)=>Math.Max(5,(int)(Venues.Goods.Values.Sum(g=>g.Hour*s.Number(v,g.Id))*.09f));
+ public static int Stake(Venue v,Sim s)=>Math.Max(2,(int)Math.Round(Venues.Goods.Values.Sum(g=>g.Hour*s.Number(v,g.Id))*.025f));
  /// <summary>Cosa manca per aprire la serata; vuoto se si può.</summary>
  public string RushBar(Venue v)=>!Has(v.Id)?"Non è vostro":Party!=null?"La serata è già cominciata":RushDay==Day?"Una serata piena al giorno: domani si rifà":Raid!=null||Brawl!=""?"Prima si sistema la sala":Machines(v)<2?"Servono almeno due macchine nel retro":Minute<17*60||Minute>23.4f*60?"Si comincia dalle 17 alle 23":!BackOpen(v)?"Il retro è chiuso":"";
  public int StarsOf(string venue)=>Done("star_"+venue);
@@ -40,8 +40,8 @@ public sealed partial class Sim {
   if(Party==null)return;var r=Party;var v=Venues.Find(r.Venue);if(Raid!=null&&Raid.Venue==v.Id||!Has(v.Id)){RushEnd();return;}
   r.Left-=step;for(int i=r.Asks.Count-1;i>=0;i--)if((r.Asks[i].Left-=step)<=0){r.Asks.RemoveAt(i);r.Lost++;r.Combo=0;}
   if(r.Left<=0){RushEnd();return;}r.Next-=step;int crew=Crowded;if(r.Next>0)return;
-  float pace=Math.Max(2.1f,(6.2f-2.6f*(1-r.Left/Rush.Length))/(.62f+.38f*crew));r.Next=pace*(.75f+.5f*(float)random.NextDouble());
-  if(r.Left<7||r.Asks.Count>=3+crew)return;var free=new List<string>();foreach(var g in Venues.Goods.Values)if(g.Seats>0&&g.Id!="bar")for(int i=0;i<Number(v,g.Id);i++)if(!r.Asks.Any(a=>a.At==g.Id+i))free.Add(g.Id+i);
+  float pace=Math.Max(1.9f,(5.6f-2.6f*(1-r.Left/Rush.Length))/(.62f+.38f*crew));r.Next=pace*(.75f+.5f*(float)random.NextDouble());
+  if(r.Left<7||r.Asks.Count>=4+crew)return;var free=new List<string>();foreach(var g in Venues.Goods.Values)if(g.Seats>0&&g.Id!="bar")for(int i=0;i<Number(v,g.Id);i++)if(!r.Asks.Any(a=>a.At==g.Id+i))free.Add(g.Id+i);
   bool drunk=r.Serial>3&&random.Next(7)==0&&!r.Asks.Any(a=>a.Kind==Need.Drunk);if(free.Count==0&&!drunk)return;string at=drunk?"porta":free[random.Next(free.Count)];
   int kind=drunk?Need.Drunk:at.StartsWith("slot")&&random.Next(5)<2?Need.Jam:random.Next(2);r.Asks.Add(new Need{Id=++r.Serial,Kind=kind,At=at,Left=Need.Patience[kind]});
  }
