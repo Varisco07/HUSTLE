@@ -476,8 +476,18 @@ def pads(M, some):
                 lay(M, q, lambda x, z: h(x, z) + .006, 'Curb', k == 1)
 
 
+def hall(x, z, w, d, yaw):
+    """Pianta interna di un locale: il davanti e' in (x, z), il fondo verso +z."""
+    a = m.radians(yaw); k = .12
+    return Polygon([(x + u * m.cos(a) + v * m.sin(a), z - u * m.sin(a) + v * m.cos(a)) for u, v in ((-w / 2 + k, k), (w / 2 - k, k), (w / 2 - k, d - k), (-w / 2 + k, d - k))])
+
+
+# club e pizzeria stanno in mezzo al prato: il pavimento deve restare scoperto
+HALLS = unary_union([hall(169.547, 32.295, 20, 22, -5.964), hall(241.784, 30.948, 15, 18, 13.173)])
+
+
 def lawn(M, some):
-    for q in some:
+    for q in [g for s in some for g in parts(s.difference(HALLS))]:
         c = q.representative_point()
         lot = next((y for p, k, y in PADS if k == 0 and p.contains(c)), None)
         h = (lambda x, z: road(x, z) + WALK + .024) if lot is None else (lambda x, z: lot + WALK + .024)

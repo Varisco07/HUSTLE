@@ -98,3 +98,6 @@ luoghi.py: CinemaStella, FilaCinema, Rotonda, Skatepark, Faro, LampadaFaro, Ragg
 
 ## 0.31 | Festa e quartiere
 Modelli originali in Tools/Blender/Generators/city/festa.py: Luminaria, FiloLuci, FiloCorto, Tromba, Contrabbasso, BancoTombola, Stendardo, CartelloBarone. Tarantella originale giro_festa.ogg da Tools/Audio/score.py festa. Nessuna risorsa di terzi.
+
+## 0.33 | Interni
+Sedici stampe originali (Tools/Blender/Locandina/singoli.py per le figure, stampe.py per la grafica; foglio city/etichette/manifesti.webp, texture Tex/Manifesti.png). Modelli originali in interni.py: quattordici Quadro*, sei Tappeto*, PareteZio, AngoloCaffe. Nessuna risorsa di terzi.

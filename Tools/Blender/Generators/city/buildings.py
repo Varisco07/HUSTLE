@@ -903,6 +903,7 @@ def locali():
         out.append(s)
     # concessionaria: salone basso con pensilina curva
     s = shell('Cars', 17, 12, 0, dict(wall='White', frame='Steel', roof='flat'), 12, height=4.4, floor='TilesDark', inner='In0', doorw=3.6, panel=None)
+    s.box((0, .0475, 6), (16.6, .015, 11.6), 'TilesDark')   # piastrelle sopra il lastricato della strada in salita
     s.box((0, 4.5, 6), (17.3, .3, 12.3), 'White', .1)
     prof = [(-3, 4.7), (-2.6, 5.2), (-1, 5.5), (2, 5.3), (6, 4.9), (12, 4.6), (12, 4.45), (-2.6, 4.45)]
     s.prism(prof, -9, 9, 'Red', 'x')
