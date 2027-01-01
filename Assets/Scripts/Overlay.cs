@@ -27,9 +27,9 @@ public partial class Street {
   int pick=Screens.PauseMenu(menuPage,fade,town?town.sim:null,town&&town.coop?town.coop.Ticket:"",town&&town.world!=null?town.world.Name:"");
   if(player.paused&&pick>=0){if(pick==0)Pause(false);else if(pick==3&&town){Pause(false);town.ToMenu(true);}else if(pick==4){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}else menuPage=menuPage==pick?0:pick;}
   if(menuPage==0)return;var before=GUI.color;GUI.color=new Color(1,1,1,fade);
-  const float pw=720;float ph=menuPage==1?736:470,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
+  const float pw=720;float ph=menuPage==1?736:640,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
   Ui.Text(x,y,menuPage==1?"Impostazioni":"Comandi",30,Ui.Ivory,true);y+=66;
-  if(menuPage==2)Screens.Controls(x,y);
+  if(menuPage==2){Screens.Controls(x,y);int n=Diario.Count;if(n>0){Ui.Text(x,py+ph-58,n==1?"Un errore annotato in questa partita":n+" errori annotati in questa partita",16,Ui.Amber,true);if(Ui.Button(x+k-250,py+ph-66,250,42,copied>Time.unscaledTime?"Copiato":"Copia il diario",true,Ui.Gold)){GUIUtility.systemCopyBuffer=Diario.Text;copied=Time.unscaledTime+2;}}}
   else{
    float half=(k-40)/2;
    void Range(string key,string title,int i,ref float val,float min,float max,string show){
@@ -38,7 +38,7 @@ public partial class Street {
    Range("aim","Sensibilità del mouse",0,ref player.sensitivity,.03f,.3f,Mathf.RoundToInt(player.sensitivity*1000)/10f+"");Range("fov","Campo visivo",1,ref field,52,90,Mathf.RoundToInt(field)+"°");
    float vol=AudioListener.volume;Range("master","Volume generale",2,ref vol,0,1,Mathf.RoundToInt(vol*100)+"%");AudioListener.volume=vol;Range("fx","Effetti",3,ref fx,0,1,Mathf.RoundToInt(fx*100)+"%");Sound.Effects=fx;Range("music","Musica",4,ref Sound.Music,0,1,Mathf.RoundToInt(Sound.Music*100)+"%");
    Range("bob","Movimento di testa",5,ref Walker.Bob,0,1,Mathf.RoundToInt(Walker.Bob*100)+"%");player.view=field;if(!player.seated&&!player.busy)cam.fieldOfView=field;y+=250;
-   if(Ui.Chip(x+k-170,y-4,170,36,Town.Tutorial?"Tutorial: sì":"Tutorial: no",Town.Tutorial))Town.Tutorial=!Town.Tutorial;Ui.Text(x,y,"Risoluzione",18,Ui.Ivory,true);y+=36;for(int i=0;i<sizes.Length;i++)if(Ui.Chip(x+i*(k/4),y,k/4-10,42,i==0?"Del monitor":sizes[i].x+" × "+sizes[i].y,resolution==i)){resolution=i;ApplySize();}y+=64;
+   if(Ui.Chip(x+k-380,y-4,200,36,Voce.Labels[Voce.Mode],Voce.Mode>0))Voce.Mode=(Voce.Mode+1)%3;if(Ui.Chip(x+k-170,y-4,170,36,Town.Tutorial?"Tutorial: sì":"Tutorial: no",Town.Tutorial))Town.Tutorial=!Town.Tutorial;Ui.Text(x,y,"Risoluzione",18,Ui.Ivory,true);y+=36;for(int i=0;i<sizes.Length;i++)if(Ui.Chip(x+i*(k/4),y,k/4-10,42,i==0?"Del monitor":sizes[i].x+" × "+sizes[i].y,resolution==i)){resolution=i;ApplySize();}y+=64;
    {string[] big={"Piccolo","Normale","Grande","Molto grande"};Ui.Text(x,y+8,"Testo e finestre",18,Ui.Ivory,true);for(int i=0;i<4;i++)if(Ui.Chip(x+170+i*((k-170)/4),y,(k-170)/4-8,42,big[i],Ui.Size==i))Ui.Size=i;y+=62;}
    Ui.Text(x,y,"Schermo",18,Ui.Ivory,true);Ui.Text(x+half+40,y,"Qualità",18,Ui.Ivory,true);y+=36;
    if(Ui.Chip(x,y,half/2-6,42,"Finestra",!full)){full=false;ApplySize();}if(Ui.Chip(x+half/2+4,y,half/2-6,42,"Intero",full)){full=true;ApplySize();}
@@ -46,6 +46,7 @@ public partial class Street {
   }
   GUI.color=before;
  }
+ float copied;
  static void SetQuality(int q){QualitySettings.SetQualityLevel(q);PlayerPrefs.SetInt("quality",q);}
  Texture2D safeArc,waitArc;
  Texture2D Arc(bool safe){

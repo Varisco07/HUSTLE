@@ -4,12 +4,14 @@ Set-Location "$PSScriptRoot/.."
 foreach($width in $Widths){
  $height=[int]($width*9/16)
  $log="$PWD/Logs/live-$width.log"
- $start=Get-Date
+ $report="$PWD/Logs/collaudo/rapporto.txt"
+ if(Test-Path $report){Remove-Item $report}
  $process=Start-Process -FilePath "$PWD/Builds/v0.4/HUSTLE v0.4.exe" -WindowStyle Normal -ArgumentList "-hustleQA -screen-fullscreen 0 -screen-width $width -screen-height $height -logFile `"$log`"" -PassThru
- if(!$process.WaitForExit(120000)){throw "Timeout QA $width"}
- Select-String 'HUSTLE QA|HUSTLE RESULT|Exception:|ERROR:' $log | ForEach-Object {$_.Line}
- if($process.ExitCode -or (Select-String 'Exception:' $log -Quiet) -or !(Select-String "HUSTLE RESULT ReactToResult moves 1 pot 0" $log -Quiet)){throw "Player QA failed $width"}
- $shots=Get-ChildItem "Logs/v04/$width/*.png" | Where-Object LastWriteTime -ge $start
- if(($shots | Where-Object Length -lt 40000)){throw "Empty frame $width"}
- if($shots.Count -lt 16){throw "Missing screenshots $width"}
+ if(!$process.WaitForExit(600000)){throw "Timeout collaudo $width"}
+ if(!(Test-Path $report)){throw "Collaudo senza rapporto $width"}
+ Get-Content $report
+ if($process.ExitCode -or !(Select-String '^ERRORI: 0' $report -Quiet)){throw "Collaudo con errori $width"}
+ $shots=Get-ChildItem "Logs/collaudo/*.png"
+ if(($shots | Where-Object Length -lt 40000)){throw "Fotogramma vuoto $width"}
+ if($shots.Count -lt 80){throw "Mancano fotografie $width"}
 }

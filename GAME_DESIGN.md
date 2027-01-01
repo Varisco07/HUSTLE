@@ -45,3 +45,12 @@ Giorno 3 e poi ogni quattro giorni, dalle 18 a mezzanotte, a Riva d'Oro. Banda, 
 
 ## Il quartiere cambia (0.31)
 Davanti a ogni locale non vostro: cartello del Barone e un suo uomo. Comprato il locale spariscono, e sui tre lampioni vicini salgono gli stendardi coi tre bicchieri. Dal secondo locale un filo di luci in piu' sul vicolo per ogni acquisto. I passanti salutano secondo quanti locali avete, fino alla sconfitta del Barone.
+
+## Serata piena (0.35)
+Una al giorno, dalle 17 alle 23, in un locale con almeno due macchine: si apre dal carrello nel retro e dura 150 secondi. Quattro richieste: da bere, fiches, slot inceppata (tre colpi), ubriaco (tre spinte o un lancio). Ogni richiesta ha un tempo; la serie moltiplica le mance fino al doppio, una persa la azzera. Piu' amici, piu' richieste. Stelle a 40, 66 e 88 per cento di serviti. Mance sul conto comune. Regole in Serata.cs, sala in Pienone.cs.
+
+## Lanci, bucce e voce (0.35)
+Pomodori e torte si comprano e si tirano col clic; la banana lascia la buccia. Chi tira decide se ha colpito gente di citta', chi riceve decide per se'. Utili: accecano gli agenti, stordiscono chi fa a pugni, distraggono il cliente di un amico, scacciano gli uomini del Barone. Voce di prossimita' (Voce.cs, ADPCM 12 kHz) col tasto B, udibile entro 26 metri; chi urla porta pubblico ai tre bicchieri e fa rumore durante un colpo. Nessuna registrazione viene salvata.
+
+## Premi del mattino (0.35)
+Al risveglio fino a quattro premi scherzosi sulla giornata di ognuno, e quanto manca al prossimo locale.

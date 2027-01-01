@@ -41,7 +41,7 @@ public partial class Town {
     string prompt=street.NearTable||ponging||arcade?null:Prompt();if(prompt!=null)Screens.Prompt("E",prompt);var door=ponging||arcade?null:ClosedDoor();if(door!=null)Door(door,prompt==null);
    }
   }
-  Voices();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
+  Voices();voce.Draw(player.eye);if(!phone.Open&&panel==null)RushHud();SplatHud();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
   if(game!=null&&!phone.Open&&!map)GameHud();if(ponging)PongHud();if(arcade)ArcadeHud();if(scope)Ui.Vignette();if(!table&&panel==null&&!phone.Open){floor.Bids(player.eye);floor.Drawers(player.eye);}if(fair!=null&&!phone.Open&&!map)FairHud();
   if(player.Down)Screens.Curtain2(downText,downTip);
   // i camerini e il barbiere tengono il loro aspetto da locandina, con l'omino in vista e le miniature
@@ -51,7 +51,7 @@ public partial class Town {
   phone.Draw(sim,Send);
   if(!table)HeistHud();
   if(finaleAge>0&&finaleAge<22){Screens.Finale(sim,finaleAge);return;}
-  if(!table&&reel.Count>0)Cards.Draw(reel.Peek(),reelAge);if(introAge>=0){Cards.Titles(introAge);return;}Lids();AlertHud();
+  if(!table&&reel.Count>0)Cards.Draw(reel.Peek(),reelAge);if(nap<0)HonourHud();if(introAge>=0){Cards.Titles(introAge);return;}Lids();AlertHud();
  }
  /// <summary>Fumetti sopra la testa di chi parla.</summary>
  void Voices(){

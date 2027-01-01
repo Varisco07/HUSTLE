@@ -101,3 +101,9 @@ Modelli originali in Tools/Blender/Generators/city/festa.py: Luminaria, FiloLuci
 
 ## 0.33 | Interni
 Sedici stampe originali (Tools/Blender/Locandina/singoli.py per le figure, stampe.py per la grafica; foglio city/etichette/manifesti.webp, texture Tex/Manifesti.png). Modelli originali in interni.py: quattordici Quadro*, sei Tappeto*, PareteZio, AngoloCaffe. Nessuna risorsa di terzi.
+
+## 0.34 | Foto dei luoghi
+Undici Icons/foto_*.jpg rese dai modelli originali con Tools/Blender/Locandina/facciate.py.
+
+## 0.35 | Lanci e serata
+Modelli originali in icons.py: Food_pomodoro, Food_torta, Food_banana, Food_buccia, Food_spruzzo, Food_panna, Food_carrello. Icone omonime e macchia_rossa, macchia_panna (le due macchie viste dall'alto). Nessuna risorsa di terzi.
