@@ -38,7 +38,7 @@ public partial class Town {
     LifeHud();if(!ponging&&!arcade)Screens.Belt(sim,belt,beltAge,true);
     // i tasti si leggono i primi due giorni, poi si sanno
     if(sim.Day<3){if(sim.HasPhone)Ui.Key(Ui.W-150,Ui.H-130,"T","Telefono");Ui.Key(Ui.W-150,Ui.H-92,"V",Third?"Prima persona":"Terza persona");Ui.Key(Ui.W-150,Ui.H-54,"M","Mappa");}
-    string prompt=street.NearTable||ponging||arcade?null:Prompt();if(prompt!=null)Screens.Prompt("E",prompt);var door=ponging||arcade?null:ClosedDoor();if(door!=null)Door(door,prompt==null);
+    string prompt=street.NearTable||ponging||arcade?null:Prompt();if(prompt!=null)Screens.Prompt("E",prompt);PlaceHud();var door=ponging||arcade?null:ClosedDoor();if(door!=null)Door(door,prompt==null);
    }
   }
   Voices();voce.Draw(player.eye);if(!phone.Open&&panel==null)RushHud();SplatHud();RulesHud();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();

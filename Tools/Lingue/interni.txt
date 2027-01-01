@@ -464,3 +464,24 @@ lab load 0
 lab reel 8
 lab take 0
 lab used 500
+ANTEPRIMA ASSENTE: {0}
+ANTEPRIMA SENZA MACCHINA
+Bodyguard del Palace: {0}
+Dentro il magazzino
+IL PORTONE NON FA PASSARE
+Magazzino: macchine {0}, scaffali {1}, fiches {2}
+NON RISULTA DENTRO IL MAGAZZINO
+NON SI POSA: {0}
+OPERAIO NON ASSUNTO {0}
+Operai: {0} nel magazzino
+Piazzola
+QUI NON CI STAVA: {0}
+lab lift colour
+lab lift printer {0}
+lab lift shelf {0}
+lab place {0} {1} {2} {3}
+lab rackbuy
+crew palace
+open laundry 0
+Dopo E: aperta {0}, clienti {1}
+Porta chiusa da noi: scritta «{0}», clienti {1}

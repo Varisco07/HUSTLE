@@ -107,7 +107,7 @@ public sealed partial class Sim {
   {"bed1",150},{"light1",120},{"safe1",250},  {"coffee",3},{"crowbar",120},{"cutter",900},{"phone",25},{"skate",60},
   {"Scooter",550},{"CarCity",1900},{"CarClassic",4800},{"Van",3600},{"CarSport",26000},{"Apetta",1200},{"CarSpider",14500},{"CarLimo",68000},{"compare",20}};
  /// <summary>Oggetti nella borsa comune, nell'ordine della barra.</summary>
- public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela","banana","torta","pomodoro","skate","crowbar","cutter","kit","fiches","scarti","loot","key"};
+ public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela","banana","torta","pomodoro","skate","crowbar","cutter","kit","fiches","scarti","stampante","coloratrice","scaffale","bobina","loot","key"};
  /// <summary>Oggetti posseduti, nell'ordine dei tasti numerici.</summary>
  public List<string> Belt=>Slots.Where(s=>Held(s)>0).ToList();
  /// <summary>Quello che si compra per sé. Locali, mezzi e caverna restano di tutti.</summary>
@@ -123,7 +123,7 @@ public sealed partial class Sim {
  public int Story{get;private set;}
  public Dictionary<string,int> Bag=>Me.Bag;
  public readonly Dictionary<string,int> Stat=new Dictionary<string,int>();
- public int Held(string id)=>id=="cups"?1:id=="loot"?(Loot>0?1:0):id=="skate"?(Has("skate")?1:0):id=="key"?(Car||Has("Scooter")?1:0):Bag.TryGetValue(id,out int n)?n:0;
+ public int Held(string id)=>id=="cups"?1:id=="loot"?(Loot>0?1:0):id=="skate"?(Has("skate")?1:0):id=="key"?(Car||Has("Scooter")?1:0):id=="stampante"?Works.Crates:id=="coloratrice"?(Works.Tint?1:0):id=="scaffale"?Works.Planks:id=="bobina"?Works.Spools:Bag.TryGetValue(id,out int n)?n:0;
   public bool Car=>Has("CarCity")||Has("CarClassic")||Has("CarSport")||Has("Van")||Has("CarSpider")||Has("CarLimo")||Has("Apetta");
  /// <summary>Almeno un retro aperto al gioco.</summary>
  public bool Hall=>Mine.Any(Back);

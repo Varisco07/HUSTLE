@@ -3256,3 +3256,55 @@ Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fich
 Vecchio magazzino	Old warehouse
 Vecchio magazzino  ·  in vendita, {0}	Old warehouse  ·  for sale, {0}
 È vostro. Premi E sulla porta per entrare	It's yours. Press E at the door to go in
+Affare fatto. La roba è vostra, ve la portate via voi. Ma non la lasciate in giro.	Deal. The goods are yours, you carry them yourselves. Just don't leave them lying around.
+Ai tavoli ci penso io	I'll take care of the tables
+Ci stanno {0} fiches pronte. Senza scaffali le fiches colorate restano nella macchina	Holds {0} finished chips. Without shelves the coloured chips stay in the machine
+Dentro ci stanno quattro stampanti, la macchina del colore e quattro scaffali. Decidete voi dove mettere ogni cosa.	It fits four printers, the colour machine and four shelves. You decide where everything goes.
+Dà alle fiches grezze i colori del vostro casinò. Si posa nel vecchio magazzino	Gives raw chips your casino's colours. It goes in the old warehouse
+Gira	Turn
+In fondo al molo c'è il vecchio magazzino. Mattoni rossi, portone verde. È in vendita, e lo vendo io.	At the end of the dock there's the old warehouse. Red bricks, green gate. It's for sale, and I'm the one selling.
+In fondo al molo, portone verde	At the end of the dock, green gate
+L'avete chiuso voi: premete E qui per riaprirlo	You closed it yourselves: press E here to reopen it
+Riapri {0}	Reopen {0}
+Riaperto: la squadra e i clienti stanno arrivando	Open again: the crew and the customers are on their way
+La bobina va cambiata prima che finisca	Change the spool before it runs out
+La sala apre alle 6: fino ad allora i croupier sono a casa	The room opens at 6: until then the croupiers are at home
+Le fiches rosse escono meglio	The red chips come out better
+Mattoni vecchi, portone scorrevole, tanto spazio. La polizia ci passa davanti e non si ferma mai: sembra abbandonato.	Old bricks, sliding gate, plenty of room. The police drive past and never stop: it looks abandoned.
+Monta lo scaffale: lì vanno le fiches pronte	Set up the shelf: that's where finished chips go
+Montato. Ci stanno {0} fiches	Set up. It holds {0} chips
+Non bastano i soldi	Not enough money
+Non toccare il piano, scotta	Don't touch the plate, it's hot
+Paga {0}  ·  {1}	Pay {0}  ·  {1}
+Palestra, poi officina. Strada breve	Gym, then garage. Short trip
+Porta la macchina del colore nel vecchio magazzino	Take the colour machine to the old warehouse
+Porta la stampante nel vecchio magazzino: si entra dal portone	Take the printer to the old warehouse: go in through the gate
+Portala nel vecchio magazzino, sul molo: lì scegli tu dove metterla	Take it to the old warehouse on the dock: there you choose where it goes
+Posa qui  ·  {0}	Place here  ·  {0}
+Prima deve finire, e restare vuota	It has to finish first, and be empty
+Prima i soldi, poi le fiches	Money first, then chips
+Prima svuotalo: le fiches non stanno sugli altri	Empty it first: the chips won't fit on the others
+Qui non ci sta	It doesn't fit here
+Qui non ci sta: spostala un po'	It doesn't fit here: move it a little
+Qui vanno le fiches colorate	Coloured chips go here
+Rimetti via	Put away
+Scaffale	Shelf
+Scaffale vuoto	Empty shelf
+Scaffali pieni: svuotali, o comprane un altro	Shelves full: empty them, or buy another
+Scegli la macchina del colore dalla barra in basso e posala dove vuoi	Pick the colour machine from the bar below and place it where you like
+Scegli la stampante dalla barra in basso, col suo numero, e posala dove vuoi	Pick the printer from the bar below with its number, and place it where you like
+Se vibra è normale. Se smette, no	If it shakes, that's normal. If it stops, it's not
+Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare.	It looks like it's been abandoned for twenty years. The police drive past every day and have never stopped. Put everything there, wherever you like.
+Senza paga non muovo un dito	No pay, and I don't lift a finger
+Serve un posto sicuro: il vecchio magazzino, in fondo al molo	You need a safe place: the old warehouse, at the end of the dock
+Serve uno scaffale per le fiches: lo vende il Principale	You need a shelf for the chips: the Boss sells them
+Serve uno scaffale: lo vende il Principale	You need a shelf: the Boss sells them
+Sigillato dalla polizia: croupier e clienti tornano il giorno {0}	Sealed by the police: croupiers and customers come back on day {0}
+Sposta	Move
+Un giro e torno	One round and I'm back
+Va nella stampante: avvicinati e premi E	It goes in the printer: walk up and press E
+Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta, e ogni stampata lascia un sacco di scarti	You take it away and place it in the warehouse, wherever you like. One spool at a time, and every print leaves a bag of scraps
+È nella barra in basso. Prima però serve il vecchio magazzino, in fondo al molo	It's in the bar below. But first you need the old warehouse, at the end of the dock
+È nella barra in basso: portala al magazzino e posala dove vuoi	It's in the bar below: take it to the warehouse and place it where you like
+È nella vostra borsa	It's in your bag
+È vostro. Il portone si apre da solo quando arrivate	It's yours. The gate opens by itself when you arrive

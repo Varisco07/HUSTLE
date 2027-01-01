@@ -30,7 +30,7 @@ public partial class Town {
   foreach(var q in city.plan.places)if(q.w>0&&In(q.x,q.y,q.z,q.r,q.w))return true;if(city.plan.rears!=null)foreach(var q in city.plan.rears)if(In(q.x,q.y,q.z,q.r,q.w))return true;return Inside(p)!=null;
  }
  /// <summary>Al chiuso o nella propria grotta: da qui la gente di strada non segue.</summary>
- bool Sheltered(Vector3 p){if(p.x>560||Mathf.Abs(p.x)<5.5f&&p.z<-38.8f&&p.z>-57||Inside(p)!=null)return true;foreach(var q in city.plan.places)if(q.w>0&&City.Indoors(q,p))return true;return false;}
+ bool Sheltered(Vector3 p){if(p.x>560||Under(p)||Mathf.Abs(p.x)<5.5f&&p.z<-38.8f&&p.z>-57||Inside(p)!=null)return true;foreach(var q in city.plan.places)if(q.w>0&&City.Indoors(q,p))return true;return false;}
  // ---------------------------------------------------------------- colpi in compagnia
  int bustSeen=-1;string lastBreach="";float shutIn;
  /// <summary>Chi entra partecipa al colpo; se beccano uno, beccano tutti; e nessuno resta chiuso in un negozio.</summary>

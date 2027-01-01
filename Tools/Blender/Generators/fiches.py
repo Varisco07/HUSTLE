@@ -329,61 +329,6 @@ def sacco_scarti():
     return M
 
 
-def PortaDeposito():
-    """Porta laterale del vecchio magazzino sul molo: lamiera arrugginita, catena e assi. Da fuori non ci entra nessuno da anni."""
-    M = Mesh('PortaDeposito')
-    M.box((0, 1.22, -.03), (1.5, 2.44, .08), 'Rust', .012)
-    for i in range(7):
-        M.box((-.6 + i * .2, 1.2, -.08), (.05, 2.3, .04), 'Rust', .01)
-    for s in (-1, 1):
-        M.box((s * .82, 1.25, -.06), (.14, 2.5, .2), 'Iron', .015)
-    M.box((0, 2.5, -.06), (1.78, .14, .2), 'Iron', .015)
-    M.cyl((.5, 1.0, -.13), (.5, 1.28, -.13), .016, 'Iron', n=8)
-    M.box((0, 1.72, -.115), (1.02, .4, .02), 'Ocra', .01); M.text('PERICOLANTE', (0, 1.75, -.13), .125, 'Black', .006); M.text('VIETATO ENTRARE', (0, 1.6, -.13), .075, 'Black', .006)
-    M.tube([(.5, 1.05, -.16), (.62, .93, -.17), (.74, 1.0, -.17), (.8, 1.1, -.17)], .016, 'Steel', 6); M.box((.64, .88, -.18), (.09, .11, .04), 'Ottone', .012)
-    for x, y, a in ((1.75, 1.45, 11), (1.8, 1.85, -7), (1.74, 2.2, 5)):     # finestra inchiodata, accanto
-        M.box((x, y, -.1), (1.5, .17, .035), 'WoodDark', .008, tilt=(0, a))
-    M.box((1.77, 1.82, -.055), (1.2, 1.0, .05), 'Black'); M.solid((0, 1.25, 0), (1.8, 2.5, .2))
-    return M
-
-
-def DepositoStanza():
-    """L'interno del vecchio magazzino: mattoni, capriate di ferro, finestre inchiodate, cemento. Largo 11, lungo 10."""
-    M = Mesh('DepositoStanza'); w, d, h = 11., 10., 4.2
-    M.box((0, -.05, d / 2), (w + .6, .1, d + .6), 'Cemento'); M.box((0, h + .1, d / 2), (w + .6, .2, d + .6), 'WoodDark')
-    for s in (-1, 1):
-        M.box((s * (w / 2 + .15), h / 2, d / 2), (.3, h, d + .6), 'BrickDark'); M.box((s * (w / 2 - .01), .14, d / 2), (.04, .28, d), 'Grafite')
-        for z in (.2, d / 3, d * 2 / 3, d - .2):
-            M.box((s * (w / 2 - .09), h / 2, z), (.2, h, .24), 'Iron', .015)
-    M.box((0, h / 2, -.15), (w, h, .3), 'BrickDark'); M.box((0, h / 2, d + .15), (w, h, .3), 'BrickDark')
-    for z in (.2, d / 3, d * 2 / 3, d - .2):       # capriate
-        M.box((0, h - .12, z), (w, .16, .16), 'Iron', .01); M.box((0, h - .62, z), (w, .1, .1), 'Iron', .01)
-        for k in range(10):
-            M.cyl((-5 + k, h - .62, z), (-4.5 + k, h - .14, z), .025, 'Iron', n=6); M.cyl((-4.5 + k, h - .14, z), (-4 + k, h - .62, z), .025, 'Iron', n=6)
-    for x in (-3.1, 3.1):                          # finestre in fondo, chiuse con le assi
-        M.box((x, 2.3, d - .03), (1.7, 1.2, .05), 'Window')
-        for k, a in enumerate((4, -6, 3, -3)):
-            M.box((x, 1.85 + k * .31, d - .1), (1.95, .25, .04), 'WoodDark', .008, tilt=(0, a))
-    for s in (-1, 1):                              # porta d'uscita, vista da dentro
-        M.box((s * .82, 1.25, .05), (.14, 2.5, .14), 'Iron', .015)
-    M.box((0, 1.2, .03), (1.5, 2.4, .06), 'Rust', .01); M.box((0, 2.5, .05), (1.78, .14, .14), 'Iron', .015); M.cyl((.5, 1.0, .1), (.5, 1.28, .1), .016, 'Steel', n=8)
-    M.box((0, 2.78, .04), (.8, .24, .05), 'Petrolio', .02); M.text('USCITA', (0, 2.78, .075), .15, 'Avorio', .02, yaw=180)
-    for x in (-2.6, 2.6):                          # due file di neon nuovi: l'unica cosa nuova
-        for z in (2.6, 6.8):
-            for q in (-.6, .6):
-                M.cyl((x, 2.9, z + q), (x, h, z + q), .008, 'Black', n=5)
-            M.box((x, 2.86, z), (.16, .08, 1.7), 'Grafite', .015); M.box((x, 2.815, z), (.11, .02, 1.6), 'Bulb', .006)
-    for i in range(4):                             # piazzole dipinte a terra: una per stampante
-        pad(M, -4.75, 1.7 + i * 1.75, .62, .8)
-    pad(M, 4.8, 2.0, .66, 1.12)
-    return M
-
-
-def pad(M, x, z, a, b):
-    for s in (-1, 1):
-        M.box((x + s * a, .004, z), (.06, .01, b * 2), 'Ocra'); M.box((x, .004, z + s * b), (a * 2, .01, .06), 'Ocra')
-
-
 def CassaMacchina():
     """Macchina imballata: cassa di legno con le regge, da portare al magazzino."""
     M = Mesh('CassaMacchina'); M.box((0, .5, 0), (1.0, .8, .8), 'WoodPale', .012)
@@ -395,7 +340,7 @@ def CassaMacchina():
     return M
 
 
-MODELS = (PortaDeposito, DepositoStanza, CassaMacchina, PortaBoss, AntaBoss, AntaBossB, Trono, LabStanza, Stampante, StampanteTesta, StampanteUgello, Bobina, FichesGrezze, Coloratrice, FichesPronte, Scaffale, Bidone, Scarti, Cassone)
+MODELS = (CassaMacchina, PortaBoss, AntaBoss, AntaBossB, Trono, LabStanza, Stampante, StampanteTesta, StampanteUgello, Bobina, FichesGrezze, Coloratrice, FichesPronte, Scaffale, Bidone, Scarti, Cassone)
 
 
 def export(o, path):
@@ -417,7 +362,7 @@ if __name__ == '__main__':
     for f, n in () if '--shots' in sys.argv else ((fiche_valigetta, 'fiches'), (sacco_scarti, 'scarti')):
         M = f(); M.name = 'Food_' + n; preview.clear(); o = M.build(surfaces.blender); export(o, OUT / f'Food_{n}.fbx'); surfaces.model_meta(OUT / f'Food_{n}.fbx'); print(M.name, sum(len(q) - 2 for q in M.f))
     if '--shots' not in sys.argv:
-        icon(fiche_valigetta(), 'fiches'); icon(sacco_scarti(), 'scarti'); icon(Stampante(), 'Stampante', (256, 192)); icon(Coloratrice(), 'Coloratrice', (256, 192)); icon(Bobina(), 'Bobina', (192, 192), 60); icon(LabStanza(), 'x') if False else None
+        icon(fiche_valigetta(), 'fiches'); icon(sacco_scarti(), 'scarti'); icon(Stampante(), 'Stampante', (256, 192)); icon(Coloratrice(), 'Coloratrice', (256, 192)); icon(Bobina(), 'Bobina', (192, 192), 60); icon(Scaffale(), 'ScaffaleFiches', (256, 192)); icon(LabStanza(), 'x') if False else None
     if '--shots' in sys.argv:
         F = pathlib.Path(sys.argv[sys.argv.index('--shots') + 1]); preview.clear()
         def put(f, x, y, z, yaw=0, k=1):

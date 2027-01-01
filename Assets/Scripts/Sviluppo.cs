@@ -18,6 +18,7 @@ public partial class Sim {
    case "livello":if(n<1||n>99)return false;Stat["xp"]=Math.Max(Xp,Toll(n));return true;
    case "locale":{var v=Venues.All.FirstOrDefault(q=>!Has(q.Id));if(v==null)return false;Owned.Add(v.Id);Say(v.Name+": è vostro");return true;}
    case "locali":foreach(var v in Venues.All)Owned.Add(v.Id);return true;
+   case "riapri":if(Sealed.Count+Closed.Count==0)return false;Sealed.Clear();Closed.Clear();return true;
    case "missione":{var m=Current;if(m==null)return false;Story++;Reward(m.Reward);Say("Saltata: "+m.Title);return true;}
    case "calma":Heat=0;Raid=null;return true;
    case "fiches":foreach(var v in Mine)foreach(var d in Desks(v))if(d.unit!=null)chips[v.Id+"."+d.unit]=Tray;return true;

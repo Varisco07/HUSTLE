@@ -144,7 +144,7 @@ public class Floor:MonoBehaviour {
    // squadra: i bodyguard fuori, ai lati della porta del retro, e dal terzo in poi dentro a guardarla; manager in giro, palo sul marciapiede
    var back=city.Hall(id);int b=0,q=0,g=0;
    foreach(var w in sim.Staff.Where(w=>w.Place==id)){
-    if(w.Role=="Bodyguard"){var (post,look)=rear==null||v.Palace?(L(b%2==0?-2.6f:2.6f,1.2f+b/2*1.1f),at.r+180):Post(rear,b);Put(id+"/b"+w.Name,post,look,Motion.Pose.Cross,()=>Person(w));b++;}
+    if(w.Role=="Bodyguard"){var (post,look)=rear==null||v.Palace?Gate(L,at.r,b):Post(rear,b);Put(id+"/b"+w.Name,post,look,Motion.Pose.Cross,()=>Person(w));b++;}
     else if(w.Role=="Manager"&&g==0&&city.Placed(id,"desk").FirstOrDefault() is Transform desk&&desk){
      // alla sua scrivania in fondo alla sala: segue i tavoli con lo sguardo e ogni tanto dice la sua
      var key=id+"/m"+w.Name;Put(key,desk.TransformPoint(new Vector3(0,0,.62f)),desk.eulerAngles.y+180+22*Mathf.Sin(Time.time*.35f),Motion.Pose.Sit,()=>Person(w),true);cast[key].body.move.seat=.46f;g++;if((bossIn-=.8f)<0){bossIn=16+Random.value*18;town.crowd.Say(cast[key].body.transform,bossLines[Random.Range(0,bossLines.Length)]);}
@@ -164,6 +164,8 @@ public class Floor:MonoBehaviour {
   if(sim.Raid!=null)foreach(var p in city.plan.places)if(p.id==sim.Raid.Venue&&(new Vector3(p.x,0,p.z)-me).sqrMagnitude<90*90){var turn=Quaternion.Euler(0,p.r,0);for(int i=0;i<3;i++){int k=i;Put("polizia"+i,new Vector3(p.x,City.Ground(p.x,p.z),p.z)+turn*new Vector3(-1.4f+i*1.4f,0,-1.7f-i%2*.5f),p.r,i==1?Motion.Pose.Cross:Motion.Pose.Stand,()=>Look.Role(k==1?"Bruni":"Polizia",new System.Random(k*5+3)));}}
   foreach(var k in stale){var a=cast[k];cast.Remove(k);if(at!=null&&k.StartsWith(at.id+"/"))Leave(a);else Destroy(a.body.gameObject);}
  }
+ /// <summary>Portone del Palace: i primi due fuori ai lati, come si deve; gli altri dentro, oltre le palme, con gli occhi sulla porta.</summary>
+ static (Vector3 at,float yaw) Gate(System.Func<float,float,float,Vector3> L,float r,int n){int s=n%2==0?-1:1;if(n<2)return (L(s*2.45f,-.95f,0),r+180);var p=L(s*(4.1f+(n/2-1)%2*.9f),.8f+(n/2-1)*.55f,0);var see=L(0,.2f,0)-p;return (p,Mathf.Atan2(see.x,see.z)*Mathf.Rad2Deg);}
  /// <summary>Posto di guardia alla porta del retro: i primi due fuori, rivolti a chi arriva; gli altri appena dentro, con gli occhi sulla porta.</summary>
  public static (Vector3 at,float yaw) Post(Layout.Rear r,int n){
   var turn=Quaternion.Euler(0,r.r,0);var door=new Vector3(r.x,r.y,r.z);int side=n%2==0?-1:1;if(n<2){

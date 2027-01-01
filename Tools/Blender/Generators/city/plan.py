@@ -393,6 +393,10 @@ def compose(models):
     L, h = shop('cars', 'Auto Sprint', 'Cars', 17, 59.3, 180, 3.6)
     for n, x in (('CarSport', -4.9), ('CarClassic', 3.9), ('CarSpider', 6.7)):   # in fila, muso alla vetrina
         L.car(n, x, 3.7, 180)
+    # la moto in mostra sulla pedana, la parete delle corse, la pompa d'epoca, un angolo per aspettare
+    L.put('PedanaMoto', 4.6, 8.4); L.put('Scooter', 4.6, 8.4, 35, y=.2, tint='CarF'); L.put('PareteCorse', 4.8, 11.63); L.put('PompaVecchia', 7.55, 10.4, 45); L.put('Sofa', -7.65, 5.6, -90); L.put('ToolBench', -1.1, 11.2); L.put('PlantPot', -7.7, 3.8, -90)
+    for x, z in ((2.8, 7.0), (2.25, 2.1), (-3.2, 2.1)):
+        L.put('LeggioAuto', x, z)
     L.put('WorkDesk', -5.4, 10, 0); L.act('cars', -5.4, 9.7, reach=2)
     L.spot(h, -1.8, 4, -90, 'buy'); L.spot(h, 1.8, 4.2, 90, 'buy')
     L.p.spots.append(dict(node=L.node(-5.4, 10.8), kind='clerk', place='cars', r=L.yaw))
@@ -1137,9 +1141,9 @@ def towns(P, house, shop):
     P.put('Warehouse', x, z, q)
     L = Local(P, x, z, q, 'depot')
     a, b = L.w(0, 6)
-    c, d = L.w(0, 1.4)
+    c, d = L.w(-5.35, -1.1)   # lo sportello dell'ingrosso: il portone e' un'altra cosa
     P.places.append(dict(id='depot', title='Magazzino', x=round(c, 2), z=round(d, 2), r=q, w=0, cx=round(a, 2), cz=round(b, 2), y=round(L.up, 2)))
-    L.act('depot', 0, -1, reach=3)
+    L.act('depot', -5.35, -.9, reach=2.6)
     for u, v, w in ((6.4, 1.0, 0), (7.6, .8, 8), (-7.8, .8, 0)):
         L.put('SlotCrate', u, v, w)
     house('House8', *facing(shore, 182, 1), 'Wall9')

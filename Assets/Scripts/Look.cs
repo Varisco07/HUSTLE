@@ -97,6 +97,8 @@ namespace Hustle {
    case "Bodyguard":l.style=7;l.top=0;l.pants=0;l.shoe=2;l.extra=2;l.neck=4;l.hair=girl?Of(r,4,9):Of(r,6,6,17);l.face=girl?0:Of(r,0,2);l.size=7;l.girth=7;l.skull=Of(r,2,3);l.walk=5;break;
    case "Manager":l.style=2;l.top=Of(r,9,5,8);l.pants=0;l.shoe=1;l.extra=Of(r,1,7);l.hair=girl?Of(r,18,4):Of(r,2,17,22);break;
    case "Palo":l.style=0;l.top=Of(r,0,16,10);l.pants=0;l.hair=15;l.face=0;l.size=2;l.lid=1;l.walk=8;l.glove=0;break;
+   case "Stampatore":l.style=3;l.top=14;l.pants=5;l.shoe=0;l.hair=girl?4:11;l.face=girl?0:2;l.extra=7;l.glove=1;l.girth=5;break;
+   case "Fattorino":l.style=0;l.top=10;l.pants=5;l.shoe=4;l.hair=girl?9:15;l.face=0;l.girth=2;l.walk=3;break;
    case "Polizia":l.style=r.Next(3)==0?Traffic:Police;l.top=9;l.pants=6;l.shoe=2;l.hair=Badge;l.face=girl?0:Of(r,0,3,3,1);l.neck=5;l.girth=girl?Of(r,0,3):Of(r,0,5,6,7);break;
    case "Cameriera":l=new Look{sex=1,skin=3,hair=Maid,shade=5,top=8,style=14,neck=9,tone=2,shoe=2,lid=2,walk=4,nose=3,extra=9};break;
    case "Rosa":l=new Look{sex=1,skin=4,hair=4,shade=3,top=4,cloth=2,style=7,neck=6,tone=9,extra=1,shoe=3,skull=3,lid=2,size=1,girth=5,walk=2};break;

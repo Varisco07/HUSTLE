@@ -3256,3 +3256,55 @@ Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fich
 Vecchio magazzino	Altes Lagerhaus
 Vecchio magazzino  ·  in vendita, {0}	Altes Lagerhaus  ·  zu verkaufen, {0}
 È vostro. Premi E sulla porta per entrare	Es gehört euch. Drück E an der Tür, um hineinzugehen
+Affare fatto. La roba è vostra, ve la portate via voi. Ma non la lasciate in giro.	Abgemacht. Die Ware gehört euch, ihr nehmt sie selbst mit. Aber lasst sie nicht herumliegen.
+Ai tavoli ci penso io	Um die Tische kümmere ich mich
+Ci stanno {0} fiches pronte. Senza scaffali le fiches colorate restano nella macchina	Fasst {0} fertige Jetons. Ohne Regal bleiben die gefärbten Jetons in der Maschine
+Dentro ci stanno quattro stampanti, la macchina del colore e quattro scaffali. Decidete voi dove mettere ogni cosa.	Platz für vier Drucker, die Farbmaschine und vier Regale. Ihr entscheidet, wo alles steht.
+Dà alle fiches grezze i colori del vostro casinò. Si posa nel vecchio magazzino	Gibt den Rohjetons die Farben eures Casinos. Kommt ins alte Lagerhaus
+Gira	Drehen
+In fondo al molo c'è il vecchio magazzino. Mattoni rossi, portone verde. È in vendita, e lo vendo io.	Am Ende des Kais steht das alte Lagerhaus. Rote Ziegel, grünes Tor. Es ist zu verkaufen, und zwar von mir.
+In fondo al molo, portone verde	Am Ende des Kais, grünes Tor
+L'avete chiuso voi: premete E qui per riaprirlo	Ihr habt es selbst geschlossen: drückt hier E, um es wieder zu öffnen
+Riapri {0}	{0} wieder öffnen
+Riaperto: la squadra e i clienti stanno arrivando	Wieder offen: Team und Gäste sind unterwegs
+La bobina va cambiata prima che finisca	Die Spule wechselt man, bevor sie leer ist
+La sala apre alle 6: fino ad allora i croupier sono a casa	Der Saal öffnet um 6: bis dahin sind die Croupiers zu Hause
+Le fiches rosse escono meglio	Die roten Jetons werden schöner
+Mattoni vecchi, portone scorrevole, tanto spazio. La polizia ci passa davanti e non si ferma mai: sembra abbandonato.	Alte Ziegel, Schiebetor, viel Platz. Die Polizei fährt vorbei und hält nie an: Es wirkt verlassen.
+Monta lo scaffale: lì vanno le fiches pronte	Stell das Regal auf: Dort kommen die fertigen Jetons hin
+Montato. Ci stanno {0} fiches	Aufgestellt. Es fasst {0} Jetons
+Non bastano i soldi	Das Geld reicht nicht
+Non toccare il piano, scotta	Fass die Platte nicht an, sie ist heiß
+Paga {0}  ·  {1}	{0} bezahlen  ·  {1}
+Palestra, poi officina. Strada breve	Erst Fitnessstudio, dann Werkstatt. Kurzer Weg
+Porta la macchina del colore nel vecchio magazzino	Bring die Farbmaschine ins alte Lagerhaus
+Porta la stampante nel vecchio magazzino: si entra dal portone	Bring den Drucker ins alte Lagerhaus: Der Eingang ist das Tor
+Portala nel vecchio magazzino, sul molo: lì scegli tu dove metterla	Bring sie ins alte Lagerhaus am Kai: Dort suchst du dir den Platz aus
+Posa qui  ·  {0}	Hier hinstellen  ·  {0}
+Prima deve finire, e restare vuota	Erst muss sie fertig und leer sein
+Prima i soldi, poi le fiches	Erst das Geld, dann die Jetons
+Prima svuotalo: le fiches non stanno sugli altri	Räum es erst leer: Die Jetons passen nicht auf die anderen
+Qui non ci sta	Hier passt es nicht
+Qui non ci sta: spostala un po'	Hier passt es nicht: Rück es ein Stück
+Qui vanno le fiches colorate	Hier kommen die gefärbten Jetons hin
+Rimetti via	Wegstecken
+Scaffale	Regal
+Scaffale vuoto	Leeres Regal
+Scaffali pieni: svuotali, o comprane un altro	Regale voll: Räum sie leer oder kauf noch eins
+Scegli la macchina del colore dalla barra in basso e posala dove vuoi	Wähl die Farbmaschine in der Leiste unten und stell sie hin, wo du willst
+Scegli la stampante dalla barra in basso, col suo numero, e posala dove vuoi	Wähl den Drucker in der Leiste unten mit seiner Nummer und stell ihn hin, wo du willst
+Se vibra è normale. Se smette, no	Wenn sie vibriert, ist das normal. Wenn sie aufhört, nicht
+Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare.	Sieht aus, als stünde es seit zwanzig Jahren leer. Die Polizei fährt jeden Tag vorbei und hat nie angehalten. Stellt alles dort hin, wo ihr wollt.
+Senza paga non muovo un dito	Ohne Lohn rühre ich keinen Finger
+Serve un posto sicuro: il vecchio magazzino, in fondo al molo	Ihr braucht einen sicheren Ort: das alte Lagerhaus am Ende des Kais
+Serve uno scaffale per le fiches: lo vende il Principale	Ihr braucht ein Regal für die Jetons: Der Chef verkauft sie
+Serve uno scaffale: lo vende il Principale	Ihr braucht ein Regal: Der Chef verkauft sie
+Sigillato dalla polizia: croupier e clienti tornano il giorno {0}	Von der Polizei versiegelt: Croupiers und Gäste kommen an Tag {0} zurück
+Sposta	Verschieben
+Un giro e torno	Eine Runde, dann bin ich wieder da
+Va nella stampante: avvicinati e premi E	Gehört in den Drucker: Geh hin und drück E
+Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta, e ogni stampata lascia un sacco di scarti	Ihr nehmt ihn mit und stellt ihn im Lagerhaus auf, wo ihr wollt. Eine Spule auf einmal, und jeder Druck hinterlässt einen Sack Abfall
+È nella barra in basso. Prima però serve il vecchio magazzino, in fondo al molo	Es ist in der Leiste unten. Erst braucht ihr aber das alte Lagerhaus am Ende des Kais
+È nella barra in basso: portala al magazzino e posala dove vuoi	Es ist in der Leiste unten: Bring es ins Lagerhaus und stell es hin, wo du willst
+È nella vostra borsa	Ist in eurer Tasche
+È vostro. Il portone si apre da solo quando arrivate	Es gehört euch. Das Tor öffnet sich von selbst, wenn ihr kommt

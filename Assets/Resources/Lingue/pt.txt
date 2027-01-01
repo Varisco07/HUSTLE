@@ -3256,3 +3256,55 @@ Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fich
 Vecchio magazzino	Velho armazém
 Vecchio magazzino  ·  in vendita, {0}	Velho armazém  ·  à venda, {0}
 È vostro. Premi E sulla porta per entrare	É de vocês. Aperte E na porta para entrar
+Affare fatto. La roba è vostra, ve la portate via voi. Ma non la lasciate in giro.	Negócio fechado. A mercadoria é vossa, levam-na vocês. Mas não a deixem por aí.
+Ai tavoli ci penso io	Das mesas trato eu
+Ci stanno {0} fiches pronte. Senza scaffali le fiches colorate restano nella macchina	Leva {0} fichas prontas. Sem estantes, as fichas coloridas ficam na máquina
+Dentro ci stanno quattro stampanti, la macchina del colore e quattro scaffali. Decidete voi dove mettere ogni cosa.	Cabem quatro impressoras, a máquina de cor e quatro estantes. Vocês decidem onde fica cada coisa.
+Dà alle fiches grezze i colori del vostro casinò. Si posa nel vecchio magazzino	Dá às fichas em bruto as cores do vosso casino. Coloca-se no velho armazém
+Gira	Rodar
+In fondo al molo c'è il vecchio magazzino. Mattoni rossi, portone verde. È in vendita, e lo vendo io.	Ao fundo do cais está o velho armazém. Tijolo vermelho, portão verde. Está à venda, e quem vende sou eu.
+In fondo al molo, portone verde	Ao fundo do cais, portão verde
+L'avete chiuso voi: premete E qui per riaprirlo	Foram vocês que o fecharam: carreguem em E aqui para o reabrir
+Riapri {0}	Reabrir {0}
+Riaperto: la squadra e i clienti stanno arrivando	Reaberto: a equipa e os clientes estão a chegar
+La bobina va cambiata prima che finisca	A bobina troca-se antes de acabar
+La sala apre alle 6: fino ad allora i croupier sono a casa	A sala abre às 6: até lá os crupiês estão em casa
+Le fiches rosse escono meglio	As fichas vermelhas saem melhor
+Mattoni vecchi, portone scorrevole, tanto spazio. La polizia ci passa davanti e non si ferma mai: sembra abbandonato.	Tijolo velho, portão de correr, muito espaço. A polícia passa à frente e nunca para: parece abandonado.
+Monta lo scaffale: lì vanno le fiches pronte	Monta a estante: é lá que ficam as fichas prontas
+Montato. Ci stanno {0} fiches	Montada. Leva {0} fichas
+Non bastano i soldi	O dinheiro não chega
+Non toccare il piano, scotta	Não toques na base, queima
+Paga {0}  ·  {1}	Paga a {0}  ·  {1}
+Palestra, poi officina. Strada breve	Ginásio, depois oficina. Caminho curto
+Porta la macchina del colore nel vecchio magazzino	Leva a máquina de cor para o velho armazém
+Porta la stampante nel vecchio magazzino: si entra dal portone	Leva a impressora para o velho armazém: entra-se pelo portão
+Portala nel vecchio magazzino, sul molo: lì scegli tu dove metterla	Leva-a para o velho armazém, no cais: lá escolhes tu onde a pôr
+Posa qui  ·  {0}	Pousar aqui  ·  {0}
+Prima deve finire, e restare vuota	Primeiro tem de acabar e ficar vazia
+Prima i soldi, poi le fiches	Primeiro o dinheiro, depois as fichas
+Prima svuotalo: le fiches non stanno sugli altri	Esvazia-a primeiro: as fichas não cabem nas outras
+Qui non ci sta	Aqui não cabe
+Qui non ci sta: spostala un po'	Aqui não cabe: desvia-a um pouco
+Qui vanno le fiches colorate	Aqui ficam as fichas coloridas
+Rimetti via	Guardar
+Scaffale	Estante
+Scaffale vuoto	Estante vazia
+Scaffali pieni: svuotali, o comprane un altro	Estantes cheias: esvazia-as ou compra outra
+Scegli la macchina del colore dalla barra in basso e posala dove vuoi	Escolhe a máquina de cor na barra em baixo e pousa-a onde quiseres
+Scegli la stampante dalla barra in basso, col suo numero, e posala dove vuoi	Escolhe a impressora na barra em baixo, com o seu número, e pousa-a onde quiseres
+Se vibra è normale. Se smette, no	Se vibra é normal. Se para, não
+Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare.	Parece abandonado há vinte anos. A polícia passa à frente todos os dias e nunca parou. Ponham tudo lá, onde quiserem.
+Senza paga non muovo un dito	Sem pagamento não mexo um dedo
+Serve un posto sicuro: il vecchio magazzino, in fondo al molo	É preciso um sítio seguro: o velho armazém, ao fundo do cais
+Serve uno scaffale per le fiches: lo vende il Principale	É preciso uma estante para as fichas: vende-a o Chefe
+Serve uno scaffale: lo vende il Principale	É preciso uma estante: vende-a o Chefe
+Sigillato dalla polizia: croupier e clienti tornano il giorno {0}	Selado pela polícia: crupiês e clientes voltam no dia {0}
+Sposta	Mover
+Un giro e torno	Uma volta e já venho
+Va nella stampante: avvicinati e premi E	Vai na impressora: aproxima-te e carrega em E
+Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta, e ogni stampata lascia un sacco di scarti	Levam-na e pousam-na no armazém, onde quiserem. Uma bobina de cada vez, e cada impressão deixa um saco de restos
+È nella barra in basso. Prima però serve il vecchio magazzino, in fondo al molo	Está na barra em baixo. Mas antes é preciso o velho armazém, ao fundo do cais
+È nella barra in basso: portala al magazzino e posala dove vuoi	Está na barra em baixo: leva-a para o armazém e pousa-a onde quiseres
+È nella vostra borsa	Está no vosso saco
+È vostro. Il portone si apre da solo quando arrivate	É vosso. O portão abre-se sozinho quando chegam

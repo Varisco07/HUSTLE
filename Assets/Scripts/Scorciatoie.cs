@@ -31,7 +31,7 @@ public partial class Town {
  void DevPage(){
   Window("Sviluppatore","Scorciatoie di prova  ·  le partite di qui non toccano quelle normali",1240,690,1);float x=px+34,y=py;int i=0;
   void Place(string name,Vector3 at,float yaw){if(Ui.Button(x+i%4*205,y+28+i/4*38,197,33,name,true,null,13)){DevGo(at,yaw);}i++;}
-  Ui.Text(x,y,"Vai a",16,Ui.Gold,true);Place("Porta del molo",BlueDoor+new Vector3(-1.6f,0,0),90);Place("Vecchio magazzino",DepotDoor+DepotTurn*new Vector3(0,0,1.8f),148);
+  Ui.Text(x,y,"Vai a",16,Ui.Gold,true);Place("Porta del molo",BlueDoor+new Vector3(-1.6f,0,0),90);Place("Vecchio magazzino",D1(new Vector3(0,0,-4)),238);
   foreach(var q in city.plan.places){string n=Venues.Find(q.id)?.Name??(string.IsNullOrWhiteSpace(q.title)?q.id:q.title.Replace("\n"," "));var b=Before(q.id,0,2.6f);Place(Ui.Limit1(char.ToUpperInvariant(n[0])+n.Substring(1).ToLowerInvariant(),22),b,q.r);}
   foreach(var f in city.plan.finds)Place(f.id,new Vector3(f.x,City.Ground(f.x,f.z-f.reach),f.z-f.reach),0);
   float r=px+870,c=336;y=py;void Row(string title){Ui.Text(r,y,title,16,Ui.Gold,true);y+=28;}
@@ -46,7 +46,7 @@ public partial class Town {
   var hours=new[]{("Alba",6),("Mezzogiorno",12),("Tramonto",19),("Notte",23)};for(int k=0;k<4;k++)if(B(k,4,hours[k].Item1))Send("dev ora "+hours[k].Item2);
   var rates=new[]{1,10,60};for(int k=0;k<3;k++)if(B(k,3,"Tempo x"+rates[k],devRate==rates[k],!coop.Guest))devRate=rates[k];
   for(int k=0;k<6;k++)if(B(k%3,3,skies[k],Weather.Force==k-1))Weather.Force=k-1;
-  if(B(0,1,"Giorno dopo"))Send("dev giorno");
+  if(B(0,2,"Giorno dopo"))Send("dev giorno");if(B(1,2,"Riapri i locali"))Send("dev riapri");
  }
 }
 }

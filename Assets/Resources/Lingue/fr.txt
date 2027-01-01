@@ -3256,3 +3256,55 @@ Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fich
 Vecchio magazzino	Vieil entrepôt
 Vecchio magazzino  ·  in vendita, {0}	Vieil entrepôt  ·  à vendre, {0}
 È vostro. Premi E sulla porta per entrare	Il est à vous. Appuie sur E à la porte pour entrer
+Affare fatto. La roba è vostra, ve la portate via voi. Ma non la lasciate in giro.	Affaire conclue. La marchandise est à vous, vous l'emportez vous-mêmes. Mais ne la laissez pas traîner.
+Ai tavoli ci penso io	Les tables, je m'en occupe
+Ci stanno {0} fiches pronte. Senza scaffali le fiches colorate restano nella macchina	Contient {0} jetons finis. Sans étagère, les jetons colorés restent dans la machine
+Dentro ci stanno quattro stampanti, la macchina del colore e quattro scaffali. Decidete voi dove mettere ogni cosa.	On y met quatre imprimantes, la machine à colorer et quatre étagères. À vous de choisir où va chaque chose.
+Dà alle fiches grezze i colori del vostro casinò. Si posa nel vecchio magazzino	Donne aux jetons bruts les couleurs de votre casino. Se pose dans le vieil entrepôt
+Gira	Tourner
+In fondo al molo c'è il vecchio magazzino. Mattoni rossi, portone verde. È in vendita, e lo vendo io.	Au bout du quai, il y a le vieil entrepôt. Briques rouges, portail vert. Il est à vendre, et c'est moi qui vends.
+In fondo al molo, portone verde	Au bout du quai, portail vert
+L'avete chiuso voi: premete E qui per riaprirlo	C'est vous qui l'avez fermé : appuyez sur E ici pour le rouvrir
+Riapri {0}	Rouvrir {0}
+Riaperto: la squadra e i clienti stanno arrivando	Rouvert : l'équipe et les clients arrivent
+La bobina va cambiata prima che finisca	La bobine se change avant qu'elle finisse
+La sala apre alle 6: fino ad allora i croupier sono a casa	La salle ouvre à 6 h : d'ici là, les croupiers sont chez eux
+Le fiches rosse escono meglio	Les jetons rouges sortent mieux
+Mattoni vecchi, portone scorrevole, tanto spazio. La polizia ci passa davanti e non si ferma mai: sembra abbandonato.	Vieilles briques, portail coulissant, beaucoup de place. La police passe devant sans jamais s'arrêter : il semble abandonné.
+Monta lo scaffale: lì vanno le fiches pronte	Monte l'étagère : c'est là que vont les jetons finis
+Montato. Ci stanno {0} fiches	Montée. Elle contient {0} jetons
+Non bastano i soldi	Pas assez d'argent
+Non toccare il piano, scotta	Ne touche pas le plateau, il brûle
+Paga {0}  ·  {1}	Payer {0}  ·  {1}
+Palestra, poi officina. Strada breve	Salle de sport, puis garage. Court trajet
+Porta la macchina del colore nel vecchio magazzino	Apporte la machine à colorer au vieil entrepôt
+Porta la stampante nel vecchio magazzino: si entra dal portone	Apporte l'imprimante au vieil entrepôt : on entre par le portail
+Portala nel vecchio magazzino, sul molo: lì scegli tu dove metterla	Apporte-la au vieil entrepôt, sur le quai : là, tu choisis où la mettre
+Posa qui  ·  {0}	Poser ici  ·  {0}
+Prima deve finire, e restare vuota	Elle doit d'abord finir, et être vide
+Prima i soldi, poi le fiches	L'argent d'abord, les jetons ensuite
+Prima svuotalo: le fiches non stanno sugli altri	Vide-la d'abord : les jetons ne tiennent pas sur les autres
+Qui non ci sta	Ça ne tient pas ici
+Qui non ci sta: spostala un po'	Ça ne tient pas ici : déplace un peu
+Qui vanno le fiches colorate	Ici vont les jetons colorés
+Rimetti via	Ranger
+Scaffale	Étagère
+Scaffale vuoto	Étagère vide
+Scaffali pieni: svuotali, o comprane un altro	Étagères pleines : vide-les ou achètes-en une autre
+Scegli la macchina del colore dalla barra in basso e posala dove vuoi	Choisis la machine à colorer dans la barre du bas et pose-la où tu veux
+Scegli la stampante dalla barra in basso, col suo numero, e posala dove vuoi	Choisis l'imprimante dans la barre du bas, avec son numéro, et pose-la où tu veux
+Se vibra è normale. Se smette, no	Si elle vibre, c'est normal. Si elle s'arrête, non
+Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare.	On le dirait abandonné depuis vingt ans. La police passe devant chaque jour et ne s'est jamais arrêtée. Mettez tout là, où bon vous semble.
+Senza paga non muovo un dito	Sans paie, je ne lève pas le petit doigt
+Serve un posto sicuro: il vecchio magazzino, in fondo al molo	Il faut un endroit sûr : le vieil entrepôt, au bout du quai
+Serve uno scaffale per le fiches: lo vende il Principale	Il faut une étagère pour les jetons : le Patron en vend
+Serve uno scaffale: lo vende il Principale	Il faut une étagère : le Patron en vend
+Sigillato dalla polizia: croupier e clienti tornano il giorno {0}	Scellé par la police : croupiers et clients reviennent le jour {0}
+Sposta	Déplacer
+Un giro e torno	Un tour et je reviens
+Va nella stampante: avvicinati e premi E	Ça va dans l'imprimante : approche-toi et appuie sur E
+Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta, e ogni stampata lascia un sacco di scarti	Vous l'emportez et la posez dans l'entrepôt, où vous voulez. Une bobine à la fois, et chaque impression laisse un sac de déchets
+È nella barra in basso. Prima però serve il vecchio magazzino, in fondo al molo	C'est dans la barre du bas. Mais il faut d'abord le vieil entrepôt, au bout du quai
+È nella barra in basso: portala al magazzino e posala dove vuoi	C'est dans la barre du bas : apporte-la à l'entrepôt et pose-la où tu veux
+È nella vostra borsa	Elle est dans votre sac
+È vostro. Il portone si apre da solo quando arrivate	Il est à vous. Le portail s'ouvre tout seul à votre arrivée
