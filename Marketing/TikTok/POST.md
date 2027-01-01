@@ -145,3 +145,11 @@ HUSS HUSS HUSS 🥤🥤🥤 #inthistown #hustlegame #indiegame #coopgames
 
 **Pinned comment**
 comment HUSS if you're practicing instead of partying
+
+# Post 12 (HUSTLE_onejob_EN.mp4, 31 secondi, con base originale)
+
+**Caption**
+tag the friend who would touch the bananas 🍌 #hustlegame #coopgames #gamingwithfriends #indiegame
+
+**Pinned comment**
+every group has a Leo. tag yours 👇

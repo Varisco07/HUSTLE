@@ -11,6 +11,7 @@
 - "My uncle's notes" | zio.py (copione, voce Kokoro fp32 senza vocoder, parole allineate all'audio), zio_scene.py (20 scene sulla 0.19), zio_montaggio.py. Lo zio gelataio si nasconde in tre scene: coppe, molo, chiedi. Il video anticipa la sorpresa di Ottavio.
 - "Keep your eyes on the die" | occhio.py, occhio_scena.py, occhio_montaggio.py (0.23, 11 secondi). Il gioco dei bicchieri è onesto; intanto cambiano cappello, felpa, passante, furgone e cielo.
 - "In this town... HUSS!" | huss.py, huss_scene.py, huss_montaggio.py (0.23, 44 secondi). Bicchieri e HUSS a tempo, 125 bpm, base musicale originale. Il Barone che perde il casinò è invenzione del video.
+- "One job" | amici.py, amici_scene.py, amici_montaggio.py (0.37, 31 secondi). Quattro amici con quattro voci: tavolo, palo, buccia di banana, fuga, cella, torta. gente.py: Omino.cade per le cadute. Scene animate, non riprese di gioco.
 - Uscita | Marketing/TikTok. Verticale 1080x1920, 24 fotogrammi al secondo, circa 30 secondi.
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.

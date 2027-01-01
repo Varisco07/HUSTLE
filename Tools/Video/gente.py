@@ -214,6 +214,8 @@ OCCHI, FRONTE, SPALLA = (0, 1.496, .15), (0, 1.572, .13), .2
 
 class Omino(Actor):
     """Stessa interfaccia di Actor, corpo nuovo. chi: nome in RUOLI oppure dizionario."""
+    cade = 0
+
     def __init__(self, x=0, y=.14, z=0, yaw=0, pose='Stand', speed=0, phase=None, chi='io', **altro):
         l = dict(VUOTO, **(RUOLI[chi] if isinstance(chi, str) else chi))
         l.update(altro)
@@ -262,6 +264,8 @@ class Omino(Actor):
         bob = .06 * abs(sin(tt * 9)) if p == 'Cheer' else 0
         a, w = self.alto, self.largo
         root = T(self.x, self.y + self.hop, self.z) @ E(0, self.yaw)
+        if self.cade:                                     # a gambe all'aria, attorno al bacino
+            root = root @ T(0, .62, 0) @ E(-self.cade, 0, 0) @ T(0, -.62, 0)
         corpo = root @ T(0, (-.2 * sit + .02 * abs(cos(ph)) * mv + .003 * sin(tt * 2.2) + bob) * a, .05 * sit) @ S(w, a, lerp(w, 1, .25))
         run = max(0, self.speed - 1.6) * 5
         spine = corpo @ T(0, HIP, 0) @ E(3 * mv + run + (9 if p == 'Use' else 0) - 4 * sit + self.lean, -sw * 5 * mv, sw * 1.6 * mv)
