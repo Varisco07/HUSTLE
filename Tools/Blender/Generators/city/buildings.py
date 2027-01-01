@@ -387,8 +387,10 @@ def house(name, w, d, floors, st, seed, sides='LR'):
     return M
 
 
-def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor='Tiles', inner='Wall9', parts=(), glass=True, dx=0, panel='WoodDark', rear=None):
+def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor='Tiles', inner='Wall9', parts=(), glass=True, dx=0, panel='WoodDark', rear=None, blind=()):
     """Locale accessibile: pianterreno cavo con varco, pavimento, soffitto e tramezzi.
+
+    blind: finestre del fianco da non fare (lato, indice), dove la strada in salita le coprirebbe.
 
     parts: tramezzi (z, x del varco, larghezza del varco).
     """
@@ -462,6 +464,8 @@ def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor
                     M.box((-(d - .9) / 2 + i * (d - .9) / n, height / 2, -.03), (.34, height - .1, .1), tr, .02)
             for i in range(n):
                 x = -(d - .9) / 2 + (i + .5) * (d - .9) / n
+                if (s, i) in blind:
+                    continue
                 if g_ is not None and abs(x - g_) < RW / 2 + .8:
                     continue
                 M.box((x, 1.95, -.02), (1.3, 1.7, .06), tr, .02)
@@ -705,7 +709,7 @@ def back(M, w, z0, z1, n, h=3.7, neon='NeonPink', rear=None):
 def venues():
     """Attivita' di copertura: facciata pulita davanti, retro sempre piu' grande."""
     out = []
-    s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='In7', parts=[(8, 4.3, 1.05)], panel='Teal', rear=('R', 11.0))
+    s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='In7', parts=[(8, 4.3, 1.05)], panel='Teal', rear=('R', 11.0), blind=((-1, 0), (-1, 1)))
     signboard(s, 'LAVANDERIA', 3.2, 6.4, 'NeonCyan', size=.6)
     s.cyl((4.6, 4.3, -.55), (4.6, 4.3, -.7), .75, 'White', n=28)
     s.cyl((4.6, 4.3, -.7), (4.6, 4.3, -.74), .52, 'NeonCyan', n=28)
@@ -728,7 +732,7 @@ def venues():
     back(s, 15, 8.2, 18, 2, neon='NeonRed', rear=('B', 0))
     lamps(s, [(-4, 3), (0, 3), (4, 3), (-4, 11), (0, 11), (4, 11), (-4, 15), (3, 15)], 3.5)
     out.append(s)
-    s = shell('Gym', 20, 17, 1, dict(wall='BrickPale', frame='Black', roof='curve', arch=.4, trim='StoneDark'), 23, height=4.6, floor='Parquet', inner='In0', parts=[(7, 8, 1.05)], doorw=2.4, panel='FabricRed', rear=('R', 13.4))
+    s = shell('Gym', 20, 17, 1, dict(wall='BrickPale', frame='Black', roof='curve', arch=.4, trim='StoneDark'), 23, height=4.6, floor='Parquet', inner='In0', parts=[(7, 8, 1.05)], doorw=2.4, panel='FabricRed', rear=('R', 13.4), blind=((-1, 0), (-1, 1), (-1, 2), (-1, 3)))
     signboard(s, 'PALESTRA DEL CORSO', 3.75, 10, 'NeonRed', size=.72, h=.95)
     for x in (-8.6, 8.6):
         s.ball((x, 3.5, -.45), (.42, .5, .36), 'Red', 18, 12); s.cyl((x, 3.0, -.45), (x, 2.8, -.45), .3, 'White', n=16)

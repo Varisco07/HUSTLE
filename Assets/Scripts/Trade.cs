@@ -47,7 +47,7 @@ public partial class Town {
  /// <summary>Tutti i banconi della città sono questa finestra: immagini grandi in griglia, un tasto solo per ognuna.</summary>
  void ShopPage(string shop){
   var list=new List<Ware1>();var spot=Spot(shop);bool theft=sim.Robbable(shop);foreach(var id in Shelves.Shops[shop]){var p=Shelves.Find(id);bool food=Sim.Food.Contains(id),own=p.Once&&sim.Has(id)||id=="kit"&&sim.Held("kit")>=Vigor.Kits||food&&sim.Held(id)>=5||Sim.Toss.TryGetValue(id,out var air1)&&sim.Held(id)+air1.buy>air1.most;
-   list.Add(new Ware1{icon=p.Icon,name=p.Name,text=p.Text,price=p.Price,can=true,heal=Vigor.Heal(id),have=food||id=="kit"||Sim.Toss.ContainsKey(id)?sim.Held(id):0,max=Sim.Toss.ContainsKey(id)?Sim.Most(id):food?5:id=="kit"?Vigor.Kits:0,own=own?food||id=="kit"||Sim.Toss.ContainsKey(id)?"Borsa piena":"Ce l'hai":null,buy=()=>{if(!Send("buy "+id))return;Sound.Play("cassa",.7f);bought=id;beltAge=0;if(id=="pasta")Cure("pasta");if(food)Tell(p.Name+" nella borsa: premi "+(sim.Belt.IndexOf(id)+1));}});}
+   list.Add(new Ware1{icon=p.Icon,name=p.Name,text=p.Text,price=p.Price,can=true,heal=Vigor.Heal(id),have=food||id=="kit"||Sim.Toss.ContainsKey(id)?sim.Held(id):0,max=Sim.Toss.ContainsKey(id)?Sim.Most(id):food?5:id=="kit"?Vigor.Kits:0,own=own?food||id=="kit"||Sim.Toss.ContainsKey(id)?"Borsa piena":"Ce l'hai":null,buy=()=>{if(!Send("buy "+id))return;Sound.Play("cassa",.7f);bought=id;beltAge=0;if(id=="pasta")Cure("pasta");if(food)Tell(p.Name+" nella borsa: premi "+(sim.Reveal(id)+1));}});}
   Counter1(spot!=null?spot.title:"Dolcezze",theft?"Aperto fino alle 20":"Prego, si accomodi",list,theft?"Mani svelte, mentre il commesso guarda":null,theft&&sim.CanRob(shop),()=>Show("rob:"+shop));
  }
  void PawnPage(){
@@ -90,7 +90,7 @@ public partial class Town {
  // ---------------------------------------------------------------- terza persona
  Puppet self;public bool Third{get;private set;}float orbit;Vector3 lastSelf;
  /// <summary>Il proprio omino: visibile in terza persona e quando ci si prova un vestito.</summary>
- void LateUpdate(){Shot();FistView(Time.deltaTime);Puppet.Lens=Lobbying?Vector3.down*999:player.eye.transform.position;Puppet.Bubble=game!=null&&game!="deal"?.95f:.14f;}
+ void LateUpdate(){Apart(Time.deltaTime);Shot();FistView(Time.deltaTime);Puppet.Lens=Lobbying?Vector3.down*999:player.eye.transform.position;Puppet.Bubble=game!=null&&game!="deal"?.95f:.14f;}
  void Shot(){
   if(!player||Lobbying)return;float dt=Time.deltaTime;if(PongView()||FairView()||GameView()||NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down;
   if(boostLeft>0)boostLeft-=dt;player.pace=boostLeft>0?1.3f:1;

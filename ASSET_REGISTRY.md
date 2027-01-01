@@ -139,3 +139,8 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 
 ## 0.44 | Arredi delle sale
 - SalaTavolino, SalaSepare, SalaCordone, SalaColonna, SalaTappeto, SalaNeon, SalaBottiglie, SalaLampada, SalaCassa: modelli propri, generati da arredi.py. Icone face_barista0 e 1: ritratti generati da icons.py.
+
+## 0.45 | Magazzino e macchina del colore
+- DepositoStanza, PortaDeposito, CassaMacchina: modelli propri, da Tools/Blender/Generators/fiches.py. ART PASS.
+- Coloratrice completata (tramoggia con interno, coperchio a cerniera, staffe di rulli e serbatoi). Icone Coloratrice e CassaMacchina rifatte.
+- Gym e Laundry (anche _far): tolte le finestre di lato che finivano sotto il marciapiede in salita.

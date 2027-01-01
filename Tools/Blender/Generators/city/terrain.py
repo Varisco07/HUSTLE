@@ -247,21 +247,33 @@ green = unary_union(GREEN + [box(EAST, -60, 358, 120)])
 SPUR = (74.3, 127.6)            # lati dello sperone della galleria
 
 
+GROT = 101                      # mezzeria della grotta sull'acqua
+
+
 def spur(x, z):
     """Cresta dello sperone: la stessa funzione disegna la roccia sopra la galleria e il monte in cui si innesta."""
     from mathutils import noise
-    d = max(0, min(x - SPUR[0], SPUR[1] - x, z - 47.4)); k = min(1, d / 9)
-    lip = 14.4 + 1.5 * noise.noise(Vector((x * .11, min(z, 118) * .13, 9)))
-    full = max(pipe(x) + 11.6, lip) + (6 + 7 * noise.noise(Vector((x * .07, z * .07, 4)))) * k ** .7 + max(0, z - 74) * .42 * k
-    # ai due imbocchi il monte scende: appena piu' alto dell'arco sulla strada, quasi a terra di lato
-    e = min(x - SPUR[0], SPUR[1] - x); side = abs(z - 66); low = pipe(x) + 8.7 - 5.4 * ease((side - 8.5) / 9) + 1.1 * noise.noise(Vector((z * .21, x * .05, 8)))
-    return low + (full - low) * ease(max(0, e + .6 * noise.noise(Vector((z * .3, 2, 5)))) / (11 + 4 * noise.noise(Vector((z * .09, 1, 3)))))
+    n = lambda p, q, r: noise.noise(Vector((p, q, r)))
+    # un dosso, non un blocco: dai due imbocchi sale con un pendio largo fino a una cresta mossa
+    bay = 1 - ease((z - 47) / 10)   # verso la baia gli angoli si arrotondano e scendono alla quota della passeggiata
+    shore = (z - 47.5) * 1.15 + 1.5 * n(x * .11, 4, 8) + 15 * ease(1 - (abs(x - GROT) - 5) / 19)   # anche verso la baia e i vicoli sale a pendio; sopra la grotta la roccia resta alta
+    e = max(0, min(min(x - SPUR[0], SPUR[1] - x) - 5 * bay, shore)); far = 23 + 4 * n(z * .06, 1, 3); t = min(1, max(0, e + 1.4 * n(z * .12, x * .05, 5)) / far)
+    crest = pipe(x) + 13.2 + 4.5 * n(x * .05, z * .06, 4) + 1.8 * n(x * .13, z * .14, 9) + max(0, z - 76) * .3
+    side = abs(z - 66); fall = 5.6 * ease((side - 8.5) / 9) + 3.2 * bay if z > 66 else 8.8 * (lambda q: .8 * q + .2 * ease(q))(min(1, max(0, (side - 7.6) / 10.6)))   # verso il vicolo scende a pendio costante, non con un gradino
+    low = pipe(x) + 8.7 - fall + 1.1 * n(z * .21, x * .05, 8) + 4.5 * ease((z - 90) / 16)
+    if z < 60 and x < 82:   # lungo il vialetto la sponda parte bassa e sale verso l'interno
+        low -= max(0, low - pipe(x) + .8) * .6 * (1 - ease((x - SPUR[0]) / 5)) * (1 - ease((z - 54) / 5))
+    return low + (crest - low) * (.55 * t + .45 * t * t * (3 - 2 * t)) + .5 * n(x * .3, z * .3, 2) * min(1, e / 4)
+
+
+def meadow_t(t, x, z):
+    from mathutils import noise
+    return t + .3 * noise.noise(Vector((x * .16, z * .16, 6))) + .16 * noise.noise(Vector((x * .55, z * .55, 2)))
 
 
 def meadow_mat(t, x, z):
     """Erba a sfumare: t = 0 prato di citta', 1 erba di montagna. Il confine fra una tinta e l'altra e' mosso."""
-    from mathutils import noise
-    t += .3 * noise.noise(Vector((x * .16, z * .16, 6))) + .16 * noise.noise(Vector((x * .55, z * .55, 2)))
+    t = meadow_t(t, x, z)
     return 'Grass' if t < .1 else 'Alpine' if t >= .9 else f'Prato{min(3, int((t - .1) * 5))}'
 
 

@@ -8,9 +8,15 @@ public class Puppet:MonoBehaviour {
  static Shader lit;
  static readonly Dictionary<string,Material> paints=new Dictionary<string,Material>();
  public Look look;
+ /// <summary>Tutti quelli accesi adesso: servono a non passarsi attraverso.</summary>
+ public static readonly HashSet<Puppet> All=new HashSet<Puppet>();void OnEnable()=>All.Add(this);void OnDisable()=>All.Remove(this);
  public string uniform="";
  /// <summary>Quanto è aperta la bocca mentre un amico parla davvero.</summary>
  public float talk;public Transform Face=>head;
+ /// <summary>Una giuntura a cui appendere ciò che il guardaroba non ha; i modelli hanno l'origine a terra, come i pezzi.</summary>
+ public Transform Hang(string joint){
+  int k=joint[joint.Length-1]=='1'?1:0;var (at,y)=joint switch{"spine"=>(spine,Hip),"head"=>(head,Neck),"arm0" or "arm1"=>(arms[k],Shoulder.y),"elbow0" or "elbow1"=>(elbows[k],Elbow),"knee0" or "knee1"=>(knees[k],Knee),_=>(body,0f)};return Joint(at,"Insegne",Vector3.down*y);
+ }
  Transform body,spine,head,mouth,lids;
  readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],brows=new Transform[2];
  float blink;readonly Transform[] feet=new Transform[2];

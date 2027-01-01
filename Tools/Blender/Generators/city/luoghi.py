@@ -294,24 +294,132 @@ def PierHead():
 
 @prop
 def Warehouse():
-    """Magazzino all'ingrosso del porto: si ritirano le casse."""
-    M = Mesh('Warehouse')
-    M.box((0, 3, 5), (14, 6, 10), 'Steel', .03)
-    for i in range(28):
-        M.box((-6.8 + i * .504, 3, -.02), (.12, 5.8, .06), 'Teal')
-    M.prism([(-7.3, 5.9), (0, 8.2), (7.3, 5.9), (7.3, 6.15), (0, 8.45), (-7.3, 6.15)], -.5, 10.4, 'Rust', 'z')
-    M.prism([(-7, 6), (0, 8.2), (7, 6)], .02, 9.98, 'Teal', 'z')
-    for i in range(20):
-        for q in (-1, 1):
-            M.box((q * 7.02, 3, .22 + i * .504), (.06, 5.8, .12), 'Teal')
-    for x in (-3.4, 3.4):
-        M.box((x, 1.9, -.08), (4.2, 3.8, .12), 'Iron', .02)
-        for k in range(9):
-            M.box((x, .3 + k * .42, -.16), (4, .05, .05), 'Steel')
-    M.box((0, 4.9, -.2), (8.5, 1.1, .2), 'Black', .05)
-    M.text('MAGAZZINO', (0, 4.88, -.36), .85, 'NeonGold', .06)
-    M.solid((0, 3, 5), (14, 6, 10))
+    """Il vecchio magazzino del molo: capannone di mattoni in cui si entra davvero, dal portone scorrevole. A sinistra lo sportello dell'ingrosso."""
+    M = Mesh('Warehouse'); W, D, H, t = 7., 10., 5.6, .25; gw, gh = 2.15, 3.7
+    # ---- pareti cave: mattoni fuori, intonaco scuro dentro
+    def wall(x0, x1, y0, y1, z0, z1, skin, side):
+        """Pannello con due pelli: side dice da che parte sta l'interno (asse, verso)."""
+        ax, sg = side; c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]; q = [x1 - x0, y1 - y0, z1 - z0]; k = 0 if ax == 'x' else 2
+        a, b = list(c), list(c); qa, qb = list(q), list(q); qa[k] = q[k] * .6; qb[k] = q[k] * .4; a[k] = c[k] - sg * q[k] * .2; b[k] = c[k] + sg * q[k] * .3
+        M.box(tuple(a), tuple(qa), skin); M.box(tuple(b), tuple(qb), 'BrickPale')
+    for s_ in (-1, 1):
+        x0, x1 = sorted((s_ * W, s_ * (W - t)))
+        wall(x0, x1, 0, H, 0, D, 'Brick', ('x', -s_))
+        x0, x1 = sorted((s_ * gw, s_ * (W - t))); wall(x0, x1, 0, H, 0, t, 'Brick', ('z', 1))
+    wall(-gw, gw, gh, H, 0, t, 'Brick', ('z', 1)); wall(-W + t, W - t, 0, H, D - t, D, 'Brick', ('z', -1))
+    gable = [(-W, H - .02), (W, H - .02), (0, H + 2.3)]
+    M.prism(gable, .0, t, 'Brick', 'z'); M.prism(gable, D - t, D, 'Brick', 'z')
+    # ---- zoccolo, lesene, cordoli
+    for s_ in (-1, 1):
+        M.box((s_ * (W + .05), .3, D / 2), (.16, .6, D + .2), 'StoneDark', .02); M.box((s_ * (gw + W + .1) / 2, .3, -.05), (W - gw - .1, .6, .16), 'StoneDark', .02)
+        M.box((s_ * (W + .06), H - .12, D / 2), (.2, .24, D + .24), 'Stone', .03)
+        for z in (.12, 2.55, 5, 7.45, 9.88):
+            M.box((s_ * (W + .08), H / 2, z), (.2, H, .46), 'BrickDark', .02)
+        for x in (gw + .42, W - .14):
+            M.box((s_ * x, H / 2, -.08), (.44 if x > 4 else .36, H, .2), 'BrickDark', .02)
+        for z in (1.35, 3.78, 6.22, 8.65):       # finestroni a riquadri, di ferro
+            M.box((s_ * (W + .035), 3.55, z), (.1, 1.9, 1.5), 'Window'); M.box((s_ * (W - t - .02), 3.55, z), (.05, 1.9, 1.5), 'Window')
+            M.box((s_ * (W + .1), 2.53, z), (.24, .12, 1.74), 'Stone', .02); M.box((s_ * (W + .07), 4.58, z), (.16, .18, 1.74), 'Stone', .02)
+            for sd in (W + .09, W - t - .05):
+                for k in range(4):
+                    M.box((s_ * sd, 3.55, z - .75 + k * .5), (.05, 1.9, .045), 'Iron')
+                for k in range(4):
+                    M.box((s_ * sd, 2.62 + k * .62, z), (.05, .045, 1.5), 'Iron')
+        M.cyl((s_ * (W + .2), .1, 9.5), (s_ * (W + .2), H - .1, 9.5), .07, 'Iron', n=10)
+    M.box((0, .3, D + .05), (W * 2 + .1, .6, .16), 'StoneDark', .02); M.box((0, H - .12, -.07), (W * 2 + .2, .24, .2), 'Stone', .03); M.box((0, H - .12, D + .07), (W * 2 + .2, .24, .2), 'Stone', .03)
+    # ---- tetto a falde, assi sotto e lamiera sopra, col lucernario al colmo
+    M.prism([(-W - .45, H - .1), (0, H + 2.3), (W + .45, H - .1), (W + .45, H + .0), (0, H + 2.42), (-W - .45, H + .0)], -.4, D + .4, 'WoodDark', 'z')
+    M.prism([(-W - .5, H + .0), (0, H + 2.42), (W + .5, H + .0), (W + .5, H + .1), (0, H + 2.54), (-W - .5, H + .1)], -.45, D + .45, 'Rust', 'z')
+    n = m.hypot(W + .5, 2.44)
+    for s_ in (-1, 1):
+        for i in range(19):                      # grecature della lamiera
+            z = -.3 + i * .59; M.cyl((s_ * (W + .46), H + .11, z), (s_ * .95, H + .11 + 2.44 * (W - .45) / (W + .5), z), .045, 'Rust', n=6)
+        M.box((s_ * (W + .56), H + .02, D / 2), (.16, .14, D + .9), 'Iron', .03)
+        M.box((s_ * .86, H + 2.66, D / 2), (.08, .62, 6.4), 'Window'); M.box((s_ * .88, H + 2.38, D / 2), (.14, .1, 6.5), 'Iron', .02)
+        for k in range(8):
+            M.box((s_ * .9, H + 2.66, 1.95 + k * .87), (.06, .62, .06), 'Iron')
+    M.prism([(-1.15, H + 2.95), (0, H + 3.3), (1.15, H + 2.95), (1.15, H + 3.05), (0, H + 3.42), (-1.15, H + 3.05)], 1.6, D - 1.6, 'Rust', 'z')
+    for z in (1.78, D - 1.78):
+        M.prism([(-.86, H + 2.2), (.86, H + 2.2), (.86, H + 2.98), (0, H + 3.3), (-.86, H + 2.98)], z - .04, z + .04, 'Rust', 'z')
+    # ---- portone: architrave, rotaia, paracarri; le ante le muove il gioco
+    M.box((0, gh + .2, -.06), (gw * 2 + .9, .4, .22), 'Stone', .03)
+    M.box((0, gh + .02, -.3), (gw * 4 + .5, .1, .1), 'Iron', .01)
+    for x in np.linspace(-gw * 2, gw * 2, 7):
+        M.box((x, gh + .1, -.2), (.08, .2, .24), 'Iron', .01)
+    for s_ in (-1, 1):
+        M.box((s_ * (gw + .02), gh / 2, .12), (.1, gh, .3), 'Iron', .015); M.lathe((s_ * (gw + .32), 0, -.62), [(.17, 0), (.17, .1), (.12, .16), (.11, .72), (.06, .82), (.01, .84)], 'Ocra', 16); M.lathe((s_ * (gw + .32), .38, -.62), [(.125, 0), (.125, .14)], 'Black', 16)
+    # insegna dipinta, con le lampade a collo d'oca
+    M.box((0, 4.78, -.16), (7.4, .92, .1), 'Petrolio', .03); M.box((0, 4.78, -.2), (7.1, .7, .04), 'Crema', .02); M.text('MAGAZZINO', (0, 4.76, -.235), .62, 'Petrolio', .03)
+    M.box((0, H + 1.0, -.03), (1.3, 1.3, .1), 'Stone', .05); M.lathe((0, 0, 0), [(.001, 0), (.001, .001)], 'Stone', 6); M.text('1931', (0, H + 1.0, -.1), .42, 'BrickDark', .03)
+    for x in (-2.6, 0, 2.6):
+        M.tube([(x, 5.34, -.12), (x, 5.62, -.4), (x, 5.58, -.72), (x, 5.44, -.78)], .025, 'Iron', 7); M.lathe((x, 5.26, -.78), [(.2, 0), (.15, .1), (.05, .18), (.02, .22)], 'Iron', 16); M.ball((x, 5.28, -.78), .08, 'Bulb', 12, 8)
+    # ---- sportello dell'ingrosso, a sinistra: banco, serranda a mezz'asta, tendone a righe
+    x = -5.35
+    M.box((x, 1.75, -.03), (1.9, 1.5, .1), 'Black', .01); M.box((x, 2.3, -.1), (1.84, .44, .05), 'Steel', .01)
+    for k in range(5):
+        M.box((x, 2.12 + k * .09, -.135), (1.82, .03, .03), 'Iron')
+    M.box((x, .98, -.2), (2.1, .1, .46), 'Noce', .02); M.box((x, .5, -.1), (1.9, .9, .12), 'WoodDark', .02)
+    for s_ in (-1, 1):
+        M.box((x + s_ * 1.0, 1.75, -.08), (.12, 1.7, .16), 'Petrolio', .02)
+    M.box((x + .5, 1.13, -.24), (.36, .2, .26), 'Cardboard', .01); M.box((x - .55, 1.08, -.22), (.3, .09, .22), 'Paper', .01); M.lathe((x - .2, 1.03, -.3), [(.05, 0), (.055, .03), (.02, .06), (.008, .075)], 'Ottone', 14)
+    for i in range(8):
+        M.prism([(-.06, 2.78), (-1.0, 2.44), (-1.0, 2.38), (-.06, 2.7)], x - 1.12 + i * .28, x - .84 + i * .28, 'Crema' if i % 2 else 'Ocra', 'x')
+    M.box((x, 2.98, -.12), (1.9, .34, .06), 'Petrolio', .02); M.text('INGROSSO', (x, 2.97, -.16), .24, 'NeonGold', .02)
+    # ---- destra: quadro elettrico, tubi, cartello
+    M.box((4.35, 1.5, -.1), (.6, .8, .18), 'Steel', .02); M.box((4.35, 1.5, -.2), (.5, .7, .02), 'Grafite', .01); M.cyl((4.35, 1.9, -.1), (4.35, H - .3, -.1), .03, 'Iron', n=8)
+    M.box((5.5, 1.95, -.04), (1.1, .74, .05), 'Ocra', .02); M.text('MOLO 7', (5.5, 2.06, -.07), .2, 'Black', .01); M.text('CARICO E SCARICO', (5.5, 1.8, -.07), .1, 'Black', .01)
+    # ---- dentro: cemento lucido, capriate, neon, strisce
+    M.box((0, -.03, D / 2), (W * 2 - .1, .09, D - .1), 'Cemento')
+    for z in (.5, 2.55, 5, 7.45, 9.5):
+        M.box((0, H - .22, z), (W * 2 - .5, .2, .16), 'Iron', .01)
+        for s_ in (-1, 1):
+            M.cyl((s_ * (W - .3), H - .15, z), (0, H + 2.15, z), .07, 'Iron', n=8); M.box((s_ * (W - t - .09), H / 2, z), (.18, H, .2), 'Iron', .015)
+            for q in (.3, .62):
+                M.cyl((s_ * W * q, H - .15, z), (s_ * W * q, H + 2.2 * (1 - q) - .05, z), .035, 'Iron', n=6); M.cyl((s_ * W * q, H - .15, z), (s_ * W * (q - .3), H + 2.2 * (1.3 - q) - .05, z), .03, 'Iron', n=6)
+    for s_ in (-1, 1):
+        M.box((s_ * (W - t - .03), .55, D / 2), (.05, 1.1, D - .5), 'Petrolio', .01); M.box((s_ * (W - t - .035), 1.12, D / 2), (.06, .05, D - .5), 'Ocra')
+        for z in (2.4, 5, 7.6):
+            for q in (-.7, .7):
+                M.cyl((s_ * 2.9, 4.05, z + q), (s_ * 2.9, H - .2, z + q), .009, 'Black', n=5)
+            M.box((s_ * 2.9, 4.0, z), (.2, .1, 1.9), 'Grafite', .015); M.box((s_ * 2.9, 3.945, z), (.14, .025, 1.8), 'Bulb', .006)
+        for q in range(9):                       # corsia del portone, strisce gialle
+            M.box((s_ * 2.15, .018, .5 + q * .2), (.09, .008, .12), 'Ocra')
+    M.box((0, .55, D - t - .03), (W * 2 - .6, 1.1, .05), 'Petrolio', .01); M.box((0, 1.12, D - t - .035), (W * 2 - .6, .05, .06), 'Ocra')
+    for x in (-3.3, 0, 3.3):                     # in fondo, finestre con qualche asse
+        M.box((x, 3.3, D - t - .02), (1.9, 1.5, .05), 'Window')
+        for k in range(5):
+            M.box((x - .95 + k * .475, 3.3, D - t - .05), (.045, 1.5, .05), 'Iron')
+        for k in range(3):
+            M.box((x, 2.55 + k * .75, D - t - .05), (1.95, .05, .05), 'Iron')
+    M.box((-1.2, 2.3, D - t - .08), (2.1, .2, .04), 'WoodDark', .008, tilt=(0, 7)) if False else None
+    for s_ in (-1, 1):
+        M.solid((s_ * (W - t / 2), H / 2, D / 2), (t, H, D)); M.solid((s_ * (gw + W) / 2, H / 2, t / 2), (W - gw, H, t))
+    M.solid((0, H / 2, D - t / 2), (W * 2, H, t)); M.solid((0, (gh + H) / 2, t / 2), (gw * 2, H - gh, t)); M.solid((0, H + 1.2, D / 2), (W * 2, .3, D))
+    M.solid((-5.35, .55, -.2), (2.1, 1.1, .46))
+    for s_ in (-1, 1):
+        M.solid((s_ * (gw + .32), .42, -.62), (.34, .84, .34))
     return M
+
+
+@prop
+def PortoneMagazzino():
+    """Un'anta del portone: doghe, telaio a zeta di ferro, ruote sulla rotaia. Origine in mezzo, in basso; la maniglia sta verso +x."""
+    M = Mesh('PortoneMagazzino'); w, h = 2.2, 3.66
+    for i in range(9):
+        M.box((-w / 2 + .125 + i * .2444, h / 2, 0), (.232, h, .07), 'Petrolio' if i % 2 else 'TilesTeal', .012)
+    for f in (-1, 1):
+        for y in (.16, h / 2, h - .16):
+            M.box((0, y, f * .05), (w, .2, .05), 'Iron', .012)
+        for s_ in (-1, 1):
+            M.box((s_ * (w / 2 - .09), h / 2, f * .05), (.18, h, .05), 'Iron', .012)
+        for y0, y1 in ((.26, h / 2 - .1), (h / 2 + .1, h - .26)):
+            M.prism([(-.92, y0), (-.74, y0), (.92, y1), (.74, y1)], f * .05 - .02, f * .05 + .02, 'Iron', 'z')
+        M.cyl((w / 2 - .3, 1.0, f * .12), (w / 2 - .3, 1.5, f * .12), .022, 'Ottone', n=10)
+        for y in (1.02, 1.48):
+            M.cyl((w / 2 - .3, y, f * .05), (w / 2 - .3, y, f * .12), .018, 'Ottone', n=8)
+    for s_ in (-1, 1):
+        M.box((s_ * .7, h + .06, 0), (.1, .24, .05), 'Iron', .01); M.cyl((s_ * .7, h + .12, -.04), (s_ * .7, h + .12, .04), .085, 'Steel', n=16)
+    M.solid((0, h / 2, 0), (w, h, .12)); return M
 
 
 # ---------------------------------------------------------------- pollaio e orti
@@ -526,3 +634,75 @@ def OrtoFagioli():
         for i in range(12):
             x, z = -1.9 + i * .345, -1.1 + j * .5; M.ball((x, .15, z), (.075, .07, .075), 'Vino' if j else 'Peach', 11, 8); tuft_(M, x, .2, z, r, .3, 5, 'Vine')
     M.solid((0, .12, 0), (4.4, .24, 3.2)); return M
+
+
+# ---------------------------------------------------------------- concessionaria: moto in mostra e parete delle corse
+def casco(M, x, y, z, tone, yaw=0):
+    with M.at(x, y, z, yaw):
+        M.ball((0, .14, 0), (.15, .15, .17), tone, 20, 14); M.ball((0, .13, -.045), (.128, .07, .14), 'Black', 18, 10); M.box((0, .27, .02), (.05, .03, .24), 'Crema', .012); M.lathe((0, 0, 0), [(.12, 0), (.13, .03), (.1, .05)], 'Black', 18)
+
+
+@prop
+def PedanaMoto():
+    """Pedana tonda da salone: bordo cromato, lampadine tutt'attorno, piano a scacchi. Sopra ci va la moto, a quota 0,2."""
+    M = Mesh('PedanaMoto')
+    M.lathe((0, 0, 0), [(1.34, 0), (1.34, .05), (1.28, .07), (1.28, .15), (1.32, .16), (1.32, .19), (1.27, .2), (.01, .2)], 'Chrome', 56)
+    M.lathe((0, .2, 0), [(1.24, 0), (1.24, .004), (.01, .004)], 'Avorio', 56)
+    for i in range(-5, 6):
+        for j in range(-5, 6):
+            if (i + j) % 2 and m.hypot(i * .22, j * .22) < 1.08:
+                M.box((i * .22, .2055, j * .22), (.22, .003, .22), 'Black')
+    for k in range(28):
+        a = k * TAU / 28; M.ball((1.3 * m.cos(a), .11, 1.3 * m.sin(a)), .028, 'Bulb', 10, 7)
+    M.solid((0, .1, 0), (1.9, .2, 1.9)); return M
+
+
+@prop
+def PareteCorse():
+    """Parete del salone, larga 5: fascia a scacchi, neon AUTO SPRINT, mensole con caschi e coppe, cerchioni appesi. Si appoggia al muro dietro."""
+    M = Mesh('PareteCorse'); w = 5.
+    M.box((0, 1.72, .02), (w, .5, .04), 'Corallo', .01)
+    for i in range(25):
+        for k in range(2):
+            M.box((-w / 2 + .1 + i * .2, 1.3 + k * .1, .015), (.2, .1, .05), 'Black' if (i + k) % 2 else 'Avorio')
+    M.box((0, 1.72, -.01), (3.9, .36, .03), 'Black', .02); M.text('AUTO SPRINT', (0, 1.72, -.045), .34, 'NeonGold', .03)
+    M.box((0, 2.56, -.14), (3.5, .05, .32), 'Noce', .012)
+    for s in (-1, 1):
+        M.prism([(0, 2.53), (0, 2.28), (-.03, 2.28), (-.26, 2.53)], s * 1.5 - .02, s * 1.5 + .02, 'Ottone', 'x')
+    for k, tone in enumerate(('Corallo', 'Petrolio', 'Ocra')):
+        casco(M, -1.35 + k * .46, 2.585, -.15, tone, -14 + 12 * k)
+    for k, h in enumerate((.3, .42, .34)):      # coppe
+        x = .42 + k * .42
+        M.lathe((x, 2.585, -.15), [(.075, 0), (.075, .05), (.025, .07), (.022, h * .45), (.06, h * .55), (.1, h * .8), (.108, h), (.095, h), (.08, h * .8), (.01, h * .55)], 'Gold', 22); M.box((x, 2.6, -.15), (.17, .05, .17), 'Black', .008)
+        for s in (-1, 1):
+            M.tube([(x + s * .1, 2.585 + h * .9, -.15), (x + s * .16, 2.585 + h * .82, -.15), (x + s * .13, 2.585 + h * .6, -.15), (x + s * .06, 2.585 + h * .56, -.15)], .01, 'Gold', 6)
+    for s in (-1, 1):                            # cerchioni appesi ai lati
+        c = (s * 2.14, 2.42, -.06)
+        for k in range(36):
+            a0, a1 = k * TAU / 36, (k + 1) * TAU / 36
+            for r0, r1, mt in ((.33, .24, 'Rubber'), (.24, .2, 'Chrome')):
+                M.prism([(c[0] + r0 * m.cos(a0), c[1] + r0 * m.sin(a0)), (c[0] + r0 * m.cos(a1), c[1] + r0 * m.sin(a1)), (c[0] + r1 * m.cos(a1), c[1] + r1 * m.sin(a1)), (c[0] + r1 * m.cos(a0), c[1] + r1 * m.sin(a0))], c[2] - .07, c[2] + .07, mt, 'z', convex=True) if False else M.prism([(c[0] + r0 * m.cos(a0), c[1] + r0 * m.sin(a0)), (c[0] + r0 * m.cos(a1), c[1] + r0 * m.sin(a1)), (c[0] + r1 * m.cos(a1), c[1] + r1 * m.sin(a1)), (c[0] + r1 * m.cos(a0), c[1] + r1 * m.sin(a0))], c[2] - .07, c[2] + .07, mt, 'z')
+        for k in range(5):
+            a = k * TAU / 5 + .3; M.cyl((c[0], c[1], c[2] - .03), (c[0] + .21 * m.cos(a), c[1] + .21 * m.sin(a), c[2] - .02), .024, 'Chrome', n=8)
+        M.ball((c[0], c[1], c[2] - .05), (.05, .05, .03), 'Corallo', 14, 8)
+    M.solid((0, 2, 0), (w, 1.4, .1)); return M
+
+
+@prop
+def PompaVecchia():
+    """Pompa di benzina d'epoca, da esposizione: corpo rosso, quadrante, globo di vetro acceso."""
+    M = Mesh('PompaVecchia')
+    M.lathe((0, 0, 0), [(.3, 0), (.3, .08), (.25, .1), (.24, .5), (.22, .54), (.22, 1.3), (.25, 1.34), (.25, 1.42), (.12, 1.5), (.07, 1.54), (.01, 1.54)], 'Corallo', 30)
+    for y in (.1, .52, 1.32):
+        M.lathe((0, y, 0), [(.255, 0), (.262, .02), (.255, .04)], 'Chrome', 30)
+    M.box((0, 1.0, -.2), (.28, .4, .06), 'Avorio', .02); M.cyl((0, 1.07, -.22), (0, 1.07, -.245), .09, 'Crema', n=24); M.box((.02, 1.09, -.25), (.07, .012, .006), 'Black'); M.text('SUPER', (0, .87, -.235), .075, 'Corallo', .006)
+    M.ball((0, 1.72, 0), (.19, .2, .1), 'Bulb', 22, 14); M.text('OIL', (0, 1.72, -.1), .12, 'Corallo', .01); M.lathe((0, 1.51, 0), [(.09, 0), (.08, .05), (.1, .06)], 'Chrome', 20)
+    M.tube([(.22, 1.1, 0), (.36, 1.0, -.04), (.4, .62, -.08), (.34, .3, -.1), (.27, .5, -.1), (.27, .86, -.06)], .022, 'Black', 8); M.cyl((.27, .84, -.06), (.25, 1.02, -.06), .028, 'Ottone', n=10)
+    M.solid((0, .85, 0), (.56, 1.7, .56)); return M
+
+
+@prop
+def LeggioAuto():
+    """Leggio con la scheda del mezzo in vendita."""
+    M = Mesh('LeggioAuto'); M.lathe((0, 0, 0), [(.17, 0), (.17, .02), (.03, .05), (.018, .08), (.018, .98), (.01, 1.0)], 'Chrome', 20)
+    M.box((0, 1.05, -.02), (.34, .46, .03), 'Black', .015, tilt=(28, 0)); M.box((0, 1.06, -.04), (.29, .4, .012), 'Crema', .006, tilt=(28, 0)); M.solid((0, .6, 0), (.3, 1.2, .3)); return M

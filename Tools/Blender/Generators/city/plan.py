@@ -213,6 +213,15 @@ class Local:
     def put(self, name, x, z, yaw=0, y=0, s=1., tint=''):
         self.p.put(name, *self.w(x, z), yaw + self.yaw, WALK + y, s, tint, self.up)
 
+    def car(self, name, x, z, yaw=0, y=.02, high=1.5, tint=''):
+        """Auto ferma in un locale: modello e ingombro pieno, da terra fino a high."""
+        long, wide = dict(CarClassic=(4.15, 1.86), CarSport=(3.95, 1.88), CarSpider=(3.95, 1.84))[name]
+        self.put(name, x, z, yaw, y, tint=tint)
+        a, b = self.w(x, z)
+        t = (yaw + self.yaw) % 180
+        self.p.owner.append(-1)
+        self.p.solids.append(dict(x=round(a, 3), y=round(self.up + WALK + high / 2, 3), z=round(b, 3), sx=wide, sy=high, sz=long, r=t))
+
     def node(self, x, z):
         return self.p.node(*self.w(x, z), up=self.up)
 
@@ -262,7 +271,10 @@ def compose(models):
     P = Plan(models)
     P.put('Ground', 0, 0, y=0)
     P.put('Country', 0, 0, y=0)
-    P.put('Bridge', 0, 0, y=0); P.put('Tunnel', 0, 0, y=0)
+    for a, b, seat in (('House7', 'ScalaRetroA', (57.031, 43.237)), ('House2', 'ScalaRetroB', (59.252, 53.013))):   # gradini dalle porte sul vicolo
+        for q in [q for q in P.items if q['m'] == a and m.hypot(q['x'] - seat[0], q['z'] - seat[1]) < 1]:
+            P.items.append(dict(q, m=b, tint=''))
+    P.put('Bridge', 0, 0, y=0); P.put('Tunnel', 0, 0, y=0); P.put('Raccordi', 0, 0, y=0)
     P.put('Waterfall', 0, 0, y=0); P.put('Splash', terrain.FALL + .9 * m.sin(-56 * .32), -54.4, y=-1.5, up=0)
     P.put('Mountains', 0, 0, y=0)
     P.put('Forest', 0, 0, y=0)
@@ -382,7 +394,12 @@ def compose(models):
     L.light(0, 3, 3.5, color='D9F4FF'); L.light(0, 3, 7, color='D9F4FF')
     # --- concessionaria e distributore
     L, h = shop('cars', 'Auto Sprint', 'Cars', 17, 59.3, 180, 3.6)
-    L.put('CarSport', -4.7, 5.4, 150, .02); L.put('CarClassic', 4.6, 4.9, 205, .02); L.put('CarSpider', 5, 9.4, 160, .02)
+    for n, x in (('CarSport', -4.9), ('CarClassic', 3.9), ('CarSpider', 6.7)):   # in fila, muso alla vetrina
+        L.car(n, x, 3.7, 180)
+    # la moto in mostra sulla pedana, la parete delle corse, la pompa d'epoca, un angolo per aspettare
+    L.put('PedanaMoto', 4.6, 8.4); L.put('Scooter', 4.6, 8.4, 35, y=.2, tint='CarF'); L.put('PareteCorse', 4.8, 11.63); L.put('PompaVecchia', 7.55, 10.4, 45); L.put('Sofa', -7.65, 5.6, -90); L.put('ToolBench', -1.1, 11.2); L.put('PlantPot', -7.7, 3.8, -90)
+    for x, z in ((2.8, 7.0), (2.25, 2.1), (-3.2, 2.1)):
+        L.put('LeggioAuto', x, z)
     L.put('WorkDesk', -5.4, 10, 0); L.act('cars', -5.4, 9.7, reach=2)
     L.spot(h, -1.8, 4, -90, 'buy'); L.spot(h, 1.8, 4.2, 90, 'buy')
     L.p.spots.append(dict(node=L.node(-5.4, 10.8), kind='clerk', place='cars', r=L.yaw))
@@ -980,7 +997,7 @@ def meadows(P):
     flat_, seen_ = [], {}
     for q in P.items:
         n = q['m']
-        if n in ('Ground', 'Country', 'Bridge', 'Tunnel', 'Mountains', 'Forest', 'Waterfall', 'Splash', 'Cave') or n.startswith(('House', 'Meadow', 'Tree', 'Pine', 'Cyp', 'Bush', 'Flower')) or n not in props.ALL:
+        if n in ('Ground', 'Country', 'Bridge', 'Raccordi', 'Tunnel', 'Mountains', 'Forest', 'Waterfall', 'Splash', 'Cave') or n.startswith(('House', 'Meadow', 'Tree', 'Pine', 'Cyp', 'Bush', 'Flower')) or n not in props.ALL:
             continue
         if n not in seen_:
             M_ = props.ALL[n](); pol = []
@@ -1112,7 +1129,7 @@ def towns(P, house, shop):
     avenue, shore = R['HK'] + R['KL'][1:], R['HS'] + R['SL'][1:]
     # ------------------------------------------------ porto: officina, magazzino
     L, h = shop('garage', 'Officina', 'Garage', *facing(shore, 169, 1), 3.4)
-    L.put('CarLift', -3.4, 4.2); L.put('CarClassic', -3.4, 4.2, 0, 1.28); L.put('ToolBench', -4.6, 7.35); L.put('Tires', 5.6, 2.2); L.put('Counter', 1.6, 6.5); L.act('venue', 1.6, 6.1); L.dock(-6)
+    L.put('CarLift', -3.4, 3.8); L.car('CarClassic', -3.4, 3.8, 0, 1.28, 3.2); L.put('ToolBench', -4.6, 7.35); L.put('Tires', 5.6, 2.2); L.put('Counter', 1.6, 6.5); L.act('venue', 1.6, 6.1); L.dock(-6)
     L.p.spots.append(dict(node=L.node(1.6, 7.2), kind='clerk', place='garage', r=L.yaw))
     L.spot(h, .6, 5.2, 0, 'queue'); L.spot(h, 4.4, 3.8, 180, 'buy')
     L.mount('backdoor', 5.2, 8.08, 0)
@@ -1127,9 +1144,9 @@ def towns(P, house, shop):
     P.put('Warehouse', x, z, q)
     L = Local(P, x, z, q, 'depot')
     a, b = L.w(0, 6)
-    c, d = L.w(0, 1.4)
+    c, d = L.w(-5.35, -1.1)   # lo sportello dell'ingrosso: il portone e' un'altra cosa
     P.places.append(dict(id='depot', title='Magazzino', x=round(c, 2), z=round(d, 2), r=q, w=0, cx=round(a, 2), cz=round(b, 2), y=round(L.up, 2)))
-    L.act('depot', 0, -1, reach=3)
+    L.act('depot', -5.35, -.9, reach=2.6)
     for u, v, w in ((6.4, 1.0, 0), (7.6, .8, 8), (-7.8, .8, 0)):
         L.put('SlotCrate', u, v, w)
     house('House8', *facing(shore, 182, 1), 'Wall9')
@@ -1240,7 +1257,7 @@ def towns(P, house, shop):
         k = 3.4 if n != 'Windmill' else 0
         P.put(n, x - k * m.sin(q), z - k * m.cos(q), m.degrees(q), tint=tint)
     # in cima: tavolo e brace per chi sale, cannocchiale verso le luci della citta'
-    P.put('TavoloPicnic', 321.4, 29.4, 80); P.put('Barbecue', 320.4, 33.2, 50); P.put('Cannocchiale', 309.4, 22.2, 90); P.put('Nano', 319.4, 24.6, 120)
+    P.put('TavoloPicnic', 321.4, 29.4, 80); P.put('Barbecue', 320.4, 33.2, 50); P.put('Cannocchiale', 310.2, 32.2, 270); P.put('Nano', 319.4, 24.6, 120)
     for x, z in ((310.4, 24.4), (309.6, 29.4)):
         P.put('ParkBench', x, z, 90)
     P.put('Lamp1', 309.4, 26.8)

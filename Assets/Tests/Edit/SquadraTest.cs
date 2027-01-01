@@ -18,4 +18,9 @@ public class SquadraTest {
  [Test] public void TheBarPaysWithABarista(){
   var s=Rich("laundry","garage","pizzeria");s.Execute("fit pizzeria bar");var v=Venues.Find("pizzeria");float Bar()=>s.Units(v).First(u=>u.unit=="bar0").rate;float alone=Bar();int at=s.Candidates.FindIndex(w=>w.Role=="Barista");Assert.True(s.Execute("hire "+at+" pizzeria"));Assert.Greater(Bar(),alone*2.5f);
  }
+ [Test] public void NothingFallsOutOfTheBelt(){
+  var s=Rich("laundry","garage");foreach(var id in new[]{"skate","crowbar","cutter","kit","coffee","panino","energy","gomme","camomilla","mela"})s.Execute("buy "+id);s.Execute("buy CarCity");s.Execute("lab used 100");var all=s.Pockets;Assert.Greater(all.Count,9);Assert.True(all.Contains("key"));
+  var seen=new System.Collections.Generic.HashSet<string>();for(int p=0;p<4;p++){s.BeltPage=p;var b=s.Belt;Assert.LessOrEqual(b.Count,9);Assert.AreEqual(Sim.More,b[b.Count-1]);foreach(var id in b)seen.Add(id);}foreach(var id in all)Assert.True(seen.Contains(id),id);
+  foreach(var id in all){int i=s.Reveal(id);Assert.AreEqual(id,s.Belt[i]);}
+ }
 }
