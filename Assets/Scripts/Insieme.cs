@@ -18,8 +18,9 @@ public partial class Town {
  void BaronGone(){if(baronStage<0)return;if(coop.Hosting)coop.Cast("n,0");baronStage=-1;if(panel=="barone")Close();}
  /// <summary>Uno comincia a parlarci: chi è lì intorno e ha le mani libere vede la stessa scena.</summary>
  void BaronTalk(bool mine){
-  if(mine){Show("barone");if(coop.Online)coop.Cast("n,2");return;}
-  if(panel==null&&!player.busy&&!player.seated&&!driving&&game==null&&chat1==null&&(baronAt-Here).sqrMagnitude<15*15)Show("barone");
+  void Open(){Show("barone");if(baronStage>=0)Sound.Speak(scenes[baronStage].says,false,1,.7f);}
+  if(mine){Open();if(coop.Online)coop.Cast("n,2");return;}
+  if(panel==null&&!player.busy&&!player.seated&&!driving&&game==null&&chat1==null&&(baronAt-Here).sqrMagnitude<15*15)Open();
  }
  static readonly string[] baronEcho={"Educato. Mi piace. Per ora.","Ah. Allora c'è speranza di divertirsi."};
  void BaronAnswer(int i,bool mine,string who){

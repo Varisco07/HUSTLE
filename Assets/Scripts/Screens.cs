@@ -93,7 +93,7 @@ public static class Screens {
  public static void Curtain2(string s,string tip){Ui.Panel(0,0,Ui.W,Ui.H,new Color(.35f,.05f,.04f,.28f),0);Ui.Text(Ui.W/2-500,Ui.H*.4f,s,46,Ui.Ivory,true,TextAnchor.MiddleCenter,1000);Ui.Text(Ui.W/2-500,Ui.H*.4f+62,tip,17,Ui.Soft,true,TextAnchor.MiddleCenter,1000);}
  // ---------------------------------------------------------------- creazione dell'omino
  static void Title(float x,float y,float k=1){
-  if(Ui.Icon("logo")){Ui.Picture(x-12*k,y-34*k,620*k,232*k,"logo");return;}
+  string art=Lingua.Id!="it"&&Ui.Icon("logo_"+Lingua.Id)?"logo_"+Lingua.Id:"logo";if(Ui.Icon(art)){Ui.Picture(x-12*k,y-34*k,620*k,232*k,art);return;}
   Ui.Stamp(x,y-6*k,"HUSTLE",(int)(118*k),Ui.Ivory,TextAnchor.MiddleLeft,900);Ui.Stripes(x,y+128*k,Ui.Measure("HUSTLE",(int)(118*k),true),8*k);
  }
  static readonly string[] tabs={"Viso","Testa","Vestiti","Scarpe","Dettagli"};
@@ -137,6 +137,11 @@ public static class Screens {
    default:Carousel("Collo","neck",Look.Necks,ref look.neck,2,128,look.neck==7?-1:7);Carousel("Disegno della stoffa","cloth",Look.Cloths,ref look.cloth,2,128);Carousel("Tocco finale","extra",Look.Extras,ref look.extra,look.extra is 3 or 4 or 8 or 10 or 12?2:1,128);break;
   }
   if(Ui.Primary(x,Ui.H-98,w,60,"Avanti",true,24))result=1;Focus=focus;changed=diff;return result;
+ }
+ // ---------------------------------------------------------------- la prima cosa che si vede
+ public static string Tongues(){
+  if(!Ui.Cover("keyart",1,.05f))Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.04f,.45f),0);Ui.SideShade(0,0,Ui.W*.62f,Ui.H,.82f,false);Ui.FootShade(200,.55f);Title(70,64);string r="";float x=76,y=Mathf.Max(276,Ui.H*.33f);
+  for(int i=0;i<Lingua.All.Length;i++)if(Ui.Entry(x,y+i*66,420,Lingua.All[i].name,Lingua.All[i].id==Lingua.Id,42))r=Lingua.All[i].id;Ui.Text(x+2,Ui.H-56,"Lingua  ·  Language  ·  Idioma  ·  Langue",15,Ui.Soft,true);return r;
  }
  // ---------------------------------------------------------------- schermata iniziale
  static int door,listPage;static string newName="";static bool newOnline;static World marked;
