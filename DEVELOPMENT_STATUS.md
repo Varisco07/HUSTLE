@@ -1,3 +1,11 @@
+# HUSTLE 0.32 | Tavole dei capitoli, aria della citta'
+- Capitoli | Il cartello col sole non piaceva. Ora quattro tavole illustrate a tutto schermo (capitolo1-4.jpg), nello stile dei titoli di testa: la grotta all'alba, la lavanderia, il ponte sulla baia, il Palace di notte. Le tre strisce aprono e chiudono la tavola (Cards.Chapter, Town.Plates). E per continuare, tema musicale sotto.
+- Titoli di testa | La tavola dello zio ha i bicchieri smaltati e la pallina rossa; via la riga orizzontale nel cielo.
+- Aria.cs | Fumo dai comignoli (di piu' mattina e sera), foglie d'autunno col vento, schizzi a terra quando piove. Solo attorno a chi guarda.
+- Dialoghi | L'inquadratura si stringe piano sul volto di chi parla. Le finestre si aprono con un piccolo slancio.
+- Bordi | Qualita' Alta: MSAA 4x; camera SMAA al posto di FXAA. Fili, ringhiere e insegne piu' puliti.
+- **Da provare in Unity:** fluidita' con MSAA 4x sulla RTX 2060, quantita' di foglie e fumo, schizzi sulle scale e sul ponte, chiusura della tavola.
+
 # HUSTLE 0.31 | Prima ora, festa alla Rotonda, quartiere che cambia
 - Prima ora | Dialoghi.cs: scene faccia a faccia con una scelta ciascuna. Rosa nella grotta, Gino nel vicolo (bicchieri, poi il trucco), telefonata muta, Rosa la mattina dopo, inaugurazione della lavanderia. Quattro cartelli di capitolo (Cards, kind 6). Barra "Per la lavanderia" finche' non e' vostra.
 - Festa | Festa.cs (regole, in Sim) e Piazza.cs (scena). Giorno 3 e poi ogni quattro, dalle 18: banda, sei coppie, luminarie, fuochi alle 23. Ballo: Motion.Pose.Dance, visibile agli amici.

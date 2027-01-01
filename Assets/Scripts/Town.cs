@@ -9,7 +9,7 @@ public partial class Town:MonoBehaviour {
  /// <summary>Salta la schermata iniziale: usato da test e catture.</summary>
  public static bool SkipLobby;
  public Sim sim=new Sim(System.Environment.TickCount);
- public City city;public Street street;public Walker player;public Crowd crowd;public Traffic traffic;public Weather weather;public Coop coop;public Life life;public Sound sound;
+ public City city;public Street street;public Walker player;public Crowd crowd;public Traffic traffic;public Weather weather;Aria aria;public Coop coop;public Life life;public Sound sound;
  public Look look;public string nick="Socio";
  public bool Lobbying{get;private set;}
  Puppet model;Light modelLight;
@@ -34,7 +34,7 @@ public partial class Town:MonoBehaviour {
   traffic=gameObject.AddComponent<Traffic>();traffic.Begin(city,player.transform);traffic.obstacles.Add(player.transform);traffic.struck=Struck;
   crowd=gameObject.AddComponent<Crowd>();crowd.Begin(city,traffic,player.transform,34);crowd.Attach(sim);
   var sun=RenderSettings.sun;if(!sun)foreach(var l in FindObjectsByType<Light>())if(l.type==LightType.Directional)sun=l;
-  weather=gameObject.AddComponent<Weather>();weather.Begin(city,sun,player.eye.transform);
+  weather=gameObject.AddComponent<Weather>();weather.Begin(city,sun,player.eye.transform);aria=gameObject.AddComponent<Aria>();aria.Begin(city,weather,player.eye.transform);
   Catalogue();RaiseFair();
   coop=gameObject.AddComponent<Coop>();coop.Begin(this);crowd.Eyes=l=>coop.Positions(l);
   var cam=player.eye;cam.farClipPlane=700;cam.nearClipPlane=.05f;
@@ -115,7 +115,7 @@ public partial class Town:MonoBehaviour {
   var input=player.Read();if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
   Faint(dt);if(NapTick(input,dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
   if(game!=null){GameTick(input,dt);return;}if(ponging){PongTick(input,dt);return;}if(arcade){ArcadeTick(input,dt);return;}if(fair!=null){FairTick(input,dt);return;}
-  if(Intro(input))return;if(TalkTick(input,dt))return;if(DanceTick(input,dt))return;if(HeistTick(input,dt))return;
+  Plates(input);if(plate1)return;if(Intro(input))return;if(TalkTick(input,dt))return;if(DanceTick(input,dt))return;if(HeistTick(input,dt))return;
   if(reel.Count>0&&reel.Peek().kind==3){if(reelAge>.5f&&(input.use||input.escape||input.jump)){reel.Dequeue();reelAge=0;Sound.Play("carta",.6f);}return;}
   if(map){if(input.map||input.escape){map=false;player.busy=driving;}return;}
   if(phone.Open){if(input.phone||input.escape){if(input.phone)phone.Toggle();else phone.Back();if(!phone.Open)player.busy=false;}return;}
@@ -149,9 +149,9 @@ public partial class Town:MonoBehaviour {
  void Mood(float dt){
   finaleAge+=dt;
   var p=Here;bool cave=p.z<-40&&Mathf.Abs(p.x)<6,royal=p.z>80&&p.z<101&&Mathf.Abs(p.x)<17;hallNow=Inside(p);bool hall=hallNow!=null&&sim.Has(hallNow.Id),roof=cave||royal||hallNow!=null||p.x>-36&&p.x<36&&Mathf.Abs(p.x)>5&&p.z>4&&p.z<13.7f;
-  Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":cave?"grotta":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
+  Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":plate1?"tema":cave?"grotta":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
   Sound.Loop("citta",cave?.04f:roof?.12f:.34f);Sound.Loop("grilli",sim.Night&&!roof?.3f:0);Sound.Loop("goccia",cave?.55f:0);Sound.Loop("sala",royal?.6f:hall&&sim.Guests(hallNow)>0?.5f:0);Sound.Loop("folla",Mathf.Clamp01(crowd.Watching/9f)*.55f);
-  Around(dt,p,roof);
+  aria.Blow(sim,roof||Sheltered(p),dt);Around(dt,p,roof);
   Sound.Loop("motore",driving&&ride.model!="Skateboard"?ride.model=="Scooter"?.24f:.35f:0);if(driving)Sound.Pitch("motore",(ride.model=="Scooter"?1.25f:.75f)+Mathf.Abs(rideSpeed)*.075f);
   Vector3? at=null;bool ring=false;if(job!=Job.None){at=loaded?drop:pick;ring=true;}else foreach(var q in pins)if(q.big&&(q.at-p).sqrMagnitude>36)at=q.at;if(at==null&&cave&&bedHint.HasValue)at=bedHint;if(lessonAt.HasValue&&job==Job.None&&sim.Raid==null)life.Point(lessonAt.Value);else life.Mark(at,ring);
  }

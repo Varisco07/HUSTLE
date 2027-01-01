@@ -12,6 +12,12 @@ public partial class Town {
  /// <summary>Il primo incontro con ognuno è un fermo immagine: nome, faccia e una riga.</summary>
  readonly HashSet<string> seenNow=new HashSet<string>();
  void Meet(string who){if(SkipLobby||Capture.Enabled||!cast1.TryGetValue(who,out var c)||sim.Done("met_"+c.id)>0||!seenNow.Add(c.id))return;Send("meet "+c.id);Card(new Frame{kind=0,who=who,big=who,small=c.line});Sound.Play("missione",.7f);}
+ /// <summary>Mentre c'è la tavola del capitolo il gioco tiene fermo chi la guarda; E la chiude.</summary>
+ bool plate1;
+ void Plates(Controls input){
+  bool on=reel.Count>0&&reel.Peek().kind==6;if(on!=plate1){plate1=on;player.busy=on;if(on)Sound.Play("missione",.9f);}
+  if(on&&reelAge>1.6f&&(input.use||input.jump||input.escape)){float end=Cards.Length(reel.Peek())-.75f;if(reelAge<end)reelAge=end;}
+ }
  void Reel(){
   bool freeze=reel.Count>0&&reel.Peek().kind==0&&reelAge<2.7f&&!coop.Online&&!player.paused;
   if(freeze){Time.timeScale=.04f;slowed=true;}else if(slowed&&!player.paused){Time.timeScale=1;slowed=false;}

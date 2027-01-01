@@ -22,7 +22,9 @@ public partial class Town {
  bool TalkTick(Controls input,float dt){
   if(chat1==null)return false;if(player.Down||sim.Raid!=null&&hallNow!=null){Hush1();return false;}lineAge+=Time.unscaledDeltaTime;var l=chat1[0];
   if(cast2!=null)foreach(var q in cast2){var b=q.Value;if(!b)continue;b.speed=0;b.pose=told!=null&&told.who==q.Key&&l.picks==null&&lineAge<told.text.Length/Letters1+.6f?told.pose:Motion.Pose.Stand;Turn1(b,player.transform.position-b.transform.position,dt);}
-  var look1=Body1(told?.who);if(look1){var d=look1.transform.position-player.transform.position;d.y=0;if(d.sqrMagnitude>.05f)player.transform.rotation=Quaternion.Slerp(player.transform.rotation,Quaternion.LookRotation(d),1-Mathf.Exp(-5*dt));}
+  var look1=Body1(told?.who);if(look1){var d=look1.transform.position-player.transform.position;d.y=0;if(d.sqrMagnitude>.05f)player.transform.rotation=Quaternion.Slerp(player.transform.rotation,Quaternion.LookRotation(d),1-Mathf.Exp(-5*dt));
+   // in prima persona l'inquadratura si stringe piano sul volto di chi parla
+   if(!Third){var eye=player.eye.transform;var face=look1.transform.position+Vector3.up*1.38f-eye.position;float tilt=-Mathf.Atan2(face.y,new Vector2(face.x,face.z).magnitude)*Mathf.Rad2Deg;eye.localRotation=Quaternion.Slerp(eye.localRotation,Quaternion.Euler(Mathf.Clamp(tilt,-25,25),0,0),1-Mathf.Exp(-4*dt));player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,Mathf.Min(player.eye.fieldOfView,44),1-Mathf.Exp(-1.6f*dt));}}
   if(input.escape){Hush1();return true;}
   if(l.picks!=null){int k=input.slot>0?input.slot-1:talkPick;if(k>=0&&k<l.picks.Length){Sound.Play("tocco",.6f);chat1.RemoveAt(0);chat1.InsertRange(0,l.picks[k].then);Next1();}return true;}
   if(input.use||input.jump||input.press&&lineAge>.15f){if(lineAge*Letters1<l.text.Length){lineAge=l.text.Length/Letters1;return true;}chat1.RemoveAt(0);Next1();}
@@ -77,7 +79,7 @@ public partial class Town {
  float ringIn=-1;int handsSeen;
  Dictionary<string,Puppet> With(params (string who,Puppet b)[] l)=>l.ToDictionary(q=>q.who,q=>q.b);
  static readonly string[] chapters={"","Dal fondo","Il banco","Oltre la baia","In cima al viale"},openers={"","Una grotta, tre bicchieri e nessuno che ci creda.","Davanti si lavano i panni. Dietro si lava il resto.","Dall'altra parte ci sono i soldi. E chi li conta.","Tre piani di luci. Il Barone li vede dalla finestra."};
- void Chapter(int n,string line=null)=>Card(new Frame{kind=6,who="Capitolo "+new[]{"","uno","due","tre","quattro"}[n],big=chapters[n],small=line??openers[n]});
+ void Chapter(int n,string line=null)=>Card(new Frame{kind=6,stars=n,who="Capitolo "+new[]{"","uno","due","tre","quattro"}[n],big=chapters[n],small=line??openers[n]});
  void FirstTalk(){
   Act("rosa");Speak(With((Tale.Rosa,rosa)),()=>Chapter(1),
    L(Tale.Rosa,"Eccolo qua. Vent'anni di ritardo, ma il caffè è ancora caldo. Più o meno."),
