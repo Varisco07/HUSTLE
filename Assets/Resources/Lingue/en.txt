@@ -3062,3 +3062,64 @@ tavolo {0}, {1}	table {0}, {1}
 {0} è senza fiches	{0} is out of chips
 «Chi vi manda? Livello {0}? Tornate quando vi conosce tutta la città. Livello {1}, e ne parliamo.»	“Who sent you? Level {0}? Come back when the whole town knows you. Level {1}, then we'll talk.”
 tavolo {0}	table {0}
++{0} esp.	+{0} XP
+A quest'ora? Per voi sempre. Passate pure.	At this hour? For you, always. Go on in.
+Adesso vi chiamano: «{0}»	They call you “{0}” now
+Ah, siete voi. Passate pure.	Oh, it's you. Go on in.
+Ah. Quelli dell'officina. Vieni avanti, che la voce non la spreco.	Ah. The garage people. Come closer, I don't waste my voice.
+Bussa	Knock
+Bussa un'altra volta e ti faccio vedere il mare da sotto.	Knock again and I'll show you the sea from below.
+Bussa. Senza l'officina la guardia ti manda via, con l'officina ti fa passare, anche di notte.	Knock. Without the garage the guard sends you away; with it he lets you in, even at night.
+Butta il sacco nel cassone verde, sul molo	Throw the sack in the green dumpster on the dock
+Che vuoi? Qui non c'è niente. Sparisci.	What do you want? There's nothing here. Get lost.
+Comincia con una stampante e con la macchina del colore. Carichi il filo, colori, riempi la valigetta.	Start with a printer and the colour machine. Load the filament, colour, fill the case.
+Comincia dal Principale: compra una stampante	Start with the Boss: buy a printer
+Con la palestra ti presta due uomini: uno stampa, l'altro consegna. Si gestiscono dal telefono.	With the gym he lends you two men: one prints, the other delivers. You manage them from the phone.
+Con un croupier o con voi che date le carte, il tavolo usa le sue fiches: se perde, paga con quelle. Finite quelle, chi dà le carte paga di tasca sua e il croupier si ferma.	With a croupier or with you dealing, the table uses its own chips: when it loses, it pays with those. Once they run out, whoever deals pays out of pocket and the croupier stops.
+Da pagare	To be paid
+Dal Principale ce ne sono {0}: riempi la valigetta allo scaffale	There are {0} at the Boss's place: fill the case at the shelf
+Dal Principale compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	The Boss sells filament, printers and the colour machine. Load a spool, wait, colour the raw chips, put them on the shelf and fill the case.
+Dall'officina in poi	From the garage on
+Dentro, svelti. E niente domande.	Inside, quick. And no questions.
+Di notte il Principale ragiona meglio. Entrate.	The Boss thinks better at night. Come in.
+E quando avrete anche la palestra, vi presto due dei miei. Gente che non fa domande.	And once you own the gym too, I'll lend you two of mine. People who don't ask questions.
+Furbetto	Smart alec
+Gli uomini del Principale	The Boss's men
+Hai già cinque partite: eliminane una per cominciarne un'altra	You already have five games: delete one to start another
+I suoi uomini	His men
+Il Principale	The Boss
+Il Principale ha una stampante in più per voi	The Boss has one more printer for you
+Il Principale non riceve i poveracci.	The Boss doesn't see paupers.
+Il Principale vi aspetta. Pulitevi le scarpe.	The Boss is waiting. Wipe your shoes.
+Il filo lo vende il Principale	The Boss sells the filament
+Il primo croupier ne porta 200. A 100 vi scrive.	The first croupier brings 200. At 100 he texts you.
+L'orchestra è in pausa dal 1974. L'erba no.	The band has been on a break since 1974. The grass hasn't.
+La guardia	The guard
+La porta sul molo di Riva d'Oro	The door on the Riva d'Oro dock
+Le fiches si stampano dal Principale, dietro la porta del molo. Riceve chi ha l'officina.	Chips are printed at the Boss's, behind the door on the dock. He sees those who own the garage.
+Le fiches vanno ai tavoli, col croupier o con te che dai le carte. Finché ce ne sono, quando perdi paghi in plastica. Finite quelle, paghi di tasca tua.	Chips go to the tables, with a croupier or with you dealing. While they last, you pay your losses in plastic. Once they're gone, you pay out of pocket.
+Le mie partite  ·  {0} di {1}	My games  ·  {0} of {1}
+Livello  ·  {0}	Level  ·  {0}
+Mentre stampa, compra la macchina del colore dal Principale	While it prints, buy the colour machine from the Boss
+Metti le fiches sul tavolo  ·  ce ne sono {0}	Put the chips on the table  ·  {0} there now
+Non ti conoscono. Torna quando avrai il secondo locale: l'officina	They don't know you. Come back when you own the second venue: the garage
+Ogni cinque livelli vi chiamano in un altro modo, e salendo il Principale vi vende altre stampanti.	Every five levels people call you something new, and as you rise the Boss sells you more printers.
+Ogni vendita, ogni scambio, ogni mano e ogni trucco danno un po' di esperienza. Missioni e locali ne danno di più. Il livello è di tutta la banda.	Every sale, every trade, every hand and every trick gives a little experience. Missions and venues give more. The level belongs to the whole crew.
+Ora compra una bobina di filo dal Principale	Now buy a filament spool from the Boss
+Parla col Principale  ·  macchine, filo e uomini	Talk to the Boss  ·  machines, filament and men
+Pezzo grosso	Big shot
+Poi si gestiscono dal telefono, app Fiches	Then manage them from the phone, Chips app
+Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Take the case, go to the table and press E: a table holds 500. The phone's Chips app shows how many are left and sells used ones, at a price.
+Produci 500 fiches dal Principale, al molo	Produce 500 chips at the Boss's, on the dock
+Qui sotto si stampano le fiches. Le macchine le vendo io, il filo pure. La stanza potete usarla. Il trono no.	Down here we print chips. I sell the machines, and the filament too. You can use the room. Not the throne.
+Sei ancora qui? Gira al largo.	Still here? Keep your distance.
+Serve la macchina del colore: la vende il Principale	You need the colour machine: the Boss sells it
+Si sbloccano con la palestra	Unlocked with the gym
+Signor nessuno	Nobody
+Spiantato	Broke
+Un tavolo senza croupier è chiuso. Fallo tu con E: le perdite le pagano le fiches del tavolo, poi la tua tasca	A table without a croupier is closed. Run it yourself with E: the table's chips cover losses first, then your pocket
+Uno che conta	Someone who matters
+Vanno stampate dal Principale, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Print them at the Boss's, behind the door on the dock. Or buy used ones from the phone, Chips app
+{0} fiches sul tavolo: se perdi, paghi con quelle	{0} chips on the table: if you lose, you pay with those
+«I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	“I lend my men to people with three venues and a gym. Be good, you'll get there.”
+«Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	“Pick. I keep the tab.”  ·  {0} chips on the shelf

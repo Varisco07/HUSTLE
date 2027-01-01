@@ -3062,3 +3062,64 @@ tavolo {0}, {1}	mesa {0}, {1}
 {0} è senza fiches	{0} está sem fichas
 «Chi vi manda? Livello {0}? Tornate quando vi conosce tutta la città. Livello {1}, e ne parliamo.»	«Quem mandou vocês? Nível {0}? Voltem quando a cidade toda conhecer vocês. Nível {1}, e a gente conversa.»
 tavolo {0}	mesa {0}
++{0} esp.	+{0} XP
+A quest'ora? Per voi sempre. Passate pure.	A esta hora? Para vocês, sempre. Podem entrar.
+Adesso vi chiamano: «{0}»	Agora chamam vocês de “{0}”
+Ah, siete voi. Passate pure.	Ah, são vocês. Podem entrar.
+Ah. Quelli dell'officina. Vieni avanti, che la voce non la spreco.	Ah. O pessoal da oficina. Chegue mais perto, não desperdiço a voz.
+Bussa	Bater
+Bussa un'altra volta e ti faccio vedere il mare da sotto.	Bata de novo e eu te mostro o mar por baixo.
+Bussa. Senza l'officina la guardia ti manda via, con l'officina ti fa passare, anche di notte.	Bata. Sem a oficina o segurança te manda embora; com ela, deixa entrar, mesmo à noite.
+Butta il sacco nel cassone verde, sul molo	Jogue o saco na caçamba verde, no cais
+Che vuoi? Qui non c'è niente. Sparisci.	O que você quer? Aqui não tem nada. Suma.
+Comincia con una stampante e con la macchina del colore. Carichi il filo, colori, riempi la valigetta.	Comece com uma impressora e a máquina de cor. Carregue o filamento, pinte, encha a maleta.
+Comincia dal Principale: compra una stampante	Comece pelo Chefe: compre uma impressora
+Con la palestra ti presta due uomini: uno stampa, l'altro consegna. Si gestiscono dal telefono.	Com a academia ele te empresta dois homens: um imprime, o outro entrega. Você cuida deles pelo telefone.
+Con un croupier o con voi che date le carte, il tavolo usa le sue fiches: se perde, paga con quelle. Finite quelle, chi dà le carte paga di tasca sua e il croupier si ferma.	Com um crupiê ou com vocês dando as cartas, a mesa usa as próprias fichas: se perde, paga com elas. Quando acabam, quem dá as cartas paga do bolso e o crupiê para.
+Da pagare	A pagar
+Dal Principale ce ne sono {0}: riempi la valigetta allo scaffale	No Chefe há {0}: encha a maleta na prateleira
+Dal Principale compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	O Chefe vende filamento, impressoras e a máquina de cor. Carregue uma bobina, espere, pinte as fichas brutas, ponha na prateleira e encha a maleta.
+Dall'officina in poi	Da oficina em diante
+Dentro, svelti. E niente domande.	Para dentro, rápido. E sem perguntas.
+Di notte il Principale ragiona meglio. Entrate.	De noite o Chefe pensa melhor. Entrem.
+E quando avrete anche la palestra, vi presto due dei miei. Gente che non fa domande.	E quando tiverem também a academia, empresto dois dos meus. Gente que não faz perguntas.
+Furbetto	Espertinho
+Gli uomini del Principale	Os homens do Chefe
+Hai già cinque partite: eliminane una per cominciarne un'altra	Você já tem cinco partidas: apague uma para começar outra
+I suoi uomini	Os homens dele
+Il Principale	O Chefe
+Il Principale ha una stampante in più per voi	O Chefe tem mais uma impressora para vocês
+Il Principale non riceve i poveracci.	O Chefe não recebe pobretões.
+Il Principale vi aspetta. Pulitevi le scarpe.	O Chefe está esperando. Limpem os sapatos.
+Il filo lo vende il Principale	Quem vende o filamento é o Chefe
+Il primo croupier ne porta 200. A 100 vi scrive.	O primeiro crupiê traz 200. Com 100, ele escreve para vocês.
+L'orchestra è in pausa dal 1974. L'erba no.	A orquestra está de folga desde 1974. A grama não.
+La guardia	O segurança
+La porta sul molo di Riva d'Oro	A porta no cais de Riva d'Oro
+Le fiches si stampano dal Principale, dietro la porta del molo. Riceve chi ha l'officina.	As fichas são impressas no Chefe, atrás da porta do cais. Ele recebe quem tem a oficina.
+Le fiches vanno ai tavoli, col croupier o con te che dai le carte. Finché ce ne sono, quando perdi paghi in plastica. Finite quelle, paghi di tasca tua.	As fichas vão para as mesas, com o crupiê ou com você dando as cartas. Enquanto houver, você paga as perdas em plástico. Depois, paga do seu bolso.
+Le mie partite  ·  {0} di {1}	Minhas partidas  ·  {0} de {1}
+Livello  ·  {0}	Nível  ·  {0}
+Mentre stampa, compra la macchina del colore dal Principale	Enquanto imprime, compre a máquina de cor do Chefe
+Metti le fiches sul tavolo  ·  ce ne sono {0}	Ponha as fichas na mesa  ·  há {0}
+Non ti conoscono. Torna quando avrai il secondo locale: l'officina	Não te conhecem. Volte quando tiver o segundo ponto: a oficina
+Ogni cinque livelli vi chiamano in un altro modo, e salendo il Principale vi vende altre stampanti.	A cada cinco níveis chamam vocês de outro jeito, e subindo o Chefe vende mais impressoras.
+Ogni vendita, ogni scambio, ogni mano e ogni trucco danno un po' di esperienza. Missioni e locali ne danno di più. Il livello è di tutta la banda.	Cada venda, cada troca, cada mão e cada truque dão um pouco de experiência. Missões e pontos dão mais. O nível é de todo o bando.
+Ora compra una bobina di filo dal Principale	Agora compre uma bobina de filamento do Chefe
+Parla col Principale  ·  macchine, filo e uomini	Fale com o Chefe  ·  máquinas, filamento e homens
+Pezzo grosso	Peixe grande
+Poi si gestiscono dal telefono, app Fiches	Depois você cuida deles pelo telefone, app Fichas
+Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Pegue a maleta, vá até a mesa e aperte E: cabem 500 por mesa. No telefone, app Fichas, você vê quantas restam e pode comprar usadas, mas custam caro.
+Produci 500 fiches dal Principale, al molo	Produza 500 fichas no Chefe, no cais
+Qui sotto si stampano le fiches. Le macchine le vendo io, il filo pure. La stanza potete usarla. Il trono no.	Aqui embaixo se imprimem as fichas. As máquinas quem vende sou eu, o filamento também. A sala vocês podem usar. O trono não.
+Sei ancora qui? Gira al largo.	Ainda está aqui? Fique longe.
+Serve la macchina del colore: la vende il Principale	Precisa da máquina de cor: o Chefe vende
+Si sbloccano con la palestra	Liberados com a academia
+Signor nessuno	Zé-ninguém
+Spiantato	Pé-rapado
+Un tavolo senza croupier è chiuso. Fallo tu con E: le perdite le pagano le fiches del tavolo, poi la tua tasca	Uma mesa sem crupiê fica fechada. Assuma você com E: as perdas saem das fichas da mesa, depois do seu bolso
+Uno che conta	Alguém que importa
+Vanno stampate dal Principale, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Imprima no Chefe, atrás da porta do cais. Ou compre usadas pelo telefone, app Fichas
+{0} fiches sul tavolo: se perdi, paghi con quelle	{0} fichas na mesa: se perder, paga com elas
+«I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	“Empresto meus homens a quem já tem três pontos e uma academia. Comportem-se, vocês chegam lá.”
+«Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	“Escolha. A conta é comigo.”  ·  {0} fichas na prateleira

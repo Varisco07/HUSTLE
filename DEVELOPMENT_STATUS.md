@@ -1,3 +1,16 @@
+# HUSTLE 0.43 | La porta del Principale
+- Sviluppatore | SVILUPPATORE_HUSTLE.bat: stesso gioco con volo (F2), pannello (F1) per soldi, locali, livelli, ora, cielo e viaggi, segnaposto (F3), foto con posizione (F5). Partite in una cartella a parte. PROVA_HUSTLE.bat resta il gioco normale e non rifa' l'exe se e' gia' aggiornato.
+- Molo | Una porta sola: si bussa, la guardia caccia via o fa passare. Dentro il Principale sul trono vende macchine e filo. Si entra dal secondo locale, l'officina; i due uomini arrivano con la palestra e si gestiscono dal telefono.
+- Tavoli | Se le carte le dai tu, le perdite le pagano prima le fiches del tavolo.
+- Livelli | Esperienza da ogni vendita, scambio, mano e trucco, con il "+N esp." accanto al cerchio e un soprannome ogni cinque livelli.
+- Soldi | Premi delle missioni tagliati molto, soprattutto all'inizio.
+- Partite | Cinque al massimo, con la spiegazione quando sono piene.
+- Voci | Tolte le voci parlate (in italiano uomini e donne erano scambiati): mugugni a bocca chiusa, piano, che cambiano tono con l'umore.
+- Mappa | Rotonda diventata un prato, magazzino di prima, insegna dell'approdo fissata alla roccia, prato senza riga, 14 lampioni tolti da davanti ai portoni, persiane fuori dagli spigoli.
+- Corretto | Salendo sullo skate stando su una pedana ci si affondava dentro. I passanti si sedevano per aria davanti alla panchina.
+- Prove fuori da Unity | 108 test, giro completo dal Principale, due giocatori insieme, festa, skatepark, sei lingue: 0 errori.
+- **Da provare in Unity:** porta e guardia, luci della stanza, mugugni a orecchio, volo, ritmo dei soldi nella prima ora.
+
 # HUSTLE 0.42 | Le fiches ce le facciamo noi
 - Fiches | I croupier le consumano: a 100 mandano un messaggio, a zero smettono di dare le carte. Si consegnano al tavolo con E dalla valigetta. Sopra ogni tavolo si legge quante ne restano, e sul telefono c'e' l'app Fiches.
 - Laboratorio | Porta blu sul molo di Riva d'Oro: stanza vera con stampanti 3D, macchina del colore, scaffali, terminale, bidone degli scarti e cassone fuori.

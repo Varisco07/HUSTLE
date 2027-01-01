@@ -27,12 +27,19 @@ public class Walker : MonoBehaviour {
  }
  public void Teleport(Vector3 position,float yaw){
   if(!body)body=GetComponent<CharacterController>();
-  body.enabled=false;transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));body.enabled=true;velocity=Vector3.zero;pitch=0;
+  body.enabled=false;transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));body.enabled=true;flying=false;velocity=Vector3.zero;pitch=0;
  }
  /// <summary>Ampiezza del movimento di testa, dalle impostazioni; 0 lo spegne.</summary>
  public static float Bob=1;public System.Action<float> landed;public float view=60;float stride,side=1,dip,dipSpeed,lean,fallen,moving,kick;bool wasGround=true;
  /// <summary>Contraccolpo: botte, porte, vincite grosse.</summary>
  public void Jolt(float force){dipSpeed-=force;kick=Mathf.Max(kick,force);}
+ /// <summary>Volo libero, attraverso tutto: solo in modalità sviluppatore.</summary>
+ public bool flying{get;private set;}float flySpeed=14;
+ public void Fly(bool on){if(!body)body=GetComponent<CharacterController>();flying=on;body.enabled=!on;velocity=Vector3.zero;if(!on){var p=transform.position;float g=City.Ground(p.x,p.z);if(p.y<g+.05f){p.y=g+.1f;transform.position=p;}}}
+ void Soar(Controls input,float dt){
+  flySpeed=Mathf.Clamp(flySpeed*(1+input.wheel*.25f),4,70);var wish=eye.transform.rotation*new Vector3(input.move.x,0,input.move.y)+Vector3.up*((input.up?1:0)-(input.low?1:0));
+  velocity=Vector3.Lerp(velocity,Vector3.ClampMagnitude(wish,1)*flySpeed*(input.sprint?3:1),1-Mathf.Exp(-9*dt));var p=transform.position+velocity*dt;p.y=Mathf.Max(p.y,.1f);transform.position=p;Grounded=false;eye.transform.localPosition=Vector3.up*rise;
+ }
  float down=-1;Vector3 shove;
  public bool Down=>down>=0;
  /// <summary>Le spalle che accompagnano un pugno.</summary>
@@ -41,7 +48,7 @@ public class Walker : MonoBehaviour {
  /// <summary>Spintone: si perde un passo, non l'equilibrio.</summary>
  public void Shove(Vector3 v){velocity+=v*2.2f;}
  /// <summary>Urto: il giocatore viene spinto via, cade e si rialza.</summary>
- public void Knock(Vector3 push){if(down>=0||busy||seated)return;down=0;shove=push;velocity=Vector3.zero;sound?.Invoke(10);}
+ public void Knock(Vector3 push){if(flying||down>=0||busy||seated)return;down=0;shove=push;velocity=Vector3.zero;sound?.Invoke(10);}
  bool Tumble(float dt){
   if(down<0)return false;down+=dt;shove=Vector3.Lerp(shove,Vector3.zero,1-Mathf.Exp(-3.2f*dt));body.height=1.16f;body.center=Vector3.up*.58f;
   body.Move((shove+Vector3.down*4)*dt);float fall=Mathf.SmoothStep(0,1,down*3.4f)*(1-Mathf.SmoothStep(0,1,(down-1.25f)*1.7f));
@@ -81,6 +88,7 @@ public class Walker : MonoBehaviour {
   transform.Rotate(0,look.x,0);
   pitch=Mathf.Clamp(pitch-look.y,-85,85);
   eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
+  if(flying){Soar(input,Time.deltaTime);return;}
   bool low=input.low||Physics.CheckSphere(transform.position+Vector3.up*1.52f,.26f,1);
   Low=low;float height=low?1.16f:1.8f;
   if(body.height!=height){

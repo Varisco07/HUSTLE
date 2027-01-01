@@ -61,9 +61,12 @@ Regola: niente nel gioco deve richiedere una spiegazione fuori dal gioco. Ogni n
 ## Giardinetti e collina (0.37)
 Dietro le case niente campi ne' capannoni: giardinetti di cinque tipi (griglia, sole, fuoco, gazebo, amaca), in plan.py YARDS e garden. Ogni pezzo si usa: brace, fuoco, nano, sedute. La collina si sale dalla strada bianca, veloce come l'asfalto, o dalla scaletta di tronchi. Lo skateboard prende velocita' in discesa fino a 72 km/h e la perde in salita e per attrito.
 
-## Fiches e livelli (0.42)
-- Ogni croupier consuma le fiches del suo tavolo (4 + resa/10 all'ora, 500 al massimo, le prime 200 le porta lui). A 100 scrive, a zero il tavolo si ferma.
-- Laboratorio dietro la porta blu del molo, affitto $2.500, serve l'officina. Stampanti $4.500, $9.000, $18.000, $34.000 (livelli 1, 10, 17, 24), macchina del colore $3.500, bobina $35 per 250 fiches, un'ora di gioco a stampata, mezz'ora di colore. Quattro sacchi di scarti e ci si ferma.
-- Fiches usate da Gino a $1,20 l'una: la via senza laboratorio.
-- Livelli della banda: esperienza da mani, missioni, locali, serate e consegne. Al 30, dalla porta rossa, stampatore ($15.000, $190 al giorno) e fattorino ($12.000, $150 al giorno).
-- Simulazione: livello 30 fra il club e il Palace, campagna piu' lunga di circa un decimo.
+## Fiches, Principale e livelli (0.43)
+- Una porta sola sul molo. Si bussa: senza l'officina la guardia caccia via, con l'officina si entra, anche di notte. Dentro c'e' il Principale sul trono, che vende macchine e filo. Nessun affitto.
+- Stampanti $4.500, $9.000, $18.000, $34.000 (livelli 1, 10, 17, 24), macchina del colore $3.500, bobina $35 per 250 fiches, un'ora di gioco a stampata, mezz'ora di colore. Quattro sacchi di scarti e ci si ferma.
+- Il tavolo perde prima le sue fiches, poi la tasca di chi da' le carte. Vale col croupier e quando da' le carte un giocatore. Il primo croupier ne porta 200. A 100 avvisa, a zero si ferma.
+- Con la palestra il Principale presta stampatore ($15.000, $190 al giorno) e fattorino ($12.000, $150 al giorno): non si vedono, si gestiscono dal telefono.
+- Livelli: esperienza da ogni vendita, scambio, mano e trucco, di piu' da missioni e locali. Un soprannome nuovo ogni cinque.
+- Premi: le prime quattro missioni danno in tutto meno di $40. Lavanderia $1.400. Senza un locale le rate del Barone, dopo le prime due, arrivano ogni quattro giorni.
+- Cinque partite salvate al massimo; quelle in piu' gia' esistenti restano.
+

@@ -29,7 +29,7 @@ public static class Venues {
   new Good{Id="statue",Name="Dadi d'oro",Icon="Statue",Text="+12%, e nessuno si dimentica di voi",Price=2200,Charm=.12f}}.ToDictionary(g=>g.Id);
  static Dictionary<string,int> R(params object[] a){var d=new Dictionary<string,int>();for(int i=0;i<a.Length;i+=2)d[(string)a[i]]=(int)a[i+1];return d;}
  public static readonly Venue[] All={
-  new Venue{Id="laundry",Name="Lavanderia",Cover="Bucato a gettoni",Pitch="Il retro è uno sgabuzzino: ci stanno solo le slot",Price=1600,Front=30,From=7,To=21,Themes=2,Days=1,Room=R("slot",4,"palm",1)},
+  new Venue{Id="laundry",Name="Lavanderia",Cover="Bucato a gettoni",Pitch="Il retro è uno sgabuzzino: ci stanno solo le slot",Price=1400,Front=30,From=7,To=21,Themes=2,Days=1,Room=R("slot",4,"palm",1)},
   new Venue{Id="garage",Name="Officina",Cover="Gomme, freni e nessuna domanda",Pitch="Dietro il ponte c'è posto per due tavoli",Price=6000,Front=90,Themes=3,Days=1,Room=R("slot",4,"blackjack",2,"jukebox",1,"palm",1)},
   new Venue{Id="pizzeria",Name="Pizzeria",Cover="Forno a legna, conto salato",Pitch="Sala privata con bar: baccarat per palati fini",Price=18000,Front=180,From=11,To=24,Themes=4,Days=2,Room=R("slot",5,"blackjack",2,"baccarat",2,"bar",1,"sofa",1,"palm",2)},
   new Venue{Id="gym",Name="Palestra",Cover="Pugilato e buone maniere",Pitch="Sotto il ring si tirano dadi, non pugni",Price=32000,Front=320,From=7,To=23,Themes=5,Days=2,Room=R("slot",6,"blackjack",2,"dice",2,"roulette",1,"bar",1,"sofa",2,"aquarium",1)},

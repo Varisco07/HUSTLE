@@ -539,6 +539,16 @@ def compose(models):
         q = P.node(x, z); P.link(prev, q); prev = q
     P.link(prev, P.attach(190, -29.6))
     P.close_rings()
+    # nessun lampione davanti a un portone
+    wide = [10, 10, 9, 12, 11, 12, 10, 10, 9, 10, 8, 9, 8, 8, 8, 8]; doors_ = []
+    for it in P.items:
+        if it['m'].startswith('House') and it['m'][5:].isdigit():
+            q = m.radians(it['r']); u = (-wide[int(it['m'][5:])] / 2 + 1.5) * it['s']; doors_.append((it['x'] + u * m.cos(q) - .9 * m.sin(q), it['z'] - u * m.sin(q) - .9 * m.cos(q)))
+    off_ = [(it['x'], it['z']) for it in P.items if it['m'] in ('Lamp1', 'Lamp2') and any(m.dist((it['x'], it['z']), q) < 2.6 for q in doors_)]
+    keep_ = [not (s['sx'] < 1.2 and s['sz'] < 1.2 and any(m.dist((s['x'], s['z']), q) < .5 for q in off_)) for s in P.solids]
+    stay_ = [k for k, it in enumerate(P.items) if not (it['m'] in ('Lamp1', 'Lamp2') and (it['x'], it['z']) in off_)]; ix_ = {k: n for n, k in enumerate(stay_)}
+    P.owner[:] = [ix_.get(o, -1) for o, k in zip(P.owner, keep_) if k]; P.solids[:] = [s for s, k in zip(P.solids, keep_) if k]
+    P.items[:] = [it for it in P.items if not (it['m'] in ('Lamp1', 'Lamp2') and (it['x'], it['z']) in off_)]; print('lampioni davanti ai portoni tolti', len(off_))
     for it in P.items:
         if it['m'] in ('Lamp1', 'Lamp2'):
             q = m.radians(it['r'])
@@ -746,12 +756,11 @@ def wonders(P):
                 for u in (-2.95, 2.95):
                     a, b = W.w(u, v); P.put('FilaCinema', a, b, yaw + 180, y=WALK + up)
         elif n == 'Rotonda':
-            a, b = W.w(-2.5, 1.9); P.put('Jukebox', a, b, yaw + 40, y=WALK + .54)
             for u in (-6.5, 6.5):
                 a, b = W.w(u, 0); P.put('ParkBench', a, b, yaw + (90 if u > 0 else -90))
         P.finds.append(dict(id=n, x=x, y=round(base(x, z) + WALK, 2), z=z, reach=reach + 0.))
         print('LUOGO', n, 'tolti', len(gone), 'case', bad, 'sentieri tagliati', cut, 'dislivello', round(max(h) - min(h), 2), 'sull acqua' if terrain.WATER.intersects(g) else '', 'su strada' if terrain.unary_union([terrain.borgo_roads, terrain.riva_roads]).intersects(g) else '')
-    for x, y, z, c, w in ((230.5, 4, -14, 'FFC27A', 16), (211.6, 4.6, -11.6, 'FFC27A', 18), (57, 7, 79, 'FFC27A', 14), (152, 8, 102, 'FFE2AE', 9), (280, 8, 74, 'FFE2AE', 9), (274, 4, -47, 'BFE0FF', 14), (50, 13, -52, 'FFE2AE', 26)):
+    for x, y, z, c, w in ((230.5, 4, -14, 'FFC27A', 16), (57, 7, 79, 'FFC27A', 14), (152, 8, 102, 'FFE2AE', 9), (280, 8, 74, 'FFE2AE', 9), (274, 4, -47, 'BFE0FF', 14), (50, 13, -52, 'FFE2AE', 26)):
         P.lights.append(dict(x=x, y=y, z=z, range=17, power=w, color=c, night=1))
 
 
@@ -1174,9 +1183,9 @@ def towns(P, house, shop):
     # ------------------------------------------------ passeggiata sotto il ponte
     P.quay = True
     # magazzini dei pescatori nel muro, fiori che scendono dalla strada
-    for i, z in enumerate((3.75, 10.25)):
-        P.put(('QuayArch', 'QuayArchB')[i], 140.22, z, 90); P.lights.append(dict(x=139.6, y=2.8, z=z, range=7, power=9, color='FFC27A', night=1))
-    for z in (.5, 7, 12.6):
+    for i, z in enumerate((7,)):   # la porta del Principale
+        P.put('QuayArch', 140.22, z, 90); P.lights.append(dict(x=139.6, y=2.8, z=z, range=7, power=9, color='FFC27A', night=1))
+    for z in (.5, 3.4, 12.6):
         P.put('Bougainvillea', 140.2 if z < 20 else 140.2, z, 90, (terrain.slope(z) if z < 16 else 5) + .5) if z < 16 else None
     P.put('Crates', 137.6, 5.5, 14); P.put('Barrel', 138.6, 9.8)
     for z in (-14, .6, 14.6):

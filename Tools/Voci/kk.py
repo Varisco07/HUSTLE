@@ -7,7 +7,7 @@ for l in open(D+'tokens.txt',encoding='utf8'):
     l=l.rstrip('\n');a=l.rsplit(' ',1);tok[a[0] if a[0] else ' ']=int(a[1])
 V=np.fromfile(D+'voices.bin',dtype=np.float32).reshape(-1,510,256)
 names='af_alloy af_aoede af_bella af_heart af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa bf_alice bf_emma bf_isabella bf_lily bm_daniel bm_fable bm_george bm_lewis ef_dora em_alex ff_siwis hf_alpha hf_beta hm_omega hm_psi if_sara im_nicola jf_alpha jf_gongitsune jf_nezumi jf_tebukuro jm_kumo pf_dora pm_alex pm_santa zf_xiaobei zf_xiaoni zf_xiaoxiao zf_xiaoyi zm_yunjian zm_yunxi zm_yunxia zm_yunyang'.split()
-if len(names)==53: names.insert(names.index('em_alex')+1,'em_santa')
+assert names[35]=='if_sara' and names[42]=='pf_dora'   # 53 voci, senza em_santa: un posto in piu' e uomini e donne si scambiano
 ix={n:i for i,n in enumerate(names)}
 E2M=[('a^ɪ','I'),('a^ʊ','W'),('d^z','ʣ'),('d^ʒ','ʤ'),('e^ɪ','A'),('o^ʊ','O'),('ə^ʊ','Q'),('s^s','S'),('t^s','ʦ'),('t^ʃ','ʧ'),('ɔ^ɪ','Y')]
 B={}

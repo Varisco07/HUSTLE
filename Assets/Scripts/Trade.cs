@@ -34,14 +34,17 @@ public partial class Town {
  void Deal(string kind,Transform at){
   Dealing=at;dealKind=kind;Play("deal",at);floor.Refresh();NewDeal();
  }
+ /// <summary>Il tavolo che si sta dirigendo, come lo chiama Sim: locale e numero del mobile.</summary>
+ string DeskKey{get{if(hallNow==null||!Dealing)return "";int k=floor.tables.FindIndex(t=>t.at==Dealing);var d=k<0?default:sim.Desks(hallNow).ElementAtOrDefault(k);return d.unit==null?"":hallNow.Id+"."+d.unit;}}
+ int DeskChips{get{string k=DeskKey;int c=k.IndexOf('.');return c<0?0:sim.Chips(Venues.Find(k.Substring(0,c)),k.Substring(c+1));}}
  void NewDeal(){
   dealt=null;swapped=false;sweep=0;mood=0;int hour=Venues.Goods[dealKind].Hour;dealStake=0;for(int i=0;i<3;i++){stakes[i]=Mathf.Max(5,Hustle.Deal.Stake(hour,luck)/3/5*5);dealStake+=stakes[i];who[i]=guests[(luck.Next(3)+i*3)%guests.Length];}
   // chi ha prenotato porta i suoi soldi: tre mani, divise fra tutti
   var party=Booked;if(party!=null){dealStake=0;for(int i=0;i<3;i++){stakes[i]=Mathf.Max(5,party.Pay/9/5*5);dealStake+=stakes[i];}who[0]=People.Who(party.Who).Name;}
-  int cover=Mathf.Max(9,sim.Cash);if(dealStake>cover){for(int i=0;i<3;i++)stakes[i]=Mathf.Max(1,cover/3);dealStake=stakes.Sum();}
+  int cover=Mathf.Max(9,sim.Cash+DeskChips);if(dealStake>cover){for(int i=0;i<3;i++)stakes[i]=Mathf.Max(1,cover/3);dealStake=stakes.Sum();}
   result=null;after=null;gameAge=0;if(Classic){OpenTable();return;}Lay();
  }
- void Settle(int value,bool caught,string line){dealt=line;var party=Booked;turnOf=9;gameAge=1;Outcome(line,value>0);Send("deal "+value+" "+(caught?1:0)+(party!=null?" "+party.Id:""));Sound.Play(caught?"sconfitta":value>0?"cassa":"delusione",.8f);if(value>0)life.Burst(Dealing.position+Vector3.up*1.1f,Mathf.Clamp(5+value/14,6,30),Mathf.Clamp(value/40,0,10));}
+ void Settle(int value,bool caught,string line){dealt=line;var party=Booked;turnOf=9;gameAge=1;Outcome(line,value>0);Send("deal "+value+" "+(caught?1:0)+" "+(party!=null?party.Id:0)+" "+DeskKey);Sound.Play(caught?"sconfitta":value>0?"cassa":"delusione",.8f);if(value>0)life.Burst(Dealing.position+Vector3.up*1.1f,Mathf.Clamp(5+value/14,6,30),Mathf.Clamp(value/40,0,10));}
  /// <summary>Barra che scorre: verde trucco riuscito, rosso ti vedono, il resto è fortuna.</summary>
  void Hand7(){
   float green=sim.Sleight+(covered>0?.12f:0),c=cursor;bool ok=Mathf.Abs(c-.5f)<green,bad=covered<=0&&(c<.12f||c>.88f);

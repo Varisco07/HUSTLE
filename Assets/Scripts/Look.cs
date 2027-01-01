@@ -104,6 +104,8 @@ namespace Hustle {
    case "Nives":l=new Look{sex=1,skin=4,hair=18,shade=6,top=4,style=7,neck=7,tone=6,extra=8,shoe=3,nose=2,lid=4,size=5,glove=1,walk=7};break;
    case "Tano":l=new Look{skin=4,hair=6,top=0,style=7,neck=4,extra=2,shoe=2,nose=5,skull=2,size=7,girth=7,walk=5,glove=1};break;
    case "Ottavio":l=new Look{skin=0,hair=16,shade=3,top=17,style=3,neck=6,tone=13,pants=6,shoe=0,face=3,nose=0,lid=0,size=2,girth=5,walk=2};break;
+   case "Principale":l=new Look{skin=3,hair=22,shade=3,face=4,top=0,style=7,neck=4,tone=11,extra=2,shoe=2,nose=3,skull=3,lid=4,size=7,girth=7,walk=5,badge=9};break;
+   case "Guardia":l=new Look{skin=1,hair=6,shade=0,top=0,style=1,neck=0,tone=0,extra=0,shoe=2,nose=2,skull=2,lid=4,size=7,girth=7,walk=5};break;
    case "Barone":l=new Look{skin=0,hair=10,shade=3,top=8,style=7,neck=7,tone=18,extra=5,shoe=2,nose=2,skull=2,lid=4,size=6,girth=7,walk=5,glove=1,tool=3,badge=9};break;
   }
   return l;

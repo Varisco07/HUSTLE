@@ -338,7 +338,7 @@ public sealed partial class Sim {
  static readonly HashSet<string> lively=new HashSet<string>{"hand","can","deal","till","gig","rush","toss","taxi","rob","grab","breach","fence","fit","hire","venue","buy","sell","load","unload","set","order","pack","bounce","raid","foil","duel","bribe","turf","street","fight","find","note","tombola","ballo","choose","chat","collect","side","lab"};
  /// <summary>La gente viene dove vi si vede: dopo quattro ore senza fare niente i clienti calano, fino a un quinto.</summary>
  public float Bustle=>Still<240?1:Math.Max(.2f,1-(Still-240)/180*.8f);
- public bool Execute(string line){bool ok=Run1(line);string verb=line.Split(' ')[0];if(ok&&lessons.TryGetValue(verb,out int taught))Learn(taught);if(ok&&lively.Contains(verb)){if(stillTold)Say("Vi hanno rivisto in giro: i clienti tornano");Still=0;stillTold=false;}return ok;}
+ public bool Execute(string line){bool ok=Run1(line);string verb=line.Split(' ')[0];if(ok&&lessons.TryGetValue(verb,out int taught))Learn(taught);if(ok&&(verb=="hire"||verb=="fit"||verb=="set"||verb=="unload"||verb=="move"||verb=="settle"))Seed();if(ok&&lively.Contains(verb)){if(stillTold)Say("Vi hanno rivisto in giro: i clienti tornano");Still=0;stillTold=false;}return ok;}
  bool Run1(string line){
   var a=line.Split(' ');
   int Num(int i)=>a.Length>i&&int.TryParse(a[i],NumberStyles.Integer,CultureInfo.InvariantCulture,out int n)?n:0;
@@ -348,7 +348,7 @@ public sealed partial class Sim {
    case "meet":{string w=Arg(1);if(!met.Contains(w)||Done("met_"+w)>0)return false;Mark("met_"+w);return true;}
    case "debt":{
     if(Arg(1)=="open"){if(Paid>=0)return false;Paid=0;DueDay=Day+2;return true;}
-    if(Arg(1)!="pay"||!DebtDue||!Either(Rate1,"Rata del Barone"))return false;Paid++;Missed=0;DueDay=Day+2;Learn(25);if(Debt==0){Mark("free");Say("Il debito dello zio è saldato. Siete liberi.");}return true;}
+    if(Arg(1)!="pay"||!DebtDue||!Either(Rate1,"Rata del Barone"))return false;Paid++;Missed=0;DueDay=Day+(Mine.Any()||Paid<2?2:4);/* finché non avete un locale le rate grosse si diradano: chi va piano non affoga */Learn(25);if(Debt==0){Mark("free");Say("Il debito dello zio è saldato. Siete liberi.");}return true;}
    case "breach":{string s=Arg(1);int hits=Num(2);if(Breach!=""||ShopOpen(s)||!CanRob(s)||hits<0||hits>5)return false;Breach=s;Haul=0;Taken.Clear();Finesse=hits;Alarm=hits<2;breachLeft=240;Warm(hits<2?.08f:(5-hits)*.02f);return true;}
    case "grab":{int i=Num(1),v=Num(2);if(Breach==""||i<0||i>40||v<1||v>HaulMax(Breach)/2||!Taken.Add(i))return false;Haul=Math.Min(HaulMax(Breach),Haul+v);return true;}
    case "alarm":if(Breach==""||Alarm)return false;Alarm=true;Warm(.1f);return true;
@@ -412,8 +412,8 @@ public sealed partial class Sim {
    case "open":{var v=Venues.Find(Arg(1));if(v==null||!Back(v))return false;if(Num(2)==1)Closed.Remove(v.Id);else Closed.Add(v.Id);return true;}
    case "raid":return Answer(Arg(1));
    case "bounce":if(Brawl==""||Brawl!=Arg(1))return false;Brawl="";Mark("bounce");Gain(20+Mine.Count()*15);Say("Fuori! La sala applaude e lascia una mancia");return true;
-   case "deal":{ // deal <incasso> <scoperto>: una mano diretta da voi, al posto del croupier
-    int v=Num(1);if(-v>Cash)v=-Cash;Gain(v);Mark("dealt");if(Num(2)==1){Warm(.09f);Mark("caught");}var party=Invites.FirstOrDefault(o=>o.Id==Num(3)&&o.Kind=="tavolo"&&o.State==1&&Now>=o.From);if(party!=null&&--party.Left<=0)TableDone(party,People.Who(party.Who).Happy);return true;}
+   case "deal":{ // deal <incasso> <scoperto> <prenotazione> <locale.tavolo>: una mano diretta da voi. Se si perde pagano prima le fiches del tavolo
+    int v=Num(1);string desk=Arg(4);if(v<0&&chips.TryGetValue(desk,out float pile)&&pile>0){int from=Math.Min(-v,(int)pile);chips[desk]=pile-from;v+=from;Mark("paidchips",from);}if(-v>Cash)v=-Cash;if(v!=0)Gain(v);Mark("dealt");if(Num(2)==1){Warm(.09f);Mark("caught");}var party=Invites.FirstOrDefault(o=>o.Id==Num(3)&&o.Kind=="tavolo"&&o.State==1&&Now>=o.From);if(party!=null&&--party.Left<=0)TableDone(party,People.Who(party.Who).Happy);return true;}
    case "name":{string s=new string(line.Length>5?line.Substring(5).ToUpperInvariant().Where(c=>c>='A'&&c<='Z'||c>='0'&&c<='9'||c==' ').Take(12).ToArray():new char[0]).Trim();if(s.Length<2)return false;Sign=s;Mark("name");return true;}
    case "pay":return Pay(Num(1));
    case "hire":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Candidates.Count||v==null||!Back(v)||Staff.Count>=60)return false;
@@ -441,7 +441,7 @@ public sealed partial class Sim {
     Tip(c.Done);return true;}
    case "bump":Mark("hurt");return true;
    case "rush":return Arg(1)=="go"?RushGo(Arg(2),Arg(3)=="prova"):Arg(1)=="via"?RushSerious():Arg(1)=="do"?RushDo(Num(2)):false;
-   case "lab":return Lab1(a);
+   case "lab":return Lab1(a);case "dev":return Dev1(Arg(1),a.Length>2?Num(2):0);
    case "toss":{string id=Arg(1);if(!Toss.ContainsKey(id)||Held(id)<1)return false;Bag[id]--;Mark("toss");return true;}
    case "gag":if(!gags.Contains(Arg(1)))return false;Tally(Arg(1));Mark("g_"+Arg(1));return true;
    case "ko":{int v=Vigor.Bill(Cash);Cash-=v;Mark("ko");Tally("ko");return true;}
@@ -455,7 +455,7 @@ public sealed partial class Sim {
     int k=Done("stday");if(k/100!=Day)k=Day*100;if(k%100>=8)return false;string w=Arg(1);int pay=0;
     if(w=="thief"){pay=12+random.Next(20);Mark("cuore");Mark("hero");Give("heat",-6);}else if(w=="guide"){pay=5+random.Next(8);Mark("cuore");}else if(w=="wrong")Mark("paura");else if(w=="gift"&&Math.Abs(Heart)>=4)pay=8+random.Next(16);else return false;
     Stat["stday"]=k+1;if(pay>0)Gain(pay);return true;}
-   case "find":{string f=Arg(1);if(!Tale.Finds.ContainsKey(f)||Done("f_"+f)>0)return false;Mark("f_"+f);Mark("find");Gain(15);return true;}
+   case "find":{string f=Arg(1);if(!Tale.Finds.ContainsKey(f)||Done("f_"+f)>0)return false;Mark("f_"+f);Mark("find");Gain(5);return true;}
    case "note":{int i=Num(1);if(i<0||i>=Tale.Notes.Length||Done("n_"+i)>0)return false;Mark("n_"+i);Mark("note");return true;}
    case "cone":if(!Pay(2))return false;Mark("cone");Give("heat",-3);return true;
    case "ledger":if(Done("note")<Tale.Notes.Length||Done("ledger")>0)return false;Mark("ledger");return true;

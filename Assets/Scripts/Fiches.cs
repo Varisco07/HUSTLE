@@ -10,7 +10,7 @@ public sealed class Lab {
  public const float Print=60,Paint=30;
  /// <summary>Quanto costa ogni stampante e da che livello si compra.</summary>
  public static readonly (int price,int level)[] Printers={(4500,1),(9000,10),(18000,17),(34000,24)};
- public const int Rent=2500,Painter=3500,Reel=35,Workers=30;
+ public const int Painter=3500,Reel=35;
  /// <summary>Per ogni stampante: minuti mancanti; zero spenta, meno uno finita.</summary>
  public readonly List<float> Jobs=new List<float>();
  public bool Colour;public int Spools,Raw,Mix,Done,Stock,Bin;public float Dry;
@@ -30,15 +30,20 @@ public sealed partial class Sim {
  public int Level{get{int n=1;while(n<99&&Xp>=Toll(n+1))n++;return n;}}
  /// <summary>Strada fatta verso il prossimo livello, da zero a uno.</summary>
  public float Climb{get{int n=Level;return (Xp-Toll(n))/(float)Math.Max(1,Toll(n+1)-Toll(n));}}
- static readonly Dictionary<string,int> lessons=new Dictionary<string,int>{{"can",1},{"deal",5},{"gig",6},{"collect",15},{"fit",8},{"hire",6},{"venue",90},{"turf",70},{"claim",45},{"side",25},{"foil",20},{"taxi",6},{"find",12},{"note",12},{"fence",10},{"unload",6},{"cone",1},{"bounce",8},{"raid",5}};
- void Learn(int n){if(n<1)return;int was=Level;Mark("xp",n);int now=Level;if(now>was&&now==Lab.Workers)Say("Livello "+now+": alla porta rossa del molo cercano lavoro");}
+ /// <summary>Ogni scambio insegna qualcosa: poco le cose piccole, tanto i passi veri.</summary>
+ static readonly Dictionary<string,int> lessons=new Dictionary<string,int>{{"can",1},{"deal",5},{"gig",6},{"collect",15},{"fit",8},{"hire",6},{"venue",90},{"turf",70},{"claim",35},{"side",20},{"foil",20},{"taxi",6},{"find",12},{"note",12},{"fence",12},{"unload",6},{"cone",1},{"bounce",8},{"raid",5},{"win",3},{"sell",3},{"buy",1}};
+ void Learn(int n){if(n>0)Mark("xp",n);}
+ /// <summary>Come vi chiamano in giro: un nome nuovo ogni cinque livelli.</summary>
+ public static readonly string[] Ranks={"Signor nessuno","Spiantato","Furbetto","Mano lesta","Uno che conta","Pezzo grosso","Mezza città","Il banco"};
+ public static string Rank(int level)=>Ranks[Math.Min(Ranks.Length-1,level/5)];
  // ---------------------------------------------------------------- le fiches ai tavoli
  public Lab Works{get;private set;}=new Lab();
  public const int Tray=500,Low=100,Starter=200,Case=1000;
  readonly Dictionary<string,float> chips=new Dictionary<string,float>();readonly HashSet<string> told=new HashSet<string>();
- /// <summary>Fiches rimaste a un tavolo. Le prime duecento le mette il croupier, poi tocca a voi.</summary>
+ /// <summary>Fiches rimaste a un tavolo. Le prime duecento le porta il primo croupier, poi tocca a voi.</summary>
  public int Chips(Venue v,string unit)=>(int)Math.Ceiling(Pool(v.Id+"."+unit));
- float Pool(string key)=>chips.TryGetValue(key,out float n)?n:Starter;
+ float Pool(string key)=>chips.TryGetValue(key,out float n)?n:0;
+ void Seed(){foreach(var v in Mine)foreach(var d in Desks(v))if(d.dealer!=null&&!chips.ContainsKey(v.Id+"."+d.unit))chips[v.Id+"."+d.unit]=Starter;}
  /// <summary>Fiches che i clienti si portano via in un'ora: i tavoli ricchi ne bevono di più.</summary>
  public static float Thirst(Good g)=>4+g.Hour/10f;
  /// <summary>Tavoli di un locale con chi li tiene, nell'ordine in cui si riempiono: il tavolo 1 è il più ricco.</summary>
@@ -61,7 +66,10 @@ public sealed partial class Sim {
  public int Carried=>Bag.TryGetValue("fiches",out int n)?n:0;
  public int Sacks=>Bag.TryGetValue("scarti",out int n)?n:0;
  // ---------------------------------------------------------------- il laboratorio
- public bool LabOpen=>Owned.Contains("lab");
+ /// <summary>Il Principale apre a chi ha il secondo locale: l'officina, la prima coi tavoli.</summary>
+ public bool LabOpen=>Has("garage");
+ /// <summary>Gli operai li presta più avanti, quando avete anche la palestra.</summary>
+ public bool HandsOpen=>Has("gym");
  /// <summary>Operaio del molo, se c'è.</summary>
  public Worker Hand(string role)=>Staff.FirstOrDefault(w=>w.Place=="molo"&&w.Role==role);
  public static readonly (string role,string name,int price,int wage,string text)[] Yard={("Stampatore","Ulisse",15000,190,"Ordina il filo, stampa, colora e butta gli scarti. Da solo, giorno e notte"),("Fattorino","Zeno",12000,150,"Porta le fiches dallo scaffale ai tavoli che stanno finendo")};
@@ -69,11 +77,10 @@ public sealed partial class Sim {
  bool Lab1(string[] a){
   var l=Works;int N(int i)=>a.Length>i&&int.TryParse(a[i],NumberStyles.Integer,CultureInfo.InvariantCulture,out int n)?n:0;string what=a.Length>1?a[1]:"";
   if(what=="feed"){ // lab feed <locale> <tavolo>: dalla valigetta al tavolo
-   var v=Venues.Find(a.Length>2?a[2]:"");string unit=a.Length>3?a[3]:"";if(v==null||!Has(v.Id)||!Desks(v).Any(d=>d.unit==unit))return false;string key=v.Id+"."+unit;int give=Math.Min(Carried,Tray-Chips(v,unit));if(give<1)return false;
+   var v=Venues.Find(a.Length>2?a[2]:"");string unit=a.Length>3?a[3]:"";if(v==null||!Has(v.Id)||!Desks(v).Any(d=>d.unit==unit))return false;string key=v.Id+"."+unit;int give=Math.Min(Carried,Tray-Chips(v,unit));/* vale anche senza croupier: quel tavolo lo tenete voi */if(give<1)return false;
    Bag["fiches"]-=give;chips[key]=Pool(key)+give;told.Remove(key);told.Remove(key+"!");Mark("fed",give);Learn(3+give/25);return true;}
   if(what=="used"){int n=N(2);if(n!=100&&n!=500||Carried+n>Case||!Either(Used(n),"Fiches usate"))return false;Bag["fiches"]=Carried+n;Mark("usedchips",n);return true;}
   if(what=="dump"){if(Sacks<1)return false;int n=Sacks;Bag["scarti"]=0;Mark("dumped",n);Learn(2*n);return true;}
-  if(what=="rent"){if(LabOpen||!Has("garage")||!Charge(Lab.Rent,"Laboratorio"))return false;Owned.Add("lab");Learn(40);Say("Il laboratorio è vostro: dentro ci sono un banco, due scaffali e odore di pesce");return true;}
   if(!LabOpen)return false;
   switch(what){
    case "printer":{int n=l.Jobs.Count;if(n>=Lab.Printers.Length||Level<Lab.Printers[n].level||!Charge(Lab.Printers[n].price,"Stampante"))return false;l.Jobs.Add(0);Learn(30);return true;}
@@ -86,7 +93,7 @@ public sealed partial class Sim {
    case "pack":{int n=Math.Min(l.Stock,Case-Carried);if(n<1)return false;l.Stock-=n;Bag["fiches"]=Carried+n;return true;}
    case "store":{int n=Carried;if(n<1)return false;Bag["fiches"]=0;l.Stock+=n;return true;}
    case "bin":{int n=Math.Min(l.Bin,Lab.Sacks-Sacks);if(n<1)return false;l.Bin-=n;Bag["scarti"]=Sacks+n;return true;}
-   case "hire":{int i=N(2);if(i<0||i>=Yard.Length||Level<Lab.Workers||Hand(Yard[i].role)!=null||!Charge(Yard[i].price,"Assunzioni"))return false;Staff.Add(new Worker{Name=Yard[i].name,Role=Yard[i].role,Trait="Onesto",Wage=Yard[i].wage,Place="molo"});Mark("hired");Learn(40);Say(Yard[i].name+" comincia subito");return true;}
+   case "hire":{int i=N(2);if(i<0||i>=Yard.Length||!HandsOpen||Hand(Yard[i].role)!=null||!Charge(Yard[i].price,"Assunzioni"))return false;Staff.Add(new Worker{Name=Yard[i].name,Role=Yard[i].role,Trait="Onesto",Wage=Yard[i].wage,Place="molo"});Mark("hired");Learn(40);Say(Yard[i].name+" comincia subito");return true;}
    case "leave":{var w=Hand(Yard[Math.Max(0,Math.Min(1,N(2)))].role);return w!=null&&Staff.Remove(w);}
   }
   return false;

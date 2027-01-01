@@ -10,13 +10,16 @@ public static class Screens {
  // ---------------------------------------------------------------- HUD
  static float needle,notice=9;static int moodSeen=-1;
  /// <summary>I soldi, sempre. La faccia della guardia compare solo quando c'è da stare attenti.</summary>
- public static void Purse(float shown,int delta,float age,float heat,int loot,int rank=0,float climb=0){
+ static int xpSeen=-1,xpUp;static float xpAge=9;
+ public static void Purse(float shown,int delta,float age,float heat,int loot,int rank=0,float climb=0,int xp=0){
   float pulse=Mathf.Clamp01(1-age*2);var tone=delta>=0?Ui.Mint:Ui.Loss;string cash=Ui.Money(Mathf.RoundToInt(shown));const int size=34;float w=Ui.Measure(cash,size,true);
   Ui.Text(30,20,cash,size,Color.Lerp(Ui.Ivory,tone,pulse),true,TextAnchor.MiddleLeft,600);if(age<2.2f&&delta!=0)Ui.Text(44+w,27,(delta>0?"+":"−")+Ui.Money(Mathf.Abs(delta)),20,Ui.A(tone,Mathf.Clamp01((2.2f-age)*2)),true);
   int level=Mathf.Min(4,(int)(heat*5));if(level!=moodSeen){if(moodSeen>=0)notice=0;moodSeen=level;}notice+=Event.current.type==EventType.Repaint?Time.unscaledDeltaTime:0;needle=Mathf.MoveTowards(needle,heat,Time.unscaledDeltaTime*.6f);float x=30;
   {var c=level>=3?Ui.Loss:level==2?Ui.Amber:level==1?Ui.Ivory:Ui.Soft;float a=level>1||notice<4?1:.82f,r=17,cx=x+r,cy=84,t=Time.unscaledTime;bool beat=(int)(t*4)%2==0;Ui.Panel(cx-r,cy-r,r*2,r*2,Ui.A(Ui.Night,.8f*a),r);Ui.Ring(cx,cy,r,needle,Ui.A(level==4&&!beat?new Color32(96,148,255,255):c,a),60,3);Ui.Picture(cx-14+(level==4?Mathf.Sin(t*42):0),cy-16,28,28,"face_mood"+level,a);Ui.Text(cx+26,cy-13,mood[level],16,Ui.A(c,a),true);x+=60+Ui.Measure(mood[level],16,true);}
   if(loot>0){Ui.Picture(x,68,30,30,"loot");Ui.Text(x+34,71,Ui.Money(loot),16,Ui.Amber,true);x+=48+Ui.Measure(Ui.Money(loot),16,true);}
-  if(rank>0){float r=15,cx=x+r;Ui.Panel(cx-r,84-r,r*2,r*2,Ui.A(Ui.Night,.8f),r);Ui.Ring(cx,84,r,climb,Ui.Gold,48,2.5f);Ui.Text(cx-r,84-13,rank.ToString(),14,Ui.Ivory,true,TextAnchor.MiddleCenter,r*2,false);}
+  if(rank>0){float r=15,cx=x+r;Ui.Panel(cx-r,84-r,r*2,r*2,Ui.A(Ui.Night,.8f),r);Ui.Ring(cx,84,r,climb,Ui.Gold,48,2.5f);Ui.Text(cx-r,84-13,rank.ToString(),14,Ui.Ivory,true,TextAnchor.MiddleCenter,r*2,false);
+   // l'esperienza appena presa, accanto al cerchio, per un attimo
+   if(xpSeen<0||xp<xpSeen||xp-xpSeen>400)xpSeen=xp;else if(xp>xpSeen){xpUp=(xpAge<1.2f?xpUp:0)+xp-xpSeen;xpSeen=xp;xpAge=0;}if(Event.current.type==EventType.Repaint)xpAge+=Time.unscaledDeltaTime;if(xpAge<2&&xpUp>0){float q=Mathf.Clamp01((2-xpAge)*2.5f);Ui.Text(cx+r+8,84-12-5*Mathf.Clamp01(1-xpAge*4),"+"+xpUp+" esp.",14,Ui.A(Ui.Gold,q),true);}}
  }
  /// <summary>L'ora, e sotto il giorno. Niente altro.</summary>
  public static void Clock(int day,float minute,string sky,bool night,string online){
@@ -81,7 +84,7 @@ public static class Screens {
  }
  public static readonly Dictionary<string,Color> Faces=new Dictionary<string,Color>{{Tale.Rosa,new Color32(200,104,112,255)},{Tale.Bruni,new Color32(86,122,150,255)},{Tale.Baron,new Color32(124,62,84,255)},{Tale.Gino,new Color32(206,138,52,255)},{Tale.Nives,new Color32(52,152,142,255)},{Tale.Tano,new Color32(120,52,46,255)},{Tale.Uncle,new Color32(74,122,96,255)}};
  public static void Avatar(float x,float y,float d,string who,string role=null){
-  Ui.Panel(x-3,y+1,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x-3,y-3,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x,y,d,d,Faces.TryGetValue(who,out var c)?c:role!=null?(Color)new Color32(74,88,124,255):Ui.Gold,d/2);string key="face_"+(who==Tale.Rosa?"rosa":who==Tale.Bruni?"bruni":who==Tale.Baron?"barone":who==Tale.Gino?"gino":who==Tale.Nives?"nives":who==Tale.Tano?"tano":who==Tale.Uncle?"ottavio":role!=null?role.ToLowerInvariant():"rosa");
+  Ui.Panel(x-3,y+1,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x-3,y-3,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x,y,d,d,Faces.TryGetValue(who,out var c)?c:role!=null?(Color)new Color32(74,88,124,255):Ui.Gold,d/2);string key="face_"+(who==Tale.Rosa?"rosa":who==Tale.Bruni?"bruni":who==Tale.Baron?"barone":who==Tale.Gino?"gino":who==Tale.Nives?"nives":who==Tale.Tano?"tano":who==Tale.Uncle?"ottavio":who==Town.Chief?"principale":role!=null?role.ToLowerInvariant():"rosa");
   Ui.Picture(x+d*.04f,y+d*.02f,d*.92f,d*.92f,key);Ui.Frame(x,y,d,d,Ui.Ivory,d/2,2.5f);
  }
  /// <summary>La vita: un filo sotto la barra degli oggetti. A posto quasi sparisce, ferito si fa vedere.</summary>
@@ -162,10 +165,10 @@ public static class Screens {
   else if(door==0){
    float q=y;bool Line(string s,string sub=null){bool hit=Ui.Entry(x,q,400,s,false,40);if(sub!=null){Ui.Text(x+2,q+54,sub,15,Ui.Soft,true,TextAnchor.MiddleLeft,560);q+=24;}q+=62;return hit;}
    var last=worlds.Count>0?worlds[0]:null;if(last!=null&&Line(looking?"Controllo…":"Continua",last.Name+"  ·  giorno "+last.Day+(last.Online?"  ·  online":"")+"  ·  "+Ago(last.Stamp))&&!looking){marked=last;r="play:"+last.Id;}
-   if(Line("Nuova partita")){door=2;newName="";newOnline=false;}if(worlds.Count>0&&Line("Le mie partite",worlds.Count(z=>!z.Online)+" da solo, "+worlds.Count(z=>z.Online)+" online"))door=1;if(Line("Entra da un amico"))door=3;if(Line("Cambia aspetto"))r="look";if(Line("Esci"))r="quit";
+   bool room5=worlds.Count<Worlds.Most;if(Line("Nuova partita",room5?null:"Hai già cinque partite: eliminane una per cominciarne un'altra")){if(room5){door=2;newName="";newOnline=false;}else door=1;}if(worlds.Count>0&&Line("Le mie partite",worlds.Count(z=>!z.Online)+" da solo, "+worlds.Count(z=>z.Online)+" online"))door=1;if(Line("Entra da un amico"))door=3;if(Line("Cambia aspetto"))r="look";if(Line("Esci"))r="quit";
   }
   else if(door==1){
-   const int per=5;int pages=Mathf.Max(1,(worlds.Count+per-1)/per);listPage=Mathf.Clamp(listPage,0,pages-1);if(worlds.Count==0){door=0;return r;}y=Mathf.Min(y,Ui.H-560);Head("Le mie partite","Quelle online le può riaprire chiunque di voi, anche senza chi le ha create.",520);Back1();
+   const int per=5;int pages=Mathf.Max(1,(worlds.Count+per-1)/per);listPage=Mathf.Clamp(listPage,0,pages-1);if(worlds.Count==0){door=0;return r;}y=Mathf.Min(y,Ui.H-560);Head("Le mie partite  ·  "+worlds.Count+" di "+Worlds.Most,"Quelle online le può riaprire chiunque di voi, anche senza chi le ha create.",520);Back1();
    for(int i=0;i<per&&listPage*per+i<worlds.Count;i++){
     var z=worlds[listPage*per+i];float q=y+122+i*70;Ui.Panel(x+28,q,w-56,62,new Color(1,.93f,.8f,.07f),14);var tone=z.Online?new Color32(170,92,230,255):(Color32)Ui.Gold;Ui.Panel(x+42,q+12,72,20,Ui.A(tone,.85f),10);Ui.Text(x+42,q+8,z.Online?"online":"da solo",12,Ui.Night,true,TextAnchor.MiddleCenter,72,false);
     Ui.Text(x+126,q+4,z.Name,19,Ui.Ivory,true,TextAnchor.MiddleLeft,260);Ui.Text(x+44,q+34,"Giorno "+z.Day+"  ·  "+Ui.Money(z.Cash)+"  ·  "+Ago(z.Stamp),14,Ui.Soft);

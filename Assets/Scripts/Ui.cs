@@ -123,6 +123,8 @@ public static class Ui {
   bool over=enabled&&Hover(x,y,w,h);float k=enabled?Heat(x,y,over):0,rad=Mathf.Min(11,h*.32f),u=y-2*k;var c=tone??Ivory;if(enabled){Panel(x-1,u+3+2*k,w+2,h,A(Night,.75f),rad);Panel(x,u,w,h,Color.Lerp(new Color(.2f,.14f,.15f,.96f),c,k),rad);Frame(x,u,w,h,A(c,.75f),rad,2);}else Panel(x,y,w,h,new Color(1,.93f,.8f,.05f),rad);
   Text(x,u+(h-size-10)/2,label,size,!enabled?A(Ivory,.34f):Color.Lerp(c,Night,k),true,TextAnchor.MiddleCenter,w,false);return enabled&&Click(x,y,w,h);
  }
+ /// <summary>Nome accorciato con i puntini.</summary>
+ public static string Limit1(string s,int n)=>s.Length<=n?s:s.Substring(0,n-1)+"…";
  public static bool Chip(float x,float y,float w,float h,string label,bool on){
   bool over=Hover(x,y,w,h);float k=on?0:Heat(x,y,over),rad=Mathf.Min(10,h*.3f);if(on)Label(x,y,w,h,Gold,3,rad,2);else{Panel(x,y,w,h,new Color(1,.93f,.8f,.07f+.15f*k),rad);if(k>0)Frame(x,y,w,h,A(Gold,k),rad,2);}Text(x,y+(h-24)/2,label,14,on?Night:Ivory,true,TextAnchor.MiddleCenter,w,false);return !on&&Click(x,y,w,h);
  }
