@@ -1,3 +1,12 @@
+# HUSTLE 0.38 | Navigatore e primi guai veri
+- Corretto | Dopo la prima notte i premi e il racconto di Zia Rosa partivano insieme: testo vuoto, comandi fermi, missione, sospetto e tasti nascosti. Ora prima i premi, poi il racconto.
+- Corretto | "Un'altra mano" tre volte su dieci faceva alzare dal tavolo. Ora il cliente puo' andarsene solo dalla terza mano, e il tasto lo dice prima: "ha finito: salutalo".
+- Aggiunto | Navigatore (Navigatore.cs): segnato un punto, una linea azzurra segue la strada vera su carta e minimappa, con i metri che mancano. Chi guida resta in strada, chi cammina usa marciapiedi e scale. 22 percorsi a piedi provati fuori da Unity senza blocchi.
+- Cambiato | Sulla mappa il punto esclamativo e' solo della missione principale; chi ti aspetta ha la sua iniziale (R Rosa, G Gino).
+- Cambiato | Il sospetto si vede sempre, anche a zero. V e' scritto fra i tasti in basso a destra.
+- Corretto | Cabina del telefono: vetro arretrato e listelli pieni fino alla base.
+- **Da provare in Unity:** linea sulla minimappa, mattina dopo la prima notte, cabina da vicino. Rapporto del collaudo non ancora ricevuto.
+
 # HUSTLE 0.37.1 | L'exe si crea di nuovo
 - Corretto | Dalla 0.31 il progetto non compilava in Unity: fumo, foglie e fuochi usano le particelle, ma il modulo com.unity.modules.particlesystem non era nel manifest. Aggiunto a manifest e lock.
 - Controllo | La verifica fuori da Unity usava tutti i moduli, anche quelli spenti. Ora usa solo quelli del progetto: con il manifest vecchio ridà gli stessi cinque errori visti sul PC, con quello nuovo nessuno.

@@ -114,7 +114,7 @@ public partial class Town:MonoBehaviour {
   player.pointing=map||phone.Open||lockShop!=null;Reel();
   if(player.paused)return;
   var input=player.Read();if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
-  Honours(input,dt);if(honorAge<20)return;Faint(dt);if(NapTick(input,dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
+  Honours(input,dt);if(honorAge<20&&chat1==null)return;Faint(dt);if(NapTick(input,dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
   if(game!=null){GameTick(input,dt);return;}if(ponging){PongTick(input,dt);return;}if(arcade){ArcadeTick(input,dt);return;}if(fair!=null){FairTick(input,dt);return;}
   Plates(input);if(plate1)return;if(Intro(input))return;if(TalkTick(input,dt))return;if(DanceTick(input,dt))return;if(HeistTick(input,dt))return;
   if(reel.Count>0&&reel.Peek().kind==3){if(reelAge>.5f&&(input.use||input.escape||input.jump)){reel.Dequeue();reelAge=0;Sound.Play("carta",.6f);}return;}
@@ -158,6 +158,9 @@ public partial class Town:MonoBehaviour {
  }
  Vector3? FlowerAt(){Vector3? best=null;foreach(var i in city.plan.items)if(i.m=="StallFlower"){var q=new Vector3(i.x,0,i.z);if(best==null||(q-Here).sqrMagnitude<(best.Value-Here).sqrMagnitude)best=q;}return best;}
  public IReadOnlyList<Chart.Pin> Markers=>pins;
+ Navigatore nav;
+ /// <summary>La strada fino al punto che si è segnato. Solo per quello: le missioni hanno già la loro freccia.</summary>
+ Navigatore Route1(){if(!way.HasValue){nav?.Clear();return null;}nav??=new Navigatore(city.plan);if(Event.current.type==EventType.Repaint)nav.Follow(Here,way.Value,driving&&ride!=null&&ride.model!="Skateboard",Time.unscaledTime);return nav;}
  void Pins(float dt){
   if((pinIn-=dt)>0)return;pinIn=.5f;pins.Clear();
   foreach(var p in city.plan.places){
@@ -171,15 +174,15 @@ public partial class Town:MonoBehaviour {
   Sides1();
   foreach(var v0 in sim.Mine)if(sim.Hired(v0,"Manager")==0&&FullIn(v0)>0){var gate=city.plan.rears==null?null:System.Array.Find(city.plan.rears,r=>r.place==v0.Id);var home=Spot(v0.Id);pins.Add(new Chart.Pin{at=gate!=null?new Vector3(gate.x,0,gate.z):new Vector3(home.x,0,home.z),icon="m_dollaro",rank=2,color=new Color32(38,166,98,255),label="Macchine piene  ·  "+Ui.Money(sim.Till(v0))});}
   if(ride!=null&&!driving)pins.Add(new Chart.Pin{at=ride.root.position,icon=ride.model=="Scooter"?"m_scooter":ride.model=="Van"?"m_furgone":"m_auto",rank=2,color=new Color32(110,180,240,255),label="Il tuo mezzo"});
-  if(job!=Job.None)pins.Add(new Chart.Pin{at=loaded?drop:pick,color=new Color32(96,214,232,255),label=loaded?"Destinazione del cliente":"Il cliente ti aspetta",big=true});
+  if(job!=Job.None)pins.Add(new Chart.Pin{at=loaded?drop:pick,icon="",color=new Color32(96,214,232,255),label=loaded?"Destinazione del cliente":"Il cliente ti aspetta",big=true});
   if(sim.DebtDue)pins.Add(new Chart.Pin{at=TanoAt,icon="m_pugno",rank=2,color=Ui.Loss,label="Tano: la rata del Barone"});
-foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People.Who(o.Who);if(o.Kind=="tavolo"){var v1=sim.TableAt;if(v1==null)continue;var q1=Spot(v1.Id);pins.Add(new Chart.Pin{at=new Vector3(q1.x,0,q1.z),icon="m_dadi",rank=2,color=new Color32(236,120,150,255),label="Tavolo per "+b.Name+"  ·  "+Sim.Hourly(o.From)});continue;}pins.Add(new Chart.Pin{at=SpotOf(o.Who),icon=o.State==4?"m_dollaro":"m_bicchieri",rank=2,color=o.State==4?Ui.Amber:sim.Now>=o.From?new Color32(236,120,150,255):new Color32(150,110,130,255),label=b.Name+"  ·  "+(o.State==4?"ti deve "+Ui.Money(o.Pay):sim.Now<o.From?"dalle "+Sim.Hourly(o.From):"fino alle "+Sim.Hourly(o.To))});}
+foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People.Who(o.Who);if(o.Kind=="tavolo"){var v1=sim.TableAt;if(v1==null)continue;var q1=Spot(v1.Id);pins.Add(new Chart.Pin{at=new Vector3(q1.x,0,q1.z),letter=b.Name.Substring(0,1).ToUpperInvariant(),icon="m_dadi",rank=2,color=new Color32(236,120,150,255),label="Tavolo per "+b.Name+"  ·  "+Sim.Hourly(o.From)});continue;}pins.Add(new Chart.Pin{at=SpotOf(o.Who),letter=b.Name.Substring(0,1).ToUpperInvariant(),icon=o.State==4?"m_dollaro":"m_bicchieri",rank=2,color=o.State==4?Ui.Amber:sim.Now>=o.From?new Color32(236,120,150,255):new Color32(150,110,130,255),label=b.Name+"  ·  "+(o.State==4?"ti deve "+Ui.Money(o.Pay):sim.Now<o.From?"dalle "+Sim.Hourly(o.From):"fino alle "+Sim.Hourly(o.To))});}
   if(sim.Plot!=""){var at0=sim.Plot=="champagne"?Where("@duello"):sim.Plot=="soffiata"?FlowerAt():ThugAt();if(at0.HasValue)pins.Add(new Chart.Pin{at=at0.Value,icon="m_pugno",rank=2,color=new Color32(150,70,110,255),label="Il Barone: "+Sim.Schemes[sim.Plot].name.ToLowerInvariant()});}
   coop.Pins(pins);if(job!=Job.None)return;if(sim.Raid!=null||sim.Brawl!=""){var q=Spot(sim.Raid!=null?sim.Raid.Venue:sim.Brawl);pins.Add(new Chart.Pin{at=new Vector3(q.x,0,q.z),icon=sim.Raid!=null?"m_distintivo":"m_pugno",color=Ui.Loss,label=sim.Raid!=null?"Polizia!":"Cliente molesto",big=true});return;}
-  if(way.HasValue){if((way.Value-Here).sqrMagnitude<90)way=null;else{pins.Add(new Chart.Pin{at=way.Value,color=new Color32(96,214,232,255),label="Destinazione",big=true});return;}}
+  if(way.HasValue){if((way.Value-Here).sqrMagnitude<90)way=null;else{pins.Add(new Chart.Pin{at=way.Value,icon="",color=new Color32(96,214,232,255),label="Destinazione",big=true});return;}}
   string goal=target??sim.Current?.Place;if(string.IsNullOrEmpty(goal))return;
   if(goal[0]=='@'){var a=Where(goal);if(a!=null)pins.Add(new Chart.Pin{at=a.Value,color=Ui.Gold,label="Missione",big=true});return;}
-  foreach(var p in city.plan.places)if(p.id==goal){var at=new Vector3(p.x,0,p.z);if(target!=null&&(at-player.transform.position).magnitude<7)target=null;pins.Add(new Chart.Pin{at=at,color=Ui.Gold,label=target!=null?"Destinazione":"Missione",big=true});}
+  foreach(var p in city.plan.places)if(p.id==goal){var at=new Vector3(p.x,0,p.z);if(target!=null&&(at-player.transform.position).magnitude<7)target=null;pins.Add(new Chart.Pin{at=at,icon=target!=null?"":null,color=Ui.Gold,label=target!=null?"Destinazione":"Missione",big=true});}
  }
  void Belt(int i){
   var own=sim.Belt;if(i<0||i>=own.Count)return;string id=own[i];belt=i;beltAge=0;if(Sim.Toss.ContainsKey(id)){Arm(id);return;}Stow();if(Sim.Food.Contains(id)){Eat(id);return;}

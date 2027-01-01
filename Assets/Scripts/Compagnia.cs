@@ -65,11 +65,14 @@ public partial class Town {
  Layout.Act ActNear(string kind){Layout.Act best=null;float d=1e9f;foreach(var a in city.plan.acts)if(a.kind==kind){float q=(a.Pos-Here).sqrMagnitude;if(q<d){d=q;best=a;}}return best;}
  Vector3? Where(string place){if(string.IsNullOrEmpty(place))return null;if(place=="@duello"){var q=Spot("royal");return new Vector3(q.x,0,q.z);}if(place[0]=='@')return ActNear(place.Substring(1))?.Pos;var p=Spot(place);return p==null?(Vector3?)null:new Vector3(p.x,0,p.z);}
  static string Step1(Mission m,Sim s)=>m.Need>1?m.Progress(s)+"/"+m.Need:"";
+ /// <summary>Chi te l'ha chiesto: Zia Rosa è la R, non la Z.</summary>
+ static string Short1(string who){var a=(who??"").Split(' ');return a.Length>1&&(a[0]=="Zia"||a[0]=="Ispettrice"||a[0]=="Il"||a[0]=="Don")?a[1]:a[0];}
+ static string Initial1(string who){var s=Short1(who);return s==""?"?":s.Substring(0,1).ToUpperInvariant();}
  void Sides1(){
   quests.Clear();bedHint=null;var m=sim.Current;if(m!=null)quests.Add(new Chart.Quest{color=Ui.Gold,title=m.Title,text=m.Task+".",state=Step1(m,sim),prize=m.Reward>0?"+"+Ui.Money(m.Reward):"",at=Where(m.Place)});
   int i=0;foreach(var (_,q) in sim.Extra()){
-   var c=Screens.Tones[i++%Screens.Tones.Length];var at=Where(q.Place);quests.Add(new Chart.Quest{color=c,title=q.Title,text=q.Task+(q.Text!=q.Task?". "+q.Text:"."),state=Step1(q,sim),prize="+"+Ui.Money(q.Reward),at=at});
-   if(at.HasValue)pins.Add(new Chart.Pin{at=at.Value,icon="m_esclama",rank=2,color=c,label=q.Title});
+   var c=Screens.Tones[i++%Screens.Tones.Length];var at=Where(q.Place);quests.Add(new Chart.Quest{color=c,title=q.Title,text=q.Task+(q.Text!=q.Task?". "+q.Text:"."),state=Step1(q,sim),prize="+"+Ui.Money(q.Reward),at=at,letter=Initial1(q.Who)});
+   if(at.HasValue)pins.Add(new Chart.Pin{at=at.Value,letter=Initial1(q.Who),rank=2,color=c,label=Short1(q.Who)+"  ·  "+q.Title});
    if(q.Place=="@desk")bedHint=at;
   }
  }
