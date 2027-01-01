@@ -4694,6 +4694,7 @@ def Splash():
 import wonders  # noqa: E402  luoghi da scoprire e cose dei cortili: si registrano da soli in ALL
 import angoli  # noqa: E402  un pezzo diverso a ogni angolo
 import negozi  # noqa: E402  prodotti con una marca, rifatti sulle tavole disegnate
+import arredi  # noqa: E402  arredi fissi delle sale da gioco
 import luoghi  # noqa: E402  cinema, rotonda, skatepark, faro, mulino, orti
 import gioco  # noqa: E402  slot, tavoli, bicchieri, jukebox, cabinati, bancomat, edicola, benzinaio
 import festa  # noqa: E402  luminarie, banda, tombola, stendardi, cartelli del Barone

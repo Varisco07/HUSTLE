@@ -48,8 +48,9 @@ public sealed partial class Sim {
  public static float Thirst(Good g)=>4+g.Hour/10f;
  /// <summary>Tavoli di un locale con chi li tiene, nell'ordine in cui si riempiono: il tavolo 1 è il più ricco.</summary>
  public IEnumerable<(string unit,Good good,int number,Worker dealer)> Desks(Venue v){
-  var crew=Staff.Where(w=>w.Role=="Croupier"&&w.Place==v.Id&&!w.Idle).OrderByDescending(Skill).ToList();int k=0;
-  foreach(var g in Venues.Goods.Values.Where(g=>g.Table).OrderByDescending(g=>g.Hour))for(int i=0;i<Number(v,g.Id);i++){yield return (g.Id+i,g,k+1,k<crew.Count?crew[k]:null);k++;}
+  var crew=Staff.Where(w=>w.Role=="Croupier"&&w.Place==v.Id&&!w.Idle).OrderByDescending(Skill).ToList();var all=new List<(string unit,Good good)>();
+  foreach(var g in Venues.Goods.Values.Where(g=>g.Table).OrderByDescending(g=>g.Hour))for(int i=0;i<Number(v,g.Id);i++)all.Add((g.Id+i,g));
+  int spare=SpareDesk(all),k=0;for(int i=0;i<all.Count;i++){var who=i==spare?crew.ElementAtOrDefault(all.Count-1):crew.ElementAtOrDefault(k++);yield return (all[i].unit,all[i].good,i+1,who);}
  }
  /// <summary>Croupier che possono davvero dare le carte: presenti e con fiches.</summary>
  public int Dealing(Venue v)=>Desks(v).Count(d=>d.dealer!=null&&Chips(v,d.unit)>0);

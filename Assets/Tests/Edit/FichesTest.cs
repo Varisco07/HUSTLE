@@ -5,7 +5,7 @@ namespace Hustle.Tests {
 public class FichesTest {
  static Sim Hall(){
   var s=new Sim(4);s.Share(false);for(int i=0;i<9;i++)s.Execute("win 30000");s.Execute("venue laundry");s.Execute("venue garage");s.Execute("fit garage blackjack");
-  for(int i=0;i<60&&s.Hired("Croupier")<1;i++){int k=s.Candidates.FindIndex(w=>w.Role=="Croupier");if(k>=0)s.Execute("hire "+k+" garage");else s.Tick(360);}return s;
+  for(int i=0;i<60&&s.Hired("Croupier")<1;i++){int k=s.Candidates.FindIndex(w=>w.Role=="Croupier"&&w.Place=="garage");if(k>=0)s.Execute("hire "+k+" garage");else s.Tick(360);}return s;
  }
  static Venue G=>Venues.Find("garage");
  [Test] public void ATableWarnsAtOneHundredAndStopsAtZero(){

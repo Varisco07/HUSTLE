@@ -3123,3 +3123,91 @@ Vanno stampate dal Principale, dietro la porta del molo. O comprale usate dal te
 {0} fiches sul tavolo: se perdi, paghi con quelle	{0} Jetons auf dem Tisch: Verlierst du, zahlst du damit
 «I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	„Meine Männer leihe ich Leuten mit drei Läden und einem Boxstudio. Seid brav, das wird schon.“
 «Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	„Such dir was aus. Die Rechnung führe ich.“  ·  {0} Jetons im Regal
+0, verde!	0, Grün!
+A un tavolo senza croupier, premi E	An einem Tisch ohne Croupier E drücken
+Ancora!	Nochmal!
+Assumi tutti  ·  {0}  ·  {1} al giorno	Alle einstellen  ·  {0}  ·  {1} am Tag
+Avete puntato tutti?	Haben alle gesetzt?
+Banco {0}	Bank {0}
+Bara	Schummeln
+Barista	Barkeeper
+Beve  ·  {0}	Trinkt  ·  {0}
+Blackjack del banco!	Blackjack für die Bank!
+Chi ha vinto incassa, il resto è della casa	Gewinner kassieren, der Rest gehört dem Haus
+Chi perde beve, chi vince offre	Wer verliert, trinkt, wer gewinnt, zahlt
+Chiudi le puntate e gira	Einsätze schließen und drehen
+Ci rifaremo	Das holen wir zurück
+Cliente	Gast
+Clienti	Gäste
+Col barista $42 l'ora, +3% agli incassi	Mit Barkeeper $42 pro Stunde, +3 % Einnahmen
+Con ghiaccio o con rimpianto?	Mit Eis oder mit Reue?
+Conti	Abrechnung
+Croupier: prima monta un tavolo	Croupier: Stell zuerst einen Tisch auf
+Da 17 in su il banco si ferma	Ab 17 bleibt die Bank stehen
+Distribuisci le carte	Karten austeilen
+Dove la fai cadere? Guarda cosa conviene al banco	Wo soll sie landen? Schau, was der Bank nützt
+Ehi!	He!
+Evviva!	Hurra!
+Fai i conti	Abrechnen
+Fare il croupier	Croupier sein
+Ferma la lama nel verde. Ai bordi ti vedono	Stopp die Klinge im Grünen. Am Rand sehen sie dich
+Fermati	Stehen bleiben
+Grazie!	Danke!
+Guarda la tua coperta	Verdeckte Karte ansehen
+Guardala prima	Erst ansehen
+Hai {0}, lo sai solo tu	Du hast {0}, das weißt nur du
+Hanno puntato tutti. In gioco {0}	Alle haben gesetzt. Im Spiel {0}
+I clienti si siedono e puntano uno alla volta. Quando hanno finito chiudi le puntate e giri la ruota o dai le carte, sempre con E.	Die Gäste setzen sich und setzen nacheinander. Sind sie fertig, schließt du die Einsätze und drehst das Rad oder gibst die Karten, immer mit E.
+I clienti stanno prendendo posto  ·  {0} su 3	Die Gäste nehmen Platz  ·  {0} von 3
+Il banco sballa!	Die Bank überkauft sich!
+Il barista fa rendere il bancone quattro volte tanto. Le facce cambiano ogni sei ore.	Mit Barkeeper bringt die Theke viermal so viel. Alle sechs Stunden kommen neue Gesichter.
+Il solito?	Das Übliche?
+Imbroglione!	Betrüger!
+La pallina gira	Die Kugel rollt
+Lo sapevo!	Wusste ich's doch!
+Mescola a modo tuo	Misch auf deine Art
+Nero  {0}	Schwarz  {0}
+Nessuno ha visto. Adesso vai avanti come se niente fosse	Keiner hat's gesehen. Mach weiter, als wäre nichts
+Offre la casa. Scherzo	Geht aufs Haus. Kleiner Scherz
+Ogni locale ha i suoi posti e la sua fila: per ogni posto libero si presenta una persona. Con un tasto assumi tutti.	Jeder Laden hat eigene Stellen und eigene Bewerber: Für jede freie Stelle kommt eine Person. Ein Knopf stellt alle ein.
+Peccato	Schade
+Poi si fanno i conti: chi ha vinto incassa, il resto è della casa. Un decimo del piatto arriva in mance.	Dann wird abgerechnet: Gewinner kassieren, der Rest gehört dem Haus. Ein Zehntel des Pots kommt als Trinkgeld.
+Posti di {0} tutti occupati.	Alle Stellen besetzt: {0}.
+Prendi una carta	Karte ziehen
+Prima di cominciare puoi barare con Q. Alla roulette scegli il colore guardando cosa c'è sul tavolo, a blackjack ti prepari il mazzo. Ferma la lama nel verde: nel rosso ti vedono.	Vor dem Start kannst du mit Q schummeln. Beim Roulette wählst du nach Blick auf den Tisch die Farbe, beim Blackjack legst du dir das Deck zurecht. Stopp die Klinge im Grünen: Im Roten sehen sie dich.
+Puntate	Einsätze
+Puntate fatte?	Einsätze gemacht?
+Punto {0}	Spieler {0}
+Quello che vincono lo pagano le fiches del tavolo, poi la tua tasca	Ihre Gewinne zahlen erst die Jetons des Tisches, dann du
+Rosso  {0}	Rot  {0}
+Sballato!	Überkauft!
+Scopri la tua carta	Deine Karte aufdecken
+Sette! Vince il banco	Sieben! Die Bank gewinnt
+Sigh	Seufz
+Sotto il 17 il banco pesca	Unter 17 zieht die Bank
+Squadra al completo: qui non manca nessuno.	Mannschaft komplett: Hier fehlt niemand.
+Stanno puntando, aspetta che finiscano	Sie setzen noch, warte kurz
+Sul tavolo	Auf dem Tisch
+Sì!	Ja!
+Telefono, Locali, Personale	Telefon, Läden, Personal
+Ti ho visto!	Ich hab dich gesehen!
+Tocca a te	Du bist dran
+Troppo lento: questa mano resta onesta	Zu langsam: Diese Runde bleibt ehrlich
+Trucca la ruota	Rad manipulieren
+Trucco pronto. Nessuno sospetta niente	Trick bereit. Keiner ahnt etwas
+Un tasto solo: E fa sempre la cosa giusta. Con Q, se vuoi, bari	Nur eine Taste: E macht immer das Richtige. Mit Q schummelst du, wenn du willst
+Un tavolo resta libero: lo tenete voi	Ein Tisch bleibt frei: Den übernehmt ihr
+Un tavolo resta sempre senza croupier: è quello dove date le carte voi o i vostri amici.	Ein Tisch bleibt immer ohne Croupier: Dort gebt ihr oder eure Freunde.
+Una carta a testa, poi la tua. La seconda tua resta coperta	Jedem eine Karte, dann dir. Deine zweite bleibt verdeckt
+Uno spritz in arrivo	Ein Spritz kommt sofort
+Ventuno!	Einundzwanzig!
+Vincono i clienti	Die Gäste gewinnen
+Zero  {0}	Null  {0}
+{0} + coperta	{0} + verdeckt
+{0} chiede carta	{0} will eine Karte
+{0}, nero, dispari!	{0}, Schwarz, ungerade!
+{0}, nero, pari!	{0}, Schwarz, gerade!
+{0}, rosso, dispari!	{0}, Rot, ungerade!
+{0}, rosso, pari!	{0}, Rot, gerade!
+{0}: una persona assunta	{0}: eine Person eingestellt
+{0}: {1} persone assunte	{0}: {1} Personen eingestellt
