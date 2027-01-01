@@ -20,7 +20,7 @@ volo.ROTTA, volo.DUR = ROTTA, DUR
 rotta = volo.rotta
 # da guardare: istante (prima della stretta), punto, quanto dura lo sguardo
 SGUARDI = [(0.9, (95, 0, -20), 1.6), (9.6, (0, 15, 77), 1.7), (12.2, (-53, 8, 89), .9), (15.3, (46, 10, 98), 1.0), (21.5, (194, 13, 78), 1.2), (23.1, (205, 15, 45), 1.0), (25.2, (280, 8, 74), .9), (27.0, (281, 13, 24), 1.1), (29.5, (272, 3, -47), 1.1), (31.7, (228, 5, -13), 1.1), (37.0, (50, 10, -52), 1.2)]
-NOMI = [(.2, 2.6, 'THE WATERFALL'), (3.4, 6.2, 'THE BAY'), (8.6, 11.8, 'FORTUNA PALACE'), (12.3, 14.0, 'THE PLANE'), (15.4, 17.2, 'OBSERVATORY'), (18.2, 20.9, 'MOUNTAIN TUNNEL'), (20.9, 22.2, 'CASINO ROYAL'), (22.3, 24.0, 'FUNFAIR'), (24.9, 26.2, 'STONE CIRCLE'), (26.4, 28.2, 'HOT AIR BALLOON'), (29.4, 31.2, 'SKATEPARK'), (31.6, 33.4, 'OPEN-AIR CINEMA'), (34.6, 36.4, 'THE HARBOUR'), (36.9, 39.0, 'LIGHTHOUSE')]
+NOMI = [(.2, 2.6, 'THE WATERFALL'), (3.4, 6.2, 'THE BAY'), (8.6, 11.8, 'FORTUNA PALACE'), (11.9, 13.2, 'THE PLANE'), (15.4, 17.2, 'OBSERVATORY'), (18.2, 20.5, 'MOUNTAIN TUNNEL'), (20.7, 22.2, 'CASINO ROYAL'), (22.3, 23.6, 'FUNFAIR'), (25.1, 26.4, 'STONE CIRCLE'), (26.6, 27.9, 'HOT AIR BALLOON'), (28.5, 30.3, 'SKATEPARK'), (30.9, 33.2, 'OPEN-AIR CINEMA'), (34.0, 35.9, 'THE HARBOUR'), (36.1, 37.7, 'LIGHTHOUSE')]
 GALLERIA = (18.3 * V, 20.7 * V)
 
 
