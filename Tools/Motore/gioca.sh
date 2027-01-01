@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/551829093411/scratchpad; D=$S/u/ed/opt/unity/Editor/Data/DotNetSdk; export DOTNET_ROOT=$D HUSTLE_MISURE=$S/mo/misure.json HUSTLE_DATI=$S/mo/dati_$1$2; mkdir -p $HUSTLE_DATI; cd $S/mo; exec $D/dotnet motore.dll "$@"

@@ -74,10 +74,10 @@ public partial class Town {
   if(chase1>Arrive&&cops.Count==0)for(int i=0;i<2;i++){var c=new GameObject("Volante").AddComponent<Puppet>();var at=new Vector3(mark.x,0,mark.z)+Quaternion.Euler(0,mark.r,0)*new Vector3(i==0?-9:9,0,-4.5f);at.y=City.Ground(at.x,at.z);c.transform.position=at;c.Build(Look.Role("Polizia",new System.Random(i+4)),"Polizia");cops.Add(c);}
   foreach(var c in cops){
    if(dazed.ContainsKey(c)){c.speed=0;c.move.flinch=1;continue;}c.move.flinch=0;
-   var d=(driving?ride.root.position:p)-c.transform.position;d.y=0;float m=d.magnitude;c.speed=5.1f;var q=c.transform.position+d.normalized*Mathf.Min(m,5.1f*dt);q.y=City.Near(q);c.transform.position=q;if(m>.1f)c.transform.rotation=Quaternion.Slerp(c.transform.rotation,Quaternion.LookRotation(d),dt*8);
+   var d=(driving?ride.root.position:p)-c.transform.position;d.y=0;float m=d.magnitude;c.speed=5.1f;var q=City.Slide(c.transform.position,c.transform.position+d.normalized*Mathf.Min(m,5.1f*dt));q.y=City.Near(q);c.transform.position=q;if(m>.1f)c.transform.rotation=Quaternion.Slerp(c.transform.rotation,Quaternion.LookRotation(d),dt*8);
    if(m<1.25f&&!driving){Finish(false);return;}
   }
-  if(away>Far&&!inside)Finish(true);
+  if((away>Far||Mathf.Abs(p.x)<5&&p.z<-40&&p.z>-57)&&!inside)Finish(true);
  }
  void Finish(bool free){
   int haul=sim.Haul;bool loud=sim.Alarm;string name=mark!=null?mark.title:"";if(!free)Seized();Send("flee "+(free?1:0));

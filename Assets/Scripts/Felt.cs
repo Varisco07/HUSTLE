@@ -41,10 +41,10 @@ public sealed class Felt {
  }
  public void Flip(Transform t,float yaw,float wait){Fly(t,t.localPosition,Lay(yaw,true),wait,.38f,.13f,"carta");}
  public void Move(Transform t,Vector3 to,float wait,float time=.5f,string sound="carta",Action land=null){if(t)Fly(t,to,t.localRotation,wait,time,.05f,sound,land);}
- static readonly (int value,string tone)[] worth={(500,"Purple"),(100,"Black"),(50,"Orange"),(25,"Green"),(10,"Blue"),(5,"Red"),(1,"White")};
+ static readonly (int value,string tone)[] worth={(500,"Fiche500"),(100,"Fiche100"),(25,"Fiche25"),(5,"Fiche5"),(1,"Fiche1")};
  /// <summary>Pila di fiche dal valore dato; oltre le dodici si affianca un'altra colonna.</summary>
  public Transform Stack(int value,Vector3 from,Vector3 to,float wait,string sound="moneta"){
-  var o=Piece("Fiche");var t=o.transform;int n=0;foreach(var (w,tone) in worth)while(value>=w&&n<48){value-=w;var c=city.Spawn("Chip",t,new Vector3(n/12%2*.082f,n%12*.0102f,n/24*.082f),n*37%360,1,tone);foreach(var q in c.GetComponentsInChildren<Transform>())q.gameObject.layer=1;n++;}
+  var o=Piece("Fiche");var t=o.transform;int n=0;foreach(var (w,tone) in worth)while(value>=w&&n<48){value-=w;var c=city.Spawn(tone,t,new Vector3(n/12%2*.082f,n%12*.0102f,n/24*.082f),(n*37%60-30));foreach(var q in c.GetComponentsInChildren<Transform>())q.gameObject.layer=1;n++;}
   t.localPosition=from;if((from-to).sqrMagnitude>1e-6f)Fly(t,to,Quaternion.identity,wait,.5f,.06f,sound);return t;
  }
  public Transform Die(Vector3 from,Vector3 to,int face,float yaw,float wait){

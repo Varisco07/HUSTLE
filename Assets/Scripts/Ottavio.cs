@@ -23,7 +23,7 @@ public partial class Town {
   }else if(!near1&&truck){Destroy(truck.gameObject);Destroy(uncle.gameObject);truck=null;uncle=null;}
   if(uncle){var d=player.transform.position-uncle.transform.position;d.y=0;float m=d.magnitude;uncle.transform.rotation=Quaternion.Slerp(uncle.transform.rotation,m<6?Quaternion.LookRotation(d+Vector3.forward*.001f):Quaternion.Euler(0,-90,0),dt*4);if((jingle-=dt)<0){jingle=11;Sound.At("moneta",uncle.transform.position,player.transform.position,.4f,26);}}
   // fine della storia: si sceglie che banco essere
-  if(sim.Current==null&&sim.Done("end")==0&&!coop.Guest&&sim.Story>0){if(panel==null&&game==null&&!player.busy&&!player.seated&&!driving&&nap<0&&reel.Count==0&&curtainAge>5&&(forkIn-=dt)<0){forkIn=90;Show("bivio");}}
+  if(sim.Current==null&&sim.Done("end")==0&&!coop.Guest&&sim.Story>0){if(panel==null&&game==null&&!player.busy&&!player.seated&&!driving&&nap<0&&reel.Count==0&&shownNow==null&&(forkIn-=dt)<0){forkIn=90;Show("bivio");}}
  }
  bool Slip(Vector3 p,Transform eye){
   for(int i=0;i<slips.Length;i++){if(!slips[i])continue;var d=slips[i].position-p;d.y=0;if(d.sqrMagnitude>4.5f||Vector3.Dot(eye.forward,(slips[i].position-eye.position).normalized)<.3f)continue;int k=i;

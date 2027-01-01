@@ -83,8 +83,35 @@ Nuovi: FisarFianco, FisarMantice, Custodia, controfigure *_far (stessi modelli a
 ## 0.21
 Nuovi: mani Semi* e Fist* in Extras.fbx, face_mood0-4. Rifatti: prati Meadow*. Tutto originale.
 
+## 0.25
+Tolti i modelli e le icone del laboratorio (tre banchi, scaffale, casse, merce) e i volti di artigiano e corriere. Nessun modello nuovo.
+
+## 0.24
+Generati da bottega.py: BancoDadi, BancoCarte, BancoStampa, Scaffale, CassaMerce, MerceDadi, MerceMazzi, MerceGratta. Direzione ha ora computer e sedia. Icone: w_dadi, w_mazzi, w_gratta, merce, i tre banchi, volti di artigiano e corriere.
+
 ## 0.23
 Generati da angoli.py: Bancomat, Racchetta, Pallina, Pallone, Direzione, Orologio, Fiches, GattoFortuna, Moka, Guantone, Cartelli, Ancora, Vasca, Edicoletta, Cannocchiale, Mascherone, PupazzoLatta, Arnie, Voliera, Carcassa. Rifatti: Labirinto, BoxingRing (pedana calpestabile), Campetto, PingPong, Forest, Extras, i cinque locali con porta sul retro. Icone: m_banca, face_commesso0-1.
 
 ## 0.22
 Nuovi: CinemaStella, Insegne, Bocciofila, Serra, BarcaSecca, Skatepark, Mongolfiera, Domino, Tram, Aereo, Giostra, Osservatorio, Labirinto, Faro, Pollaio, Grigliata, Piscinetta, PingPong, Mattoni, Amaca, Nani. Rifatti: CasinoRoyal, Pole. Tutto originale.
+
+## 0.27
+Generati da negozi.py: Vending, Fridge, Bar, Shelf, WallShelf, Washer, Drum, GumStand. Grafiche dalle tavole dell'autore (create con ChatGPT) in Tools/Blender/Generators/city/etichette. Nuovi materiali: Etichette, Crema, Corallo, Petrolio, Noce, Graniglia, vetri colorati.
+
+## 0.28 e 0.29
+luoghi.py: CinemaStella, FilaCinema, Rotonda, Skatepark, Faro, LampadaFaro, RaggioFaro, Windmill, PaleMulino, PierHead, Warehouse, Pollaio, Orto, OrtoZucche, OrtoGirasoli, OrtoFagioli. gioco.py: SlotMachine, SlotLever, Fiche1/5/25/100/500, BlackjackTable, BaccaratTable, RouletteTable, RouletteHub, Bicchiere, PallinaRossa, Cartone, Jukebox, CabinatoRazzo/Corsa/Pesca, Bancomat, Kiosk, GasStation, MedShelf. Grafiche dalle tavole dell'autore (create con ChatGPT). Tolti: Insegne, Giostra.
+
+## 0.31 | Festa e quartiere
+Modelli originali in Tools/Blender/Generators/city/festa.py: Luminaria, FiloLuci, FiloCorto, Tromba, Contrabbasso, BancoTombola, Stendardo, CartelloBarone. Tarantella originale giro_festa.ogg da Tools/Audio/score.py festa. Nessuna risorsa di terzi.
+
+## 0.33 | Interni
+Sedici stampe originali (Tools/Blender/Locandina/singoli.py per le figure, stampe.py per la grafica; foglio city/etichette/manifesti.webp, texture Tex/Manifesti.png). Modelli originali in interni.py: quattordici Quadro*, sei Tappeto*, PareteZio, AngoloCaffe. Nessuna risorsa di terzi.
+
+## 0.34 | Foto dei luoghi
+Undici Icons/foto_*.jpg rese dai modelli originali con Tools/Blender/Locandina/facciate.py.
+
+## 0.35 | Lanci e serata
+Modelli originali in icons.py: Food_pomodoro, Food_torta, Food_banana, Food_buccia, Food_spruzzo, Food_panna, Food_carrello. Icone omonime e macchia_rossa, macchia_panna (le due macchie viste dall'alto). Nessuna risorsa di terzi.
+
+## 0.37 | Giardinetti, galleria, collina
+Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, TavoloPicnic, Sdraio, Amaca, Dondolo, Braciere, Gazebo, Siepe, Staccionata, Nano, LuciGiardino, Vialetto. Imbocchi della galleria in props.py bocca, scaletta di tronchi in terrain.py country. PineA e PineB rifatti col tronco in vista. Non piu' piazzati: Orto*, Baracca, Legnaia, Arnie, Pollaio. Nessuna risorsa di terzi.

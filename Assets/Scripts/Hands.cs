@@ -26,7 +26,7 @@ public class HandPair {
   {"coffee",new Way(.075f,0,.74f,0,0,0,0,Grip.Hold)},{"energy",new Way(.074f,0,.8f,0,0,20,0,Grip.Hold)},
   {"spritz",new Way(.1f,0,.55f,0,0,0,0,Grip.Stem)},{"camomilla",new Way(.09f,.85f,.4f,0,0,0,0,Grip.Fist)},
   {"panino",new Way(.085f,.72f,.5f,0,0,0,0,Grip.Bite,true)},{"cornetto",new Way(.085f,.52f,.56f,.2f,0,0,58,Grip.Snack)},{"gomme",new Way(.06f,.3f,.35f,.45f,0,0,0,Grip.Show)},
-  {"filato",new Way(.13f,0,.36f,0,0,0,0,Grip.Stem)},{"mela",new Way(.105f,0,.42f,0,0,0,0,Grip.Stem)},{"fiori",new Way(.17f,0,.3f,0,0,0,0,Grip.Fist)},
+  {"filato",new Way(.13f,0,.36f,0,0,0,0,Grip.Stem)},{"mela",new Way(.105f,0,.42f,0,0,0,0,Grip.Stem)},{"pomodoro",new Way(.068f,0,.2f,.12f,0,0,0,Grip.Hold)},{"torta",new Way(.115f,.84f,.2f,0,0,0,0,Grip.Bite,true)},{"banana",new Way(.085f,0,.1f,0,0,0,78,Grip.Snack)},{"buccia",new Way(.13f,0,.62f,0,0,0,0,Grip.Stem)},{"fiori",new Way(.17f,0,.3f,0,0,0,0,Grip.Fist)},
   {"giornale",new Way(.2f,.6f,-.13f,-.86f,-78,0,0,Grip.Sheet,true)},{"gratta",new Way(.085f,.5f,.3f,.3f,0,0,0,Grip.Show)},{"deck",new Way(.085f,.1f,.3f,.3f,0,0,0,Grip.Show)},
   {"kit",new Way(.16f,0,1.38f,0,0,0,0,Grip.Case)},{"loot",new Way(.16f,0,1.42f,0,0,0,0,Grip.Fist)},{"cups",new Way(.1f,0,1.2f,0,0,0,0,Grip.Cup)},
   {"magnet",new Way(.085f,.3f,.35f,0,0,0,0,Grip.Show)},{"horn",new Way(.085f,0,1.9f,0,0,0,0,Grip.Show)},{"orologio",new Way(.08f,0,.25f,0,0,0,0,Grip.Show)},{"anello",new Way(.055f,0,.12f,0,0,0,0,Grip.Show)},{"gemelli",new Way(.07f,-.35f,.35f,0,0,0,0,Grip.Show)},
@@ -95,6 +95,7 @@ public partial class Street {
  /// <summary>Fa partire lo scatto delle mani e l'onda sul tavolo.</summary>
  void Snap(bool caught){snap=0;if(town)town.life.Wave(cups[game.Die].position-Vector3.up*.02f,caught?new Color(1,.32f,.28f):new Color(.35f,1,.6f));}
  Vector3 lastCup;
+ readonly Vector3[] cupWas=new Vector3[3];readonly Vector2[] tip1=new Vector2[3];
  void SetTable(){
   if(town){pair=new HandPair(new GameObject("Mani").transform,town.city);pair.Tint(town.look);}
   for(int c=0;c<3;c++)cupRest[c]=cups[c].localRotation;
@@ -112,7 +113,7 @@ public partial class Street {
   int a=drag>=0?drag:busy?heldCup:-1;
   // impulso: le dita si caricano, poi uno scatto fra i due bicchieri e un'onda sul tavolo
   snap+=Time.deltaTime;float kick=snap<.6f?snap/.6f:-1;
-  for(int c=0;c<3;c++){float hop=kick>=0?Mathf.Sin(kick*Mathf.PI*5)*(1-kick)*9:armed>=0?Mathf.Sin(Time.time*46+c*2)*.7f:0;cups[c].localRotation=cupRest[c]*Quaternion.Euler(hop,0,hop*.7f);}
+  for(int c=0;c<3;c++){float hop=kick>=0?Mathf.Sin(kick*Mathf.PI*5)*(1-kick)*9:armed>=0?Mathf.Sin(Time.time*46+c*2)*.7f:0;var run=(cups[c].position-cupWas[c])/Mathf.Max(.001f,Time.deltaTime);cupWas[c]=cups[c].position;tip1[c]=Vector2.Lerp(tip1[c],new Vector2(Mathf.Clamp(run.z*7,-9,9),Mathf.Clamp(-run.x*7,-9,9)),1-Mathf.Exp(-14*Time.deltaTime));cups[c].rotation=Quaternion.Euler(tip1[c].x,0,tip1[c].y)*(cups[c].parent?cups[c].parent.rotation:Quaternion.identity)*cupRest[c]*Quaternion.Euler(hop,0,hop*.7f);}
   bool reveal=game.State==Phase.ReactToResult||game.State==Phase.FollowCups&&age<1.1f;
   if(reveal)a=game.Die;
   for(int i=0;i<2;i++){

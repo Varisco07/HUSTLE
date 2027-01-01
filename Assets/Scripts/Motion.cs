@@ -5,7 +5,7 @@ namespace Hustle {
 /// Solo calcolo: riceve lo stato e restituisce le rotazioni delle giunture. Mani e piedi seguono punti reali.
 /// </summary>
 public sealed class Motion {
- public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Lounge,Skate,Ride,Wheel,Host,Box}
+ public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Lounge,Skate,Ride,Wheel,Host,Box,Dance}
  /// <summary>
  /// Le andature: 0 Tutto Cappotto (chi gioca), 1 spavaldo, 2 anziano, 3 molleggiato, 4 impettito, 5 pesante, 6 di fretta, 7 da passerella, 8 furtivo.
  /// passo, rimbalzo, ondeggio, busto avanti, torsione, braccia, gomiti, larghezza braccia, punte in fuori, testa avanti, piega ginocchia, rollio
@@ -138,6 +138,13 @@ public sealed class Motion {
     case Pose.Wave:if(i==1){raise=-150;bend=-30-25*Mathf.Sin(t*8);}break;
    }
    float q=Mathf.Max(snap,Soft(Mathf.Lerp(11,20,run),dt));arm[i]=Quaternion.Slerp(arm[i],Quaternion.Euler(raise,turn,outward),q);elbow[i]=Quaternion.Slerp(elbow[i],Quaternion.Euler(bend,twist,0),q);
+  }
+  if(pose==Pose.Dance&&!going){
+   // tarantella: saltello su ogni tempo, un piede alla volta, spalle e fianchi in controtempo
+   float q2=time*Mathf.PI*2.2f,hopA=Mathf.Abs(Mathf.Sin(q2)),side2=Mathf.Sin(q2);float kd=Mathf.Max(snap,Soft(18,dt));at=Vector3.Lerp(at,new Vector3(.035f*side2,-.05f+.075f*hopA,0),kd);
+   body=Quaternion.Slerp(body,Quaternion.Euler(0,9*Mathf.Sin(q2*.5f+seed),-4*side2),kd);spine=Quaternion.Slerp(spine,Quaternion.Euler(4+3*hopA,-12*Mathf.Sin(q2*.5f+seed),6*side2),kd);head=Quaternion.Slerp(head,Quaternion.Euler(-4+5*hopA,0,-7*side2),kd);
+   for(int i=0;i<2;i++){int s=i*2-1;float up2=Mathf.Max(0,s*side2);Plant(i,new Vector3(.12f*s,Ankle+.13f*up2,.02f+.1f*up2),12*s,-18*up2,kd);
+    arm[i]=Quaternion.Slerp(arm[i],Quaternion.Euler(-58-22*up2,0,s*34),kd);elbow[i]=Quaternion.Slerp(elbow[i],Quaternion.Euler(-88+18*side2*s,0,0),kd);}
   }
   if(Stance>0){
    // piedi piantati, tallone destro che spinge; i gomiti restano sotto ai pugni

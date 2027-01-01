@@ -5,22 +5,19 @@ public sealed class Frame {public int kind,stars;public string who,big,small;}
 /// <summary>Grafica da locandina anni Settanta: titoli di testa, fermo immagine, giornate, colpi, serrature.</summary>
 public static class Cards {
  public const int Notches=40;
- public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:f.kind==3?60:f.kind==4?5.6f:4.6f;
- public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte. Ha lasciato tre bicchieri, un dado e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
+ public static float Length(Frame f)=>f.kind==0?3.5f:f.kind==1?4.2f:f.kind==3?60:f.kind==4?5.6f:f.kind==6?8.5f:4.6f;
+ public static readonly (string big,string small)[] Opening={("Borgo Grotta","Autunno. Piove sui tavolini."),("Lo zio Ottavio","È sparito una notte. Ha lasciato tre bicchieri, una pallina e un debito."),("Il Barone","Aspetta. Una rata ogni due giorni, e non accetta scuse."),("","")};
  /// <summary>Ampiezza dello spicchio verde e velocità della lancetta: ogni giro è più cattivo del precedente.</summary>
  public static float Arc(int round)=>66-11*round;public static float Pace(int round)=>165+48*round;
  /// <summary>0 presenta un personaggio, 1 apre la giornata, 2 chiude un colpo con le stelle.</summary>
- public static void Draw(Frame f,float t,bool due){
+ public static void Draw(Frame f,float t){
   float end=Length(f),k=1-Mathf.Pow(1-Mathf.Clamp01(t*3.4f),4),o=Mathf.Clamp01((t-end+.45f)*2.4f),a=1-o;
-  if(f.kind==3){   // un biglietto scritto a mano, appoggiato storto
+  Ui.Loud=true;if(f.kind==3){   // un biglietto scritto a mano, appoggiato storto
    Ui.Panel(0,0,Ui.W,Ui.H,new Color(.07f,.04f,.05f,.55f*k),0);const float pw=640;float tall=Ui.Block(-9999,-9999,f.small,23,Color.clear,pw-110),ph=tall+190;var was=GUI.matrix;GUI.matrix=was*Matrix4x4.TRS(new Vector3(Ui.W/2,Ui.H*.48f+260*(1-k),0),Quaternion.Euler(0,0,-2.2f+6*(1-k)),Vector3.one);
    Ui.Label(-pw/2,-ph/2,pw,ph,new Color32(240,228,200,255),9,6,3);Ui.Wash(-pw/2+6,-ph/2+6,pw-12,ph-12,.35f);for(int i=0;i<(int)(ph/34)-3;i++)Ui.Panel(-pw/2+40,-ph/2+104+i*34,pw-80,1.2f,new Color(.45f,.3f,.2f,.18f),0);Ui.Panel(-46,-ph/2-16,92,30,new Color(.93f,.75f,.4f,.8f),2);
    Ui.Text(-pw/2+54,-ph/2+38,f.big,26,Ui.Blood,true,TextAnchor.MiddleLeft,500,false);Ui.Block(-pw/2+55,-ph/2+94,f.small,23,new Color32(58,34,30,255),pw-110);Ui.Text(pw/2-260,ph/2-62,"— O.",30,new Color32(58,34,30,255),true,TextAnchor.MiddleRight,200,false);GUI.matrix=was;if(t>.5f)Ui.Key(Ui.W/2-60,Ui.H-88,"E","Metti via");return;
   }
-  if(f.kind==4){Screens.Notice("Scoperta "+f.stars+" di "+Tale.Finds.Count,f.big,f.small,t,end,Ui.Amber,"m_lampada");return;}
-  if(f.kind==5){Screens.Notice(f.who,f.big,f.small,t,end,Ui.Gold);return;}
-  if(f.kind==1){Screens.Notice(due?"Oggi scade la rata":"Buongiorno",f.big,f.small,t,end,due?Ui.Amber:Ui.Gold);return;}
-  if(f.kind==2){Screens.Notice(f.stars==0?"Andata male":f.stars==3?"Tre stelle su tre":f.stars+(f.stars==1?" stella su tre":" stelle su tre"),f.big,f.small,t,end,f.stars==0?Ui.Loss:Ui.Mint);return;}
+  if(f.kind==6){Chapter(f,t);return;}
   if(f.kind==0){
    var tone=Screens.Faces.TryGetValue(f.who,out var c)?c:(Color)new Color32(150,40,44,255);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.02f,.5f*a),0);
    // bande da cinema, lama di colore e il nome stampato come su una locandina
@@ -33,8 +30,25 @@ Screens.Avatar(ax,Ui.H*.5f-d/2,d,f.who,f.who==Tale.Tano?"Bodyguard0":null);
    Ui.Text(ax+d+140+90*(1-k)-14*t,y+26,f.big,96,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleLeft,1400);Ui.Text(ax+d+146+190*(1-k)-6*t,y+142,f.small,27,Ui.A(Ui.Gold,a*Mathf.Clamp01((t-.35f)*4)),true,TextAnchor.MiddleLeft,1400);
   }
  }
+ /// <summary>
+ /// Apertura di capitolo: una tavola illustrata a tutto schermo, come i titoli di testa. Dal nero si apre una lama, la tavola scivola piano,
+ /// il numero e il titolo si stampano uno dopo l'altro; alla fine la stessa lama richiude e si torna in città.
+ /// </summary>
+ static void Chapter(Frame f,float t){
+  float end=Length(f),open=1-Mathf.Pow(1-Mathf.Clamp01((t-.15f)*1.15f),3),shut=Mathf.SmoothStep(0,1,(t-end+.75f)*1.5f),seen=Mathf.Clamp01(t*3.2f),a=1-Mathf.Clamp01((t-end+.3f)*3.6f);
+  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.055f,.032f,.04f,seen*a),0);if(seen<1)return;
+  // la tavola compare solo dove la lama è già passata
+  float wide=Ui.W*1.5f,cut=shut>0?shut:0;if(a>=1){Ui.Cover("capitolo"+f.stars,1,.09f);Ui.FootShade(460,.92f);
+   float bar=62;Ui.Panel(0,0,Ui.W,bar,Ui.Night,0);Ui.Panel(0,Ui.H-bar,Ui.W,bar,Ui.Night,0);float skew=-.32f,lean=Ui.H*.32f;
+   if(open<1){float x=Mathf.Lerp(-lean,Ui.W+lean,open);Ui.Slab(x,-2,wide,Ui.H+4,new Color(.055f,.032f,.04f,1),skew);Ui.Slab(x-26,-2,26,Ui.H+4,Ui.Gold,skew);Ui.Slab(x-52,-2,26,Ui.H+4,Ui.Orange,skew);Ui.Slab(x-78,-2,26,Ui.H+4,Ui.Blood,skew);}
+   float n=1-Mathf.Pow(1-Mathf.Clamp01((t-.95f)*2.2f),3),b=1-Mathf.Pow(1-Mathf.Clamp01((t-1.15f)*2.2f),3),c=Mathf.Clamp01((t-1.8f)*1.8f),y=Ui.H-300,left=92;
+   Ui.Stripes(left-70*(1-n),y-20,250*n,7,n);Ui.Text(left-60*(1-n),y+8,f.who,30,Ui.A(Ui.Gold,n),true,TextAnchor.MiddleLeft,900);Ui.Stamp(left-4-90*(1-b),y+52,f.big,104,Ui.A(Ui.Ivory,b),TextAnchor.MiddleLeft,1500);
+   Ui.Block(left+2,y+172,f.small,21,Ui.A(Ui.Ivory,c),900,true);if(t>1.6f&&cut<=0)Ui.Key(Ui.W-170,Ui.H-47,"E","Continua");
+   if(cut>0){float x=Mathf.Lerp(-wide-lean,-lean*.2f,cut);Ui.Slab(x,-2,wide,Ui.H+4,new Color(.055f,.032f,.04f,1),skew);Ui.Slab(x+wide,-2,26,Ui.H+4,Ui.Gold,skew);Ui.Slab(x+wide+26,-2,26,Ui.H+4,Ui.Orange,skew);Ui.Slab(x+wide+52,-2,26,Ui.H+4,Ui.Blood,skew);}}
+ }
  public const float Panel=4.6f;
  public static void Titles(float introAge){
+  Ui.Loud=true;
   // tre tavole a fumetti e il logo: ognuna scivola piano, il testo si stampa sopra
   int i=Mathf.Min(Opening.Length-1,(int)(introAge/Panel));float t=introAge-i*Panel,a=Mathf.Clamp01(t*2.2f)*Mathf.Clamp01((Panel-t)*2.4f);var (big,small)=Opening[i];bool last=i==Opening.Length-1;
   Ui.Panel(0,0,Ui.W,Ui.H,new Color(.07f,.04f,.05f,last?Mathf.Clamp01((Panel-t)*.9f):1),0);

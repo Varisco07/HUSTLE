@@ -6,7 +6,7 @@ using NUnit.Framework;
 using Hustle;
 public class SimTest {
  /// <summary>In tasca quanto chiesto, e altrettanto sul conto comune.</summary>
- static Sim Rich(int cash=20000){var s=new Sim(5);if(cash>0){s.Execute("win "+cash);s.Execute("bank in "+cash);s.Execute("win "+cash);}while(s.Notice()!=null){}return s;}
+ static Sim Rich(int cash=20000){var s=new Sim(5);s.Share(true);if(cash>0){s.Execute("win "+cash);s.Execute("bank in "+cash);s.Execute("win "+cash);}while(s.Notice()!=null){}return s;}
  [Test] public void StartsFromNothing(){
   var s=new Sim(1);Assert.AreEqual(0,s.Cash);Assert.False(s.Execute("bet 5"));Assert.False(s.Execute("venue laundry"));
   for(int i=0;i<5;i++)Assert.True(s.Execute("can"));Assert.AreEqual(10,s.Cash);
@@ -55,12 +55,19 @@ public class SimTest {
  [Test] public void TablesNeedCroupier(){
   var s=Up("garage");var v=Venues.Find("garage");float idle=s.Rate(v);Assert.True(s.Execute("fit garage blackjack"));Assert.AreEqual(idle,s.Rate(v),.01f);Assert.AreEqual(0,s.Guests(v));
   Hire(s,"Croupier","garage");s.Execute("raid pay");while(!s.BackOpen(v))s.Tick(30);Assert.Greater(s.Rate(v),idle+8);Assert.Greater(s.Guests(v),0);float alone=s.Rate(v);Hire(s,"Manager","garage");while(!s.BackOpen(v)||s.Night)s.Tick(30);Assert.Greater(s.Rate(v),alone);
-  int before=s.Bank;Assert.True(s.Execute("deal 40 0"));Assert.AreEqual(before+40,s.Bank);
+  int before=s.Cash;Assert.True(s.Execute("deal 40 0"));Assert.AreEqual(before+40,s.Cash);
  }
  [Test] public void FrontEarnsAndBackCanStayShut(){
-  var s=Rich(5000);s.Execute("venue laundry");int c=s.Bank;s.Tick(60);Assert.That(s.Bank-c,Is.InRange(13,15));var v=Venues.All[0];s.Execute("fit laundry slot");Assert.True(s.BackOpen(v));s.Execute("open laundry 0");Assert.False(s.BackOpen(v));s.Execute("open laundry 1");Assert.True(s.BackOpen(v));
+  var s=Rich(5000);s.Execute("venue laundry");var v=Venues.All[0];s.Tick(60);Assert.That(s.Till(v,"front"),Is.InRange(v.Front-2,v.Front+1));s.Tick(3000);while(!s.FrontOpen(v))s.Tick(30);Assert.AreEqual(v.Front*12,s.Till(v,"front"),"la cassa piena si ferma");s.Execute("fit laundry slot");Assert.True(s.BackOpen(v));s.Execute("open laundry 0");Assert.False(s.BackOpen(v));s.Execute("open laundry 1");Assert.True(s.BackOpen(v));
  }
- [Test] public void UnpaidStaffLeaves(){var s=Up("laundry",3500);Hire(s,"Manager","laundry");void Broke(){s.Execute("bank out 9999999");s.Execute("till laundry");}Broke();s.Execute("open laundry 0");Assert.AreEqual(1,s.Staff.Count);for(int i=0;i<4&&s.Staff.Count>0;i++){Broke();s.Tick(1440-s.Minute-5);Broke();s.Tick(10);}Assert.AreEqual(0,s.Staff.Count);}
+ [Test] public void UnpaidStaffStopsButStays(){
+  var s=Up("laundry",3500);Hire(s,"Manager","laundry");void Broke(){s.Execute("till laundry");s.Execute("bank out 9999999");s.Execute("open laundry 0");}void Dawn(){Broke();s.Tick(1440-s.Minute-1);Broke();s.Tick(2);}var v=Venues.All[0];
+  Dawn();var w=s.Staff[0];Assert.AreEqual(w.Wage,w.Owed);Assert.False(w.Idle);Assert.AreEqual(1,s.Hired(v,"Manager"),"un giorno di avviso");Assert.AreEqual((int)Math.Ceiling(w.Wage*1.1),w.Settle);
+  Dawn();Assert.AreEqual(1,s.Staff.Count,"non se ne va");Assert.True(w.Idle);Assert.AreEqual(0,s.Hired(v,"Manager"));int due=w.Settle;Dawn();Assert.AreEqual(due,w.Settle,"fermo non matura altro");
+  var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.True(t.Staff[0].Idle);Assert.False(s.Execute("settle 0"));s.Execute("win 5000");s.Execute("bank in 5000");int b=s.Bank;Assert.True(s.Execute("settle 0"));Assert.AreEqual(b-due,s.Bank);Assert.AreEqual(1,s.Hired(v,"Manager"));
+  // chi paga il giorno dopo versa la giornata nuova più l'arretrato maggiorato
+  Dawn();int owed=w.Settle;s.Execute("bank in 9999999");b=s.Bank;s.Execute("open laundry 0");s.Tick(1440);Assert.That(s.Bank,Is.InRange(b-owed-w.Wage,b-owed-w.Wage+v.Front*15));Assert.AreEqual(0,w.Owed);
+ }
  [Test] public void SleepSkipsToMorning(){
   var s=new Sim(3);Assert.False(s.Execute("sleep"));s.Tick(12*60);Assert.True(s.Night);Assert.True(s.Execute("sleep"));Assert.AreEqual(2,s.Day);Assert.AreEqual(7*60,s.Minute,1);
  }
@@ -83,6 +90,7 @@ public class SimTest {
   while(s.Current!=null&&guard++<600){
    Assert.True(s.Current.Text.Length>40&&s.Current.Task.Length>5);seen.Add(s.Current.Title);
    foreach(var c in new[]{"can","hand 5 0 0","win 1","buy phone","find Tram","find Faro","find Domino","buy coffee","drink","buy Van","order slot","load depot slot","unload garage","deal 20 0","hand 9 0 1","bribe","bribe"})s.Execute(c);
+   foreach(var o in s.Invites.ToList()){s.Execute("chat "+o.Id+" yes");if(o.Kind=="bicchieri"&&s.Execute("gig "+o.Id))for(int k=0;k<6;k++)s.Execute("hand 5 0 0 0 "+o.Id);}if(s.Current.Place=="@duello"&&s.Execute("duel open"))s.Execute("duel win");
    foreach(var v in Venues.All){s.Execute("venue "+v.Id);s.Execute("till "+v.Id);foreach(var g in v.Room.Keys)s.Execute("fit "+v.Id+" "+g);}
    int shop=s.Candidates.FindIndex(w=>w.Role=="Commesso");if(shop>=0&&s.Has("garage")&&s.Hired(Venues.Find("garage"),"Commesso")==0)s.Execute("hire "+shop+" garage");s.Execute("hire 0 "+(s.Has("palace")?"palace":"laundry"));if(s.Has("palace"))foreach(var d in Fate.Districts)s.Execute("turf "+d.Id);
    if(s.Cash<200000)s.Execute("win 900000");if(s.Bank<900000)s.Execute("bank in 400000");if(s.Raid!=null)s.Execute("raid pay");if(s.Brawl!="")s.Execute("bounce "+s.Brawl);
@@ -99,7 +107,7 @@ public class SimTest {
   var old=Rich(100);string had=System.Text.RegularExpressions.Regex.Replace(old.Save(),";purse=[^;]*",";cash=100;bag=coffee,2").Replace(";ed=17",";ed=16");int k=had.IndexOf(";own=")+5;had=had.Substring(0,k)+"cart|phone|skate"+had.Substring(k);var t=new Sim(1);Assert.True(t.Load(had),had.Substring(0,200));Assert.AreEqual(600,t.Cash);Assert.False(t.Has("cart"));Assert.True(t.HasPhone);Assert.AreEqual(2,t.Held("coffee"));var u=new Sim(1);Assert.True(u.Load(t.Save()));Assert.AreEqual(600,u.Cash);Assert.AreEqual(t.Save(),u.Save());
   Assert.AreEqual("Chi gira, trova",Tale.Missions[Tale.CartStep].Title);
  }
- [Test] public void PlacesAreFoundOnce(){var s=Rich(10);foreach(var f in Tale.Finds.Keys){int c=s.Cash;Assert.True(s.Execute("find "+f));Assert.AreEqual(c+15,s.Cash);Assert.False(s.Execute("find "+f));}Assert.False(s.Execute("find Luna"));Assert.AreEqual(14,s.Done("find"));}
+ [Test] public void PlacesAreFoundOnce(){var s=Rich(10);foreach(var f in Tale.Finds.Keys){int c=s.Cash;Assert.True(s.Execute("find "+f));Assert.AreEqual(c+15,s.Cash);Assert.False(s.Execute("find "+f));}Assert.False(s.Execute("find Luna"));Assert.AreEqual(13,s.Done("find"));}
 
  [Test] public void ThreeCupsStayCheap(){
   // cliente e curiosi stanno sotto lo stesso tetto: si vince ciò che c'è sul tavolo, né più né meno
@@ -146,10 +154,10 @@ public class SimTest {
   var s=new Sim(3);Assert.False(s.HasPhone);var first=s.Extra();Assert.That(first.Count,Is.InRange(1,3));Assert.False(s.Execute("side "+first[0].index));for(int i=0;i<15;i++)s.Execute("can");int c=s.Cash;Assert.True(s.Execute("side 0"));Assert.AreEqual(c+Tale.Sides[0].Reward,s.Cash);Assert.False(s.Execute("side 0"));Assert.False(s.Execute("side 99"));
   Assert.True(s.Execute("buy phone"));Assert.True(s.HasPhone);Assert.AreEqual(3,s.Extra().Count);Assert.AreEqual(Tale.Sides.Length,Tale.Sides.Select(q=>q.Title).Distinct().Count());
  }
- [Test] public void LevelsGrowWithoutTalents(){var s=new Sim(3);Assert.False(s.Execute("talent mano"));for(int i=0;i<40;i++)s.Execute("hand 30 0 0 10");Assert.Greater(s.Level,3);Assert.AreEqual(40,s.Streak);Assert.AreEqual(400,s.Done("side"));}
+ [Test] public void StreaksAndCrowdsAreCounted(){var s=new Sim(3);Assert.False(s.Execute("talent mano"));Assert.False(s.Execute("dare 0"));Assert.False(s.Execute("tool dadi"),"la produzione non c'è più");for(int i=0;i<40;i++)s.Execute("hand 30 0 0 10");Assert.AreEqual(40,s.Streak);Assert.AreEqual(400,s.Done("side"));}
  /// <summary>Esegue come fa l'host: per conto di qualcuno, poi torna sé stesso.</summary>
  static bool By(Sim s,string who,string line){string me=s.Who;s.Who=who;bool ok=s.Execute(line);s.Who=me;return ok;}
- static Sim Two(){var s=new Sim(5){Who="anna"};s.Enter("anna","Anna");s.Enter("bea","Bea;|~");s.Roll(new[]{"anna","bea"});return s;}
+ static Sim Two(){var s=new Sim(5){Who="anna"};s.Enter("anna","Anna");s.Enter("bea","Bea;|~");s.Roll(new[]{"anna","bea"});s.Share(true);return s;}
  [Test] public void PocketsArePersonalAndTheAccountIsShared(){
   var s=Two();Assert.AreEqual("Bea",s.Purses["bea"].Name);Assert.True(s.Execute("win 500"));Assert.True(By(s,"bea","win 80"));Assert.AreEqual(500,s.Cash);Assert.AreEqual(80,s.Purses["bea"].Cash);
   Assert.True(By(s,"bea","buy phone"));Assert.False(s.HasPhone);Assert.True(By(s,"bea","buy coffee"));Assert.AreEqual(0,s.Held("coffee"));Assert.False(By(s,"bea","pay 500"));Assert.AreEqual(500,s.Cash);
@@ -167,8 +175,40 @@ public class SimTest {
   s.Roll(new string[0]);s.Tick(1440);Assert.AreEqual(4,s.Day,"da soli il tempo scorre");
  }
  [Test] public void SlotMoneyWaitsForSomeone(){
-  var s=Up("laundry",9000);for(int i=0;i<4;i++)s.Execute("fit laundry slot");var v=Venues.All[0];while(s.Till(v)==0&&s.Day<3)s.Tick(30);string told="",said;while((said=s.Notice())!=null)told+=said;Assert.True(told.Contains("Slot da svuotare"),told);int till=s.Till(v);Assert.Greater(till,10);var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(till,t.Till(v));int c=s.Cash;Assert.True(s.Execute("till laundry"));Assert.AreEqual(c+till,s.Cash);Assert.AreEqual(0,s.Till(v));Assert.False(s.Execute("till laundry"));
+  var s=Up("laundry",9000);for(int i=0;i<4;i++)s.Execute("fit laundry slot");var v=Venues.All[0];s.Tick(120);Assert.Greater(s.Till(v,"slot0"),3);string told="",said;for(int i=0;i<60&&!s.Full(v,"slot0");i++){s.Tick(30);if(s.Raid!=null)s.Execute("raid pay");while((said=s.Notice())!=null)told+=said;}s.Tick(60);while((said=s.Notice())!=null)told+=said;Assert.True(told.Contains("piene"),told);Assert.AreEqual(160,s.Till(v,"slot0"));int one=s.Cash;Assert.True(s.Execute("till laundry slot0"));Assert.AreEqual(one+160,s.Cash);Assert.False(s.Execute("till laundry slot0"));Assert.Greater(s.Till(v,"slot1"),0,"una macchina alla volta");int till=s.Till(v);var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(till,t.Till(v));int c=s.Cash;Assert.True(s.Execute("till laundry"));Assert.AreEqual(c+till,s.Cash);Assert.AreEqual(0,s.Till(v));Assert.False(s.Execute("till laundry"));
   Hire(s,"Manager","laundry");s.Execute("till laundry");int b=s.Bank;while(!s.BackOpen(v))s.Tick(30);s.Execute("till laundry");s.Tick(120);Assert.AreEqual(0,s.Till(v),"ci pensa il manager");Assert.Greater(s.Bank,b-400);
+ }
+ [Test] public void AloneThereIsOneBalance(){
+  var s=new Sim(4);s.Execute("win 3000");Assert.False(s.Shared);Assert.AreEqual(3000,s.Bank);Assert.False(s.Execute("bank in 10"));Assert.True(s.Execute("venue laundry"));Assert.AreEqual(1400,s.Cash);Assert.AreEqual(1400,s.Bank);var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.False(t.Shared);Assert.AreEqual(1400,t.Cash);
+  var c=Rich(500);string saved=c.Save().Replace(";shr=1",";shr=0");Assert.True(t.Load(saved));Assert.AreEqual(1000,t.Cash,"i due saldi si uniscono");
+ }
+static Sim Known(int seed=6){var s=new Sim(seed);s.Execute("win 5000");s.Execute("buy phone");for(int i=0;i<80&&s.Chats.Count==0;i++)s.Execute("hand 1 0 0");Assert.Greater(s.Done("contact"),0,"chi si diverte lascia il numero");return s;}
+ static Invite Ask(Sim s,string kind){for(int i=0;i<4000;i++){var o=s.Invites.FirstOrDefault(q=>q.Kind==kind&&q.State==0);if(o!=null)return o;s.Tick(20);if(s.Raid!=null)s.Execute("raid pay");if(s.Heat>.3f)s.Execute("bribe");if(s.Cash<4000)s.Execute("win 5000");}Assert.Fail(kind);return null;}
+ [Test] public void PeopleInviteYouToPlay(){
+  var s=Known();var o=Ask(s,"bicchieri");Assert.True(s.Execute("chat "+o.Id+" yes"));Assert.False(s.Execute("chat "+o.Id+" yes"));Assert.False(s.Execute("gig "+o.Id),"troppo presto");while(s.Now<o.From)s.Tick(5);Assert.True(s.Execute("gig "+o.Id));int trust=s.Trust(o.Who),c=s.Cash,n=o.N;Assert.That(o.Pay,Is.InRange(12,50));
+  s.Execute("hand 999 0 0 0 "+o.Id);Assert.AreEqual(c+50,s.Cash,"mai più di cinquanta");var t=new Sim(1);Assert.True(t.Load(s.Save()),"si salva a metà serata");Assert.AreEqual(s.Save(),t.Save());for(int i=1;i<n;i++)s.Execute("hand "+o.Pay+" 0 0 0 "+o.Id);
+  Assert.False(s.Invites.Contains(o));Assert.AreEqual(1,s.Done("gigs"));Assert.Greater(s.Trust(o.Who),trust);
+  o=Ask(s,"bicchieri");s.Execute("chat "+o.Id+" yes");while(s.Now<o.From)s.Tick(5);s.Execute("gig "+o.Id);trust=s.Trust(o.Who);s.Execute("hand -"+o.Pay+" 1 0 0 "+o.Id);Assert.False(s.Invites.Contains(o),"scoperti, serata finita");Assert.Less(s.Trust(o.Who),trust);
+ }
+ [Test] public void MissedMeetingsCostTrust(){var s=Known();var o=Ask(s,"bicchieri");int t=s.Trust(o.Who),c=s.Cash;s.Execute("chat "+o.Id+" yes");while(s.Now<o.To+30)s.Tick(10);Assert.AreEqual(t-10,s.Trust(o.Who));Assert.False(s.Invites.Contains(o));}
+ [Test] public void LoansComeBackOrBecomeAStory(){
+  int back=0,late=0;for(int seed=1;seed<14;seed++){var s=Known(seed);var g=Ask(s,"bicchieri");s.Execute("chat "+g.Id+" yes");while(s.Now<g.From)s.Tick(5);s.Execute("gig "+g.Id);for(int i=0;i<6;i++)s.Execute("hand 5 0 0 0 "+g.Id);var o=Ask(s,"prestito");int c=s.Cash;Assert.True(s.Execute("chat "+o.Id+" yes"));Assert.AreEqual(c-o.Pay,s.Cash);while(s.Invites.Contains(o)&&o.State==3)s.Tick(20);if(o.State==4){late++;c=s.Cash;if(seed%2==0){Assert.True(s.Execute("collect "+o.Id));Assert.Greater(s.Cash,c);}else{int h=s.Heart;Assert.True(s.Execute("chat "+o.Id+" forgive"));Assert.Greater(s.Heart,h);}Assert.False(s.Execute("collect "+o.Id));}else{back++;Assert.AreEqual(1,s.Done("loanback"));}}
+  Assert.Greater(back,1);Assert.Greater(late,1);
+ }
+ [Test] public void GroupsComeToYourTable(){
+  var s=Up("garage");s.Execute("win 90000");s.Execute("buy phone");s.Execute("fit garage blackjack");for(int i=0;i<90&&s.Chats.Count==0;i++)s.Execute("hand 1 0 0");var o=Ask(s,"tavolo");s.Execute("chat "+o.Id+" yes");while(s.Now<o.From)s.Tick(5);if(s.Raid!=null)s.Execute("raid pay");int g=s.Done("hosted");for(int i=0;i<3;i++)s.Execute("deal 40 0 "+o.Id);Assert.AreEqual(g+1,s.Done("hosted"));
+ }
+ [Test] public void TheBaronPlaysAgainstYou(){
+  var s=Known();Assert.True(s.Execute("baron 0 1"));Assert.False(s.Execute("baron 0 1"));Assert.False(s.Execute("foil strillone"));for(int i=0;i<9000&&s.Plot=="";i++){s.Tick(10);if(s.Raid!=null)s.Execute("raid pay");}Assert.AreEqual("strillone",s.Plot,"la prima è sempre in strada");var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual("strillone",t.Plot);int c=s.Cash;Assert.False(s.Execute("foil esca"));Assert.True(s.Execute("foil strillone"));Assert.Greater(s.Cash,c);Assert.AreEqual("",s.Plot);Assert.AreEqual(1,s.Defied);
+  Assert.False(s.Execute("duel win"),"non è ancora il momento");Assert.False(s.Execute("duel open"));
+ }
+ [Test] public void FirstDaysNeverStall(){
+  for(int seed=0;seed<8;seed++){var s=new Sim(seed);s.Execute("win 200");s.Execute("buy phone");s.Execute("baron 0 0");int last=0,quiet=0,worst=0;for(int i=0;i<60*16*2/10;i++){s.Tick(10);if(i%6==0)s.Execute("hand 1 0 0");if(s.Pending!=null)s.Execute("choose 0");if(s.Plot!="")s.Execute("foil "+s.Plot);if(s.Minute>22*60)s.Execute("sleep");int now=s.Done("fresh")+s.Done("contact")+s.Done("plots")+s.Done("choice")+s.Chats.Count;if(now!=last){last=now;quiet=0;}else worst=Math.Max(worst,++quiet);}Assert.LessOrEqual(worst,48,"seme "+seed);}
+ }
+ [Test] public void CroupierServesAndSettles(){
+  var r=new Random(4);long sum=0,stake=0;for(int k=0;k<4000;k++){var h=new HouseBlackjack(new Shoe(r),r,new[]{10,20,30});int guard=0;while(h.Turn<3&&guard++<40)Assert.True(h.Wants?h.Card():h.Pass());while(h.Turn==3&&guard++<60)Assert.True(h.MustDraw?h.Draw():h.Stay());while(h.Turn==4)Assert.True(h.Settle(h.Verdict(h.Paying)));Assert.AreEqual(5,h.Turn);Assert.AreEqual(100,h.Service);Assert.AreEqual(9,h.Tip);sum+=h.Sum;stake+=60;}Assert.That(sum/(double)stake,Is.InRange(.01,.14),"il banco vince poco, ma vince");
+  var bad=new HouseBlackjack(new Shoe(r),r,new[]{10,10,10});while(bad.Turn<3)if(bad.Wants)bad.Pass();else bad.Card();Assert.Less(bad.Service,70);Assert.Less(bad.Tip,4);
+  for(int k=0;k<500;k++){var w=new HouseRoulette(r,new[]{40,60,80});for(int i=0;i<5;i++)w.Place(i%3);w.Place(1,true);Assert.True(w.Refuse());Assert.AreEqual(5,w.Bets.Count);w.Number=r.Next(37);Assert.True(w.Announce("n"+w.Number));foreach(var b in w.Bets)if(w.Wins(b))Assert.True(w.Pick(b));w.Rake();Assert.AreEqual(100,w.Service);foreach(var b in w.Bets){Assert.That(b.Amount,Is.GreaterThan(0));}}
  }
  [Test] public void ShopsNeedAClerk(){var s=Up("garage");var v=Venues.Find("garage");while(!s.FrontOpen(v))s.Tick(30);Assert.True(s.Served(Venues.All[0]));Assert.False(s.Served(v));Assert.AreEqual(0,s.Front(v));Hire(s,"Commesso","garage");while(!s.FrontOpen(v))s.Tick(30);Assert.AreEqual(v.Front,s.Front(v));}
  [Test] public void MissedRateCostsAQuarterMore(){
@@ -182,11 +222,6 @@ public class SimTest {
   for(int i=0;i<4000;i++){int side=i%2;p.Hold(side,(float)r.NextDouble()-.5f);p.Hit(side,(float)r.NextDouble()*2-1,(float)r.NextDouble());int g=0;while(p.Live&&!p.Playable(1-side,p.At.x)&&g++<900)p.Step(.01f);if(p.Live)over++;else nets++;}
   Assert.Greater(over,3900,"i colpi puliti passano: "+nets);p.Hold(0,0);p.Hit(0,0,.5f);for(int i=0;i<600&&p.Point<0;i++)p.Step(.01f);Assert.AreEqual(0,p.Point,"nessuno risponde: punto di chi ha tirato");
   p.V=Vector3.zero;p.Hold(0,0);p.Hit(0,0,.5f);p.V=new Vector3(3,1,.2f);for(int i=0;i<600&&p.Point<0;i++)p.Step(.01f);Assert.AreEqual(1,p.Point,"fuori");p.Reset();for(int i=0;i<7;i++)p.Count(1);Assert.AreEqual(1,p.Winner);
- }
- [Test] public void DaresPayOncePerDay(){
-  var s=new Sim(6);s.Tick(1440);var l=s.Today();Assert.AreEqual(3,l.Select(d=>d.Key).Distinct().Count());Assert.False(s.Execute("dare 0"));
-  for(int i=0;i<10;i++){s.Execute("hand 40 0 2 200");s.Execute("can");s.Execute("win 1");s.Execute("buy coffee");s.Execute("drink");}
-  Assert.True(s.Execute("dare 0"));Assert.False(s.Execute("dare 0"));Assert.False(s.Execute("dare 7"));s.Tick(1440);Assert.AreEqual(0,s.DareProgress(s.Today()[0]));
  }
  [Test] public void EveryDilemmaResolves(){
   foreach(var d in Fate.Dilemmas)for(int side=0;side<2;side++)for(int seed=0;seed<12;seed++){
@@ -232,7 +267,7 @@ public class SimTest {
   for(int k=0;k<37;k++){int back=0;for(int n=0;n<37;n++)back+=Games.Roulette("n"+k,n);Assert.AreEqual(36,back);}Assert.AreEqual(7,total);
  }
  [Test] public void FairSweetsAreFoodYouCanEat(){
-  foreach(var id in Shelves.Shops["fiera"]){Assert.True(Sim.Food.Contains(id),id);Assert.True(Sim.Slots.Contains(id),id);var s=Rich(50);Assert.True(s.Execute("buy "+id),id);Assert.True(s.Execute("eat "+id),id);Assert.AreEqual(0,s.Held(id),id);}
+  foreach(var id in Shelves.Shops["fiera"]){if(Sim.Toss.ContainsKey(id))continue;Assert.True(Sim.Food.Contains(id),id);Assert.True(Sim.Slots.Contains(id),id);var s=Rich(50);Assert.True(s.Execute("buy "+id),id);Assert.True(s.Execute("eat "+id),id);Assert.AreEqual(0,s.Held(id),id);}
  }
  [Test] public void FoodStaysInTheBagUntilEaten(){
   foreach(var id in Sim.Food){var s=Rich(500);Assert.False(s.Execute("eat "+id),id);for(int i=0;i<5;i++)Assert.True(s.Execute("buy "+id),id);Assert.False(s.Execute("buy "+id),id);Assert.AreEqual(5,s.Held(id));Assert.True(s.Belt.Contains(id));Assert.True(s.Execute("eat "+id));Assert.AreEqual(4,s.Held(id));}

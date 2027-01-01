@@ -9,7 +9,7 @@ public partial class Town {
  readonly float[] fist={9,9};readonly int[] blow=new int[2];float raised;int combo,nextFist=1;float lastPunch=9,fistsUp=-1;bool guarding,landedHit;
  /// <summary>Quanto carica il colpo chi attacca: è il tempo per alzare la guardia.</summary>
  const float Charge=.33f,Wind=.05f;
- static readonly string[] insults={"Il dado era nella manica!","Mi hai preso per scemo?","Ridammi i soldi!","Adesso il trucco te lo faccio io!","Con me non funziona, baro!"},
+ static readonly string[] insults={"La pallina era nella manica!","Mi hai preso per scemo?","Ridammi i soldi!","Adesso il trucco te lo faccio io!","Con me non funziona, baro!"},
   beaten={"Va bene, va bene… hai vinto tu","Mamma che destro","Non è finita! Cioè, sì, è finita","Tieniti i soldi, tieniti tutto"},boast={"Così impari!","E salutami lo zio!","La prossima volta gioca pulito"};
  /// <summary>Qualcuno vuole fare a pugni nei paraggi.</summary>
  bool Fighting{get{foreach(var f in foes)if(!f.flee&&f.down<0)return true;return false;}}
@@ -36,7 +36,7 @@ public partial class Town {
   var me=player.transform.position;bool reachable=!player.Down&&!driving&&nap<0;
   for(int i=foes.Count-1;i>=0;i--){
    var f=foes[i];f.age+=dt;var t=f.body.transform;var to=me-t.position;to.y=0;float far=to.magnitude;var dir=far>.01f?to/far:t.forward;var go=Vector3.zero;f.shove=Vector3.Lerp(f.shove,Vector3.zero,1-Mathf.Exp(-7*dt));f.daze=Mathf.MoveTowards(f.daze,0,dt);
-   if(far>60){Release(f);continue;}
+   if(far>60||!f.law&&!bout&&Sheltered(me)&&far>2.5f){Release(f);continue;}
    if(f.down>=0){f.down+=dt;f.body.speed=0;if(f.down>3.4f){f.down=-1;f.flee=true;f.age=0;f.body.pose=Motion.Pose.Stand;crowd.Say(t,beaten[dice.Next(beaten.Length)]);}if(f.legs.enabled)f.legs.Move((f.shove+Vector3.down*4)*dt);continue;}
    if(f.flee){f.body.pose=Motion.Pose.Stand;f.body.move.flinch=0;if(f.age>.8f)go=-dir*3.3f;if(f.age>7||far>20){Release(f);continue;}}
    else{

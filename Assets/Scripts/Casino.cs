@@ -15,16 +15,16 @@ public partial class Town {
  void Play(string kind,Transform at){
   if(!at)return;Stand();game=kind;place=at;turnOf=0;gameAge=0;result=null;glance=Vector2.zero;bets.Clear();piles.Clear();mineCards.Clear();dealerCards.Clear();hand=null;deal=null;handAge=9;gesture="";
   felt?.Clear();felt=new Felt(city,at){handed=(p,t)=>{dealAt=p;dealTime=t+.12f;dealAge=0;}};reels=at.GetComponent<Reels>();wheel=at.GetComponent<RouletteWheel>();floor.Dealers.TryGetValue(at,out dealer);
-  bool free=kind=="roulette"||kind=="baccarat";player.busy=true;player.gazing=!free;player.Teleport(W(Chair)+Vector3.up*.05f,at.eulerAngles.y+(kind=="deal"?180:0));
+  bool free=kind=="roulette"||kind=="baccarat"||kind=="deal"&&dealKind=="roulette";player.busy=true;player.gazing=!free;player.Teleport(W(Chair)+Vector3.up*.05f,at.eulerAngles.y+(kind=="deal"?180:0));
   if(!pawsRoot){pawsRoot=new GameObject("Mani al tavolo").transform;paws=new HandPair(pawsRoot,city);}paws.Tint(look);pawsRoot.SetParent(at,false);pawsRoot.localPosition=Vector3.zero;pawsRoot.localRotation=Quaternion.Euler(0,kind=="deal"?180:0,0);
-  bet=Mathf.Max(1,Mathf.Min(bet,sim.Cash));if(kind=="blackjack"||kind=="baccarat")Speak(new[]{"Prego, si accomodi. Quanto puntiamo?","Il tavolo è suo. Faccia il suo gioco."}[luck.Next(2)]);else if(kind=="roulette")Speak("Fate il vostro gioco");
-  if(kind=="blackjack")Pile();
+  bet=Mathf.Max(1,Mathf.Min(bet,sim.Cash));if(duello){}else if(kind=="blackjack"||kind=="baccarat")Speak(new[]{"Prego, si accomodi. Quanto puntiamo?","Il tavolo è suo. Faccia il suo gioco."}[luck.Next(2)]);else if(kind=="roulette")Speak("Fate il vostro gioco");
+  if(kind=="blackjack"&&!duello)Pile();
  }
  Vector3 Chair=>game=="slot"?new Vector3(0,0,-.95f):game=="roulette"?new Vector3(.5f,0,-1.05f):game=="deal"?Floor.Dealer(dealKind)+Vector3.forward*.1f:new Vector3(0,0,-1.42f);
  bool LeaveTable(){
-  if(turnOf!=0&&turnOf!=9&&!(game=="deal"&&turnOf==2&&!acting&&!felt.Busy)){Tell("Prima si finisce la mano");return false;}
-  felt?.Clear();felt=null;if(dealer){dealer.move.hold[0]=dealer.move.hold[1]=0;}dealer=null;paws?.Show(false);if(ghost)Destroy(ghost.gameObject);ghost=null;
-  var out1=game=="deal"?Chair+Vector3.forward*.25f:game=="slot"?new Vector3(0,0,-1.1f):Chair+Vector3.back*.55f;var p=W(out1)+Vector3.up*.05f;float yaw=player.transform.eulerAngles.y;bool boss=game=="deal";game=null;if(boss){Dealing=null;floor.Refresh();}
+  if(turnOf!=0&&turnOf!=9&&!(game=="deal"&&turnOf==2&&!felt.Busy)&&!(duello&&!felt.Busy&&sleeve<0)){Tell("Prima si finisce la mano");return false;}
+  felt?.Clear();felt=null;if(dealer){dealer.move.hold[0]=dealer.move.hold[1]=0;}dealer=null;paws?.Show(false);if(ghost)Destroy(ghost.gameObject);ghost=null;hover=null;
+  var out1=game=="deal"?Chair+Vector3.forward*.25f:game=="slot"?new Vector3(0,0,-1.1f):Chair+Vector3.back*.55f;var p=W(out1)+Vector3.up*.05f;float yaw=player.transform.eulerAngles.y;bool boss=game=="deal";Forfeit();game=null;if(boss){Dealing=null;floor.Refresh();}
   player.busy=player.gazing=false;player.Teleport(p,yaw);player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);return true;
  }
  void Speak(string s){dealerSays=s;sayAge=0;Sound.Mumble(s,dealer?dealer.look.Voice:1,.5f);}
@@ -45,7 +45,7 @@ public partial class Town {
   switch(game){case "slot":SlotTick(input);break;case "blackjack":BlackjackTick(input);break;case "roulette":RouletteTick(input);break;case "baccarat":BaccaratTick(input);break;case "deal":HouseTick(input,dt);break;}
   if(game==null)return;
   // il croupier porta la mano dal sabot fino al punto dove arriva la carta
-  if(dealer){float u=dealAge/dealTime;var m=dealer.move;m.hold[1]=u<1.15f?1:0;if(u<1.15f)m.grab[1]=dealer.transform.InverseTransformPoint(W(Vector3.Lerp(ShoeAt,dealAt,Mathf.SmoothStep(0,1,u*1.3f)))+Vector3.up*.05f);m.hold[0]=1;m.grab[0]=dealer.transform.InverseTransformPoint(W(Floor.Dealer(game)+new Vector3(.24f,.98f,-.42f)));}
+  if(dealer){float u=dealAge/dealTime;var m=dealer.move;m.hold[1]=u<1.15f?1:0;if(u<1.15f)m.grab[1]=dealer.transform.InverseTransformPoint(W(Vector3.Lerp(ShoeAt,dealAt,Mathf.SmoothStep(0,1,u*1.3f)))+Vector3.up*.05f);if(!(duello&&sleeve>=0&&sleeve<=1.7f)){m.hold[0]=1;m.grab[0]=dealer.transform.InverseTransformPoint(W(Floor.Dealer(game)+new Vector3(.24f,.98f,-.42f)));}}
   Paws(dt);
  }
  /// <summary>Le proprie mani sul bordo del tavolo: toccano per chiedere carta, passano di taglio per stare, tirano la leva.</summary>
@@ -84,21 +84,21 @@ public partial class Town {
  static Vector3 DealerSpot(int i)=>new Vector3(-.09f+i*.172f,.9345f+i*.0012f,-.13f);
  void BlackjackTick(Controls input){
   switch(turnOf){
-   case 0:Raise(input);if((input.use||input.press)&&!felt.Busy&&Stake(bet)){
+   case 0:if(!duello)Raise(input);if((input.use||input.press)&&!felt.Busy&&(duello||Stake(bet))){sleeve=-1;result=null;
      Gesture("push");shoe??=new Shoe(luck);hand=new Blackjack(shoe);turnOf=1;Speak("Carte!");
      for(int i=0;i<2;i++){mineCards.Add(felt.Card(hand.Player[i],ShoeAt,MySpot(i),0,true,.25f+i*1.1f,1.36f));dealerCards.Add(felt.Card(hand.Dealer[i],ShoeAt,DealerSpot(i),0,i==0,.8f+i*1.1f,1.36f));}}
     break;
    case 1:if(felt.Busy)break;if(hand.Done){Turnover();break;}turnOf=2;Speak(Blackjack.Total(hand.Player)+". Carta o sta?");break;
    case 2:
     if(felt.Busy)break;
-    if(input.use||input.press)Hit(false);else if(input.fire&&hand.Player.Count==2&&sim.Cash>=bet&&Send("bet "+bet)){felt.Stack(bet,BetSpot+new Vector3(.1f,.06f,-.3f),BetSpot+new Vector3(.1f,0,0),0);Hit(true);}
+    if(input.use||input.press)Hit(false);else if(input.fire&&!duello&&hand.Player.Count==2&&sim.Cash>=bet&&Send("bet "+bet)){felt.Stack(bet,BetSpot+new Vector3(.1f,.06f,-.3f),BetSpot+new Vector3(.1f,0,0),0);Hit(true);}
     else if(input.jump||input.lift){Gesture("wave");hand.Stand();Speak("Il signore sta");Turnover();}
     break;
-   case 3:if(felt.Busy)break;{int d=Blackjack.Total(hand.Dealer),p=Blackjack.Total(hand.Player),back=bet*hand.HalfReturn()/2,put=bet*(hand.Doubled?2:1);
+   case 3:if(felt.Busy)break;if(duello){if(Sleeve(input)||turnOf==9||felt.Busy)break;DuelScore();break;}{int d=Blackjack.Total(hand.Dealer),p=Blackjack.Total(hand.Player),back=bet*hand.HalfReturn()/2,put=bet*(hand.Doubled?2:1);
      bool win=back>put;Speak(p>21?"Sballato, mi dispiace":d>21?"Sballo io. Pagate il signore":back==put?"Pari. La puntata resta sua":win?(hand.HalfReturn()==5?"Blackjack! Tre a due":"Vince lei, "+p):d+". Vince il banco");
      Outcome(win?"+"+Ui.Money(back-put):back==put?"Pari":"−"+Ui.Money(put),win);if(win)felt.Stack(back-put,Rack,BetSpot+new Vector3(-.1f,0,0),.2f);else if(back<put)felt.Move(stakePile,Rack+Vector3.up*.02f,.4f,.5f,"striscio",()=>{if(stakePile){felt.Remove(stakePile);stakePile=null;}});Pay(back,win);turnOf=9;gameAge=1;}break;
-   case 9:if(felt.Busy)break;if(gameAge>3.4f||gameAge>1.7f&&(input.use||input.press)){foreach(var c in mineCards.Concat(dealerCards))felt.Move(c,Discard,0,.35f,null);mineCards.Clear();dealerCards.Clear();turnOf=8;Sound.Play("carta",.6f);}break;
-   case 8:if(felt.Busy)break;felt.Clear();stakePile=null;hand=null;turnOf=0;bet=Mathf.Max(1,Mathf.Min(bet,sim.Cash));if(sim.Cash<=0){Speak("Torni quando ha di che giocare");turnOf=0;LeaveTable();break;}Pile();Speak("Un'altra?");break;
+   case 9:if(felt.Busy)break;if(gameAge>1.7f&&DuelOver())break;if(gameAge>3.4f||gameAge>1.7f&&(input.use||input.press)){foreach(var c in mineCards.Concat(dealerCards))felt.Move(c,Discard,0,.35f,null);mineCards.Clear();dealerCards.Clear();turnOf=8;Sound.Play("carta",.6f);}break;
+   case 8:if(felt.Busy)break;felt.Clear();stakePile=null;hand=null;turnOf=0;if(duello)break;bet=Mathf.Max(1,Mathf.Min(bet,sim.Cash));if(sim.Cash<=0){Speak("Torni quando ha di che giocare");turnOf=0;LeaveTable();break;}Pile();Speak("Un'altra?");break;
   }
  }
  void Hit(bool twice){Gesture("tap");if(twice)hand.Double();else hand.Hit();int n=hand.Player.Count-1;mineCards.Add(felt.Card(hand.Player[n],ShoeAt,MySpot(n),twice?90:0,true,.18f,1.36f));Speak(twice?"Raddoppia. Una sola carta":"Carta");if(hand.Done)Turnover();else turnOf=1;}
@@ -155,22 +155,19 @@ public partial class Town {
  static Vector3 OwnCard(int i)=>new Vector3(.12f-i*.13f,.9345f,-.02f);
  void Lay(){
   felt.Clear();mineCards.Clear();turnOf=2;string k=dealKind;
-  for(int i=0;i<3;i++){Vector3 at=k=="roulette"?Middle("n"+(1+luck.Next(36)))+new Vector3(.02f*i,.0f,.02f):k=="dice"?new Vector3(-1.1f+i*1.05f,.916f,-.28f):GuestSpot(k,i);felt.Stack(stakes[i],at+new Vector3(0,.15f,-.35f),at,.1f*i);}
-  if(k=="blackjack"){float w=.35f;for(int r=0;r<2;r++){for(int g=0;g<3;g++){felt.Card(hands[g][r],ShoeAt,GuestCard(g,r),GuestYaw(GuestSpot(k,g)),true,w);w+=.17f;}mineCards.Add(felt.Card(own[r],ShoeAt,OwnCard(r),180,true,w));w+=.17f;}for(int g=0;g<3;g++)for(int i=2;i<hands[g].Count;i++){felt.Card(hands[g][i],ShoeAt,GuestCard(g,i),GuestYaw(GuestSpot(k,g)),true,w);w+=.25f;}}
+  for(int i=0;i<3;i++){Vector3 at=k=="dice"?new Vector3(-1.1f+i*1.05f,.916f,-.28f):GuestSpot(k,i);felt.Stack(stakes[i],at+new Vector3(0,.15f,-.35f),at,.1f*i);}
   if(k=="poker")for(int r=0;r<2;r++)for(int g=0;g<3;g++)felt.Card(luck.Next(52),new Vector3(0,.95f,.6f),GuestSpot(k,g)+new Vector3(-.2f+r*.06f,.0005f*r,.16f),0,false,.2f+(r*3+g)*.16f);
  }
  void OwnHit(int card,int i)=>mineCards.Add(felt.Card(card,ShoeAt,OwnCard(i),180,true,0));
  void HouseTick(Controls input,float dt){
-  DealTick(dt);if(turnOf==9){if(!felt.Busy&&gameAge>1.4f&&(input.use||input.press)){if(sim.Cash>5)NewDeal();else LeaveTable();}return;}
+  if(Classic){ServeTick(input,dt);return;}grade+=dt;if(covered>0)covered-=dt;DealTick(dt);if(turnOf==9){if(!felt.Busy&&gameAge>1.4f&&(input.use||input.press)){if(sim.Cash>5)NewDeal();else LeaveTable();}return;}
   if(felt.Busy||dealt!=null)return;
-  if(dealKind=="blackjack"){if((input.use||input.press)&&Blackjack.Total(own)<21){own.Add(shoe.Draw());OwnHit(own[own.Count-1],own.Count-1);Gesture("push");if(Blackjack.Total(own)>21)EndBlackjack();}else if(input.jump||input.lift)EndBlackjack();}
-  else if(input.use||input.press)Hand7();
+  if(input.use||input.press)Hand7();
  }
  /// <summary>Fa succedere sul tavolo l'esito già deciso, poi chiude la mano.</summary>
  void Unfold(bool win,System.Action end){
   turnOf=3;Gesture("push");
   switch(dealKind){
-   case "roulette":{int n=win?0:1+luck.Next(36);Say2("Rien ne va plus!");wheel.Spin(n,()=>end());return;}
    case "dice":{var seven=new[]{(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)};var other=new[]{(4,6),(5,5),(6,2),(4,4),(3,1),(6,5)};var (a,b)=(win?seven:other)[luck.Next(6)];var from=new Vector3(.9f,1.2f,.5f);felt.Die(from,new Vector3(-.55f,.957f,.08f),a,luck.Next(360),0);felt.Die(from+new Vector3(.1f,0,.05f),new Vector3(-.32f,.957f,-.07f),b,luck.Next(360),.06f);break;}
    case "poker":{ // cinque carte in tavola e le proprie due: il punto si vede davvero
      int s=luck.Next(4);int[] board=win?new[]{s*13+1,s*13+6,(s+1)%4*13+10,s*13+9,(s+2)%4*13+3}:new[]{12,25,4,(s+1)%4*13+8,17},mine2=win?new[]{s*13+12,s*13+3}:new[]{38,3},his={30+0,43};if(!win)his=new[]{38+0,43};
@@ -191,21 +188,21 @@ public partial class Town {
    float a=Mathf.Clamp01(sayAge*7)*Mathf.Clamp01((2.6f-sayAge)*4);var at=dealer?dealer.transform.position+Vector3.up*1.98f:W(new Vector3(0,1.7f,.6f));var q=player.eye.WorldToScreenPoint(at);float w=Ui.Measure(dealerSays,20,true)+34,x=Mathf.Clamp(q.x/Ui.Scale-w/2,20,Ui.W-w-20),y=Mathf.Clamp(Ui.H-q.y/Ui.Scale,70,Ui.H*.4f);Ui.Panel(x,y,w,38,Ui.A(Ui.Ivory,a),12);Ui.Diamond(x+w/2,y+38,6,Ui.A(Ui.Ivory,a));Ui.Text(x,y+4,dealerSays,20,Ui.A(Ui.Night,a),true,TextAnchor.MiddleCenter,w,false);}
   if(result!=null&&(turnOf==9||game=="slot"&&turnOf==0)){float k=Mathf.Clamp01((gameAge-1)*4);if(game=="slot")k=1;var c=resultGood?Ui.Mint:Ui.Ivory;Ui.Veil(Ui.W/2-360,Ui.H*.56f-70,720,210,.6f*k);Ui.Text(Ui.W/2-500,Ui.H*.56f+14*(1-k),result,resultGood?58:40,Ui.A(c,k),true,TextAnchor.MiddleCenter,1000);}
   if(game=="deal"){HouseHud();return;}
-  if(turnOf==0&&game!="roulette"&&game!="baccarat"||game=="slot")Tag(game=="slot"?new Vector3(0,1.1f,-.32f):BetSpot+new Vector3(0,.0f,-.1f),Ui.Money(bet),Ui.Gold,game=="slot"?26:22);
+  DuelHud();if(turnOf==0&&!duello&&game!="roulette"&&game!="baccarat"||game=="slot")Tag(game=="slot"?new Vector3(0,1.1f,-.32f):BetSpot+new Vector3(0,.0f,-.1f),Ui.Money(bet),Ui.Gold,game=="slot"?26:22);
   if(game=="blackjack"&&hand!=null){if(!felt.Busy||turnOf>2)Tag(new Vector3(-.25f,.95f,-.575f),Blackjack.Total(hand.Player).ToString(),Ui.Ivory);bool open=turnOf>=3&&!felt.Busy;if(open||turnOf==2)Tag(new Vector3(-.28f,.95f,-.13f),open?Blackjack.Total(hand.Dealer).ToString():Blackjack.Total(new List<int>{hand.Dealer[0]}).ToString(),Ui.Soft);}
   if(game=="baccarat"&&deal!=null&&!felt.Busy){Tag(new Vector3(-.46f,.95f,-.06f),Baccarat.Total(deal.Punto).ToString(),Ui.Ivory);Tag(new Vector3(.4f,.95f,-.06f),Baccarat.Total(deal.Banco).ToString(),Ui.Ivory);}
-  if(game=="roulette"){for(int i=0;i<history.Count;i++){float x=Ui.W-70,y=150+i*44;int n=history[i];Ui.Panel(x,y,36,36,Ui.A(n==0?(Color)new Color32(28,120,72,255):Games.Red(n)?(Color)new Color32(190,34,38,255):(Color)new Color32(26,24,30,255),1-i*.09f),18);Ui.Text(x,y+5,n.ToString(),17,Ui.A(Color.white,1-i*.09f),true,TextAnchor.MiddleCenter,36,false);}if(turnOf==0&&hover!=null)Tag(ghost.localPosition+Vector3.up*.09f,Name(hover)+(bets.TryGetValue(hover,out int had)?"  "+Ui.Money(had):""),Ui.Gold,18);}
+  if(game=="roulette"){for(int i=0;i<history.Count;i++){float x=Ui.W-70,y=150+i*44;int n=history[i];Ui.Panel(x,y,36,36,Ui.A(n==0?(Color)new Color32(28,120,72,255):Games.Red(n)?(Color)new Color32(190,34,38,255):(Color)new Color32(26,24,30,255),1-i*.09f),18);Ui.Text(x,y+5,n.ToString(),17,Ui.A(Color.white,1-i*.09f),true,TextAnchor.MiddleCenter,36,false);}if(turnOf==0&&hover!=null&&ghost)Tag(ghost.localPosition+Vector3.up*.09f,Name(hover)+(bets.TryGetValue(hover,out int had)?"  "+Ui.Money(had):""),Ui.Gold,18);}
   switch(game){
    case "slot":if(turnOf==0)Hints(("A D","Puntata"),("E","Tira la leva"),("Esc","Lascia"));break;
-   case "blackjack":if(turnOf==0)Hints(("A D","Puntata"),("E","Gioca"),("Esc","Alzati"));else if(turnOf==2&&!felt.Busy){if(hand.Player.Count==2&&sim.Cash>=bet)Hints(("E","Carta"),("Spazio","Sto"),("F","Raddoppio"));else Hints(("E","Carta"),("Spazio","Sto"));}break;
+   case "blackjack":if(turnOf==0&&duello)Hints(("E","Carte"),("Esc","Arrenditi"));else if(turnOf==0)Hints(("A D","Puntata"),("E","Gioca"),("Esc","Alzati"));else if(turnOf==2&&!felt.Busy){if(!duello&&hand.Player.Count==2&&sim.Cash>=bet)Hints(("E","Carta"),("Spazio","Sto"),("F","Raddoppio"));else Hints(("E","Carta"),("Spazio","Sto"));}break;
    default:if(turnOf==0){string total="In gioco "+Ui.Money(Total);if(bets.Count>0){Ui.Text(Ui.W/2-300,Ui.H-96,total,20,Ui.Gold,true,TextAnchor.MiddleCenter,600);Hints(("SX","Punta "+Ui.Money(bet)),("A D","Taglio"),("DX","Ritira"),("E",game=="roulette"?"Via alla pallina":"Carte"));}else if(game=="roulette"&&lastBets.Count>0)Hints(("SX","Punta "+Ui.Money(bet)),("A D","Taglio"),("Q","Ripeti"),("Esc","Alzati"));else Hints(("SX","Punta "+Ui.Money(bet)),("A D","Taglio"),("Esc","Alzati"));}break;
   }
  }
  void HouseHud(){
-  if(dealKind=="blackjack"){for(int g=0;g<3;g++){int t=Blackjack.Total(hands[g]);if(!felt.Busy)Tag(GuestSpot("blackjack",g)+new Vector3(0,.12f,-.04f),t>21?"sballa":t.ToString(),t>21?Ui.Mint:Ui.Ivory,20);}int m=Blackjack.Total(own);if(!felt.Busy)Tag(new Vector3(.27f,.95f,-.02f),m.ToString(),m>21?Ui.Loss:Ui.Gold,24);}
+  if(Classic){ServeHud();return;}
   if(dealt==null&&!swapped&&turnOf==2){ // la mano svelta: una lama sottile, verde riesce, rosso si vede
-   const float bw=460;float bx=(Ui.W-bw)/2,by=Ui.H-112,green=sim.Sleight;Ui.Veil(bx-120,by-60,bw+240,170,.5f);Ui.Panel(bx,by,bw,8,new Color(1,1,1,.16f),4);Ui.Panel(bx,by,bw*.12f,8,Ui.Loss,4);Ui.Panel(bx+bw*.88f,by,bw*.12f,8,Ui.Loss,4);Ui.Panel(bx+bw*(.5f-green),by,bw*green*2,8,Ui.Mint,4);Ui.Panel(bx+bw*cursor-2,by-9,4,26,Ui.Ivory,2);}
-  if(turnOf==9)Hints(("E","Altra mano"),("Esc","Lascia il tavolo"));else if(turnOf==2&&!felt.Busy){string pot="Nel piatto "+Ui.Money(stakes.Sum());Ui.Text(Ui.W/2-300,Ui.H-150,pot,17,Ui.Gold,true,TextAnchor.MiddleCenter,600);if(dealKind=="blackjack")Hints(("E","Carta"),("Spazio","Il banco sta"),("Q","Cambia l'ultima carta"));else Hints(("E",dealKind=="dice"?"Lancia i dadi":dealKind=="roulette"?"Lancia la pallina":"Gira le carte"),("Q","Accompagna la mano"));}
+   Blade();}
+  if(turnOf==9)Hints(("E","Altra mano"),("Esc","Lascia il tavolo"));else if(turnOf==2&&!felt.Busy){string pot="Nel piatto "+Ui.Money(stakes.Sum());Ui.Text(Ui.W/2-300,Ui.H-150,pot,17,Ui.Gold,true,TextAnchor.MiddleCenter,600);Hints(("E",dealKind=="dice"?"Lancia i dadi":"Gira le carte"),("Q","Accompagna la mano"));}
  }
 }
 }

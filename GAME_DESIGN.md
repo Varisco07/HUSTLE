@@ -22,8 +22,41 @@ Tavolino, lavanderia (solo slot), officina (blackjack), pizzeria (baccarat), pal
 ## 0.19
 Lo zio Ottavio è nascosto in piena vista: guida il furgone dei gelati. Otto biglietti portano a lui e al registro dei debiti. Alla fine si sceglie che banco essere: il nuovo Barone, il falò dei debiti, la sedia per lo zio (solo col registro). Ogni scelta fa voler bene o temere, e la città si comporta di conseguenza.
 
+## 0.26
+Niente oggetti a riempire. Ai bordi ogni cosa sta in una zona che si spiega da sola; tra una zona e l'altra c'e' solo verde.
+
+## 0.25
+Il gioco è il banco: tre bicchieri, tavoli, locali. La produzione è stata provata e tolta. Si cresce imparando trucchi, non salendo di livello. La gente cerca voi per giocare; il Barone vi cerca per fermarvi, e alla fine lo si batte al suo tavolo.
+
+## 0.24
+I bicchieri fanno conoscere, il laboratorio fa crescere, i locali fanno comandare. Chi gioca con voi vi lascia il numero, poi vi cerca: la gente cerca voi. I soldi restano dove sono stati vinti finché qualcuno li porta via. Si impara facendo, con una freccia e una riga.
+
 ## 0.23
 Ognuno ha i propri soldi e i propri oggetti; un conto comune paga l'impresa. Ogni locale si compra una volta sola, retro compreso, ma va riempito e servito: slot, tavoli e commessi sono a parte. Le slot si svuotano a mano ogni quattro ore finché non c'è un manager. Una serratura perfetta vale un colpo perfetto. Se una cosa si può toccare, deve funzionare davvero.
 
 ## 0.22
 Il banco non si compra e non sta fermo: si va sempre in giro dalla gente. La città premia chi esplora con luoghi unici, mai ripetuti.
+
+## Prima ora (0.31)
+Le persone si incontrano di persona, non solo in chat. Rosa nella grotta, Gino nel vicolo (due volte: i bicchieri, poi il trucco), la telefonata muta dopo il riscatto del telefono, Rosa la mattina dopo la prima notte, l'inaugurazione della lavanderia con brindisi. Dialoghi in Dialoghi.cs: battute corte, una scelta per scena, nessuna conseguenza punitiva, Esc salta. Ogni scena una volta sola per partita e per persona. Quattro capitoli col cartello: Dal fondo, Il banco, Oltre la baia, In cima al viale.
+
+## Festa alla Rotonda (0.31)
+Giorno 3 e poi ogni quattro giorni, dalle 18 a mezzanotte, a Riva d'Oro. Banda, coppie, luminarie, fuochi alle 23. Ballare nove secondi abbassa il sospetto, una volta a festa. Tombola: cartella $3 per (1 + 3 per ogni locale), stessa estrazione per tutti i giocatori, quattro vicini di tavolo. I numeri si coprono a mano e il premio va gridato: i vicini ci mettono due estrazioni.
+
+## Il quartiere cambia (0.31)
+Davanti a ogni locale non vostro: cartello del Barone e un suo uomo. Comprato il locale spariscono, e sui tre lampioni vicini salgono gli stendardi coi tre bicchieri. Dal secondo locale un filo di luci in piu' sul vicolo per ogni acquisto. I passanti salutano secondo quanti locali avete, fino alla sconfitta del Barone.
+
+## Serata piena (0.35)
+Una al giorno, dalle 17 alle 23, in un locale con almeno due macchine: si apre dal carrello nel retro e dura 150 secondi. Quattro richieste: da bere, fiches, slot inceppata (tre colpi), ubriaco (tre spinte o un lancio). Ogni richiesta ha un tempo; la serie moltiplica le mance fino al doppio, una persa la azzera. Piu' amici, piu' richieste. Stelle a 45, 70 e 90 per cento di serviti. Mance sul conto comune: un extra, non la fonte di guadagno (al massimo circa il 14 per cento del prezzo in lavanderia, 3 al Palace). Facoltativa e in prova: se annoia si toglie. Regole in Serata.cs, sala in Pienone.cs.
+
+## Lanci, bucce e voce (0.35)
+Pomodori e torte si comprano e si tirano col clic; la banana lascia la buccia. Chi tira decide se ha colpito gente di citta', chi riceve decide per se'. Utili: accecano gli agenti, stordiscono chi fa a pugni, distraggono il cliente di un amico, scacciano gli uomini del Barone. Voce di prossimita' (Voce.cs, ADPCM 12 kHz) col tasto B, udibile entro 26 metri; chi urla porta pubblico ai tre bicchieri e fa rumore durante un colpo. Nessuna registrazione viene salvata.
+
+## Premi del mattino (0.35)
+Al risveglio fino a quattro premi scherzosi sulla giornata di ognuno, e quanto manca al prossimo locale.
+
+## Chiarezza (0.36)
+Regola: niente nel gioco deve richiedere una spiegazione fuori dal gioco. Ogni novita' ha tre cose: una lezione con la freccia la prima volta (Lezioni.cs), una voce in Pausa, Come si gioca (Guida.cs), e orari e condizioni scritti dove si usa. La prima serata piena apre una finestra e una prova guidata in quattro passi col tempo fermo. Le regole dei giochi stanno accanto al tavolo le prime tre volte.
+
+## Giardinetti e collina (0.37)
+Dietro le case niente campi ne' capannoni: giardinetti di cinque tipi (griglia, sole, fuoco, gazebo, amaca), in plan.py YARDS e garden. Ogni pezzo si usa: brace, fuoco, nano, sedute. La collina si sale dalla strada bianca, veloce come l'asfalto, o dalla scaletta di tronchi. Lo skateboard prende velocita' in discesa fino a 72 km/h e la perde in salita e per attrito.

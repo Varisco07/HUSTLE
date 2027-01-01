@@ -95,12 +95,14 @@ def carve(M, solid, holes, paint):
         bpy.data.objects.remove(o)
 
 
-def cabin(M, W, belt, roof, za, zb, doors, lo=.22):
+def cabin(M, W, belt, roof, za, zb, doors, lo=.22, hang=None):
     """Interno vero, dal pavimento in su: moquette, sedili in pelle, plancia con strumenti, leva, pannelli porta, volante a sinistra."""
     zd = za - (.98 if za - zb > 1.2 else .49)
     zw = min(zd + .48, za - .15)
     zs, yf, X = zw - .42, lo + .05, W * .42
     M.box((0, yf, (za + zb) / 2), (2 * (W - .14), .03, za - zb - .16), 'FabricDark')
+    if hang:   # sulle scoperte si vede fino in fondo: il pavimento arriva sotto le portiere
+        M.box((0, yf - .012, (za + zb) / 2), (2 * (W - .075), .02, za - zb - .14), 'Interior')
     for s in (-1, 1):
         x = s * X
         # sedile: seduta, fianchetti, schienale imbottito, poggiatesta sulle sue aste
@@ -137,7 +139,9 @@ def cabin(M, W, belt, roof, za, zb, doors, lo=.22):
     for a in (0, 2.2, 4.08):
         M.cyl(c, (c[0] + .165 * m.cos(a), c[1] + .155 * m.sin(a), c[2] + .048 * m.sin(a)), .013, 'Chrome', n=7)
     M.ball(c, (.05, .045, .03), 'Black', 16, 10)
-    M.cyl((0, roof - .05, za - .5), (0, roof - .11, za - .5), .01, 'Black', n=7); M.box((0, roof - .13, za - .5), (.2, .06, .022), 'Black', .012); M.box((0, roof - .13, za - .513), (.18, .046, .004), 'Chrome')
+    # lo specchietto pende dal tetto; sulle scoperte (hang) dalla cornice del parabrezza, mai a mezz'aria
+    y_, z_ = hang or (roof - .05, za - .5)
+    M.cyl((0, y_ + .01, z_ + (.02 if hang else 0)), (0, y_ - .06, z_ - (.05 if hang else 0)), .01, 'Black', n=7); z_ -= .05 if hang else 0; M.box((0, y_ - .08, z_), (.2, .06, .022), 'Black', .012); M.box((0, y_ - .08, z_ - .013), (.18, .046, .004), 'Chrome')
 
 
 def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', bumper='Black', doors=2, tail=None, extra=None, snout='scudo', eye=.125, collar='Chrome', two=None, open_=False, soft_=.4):
@@ -239,8 +243,10 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
         M.tube(fr, .026, 'Chrome', 8); M.soft((0, belt + .05, zed(0, False) + .16), (W * 1.7, .2, .34), 'Leather', .6, 30, 14); M.soft((0, belt + .13, zed(0, False) + .13), (W * 1.5, .1, .2), 'FabricCream', .6, 30, 12)
     a_, b_ = zed(0, True) - .09, zed(0, False) + .1
     tub = Mesh('vasca'); tub.prism(rounded(-(W - .11), b_, W - .11, a_, .12, 4), lo + .035, belt + .3, 'Interior'); carve(M, shell_, [(tub, 'm')], paint)
-    cabin(M, W, belt, roof, zed(0, True), zed(0, False), doors, lo)
+    cabin(M, W, belt, roof, zed(0, True), zed(0, False), doors, lo, (y0 + H * .98, zed(.98, True)) if open_ else None)
     for q in (-1, 1):
+        if open_:   # appoggiati fuori, sul vetro
+            M.cyl((q * .3 - .16, y0 + H * .1, zed(.1, True) + .035), (q * .3 + .2, y0 + H * .2, zed(.2, True) + .03), .01, 'Black', n=6); continue
         M.cyl((q * .08, belt + .03, zed(.1, True) + .03), (q * .08 + .4, y0 + H * .24, zed(.24, True) + .025), .012, 'Black', n=6)
     # ruote: passaruota profondo dentro un parafango a goccia, gonfio come una guancia
     flare = trim if trim != 'Black' else paint
@@ -898,11 +904,17 @@ def TreeC():
 def pine(name, h, seed):
     M = Mesh(name)
     r = random.Random(seed)
+    # gli alberi grandi mostrano il tronco e ci si passa sotto: i primi rami stanno sopra la testa
+    low = 2.25 if h >= 7 else h * .14
     M.cyl((0, 0, 0), (0, h * .9, 0), .2, 'Bark', .05, 8)
+    if h >= 7:
+        M.lathe((0, -.05, 0), [(.42, 0), (.28, .16), (.21, .5), (.2, .8)], 'Bark', 10)
+        for k in range(4):
+            a = k * 1.9; M.tube([(.17 * m.cos(a), 1.15 + .2 * k, .17 * m.sin(a)), (.5 * m.cos(a), 1.28 + .2 * k, .5 * m.sin(a))], .025, 'Bark', 5)
     n = 7
     for j in range(n):
         t = j / n
-        y = h * (.14 + .78 * t)
+        y = low + (h * .92 - low) * t
         rad = h * .24 * (1 - t) + .22
         k = 14
         ring = [(rad * (1 if i % 2 else .7) * r.uniform(.9, 1.1) * m.cos(i * TAU / k + j), y - (.3 if i % 2 else .1) * (1 - t * .5), rad * (1 if i % 2 else .7) * m.sin(i * TAU / k + j)) for i in range(k)]
@@ -914,12 +926,12 @@ def pine(name, h, seed):
 
 @prop
 def PineA():
-    return pine('PineA', 7, 2)
+    M = pine('PineA', 7, 2); M.solid((0, 1.1, 0), (.5, 2.2, .5)); return M
 
 
 @prop
 def PineB():
-    return pine('PineB', 10, 6)
+    M = pine('PineB', 10, 6); M.solid((0, 1.1, 0), (.55, 2.2, .55)); return M
 
 
 @prop
@@ -1145,44 +1157,6 @@ def cover(M, x, y, z, w, h, seed, yaw=0, tilt=0):
 
 
 @prop
-def Kiosk():
-    """Edicola: vetrina di riviste vere, quotidiani sul banco, tettuccio smaltato."""
-    M = Mesh('Kiosk')
-    M.prism(rounded(-1.5, -.9, 1.5, .9, .5, 5), 0, 1, 'FrameGreen')
-    M.prism(rounded(-1.55, -.95, 1.55, .95, .5, 5), 1, 1.08, 'WoodPale')
-    M.prism(rounded(-1.4, -.06, 1.4, .85, .3, 4), 1.05, 2.4, 'FrameGreen')
-    for s in (-1, 1):
-        M.box((s * 1.31, 1.74, -.14), (.09, 1.34, .2), 'FrameGreen', .02)
-    M.box((0, 1.74, -.07), (2.56, 1.3, .02), 'WoodDark')
-    n = 0
-    for j in range(3):
-        M.box((0, 1.13 + j * .42, -.15), (2.54, .025, .15), 'WoodPale', .006); M.box((0, 1.2 + j * .42, -.222), (2.54, .012, .012), 'Gold')
-        for i in range(9):
-            n += 1
-            cover(M, -1.12 + i * .28, 1.325 + j * .42, -.135, .24, .35, 40 + n, 0, 9)
-    M.box((0, 2.36, -.12), (2.5, .04, .08), 'Bulb', .012)
-    M.loft([[(p[0] * a, 2.4 + b, p[1] * a) for p in rounded(-1.8, -1.2, 1.8, 1.1, .6, 5)] for a, b in ((.95, 0), (1, .02), (1, .16), (.7, .5), (.3, .75), (.05, .8))], 'FrameGreen')
-    M.ball((0, 3.3, 0), .1, 'Gold')
-    M.text('EDICOLA', (0, 2.49, -1.21), .22, 'Gold', .04)
-    for i in range(5):
-        # pile di quotidiani: titolo, colonne e foto
-        x = -1.08 + i * .54
-        for k in range(6):
-            M.box((x + .004 * (k % 3), 1.09 + k * .013, -.55), (.4, .011, .29), 'White' if i % 3 else 'Pink')
-        y = 1.09 + 5 * .013 + .007
-        M.box((x, y, -.44), (.34, .002, .045), 'Black')
-        for k in range(3):
-            M.box((x - .12 + k * .12, y, -.62 + .03 * (k == 1)), (.1, .002, .12), 'StoneDark' if k != 1 else ['Red', 'Blue', 'Teal'][i % 3])
-        for k in range(3):
-            M.box((x, y, -.49 - k * .018), (.34, .002, .006), 'StoneDark')
-    for i in range(8):
-        cover(M, -1.05 + i * .3, .6, -.925, .25, .36, 90 + i)
-        M.box((-1.05 + i * .3, .415, -.94), (.27, .02, .06), 'Gold', .004)
-    M.solid((0, 1.3, 0), (3, 2.6, 1.8))
-    return M
-
-
-@prop
 def BusStop():
     """Pensilina con vetri veri, panchina, tabellone e palina. Si apre verso la strada (-z)."""
     M = Mesh('BusStop')
@@ -1384,25 +1358,6 @@ def Pole():
 
 
 @prop
-def GasStation():
-    M = Mesh('GasStation')
-    M.prism(rounded(-5.5, -3.2, 5.5, 3.2, 1.2, 6), 4, 4.5, 'White')
-    M.prism(rounded(-5.55, -3.25, 5.55, 3.25, 1.2, 6), 4.12, 4.34, 'Red')
-    M.text('STELLA', (0, 4.24, -3.3), .4, 'White', .06)
-    for x in (-3, 3):
-        M.lathe((x, 0, 0), [(.3, 0), (.26, .3), (.24, 3.5), (.5, 4)], 'White', 16)
-        M.prism(rounded(x - 1.4, -.55, x + 1.4, .55, .5, 6), 0, .16, 'Curb')
-        for q in (-.85, .85):
-            M.box((x + q, .95, 0), (.62, 1.6, .5), 'Red', .08)
-            M.box((x + q, 1.4, -.255), (.42, .3, .02), 'Screen', .01)
-            M.box((x + q, 1.88, 0), (.66, .28, .54), 'White', .08)
-            M.tube([(x + q + .32, 1.3, 0), (x + q + .45, .9, 0), (x + q + .42, .5, 0), (x + q + .34, .9, -.1)], .022, 'Rubber', 6)
-        M.solid((x, 1, 0), (2.6, 2, .8))
-        M.box((x, 3.97, 0), (1.6, .05, 1.6), 'Bulb', .02)
-    return M
-
-
-@prop
 def Billboard():
     M = Mesh('Billboard')
     for s in (-1, 1):
@@ -1452,44 +1407,6 @@ def Door():
 
 
 # ---------------------------------------------------------------- interni
-@prop
-def Washer():
-    """Lavatrice a gettoni con oblo' trasparente: dentro si vede girare il bucato."""
-    M = Mesh('Washer')
-    n = 32
-    # fronte forato attorno all'oblo'
-    M.box((0, .48, .1), (.74, .96, .52), 'White', .04)
-    ring_ = [(.24 * m.cos(i * TAU / n), .47 + .24 * m.sin(i * TAU / n)) for i in range(n)]
-    sq = [(max(-.37, min(.37, .62 * m.cos(i * TAU / n))), max(.0, min(.96, .47 + .62 * m.sin(i * TAU / n)))) for i in range(n)]
-    v = [(x, y, -.36) for x, y in ring_] + [(x, y, -.36) for x, y in sq] + [(x, y, -.16) for x, y in ring_] + [(x, y, -.16) for x, y in sq]
-    f = []
-    for i in range(n):
-        k = (i + 1) % n
-        f += [(i, k, n + k, n + i), (2 * n + i, 2 * n + k, k, i), (n + i, n + k, 3 * n + k, 3 * n + i)]
-    M.add(v, [q[::-1] for q in f], 'White', False, orient=False); M.add(v, f, 'White', False, orient=False)
-    M.cyl((0, .47, -.17), (0, .47, -.162), .25, 'Iron', n=28)
-    M.tube([(.25 * m.cos(a), .47 + .25 * m.sin(a), -.375) for a in np.linspace(0, TAU, 33)], .034, 'Chrome', 12)
-    M.cyl((0, .47, -.375), (0, .47, -.37), .23, 'Pane', n=30)
-    M.box((.27, .47, -.405), (.04, .13, .03), 'Chrome', .012)
-    M.box((0, 1.06, .16), (.74, .24, .36), 'Steel', .05)
-    M.box((-.16, 1.08, -.024), (.26, .1, .012), 'Screen'); M.cyl((.1, 1.08, -.03), (.1, 1.08, -.05), .035, 'Black', n=16)
-    for i in range(2):
-        M.cyl((.2 + i * .09, 1.08, -.02), (.2 + i * .09, 1.08, -.04), .024, 'Red' if i else 'Green', n=14)
-    M.box((.25, .85, -.37), (.15, .14, .03), 'Gold', .012); M.box((.25, .87, -.39), (.05, .012, .01), 'Black')
-    M.solid((0, .48, 0), (.74, 1.1, .74))
-    return M
-
-
-@prop
-def Drum():
-    """Bucato dentro l'oblo': perno al centro, gira attorno a z."""
-    M = Mesh('Drum')
-    for i, c in enumerate(['FabricRed', 'FabricCream', 'FabricBlue', 'White', 'FabricGreen', 'FabricRed', 'FabricBlue']):
-        a, q = i * 2.3, .05 + .02 * i
-        M.ball((q * m.cos(a), q * m.sin(a) - .02, .04 * m.sin(i * 1.7)), (.085, .06, .06), c, 14, 9, .22, i)
-    return M
-
-
 @prop
 def LaundryBench():
     M = Mesh('LaundryBench')
@@ -1551,40 +1468,6 @@ def Counter():
     for i in range(5):
         M.cyl((-1.0 + .02 * m.cos(i * 1.3), 1.08, .05 + .02 * m.sin(i * 1.3)), (-1.0 + .05 * m.cos(i * 1.3), 1.27, .05 + .05 * m.sin(i * 1.3)), .007, ['Red', 'Blue', 'Yellow'][i % 3], n=7)
     M.solid((0, .5, 0), (2.44, 1, .6))
-    return M
-
-
-@prop
-def Shelf():
-    """Gondola da negozio: fianchi curvi, ripiani con bordo, merci in file ordinate."""
-    M = Mesh('Shelf')
-    r = random.Random(4)
-    M.box((0, .92, 0), (1.96, 1.72, .05), 'Cream', .01); M.prism(rounded(-1.02, -.37, 1.02, .37, .06, 4), 0, .1, 'Black')
-    side = [(-.36, .06), (.36, .06), (.36, 1.2), (.3, 1.55), (.14, 1.84), (-.14, 1.84), (-.3, 1.55), (-.36, 1.2)]
-    for s in (-1, 1):
-        M.prism(side, s * 1.0 - .022, s * 1.0 + .022, 'WoodPale', 'x')
-    for k in range(4):
-        y, dp = .13 + k * .44, (.68, .68, .66, .52)[k]
-        M.box((0, y, 0), (1.95, .03, dp), 'WoodPale', .01)
-        for q in (-1, 1):
-            M.box((0, y + .012, q * dp / 2), (1.95, .05, .014), 'Cream'); goods(M, r, -.93, .93, y + .016, q * dp * .3, .2, .34 if k < 3 else .27, q)
-    M.solid((0, .9, 0), (2, 1.8, .7))
-    return M
-
-
-@prop
-def Fridge():
-    M = Mesh('Fridge')
-    M.box((0, 1, .02), (1.3, 2, .7), 'Red', .05, solid=True)
-    M.box((0, .98, -.33), (1.16, 1.6, .06), 'Black')
-    r = random.Random(8)
-    for k in range(4):
-        for i in range(9):
-            M.lathe((-.5 + i * .125, .28 + k * .38, -.37), [(.045, 0), (.045, .17), (.018, .24), (.018, .28)], ['Green', 'Orange', 'Yellow', 'Blue', 'Red'][(i // 3 + k) % 5], 8)
-        M.box((0, .27 + k * .38, -.37), (1.14, .02, .12), 'Chrome')
-    M.box((0, 1.88, -.34), (1.2, .18, .04), 'Bulb', .01)
-    for s in (-1, 1):
-        M.box((s * .6, 1, -.45), (.05, 1.7, .04), 'Chrome', .01)
     return M
 
 
@@ -1661,31 +1544,6 @@ def Showcase():
     return M
 
 
-@prop
-def SlotMachine():
-    M = Mesh('SlotMachine')
-    M.prism([(-.3, 0), (.3, 0), (.3, 1.75), (.1, 1.95), (-.12, 1.95), (-.2, 1.72), (-.14, 1.12), (-.34, .98), (-.34, .84), (-.28, .8)], -.36, .36, 'Red', 'x')
-    for s in (-1, 1):
-        M.prism([(-.31, 0), (.31, 0), (.31, 1.77), (.1, 1.98), (-.14, 1.98), (-.23, 1.72), (-.17, 1.12), (-.37, .98), (-.37, .82), (-.3, .78)], s * .36 - .025, s * .36 + .025, 'Gold', 'x')
-    M.box((0, 1.4, -.17), (.6, .44, .06), 'Black', .02, tilt=(-7, 0))
-    for y in (1.2, 1.6):
-        M.box((0, y, -.215 + (y - 1.4) * .12), (.62, .07, .09), 'Gold', .02, tilt=(-7, 0))
-    for x in (-.3, -.095, .095, .3):
-        M.box((x, 1.4, -.215), (.022, .4, .09), 'Gold', .006, tilt=(-7, 0))
-    M.box((0, 1.84, -.17), (.62, .2, .05), 'NeonGold', .02, tilt=(-10, 0))
-    M.text('JACKPOT', (0, 1.84, -.215), .13, 'Red', .02)
-    for i in range(5):
-        M.cyl((-.2 + i * .1, .93, -.3), (-.2 + i * .1, .96, -.31), .03, ['NeonGreen', 'NeonCyan', 'NeonPink', 'NeonGold', 'NeonRed'][i], n=12)
-    M.box((0, .5, -.31), (.5, .36, .03), 'NeonPink', .02)
-    M.text('LUCKY', (0, .5, -.335), .16, 'White', .015)
-    M.box((0, .2, -.36), (.4, .06, .16), 'Chrome', .02)
-    M.cyl((.37, 1.15, -.05), (.41, 1.15, -.05), .065, 'Chrome', n=18)
-    M.box((0, .66, -.3), (.5, .05, .06), 'Chrome', .015)
-    M.ball((0, 2.06, 0), (.1, .1, .1), 'NeonGold')
-    M.solid((0, 1, 0), (.8, 2, .7))
-    return M
-
-
 def stool(M, x, z, seat='FabricRed'):
     """Sgabello girevole: base svasata, seduta imbottita con fascia cromata."""
     M.lathe((x, 0, z), [(.21, 0), (.215, .015), (.12, .035), (.034, .07), (.026, .16), (.026, .68)], 'Chrome', 24)
@@ -1752,27 +1610,6 @@ def flat_text(s, size):
 
 
 @prop
-def BlackjackTable():
-    return dtable('BlackjackTable', 'Felt', 'BLACKJACK PAGA 3 A 2')
-
-
-@prop
-def BaccaratTable():
-    return dtable('BaccaratTable', 'FeltRed', 'BACCARAT')
-
-
-@prop
-def RouletteHub():
-    """Rotore: cono in legno e torretta dorata, gira con le caselle disegnate dal gioco."""
-    M = Mesh('RouletteHub')
-    M.lathe((0, 0, 0), [(.27, 0), (.25, .012), (.1, .05), (.04, .07), (.03, .16), (.05, .18), (.01, .21)], 'Gold', 28)
-    for i in range(4):
-        a = i * TAU / 4
-        M.cyl((0, .13, 0), (.13 * m.cos(a), .12, .13 * m.sin(a)), .009, 'Gold', n=7); M.ball((.13 * m.cos(a), .12, .13 * m.sin(a)), .016, 'Gold', 10, 7)
-    return M
-
-
-@prop
 def Chip():
     """Fiche: bordo a tacche, tinta scelta dal gioco."""
     M = Mesh('Chip')
@@ -1799,13 +1636,6 @@ def Dado():
 
 
 @prop
-def SlotLever():
-    M = Mesh('SlotLever')
-    M.cyl((-.02, 0, 0), (.03, 0, 0), .05, 'Chrome', n=20); M.cyl((.01, 0, 0), (.03, .4, -.04), .016, 'Chrome', n=10); M.ball((.03, .42, -.045), .052, 'Red', 20, 14)
-    return M
-
-
-@prop
 def Stall():
     """Banchetto con nome: due pali, tettuccio a righe e tabella illuminata."""
     M = Mesh('Stall')
@@ -1823,70 +1653,6 @@ def Stall():
     M.box((0, 2.14, -.4), (1.5, .28, .05), 'WoodDark', .02); M.box((0, 2.14, -.43), (1.42, .2, .012), 'Black', .006)
     for s in (-1, 1):
         M.cyl((s * .6, 2.28, -.4), (s * .6, 2.44, -.4), .008, 'Iron', n=6); M.cyl((s * .62, 2.32, -.46), (s * .62, 2.36, -.46), .03, 'Iron', n=12); M.ball((s * .62, 2.3, -.46), .032, 'Bulb', 12, 9)
-    return M
-
-
-@prop
-def RouletteTable():
-    M = Mesh('RouletteTable')
-    M.prism(rounded(-1.7, -.72, 1.7, .72, .3, 6), .84, .93, 'WoodDark')
-    M.prism(rounded(-1.62, -.64, 1.62, .64, .24, 6), .925, .936, 'Felt')
-    pts = rounded(-1.68, -.7, 1.68, .7, .3, 6)
-    M.tube([(a, .95, b) for a, b in pts + pts[:1]], .05, 'Leather', 9)
-    for x in (-1.2, 1.2):
-        for z in (-.42, .42):
-            M.lathe((x, 0, z), [(.12, 0), (.06, .14), (.055, .6), (.13, .84)], 'WoodDark', 14)
-    cx = -1.0
-    M.lathe((cx, .93, 0), [(.52, 0), (.56, .1), (.53, .14), (.47, .1), (.42, .07), (.05, .07)], 'Wood', 40)
-    for i in range(5):
-        stool(M, -.5 + i * .5, -1.05)
-    M.box((1.3, .96, .5), (.5, .05, .16), 'Gold', .01)
-    M.solid((0, .5, 0), (3.4, 1, 1.5))
-    return M
-
-
-@prop
-def Bar():
-    """Bancone: fronte a doghe tonde con testate curve, piano in marmo, poggiapiedi, bottigliera ad arco."""
-    M = Mesh('Bar')
-    M.prism(rounded(-1.95, -.3, 1.95, .34, .24, 7), 0, .12, 'Black'); M.prism(rounded(-2.02, -.37, 2.02, .36, .3, 9), .12, 1.02, 'WoodDark')
-    for i in range(29):
-        M.cyl((-1.72 + i * .123, .16, -.37), (-1.72 + i * .123, .97, -.37), .032, 'Wood', n=12)
-    M.prism(rounded(-2.12, -.48, 2.12, .42, .38, 10), 1.02, 1.085, 'Marble')
-    M.tube([(-2.05, .2, -.1), (-2.0, .2, -.36), (-1.8, .2, -.52), (1.8, .2, -.52), (2.0, .2, -.36), (2.05, .2, -.1)], .026, 'Gold', 12)
-    for x in (-1.5, -.5, .5, 1.5):
-        M.cyl((x, .2, -.52), (x, .2, -.37), .016, 'Gold', n=9)
-    # bottigliera con cornice ad arco e specchio
-    M.prism(arch(0, 0, 4.0, 2.62, 18, .42), 1.42, 1.68, 'WoodDark', 'z'); M.prism(arch(0, .98, 3.72, 1.52, 18, .34), 1.4, 1.425, 'Steel', 'z')
-    M.box((0, .46, 1.34), (3.9, .92, .34), 'WoodDark', .03); M.box((0, .94, 1.32), (3.98, .05, .42), 'Marble', .015)
-    for i in range(5):
-        M.box((-1.52 + i * .76, .46, 1.16), (.68, .76, .03), 'Wood', .02); M.ball((-1.52 + i * .76 + .26, .5, 1.13), .022, 'Gold', 10, 7)
-    r = random.Random(2)
-    for k in range(3):
-        y = .97 + k * .42
-        if k:
-            M.box((0, y - .02, 1.26), (3.6 - .2 * (k == 2), .035, .24), 'Wood', .012)
-        x = -1.68 + .1 * (k == 2)
-        while x < 1.66 - .1 * (k == 2):
-            c, h, w = r.choice(['Green', 'Orange', 'Red', 'Glass', 'Yellow', 'Cream']), r.uniform(.24, .33), r.uniform(.038, .05)
-            for _ in range(3):
-                if x < 1.68 - .1 * (k == 2):
-                    M.lathe((x, y, 1.25), [(w * .9, 0), (w, .012), (w, h * .54), (w * .34, h * .74), (w * .34, h * .96), (w * .42, h)], c, 9); M.lathe((x, y + h * .14, 1.25), [(w * 1.03, 0), (w * 1.03, h * .24)], 'Cream', 9)
-                x += .118
-            x += .04
-    M.tube([(-1.86, 1.0, 1.385), (-1.86, 2.13, 1.385)] + [(-1.86 * m.cos(a), 2.13 + .36 * m.sin(a), 1.385) for a in np.linspace(.1, m.pi - .1, 21)] + [(1.86, 2.13, 1.385), (1.86, 1.0, 1.385)], .022, 'NeonGold', 9)
-    # macchina del caffe' cromata
-    with M.at(-1.25, 1.085, .06):
-        M.soft((0, .2, .02), (.74, .4, .42), 'Chrome', .3); M.soft((0, .43, .02), (.6, .06, .34), 'Red', .3); M.box((0, .03, -.2), (.6, .04, .2), 'Black', .012)
-        for s in (-1, 1):
-            M.cyl((s * .17, .2, -.2), (s * .17, .2, -.27), .04, 'Black', n=16); M.tube([(s * .17, .19, -.27), (s * .17, .18, -.4)], .016, 'WoodDark', 9)
-        for i in range(5):
-            M.lathe((-.22 + i * .11, .46, .02), [(.028, 0), (.042, .06), (.043, .065)], 'White', 12)
-    for i in range(3):
-        M.lathe((.45 + i * .3, 1.085, -.15), [(.062, 0), (.066, .008), (.03, .012)], 'White', 18); M.lathe((.45 + i * .3, 1.095, -.15), [(.026, 0), (.04, .05), (.041, .056)], 'White', 16)
-        stool(M, -1 + i * 1, -.86)
-    M.solid((0, .6, 0), (4.1, 1.2, .8))
-    M.solid((0, 1.1, 1.5), (4, 2.2, .4))
     return M
 
 
@@ -2219,24 +1985,6 @@ def Parcel2():
 
 
 @prop
-def Jukebox():
-    M = Mesh('Jukebox')
-    M.prism(arch(0, 0, 1, 1.62, 16), -.32, .3, 'WoodDark', 'z')
-    for r, c in ((.92, 'NeonPink'), (.8, 'NeonGold'), (.68, 'NeonCyan')):
-        q = arch(0, .1, r, 1.42 - (.92 - r) * .5, 16)
-        M.tube([(x, y, -.33) for x, y in q[1:-1]], .024, c, 7)
-    M.prism(arch(0, .82, .52, .5, 12), -.36, -.3, 'Glass', 'z')
-    M.cyl((0, 1.0, -.37), (0, 1.0, -.375), .17, 'Black', n=28)
-    M.cyl((0, 1.0, -.376), (0, 1.0, -.38), .06, 'Red', n=20)
-    for i in range(7):
-        M.box((-.24 + i * .08, .56, -.33), (.045, .34, .03), 'Gold', .012)
-    for i in range(8):
-        M.box((-.23 + i * .066, .78, -.35), (.045, .03, .04), ['White', 'Red'][i % 2], .008)
-    M.solid((0, .8, 0), (1, 1.6, .6))
-    return M
-
-
-@prop
 def Statue():
     M = Mesh('Statue')
     M.lathe((0, 0, 0), [(.62, 0), (.62, .16), (.5, .24), (.46, .8), (.56, .9), (.56, 1)], 'MarbleDark', 28)
@@ -2381,6 +2129,21 @@ def Cave():
                 nn = np.cross(p[1] - p[0], p[2] - p[0])
                 up = nn[1] / (np.linalg.norm(nn) or 1)
                 M.add(list(tri), [(0, 1, 2)], 'Alpine' if j > 4 and abs(up) > .7 else 'Rock', False, orient=False)
+    # stalattiti a gruppi, lontane dalle travi, e massi bassi ai piedi delle pareti
+    r = random.Random(17)
+    for z, x in ((2.6, .9), (3.1, -.7), (5.6, -1.1), (6.2, 1.5), (7.1, .2), (9.7, -1.9), (10.3, .9), (11.0, -.4), (11.3, 1.9)):
+        w, h = size(z)
+        for i in range(4):
+            a, b = x + r.uniform(-.4, .4), z + r.uniform(-.3, .3); top = h * max(.2, 1 - (abs(a) / w) ** 2.6) ** .5 + .12; L = r.uniform(.25, .75) * (1 if i else 1.25); q = r.uniform(.05, .1) * (1 + L)
+            M.loft([[(a + q * s * m.cos(t) * (1 + .18 * m.sin(3 * t + i)), top - L * u, b + q * s * m.sin(t)) for t in (j * TAU / 9 for j in range(9))] for u, s in ((1, .06), (.82, .2), (.5, .5), (.22, .85), (0, 1.5))], 'CaveWall')
+    for z in (3.2, 5.4, 7.6, 9.4, 11.4):
+        w, h = size(z)
+        for s in (-1, 1):
+            for i in range(3):
+                M.ball((s * (w - r.uniform(.02, .3)), .1, z + r.uniform(-.7, .7)), (r.uniform(.2, .42), r.uniform(.14, .34), r.uniform(.22, .5)), 'CaveWall', 8, 6, .22, int(z * 10) + i)
+    # due pozze dove gocciola
+    for x, z, q in ((.9, 10.3, .42), (-.7, 3.1, .3)):
+        M.prism([(x + q * (1 + .22 * m.sin(3 * a + x)) * m.cos(a), z + q * .8 * (1 + .18 * m.cos(2 * a)) * m.sin(a)) for a in (i * TAU / 26 for i in range(26))], .072, .078, 'Black')
     # telaio di legno dentro l'imbocco, lanterne
     for s in (-1, 1):
         M.box((s * 1.86, 1.35, .35), (.24, 2.8, .26), 'Wood', .04, tilt=(0, s * 2)); M.cyl((s * 1.62, 2.1, .1), (s * 1.62, 2.4, .1), .02, 'Iron', n=7); M.lathe((s * 1.62, 1.82, .1), [(.08, 0), (.1, .03), (.09, .24), (.03, .3)], 'Bulb', 14)
@@ -2439,19 +2202,30 @@ def ridge(x, z):
     return h / 1.75
 
 
+# il torrente, dalle nevi alla baia: (z, quota, mezza larghezza). La gola si scava sotto, la cascata ci scorre sopra
+STREAM = [(-184, 62, 1.5), (-168, 57.5, 1.6), (-152, 54, 1.7), (-138, 51.5, 1.8), (-131, 50, 1.9), (-129.6, 46, 2.0), (-128.8, 41.5, 2.1), (-126, 40.4, 2.2), (-116, 38.4, 2.0), (-106, 36, 1.9), (-99, 34, 1.9), (-97.6, 31, 2.0), (-96.8, 27.4, 2.2), (-94, 26.4, 2.3), (-88, 24, 2.1),
+          (-82, 21.4, 2.0), (-76, 18.8, 2.2), (-72.4, 17.2, 2.4), (-71.2, 16.4, 2.5), (-70.5, 13.6, 2.6), (-70.1, 10.6, 2.8), (-69.4, 9.9, 3.1), (-66.6, 9.4, 3.4), (-65.4, 8.8, 3.4), (-64.7, 6.8, 3.6), (-64.3, 4.9, 3.8), (-63.4, 4.3, 4.2), (-61.4, 3.9, 4.4), (-59.8, 3.5, 4.8), (-58.0, 3.0, 5.2), (-57.0, 2.2, 5.5), (-56.4, .6, 5.8), (-56.0, -1.7, 6.1)]
+
+
 def height(x, z, d):
     low = terrain.ground_near(x, z)
     if d <= 0:
-        # davanti alla cascata il bordo del pendio resta sotto il pelo dell'acqua
-        k = min(1, max(0, 1 - abs(x - terrain.FALL) / 17) * 2.2) if z < -48 else 0
+        # davanti alla baia il piede del monte entra nell'acqua, da una riva all'altra
+        k = min(1, max(0, (33 - abs(x - terrain.FALL + 2)) / 3)) if z < -48 else 0
         return low - .15 + (-2.7 - low) * k * k * (3 - 2 * k)
     h = low + rough(x, z, d)
     # gola della cascata: il pendio si apre e la roccia scende fin sotto la baia
     k = max(0, 1 - abs(x - terrain.FALL) / 17) if z < -50 else 0
     k = min(1, k * 1.5)
     if k:
-        bed = float(np.interp(d, (0, 5, 8, 12, 17, 23, 30, 45), (-3.4, -3.2, -1.6, 2.4, 6.6, 12.2, 18, 34)))
+        zz = terrain.EDGE_S - d; bed = min(float(np.interp(q, [a for a, _, _ in STREAM], [b for _, b, _ in STREAM])) for q in (zz - 1.6, zz, zz + 1.6)) - 1.0
         h += (bed - h) * k * k * (3 - 2 * k)
+    # lo sperone della galleria continua nel monte: stessa cresta, spalle che si allargano salendo
+    if 40 < x < 162 and z > 100:
+        a, b = terrain.SPUR; side = max(0, a - x, x - b); w = 5 + d * 2.1; k = max(0, 1 - side / w); k = k * k * (3 - 2 * k)
+        if k:
+            top = terrain.spur(min(b - .01, max(a + .01, x)), z) + (-1.4 if d < 2 else -.5 if d < 4 else .5)
+            h += max(0, top - h) * k
     return h
 
 
@@ -2464,7 +2238,7 @@ def rough(x, z, d):
 @prop
 def Mountains():
     M = Mesh('Mountains')
-    ds = [-1, .6, 2.5, 5, 8, 12, 17, 23, 30, 38, 47, 57, 68, 80, 94, 110, 130]
+    ds = [-1, .6, 2.5, 5, 8, 10, 12.4, 14.6, 17, 20, 23, 26.5, 30, 34, 38, 42.5, 45, 51, 57, 68, 76, 80, 94, 110, 130]
     n = 700
     g = []
     for d in ds:
@@ -2475,30 +2249,37 @@ def Mountains():
             z += j * noise.noise(Vector((x * .11, z * .11, d + 50)))
             row.append((x, height(x, z, d), z))
         g.append(row)
-    faces = {'Rock': [], 'Alpine': [], 'Snow': []}
     k = n
-    v = [p for r in g for p in r]
+    v = [p for r in g for p in r]; quads, kinds = [], []
+    # quanto e' ripido, mediato coi vicini: le macchie di roccia hanno bordi continui e non a scacchi
+    ups = np.zeros((len(ds) - 1, n)); W_ = np.array(v)
+    for j in range(len(ds) - 1):
+        a, b, c, e = W_[j * k:(j + 1) * k], W_[(j + 1) * k:(j + 2) * k], np.roll(W_[(j + 1) * k:(j + 2) * k], -1, 0), np.roll(W_[j * k:(j + 1) * k], -1, 0)
+        nn = np.cross(c - a, e - b); ups[j] = np.abs(nn[:, 1]) / np.maximum(1e-6, np.linalg.norm(nn, axis=1))
+    for _ in range(2):
+        ups = (ups * 2 + np.roll(ups, 1, 1) + np.roll(ups, -1, 1) + np.vstack([ups[:1], ups[:-1]]) + np.vstack([ups[1:], ups[-1:]])) / 6
     for j in range(len(ds) - 1):
         for i in range(n):
             q = (j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k)
             a, b, c, e = (np.array(v[t]) for t in q)
             nn = np.cross(c - a, e - b)
-            up = abs(nn[1]) / (np.linalg.norm(nn) or 1)
+            up = ups[j, i]
             y = (a[1] + c[1]) / 2
             w = noise.noise(Vector((a[0] * .06, a[2] * .06, 3)))
-            mt = 'Snow' if y > 50 + 12 * w and up > .3 else 'Alpine' if up > .62 + .12 * w and y < 40 else 'Rock'
-            faces[mt].append(q)
-    for mt, f in faces.items():
-        used = sorted({i for q in f for i in q})
-        ix = {i: t for t, i in enumerate(used)}
-        M.add([v[i] for i in used], [tuple(ix[i] for i in q) for q in f], mt, True, orient=False)
+            gorge = abs(a[0] - terrain.FALL) < 5.5 + 3 * w and a[2] < -54 or a[2] < -50 and abs(a[0] - terrain.FALL + 2) < 34 and y < 3.4 + 2 * w   # greto e scogliera sull'acqua
+            mt = 'Rock' if gorge else 'Snow' if y > 50 + 12 * w and up > .3 else 'Alpine' if up > (.5 if ds[j] < 8 else .62) + .12 * w and y < 40 else 'Rock'
+            if mt == 'Alpine':
+                mt = terrain.meadow_mat(max(ds[j] / 22, (a[0] - terrain.EAST) / 30), a[0], a[2])   # stessa sfumatura della collina: dove si toccano la tinta e' la stessa
+            quads.append(q); kinds.append(mt)
+    # una mesh sola: roccia, erba e neve condividono i vertici, quindi niente spigoli finti fra una e l'altra
+    M.add(v, quads, 'Rock', True, orient=False)
+    for i, mt in enumerate(kinds):
+        M.mat[i] = M.slot(mt)
     # vicino alla cascata le pareti si ripiegano: si disegnano anche da dietro
-    for mt, f in faces.items():
-        g = [q[::-1] for q in f if q[0] < 5 * k and all(v[i][2] < -40 and 66 < v[i][0] < 112 for i in q)]
-        if g:
-            used = sorted({i for q in g for i in q})
-            ix = {i: t for t, i in enumerate(used)}
-            M.add([v[i] for i in used], [tuple(ix[i] for i in q) for q in g], mt, True, orient=False)
+    back = [(q[::-1], mt) for q, mt in zip(quads, kinds) if q[0] < 5 * k and all(v[i][2] < -40 and 66 < v[i][0] < 112 for i in q)]
+    for mt in {b for _, b in back}:
+        g = [q for q, b in back if b == mt]; used = sorted({i for q in g for i in q}); ix = {i: t for t, i in enumerate(used)}
+        M.add([v[i] for i in used], [tuple(ix[i] for i in q) for q in g], mt, True, orient=False)
     return M
 
 
@@ -2924,26 +2705,6 @@ def Barn():
 
 
 @prop
-def Windmill():
-    M = Mesh('Windmill')
-    M.lathe((0, 0, 0), [(2.6, 0), (2.5, .5), (1.75, 7.5), (1.85, 7.8)], 'Wall9', 28)
-    M.lathe((0, 7.8, 0), [(2.0, 0), (1.6, 1.0), (.7, 1.9), (.05, 2.1)], 'RoofTile', 28)
-    M.prism(arch(0, 0, 1.2, 2.2, 8), -2.62, -2.3, 'WoodDark', 'z')
-    for y in (3.4, 5.6):
-        M.box((0, y, -2.2 + y * .06), (.7, .9, .5), 'FrameBlue', .04)
-        M.box((0, y, -2.45 + y * .06), (.5, .7, .1), 'Window', .02)
-    M.cyl((0, 7.9, -1.4), (0, 7.9, -2.5), .18, 'WoodDark', n=12)
-    for i in range(4):
-        a = m.radians(20 + i * 90)
-        c, s = m.cos(a), m.sin(a)
-        M.cyl((0, 7.9, -2.4), (4.6 * c, 7.9 + 4.6 * s, -2.4), .07, 'Wood', n=6)
-        q = [(1 * c, 1 * s), (4.6 * c, 4.6 * s), (4.6 * c - 1 * s, 4.6 * s + 1 * c), (1 * c - 1 * s, 1 * s + 1 * c)]
-        M.prism([(x, 7.9 + y) for x, y in q], -2.44, -2.4, 'Cream', 'z')
-    M.solid((0, 3, 0), (4.4, 6, 4.4))
-    return M
-
-
-@prop
 def Hill():
     """Collinetta erbosa da mettere lontano dalla strada."""
     M = Mesh('Hill')
@@ -3184,7 +2945,7 @@ def FerrisWheel():
     for s in (-1, 1):
         M.tube([(s * 1.3, .34, -2.1), (s * 1.3, 1.3, -2.1), (s * 3.3, 1.3, -2.1), (s * 3.3, .34, -2.1)], .04, 'Gold', 10); M.tube([(s * 1.3, .85, -2.1), (s * 3.3, .85, -2.1)], .025, 'Gold', 8)
     # ingombro pieno: si entra solo dal cancelletto davanti
-    M.solid((0, 1.6, .25), (22.6, 3.2, 2.6)); M.solid((0, .8, .5), (7.0, 1.6, 4.0))
+    M.solid((0, 1.6, .25), (7.6, 3.2, 2.6)); M.solid((0, .8, .5), (7.0, 1.6, 4.0))
     for s in (-1, 1):
         M.solid((s * 2.35, .8, -2.1), (2.1, 1.6, .2))
     return M
@@ -3272,25 +3033,6 @@ def BellTower():
         M.cyl((0, 11.6, -2.03), (L * m.sin(m.radians(a)), 11.6 + L * m.cos(m.radians(a)), -2.03), r, 'Black', n=6)
     M.prism(arch(0, 0, 1.3, 2.6, 8), -1.98, -1.8, 'WoodDark', 'z')
     M.solid((0, 7, 0), (3.8, 14, 3.8))
-    return M
-
-
-@prop
-def Warehouse():
-    """Magazzino all'ingrosso del porto: si ritirano le casse."""
-    M = Mesh('Warehouse')
-    M.box((0, 3, 5), (14, 6, 10), 'Steel', .03)
-    for i in range(28):
-        M.box((-6.8 + i * .504, 3, -.02), (.12, 5.8, .06), 'Teal')
-    M.prism([(-7.3, 5.9), (0, 8.2), (7.3, 5.9), (7.3, 6.15), (0, 8.45), (-7.3, 6.15)], -.5, 10.4, 'Rust', 'z')
-    M.prism([(-7, 6), (0, 8.2), (7, 6)], .02, 9.98, 'Teal', 'z')
-    for x in (-3.4, 3.4):
-        M.box((x, 1.9, -.08), (4.2, 3.8, .12), 'Iron', .02)
-        for k in range(9):
-            M.box((x, .3 + k * .42, -.16), (4, .05, .05), 'Steel')
-    M.box((0, 4.9, -.2), (8.5, 1.1, .2), 'Black', .05)
-    M.text('MAGAZZINO', (0, 4.88, -.36), .85, 'NeonGold', .06)
-    M.solid((0, 3, 5), (14, 6, 10))
     return M
 
 
@@ -3570,6 +3312,75 @@ def coast(M, top, f, r):
 SIGN_Z = 36.3
 
 
+# quanto la roccia scende verso la citta' ai due imbocchi: dall'altra parte del marciapiede, mai sopra
+MOUTH = {1: (127.6, 7.2), -1: (74.3, 5.8)}
+
+
+def lean(side, z):
+    """Sporgenza del piede della roccia davanti alla parete, a quella z."""
+    d = abs(z - 66); k = terrain.ease((d - 9.6) / 7); e = min(1, max(0, (z - 48.6) / 3.5)); n = noise.noise(Vector((z * .17, side * 3.1, 2))) + .5 * noise.noise(Vector((z * .43, side * 5.3, 7)))
+    return (.5 + (MOUTH[side][1] - .5) * k * (.74 + .5 * n)) * e + .12
+
+
+def bocca(M, f, side):
+    """La parete dritta sparisce sotto una costa vera: piede largo di terra e prato, rocce che sporgono, cespugli e pini sulle cenge."""
+    x0 = MOUTH[side][0]; r = random.Random(40 + side); ground_ = f(x0) - .25; zs = list(np.arange(47.6, 107.6, .5)); n = 24
+    top = lambda z: terrain.spur(x0 - side * 1.6, z) + .25
+    def free(y, z):
+        """Distanza dal bordo dell'arco: vicino ai conci la roccia si ferma."""
+        u, v = (z - 66) / 7.5, max(0, y - f(x0) - 2.1) / 5.9 if y > f(x0) + 2.1 else 0
+        return (m.hypot(u, v) - 1) * 6.4 if y > f(x0) + 2.1 else (abs(u) - 1) * 7.5
+    def point(z, t):
+        H = top(z); y = ground_ + (H - ground_) * t; L = lean(side, z); drop = (1 - t) ** 2.1
+        crest = 1 - abs(noise.noise(Vector((z * .27, y * .2, side * 9)))) * 2; bump = 1.5 * max(-.2, crest) ** 2 * .9 - .5 + .5 * noise.noise(Vector((z * .8, y * .8, side * 4))) + .22 * noise.noise(Vector((z * 2.1, y * 2.3, side * 6)))
+        ledge_ = .5 * max(0, m.sin(y * 1.25 + 2.2 * noise.noise(Vector((z * .12, 3, side))))) ** 3
+        out = .16 + L * drop + max(0, .55 + bump + ledge_) * min(1, L / 1.6 + .35) * (1 - .55 * t)
+        e = free(y, z); k = min(1, max(0, (e - .1) / 2.4)); out = .1 + (out - .1) * k * k * (3 - 2 * k)
+        return (x0 + side * out - (side * 1.7 if t >= 1 else 0), y, z), e
+    grid, far = [], []
+    for z in zs:
+        row = [point(z, j / (n - 1)) for j in range(n)]; grid.append([q for q, _ in row]); far.append([e for _, e in row])
+    nz = len(zs); v = [q for row in grid for q in row]; first = len(M.mat); fs = []; keep = []
+    for i in range(nz - 1):
+        for j in range(n - 1):
+            a, b, c, d = i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j
+            if max(far[i][j], far[i][j + 1], far[i + 1][j], far[i + 1][j + 1]) < -.05:
+                continue
+            # triangoli con la diagonale alternata: le chiazze d'erba non vengono a quadretti
+            tri = ((a, d, c), (a, c, b)) if (i + j) % 2 else ((a, d, b), (d, c, b))
+            for q in tri:
+                fs.append(q if side > 0 else q[::-1]); keep.append(q)
+    M.skin = True; M.add(v, fs, 'Rock', True, orient=False); M.skin = False
+    for q, t in enumerate(keep):
+        A, B, C = (Vector(v[a]) for a in t); nn = (B - A).cross(C - A); up = abs(nn.y) / (nn.length or 1); c = (A + B + C) / 3; y = c.y - ground_; i = min(nz - 1, t[0] // n)
+        broad = noise.noise(Vector((c.z * .22, c.y * .3, 3)))   # chiazze larghe, non briciole
+        M.mat[first + q] = M.slot('Grass' if y < 1.3 + broad and up > .3 and lean(side, c.z) > 1.4 else 'Alpine' if up + .3 * broad > .62 and far[i][t[0] % n] > .9 else 'Rock')
+    done = []
+    for _ in range(600):   # vita sulle cenge, piu' fitta in alto
+        i, j = r.randrange(2, nz - 2), r.randrange(1, n - 2); A, B, C = (Vector(grid[a][b]) for a, b in ((i, j), (i, j + 1), (i + 1, j))); nn = (B - A).cross(C - A); up = abs(nn.y) / (nn.length or 1)
+        if far[i][j] < 1.0 or any((A - q).length < 1.9 for q in done) or up < .42 and j < n - 4:
+            continue
+        done.append(A); w = r.random(); s = r.uniform(.35, .85)
+        if w < .66 or A.y - ground_ < 3 or abs(A.z - 66) < 9:
+            M.ball((A.x, A.y + s * .2, A.z), (s * 1.1, s * .75, s * 1.2), ('Leaf0', 'Leaf2', 'Leaf1')[len(done) % 3], 14, 9, .18, len(done))
+            if w < .2:
+                for k in range(6):
+                    a = k * 1.05; M.ball((A.x + side * s * .9, A.y + s * (.3 + .3 * m.sin(a)), A.z + s * .8 * m.cos(a)), .07, ('Pink', 'Yellow', 'White')[len(done) % 3], 8, 5)
+        else:
+            paste(M, pine('p', r.uniform(2.6, 5), r.randrange(99)), (A.x - side * .2, A.y - .2, A.z), r.uniform(0, 360))
+        if len(done) > 54:
+            break
+    for s in (-1, 1):   # edera che scende accanto ai conci e massi franati ai piedi
+        for k in range(5):
+            z = 66 + s * (7.9 + .55 * k + r.uniform(-.1, .1)); y = f(x0) + 6.9 - .35 * k; L = r.uniform(1.6, 3.8); pts = [(x0 + side * (.55 + .12 * m.sin(q * 2 + k)), y - L * q / 6, z + .16 * m.sin(q * 1.3 + k)) for q in range(7)]; M.tube(pts, .03, 'VineDark', 5)
+            for q in range(13):
+                a = pts[min(6, int(q * 6 / 12))]; M.ball((a[0] + side * .07, a[1] + r.uniform(-.2, .2), a[2] + r.uniform(-.2, .2)), (.07, .13, .15), 'Vine' if q % 3 else 'VineDark', 8, 5, .2, q)
+        for k in range(6):
+            z = 66 + s * r.uniform(10.5, 24); L = lean(side, z); h = r.uniform(.3, .85)
+            if 49 < z < 106:
+                M.ball((x0 + side * (L + .3), ground_ + .25 + h * .3, z), (h * 1.1, h * .8, h * 1.25), 'Rock', 14, 9, .22, k + 20 * s)
+
+
 @prop
 def Tunnel():
     """Sperone roccioso con galleria lungo z=66, x 75-127: la strada sale di un metro. Coordinate del mondo."""
@@ -3583,10 +3394,7 @@ def Tunnel():
         return min(x - 74.3, 127.6 - x, z - 47.4)
 
     def top(x, z):
-        d = max(0, edge(x, z))
-        q = noise.noise(Vector((x * .07, z * .07, 4)))
-        lip = 14.4 + 1.5 * noise.noise(Vector((x * .11, z * .13, 9)))
-        return max(f(x) + 11.6, lip) + (6 + 7 * q) * min(1, d / 9) ** .7 + max(0, z - 74) * .75 * min(1, d / 9)
+        return terrain.spur(x, z)
 
     coast(M, top, f, random.Random(12))
     arch_ = [(66 + 5.9 * m.cos(a), 2.1 + 4.3 * m.sin(a)) for a in np.linspace(0, m.pi, 33)]
@@ -3646,6 +3454,7 @@ def Tunnel():
         a = 74 + i * 2.2
         b = a + 1.3
         M.add([(a, f(a) + .012, 65.93), (b, f(b) + .012, 65.93), (b, f(b) + .012, 66.07), (a, f(a) + .012, 66.07)], [(0, 1, 2, 3)], 'Line', orient=False)
+    bocca(M, f, 1); bocca(M, f, -1)
     M.solid((101, 5, 53.8), (52.8, 16, 12.6)); M.solid((101, 6, 91), (52.8, 20, 38.2)); M.solid((101, 13.4, 66), (53.6, 5.6, 14))
     return M
 
@@ -3682,20 +3491,6 @@ def Rug():
     for i in range(16):
         for s in (-1, 1):
             M.box((s * 1.66, .008, -1.0 + i * .133), (.12, .01, .04), 'FabricCream')
-    return M
-
-
-@prop
-def WallShelf():
-    M = Mesh('WallShelf')
-    for s in (-.7, .7):
-        M.box((s, .42, .05), (.05, 1.3, .14), 'WoodDark', .01)
-    r = random.Random(6)
-    for y in (0, .5, 1.0):
-        M.box((0, y, -.16), (1.7, .045, .32), 'Wood', .015); M.tube([(-.84, y + .07, -.3), (.84, y + .07, -.3)], .008, 'Gold', 8)
-        for s in (-.7, .7):
-            M.tube([(s, y - .02, -.27), (s, y - .1, -.2), (s, y - .19, -.06), (s, y - .21, -.012)], .014, 'Iron', 8); M.cyl((s, y - .24, -.012), (s, y - .0, -.012), .014, 'Iron', n=8)
-        goods(M, r, -.78, .78, y + .024, -.15, .2, .34)
     return M
 
 
@@ -3788,19 +3583,6 @@ def ShoeWall():
 
 
 @prop
-def Vending():
-    M = Mesh('Vending')
-    M.box((0, .95, 0), (1, 1.9, .75), 'Red', .05); M.box((-.12, 1.1, -.38), (.66, 1.3, .03), 'Black', .02)
-    for j in range(5):
-        for i in range(5):
-            M.cyl((-.37 + i * .125, .55 + j * .25, -.42), (-.37 + i * .125, .72 + j * .25, -.42), .042, ['Teal', 'Orange', 'Green', 'Yellow', 'Purple'][(i + j) % 5], n=12)
-        M.box((-.12, .54 + j * .25, -.41), (.64, .02, .08), 'Steel')
-    M.box((.35, 1.25, -.39), (.16, .3, .03), 'Screen', .01); M.box((-.12, .27, -.39), (.6, .2, .04), 'Black', .02); M.text('BIBITE', (0, 1.8, -.385), .16, 'White', .01)
-    M.solid((0, .95, 0), (1, 1.9, .75))
-    return M
-
-
-@prop
 def BoxStack():
     M = Mesh('BoxStack')
     for x, y, z, w, h, a in ((0, 0, 0, .62, .46, 6), (.66, 0, .08, .5, .38, -8), (.05, .46, .02, .5, .38, -14), (.62, .38, .05, .4, .32, 16)):
@@ -3854,26 +3636,6 @@ def BarberMirror():
     for i in range(7):
         M.lathe((-.6 + i * .19, .895, -.2), [(.035, 0), (.035, .12), (.014, .15), (.014, .2)], ['Teal', 'Blue', 'Yellow', 'Red', 'Purple', 'Green', 'Orange'][i], 12)
     M.solid((0, .5, -.15), (1.5, 1, .5))
-    return M
-
-
-@prop
-def MedShelf():
-    """Scaffale da farmacia: cornice ad arco, ripiani chiari, scatole in file ordinate, croce luminosa."""
-    M = Mesh('MedShelf')
-    r = random.Random(2)
-    M.prism(arch(0, 0, 2.12, 2.3, 16, .3), .1, .15, 'Cream', 'z')
-    for x in (-1.03, 1.03):
-        M.box((x, 1.0, 0), (.06, 2.0, .3), 'Cream', .02)
-    M.box((0, .2, -.01), (2.06, .4, .3), 'Teal', .02)
-    for x in (-.52, .52):
-        M.box((x, .2, -.17), (.96, .32, .02), 'Cream', .012); M.ball((x, .28, -.19), .02, 'Gold', 10, 7)
-    for j in range(5):
-        M.box((0, .42 + j * .36, 0), (2.02, .03, .28), 'Cream', .01)
-        if j < 4:
-            goods(M, r, -.95, .95, .435 + j * .36, 0, .15, .26)
-    M.box((0, 2.12, .07), (.46, .15, .05), 'NeonGreen', .02); M.box((0, 2.12, .068), (.15, .46, .05), 'NeonGreen', .02)
-    M.solid((0, 1.05, 0), (2.1, 2.1, .34))
     return M
 
 
@@ -3966,16 +3728,6 @@ def BreadShelf():
                 else:
                     M.ball((-.72 + i * .29, .1, -.0), (.07, .06, .21), 'WoodPale' if i % 2 else 'Orange', 14, 9)
     M.solid((0, .95, 0), (1.86, 1.9, .5))
-    return M
-
-
-@prop
-def GumStand():
-    M = Mesh('GumStand')
-    M.lathe((0, 0, 0), [(.18, 0), (.16, .05), (.04, .08), (.04, .75), (.15, .8), (.16, 1.0)], 'Red', 18); M.ball((0, 1.2, 0), .22, 'Glass', 20, 14); M.lathe((0, 1.38, 0), [(.16, 0), (.15, .06), (.04, .1)], 'Red', 18)
-    for i in range(26):
-        a = i * 2.4; y = -.8 + 1.5 * i / 26; q = m.sqrt(max(0, 1 - y * y)); M.ball((.2 * q * m.cos(a), 1.2 + .2 * y, .2 * q * m.sin(a)), .035, ['Yellow', 'Red', 'Blue', 'Green', 'White'][i % 5], 9, 6)
-    M.solid((0, .7, 0), (.4, 1.4, .4))
     return M
 
 
@@ -4117,7 +3869,7 @@ def FairShoot():
     for i in range(4):
         M.ball((-.6 + i * .16, 1.12, -.6), .05, 'White', 12, 8)
     M.box((0, 2.98, -1.0), (2.2, .4, .06), 'Black', .03); M.text('BERSAGLIO', (0, 2.98, -1.04), .28, 'NeonCyan', .03)
-    M.solid((0, .53, -.6), (3.5, 1.06, .5)); M.solid((0, 1.4, .98), (3.5, 2.8, .2))
+    M.solid((0, .53, -.6), (3.5, 1.06, .5)); M.solid((0, 1.4, .98), (3.5, 2.8, .2)); M.solid((0, .8, .72), (3.4, 1.6, .5))
     for s in (-1, 1):
         M.solid((s * 1.7, 1.4, .1), (.2, 2.8, 1.9))
     return M
@@ -4589,33 +4341,6 @@ def BoxAuto():
 
 
 @prop
-def Orto():
-    """Orto di quartiere: file di insalata e pomodori sulle canne, annaffiatoio, spaventapasseri."""
-    M = Mesh('Orto'); r = random.Random(4)
-    for s in (-1, 1):
-        M.box((s * 2.3, .13, 0), (.07, .26, 3.4), 'WoodDark', .01); M.box((0, .13, s * 1.7), (4.66, .26, .07), 'WoodDark', .01)
-    M.box((0, .1, 0), (4.55, .2, 3.35), 'Soil')
-    for j in range(5):
-        M.loft([[(-2.1 + 4.2 * u, .2 + .09 * m.sin(a), -1.35 + j * .68 + .2 * m.cos(a)) for a in np.linspace(0, m.pi, 6)] for u in np.linspace(0, 1, 9)], 'Soil')
-        for i in range(8):
-            x, z = -1.85 + i * .53, -1.35 + j * .68
-            if j < 2:
-                fruit_(M, (x, .38, z), 'insalata', .15, r)
-            elif j < 4:
-                M.cyl((x, .2, z), (x + .02, 1.35, z), .012, 'Hay', n=5)
-                for k in range(6):
-                    a = k * 2.4; leaf_(M, (x, .4 + k * .14, z), a, .2, .05, .05)
-                for k in range(3):
-                    a = k * 2.1; fruit_(M, (x + .07 * m.cos(a), .55 + k * .2, z + .07 * m.sin(a)), 'pomodoro', .035, r)
-            else:
-                tuft_(M, x, .27, z, r, .3, 8, 'Greens')
-    M.cyl((1.9, .2, 1.3), (1.9, 1.7, 1.3), .03, 'WoodDark', n=7); M.cyl((1.4, 1.25, 1.3), (2.4, 1.25, 1.3), .025, 'WoodDark', n=7); M.prism([(1.55, .75), (2.25, .75), (2.15, 1.35), (1.65, 1.35)], 1.22, 1.38, 'FabricBlue', 'z'); M.ball((1.9, 1.55, 1.3), .15, 'FabricCream', 14, 10); M.lathe((1.9, 1.62, 1.3), [(.3, 0), (.3, .015), (.15, .03), (.12, .16), (.001, .18)], 'Hay', 18)
-    M.lathe((-1.95, .26, 1.5), [(.12, 0), (.13, .22), (.1, .24)], 'Steel', 14); M.tube([(-1.83, .32, 1.5), (-1.65, .5, 1.5)], .02, 'Steel', 6)
-    M.solid((0, .3, 0), (4.7, .6, 3.5))
-    return M
-
-
-@prop
 def Legnaia():
     """Catasta di ciocchi sotto una tettoia."""
     M = Mesh('Legnaia'); r = random.Random(6)
@@ -4756,23 +4481,6 @@ def FlowerBed():
 @prop
 def FlowerRound():
     return bed_('FlowerRound', 2.2, 2.2, 8, True)
-
-
-@prop
-def Cartone():
-    """Il primo banco: uno scatolone in piedi con sopra un cartone piatto, nastro e falde aperte."""
-    M = Mesh('Cartone')
-    M.box((0, .36, 0), (.78, .72, .5), 'CardboardDark', .012)
-    for s in (-1, 1):
-        # falde piegate in giu' sui fianchi, nastro adesivo
-        v = [(s * .39, .72, -.24), (s * .39, .72, .24), (s * .52, .5, .25), (s * .52, .5, -.25)]
-        M.add(v, [(0, 1, 2, 3)], 'Cardboard', False, orient=False); M.add(v, [(3, 2, 1, 0)], 'Cardboard', False, orient=False)
-    M.box((0, .36, -.2515), (.07, .72, .004), 'Cream'); M.box((0, .36, .2515), (.07, .72, .004), 'Cream')
-    M.prism([(-.56, -.33), (-.2, -.345), (.3, -.33), (.57, -.34), (.555, .1), (.57, .335), (.1, .33), (-.55, .345), (-.565, 0)], .752, .7805, 'Cardboard'); M.box((0, .737, 0), (.72, .034, .46), 'CardboardDark', .008)
-    M.text('FRAGILE', (0, .4, -.255), .12, 'Red', .003); M.text('ALTO', (.26, .6, -.255), .06, 'FabricDark', .003)
-    for s in (-1, 1):
-        M.tube([(-.3 + s * .04, .56, -.254), (-.3 + s * .04, .64, -.254)], .006, 'FabricDark', 4)
-    return M
 
 
 @prop
@@ -4927,7 +4635,7 @@ def Waterfall():
     M = Mesh('Waterfall')
     X = terrain.FALL
     # asse: (z, y, mezza larghezza)
-    ax = [(-82, 21.4, 2.0), (-76, 18.8, 2.2), (-72.4, 17.2, 2.4), (-71.2, 16.4, 2.5), (-70.5, 13.6, 2.6), (-70.1, 10.6, 2.8), (-69.4, 9.9, 3.1), (-66.6, 9.4, 3.4), (-65.4, 8.8, 3.4), (-64.7, 6.8, 3.6), (-64.3, 4.9, 3.8), (-63.4, 4.3, 4.2), (-61.4, 3.9, 4.4), (-59.8, 3.5, 4.8), (-58.0, 3.0, 5.2), (-57.0, 2.2, 5.5), (-56.4, .6, 5.8), (-56.0, -1.7, 6.1)]
+    ax = STREAM
     path = spline(ax, 4)
     sway = lambda z: .9 * m.sin(z * .32)
     v, f, uvs = [], [], []
@@ -4947,7 +4655,7 @@ def Waterfall():
         M.add(v, q, 'Fall', True, orient=False, uvs=[[uvs[i] for i in t_] for t_ in q])
     # pietre: sponde, denti sotto ogni salto, scogli nella pozza
     r = random.Random(3)
-    for z, y, w in path[2::3]:
+    for z, y, w in [q for q in path[2::3] if q[0] > -140]:
         for s in (-1, 1):
             q = r.uniform(1.3, 2.3)
             M.ball((X + sway(z) + s * (w + q * .62), y - q * .3, z + r.uniform(-.4, .4)), (q, q * r.uniform(.75, 1.1), q), 'Rock' if r.random() < .7 else 'RockDark', 11, 8, .26, r.randrange(99))
@@ -4984,3 +4692,9 @@ def Splash():
 
 import wonders  # noqa: E402  luoghi da scoprire e cose dei cortili: si registrano da soli in ALL
 import angoli  # noqa: E402  un pezzo diverso a ogni angolo
+import negozi  # noqa: E402  prodotti con una marca, rifatti sulle tavole disegnate
+import luoghi  # noqa: E402  cinema, rotonda, skatepark, faro, mulino, orti
+import gioco  # noqa: E402  slot, tavoli, bicchieri, jukebox, cabinati, bancomat, edicola, benzinaio
+import festa  # noqa: E402  luminarie, banda, tombola, stendardi, cartelli del Barone
+import interni  # noqa: E402  stampe, tappeti, parete dello zio
+import giardini  # noqa: E402  barbecue, tavoli, amache e siepi dietro le case

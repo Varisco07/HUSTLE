@@ -15,6 +15,151 @@
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
 
+# HUSTLE 0.37 | Collina, galleria, skate e giardinetti
+- Collina | Il suolo era letto dall'alto compresi alberi e tetti (873 punti sbagliati su 8.990): ora conta solo il prato. Sentiero rifatto: scendeva a oltre 50 gradi e finiva in una casa, adesso e' una scaletta di tronchi che passa fra le case. Strada bianca veloce come l'asfalto, niente alberi sopra, tavolo, brace e cannocchiale in cima.
+- Alberi | I pini avevano un ingombro di 3,7 e 5,3 metri: ora mezzo metro, quanto il tronco, che si vede. Chioma piu' alta, ci si passa sotto.
+- Galleria | I due imbocchi non sono piu' una parete: il monte scende sull'arco, piede di prato e roccia, cespugli, edera, massi.
+- Skate | Urti controllati anche sotto i 45 cm, niente compenetrazioni (5 su 4.560 fotogrammi prima, 0 adesso). In discesa accelera davvero: giu' dal ponte da 14 a 37 km/h in otto secondi, prima si fermava a 20.
+- Giardinetti | 35 zone dietro le case, circa 190 pezzi, tutti usabili o con un senso. Tolti orti, baracche, legnaia, arnie e pollaio.
+- Telefono | La freccia indietro lanciava un errore a ogni tocco.
+- Verificato | Tools/Motore ora ha collisioni vere: strada e scaletta percorse su e giu' senza blocchi. 99 test.
+- **Da provare in Unity:** fluidita' con i pezzi nuovi, skate a tutta velocita' giu' dalla collina, imbocchi della galleria da vicino.
+
+# HUSTLE 0.36 | Tutto spiegato
+- Serata piena | La prima volta una finestra dice cos'e', quando si fa (ogni giorno dalle 17 alle 23, una volta) e cosa vogliono i clienti; poi una prova guidata in quattro passi col tempo fermo. Alle 17 un avviso le prime tre volte. Nella finestra del locale c'e' sempre scritto se si puo' fare, o perche' no.
+- Come si gioca | Nuova voce in pausa, 19 pagine brevi (Guida.cs).
+- Regole al tavolo | Bicchieri, blackjack, baccarat, roulette, slot e quando si fa il banco: le prime tre volte, accanto al gioco.
+- Lezioni nuove | Sospetto, vita, mappa, borsa, debito e rata, ubriaco, refurtiva, furgone, mezzo ammaccato, quartieri, guida.
+- Corretti | La freccia della serata non compariva a chi aveva gia' finito un invito. Icona della slot inceppata assente. Nella retata il testo guardava la tasca invece del conto. Gli avvisi coprivano il pannello della serata.
+- Verificato | 99 test e gioco intero in Tools/Motore, da solo e in due: nessuna eccezione, nessuna immagine mancante fra quelle aperte.
+- **Da provare in Unity:** la prova guidata dall'inizio alla fine, e se le lezioni nuove sono troppe.
+
+# HUSTLE 0.35.1 | Serata piena ribilanciata
+- Mance | Meno di un terzo di prima. Chi serve un cliente ogni sei secondi prende $124 in lavanderia e $2.038 al Palace (simulazione, 40 semi per caso, senza i tempi di cammino).
+- Difficolta' | Clienti piu' frequenti e meno pazienti, stelle a 45, 70 e 90 per cento.
+- Spiegazione | La freccia sul carrello dice che e' facoltativa, quanto dura e cosa fare.
+- **Da provare in Unity:** se diverte davvero. Se annoia, si toglie.
+
+# HUSTLE 0.35 | Serata piena, lanci, voce e collaudo
+- Corretti | Dopo una rissa o la scomparsa di chi stava parlando tutta la folla si fermava (Crowd.Gossip). Chi usciva dalla partita restava come fantasma agli altri ospiti, e dopo tre i nuovi non si vedevano. Errori alzandosi dalla roulette e al letto. Suono mancante "goccia". Riga di rete portata a 64 KB.
+- Serata piena | Serata.cs, Pienone.cs: 150 secondi nel proprio locale, carrello, quattro richieste, serie, stelle, mance. Una al giorno dalle 17 alle 23.
+- Lanci | Lanci.cs: pomodori, torte, bucce di banana; macchie in faccia e sullo schermo, scivoloni, agenti accecati, clienti distratti.
+- Voce | Voce.cs, Adpcm.cs: prossimita' col tasto B o sempre aperta, niente salvato. Chi urla fa arrivare pubblico o insospettisce.
+- Premi del mattino | Fino a quattro, piu' quanto manca al prossimo locale. Quattro traguardi nuovi.
+- Solidita' | Un pezzo della giornata che sbaglia non ferma gli altri (Diario.cs). Gli errori si copiano da Pausa, Comandi. COLLAUDO.bat prova il gioco da solo e scrive Logs/collaudo/rapporto.txt.
+- Verificato | 97 test, 1,5 milioni di azioni a caso, gioco intero eseguito in Tools/Motore da solo e in tre via rete: nessuna eccezione. Senza grafica, suoni e collisioni vere.
+- **Da provare in Unity:** COLLAUDO.bat, microfono vero, lanci contro muri e vetrine, due account Steam.
+
+# HUSTLE 0.34 | Finestre con anteprima
+- Finestre.cs | Tutte le finestre in un solo file, con una regola: a sinistra si sceglie, a destra si vede cosa. In testa sempre quanto hai in tasca (o sul conto).
+- Negozi, pegni, grotta, auto | Griglia pulita e anteprima grande di cio' che si guarda: effetto, vita prima e dopo, quante in borsa, quanto resta. Per i mezzi velocita' vera (Town.Pace), erba, ingombro.
+- Locali | Foto della facciata, arredi con quanti ne mancano, quattro numeri (aperto, clienti, all'ora, da ritirare).
+- Magazzino e carico | Il furgone coi suoi sei posti, schede con immagine e nome.
+- Sportello | Passando su un importo si vedono i due saldi dopo l'operazione.
+- Autobus e colpi | Foto dei posti; per i colpi cosa serve, sospetto prima e dopo, refurtiva possibile.
+- Barone, suoi uomini, retata | Risposte coi numeri da tastiera. Inviti Steam con iniziale e stato. Tombola con cartella d'esempio.
+- Avvisi e scritta E | Icona in un tondo, filo che mostra il tempo, prezzo staccato dal testo.
+- Foto | Undici foto_*.jpg rese dalla citta' (Tools/Blender/Locandina/facciate.py).
+- **Da provare in Unity:** anteprima col cursore vero, finestra del magazzino col testo grande, tasti 1 e 2 col Barone.
+
+# HUSTLE 0.33 | Interni: la grotta dello zio, manifesti, tappeti
+- Pavimenti | Al club e in pizzeria il prato copriva il pavimento (terrain.HALLS lo ritaglia); all'autosalone spuntava il lastricato.
+- Stampe | Sedici manifesti della citta' (cinema Stella, pugilato, Riva d'Oro, Royal, festa, tombola, caffe' Tosto...) al posto dei due quadri uguali ovunque: 24 cornici nei locali, scelte per ogni negozio.
+- Tappeti | Sei disegni diversi: sole, onde, carte, fiore, scacchi, ventagli.
+- Grotta | Roccia con rilievo, stalattiti, massi, pozze. Parete dello zio con foto e filo rosso (si guarda), angolo di Rosa con moka e radio (due caffe' al giorno, +12 vita), tappeto, due luci calde in piu'.
+- **Da provare in Unity:** luce della grotta, leggibilita' delle stampe da vicino, passaggio fra parete dello zio e letti.
+
+# HUSTLE 0.32 | Tavole dei capitoli, aria della citta'
+- Capitoli | Il cartello col sole non piaceva. Ora quattro tavole illustrate a tutto schermo (capitolo1-4.jpg), nello stile dei titoli di testa: la grotta all'alba, la lavanderia, il ponte sulla baia, il Palace di notte. Le tre strisce aprono e chiudono la tavola (Cards.Chapter, Town.Plates). E per continuare, tema musicale sotto.
+- Titoli di testa | La tavola dello zio ha i bicchieri smaltati e la pallina rossa; via la riga orizzontale nel cielo.
+- Aria.cs | Fumo dai comignoli (di piu' mattina e sera), foglie d'autunno col vento, schizzi a terra quando piove. Solo attorno a chi guarda.
+- Dialoghi | L'inquadratura si stringe piano sul volto di chi parla. Le finestre si aprono con un piccolo slancio.
+- Bordi | Qualita' Alta: MSAA 4x; camera SMAA al posto di FXAA. Fili, ringhiere e insegne piu' puliti.
+- **Da provare in Unity:** fluidita' con MSAA 4x sulla RTX 2060, quantita' di foglie e fumo, schizzi sulle scale e sul ponte, chiusura della tavola.
+
+# HUSTLE 0.31 | Prima ora, festa alla Rotonda, quartiere che cambia
+- Prima ora | Dialoghi.cs: scene faccia a faccia con una scelta ciascuna. Rosa nella grotta, Gino nel vicolo (bicchieri, poi il trucco), telefonata muta, Rosa la mattina dopo, inaugurazione della lavanderia. Quattro cartelli di capitolo (Cards, kind 6). Barra "Per la lavanderia" finche' non e' vostra.
+- Festa | Festa.cs (regole, in Sim) e Piazza.cs (scena). Giorno 3 e poi ogni quattro, dalle 18: banda, sei coppie, luminarie, fuochi alle 23. Ballo: Motion.Pose.Dance, visibile agli amici.
+- Tombola | Seme e ora di partenza bastano a tutti i computer: si salvano in "tomb". Due partite a festa. Comandi: tombola buy, tombola say, ballo.
+- Quartiere | Quartiere.cs: cartello e uomo del Barone davanti ai locali non vostri, stendardi e fili di luci per ogni acquisto, saluti dei passanti secondo la fama.
+- Interfaccia | Tutto il nuovo usa quella della 0.29. Titolo della mappa e scheda della polizia portati allo stesso stile da locandina.
+- Prove | FestaTest.cs, sei test nuovi: 86 in tutto.
+- **Da provare in Unity:** scene coi personaggi (posizioni e inquadratura), mani delle coppie e strumenti, fuochi, luci sotto la cupola, tombola in due computer, uomini del Barone davanti alle porte.
+
+# HUSTLE 0.30.1 | Torna l'interfaccia di prima
+- Interfaccia | L'autore preferisce quella della 0.29: ripristinata per intero (Ui, Screens, Panels, Trade, Phone, Chart, Overlay, Lezioni, Pallina). Via il carattere Insegna. Restano tutte le correzioni alla mappa della 0.30.
+
+# HUSTLE 0.30 | Mappa ricontrollata, interfaccia smaltata
+- Mappa | incroci.py confronta le forme vere di tutti gli oggetti a tre altezze, compresi quelli del vicolo che stanno nella scena, e trova chi sta dentro a chi. Trentuno spostati (ritocchi.json, plan.retouch). Il lampione del vicolo e' uscito dal cassonetto.
+- Bar e pizzeria | Tavolini staccati dalla vetrina; tolti gli ombrelloni che finivano dentro la tenda. Autosalone: due auto si toccavano.
+- Pezzi staccati | Stelle del cinema e della Rotonda, maniglie del magazzino, luce dell'edicola, guanto della palestra: ora attaccati.
+- Interfaccia | Stile dei disegni: cornice crema, verde petrolio, targa col titolo in corsivo grasso (Insegna.ttf, Shrikhand OFL), schede crema, prezzi su bottone vino. Stessa disposizione di prima. Vale per negozi, camerini, barbiere, telefono, mappa, menu, avvisi, soldi, ora, borsa.
+- **Da provare in Unity:** leggibilita' del corsivo a 1080p, targhette in alto di notte, finestre alte col testo grande.
+
+# HUSTLE 0.29 | Casino', strada e negozi dai disegni
+- Seconda tavola | Tex/Etichette2 (4096), da dodici disegni in Generators/city/etichette. Riviste, giornali e cartoline dell'edicola raddrizzate dal disegno.
+- gioco.py | Slot FORTUNA con la tabella dei premi vera (PAGHE = Games.Slot), blackjack, baccarat, roulette, cinque fiches col valore scritto, banchetto dei tre bicchieri, jukebox, bancomat, edicola, benzinaio con casotto, scaffale della farmacia.
+- Stampe | felts.py: rulli coi sei simboli disegnati, ruota col sole, panno verde petrolio, dorso delle carte.
+- Bicchieri | Bicchiere smaltato e pallina rossa al posto di bicchieri e dado (Street.Enamel monta i modelli sui pezzi della scena). Nei testi il dado dei bicchieri ora e' la pallina.
+- Cabinati | Tre in lavanderia, giocabili per $1: Razzo, Gran Corsa, Pescatore (Sala.cs). Partita disegnata sullo schermo della macchina, tre vite, record salvato sul PC.
+- In mano | Caffe' Tosto, panino, Scossa, Menta, Notte, spritz, mela, filato, cornetto, pronto soccorso, piede di porco, tagliavetro, chiavi, refurtiva: modelli e miniature nuovi.
+- **Da provare in Unity:** presa dei bicchieri, leggibilita' dei rulli, le tre partite dei cabinati, misura degli oggetti in mano.
+
+# HUSTLE 0.28 | Mappa aggiustata, cinema, skatepark
+- Cinema Stella | Arena vera: facciata, botteghino, cabina di proiezione, gradoni, 70 poltroncine in cui ci si siede (FilaCinema), palco e schermo. Al posto del cimitero delle insegne: La Rotonda, con jukebox usabile.
+- Skatepark | Rampe curve la cui superficie e' la collisione (hulls in Layout.json, City.Deck). Town.Drive: in discesa la tavola accelera, in salita rallenta, in cima alla rampa si stacca.
+- Terreno | terrain.spur: lo sperone della galleria continua nel monte. STREAM: il torrente scende dalle nevi. Il piede del monte entra in mare. meadow_mat: erba sfumata, stessa funzione su collina e pendii. Sentiero posato sulla collina disegnata (turf).
+- Molo | MOLE allargato: il magazzino (rifatto) poggia tutto. PierHead collega i pontili alla banchina.
+- Faro e mulino | Portone in pietra con scalini, ingombri tondi (disc). Pale e lanterna girano: Life.Winds.
+- Campagna | Quattro coltivazioni diverse, pollaio nuovo. Tolta la giostra coi cavalli.
+- Schermo | La barra oggetti resta sempre (Screens.Belt). Durante il ping pong niente scritta "Gioca".
+- Ingombri | ingombri.py confronta sagoma e collisione di ogni oggetto: corretti ruota panoramica (muro invisibile di 22 metri), tiro a segno, barca, aereo, osservatorio, bar.
+- **Da provare in Unity:** skate sulle rampe, sedersi al cinema, porta del faro, lanterna di notte.
+
+# HUSTLE 0.27 | Oggetti con una marca
+- Metodo | L'autore approva un disegno e la tavola piatta delle etichette; negozi.py ricostruisce l'oggetto, etichette.py mette le tavole in una texture sola (Tex/Etichette) e ritaglia ogni grafica sul suo bordo.
+- Rifatti | Distributore, frigo, bancone con bottigliera, scaffale a due facce, mensole a muro, lavatrice (il bucato gira ancora: Drum a .59 da terra), distributore di palline.
+- Marche della città | Bibite: Spicchio, Lano, Brio, Moro, Onda, Cili, Latte. Bar: Colle, Erbe, Vetta, Sera, Radice, Olmo, Alba, Vela. Spesa: Grano, Biscotti, Rosso, Tosto, Ulivo, Lindo.
+- Prezzi | Bucato a $4 come scritto sulla lavatrice (prima $2).
+- In arrivo | Farmacia (etichette già in etichette/farmacia.webp, manca il disegno), bancomat, benzinaio.
+- **Da provare in Unity:** leggibilità delle etichette da vicino, schiuma e panni nell'oblò, passaggio accanto alle palline (ora più larghe).
+
+# HUSTLE 0.26 | Bordi della mappa composti
+- Bordi | plan.py, YARDS: undici zone scritte a mano (giardinetti, orti, campo sportivo, stenditoi, merenda sul lago...) al posto del riempimento casuale di backs(). Ogni pezzo deve stare in piano, sul prato e fuori dalla roccia (FOOT_), altrimenti la generazione lo elenca come SENZA POSTO.
+- Verde | terrain.py, RING: prato continuo dal retro delle case al monte, solo fuori dall'anello di strade. Fila di alberi ai piedi del monte. Cespugli solo sul prato.
+- Tolti | Voliera, mattoni, nani, carcassa, piscinetta, amaca, garage e due parcheggi dove non arriva la strada.
+- Corretti | Commesso della lavanderia e della palestra dentro uno scaffale; finestre del faro; specchietto e tergicristalli della spider.
+- Camerini | Miniature grandi, nome e prezzo sotto.
+- **Da provare in Unity:** passeggiata lungo tutto il bordo.
+
+# HUSTLE 0.25 | Meno cose, fatte meglio
+- Tolti | Produzione (Bottega, Laboratorio, banchi e modelli), livelli ed esperienza, sfide, giornale, sei app su dodici. Chi aveva comprato le macchine riprende i soldi al caricamento.
+- Inviti | Ingaggi.cs: numeri, chat, tre tipi di invito (bicchieri, tavolo, prestito), fiducia. Serate.cs li mostra in città: gruppi, debitori. Agli inviti si punta fino a $50 (Sim.GigLimit).
+- Barone | Barone.cs: tre incontri di persona (limousine), quattro mosse (strillone, clienti rubati, champagne, soffiata), ognuna con una risposta in strada. Missione finale "Al suo tavolo": blackjack, primo a tre, F quando infila la mano nella manica (Croupier.cs).
+- Bicchieri | Trucchi.cs: tre trucchi imparati a 8, 18 e 30 mani vinte (tasti 1, 2, 3), nove reazioni col corpo. Scambi morbidi, bicchieri che si inclinano.
+- Croupier | Banco.cs (regole, provate) e Croupier.cs (tavolo): blackjack servito cliente per cliente, roulette con puntate, tardivi, lancio, annuncio e pagamenti. Servizio da 0 a 100 decide le mance. Dadi, poker e baccarat come prima.
+- Barare in due | Accanto a un amico che gioca, E lo copre per qualche secondo: messaggio di rete X in Coop.
+- Prima ora | Sim.Novelty: nei primi quattro giorni, se per cinque ore di gioco non succede niente, succede qualcosa.
+- Interfaccia | Avvisi.cs: una striscia sola, uno alla volta. Ui.Loud: caratteri da locandina solo in menu e storia. Counter1: tutti i negozi uguali, a griglia. Ui.Sizes: quattro grandezze dalle impostazioni. Barra oggetti e sospetto compaiono quando servono, i tasti solo i primi due giorni.
+- Camerini | Eleganza, barbiere e creazione del personaggio tengono l'aspetto da locandina (preferito dall'autore): omino in vista, miniature. Non semplificarli.
+- Negozi | Griglia con immagini grandi dentro la cornice da locandina: scelta dell'autore. Telefono e schermo di gioco restano sobri.
+- Ritmo | Simulazione: 16 storie finite su 16, mediana 652 minuti.
+- **Da provare in Unity:** tutto ciò che è elencato sopra compila ed è provato nelle regole, ma non è mai stato visto in movimento.
+
+# HUSTLE 0.24 | Roba truccata
+- Laboratorio | Bottega.cs (Shady: articoli, clienti, luoghi; Sim: scaffale, ordini, chat, corrieri), Laboratorio.cs (banchi, incontri, furgoncino, perquisizioni). Dadi, mazzi, gratta e vinci: un banco alla volta, un gioco di mano per ognuno, tre qualità. Si apre con 4 mani vinte.
+- Clienti | Dodici, coi numeri presi ai bicchieri. Chat in Phone (Inbox, Conversation): accettare, trattare, rifiutare, mandare il corriere. Fiducia da 0 a 100. Chi non arriva perde 10.
+- Squadra | Artigiani (uno per banco) e due corrieri con lo skateboard, posto di lavoro Sim.Lab. Interruttori: materiale e risposte in automatico.
+- Guadagni | Ogni macchina ha il suo cassetto (Sim.Units, Till, Drawer): piena si ferma e arriva l'avviso. Col manager va subito sul conto. Il tavolo diretto da voi è di tasca vostra. Scritte sopra le macchine: Floor.Drawers.
+- Da soli | Un saldo solo (Sim.Shared falso): niente conto comune, sportelli, app doppia.
+- Paghe | Saltata una volta si lavora ancora, la seconda ci si ferma: Worker.Owed, comando `settle`, arretrato più 10%. Nessuno sparisce più: prima NewDay licenziava l'ultimo assunto.
+- Partite | Worlds.cs: archivio in `partite`, nomi, da soli o online. Chi entra da un amico tiene una copia. Steam.Watch avvisa se un amico ha già aperto la partita. Codice con Esc.
+- Menu | Steam resta acceso per tutta la vita del gioco (Steam.Shared): spegnerlo e riaccenderlo al cambio di scena è la causa più probabile del crash. La scena si ricarica fuori da OnGUI.
+- Muri | City.Slide per chi cammina fuori dai percorsi (turisti, inseguitori, curiosi). Town.Doorstep ferma i mezzi sulle soglie. Nella grotta non entra nessuno.
+- Tutorial | Lezioni.cs: freccia sopra la cosa da usare, passa avanti quando l'hai fatta. Si spegne dalle impostazioni.
+- Ritmo | Incassi più alti e locali meno cari dopo la lavanderia: storia da 15 a circa 10 ore (simulazione).
+- **Da provare in Unity:** torna al menu, salvataggi fra due PC, corrieri in strada, banchi, frecce.
+
 # HUSTLE 0.23 | Ognuno il suo, e un conto in comune
 - Soldi | Sim.Purses (tasca, oggetti e borsa per persona, chiave Town.Pid), Sim.Bank conto comune, Sim.Moves. Sim.Who dice chi agisce; l'host usa Town.SendAs. Dal conto: locali, arredi, stipendi, furgone, quartieri. Sportelli `atm` (Compagnia.Counter), app Banca.
 - Locali | Prezzo unico col retro (1.600, 7.500, 24.000, 52.000, 115.000, 250.000). Porta vera dietro: shell(rear=), Local.rear, Layout.rears. Floor fa arrivare e uscire i clienti da lì, con percorso attorno ai tavoli; si leggono le puntate. Commesso da assumere, tranne in lavanderia.

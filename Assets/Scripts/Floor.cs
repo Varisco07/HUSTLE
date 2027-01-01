@@ -10,11 +10,13 @@ public class Floor:MonoBehaviour {
  readonly List<Bid> bids=new List<Bid>();readonly List<Actor> leaving=new List<Actor>();string hall="";float hallAge;readonly System.Random luck=new System.Random();
  readonly Dictionary<string,Actor> cast=new Dictionary<string,Actor>();readonly List<string> stale=new List<string>();
  Town town;City city;float tick;string near="";
- public Vector3 Drunk{get;private set;}
+ public Vector3 Drunk{get;private set;}public Transform Sot{get;private set;}
  /// <summary>Tavoli del locale vicino con il posto del croupier e se qualcuno li dirige già.</summary>
  public readonly List<(string kind,Transform at,bool staffed)> tables=new List<(string,Transform,bool)>();
  /// <summary>Croupier in servizio, per tavolo.</summary>
  public readonly Dictionary<Transform,Puppet> Dealers=new Dictionary<Transform,Puppet>();
+ /// <summary>Al Royal, il tavolo a cui aspetta il Barone.</summary>
+ public Transform BaronTable{get;private set;}
  public void Begin(Town t){town=t;city=t.city;}
  static readonly string[] order=Venues.Goods.Values.Where(g=>g.Table).OrderByDescending(g=>g.Hour).Select(g=>g.Id).ToArray();
  void Put(string key,Vector3 at,float yaw,Motion.Pose pose,System.Func<Look> look){
@@ -51,6 +53,14 @@ public class Floor:MonoBehaviour {
  public void Bids(Camera cam){
   foreach(var b in bids){if(!b.who)continue;var q=cam.WorldToScreenPoint(b.who.position+Vector3.up*(2.05f+b.age*.08f));if(q.z<.5f||q.z>8.5f)continue;float a=Mathf.Clamp01(b.age*7)*Mathf.Clamp01((1.7f-b.age)*4)*Mathf.Clamp01((8.5f-q.z)*.7f),w=Ui.Measure(b.text,15,true)+18,x=q.x/Ui.Scale-w/2,y=Ui.H-q.y/Ui.Scale;Ui.Panel(x,y-13,w,26,Ui.A(Ui.Night,.82f*a),9);Ui.Text(x,y-14,b.text,15,Ui.A(b.tone,a),true,TextAnchor.MiddleCenter,w,false);}
  }
+ /// <summary>Quanto c'è in ogni macchina, scritto sopra: verde mentre si riempie, dorato quando è piena e ferma. Col manager non serve.</summary>
+ public void Drawers(Camera cam){
+  var v=town.HallNow;if(v==null||town.sim.Hired(v,"Manager")>0||!town.sim.Has(v.Id))return;count1.Clear();
+  foreach(var (kind,at) in city.Fitted(v.Id)){if(!Venues.Goods.TryGetValue(kind,out var g)||g.Hour<1)continue;count1.TryGetValue(kind,out int n);count1[kind]=n+1;int sum=town.sim.Till(v,kind+n),room=Sim.Drawer(v,kind+n);if(sum<1)continue;
+   var q=cam.WorldToScreenPoint(at.position+Vector3.up*(g.Table?1.55f:2.12f));if(q.z<.5f||q.z>11)continue;bool full=sum>=room;float a=Mathf.Clamp01((11-q.z)*.6f);string s=full?Ui.Money(sum)+"  piena":Ui.Money(sum);float w=Mathf.Max(64,Ui.Measure(s,15,true)+22),x=q.x/Ui.Scale-w/2,y=Ui.H-q.y/Ui.Scale;if(full)y+=3*Mathf.Sin(Time.time*4);
+   Ui.Panel(x,y-14,w,28,Ui.A(full?Ui.Gold:Ui.Night,.9f*a),9);Ui.Text(x,y-16,s,15,Ui.A(full?Ui.Night:Ui.Mint,a),true,TextAnchor.MiddleCenter,w,false);if(!full)Ui.Panel(x+8,y+9,(w-16)*sum/room,2.5f,Ui.A(Ui.Mint,a),1);}
+ }
+ readonly Dictionary<string,int> count1=new Dictionary<string,int>();
  static int Seed(string s){int h=17;foreach(char c in s)h=h*31+c;return h&0x7fffffff;}
  public static Vector3 Dealer(string kind)=>kind=="roulette"||kind=="dice"?new Vector3(0,0,1.15f):kind=="poker"?new Vector3(0,0,1.4f):new Vector3(0,0,.8f);
  static Vector3 Seat(string kind,int i,out float yaw){
@@ -104,11 +114,12 @@ public class Floor:MonoBehaviour {
     else if(w.Role=="Manager"){Put(id+"/m"+w.Name,v.Palace?L(-12.2f+g,4.6f):L(back.door-2.8f,back.z-1.1f),at.r+180,Motion.Pose.Stand,()=>Person(w));g++;}
     else if(w.Role=="Palo"){Put(id+"/p"+w.Name,L(-back.w/2+.8f+q*1.1f,-1.1f),at.r+180,Motion.Pose.Cross,()=>Person(w));q++;}
    }
-   if(sim.Brawl==id){Drunk=v.Palace?L(3,8):L(back.door-2.4f,back.z+2.2f);string key=id+"/ubriaco"+sim.Day;Put(key,Drunk,at.r+Time.time*40%360,Motion.Pose.Cheer,()=>Look.Any(new System.Random(Seed(key)),0));if(cast.TryGetValue(key,out var a)&&Random.value<.35f)town.crowd.Say(a.body.transform,new[]{"Io da qui non mi muovo!","Lei non sa chi sono io!","Un altro giro! Pago domani!","La roulette mi ha guardato male"}[Random.Range(0,4)]);}
+   var loud=sim.Party!=null&&sim.Party.Venue==id?sim.Party.Asks.Find(a=>a.Kind==Need.Drunk):null;Sot=null;if(sim.Brawl==id||loud!=null){Drunk=v.Palace?L(3,8):L(back.door-2.4f,back.z+2.2f);string key=id+"/ubriaco"+sim.Day+(loud!=null?"s"+loud.Id:"");Put(key,Drunk,at.r+Time.time*40%360,Motion.Pose.Cheer,()=>Look.Any(new System.Random(Seed(key)),0));if(cast.TryGetValue(key,out var a))Sot=a.body.transform;if(a!=null&&Random.value<.35f)town.crowd.Say(a.body.transform,new[]{"Io da qui non mi muovo!","Lei non sa chi sono io!","Un altro giro! Pago domani!","La roulette mi ha guardato male"}[Random.Range(0,4)]);}
   }
   // al Royal lavora gente vera: un croupier per tavolo e qualche cliente, un posto resta sempre libero
   if((me-new Vector3(194,me.y,90)).sqrMagnitude<38*38){int n=0;foreach(var (model,m) in city.tables){
    if(m.position.z<80||m.position.z>101||Mathf.Abs(m.position.x-194)>16)continue;string kind=model=="RouletteTable"?"roulette":model=="BlackjackTable"?"blackjack":model=="BaccaratTable"?"baccarat":null;if(kind==null)continue;n++;string id="royal/t"+n;int q=n;
+   if(town.Duelling&&kind=="blackjack"&&(BaronTable==null||BaronTable==m)){BaronTable=m;Put("royal/barone",m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,Motion.Pose.Deal,()=>Look.Role("Barone",new System.Random(5)));Dealers[m]=cast["royal/barone"].body;continue;}
    Put(id,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,Motion.Pose.Deal,()=>Look.Role("Croupier",new System.Random(q*17+4)));Dealers[m]=cast[id].body;
    foreach(int i in new[]{0,4}){if((q*3+i+sim.Day)%5==0)continue;var p=m.TransformPoint(kind=="roulette"?new Vector3(i==0?-.5f:1.5f,0,-1.05f):Seat(kind,i,out _));Seat(kind,i,out float y);string key=id+"/"+i+"/"+sim.Day;Put(key,p,m.eulerAngles.y+(kind=="roulette"?0:y),Motion.Pose.Stool,()=>Look.Any(new System.Random(Seed(key))));}}}
   // la polizia aspetta davanti al locale

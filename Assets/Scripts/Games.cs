@@ -4,7 +4,7 @@ using System.Linq;
 namespace Hustle {
 /// <summary>Regole dei giochi da casinò, senza grafica né saldo: restituiscono solo quanto rientra.</summary>
 public static class Games {
- public static readonly string[] Reel={"7","BAR","$","CUORI","FIORI","PICCHE"};
+ public static readonly string[] Reel={"SETTE","DIAMANTE","CAMPANA","CILIEGIE","QUADRIFOGLIO","LIMONE"};
  static readonly int[] weight={2,3,5,7,8,8};
  public static int[] Spin(Random r){
   var o=new int[3];int all=weight.Sum();

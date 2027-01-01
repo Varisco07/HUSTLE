@@ -14,6 +14,6 @@ public partial class Town {
   var l=Quaternion.Inverse(Quaternion.Euler(0,yard.r,0))*(b-OnYard(Vector3.zero));bool net=Mathf.Abs(l.x)<1.45f&&l.y<1.95f&&l.z>2.72f&&l.z<3.15f;if(net&&!inNet&&football.linearVelocity.magnitude>.5f){goals++;goalAge=0;Sound.Play("esulta",.6f);football.linearVelocity*=.2f;}inNet=net;
   bool stray=l.sqrMagnitude>16*16||b.y<yard.y-1||net;strayIn=stray?strayIn+dt:0;if(strayIn>1.8f){strayIn=0;football.linearVelocity=football.angularVelocity=Vector3.zero;football.position=OnYard(new Vector3(.6f,.2f,-.4f));}
  }
- void GoalHud(){if(goalAge<2.4f)Screens.Notice("Campetto",goals==1?"Gol!":"Gol! Sono "+goals,"",goalAge,2.4f,Ui.Mint);}
+ int goalsTold;void GoalHud(){if(goals!=goalsTold){goalsTold=goals;if(goals>0)News("Campetto",goals==1?"Gol!":"Gol! Sono "+goals,"",Ui.Mint,null,2.4f);}}
 }
 }

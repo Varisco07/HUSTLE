@@ -8,20 +8,20 @@ public static class Uses {
  public static readonly Dictionary<string,Chore> All=new Dictionary<string,Chore>();
  /// <summary>Modello → azione. Quelli con ! aprono una schermata del gioco.</summary>
  public static readonly Dictionary<string,string> Model=new Dictionary<string,string>{
-  {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"Washer","wash"},{"GumStand","gum"},{"StallFruit","fruit"},{"StallCheese","bite"},{"StallFlower","posy"},{"StallBooks","paper"},{"LottoWheel","draw"},{"Kiosk","paper"},{"Fountain","coin"},{"Pollaio","eggs"},{"Grigliata","grill"},{"PingPong","!pong"},{"Cannocchiale","!scope"},{"Mascherone","sip"},{"Piscinetta","pool"},{"Amaca","sit"},{"TrashCan","trash"},{"OldStuff","rummage"},{"Mailbox","post"},
-  {"ParkBench","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
+  {"Vending","soda"},{"Jukebox","juke"},{"DjBooth","juke"},{"Washer","wash"},{"GumStand","gum"},{"StallFruit","fruit"},{"StallCheese","bite"},{"StallFlower","posy"},{"StallBooks","rummage"},{"LottoWheel","draw"},{"Kiosk","gum"},{"Fountain","coin"},{"Pollaio","eggs"},{"Grigliata","grill"},{"Barbecue","bbq"},{"Braciere","fire"},{"Nano","gnome"},{"TavoloPicnic","sit"},{"Sdraio","sit"},{"Amaca","sit"},{"Dondolo","sit"},{"Gazebo","sit"},{"PingPong","!pong"},{"CabinatoRazzo","!arcade"},{"CabinatoCorsa","!arcade"},{"CabinatoPesca","!arcade"},{"Cannocchiale","!scope"},{"AngoloCaffe","moka"},{"PareteZio","wall"},{"Mascherone","sip"},{"TrashCan","trash"},{"OldStuff","rummage"},{"Mailbox","post"},
+  {"ParkBench","sit"},{"FilaCinema","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
   {"SlotMachine","!slot"},{"BarberChair","!barber"},{"MirrorStand","!fashion"},{"ClothesRack","!fashion"},{"ShoeWall","!fashion"},{"DisplayTable","!fashion"},{"Mannequin","!fashion"},{"Shelf","!shop"},{"WallShelf","!shop"},{"Fridge","!shop"},{"MedShelf","!shop"},{"BreadShelf","!shop"},{"Showcase","!shop"},{"PhoneBox","!bus"}};
  /// <summary>Arredi comprati e montati nei propri locali.</summary>
- public static readonly Dictionary<string,string> Mount=new Dictionary<string,string>{{"bar","toast"},{"wheel","spin"},{"jukebox","juke"},{"sofa","sit"},{"slot","!till"}};
+ public static readonly Dictionary<string,string> Mount=new Dictionary<string,string>{{"bar","!till"},{"wheel","!till"},{"blackjack","!till"},{"baccarat","!till"},{"dice","!till"},{"roulette","!till"},{"poker","!till"},{"jukebox","juke"},{"sofa","sit"},{"slot","!till"}};
  static Uses(){
   foreach(var c in new[]{
-   C("soda","Bibita energetica  ·  $4","Nella borsa",4),C("juke","Metti un disco  ·  $1","La sala si anima",1,4),C("punch","Sacco","Braccia calde: un po' di esperienza",0,6),C("spar","Sali sul ring","Borsa del vincitore: +$15",0,4),
-   C("wash","Fai il bucato  ·  $2","Vestiti puliti, faccia pulita",2,3),C("gum","Gomme alla menta  ·  $3","Nella borsa",3),C("draw","Gira l'urna  ·  $5","I numeri sono usciti",5,6),C("paper","Compra il giornale  ·  $4","Fresco di stampa",4),C("coin","Lancia una moneta  ·  $1","Esprimi un desiderio",1,5),
+   C("soda","Bibita energetica  ·  $4","Nella borsa",4),C("juke","Metti un disco  ·  $1","La sala si anima",1,4),C("punch","Sacco","Braccia calde, pensieri zero",0,6),C("spar","Sali sul ring","Borsa del vincitore: +$15",0,4),
+   C("wash","Fai il bucato  ·  $4","Vestiti puliti, faccia pulita",4,3),C("gum","Gomme alla menta  ·  $3","Nella borsa",3),C("draw","Gira l'urna  ·  $5","I numeri sono usciti",5,6),C("coin","Lancia una moneta  ·  $1","Esprimi un desiderio",1,5),
    C("trash","Fruga nel cestino","Le mani, dopo, lavale",0,12),C("rummage","Rovista fra le cianfrusaglie","Polvere e ricordi",0,2),C("sip","Bevi dalla fontanella","Acqua fresca. Lui ti guarda male",0,6),C("post","Spedisci una cartolina  ·  $1","Zia Rosa ne sarà felice",1,1),C("sit","Siediti","Un attimo di pace",0,12),
    C("toast","Offri un giro  ·  $15","I prossimi puntano di più",15,3),C("spin","Gira la ruota della fortuna","Un giro al giorno, offre la casa",0,1),
    C("fruit","Una mela dal banco  ·  $4","Nella borsa",4),C("bite","Panino coi sapori  ·  $5","Nella borsa",5),C("posy","Un mazzo per l'ispettrice  ·  $9","Bruni ha arrossito, dicono",9,2),
-   C("eggs","Cerca le uova","Un uovo, e una gallina offesa",0,1),C("grill","Ruba una salsiccia dalla griglia","Panino nella borsa",0,1),C("pong","Ping pong","Vittoria pulita: +$6",0,5),C("pool","Metti i piedi a mollo","La paperella ti giudica",0,2),
-   C("ferris","Sali sulla ruota  ·  $3","Da lassù si vede tutto",3)})All[c.Id]=c;
+   C("eggs","Cerca le uova","Un uovo, e una gallina offesa",0,1),C("grill","Ruba una salsiccia dalla griglia","Panino nella borsa",0,1),C("bbq","Gira le salsicce e prendine una","Panino nella borsa, e odore di domenica",0,2),C("fire","Scaldati le mani al fuoco","Qui il sospetto si dimentica di te",0,3),C("gnome","Lucida il nano","Giureresti che ha fatto l'occhiolino",0,5),C("arcade","Gioca al cabinato  ·  $1","Le dita fanno male, il cuore no",1,30),C("pong","Ping pong","Vittoria pulita: +$6",0,5),
+   C("moka","Un caffè dalla moka di Rosa","Lungo, bollente, con dentro un consiglio",0,2),C("wall","Guarda la parete dello zio","Il filo rosso passa dal Royal e finisce a una festa. Manca una foto",0,99),C("ferris","Sali sulla ruota  ·  $3","Da lassù si vede tutto",3)})All[c.Id]=c;
  }
 }
 }
