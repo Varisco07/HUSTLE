@@ -20,7 +20,7 @@ public static class Lingua {
  }
  public static void Set(string id){PlayerPrefs.SetString("lingua",id);PlayerPrefs.Save();Load(id);}
  static void Load(string id){
-  if(Array.FindIndex(All,l=>l.id==id)<0)id="en";var t=id=="it"?null:Resources.Load<TextAsset>("Lingue/"+id);if(id!="it"&&!t)id="it";Id=id;Read(t?t.text:"");int k=Array.FindIndex(All,l=>l.id==id);Sound.Tongue=All[k].voice?id:"en";
+  if(Array.FindIndex(All,l=>l.id==id)<0)id="en";var t=id=="it"?null:Resources.Load<TextAsset>("Lingue/"+id);if(id!="it"&&!t)id="it";Id=id;Read(t?t.text:"");int k=Array.FindIndex(All,l=>l.id==id);
  }
  /// <summary>Una riga per frase: italiano, tabulazione, traduzione. I segnaposto {0} diventano modelli.</summary>
  public static void Read(string table){

@@ -28,7 +28,7 @@ public partial class Town {
   if(sim.Cash!=lastCash){int d=sim.Cash-lastCash;cashDelta=cashAge<1.2f&&Mathf.Sign(d)==Mathf.Sign(cashDelta)?cashDelta+d:d;lastCash=sim.Cash;cashAge=0;}
   if(Event.current.type==EventType.Repaint){cashAge+=Time.unscaledDeltaTime;shown=Mathf.MoveTowards(shown,sim.Cash,Mathf.Max(40,Mathf.Abs(sim.Cash-shown)*4)*Time.unscaledDeltaTime);}
   if(map){int seen=0;for(int i=0;i<townIds.Length;i++)if(sim.Done("t_"+townIds[i])>0)seen|=1<<i;if(chart.Full(OnMap(Here),driving?ride.root.eulerAngles.y:player.transform.eulerAngles.y,pins,quests,seen,way,out var pick1,Route1())){way=way.HasValue&&(way.Value-pick1).sqrMagnitude<150?(Vector3?)null:pick1;pinIn=0;Sound.Play("tocco",.6f);}return;}
-  if(chat1!=null){TalkHud();return;}Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot,sim.Level,sim.Climb);bool table=player.seated||game!=null||fair!=null;
+  if(chat1!=null){TalkHud();return;}Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot,sim.Level,sim.Climb,sim.Xp);bool table=player.seated||game!=null||fair!=null;
   if(!table&&!phone.Open)Screens.Clock(sim.Day,sim.Minute,weather.sky.ToString(),sim.Night,coop.Online?coop.Label:"");
   if(!table&&panel==null){
    if(!phone.Open)Screens.Task(sim.Current,sim.Current!=null?sim.Current.Progress(sim):0);if(job!=Job.None)Screens.Errand(JobLine(),loaded?left/total:1);BedHud();BagHud();GoalHud();LessonHud();SavingHud();float yaw=driving?ride.root.eulerAngles.y:player.eye.transform.eulerAngles.y;
@@ -51,7 +51,7 @@ public partial class Town {
   phone.Draw(sim,Send);
   if(!table)HeistHud();
   if(finaleAge>0&&finaleAge<22){Screens.Finale(sim,finaleAge);return;}
-  if(!table&&reel.Count>0)Cards.Draw(reel.Peek(),reelAge);if(nap<0)HonourHud();if(introAge>=0){Cards.Titles(introAge);return;}Lids();DoorFade();AlertHud();
+  DevHud();if(!table&&reel.Count>0)Cards.Draw(reel.Peek(),reelAge);if(nap<0)HonourHud();if(introAge>=0){Cards.Titles(introAge);return;}Lids();DoorFade();AlertHud();
  }
  /// <summary>Fumetti sopra la testa di chi parla.</summary>
  void Voices(){
@@ -120,7 +120,7 @@ public partial class Town {
   if(panel.StartsWith("venue:")){VenuePage(panel.Substring(6));return;}if(panel.StartsWith("dock:")){DockPage(panel.Substring(5));return;}if(panel.StartsWith("bus:")){BusPage(panel.Substring(4));return;}
   if(panel=="bivio"){Fork();return;}if(panel=="atm"){Counter();return;}if(panel=="pienone"){PienonePage();return;}
   switch(panel){
-   case "affitto":RentPage();break;case "lab":LabPage();break;case "operai":YardPage();break;
+   case "dev":DevPage();break;case "lab":LabPage();break;case "operai":YardPage();break;
    case "desk":CavePage();break;case "pawn":PawnPage();break;case "cars":CarsPage();break;case "barone":BaronPage();break;case "sgherro":ThugPage();break;case "tombola":TombolaPage();break;
   }
  }

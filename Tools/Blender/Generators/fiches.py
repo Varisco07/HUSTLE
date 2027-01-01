@@ -32,277 +32,298 @@ def pile(M, x, z, n, y=0, r=.02, tone='Corallo', edge='Crema', seed=0):
         chip(M, x + q.uniform(-.0011, .0011), y + i * .0036, z + q.uniform(-.0011, .0011), r, tone=tone, edge=edge, turn=q.uniform(0, 1), n=14)
 
 
+def vent(M, x, y, z, w, n, tone='Black', axis='z', gap=.035):
+    """Feritoie: poche righe scure, mai un pannello intero."""
+    for i in range(n):
+        M.box((x, y + i * gap, z), (w, .012, .01) if axis == 'z' else (.01, .012, w), tone, .003)
+
+
+def PortaBoss():
+    """L'arco di pietra sul molo senza le ante: dentro e' buio, e qualcuno guarda."""
+    M = Mesh('PortaBoss'); from kit import arch
+    M.prism(arch(0, 0, 2.3, 2.55, 14), -.2, -.17, 'Black', 'z')
+    return M
+
+
+def anta(name, s):
+    """Un'anta della porta, col cardine nell'origine: s = 1 si stende verso destra, -1 verso sinistra."""
+    M = Mesh(name)
+    for k in range(4):
+        x = .14 + k * .26; h = 1.4 + m.sqrt(max(.02, 1.12 ** 2 - x * x)); M.box((s * (1.12 - x), h / 2 + .02, 0), (.25, h - .04, .05), 'FrameBlue', .012)
+    for y in (.5, 1.4):
+        M.box((s * .57, y, -.04), (1.0, .1, .03), 'Iron', .01)
+    M.ball((s * 1.02, 1.08, -.06), .04, 'Gold', 10, 7); return M
+
+
+def AntaBoss():
+    return anta('AntaBoss', 1)
+
+
+def AntaBossB():
+    return anta('AntaBossB', -1)
+
+
 def LabStanza():
-    """Magazzino dei pescatori riadattato: volta di mattoni, pavimento di graniglia, muri a calce fino a mezza altezza."""
+    """La stanza del Principale: volta chiara, fascia verde, cemento liscio, luci lineari. In fondo una pedana col tappeto rosso."""
     M = Mesh('LabStanza'); hw = W / 2; side = 2.35
     def arc(z, k=0.):
         a = [(-hw - k, 0), (-hw - k, side)]
         a += [(-(hw + k) * m.cos(t), side + (TOP - side + k) * m.sin(t)) for t in (i * m.pi / 20 for i in range(1, 20))]
         return [(x, y, z) for x, y in a + [(hw + k, side), (hw + k, 0)]]
-    # pareti e volta, viste da dentro
-    n = len(arc(0))
-    rows = [arc(D * j / 8) for j in range(9)]
-    walls = [[r[i] for i in (0, 1)] for r in rows]; M.sheet(walls, 'Brick', False, flip=True)
-    M.sheet([[r[i] for i in (n - 2, n - 1)] for r in rows], 'Brick', False, flip=True)
-    M.sheet([r[1:n - 1] for r in rows], 'BrickPale', True, flip=True)
+    n = len(arc(0)); rows = [arc(D * j / 8) for j in range(9)]
+    M.sheet([[r[i] for i in range(n)] for r in rows], 'Gesso', True, flip=True)
     for z, flip in ((0, True), (D, False)):
-        p = arc(z); c = (0, 1.5, z); v = p + [c]; f = [(i, i + 1, n) for i in range(n - 1)] + [(n - 1, 0, n)]
-        M.add(v, [tuple(reversed(q)) for q in f] if not flip else f, 'Brick', orient=False)
-    M.sheet([[(-hw + W * i / 9, 0, D * j / 8) for i in range(10)] for j in range(9)], 'Graniglia', False)
-    # boiserie a calce, cordolo e battiscopa
+        p = arc(z); v = p + [(0, 1.5, z)]; f = [(i, i + 1, n) for i in range(n - 1)] + [(n - 1, 0, n)]
+        M.add(v, [tuple(reversed(q)) for q in f] if not flip else f, 'Gesso', orient=False)
+    M.sheet([[(-hw + W * i / 9, 0, D * j / 8) for i in range(10)] for j in range(9)], 'Cemento', False)
     for s in (-1, 1):
-        M.box((s * (hw - .02), .6, D / 2), (.05, 1.2, D), 'Petrolio', .0); M.box((s * (hw - .05), 1.22, D / 2), (.1, .07, D), 'Crema', .01); M.box((s * (hw - .05), .07, D / 2), (.1, .14, D), 'Noce', .01)
-    M.box((0, .6, D - .02), (W, 1.2, .05), 'Petrolio'); M.box((0, 1.22, D - .05), (W, .07, .1), 'Crema', .01); M.box((0, .07, D - .05), (W, .14, .1), 'Noce', .01)
-    for s in (-1, 1):
-        M.box((s * (hw + 1.0) / 2, .6, .02), (hw - 1.0, 1.2, .05), 'Petrolio'); M.box((s * (hw + 1.0) / 2, 1.22, .05), (hw - 1.0, .07, .1), 'Crema', .01)
-    # archi di rinforzo in pietra e catene di ferro
-    for z in (.12, D / 3, D * 2 / 3, D - .12):
-        a, b = arc(z - .13, -.02), arc(z - .13, -.2); c, d = arc(z + .13, -.02), arc(z + .13, -.2)
-        M.sheet([b, d], 'Stone', True, flip=True); M.sheet([a, b], 'Stone', False, flip=True); M.sheet([d, c], 'Stone', False, flip=True)
-    for z in (D / 3, D * 2 / 3):
-        M.cyl((-hw + .2, 2.52, z), (hw - .2, 2.52, z), .018, 'Iron', n=8)
-        for s in (-1, 1):
-            M.box((s * (hw - .24), 2.52, z), (.05, .26, .26), 'Iron', .02)
-    # portone di uscita, lo stesso blu che si vede dal molo
-    for s in (-1, 1):
+        M.box((s * (hw - .02), .55, D / 2), (.05, 1.1, D), 'Petrolio'); M.box((s * (hw - .04), 1.12, D / 2), (.08, .05, D), 'Grafite', .01); M.box((s * (hw - .04), .06, D / 2), (.08, .12, D), 'Grafite', .01)
+        M.box((s * (hw + 1.0) / 2, .55, .02), (hw - 1.0, 1.1, .05), 'Petrolio'); M.box((s * (hw + 1.0) / 2, 1.12, .04), (hw - 1.0, .05, .08), 'Grafite', .01)
+    M.box((0, .55, D - .02), (W, 1.1, .05), 'Petrolio'); M.box((0, 1.12, D - .04), (W, .05, .08), 'Grafite', .01)
+    for z in (.12, D / 3, D * 2 / 3, D - .12):     # costoloni
+        a, b = arc(z - .12, -.02), arc(z - .12, -.16); c, d = arc(z + .12, -.02), arc(z + .12, -.16)
+        M.sheet([b, d], 'Avorio', True, flip=True); M.sheet([a, b], 'Avorio', False, flip=True); M.sheet([d, c], 'Avorio', False, flip=True)
+    for s in (-1, 1):                              # portone d'uscita
         for k in range(4):
-            x = s * (.13 + k * .245); M.box((x, 1.08, .07), (.235, 2.14, .06), 'FrameBlue', .012)
+            M.box((s * (.13 + k * .245), 1.08, .07), (.235, 2.14, .06), 'FrameBlue', .012)
         for y in (.5, 1.6):
             M.box((s * .5, y, .11), (.92, .1, .03), 'Iron', .01)
-        M.box((s * 1.09, 1.15, .07), (.16, 2.3, .16), 'Stone', .02); M.ball((s * .1, 1.08, .14), .04, 'Ottone', 10, 7)
-    M.box((0, 2.36, .07), (2.34, .2, .18), 'Stone', .03)
-    M.text('USCITA', (0, 2.62, .1), .2, 'NeonGreen', .04, yaw=180); M.box((0, 2.62, .06), (1.0, .32, .05), 'Black', .03)
-    # lampade a campana sopra i banchi
-    for x, z in ((-2.3, 2.7), (2.3, 2.7), (-2.3, 5.6), (2.3, 5.6)):
+        M.box((s * 1.09, 1.15, .07), (.16, 2.3, .16), 'Grafite', .02); M.cyl((s * .1, .95, .15), (s * .1, 1.2, .15), .014, 'Chrome', n=8)
+    M.box((0, 2.36, .07), (2.34, .18, .18), 'Grafite', .02); M.box((0, 2.62, .06), (.8, .24, .05), 'Petrolio', .02); M.text('USCITA', (0, 2.62, .095), .15, 'Avorio', .02, yaw=180)
+    for x, z in ((-2.3, 2.7), (2.3, 2.7), (-2.3, 5.4), (2.3, 5.4)):        # lampade lineari
         h = side + (TOP - side) * m.sqrt(1 - (x / hw) ** 2)
-        M.cyl((x, 2.45, z), (x, h - .02, z), .012, 'Black', n=6); M.lathe((x, 2.2, z), [(.24, 0), (.235, .015), (.2, .08), (.08, .2), (.05, .27)], 'Rosso', 26); M.lathe((x, 2.205, z), [(.005, .05), (.09, .03), (.1, .07), (.03, .12)], 'Bulb', 16)
-    # tubi e canaline lungo il muro di fondo
-    for y, c in ((2.02, 'Ottone'), (2.12, 'Steel')):
-        M.cyl((-hw + .1, y, D - .09), (hw - .1, y, D - .09), .028, c, n=10)
-        for i in range(7):
-            M.box((-3.9 + i * 1.3, y, D - .07), (.06, .09, .09), 'Iron', .01)
-    # stemma della banda sul muro di fondo
-    with M.at(0, 2.66, D - .03, 0, 1.5):
-        M.lathe((0, 0, 0), [(.0, 0)], 'Vino', 6) if False else None
-        M.prism([(.36 * m.cos(a), .36 * m.sin(a)) for a in (i * TAU / 40 for i in range(40))], -.03, 0, 'Vino', 'z'); M.prism([(.325 * m.cos(a), .325 * m.sin(a)) for a in (i * TAU / 40 for i in range(40))], -.036, -.03, 'Petrolio', 'z'); cups(M, -.05, -.036, .95)
-    # zerbino, tappeto consumato, prese
-    M.box((0, .012, .75), (1.5, .02, .75), 'FabricDark', .008)
+        for q in (-.6, .6):
+            M.cyl((x, 2.5, z + q), (x, h - .02, z + q), .008, 'Black', n=5)
+        M.box((x, 2.46, z), (.16, .08, 1.7), 'Grafite', .015); M.box((x, 2.415, z), (.11, .02, 1.6), 'Bulb', .006)
+    for x in (-hw + .1, hw - .1):                  # una canalina sola per lato
+        M.cyl((x, 2.1, .3), (x, 2.1, D - .3), .03, 'Steel', n=10)
+        for z in (1.0, 3.4, 5.8):
+            M.box((x, 2.1, z), (.09, .12, .12), 'Steel', .015)
+    # pedana e tappeto del Principale, lo stemma alle spalle
+    M.box((0, .09, D - 1.05), (2.9, .18, 2.0), 'Noce', .03); M.box((0, .19, D - 1.05), (2.5, .02, 1.7), 'Velluto', .008); M.box((0, .012, 3.9), (1.5, .02, 3.9), 'Velluto', .008)
+    for s in (-1, 1):
+        M.box((s * .7, .024, 3.9), (.05, .006, 3.9), 'Ottone')
+    with M.at(0, 2.72, D - .03, 0, 1.35):
+        M.prism([(.36 * m.cos(a), .36 * m.sin(a)) for a in (i * TAU / 40 for i in range(40))], -.03, 0, 'Grafite', 'z'); M.prism([(.325 * m.cos(a), .325 * m.sin(a)) for a in (i * TAU / 40 for i in range(40))], -.036, -.03, 'Petrolio', 'z'); cups(M, -.05, -.036, .95)
+    return M
+
+
+def Trono():
+    """Il trono del Principale: schienale alto trapuntato, braccioli tondi, oro dove non serve."""
+    M = Mesh('Trono')
+    M.box((0, .2, .05), (1.0, .2, .86), 'Noce', .05); M.box((0, .38, .0), (.84, .2, .78), 'Velluto', .07)
+    M.box((0, 1.12, .42), (.98, 1.6, .2), 'Noce', .08); M.box((0, 1.12, .31), (.8, 1.38, .1), 'Velluto', .05)
+    for i in range(3):
+        for j in range(4):
+            M.ball((-.25 + i * .25, .68 + j * .3, .255), .026, 'Gold', 10, 7)
+    for s in (-1, 1):
+        M.box((s * .5, .56, .02), (.16, .34, .8), 'Noce', .05); M.cyl((s * .5, .77, -.4), (s * .5, .77, .36), .1, 'Velluto', n=18); M.ball((s * .5, .77, -.41), (.1, .1, .03), 'Gold', 16, 10)
+        M.ball((s * .44, 1.98, .42), .085, 'Gold', 14, 10)
+        for z in (-.3, .42):
+            M.lathe((s * .42, 0, z), [(.05, 0), (.075, .05), (.05, .11)], 'Gold', 14)
+    M.lathe((0, 2.0, .42), [(.17, 0), (.19, .02), (.15, .05), (.16, .09), (.02, .11)], 'Gold', 20)
+    for k in range(5):
+        a = -.13 + k * .065; M.prism([(a - .03, 2.08), (a + .03, 2.08), (a, 2.2 + (.05 if k == 2 else 0))], .4, .44, 'Gold', 'z')
     return M
 
 
 def Stampante():
-    """Stampante 3D a portale: mobile verniciato, telaio aperto, piano di vetro, quadrante. Alta 1,75."""
+    """Stampante 3D chiusa: corpo grafite con sportello di vetro, mobiletto avorio, bobina sul fianco. Alta 1,75."""
     M = Mesh('Stampante')
-    M.box((0, .36, 0), (1.06, .66, .84), 'Petrolio', .035, solid=True); M.box((0, .03, 0), (.98, .06, .76), 'Black', .01); M.box((0, .7, 0), (1.12, .05, .9), 'Crema', .018)
+    M.box((0, .36, 0), (1.04, .62, .82), 'Avorio', .025, solid=True); M.box((0, .7, 0), (1.1, .05, .88), 'Grafite', .014)
     for s in (-1, 1):
-        M.box((s * .265, .36, -.425), (.49, .54, .025), 'Petrolio', .012); M.box((s * .06, .42, -.45), (.02, .16, .025), 'Ottone', .006)
-    for s in (-1, 1):                                   # telaio
-        for z in (-.36, .36):
-            M.box((s * .5, 1.18, z), (.055, .94, .055), 'Ottone', .01)
-        M.box((s * .5, 1.66, 0), (.055, .055, .78), 'Ottone', .01); M.cyl((s * .44, .73, .3), (s * .44, 1.63, .3), .013, 'Chrome', n=10); M.cyl((s * .44, .73, -.3), (s * .44, 1.63, -.3), .013, 'Chrome', n=10)
-    for z in (-.36, .36):
-        M.box((0, 1.66, z), (1.05, .055, .055), 'Ottone', .01)
-    M.box((0, 1.74, -.36), (.62, .12, .05), 'Rosso', .015); M.text('FICHES', (0, 1.74, -.39), .085, 'Crema', .012)
-    M.box((0, .755, 0), (.74, .03, .62), 'Steel', .008); M.box((0, .776, 0), (.7, .012, .58), 'Black', .004)     # piano caldo
+        M.box((s * .262, .37, -.416), (.49, .54, .02), 'Avorio', .01); M.cyl((s * .05, .36, -.45), (s * .05, .56, -.45), .011, 'Grafite', n=8)
+        for z in (-.33, .33):
+            M.lathe((s * .44, 0, z), [(.05, 0), (.05, .02), (.025, .05)], 'Black', 12)
+    # scocca: fondo, tetto, fianchi e retro, aperta davanti
+    M.box((0, .75, 0), (1.06, .06, .84), 'Grafite', .012); M.box((0, 1.69, 0), (1.06, .13, .84), 'Grafite', .03); M.box((0, 1.2, .4), (1.06, .9, .04), 'Grafite')
     for s in (-1, 1):
-        M.cyl((s * .3, .735, -.36), (s * .3, .735, .36), .012, 'Chrome', n=8)
-    M.box((.33, .87, -.43), (.3, .2, .05), 'Crema', .02, tilt=(-16, 0)); M.box((.33, .88, -.458), (.2, .1, .008), 'Screen', .003, tilt=(-16, 0)); M.cyl((.45, .815, -.45), (.45, .808, -.475), .018, 'Rosso', n=12)
-    M.box((0, 1.1, .4), (.94, .7, .02), 'Glass', .004)                                                    # schermo dietro
-    M.cyl((-.62, 1.3, 0), (-.5, 1.3, 0), .02, 'Iron', n=10)                                            # perno della bobina
-    M.tube([(-.58, 1.47, 0), (-.5, 1.8, 0), (-.2, 1.9, 0), (.0, 1.74, 0)], .006, 'Crema', 6)
+        M.box((s * .51, 1.2, 0), (.05, .9, .84), 'Grafite', .01); M.box((s * .48, 1.2, -.4), (.1, .94, .05), 'Grafite', .012)
+    M.box((0, 1.2, -.415), (.86, .8, .012), 'Pane'); M.cyl((.38, 1.05, -.45), (.38, 1.35, -.45), .012, 'Steel', n=8)
+    M.box((0, 1.6, -.3), (.8, .02, .04), 'Bulb', .005); M.text('FILO', (-.34, 1.69, -.43), .085, 'Avorio', .012)
+    M.box((.31, 1.69, -.43), (.26, .1, .02), 'Petrolio', .012); M.ball((.13, 1.69, -.425), .016, 'NeonGreen', 8, 6)
+    M.box((0, .79, 0), (.76, .02, .62), 'Steel', .006); M.box((0, .803, 0), (.7, .01, .56), 'Black', .003)
+    vent(M, .537, .9, .05, .4, 4, axis='x')
+    M.cyl((-.62, 1.3, 0), (-.5, 1.3, 0), .02, 'Black', n=10); M.tube([(-.58, 1.47, 0), (-.56, 1.66, .05), (-.48, 1.78, .1), (-.2, 1.79, .1), (0, 1.74, .05)], .009, 'Avorio', 6)
     return M
 
 
 def StampanteTesta():
-    """Trave e ugello che corrono sul pezzo. Origine al centro del piano."""
-    M = Mesh('StampanteTesta')
-    M.box((0, .16, 0), (.9, .035, .035), 'Steel', .006); M.cyl((-.45, .2, 0), (.45, .2, 0), .009, 'Chrome', n=8)
+    """Trave che corre avanti e indietro. Origine al centro del piano."""
+    M = Mesh('StampanteTesta'); M.box((0, .16, 0), (.9, .04, .035), 'Steel', .006); M.box((0, .2, 0), (.9, .014, .02), 'Grafite', .003)
     for s in (-1, 1):
-        M.box((s * .44, .17, 0), (.06, .09, .1), 'Black', .01)
+        M.box((s * .44, .17, 0), (.05, .1, .1), 'Grafite', .012)
     return M
 
 
 def StampanteUgello():
     M = Mesh('StampanteUgello')
-    M.box((0, .17, -.035), (.11, .12, .07), 'Rosso', .014); M.cyl((0, .17, -.072), (0, .17, -.08), .035, 'Black', n=16); M.box((0, .085, -.03), (.05, .05, .05), 'Ottone', .006); M.cyl((0, .012, -.03), (0, .062, -.03), .003, 'Ottone', r2=.018, n=12)
+    M.box((0, .17, -.035), (.12, .15, .08), 'Rosso', .016); vent(M, .0, .16, -.077, .06, 3, gap=.02); M.box((0, .08, -.03), (.05, .04, .05), 'Grafite', .006); M.cyl((0, .012, -.03), (0, .062, -.03), .003, 'Ottone', r2=.018, n=12)
+    for s in (-1, 1):
+        M.tube([(s * .025, .24, -.02), (s * .03, .36, .02), (s * .03, .52, .16)], .007, 'Avorio', 6)
     return M
 
 
 def Bobina():
-    """Bobina di filo: flange e filo avvolto. Asse lungo x."""
+    """Bobina: flange scure a raggi, filo chiaro. Asse lungo x."""
     M = Mesh('Bobina')
-    with M.at(0, 0, 0):
-        for s in (-1, 1):
-            M.cyl((s * .045, 0, 0), (s * .055, 0, 0), .17, 'Black', n=28)
-        M.cyl((-.045, 0, 0), (.045, 0, 0), .145, 'Crema', n=28)
-        for i in range(5):
-            M.tube([(-.036 + i * .018, .147 * m.cos(a), .147 * m.sin(a)) for a in (k * TAU / 24 for k in range(25))], .0055, 'Crema', 5)
+    for s in (-1, 1):
+        M.tube([(s * .05, .165 * m.cos(a), .165 * m.sin(a)) for a in (k * TAU / 32 for k in range(33))], .012, 'Grafite', 6); M.cyl((s * .045, 0, 0), (s * .056, 0, 0), .062, 'Grafite', n=22); M.cyl((s * .056, 0, 0), (s * .059, 0, 0), .05, 'Petrolio', n=22)
+        for k in range(6):
+            a = k * TAU / 6; M.cyl((s * .05, .05 * m.cos(a), .05 * m.sin(a)), (s * .05, .16 * m.cos(a), .16 * m.sin(a)), .01, 'Grafite', n=6)
+    M.cyl((-.045, 0, 0), (.045, 0, 0), .14, 'Avorio', n=28)
+    for i in range(6):
+        M.tube([(-.038 + i * .0152, .142 * m.cos(a), .142 * m.sin(a)) for a in (k * TAU / 24 for k in range(25))], .005, 'Avorio', 5)
     return M
 
 
 def FichesGrezze():
-    """Vassoio di fiches appena stampate, ancora grigie: venti pile da dodici."""
+    """Venti pile di fiches appena stampate, grigie."""
     M = Mesh('FichesGrezze')
     for i in range(5):
         for j in range(4):
-            pile(M, -.24 + i * .12, -.18 + j * .12, 9, 0, .05, 'Steel', 'Steel', i * 7 + j) if False else [M.cyl((-.24 + i * .12, k * .011, -.18 + j * .12), (-.24 + i * .12, k * .011 + .009, -.18 + j * .12), .046, 'Graniglia', n=14) for k in range(6)]
+            for k in range(6):
+                M.cyl((-.24 + i * .12, k * .011, -.18 + j * .12), (-.24 + i * .12, k * .011 + .009, -.18 + j * .12), .046, 'Steel', n=14)
     return M
 
 
 def Coloratrice():
-    """Macchina del colore: tramoggia, tre boccioni di vernice, rullo, nastro con le fiches che escono finite. Larga 1,9."""
+    """Macchina del colore: tramoggia col coperchio, camera col vetro e i rulli, tre serbatoi, nastro d'uscita. Larga 1,9."""
     M = Mesh('Coloratrice')
-    M.box((0, .42, 0), (1.9, .78, .86), 'Vino', .05, solid=True); M.box((0, .04, 0), (1.78, .08, .76), 'Black', .01); M.box((0, .83, 0), (1.96, .05, .92), 'Crema', .018)
-    for i in range(3):
-        M.box((-.6 + i * .6, .42, -.44), (.5, .56, .025), 'Vino', .012); M.cyl((-.6 + i * .6, .5, -.455), (-.6 + i * .6, .5, -.475), .05, 'Ottone', n=18)
-    # tramoggia a sinistra
-    M.loft([[(-.66 + a * s, y, b * s) for a, b in ((-.26, -.26), (.26, -.26), (.26, .26), (-.26, .26))] for y, s in ((1.02, .42), (1.18, .48), (1.5, 1.05), (1.56, 1.08))], 'Ottone', False, caps=False)
-    M.loft([[(-.66 + a * s, y, b * s) for a, b in ((-.26, .26), (.26, .26), (.26, -.26), (-.26, -.26))] for y, s in ((1.02, .4), (1.18, .46), (1.5, 1.02), (1.56, 1.05))], 'Ottone', False, caps=False)
-    M.box((-.66, .94, 0), (.34, .2, .4), 'Petrolio', .03)
-    # cofano del rullo, con finestra
-    M.box((.1, 1.06, .04), (.92, .46, .56), 'Petrolio', .05); M.box((.1, 1.06, -.25), (.66, .26, .012), 'Glass', .02); M.box((.1, 1.06, -.246), (.74, .34, .012), 'Ottone', .03)
-    for i, c in enumerate(('Rosso', 'Ocra', 'Crema')):           # boccioni capovolti
-        x = -.18 + i * .28
-        M.lathe((x, 1.3, .06), [(.035, 0), (.04, .05), (.105, .11), (.11, .16), (.11, .4), (.1, .43), (.01, .44)], c, 22); M.cyl((x, 1.27, .06), (x, 1.34, .06), .045, 'Ottone', n=14); M.lathe((x, 1.3, .06), [(.114, .2), (.117, .21), (.117, .3), (.114, .31)], 'Black', 22)
-    # nastro di uscita a destra
-    M.box((.74, .9, -.02), (.44, .05, .36), 'Black', .012)
-    for i in range(5):
-        M.cyl((.56 + i * .09, .925, -.19), (.56 + i * .09, .925, .15), .014, 'Steel', n=10)
-    M.cyl((-.02, .97, -.475), (-.02, .97, -.5), .0, 'Rosso') if False else None
-    for i, c in enumerate(('NeonGreen', 'NeonGold', 'NeonRed')):
-        M.ball((-.9 + .07 * i, .92, -.4), .022, c, 10, 7)
-    M.text('COLORE', (.1, 1.24, -.262), .07, 'Crema', .012)
+    M.box((0, .46, 0), (1.8, .62, .8), 'Avorio', .03, solid=True); M.box((0, .8, 0), (1.88, .06, .88), 'Grafite', .014)
+    for s in (-1, 1):
+        M.box((s * .44, .46, -.408), (.8, .5, .02), 'Avorio', .01); M.cyl((s * .09, .4, -.44), (s * .09, .6, -.44), .012, 'Grafite', n=8)
+        for z in (-.3, .3):
+            M.cyl((s * .74 - .025, .07, z), (s * .74 + .025, .07, z), .07, 'Black', n=16); M.box((s * .74, .13, z), (.07, .04, .07), 'Steel', .008)
+    M.loft([[(-.66 + a * q, y, b * q) for a, b in ((-.27, -.27), (.27, -.27), (.27, .27), (-.27, .27))] for y, q in ((.94, .5), (1.12, .56), (1.42, 1), (1.5, 1.02))], 'Avorio', False, caps=False)
+    M.loft([[(-.66 + a * q, y, b * q) for a, b in ((-.27, .27), (.27, .27), (.27, -.27), (-.27, -.27))] for y, q in ((.94, .46), (1.12, .52), (1.42, .96), (1.5, .98))], 'Grafite', False, caps=False)
+    M.box((-.66, .88, 0), (.4, .14, .46), 'Grafite', .02); M.box((-.66, 1.68, .29), (.56, .42, .03), 'Avorio', .012, tilt=(-12, 0))
+    M.box((.08, 1.03, .03), (.94, .42, .58), 'Avorio', .05); M.box((.02, 1.03, -.268), (.66, .27, .02), 'Grafite', .03); M.box((.02, 1.03, -.281), (.6, .21, .01), 'Glass', .02); M.cyl((-.2, 1.05, -.282), (.24, 1.05, -.282), .05, 'Rosso', n=18)
+    M.box((.49, 1.03, -.268), (.13, .3, .02), 'Grafite', .012); M.cyl((.49, 1.11, -.276), (.49, 1.11, -.3), .028, 'NeonGreen', n=16); M.cyl((.49, 1.0, -.276), (.49, 1.0, -.285), .042, 'Ocra', n=18); M.cyl((.49, 1.0, -.285), (.49, 1.0, -.315), .03, 'Rosso', n=16)
+    M.cyl((-.2, 1.44, .2), (.46, 1.44, .2), .022, 'Grafite', n=10)
+    for s in (-.2, .46):
+        M.cyl((s, 1.22, .2), (s, 1.44, .2), .022, 'Grafite', n=10)
+    for i, c in enumerate(('Rosso', 'Petrolio', 'Avorio')):
+        x = -.08 + i * .21
+        M.cyl((x, 1.36, .05), (x, 1.62, .05), .085, c, n=22); M.cyl((x, 1.62, .05), (x, 1.72, .05), .084, 'VetroAcqua', n=22); M.cyl((x, 1.72, .05), (x, 1.76, .05), .09, 'Grafite', n=22); M.cyl((x, 1.33, .05), (x, 1.36, .05), .09, 'Grafite', n=22); M.cyl((x, 1.22, .05), (x, 1.34, .05), .02, c, n=10)
+    M.box((.76, .88, -.02), (.42, .07, .36), 'Grafite', .014); M.box((.76, .92, -.02), (.4, .012, .28), 'Black'); M.cyl((.97, .9, -.17), (.97, .9, .13), .035, 'Steel', n=14)
+    M.box((.66, 1.04, .1), (.06, .2, .4), 'Avorio', .02); M.cyl((.42, 1.24, .2), (.42, 1.36, .2), .03, 'NeonGreen', n=14)
+    M.text('TINTA', (-.36, .62, -.42), .1, 'Petrolio', .01)
     return M
 
 
 def FichesPronte():
-    """Un blocco di pile finite, coi colori del casino'."""
+    """Un vassoio di pile finite, coi colori del casino'."""
     M = Mesh('FichesPronte')
     for i in range(4):
         for j in range(3):
-            c = (('Corallo', 'Crema'), ('Petrolio', 'Ocra'), ('Vino', 'Crema'))[j]
+            c = (('Rosso', 'Avorio'), ('Petrolio', 'Avorio'), ('Ocra', 'Avorio'), ('Grafite', 'Avorio'))[(i + j) % 4]
             for k in range(7):
-                M.cyl((-.15 + i * .1, k * .0115, -.1 + j * .1), (-.15 + i * .1, k * .0115 + .0105, -.1 + j * .1), .045, c[1] if (k + i) % 4 == 0 else c[0], n=11)
-            M.prism([(-.15 + i * .1 + .028 * m.cos(t), -.1 + j * .1 + .028 * m.sin(t)) for t in (q * TAU / 9 for q in range(9))], .08, .0815, c[1])
+                M.cyl((-.15 + i * .1, k * .0115, -.1 + j * .1), (-.15 + i * .1, k * .0115 + .0105, -.1 + j * .1), .045, c[0], n=12)
+                for q in range(3):
+                    a = (q + k * .31 + i) * TAU / 3; M.box((-.15 + i * .1 + .0435 * m.cos(a), k * .0115 + .005, -.1 + j * .1 + .0435 * m.sin(a)), (.012, .0108, .012), c[1])
+            M.prism([(-.15 + i * .1 + .03 * m.cos(t), -.1 + j * .1 + .03 * m.sin(t)) for t in (q * TAU / 10 for q in range(10))], .08, .0815, c[1])
     return M
 
 
 def Scaffale():
-    """Scaffale delle scorte con ripiani vuoti: le fiches compaiono sopra man mano. Largo 1,9, alto 2."""
+    """Scaffale di metallo: montanti grafite con gli angoli rossi, ripiani grigi. Largo 1,9, alto 2."""
     M = Mesh('ScaffaleFiches')
     for s in (-1, 1):
         for z in (-.19, .19):
-            M.box((s * .92, 1.0, z), (.06, 2.0, .05), 'Noce', .008)
-        M.box((s * .92, 1.0, 0), (.03, 1.9, .34), 'Noce', .004)
+            M.box((s * .91, 1.0, z), (.07, 1.96, .05), 'Grafite', .006)
+            for y in (.08, 1.94):
+                M.box((s * .91, y, z), (.09, .12, .07), 'Rosso', .012)
+            for k in range(9):
+                M.box((s * .91, .3 + k * .18, z + m.copysign(.027, z)), (.016, .05, .004), 'Black')
+        M.cyl((s * .91, .3, -.17), (s * .91, .9, .17), .01, 'Grafite', n=6)
+    for a, b in ((-.88, .88), (.88, -.88)):
+        M.cyl((a, .3, .2), (b, 1.7, .2), .009, 'Grafite', n=6)
     for y in (.18, .68, 1.18, 1.68):
-        M.box((0, y, 0), (1.84, .045, .44), 'WoodPale', .008); M.box((0, y + .035, -.215), (1.8, .05, .02), 'Noce', .005)
-    M.box((0, 2.02, 0), (1.98, .05, .5), 'Noce', .012); M.box((0, 1.0, .2), (1.82, 1.9, .02), 'Petrolio', .0); M.solid((0, 1, 0), (1.9, 2, .5))
-    M.box((0, 1.93, -.24), (.9, .14, .02), 'Ottone', .01); M.text('SCORTE', (0, 1.93, -.255), .09, 'Black', .01)
+        M.box((0, y, 0), (1.8, .04, .42), 'Steel', .006)
+    M.box((0, 1.96, -.22), (.7, .14, .02), 'Avorio', .015); M.text('SCORTE', (0, 1.96, -.235), .09, 'Grafite', .01); M.solid((0, 1, 0), (1.9, 2, .5))
     return M
 
 
-def BancoLab():
-    """Banco da lavoro col terminale degli ordini, bobine di scorta, calibro e progetti. Largo 1,7."""
-    M = Mesh('BancoLab')
-    M.box((0, .84, 0), (1.74, .07, .76), 'Noce', .018)
-    for s in (-1, 1):
-        for z in (-.3, .3):
-            M.box((s * .78, .4, z), (.08, .8, .08), 'Noce', .01)
-    M.box((.48, .5, .02), (.56, .6, .62), 'Petrolio', .02)
+def riciclo(M, x, y, z, k, tone):
+    """Tre frecce che si inseguono, piatte."""
     for i in range(3):
-        M.box((.48, .3 + i * .2, -.3), (.5, .17, .02), 'Petrolio', .01); M.box((.48, .3 + i * .2, -.32), (.14, .02, .025), 'Ottone', .006)
-    M.box((0, .2, .1), (1.5, .04, .5), 'Noce', .006); M.solid((0, .45, 0), (1.74, .9, .76))
-    # terminale bombato
-    M.box((-.36, 1.14, .1), (.5, .42, .4), 'Crema', .06); M.box((-.36, 1.16, -.105), (.38, .28, .02), 'Black', .03); M.box((-.36, 1.16, -.117), (.33, .23, .006), 'Screen', .02); M.box((-.36, .9, .06), (.3, .06, .3), 'Crema', .02)
-    M.box((-.36, .89, -.24), (.46, .03, .17), 'Crema', .012, tilt=(-5, 0))
-    for r in range(3):
-        for c in range(10):
-            M.box((-.555 + c * .043, .912 + r * .004, -.29 + r * .045), (.034, .014, .034), 'Black' if (r + c) % 7 else 'Rosso', .004)
-    for i in range(3):                                            # bobine di scorta sotto
-        with M.at(-.5 + i * .2, .4, .1):
-            for s in (-1, 1):
-                M.cyl((s * .045, 0, 0), (s * .055, 0, 0), .16, 'Black', n=24)
-            M.cyl((-.045, 0, 0), (.045, 0, 0), .135, ('Crema', 'Corallo', 'Ocra')[i], n=24)
-    M.box((.42, .882, -.08), (.5, .008, .36), 'Paper', tilt=(0, 0)); M.prism([(.42 + .1 * m.cos(a), -.08 + .1 * m.sin(a)) for a in (i * TAU / 30 for i in range(30))], .886, .889, 'Petrolio'); M.prism([(.42 + .07 * m.cos(a), -.08 + .07 * m.sin(a)) for a in (i * TAU / 30 for i in range(30))], .889, .892, 'Paper')
-    M.cyl((.58, .895, -.2), (.74, .895, -.06), .007, 'Ocra', n=8)
-    chip(M, .2, .876, .18, .05, .012); chip(M, .27, .876, .24, .05, .012, 'Petrolio', 'Ocra'); chip(M, .22, .888, .2, .05, .012, 'Vino')
-    M.cyl((.7, .875, .24), (.7, .9, .24), .09, 'Black', n=20); M.tube([(.7, .9, .24), (.72, 1.2, .2), (.6, 1.36, .05)], .011, 'Ottone', 8); M.lathe((.58, 1.27, .03), [(.1, 0), (.095, .02), (.03, .1)], 'Rosso', 20); M.ball((.58, 1.275, .03), .035, 'Bulb', 10, 7)
-    return M
+        a = m.pi / 2 + i * TAU / 3; p = lambda r, t: (x + k * r * m.cos(a + t), y + k * r * m.sin(a + t))
+        M.prism([p(1, -.95), p(1, .1), p(.62, .1), p(.62, -.95)], z - .008, z, tone, 'z'); M.prism([p(1.3, .08), p(.8, .62), p(.38, .08)], z - .008, z, tone, 'z')
 
 
 def Bidone():
-    """Bidone degli scarti, aperto in alto."""
+    """Bidone degli scarti: avorio col bordo grafite, aperto, pedale rosso."""
     M = Mesh('BidoneScarti')
-    M.lathe((0, 0, 0), [(.01, .02), (.3, .02), (.31, .0), (.34, .78), (.36, .8), (.34, .82), (.315, .8), (.29, .06), (.01, .05)], 'Steel', 30)
-    for y in (.24, .52):
-        M.lathe((0, y, 0), [(.318 + .025 * y, 0), (.33 + .025 * y, .012), (.318 + .025 * y, .024)], 'Steel', 30)
+    f = lambda w, d: [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
+    M.loft([[(a, y, b) for a, b in f(w, d)] for y, w, d in ((.06, .5, .44), (.78, .6, .54))], 'Avorio', False, caps=False); M.loft([[(a, y, b) for a, b in reversed(f(w, d))] for y, w, d in ((.06, .47, .41), (.78, .57, .51))], 'Grafite', False, caps=False)
+    M.box((0, .05, 0), (.54, .1, .48), 'Grafite', .02)
     for s in (-1, 1):
-        M.tube([(s * .345, .6, -.07), (s * .41, .62, -.06), (s * .41, .62, .06), (s * .345, .6, .07)], .012, 'Iron', 7)
-    M.box((0, .45, -.335), (.3, .2, .012), 'Ocra', .01); M.text('SCARTI', (0, .45, -.345), .075, 'Black', .008); M.solid((0, .42, 0), (.66, .84, .66))
+        M.box((s * .3, .79, 0), (.045, .05, .58), 'Grafite', .012); M.box((0, .79, s * .27), (.6, .05, .045), 'Grafite', .012)
+    M.box((0, 1.05, .32), (.6, .5, .04), 'Rosso', .02, tilt=(-10, 0)); M.box((0, .07, -.28), (.2, .035, .1), 'Rosso', .012); riciclo(M, 0, .52, -.262, .075, 'Petrolio'); M.text('SCARTI', (0, .36, -.262), .07, 'Grafite', .01); M.solid((0, .42, 0), (.62, .84, .58))
     return M
 
 
 def Scarti():
-    """Il mucchio: riccioli di filo, fiches storte, supporti spezzati. Origine sul fondo del mucchio."""
+    """Il mucchio: fili aggrovigliati, supporti, fiches storte."""
     M = Mesh('MucchioScarti'); r = random.Random(4)
-    M.ball((0, 0, 0), (.29, .1, .29), 'Graniglia', 20, 9, .12, 3)
-    for i in range(34):
-        a, q = r.uniform(0, TAU), .25 * m.sqrt(r.random()); x, z = q * m.cos(a), q * m.sin(a); y = .09 * m.sqrt(max(0, 1 - (q / .29) ** 2)) + .01
+    M.ball((0, 0, 0), (.25, .1, .22), 'Steel', 20, 9, .12, 3)
+    for i in range(40):
+        a, q = r.uniform(0, TAU), .2 * m.sqrt(r.random()); x, z = q * m.cos(a), q * m.sin(a); y = .09 * m.sqrt(max(0, 1 - (q / .25) ** 2)) + .01; c = ('Avorio', 'Rosso', 'Ocra', 'FrameBlue')[i % 4]
         if i % 3 == 0:
-            p = [(x + .035 * m.cos(t) * (1 - t / 22), y + t * .004, z + .035 * m.sin(t)) for t in (k * .7 for k in range(16))]; M.tube(p, .004, ('Crema', 'Corallo')[i % 2], 5)
+            M.tube([(x + .04 * m.cos(t) * (1 - t / 22), y + t * .005, z + .04 * m.sin(t)) for t in (k * .7 for k in range(16))], .005, c, 5)
         elif i % 3 == 1:
-            M.cyl((x, y, z), (x + r.uniform(-.01, .01), y + .011, z + r.uniform(-.006, .006)), .04, 'Graniglia', n=12)
+            M.cyl((x, y, z), (x + r.uniform(-.01, .01), y + .011, z + r.uniform(-.006, .006)), .04, 'Steel', n=12)
         else:
-            M.box((x, y + .01, z), (.08, .008, .012), 'Crema', .002, tilt=(r.uniform(-40, 40), r.uniform(-40, 40)))
+            M.box((x, y + .01, z), (.09, .008, .012), 'Avorio', .002, tilt=(r.uniform(-40, 40), r.uniform(-40, 40)))
     return M
 
 
 def Cassone():
-    """Cassone di ferro sul molo, per i sacchi degli scarti."""
+    """Cassone verde a quattro ruote, due coperchi chiari."""
     M = Mesh('CassoneScarti')
-    M.loft([[(a * s, y, b * q) for a, b in ((-.75, -.48), (.75, -.48), (.75, .48), (-.75, .48))] for y, s, q in ((.14, .88, .86), (.95, 1, 1), (1.0, 1.02, 1.04))], 'Green', False)
-    M.box((0, 1.0, 0), (1.62, .06, 1.06), 'Iron', .015); M.box((0, 1.08, .02), (1.54, .07, .98), 'Black', .03, tilt=(3, 0))
-    for i in range(4):
-        M.box((-.54 + i * .36, .56, -.475), (.06, .74, .05), 'Green', .01, tilt=(-4, 0))
+    M.loft([[(a * s, y, b * q) for a, b in ((-.75, -.48), (.75, -.48), (.75, .48), (-.75, .48))] for y, s, q in ((.16, .88, .84), (.92, 1, 1))], 'Petrolio', False); M.box((0, .95, 0), (1.62, .08, 1.08), 'Petrolio', .025)
     for s in (-1, 1):
-        M.box((s * .8, .78, 0), (.1, .08, .5), 'Iron', .015)
+        M.box((s * .39, 1.05, .02), (.76, .06, .98), 'Avorio', .025, tilt=(6, 0)); M.cyl((s * .39 - .1, 1.05, -.42), (s * .39 + .1, 1.05, -.42), .014, 'Grafite', n=8)
+        M.cyl((s * .83, .72, -.2), (s * .83, .72, .2), .018, 'Grafite', n=8); M.box((s * .5, .55, -.462), (.07, .66, .04), 'Petrolio', .012, tilt=(-5, 0))
         for z in (-.34, .34):
-            M.cyl((s * .6 - .04, .07, z), (s * .6 + .04, .07, z), .07, 'Black', n=14)
-    M.box((0, .72, -.5), (.56, .2, .012), 'Crema', .01); M.text('SCARTI', (0, .72, -.512), .11, 'Green', .01); M.solid((0, .55, 0), (1.6, 1.1, 1.05))
+            M.cyl((s * .6 - .035, .09, z), (s * .6 + .035, .09, z), .09, 'Black', n=18); M.cyl((s * .6 - .04, .09, z), (s * .6 + .04, .09, z), .035, 'Steel', n=12)
+    riciclo(M, 0, .68, -.49, .1, 'Avorio'); M.text('SCARTI', (0, .44, -.475), .12, 'Avorio', .02); M.solid((0, .55, 0), (1.6, 1.1, 1.05))
     return M
 
 
 def fiche_valigetta():
-    """La valigetta aperta: velluto rosso e cinque file di fiches."""
+    """La valigetta aperta: guscio grafite, angoli di metallo, cinque file di fiches nella spugna."""
     M = Mesh('fiches')
-    M.box((0, .2, 0), (1.9, .36, 1.2), 'Noce', .07); M.box((0, .37, 0), (1.74, .04, 1.04), 'Vino', .01)
+    M.box((0, .2, 0), (1.9, .36, 1.2), 'Grafite', .08); M.box((0, .375, 0), (1.72, .03, 1.02), 'Black', .01)
     with M.at(0, .38, .6):
-        M.box((0, .58, .12), (1.9, 1.16, .16), 'Noce', .07); M.box((0, .58, .035), (1.72, .98, .02), 'Vino', .02)
-    for i, (c, e) in enumerate((('Corallo', 'Crema'), ('Petrolio', 'Ocra'), ('Crema', 'Vino'), ('Ocra', 'Vino'), ('Vino', 'Crema'))):
-        z = -.38 + i * .185
-        for k in range(20):
-            x = -.76 + k * .08
-            M.cyl((x, .45, z), (x + .07, .45, z), .085, c if k % 4 else e, n=18)
-    with M.at(0, .98, .62):
-        with M.at(0, 0, 0, 0, 1.15):
-            cups(M, -.03, 0, 1.5)
+        M.box((0, .58, .12), (1.9, 1.16, .16), 'Grafite', .08); M.box((0, .58, .035), (1.7, .96, .02), 'Black', .02)
     for s in (-1, 1):
-        M.box((s * .6, .28, -.62), (.16, .16, .05), 'Ottone', .02)
-    M.tube([(-.2, .2, -.61), (-.18, .2, -.76), (.18, .2, -.76), (.2, .2, -.61)], .035, 'Black', 8)
+        for z in (-.55, .55):
+            M.box((s * .9, .2, z), (.14, .38, .14), 'Steel', .04)
+        for y in (.44, 1.5):
+            M.box((s * .9, y, .72), (.14, .14, .18), 'Steel', .04)
+        M.box((s * .6, .28, -.62), (.16, .18, .05), 'Steel', .02); M.box((s * .6, .24, -.65), (.1, .08, .03), 'Rosso', .012)
+    for i, (c, e) in enumerate((('Rosso', 'Avorio'), ('Petrolio', 'Avorio'), ('Ocra', 'Avorio'), ('FrameBlue', 'Avorio'), ('Avorio', 'Rosso'))):
+        x = -.68 + i * .34
+        for k in range(13):
+            z = -.44 + k * .07; M.cyl((x, .46, z), (x, .46, z + .062), .13, c, n=18)
+            for q in range(3):
+                a = (q + k * .37) * TAU / 6; M.box((x + .125 * m.cos(a), .46 + .125 * m.sin(a), z + .031), (.045, .045, .064), e)
+    with M.at(0, .98, .62, 0, 1.15):
+        cups(M, -.03, 0, 1.5)
+    M.tube([(-.24, .2, -.61), (-.22, .2, -.78), (.22, .2, -.78), (.24, .2, -.61)], .045, 'Black', 8)
     return M
 
 
 def sacco_scarti():
     M = Mesh('scarti')
     M.lathe((0, 0, 0), [(.02, 0), (.46, .02), (.62, .22), (.62, .55), (.45, .86), (.17, 1.04), (.14, 1.1), (.3, 1.24), (.25, 1.27), (.02, 1.16)], 'Black', 26)
-    M.lathe((0, 1.05, 0), [(.15, 0), (.19, .03), (.15, .07)], 'Ocra', 18); r = random.Random(3)
-    for i in range(7):
-        a = r.uniform(3.4, 6); M.cyl((.55 * m.cos(a), .2 + .1 * i, .55 * m.sin(a) - .03), (.58 * m.cos(a), .2 + .1 * i, .58 * m.sin(a) - .05), .07, ('Crema', 'Corallo')[i % 2], n=14)
-    M.box((0, .5, -.6), (.44, .28, .03), 'Crema', .02); M.text('SCARTI', (0, .5, -.62), .11, 'Black', .01)
+    M.lathe((0, 1.05, 0), [(.15, 0), (.19, .03), (.15, .07)], 'Rosso', 18); riciclo(M, 0, .5, -.64, .17, 'Avorio')
     return M
 
 
-MODELS = (LabStanza, Stampante, StampanteTesta, StampanteUgello, Bobina, FichesGrezze, Coloratrice, FichesPronte, Scaffale, BancoLab, Bidone, Scarti, Cassone)
+MODELS = (PortaBoss, AntaBoss, AntaBossB, Trono, LabStanza, Stampante, StampanteTesta, StampanteUgello, Bobina, FichesGrezze, Coloratrice, FichesPronte, Scaffale, Bidone, Scarti, Cassone)
 
 
 def export(o, path):
@@ -331,16 +352,16 @@ if __name__ == '__main__':
             o = f().build(surfaces.blender); preview.place(o, x, y, z, yaw); o.scale = (k, k, k); return o
         put(LabStanza, 0, 0, 0)
         for i in range(4):
-            z = 1.5 + i * 1.62; put(Stampante, -3.72, 0, z, -90); put(Bobina, -3.72, 1.3, z - .58, -90)
-            put(StampanteTesta, -3.72, .84, z, -90); put(StampanteUgello, -3.72, .84, z + .1, -90); put(FichesGrezze, -3.72, .785, z, -90)
-        put(Coloratrice, 3.78, 0, 2.2, 90); put(FichesPronte, 3.78, .93, 1.45, 90, .7); put(BancoLab, 3.9, 0, 4.9, 90)
-        for x in (-1.05, .95):
-            put(Scaffale, x, 0, 7.62)
-            for y in (.205, .705, 1.205):
-                for i in range(4): put(FichesPronte, x - .66 + i * .44, y, 7.6)
-        put(Bidone, 2.9, 0, 7.3); put(Scarti, 2.9, .55, 7.3)
-        for x, z in ((-2.3, 2.7), (2.3, 2.7), (-2.3, 5.6), (2.3, 5.6)):
-            l = bpy.data.lights.new('l', 'POINT'); l.energy = 60; l.color = (1, .8, .55); l.shadow_soft_size = .12; o = bpy.data.objects.new('l', l); bpy.context.scene.collection.objects.link(o); o.location = kit.to_blender((x, 2.1, z))
+            z = 1.5 + i * 1.62; put(Stampante, -3.82, 0, z, -90); put(Bobina, -3.82, 1.3, z - .58, -90)
+            put(StampanteTesta, -3.82, .8, z, -90); put(StampanteUgello, -3.82, .8, z + .1, -90); put(FichesGrezze, -3.82, .808, z, -90)
+        put(Trono, 0, .2, 7.15); put(Coloratrice, 3.84, 0, 2.0, 90); put(FichesPronte, 3.84, .93, 1.25, 90, .7)
+        for z in (4.35, 6.35):
+            put(Scaffale, 4.2, 0, z, 90)
+            for y in (.2, .7, 1.2):
+                for i in range(4): put(FichesPronte, 4.18, y, z - .66 + i * .44, 90)
+        put(Bidone, -2.6, 0, 7.5); put(Scarti, -2.6, .6, 7.5)
+        for x, z in ((-2.3, 2.7), (2.3, 2.7), (-2.3, 5.4), (2.3, 5.4)):
+            l = bpy.data.lights.new('l', 'POINT'); l.energy = 70; l.color = (1, .9, .76); l.shadow_soft_size = .3; o = bpy.data.objects.new('l', l); bpy.context.scene.collection.objects.link(o); o.location = kit.to_blender((x, 2.3, z))
         preview.stage((42, 35), 0, (.5, .5, .6), .5, 10, (900, 506))
         for n, a, b, v in (('lab1', (0, 1.65, .5), (0, 1.2, 6), 66), ('lab2', (-1.6, 1.65, 3.2), (-3.7, 1.0, 2.9), 62), ('lab3', (1.4, 1.65, 3.4), (3.8, 1.0, 2.9), 66)):
             if sys.argv[-1] in (n, str(F)):

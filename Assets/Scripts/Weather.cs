@@ -6,6 +6,8 @@ namespace Hustle {
 public class Weather:MonoBehaviour {
  public enum Sky{Sereno,Nuvoloso,Pioggia,Temporale,Nebbia}
  public Sky sky;
+ /// <summary>Cielo scelto a mano in modalità sviluppatore, -1 quello vero.</summary>
+ public static int Force=-1;
  public float rain,cloud,fog,wet;
  bool painted;City city;Light sun;Material dome,drop;Transform cam;Transform[] clouds;float[] puffs;Transform shower;AudioSource sound,thunder;
  float flash,nextFlash=8,applied=-1;
@@ -66,7 +68,7 @@ public class Weather:MonoBehaviour {
  }
  static Color Mix(Color a,Color b,Color c,float day,float dusk)=>Color.Lerp(Color.Lerp(a,b,day),c,dusk);
  public void Apply(Sim sim,float dt){
-  sky=At(sim.Day,sim.Minute);
+  sky=Force>=0?(Sky)Force:At(sim.Day,sim.Minute);
   bool wetting=sky==Sky.Pioggia||sky==Sky.Temporale;
   rain=Mathf.MoveTowards(rain,sky==Sky.Temporale?1:sky==Sky.Pioggia?.62f:0,dt*.12f);
   cloud=Mathf.MoveTowards(cloud,sky==Sky.Sereno?0:sky==Sky.Nuvoloso?.6f:sky==Sky.Nebbia?.7f:1,dt*.1f);

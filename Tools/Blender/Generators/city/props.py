@@ -3303,8 +3303,8 @@ def coast(M, top, f, r):
     M.box((cx, 4.3, zf), (4.8, .8, .12), 'WoodDark', .05); M.box((cx, 4.3, zf - .07), (4.5, .58, .04), 'Wood', .02); M.text('APPRODO DELLO ZIO', (cx, 4.29, zf - .1), .38, 'NeonGold', .03)
     for s in (-1, 1):
         # mensole di ferro che entrano nella roccia, catene corte: l'insegna pende da qualcosa
-        M.cyl((cx + s * 1.9, 5.25, zf - .12), (cx + s * 1.9, 5.25, zf + 3.4), .06, 'Iron', n=10); M.ball((cx + s * 1.9, 5.25, zf - .14), .085, 'Iron', 12, 8)
-        M.cyl((cx + s * 1.9, 4.6, zf), (cx + s * 1.9, 5.25, zf), .022, 'Iron', n=7); M.tube([(cx + s * 1.9, 4.72, zf + 2.6), (cx + s * 1.9, 5.22, zf + .9)], .035, 'Iron', 7)
+        M.cyl((cx + s * 1.9, 5.25, zf - .12), (cx + s * 1.9, 5.25, zf + 9), .075, 'Iron', n=10); M.ball((cx + s * 1.9, 5.25, zf - .14), .085, 'Iron', 12, 8)
+        M.cyl((cx + s * 1.9, 4.6, zf), (cx + s * 1.9, 5.25, zf), .022, 'Iron', n=7); M.tube([(cx + s * 1.9, 5.22, zf + .5), (cx + s * 1.9, 6.6, zf + 5.2)], .035, 'Iron', 7)
         M.cyl((cx + s * 5.9, -1.6, 35.6), (cx + s * 5.9, .9, 35.6), .1, 'WoodDark', n=10); M.lathe((cx + s * 5.9, .9, 35.6), [(.13, 0), (.13, .22), (.16, .24), (.02, .36)], 'Iron', 12); M.ball((cx + s * 5.9, 1.02, 35.6), .1, 'NeonRed' if s < 0 else 'NeonGreen', 12, 9)
     w = [(cx - hw - 1.6, -1.5, 36), (cx + hw + 1.6, -1.5, 36), (cx + hw + 1.6, -1.5, 58), (cx - hw - 1.6, -1.5, 58)]
     M.add(w, [(0, 1, 2, 3), (3, 2, 1, 0)], 'Lake', False, orient=False)

@@ -183,7 +183,7 @@ def foot_y(s):
 def hill(x, z):
     """Superficie della collina oltre x = EAST."""
     e = ease((x - EAST) / 12)
-    h = slope(z) + WALK - .02 + e * (15.5 * m.exp(-((x - 316) / 25) ** 2 - ((z - 32) / 30) ** 2) + 1.6 * m.sin(x * .13 + 1) * m.cos(z * .11)) * ease((346 - x) / 14)
+    h = slope(z) + WALK + .03 + e * (15.5 * m.exp(-((x - 316) / 25) ** 2 - ((z - 32) / 30) ** 2) + 1.6 * m.sin(x * .13 + 1) * m.cos(z * .11)) * ease((346 - x) / 14)
     q = Point(x, z)
     along = _lane.distance(q)
     for g, yy, w in ((_lane, lane_y, 2.6), (_foot, foot_y, 2.0)):
@@ -197,7 +197,7 @@ def hill(x, z):
         d = m.dist((a, b), (x, z))
         h += (y - h) * (1 - ease((d - rad) / 4)) * ease((_lane.distance(q) - 1.5) / 3 + .02 if d > rad - 2 else 1)
     k = 1 - ease((x - EAST) / 3)
-    return h + (slope(z) + WALK - .02 - h) * k
+    return h + (slope(z) + WALK + .03 - h) * k
 
 
 def base(x, z):

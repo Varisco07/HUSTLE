@@ -341,3 +341,6 @@ lab rent
 lab store
 lab take {0}
 lab used {0}
+Principale
+Trono
+dev soldi

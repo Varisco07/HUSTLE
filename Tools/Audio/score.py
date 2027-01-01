@@ -406,6 +406,8 @@ def effects():
     o['clacson'] = sum(np.sign(np.sin(2 * np.pi * f * t_(.55))) for f in (415, 523)) * .1 * np.minimum(1, np.minimum(t_(.55) * 60, (.55 - t_(.55)) * 30))
     s = t_(.9)
     o['frenata'] = (np.sin(2 * np.pi * np.cumsum(880 + 60 * np.sin(s * 160) + 40 * lowpass(noise(.9), 50) * 20) / SR) * .22 + band(noise(.9), 1400, 5000) * .22) * np.minimum(1, s * 30) * np.exp(-s * 2.8)
+    def nocca(f, v): return v * (np.sin(2 * np.pi * f * t_(.16)) * np.exp(-t_(.16) * 42) + .55 * np.sin(2 * np.pi * f * 2.3 * t_(.16)) * np.exp(-t_(.16) * 70) + .5 * lowpass(noise(.16), 1800) * np.exp(-t_(.16) * 90))
+    o['bussa'] = mix(.75, (0, nocca(185, .9)), (.19, nocca(178, .8)), (.4, nocca(190, 1.)))   # tre colpi di nocche sul legno
     o['urto'] = mix(.7, (0, np.sin(2 * np.pi * (70 * t_(.4) + 6 * (1 - np.exp(-t_(.4) * 20)))) * np.exp(-t_(.4) * 9)), (0, lowpass(noise(.3), 1500) * np.exp(-t_(.3) * 16) * .8), (.12, band(noise(.4), 2000, 7000) * np.exp(-t_(.4) * 12) * .14))
     o['ali'] = mix(1.1, *[(i * .075, band(noise(.09), 500, 3200) * np.hanning(int(SR * .09)) * .4 * (1 - i / 14)) for i in range(13)])
     o['sirena'] = np.sin(2 * np.pi * np.cumsum(np.where((t_(3) * 1.4) % 1 < .5, 660, 880)) / SR) * .22 * np.minimum(1, (3 - t_(3)) * 2)

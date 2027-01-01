@@ -3062,3 +3062,64 @@ tavolo {0}, {1}	table {0}, {1}
 {0} è senza fiches	{0} n'a plus de jetons
 «Chi vi manda? Livello {0}? Tornate quando vi conosce tutta la città. Livello {1}, e ne parliamo.»	« Qui vous envoie ? Niveau {0} ? Revenez quand toute la ville vous connaîtra. Niveau {1}, et on en parle. »
 tavolo {0}	table {0}
++{0} esp.	+{0} XP
+A quest'ora? Per voi sempre. Passate pure.	À cette heure-ci ? Pour vous, toujours. Entrez.
+Adesso vi chiamano: «{0}»	On vous appelle maintenant : « {0} »
+Ah, siete voi. Passate pure.	Ah, c'est vous. Entrez donc.
+Ah. Quelli dell'officina. Vieni avanti, che la voce non la spreco.	Ah. Ceux du garage. Approche, je ne gaspille pas ma voix.
+Bussa	Frapper
+Bussa un'altra volta e ti faccio vedere il mare da sotto.	Frappe encore une fois et je te montre la mer par en dessous.
+Bussa. Senza l'officina la guardia ti manda via, con l'officina ti fa passare, anche di notte.	Frappe. Sans le garage, le garde te renvoie ; avec le garage, il te laisse entrer, même la nuit.
+Butta il sacco nel cassone verde, sul molo	Jette le sac dans la benne verte, sur le quai
+Che vuoi? Qui non c'è niente. Sparisci.	Tu veux quoi ? Y a rien ici. Dégage.
+Comincia con una stampante e con la macchina del colore. Carichi il filo, colori, riempi la valigetta.	Commence par une imprimante et la machine à colorer. Tu charges le filament, tu colores, tu remplis la mallette.
+Comincia dal Principale: compra una stampante	Commence par le Patron : achète une imprimante
+Con la palestra ti presta due uomini: uno stampa, l'altro consegna. Si gestiscono dal telefono.	Avec la salle de sport, il te prête deux hommes : l'un imprime, l'autre livre. Ils se gèrent au téléphone.
+Con un croupier o con voi che date le carte, il tavolo usa le sue fiches: se perde, paga con quelle. Finite quelle, chi dà le carte paga di tasca sua e il croupier si ferma.	Avec un croupier ou si vous distribuez, la table utilise ses jetons : si elle perd, elle paie avec. Une fois épuisés, celui qui distribue paie de sa poche et le croupier s'arrête.
+Da pagare	À payer
+Dal Principale ce ne sono {0}: riempi la valigetta allo scaffale	Il y en a {0} chez le Patron : remplis la mallette à l'étagère
+Dal Principale compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	Le Patron vend le filament, les imprimantes et la machine à colorer. Charge une bobine, attends, colore les jetons bruts, pose-les sur l'étagère et remplis la mallette.
+Dall'officina in poi	À partir du garage
+Dentro, svelti. E niente domande.	Dedans, vite. Et pas de questions.
+Di notte il Principale ragiona meglio. Entrate.	Le Patron réfléchit mieux la nuit. Entrez.
+E quando avrete anche la palestra, vi presto due dei miei. Gente che non fa domande.	Et quand vous aurez aussi la salle de sport, je vous prêterai deux des miens. Des gens qui ne posent pas de questions.
+Furbetto	Petit malin
+Gli uomini del Principale	Les hommes du Patron
+Hai già cinque partite: eliminane una per cominciarne un'altra	Tu as déjà cinq parties : supprimes-en une pour en commencer une autre
+I suoi uomini	Ses hommes
+Il Principale	Le Patron
+Il Principale ha una stampante in più per voi	Le Patron a une imprimante de plus pour vous
+Il Principale non riceve i poveracci.	Le Patron ne reçoit pas les fauchés.
+Il Principale vi aspetta. Pulitevi le scarpe.	Le Patron vous attend. Essuyez vos chaussures.
+Il filo lo vende il Principale	C'est le Patron qui vend le filament
+Il primo croupier ne porta 200. A 100 vi scrive.	Le premier croupier en apporte 200. À 100, il vous écrit.
+L'orchestra è in pausa dal 1974. L'erba no.	L'orchestre est en pause depuis 1974. L'herbe, non.
+La guardia	Le garde
+La porta sul molo di Riva d'Oro	La porte sur le quai de Riva d'Oro
+Le fiches si stampano dal Principale, dietro la porta del molo. Riceve chi ha l'officina.	Les jetons s'impriment chez le Patron, derrière la porte du quai. Il reçoit ceux qui ont le garage.
+Le fiches vanno ai tavoli, col croupier o con te che dai le carte. Finché ce ne sono, quando perdi paghi in plastica. Finite quelle, paghi di tasca tua.	Les jetons vont aux tables, avec le croupier ou avec toi aux cartes. Tant qu'il y en a, tu paies tes pertes en plastique. Après, c'est de ta poche.
+Le mie partite  ·  {0} di {1}	Mes parties  ·  {0} sur {1}
+Livello  ·  {0}	Niveau  ·  {0}
+Mentre stampa, compra la macchina del colore dal Principale	Pendant l'impression, achète la machine à colorer au Patron
+Metti le fiches sul tavolo  ·  ce ne sono {0}	Pose les jetons sur la table  ·  il y en a {0}
+Non ti conoscono. Torna quando avrai il secondo locale: l'officina	Ils ne te connaissent pas. Reviens quand tu auras le deuxième local : le garage
+Ogni cinque livelli vi chiamano in un altro modo, e salendo il Principale vi vende altre stampanti.	Tous les cinq niveaux, on vous appelle autrement, et en montant le Patron vous vend d'autres imprimantes.
+Ogni vendita, ogni scambio, ogni mano e ogni trucco danno un po' di esperienza. Missioni e locali ne danno di più. Il livello è di tutta la banda.	Chaque vente, chaque échange, chaque main et chaque tour donnent un peu d'expérience. Les missions et les locaux en donnent plus. Le niveau est celui de toute la bande.
+Ora compra una bobina di filo dal Principale	Achète maintenant une bobine de filament au Patron
+Parla col Principale  ·  macchine, filo e uomini	Parler au Patron  ·  machines, filament et hommes
+Pezzo grosso	Gros bonnet
+Poi si gestiscono dal telefono, app Fiches	Ensuite, tout se gère au téléphone, app Jetons
+Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Prends la mallette, va à la table et appuie sur E : une table en contient 500. Au téléphone, app Jetons, tu vois combien il en reste et tu peux en acheter d'occasion, mais c'est cher.
+Produci 500 fiches dal Principale, al molo	Produis 500 jetons chez le Patron, sur le quai
+Qui sotto si stampano le fiches. Le macchine le vendo io, il filo pure. La stanza potete usarla. Il trono no.	Ici, on imprime les jetons. Les machines, c'est moi qui les vends, le filament aussi. La pièce, vous pouvez l'utiliser. Le trône, non.
+Sei ancora qui? Gira al largo.	Encore là ? Passe au large.
+Serve la macchina del colore: la vende il Principale	Il faut la machine à colorer : le Patron la vend
+Si sbloccano con la palestra	Débloqués avec la salle de sport
+Signor nessuno	Monsieur Personne
+Spiantato	Fauché
+Un tavolo senza croupier è chiuso. Fallo tu con E: le perdite le pagano le fiches del tavolo, poi la tua tasca	Une table sans croupier est fermée. Tiens-la toi-même avec E : les jetons de la table paient les pertes, puis ta poche
+Uno che conta	Quelqu'un qui compte
+Vanno stampate dal Principale, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Il faut les imprimer chez le Patron, derrière la porte du quai. Ou les acheter d'occasion au téléphone, app Jetons
+{0} fiches sul tavolo: se perdi, paghi con quelle	{0} jetons sur la table : si tu perds, tu paies avec
+«I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	« Mes hommes, je les prête à ceux qui ont déjà trois locaux et une salle de sport. Soyez sages, vous y arriverez. »
+«Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	« Choisis. C'est moi qui tiens les comptes. »  ·  {0} jetons sur l'étagère

@@ -123,3 +123,8 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 
 ## 0.42 | Laboratorio
 - LabStanza, Stampante (con testa, ugello e bobina separati), Coloratrice, FichesGrezze, FichesPronte, ScaffaleFiches, BancoLab, BidoneScarti, MucchioScarti, CassoneScarti, Food_fiches, Food_scarti: originali, da Tools/Blender/Generators/fiches.py. Provvisori, da rifare nello stile moderno.
+
+## 0.43 | Stanza del Principale e mugugni
+- City/Mugugni: 252 mugugni (14 timbri, 6 umori, 3 varianti), generati con Tools/Voci/mugugni.py da Kokoro-82M (Apache 2.0) e dal vocoder WORLD (pyworld, MIT). Valgono per tutte le lingue. Sostituiscono City/Voci, tolte: in italiano uomini e donne erano scambiati.
+- Modelli del laboratorio rifatti in stile moderno (Tools/Blender/Generators/fiches.py), piu' Trono, PortaBoss, AntaBoss. Forme ispirate alle immagini fornite dall'autore del gioco.
+- Audio/bussa: sintesi propria (Tools/Audio/score.py). Icona face_principale: ritratto generato da icons.py.
