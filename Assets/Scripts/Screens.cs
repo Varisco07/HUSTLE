@@ -60,7 +60,7 @@ public static class Screens {
   Way(3,"face_ottavio",new Color32(74,122,96,255),"Una sedia per lo zio","Il registro al fuoco e lui al suo vecchio tavolo, col grembiule da gelataio. La famiglia, finalmente, al completo.","Il finale di chi ha cercato bene",found);
   if(Ui.Button(Ui.W/2-90,y+h+26,180,40,"Ci penso ancora",true,null,16))r=4;return r;
  }
- static readonly Dictionary<string,string> items=new Dictionary<string,string>{{"cups","Kit del banco"},{"skate","Skateboard"},{"crowbar","Piede di porco"},{"cutter","Tagliavetro"},{"loot","Refurtiva"},{"key","Garage"},{"fiches","Valigetta di fiches"},{"scarti","Sacco di scarti"},{"kit","Kit di pronto soccorso"},{"stampante","Stampante 3D"},{"coloratrice","Macchina del colore"},{"scaffale","Scaffale"},{"bobina","Bobina di filo"}};
+ static readonly Dictionary<string,string> items=new Dictionary<string,string>{{"cups","Kit del banco"},{"skate","Skateboard"},{"crowbar","Piede di porco"},{"cutter","Tagliavetro"},{"loot","Refurtiva"},{"key","Garage"},{"fiches","Valigetta di fiches"},{"scarti","Sacco di scarti"},{"kit","Kit di pronto soccorso"},{"stampante","Stampante 3D"},{"coloratrice","Macchina del colore"},{"scaffale","Scaffale"},{"bobina","Bobina di filo"},{Sim.More,"Altri oggetti"}};
  static readonly Dictionary<string,string> faces1=new Dictionary<string,string>{{"skate","Skateboard"},{"stampante","Stampante"},{"coloratrice","Coloratrice"},{"scaffale","ScaffaleFiches"},{"bobina","Bobina"}};
  public static string ItemName(string id)=>items.TryGetValue(id,out var s)?s:Shelves.Find(id)?.Name??id;
  /// <summary>Barra oggetti in basso al centro: bottoni tondi, quello scelto si alza.</summary>
@@ -70,7 +70,7 @@ public static class Screens {
   var own=sim.Belt;int n=Mathf.Min(9,own.Count);if(n==0)return;const float d=56,gap=12;float x=Ui.W/2-(n*d+(n-1)*gap)/2,y=Ui.H-d-30+90*(1-show);
   for(int i=0;i<n;i++){
    string id=own[i];int held=sim.Held(id);float q=x+i*(d+gap);bool on=i==selected&&age<2.4f;hop[i]=Mathf.Lerp(hop[i],on?1:0,Mathf.Clamp01(Time.unscaledDeltaTime*14));float up=12*hop[i];
-   Ui.Label(q,y-up,d,d,Color.Lerp(new Color32(44,34,37,235),Ui.Gold,hop[i]),2,16,1.5f);bool deck=id=="skate";Ui.Picture(q+(deck?-10:5),y-up+(deck?-10:4),deck?d+20:d-10,deck?d+20:d-10,faces1.TryGetValue(id,out var face)?face:id);
+   Ui.Label(q,y-up,d,d,Color.Lerp(new Color32(44,34,37,235),Ui.Gold,hop[i]),2,16,1.5f);bool deck=id=="skate";if(id==Sim.More)Ui.Text(q,y-up+8,"›",34,Ui.Ivory,true,TextAnchor.MiddleCenter,d,false);else Ui.Picture(q+(deck?-10:5),y-up+(deck?-10:4),deck?d+20:d-10,deck?d+20:d-10,faces1.TryGetValue(id,out var face)?face:id);
    Ui.Panel(q-7,y-up-8,20,20,Ui.Night,10);Ui.Text(q-7,y-up-11,(i+1).ToString(),13,Ui.Ivory,true,TextAnchor.MiddleCenter,20,false);if(held>1){float w=Ui.Measure("×"+held,14,true)+12;Ui.Panel(q+d-w+6,y-up+d-17,w,21,Ui.Ivory,10);Ui.Text(q+d-w+6,y-up+d-19,"×"+held,14,Ui.Night,true,TextAnchor.MiddleCenter,w,false);}
   }
   if(selected>=0&&selected<n&&age<2.4f)Ui.Stamp(Ui.W/2-300,y-62,ItemName(own[selected]),26,Ui.A(Ui.Ivory,Mathf.Clamp01((2.4f-age)*3)),TextAnchor.MiddleCenter,600);

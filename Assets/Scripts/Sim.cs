@@ -109,7 +109,13 @@ public sealed partial class Sim {
  /// <summary>Oggetti nella borsa comune, nell'ordine della barra.</summary>
  public static readonly string[] Slots={"cups","coffee","cornetto","panino","energy","spritz","camomilla","gomme","filato","mela","banana","torta","pomodoro","skate","crowbar","cutter","kit","fiches","scarti","stampante","coloratrice","scaffale","bobina","loot","key"};
  /// <summary>Oggetti posseduti, nell'ordine dei tasti numerici.</summary>
- public List<string> Belt=>Slots.Where(s=>Held(s)>0).ToList();
+ /// <summary>Tutto quello che si ha in borsa, nell'ordine della barra.</summary>
+ public List<string> Pockets=>Slots.Where(s=>Held(s)>0).ToList();
+ /// <summary>La parte di borsa che si vede: la barra ha nove posti. Se non basta, l'ultimo gira pagina, così niente resta fuori.</summary>
+ public int BeltPage;public const string More="altro";
+ public List<string> Belt{get{var all=Pockets;if(all.Count<=9)return all;int pages=(all.Count+7)/8,p=(BeltPage%pages+pages)%pages;var l=all.Skip(p*8).Take(8).ToList();l.Add(More);return l;}}
+ /// <summary>Gira la barra sulla pagina dove sta un oggetto e ne dice il posto, da zero.</summary>
+ public int Reveal(string id){int i=Pockets.IndexOf(id);if(i>=0)BeltPage=i/8;return Belt.IndexOf(id);}
  /// <summary>Quello che si compra per sé. Locali, mezzi e caverna restano di tutti.</summary>
  public static bool Personal(string id)=>own1.Contains(id);
  static readonly HashSet<string> own1=new HashSet<string>(Shelves.All.Where(p=>p.Once).Select(p=>p.Id)){"phone","skate"};

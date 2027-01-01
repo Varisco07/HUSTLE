@@ -3308,3 +3308,4 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella barra in basso: portala al magazzino e posala dove vuoi	Es ist in der Leiste unten: Bring es ins Lagerhaus und stell es hin, wo du willst
 È nella vostra borsa	Ist in eurer Tasche
 È vostro. Il portone si apre da solo quando arrivate	Es gehört euch. Das Tor öffnet sich von selbst, wenn ihr kommt
+Altri oggetti	Weitere Gegenstände

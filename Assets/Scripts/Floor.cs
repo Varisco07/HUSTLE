@@ -21,10 +21,13 @@ public class Floor:MonoBehaviour {
  public Transform BaronTable{get;private set;}
  public void Begin(Town t){town=t;city=t.city;}
  static readonly string[] order=Venues.Goods.Values.Where(g=>g.Table).OrderByDescending(g=>g.Hour).Select(g=>g.Id).ToArray();
+ readonly HashSet<string> posted=new HashSet<string>();
  void Put(string key,Vector3 at,float yaw,Motion.Pose pose,System.Func<Look> look,bool staff=false){
   bool fresh=!cast.TryGetValue(key,out var a);if(fresh){a=new Actor{body=new GameObject(key).AddComponent<Puppet>()};a.body.transform.SetParent(transform,false);a.body.transform.position=at;a.body.transform.rotation=Quaternion.Euler(0,yaw,0);a.body.Build(look());cast[key]=a;}
   // chi lavora qui va al suo posto a piedi, aggirando i tavoli: dalla porta se è appena assunto, da dov'era se cambia tavolo
   if(staff&&rear!=null&&Mathf.Abs(at.y-rear.y)<1.5f){var here=a.body.transform.position;if(fresh?hallAge>2.5f:Flat(at-a.goal)>.25f){if(!Way(at,a.path,fresh?(Vector3?)null:here)){a.path.Clear();a.body.transform.position=at;}else if(fresh)Enter(a);a.body.pose=Motion.Pose.Stand;}}
+  // al Palace i piani sono tre: chi cambia tavolo è già al posto nuovo
+  else if(staff&&!fresh&&(at-a.goal).sqrMagnitude>.25f){a.path.Clear();a.body.transform.position=at;}
   a.goal=at;a.yaw=yaw;a.pose=pose;if(pose==Motion.Pose.Sit)a.body.move.seat=.46f;stale.Remove(key);
  }
  // ---------------------------------------------------------------- i tre al tavolo che dirigete voi
@@ -121,10 +124,10 @@ public class Floor:MonoBehaviour {
   if(at!=null){
    var v=Venues.Find(at.id);int Turn(int n,int i)=>(int)((sim.Day*1440+sim.Minute+n*37+i*53)/95);var turn=Quaternion.Euler(0,at.r,0);var origin=new Vector3(at.x,City.Ground(at.x,at.z),at.z);string id=v.Id;
    Vector3 L(float x,float z,float y=0)=>origin+turn*new Vector3(x,y,z);
-   int guests=sim.Raid!=null&&sim.Raid.Venue==id?0:sim.Guests(v),used=0;var desks=sim.Desks(v).ToList();
+   posted.Clear();int guests=sim.Raid!=null&&sim.Raid.Venue==id?0:sim.Guests(v),used=0;var desks=sim.Desks(v).ToList();
    foreach(var kind in order)foreach(var m in city.Placed(id,kind)){
     bool staffed=used<desks.Count&&desks[used].dealer!=null,dry=staffed&&sim.Chips(v,desks[used].unit)<1,mine=town.Dealing==m;tables.Add((kind,m,staffed));
-    if(staffed){var w=desks[used].dealer;if(sim.BackOpen(v)||v.Palace)Put(id+"/c"+used+w.Name,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,dry?Motion.Pose.Cross:Motion.Pose.Deal,()=>Person(w),true);if(cast.TryGetValue(id+"/c"+used+w.Name,out var hand))Hands[m]=hand.body.transform;}
+    if(staffed){var w=desks[used].dealer;/* la chiave è la persona, non il tavolo: chi cambia posto ci va a piedi invece di sparire */string post1=id+"/c"+w.Name;while(!posted.Add(post1))post1+="+";if(sim.BackOpen(v)||v.Palace)Put(post1,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,dry?Motion.Pose.Cross:Motion.Pose.Deal,()=>Person(w),true);if(cast.TryGetValue(post1,out var hand))Hands[m]=hand.body.transform;}
     if(mine){for(int i=0;i<3;i++)MyGuest(i,kind,m);}
     else if(staffed&&!dry){int seats=Venues.Goods[kind].Seats;for(int i=0;i<seats&&guests>0;i++){if((i*7+used*3)%5==4)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+used+"/"+i+"/"+Turn(used,i),p,m.eulerAngles.y+y,Motion.Pose.Stool,kind,m);}}
     used++;

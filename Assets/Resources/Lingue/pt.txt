@@ -3308,3 +3308,4 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella barra in basso: portala al magazzino e posala dove vuoi	Está na barra em baixo: leva-a para o armazém e pousa-a onde quiseres
 È nella vostra borsa	Está no vosso saco
 È vostro. Il portone si apre da solo quando arrivate	É vosso. O portão abre-se sozinho quando chegam
+Altri oggetti	Mais objetos
