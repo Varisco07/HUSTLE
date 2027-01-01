@@ -15,7 +15,7 @@ public partial class Town {
  /// <summary>Notizia di rilievo: missione, giorno, scoperta, traguardo, trucco nuovo.</summary>
  void News(string over,string big,string small,Color tone,string icon=null,float life=4){alerts.AddLast(new Alert{over=over,big=big,small=small,tone=tone,icon=icon,life=life});while(alerts.Count>6)alerts.Remove(alerts.First.Next);}
  /// <summary>Qualcuno scrive: la faccia e l'inizio del messaggio.</summary>
- void Call(string who,string text){alerts.AddLast(new Alert{who=who,big=who,small=text.Length>92?text.Substring(0,text.LastIndexOf(' ',89))+"…":text,tone=Screens.Faces.TryGetValue(who,out var c)?c:Ui.Gold,life=6.5f,call=true});}
+ void Call(string who,string text){text=Lingua.T(text);alerts.AddLast(new Alert{who=who,big=who,small=text.Length>92?text.Substring(0,text.LastIndexOf(' ',89))+"…":text,tone=Screens.Faces.TryGetValue(who,out var c)?c:Ui.Gold,life=6.5f,call=true});}
  bool Hush=>nap>=0||introAge>=0||finaleAge>0&&finaleAge<22||Lobbying||reel.Count>0||map;
  void Heralds(float dt){
   if(Hush||player.paused)return;bool busy=player.seated||game!=null||fair!=null||phone.Open||panel!=null;

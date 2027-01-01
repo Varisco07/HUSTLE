@@ -39,8 +39,8 @@ public partial class Town {
   if(ask){Ui.Text(x+36,y+22,"Cosa rispondi?",20,Ui.Gold,true);for(int i=0;i<l.picks.Length;i++){Ui.Cap(x+36,y+70+i*54,(i+1).ToString());if(Ui.Button(x+80,y+62+i*54,w-116,44,l.picks[i].say,true,Ui.Gold,17))talkPick=i;}}
   else{
    if(Body1(who)||cast1.ContainsKey(who))Screens.Avatar(x+32,y+30,112,who);else{Ui.Panel(x+29,y+27,118,118,Ui.Night,59);Ui.Panel(x+32,y+30,112,112,new Color32(74,62,70,255),56);Ui.Text(x+32,y+52,"?",60,Ui.Ivory,true,TextAnchor.MiddleCenter,112);}
-   Ui.Text(x+172,y+22,who,26,Ui.Gold,true);int n=Mathf.Min(l.text.Length,(int)(lineAge*letters1));Ui.Block(x+172,y+64,l.text.Substring(0,n),20,Ui.Ivory,w-212);
-   if(n>=l.text.Length){float b=3*Mathf.Sin(Time.unscaledTime*5);Ui.Cap(x+w-62,y+h-46+b,"E",24);}
+   Ui.Text(x+172,y+22,who,26,Ui.Gold,true);string full=Lingua.T(l.text);int n=Mathf.Min(full.Length,(int)(lineAge*letters1*full.Length/Mathf.Max(1,l.text.Length)));Ui.Typed(x+172,y+64,full.Substring(0,n),20,Ui.Ivory,w-212);
+   if(n>=full.Length){float b=3*Mathf.Sin(Time.unscaledTime*5);Ui.Cap(x+w-62,y+h-46+b,"E",24);}
   }
   Ui.Text(Ui.W-260,Ui.H-37,"Esc  ·  salta",14,Ui.Soft,true,TextAnchor.MiddleRight,230);Ui.Loud=false;Ui.Sharp=Ui.Square;
  }

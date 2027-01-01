@@ -82,6 +82,7 @@ public partial class Town {
  }
  void LobbyPage(){
   if(Event.current.type==EventType.Layout)Staged();if(!Lobbying)return;
+  if(!Lingua.Chosen&&!Capture.Enabled){string pick=Screens.Tongues();if(pick!="")Lingua.Set(pick);return;}
   worlds??=Worlds.All();
   if(lobbyPage==0){
    int go=Screens.Wardrobe(ref look,ref nick,ref tab,Field,out bool changed);if(go==2){look=Look.Mine(luck);changed=true;}

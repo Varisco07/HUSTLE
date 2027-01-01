@@ -1,0 +1,2917 @@
+  ·  clicca per scaricare qui	  ·  click to unload here
+  ·  da solo	  ·  solo
+  ·  in viaggio	  ·  on its way
+  ·  migliore {0}{1}	  ·  best {0}{1}
+  ·  online	  ·  online
+  ·  pari	  ·  even
+  ·  piena	  ·  full
+  ·  resa	  ·  surrender
+ (mezzanotte)	 (midnight)
+ Il negozio davanti rende {0} l'ora.	 The shop out front makes {0} an hour.
+ L'operaio al banco c'è già.	 The worker at the counter comes with it.
+ Le copie degli amici restano.	 Your friends' copies stay.
+ Per aprire davanti ti serve un commesso.	 You'll need a clerk to open the front.
+ a testa	 each
+ apre le porte. Siete il banco, sul serio.	 opens its doors. You're the house now, for real.
+ cliente  ·  	 customer  ·  
+ clienti  ·  	 customers  ·  
+ giorni   ·	 days   ·
+ giorno   ·	 day   ·
+ mani da 	 hands at 
+ mano da 	 hand at 
+ ora fa	 hour ago
+ ore fa	 hours ago
+ stella su tre	 star out of three
+ stelle su tre	 stars out of three
+ sul conto comune	 in the shared account
+ un voto	 one vote
+$115 l'ora con croupier	$115 an hour with a croupier
+$20 l'ora, si gioca da sola	$20 an hour, plays by itself
+$210 l'ora con croupier	$210 an hour with a croupier
+$26 l'ora, +3% agli incassi	$26 an hour, +3% to takings
+$54 l'ora con croupier	$54 an hour with a croupier
+$70 l'ora con croupier	$70 an hour with a croupier
+$80 l'ora, gira da sola	$80 an hour, spins by itself
+$90 l'ora con croupier	$90 an hour with a croupier
+${0} coi tre bicchieri	${0} from the three cups
+${0} spesi senza battere ciglio	${0} spent without blinking
+${0}/dì	${0}/day
+(Qualcuno respira. In fondo si sente una musichetta, di quelle dei furgoni dei gelati.)	(Someone breathes. In the background, a little tune, like the ones from ice cream vans.)
+(Resta in ascolto)	(Keep listening)
+(Riattacca.)	(They hang up.)
++$50.000  ·  La città vi teme	+$50,000  ·  The city fears you
++12%, e nessuno si dimentica di voi	+12%, and nobody forgets you
++15% al suo tavolo	+15% at their table
++16 vita. E la buccia resta a voi	+16 health. And you keep the peel
++2% agli incassi	+2% to takings
++25% al suo tavolo	+25% at their table
++4% agli incassi	+4% to takings
++6% agli incassi	+6% to takings
++7% agli incassi	+7% to takings
++8% agli incassi	+8% to takings
+, dispari	, odd
+, nero	, black
+, pari	, even
+, ritardo compreso	, late fee included
+, rosso	, red
+, verde	, green
+1 avversari	1 opponent
+1 in piena	1 full in the face
+1 scivoloni	1 slip
+1 volte	1 time
+1, paghi: il locale resta aperto.   2, chiudi: niente multa, ma il retro si ferma per qualche giorno.	1, pay: the venue stays open.   2, close: no fine, but the back room stops for a few days.
+3, nascondi tutto: se va bene non perdi niente, se va male multa e un giorno in più.	3, hide everything: if it works you lose nothing, if it doesn't you get a fine and an extra day.
+54 km/h, si infila ovunque	54 km/h, squeezes in anywhere
+68 km/h, parte sempre	68 km/h, always starts
+: ${0} a testa	: ${0} each
+: domani le senti tutte	: you'll feel them all tomorrow
+: manca{0}	:{0} to go
+: è vostro, retro compreso. {0}	: it's yours, back room included. {0}
+A Riva d'Oro, dall'altra parte della baia, giù al porto, vendono un'officina. Attraversa il ponte in fondo al Corso, o prendi il bus. Dietro il ponte sollevatore c'è un capannone vuoto. Vuoto per ora.	In Riva d'Oro, across the bay, down at the harbour, there's a garage for sale. Cross the bridge at the end of the Corso, or take the bus. Behind the car lift there's an empty shed. Empty for now.
+A caso	Random
+A dormire	Off to bed
+A e D cambiano la puntata, E tira la leva	A and D change the bet, E pulls the lever
+A noi tre.	To the three of us.
+A noi! Io porto fortuna. Agli altri, di solito, ma stavolta anche a noi.	To us! I bring luck. Usually to others, but this time to us too.
+A quattro ruote	On four wheels
+A terra le slot e la ruota, al primo i tavoli, al secondo il poker e la vista. Scegli i colori, il nome sull'insegna, tutto. Niente più tende, niente più retri.	Slots and wheel on the ground floor, tables on the first, poker and the view on the second. You choose the colours, the name on the sign, everything. No more curtains, no more back rooms.
+Abbassa	Lower
+Abbassa la serranda	Pull down the shutter
+Abbassa o alza la puntata	Lower or raise the bet
+Abbassati	Crouch
+Abbiamo aspettato un'ora. Al freddo. Coi suoceri.	We waited an hour. In the cold. With the in-laws.
+Abbiamo vinto noi! Torniamo di sicuro.	We won! We're definitely coming back.
+Accanto a un amico che gioca premi E per distrarre il suo cliente.	Next to a friend who's playing, press E to distract their customer.
+Accendi	Turn on
+Accessori	Accessories
+Accetta	Accept
+Accetta {0}	Accept {0}
+Accetti un consiglio: resti piccolo.	Some advice: stay small.
+Accetto	I accept
+Accompagna la mano	Guide the hand
+Accompagna la ruota	Nudge the wheel
+Acqua fresca. Lui ti guarda male	Cool water. It's giving you a dirty look
+Acquari	Aquariums
+Acquario	Aquarium
+Ada	Ada
+Ada racconta a tutti che siete brave persone. Ed è peggio di una pubblicità.	Ada tells everyone you're good people. Which is worse than an ad.
+Ada racconta a tutti che siete dei mostri. Ha una bella voce.	Ada tells everyone you're monsters. She has a lovely voice.
+Adesso	Now
+Adesso il trucco te lo faccio io!	Now I'll show YOU a trick!
+Adesso si fa sul serio: due minuti e mezzo	Now for real: two and a half minutes
+Adesso si gioca sul serio. Un tavolo verde, un mazzo nuovo e una lampada bassa. Il croupier? Guardati allo specchio.	Now we play for real. A green table, a new deck and a low lamp. The croupier? Look in the mirror.
+Adesso!	Now!
+Affronta 10 imprevisti	Face 10 dilemmas
+Affronta l'uomo del Barone	Confront the Baron's man
+Afro	Afro
+Agente a terra! È panna!	Officer down! It's whipped cream!
+Aggressione a pubblico ufficiale!	Assaulting an officer!
+Ah, i tre bicchieri!	Ah, the three cups!
+Ah, vuoi fare a botte?	Oh, you want a fight?
+Ah. Allora c'è speranza di divertirsi.	Ah. Then there's hope of some fun.
+Ah. Sei tu. Che piacere.	Ah. It's you. What a pleasure.
+Ahia! Tenga, tenga la borsa!	Ow! Here, take the bag!
+Aiuto! Mi mena!	Help! He's hitting me!
+Al Barone, che ci guarda.	To the Baron, who is watching.
+Al Royal e nei tuoi locali	At the Royal and in your venues
+Al Royal si beve gratis, signori!	Free drinks at the Royal, folks!
+Al fuoco! Ah no, è il forno	Fire! Oh no, it's just the oven
+Al ladro! La borsa!	Stop, thief! My bag!
+Al lavoro	At work
+Al magazzino di Riva d'Oro slot e tavoli costano meno: ordina, poi carica col furgone vicino	Slots and tables cost less at the warehouse in Riva d'Oro: order, then load up with the van nearby
+Al magazzino sul molo costa il 25% in meno	25% cheaper at the warehouse on the pier
+Al massimo	Maxed out
+Al mattino vedi i premi di ieri e quanto manca al prossimo locale.	In the morning you see yesterday's awards and how far the next venue is.
+Al solito posto, e in fretta!	The usual place, and step on it!
+Al suo tavolo	At his table
+Al tappeto	Knocked out
+Al tappeto! La palestra parla di te	Down he goes! The gym is talking about you
+Ala	Wing
+Alfio	Alfio
+All'inizio i croupier siete voi. Tu e i tuoi soci, uno per tavolo. Impara a dare le carte prima di pagare qualcuno che lo faccia per te.	At the start the croupiers are you. You and your partners, one per table. Learn to deal before you pay someone to do it for you.
+Alla Rotonda di Riva d'Oro: banda, tombola e fuochi alle 23.	At the Rotonda in Riva d'Oro: band, bingo and fireworks at 11 pm.
+Alla guida	At the wheel
+Alla mia età non si fa aspettare una signora.	At my age you don't keep a lady waiting.
+Alla tombola compri una cartella: i numeri si segnano da soli, tu premi E quando hai fatto il premio.	At bingo you buy a card: numbers mark themselves, you press E when you've got a prize.
+Allarme	Alarm
+Allenatore	Coach
+Allo zio Ottavio.	To Uncle Ottavio.
+Allora insegnami.	Then teach me.
+Allora lascia perdere.	Then forget it.
+Allora? A cosa brindiamo?	So? What are we drinking to?
+Alta	High
+Altra mano	Another hand
+Altri stendardi, e un filo di luci sul vicolo dove tutto è cominciato	More banners, and a string of lights over the alley where it all began
+Altri {0} da ritirare nei locali	Another {0} to collect in your venues
+Altro	More
+Alza la voce	Raise the stakes
+Alza quella guardia!	Get that guard up!
+Alzati	Get up
+Ambo	Two in a row
+Amici	Friends
+Amico di {0}	{0}'s friend
+Anche il negozio incassa: apri il banco e ritira dalla cassa	The shop makes money too: open the counter and collect from the till
+Ancora coi bicchieri, eh?	Still with the cups, huh?
+Ancora lei. Che piacere.	You again. What a pleasure.
+Ancora nessuno	Nobody yet
+Ancora una e smetto	One more and I'm done
+Andata male	That went badly
+Anello col sigillo	Signet ring
+Anima della sala	Life of the party
+Annulla	Cancel
+Annunciato	Announced
+Anonimi. Il sospetto cala del 10%	Anonymous. Heat drops by 10%
+Aperte in casa tua, senza codice	Open in your home, no code needed
+Aperto	Open
+Aperto fino alle 20	Open until 8 pm
+Apetta al bordo della strada, frutta compresa	Apetta at the roadside, fruit included
+Appiccica le dita, scioglie i pensieri	Sticky fingers, looser thoughts
+Appuntamento alle 	Appointment at 
+Appuntamento alle {0} {1}	Appointment at {0} {1}
+Appuntamento saltato con {0}	Missed appointment with {0}
+Apre i negozi dopo la chiusura	Opens shops after closing time
+Apri	Open
+Apri Messaggi, scegli chi ha scritto e rispondi	Open Messages, pick who wrote and reply
+Apri Steam	Open Steam
+Apri il carretto: raduna gente	Open the cart: gather people
+Apri il primo retro	Open your first back room
+Apri la mia copia	Open my copy
+Apri la partita agli amici	Open the game to friends
+Apri la serata piena  ·  una al giorno	Open the full house  ·  one a day
+Apri: {0}	Open: {0}
+Aprila	Open it
+Arreda il Palace con 15 pezzi	Furnish the Palace with 15 pieces
+Arredi	Furniture
+Arrenditi	Surrender
+Arretrati	Back pay
+Arriva entro {0} s	Get there within {0} s
+Arriva vicino a 21 senza superarlo, e batti il banco	Get close to 21 without going over, and beat the house
+Aspetta il verde	Wait for green
+Aspetta una risposta	Waiting for an answer
+Aspetta. Una rata ogni due giorni, e non accetta scuse.	Wait. One payment every two days, and no excuses.
+Aspetti! Anch'io!	Wait! Me too!
+Aspetti, mi ero distratto	Wait, I got distracted
+Aspettiamo gli ultimi, un attimo	Let's wait for the last ones, just a moment
+Assumere costa subito una giornata: dal conto comune, o dalla tua tasca se il conto è vuoto. Poi le paghe partono da sole ogni giorno. Chi non viene pagato per due giorni smette di lavorare finché non saldi.	Hiring costs a day's pay up front: from the shared account, or from your pocket if it's empty. After that, wages go out on their own every day. Anyone unpaid for two days stops working until you settle up.
+Assumi un commesso per l'officina	Hire a clerk for the garage
+Assumi un croupier e un bodyguard	Hire a croupier and a bodyguard
+Assumi un manager per la lavanderia	Hire a manager for the laundry
+Assumi un palo	Hire a lookout
+Assumilo	Hire him
+Assunzioni	Hiring
+Attento	Sharp
+Attenzione	Attention
+Attività in vendita	Business for sale
+Attraversa la baia e visita Riva d'Oro	Cross the bay and visit Riva d'Oro
+Attraversamento pericoloso	Dangerous crossing
+Auto Sprint	Auto Sprint
+Autobus	Bus
+Autunno. Piove sui tavolini.	Autumn. Rain on the café tables.
+Avanti	Next
+Avanti il prossimo	Next, please
+Aveva perso	He had lost
+Aveva vinto lui	He had won
+Avevo steso i panni!	I'd just hung the laundry!
+Avversario	Opponent
+Avvicinati a un passante e premi E per proporre una mano	Walk up to a passer-by and press E to offer a game
+Avvicinati a un passante e premi E: se accetta, mette dei soldi sul tavolo.	Walk up to a passer-by and press E: if they accept, they put money on the table.
+Avvicinati a un passante e proponi una mano: il cartone fa da banco	Walk up to a passer-by and offer a game: the cardboard box is your table
+BORGO GROTTA	BORGO GROTTA
+Baccarat	Baccarat
+Baccarat: punta su Punto, Banco o pari. Vince chi si avvicina a 9, e conta solo l'ultima cifra della somma.	Baccarat: bet on Player, Banker or tie. Closest to 9 wins, and only the last digit of the sum counts.
+Baffetti	Pencil moustache
+Baffi	Moustache
+Baffoni	Handlebar
+Bagno fuori stagione	An out-of-season swim
+Bah, spiccioli	Bah, loose change
+Baia	Bay
+Balla	Dance
+Ballare fa scendere il sospetto.	Dancing lowers your heat.
+Banana matura	Ripe banana
+Banca	Bank
+Banchi, urla e tombola nel retro	Stalls, shouting and bingo out back
+Banco	Banker
+Banco +{0}	House +{0}
+Banco dei pegni	Pawn shop
+Banco pari	House breaks even
+Banco pieno	Full table
+Banco −{0}	House −{0}
+Bancone	Bar counter
+Bancone bar	Bar counter
+Banconi	Bar counters
+Banda	Gang
+Bandana	Bandana
+Barattoli	Cans
+Barba	Beard
+Barba e baffi	Beard and moustache
+Barbiere	Barber
+Barone	Baron
+Basco	Beret
+Basta così	That's enough
+Batteria	Drums
+Batti il Barone a blackjack, al Royal: primo a tre mani	Beat the Baron at blackjack, at the Royal: first to three hands
+Batti un agente in borghese	Beat an undercover cop
+Batti un agente in borghese con le tue mani	Beat an undercover cop with your own hands
+Bavero	Collar
+Beccati	Busted
+Beccato	Busted
+Beccato! La carta era nella manica	Caught! The card was up your sleeve
+Bel colpo! +${0}	Nice shot! +${0}
+Bel lancio	Nice throw
+Bel tempo per i funghi	Good weather for mushrooms
+Bella giornata per perdere soldi	Lovely day to lose money
+Bella!	Nice one!
+Bene. E adesso dentro, che le slot non si montano da sole.	Good. Now get inside, those slots won't bolt themselves down.
+Bene. Ora portalo a chi ha il bicchiere sopra la macchina, e premi E	Good. Now take it to whoever has the glass above their machine, and press E
+Bentornati nella caverna.	Welcome back to the cave.
+Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più.	Welcome to the cave, nephew. Yes, it drips. Your uncle raised an empire in here, then gambled it away at the Royal in a single night. Pick up a few cans: the first dollar is the heaviest.
+Berretto	Cap
+Berto	Berto
+Bevi 20 caffè	Drink 20 coffees
+Bevi dalla fontanella	Drink from the fountain
+Bianca	Bianca
+Bianca, Luna Rossa. Fuori c'è la fila e la fila si annoia. Portami quei bicchieri.	Bianca, Luna Rossa. There's a queue outside and the queue is bored. Bring those cups.
+Bibita energetica	Energy drink
+Bibita energetica  ·  $4	Energy drink  ·  $4
+Biglietti dello zio	Your uncle's notes
+Biglietto {0} di {1}	Note {0} of {1}
+Blackjack	Blackjack
+Blackjack! Tre a due	Blackjack! Three to two
+Blackjack: arriva vicino a 21 senza superarlo e batti il banco. Le figure valgono 10, l'asso 1 o 11.	Blackjack: get close to 21 without going over and beat the house. Face cards are worth 10, aces 1 or 11.
+Blocca il numero	Lock the number
+Bloccato dal Barone fino a domani	Blocked by the Baron until tomorrow
+Bodyguard	Bodyguard
+Bombetta	Bowler
+Borgo Grotta	Borgo Grotta
+Borsa del vincitore: +$15	Winner's purse: +$15
+Borsa piena	Bag full
+Borsa restituita. La città se lo ricorda	Bag returned. The city will remember
+Borsello	Satchel
+Braccia calde, pensieri zero	Warm arms, zero worries
+Braccia incrociate	Arms folded
+Braccia incrociate: non è stato pagato	Arms folded: hasn't been paid
+Braccio d'oro	Golden arm
+Bravo, però	Not bad, though
+Bravo. Bravo davvero.	Well done. Really well done.
+Bruni	Bruni
+Bruni ha arrossito, dicono	They say Bruni blushed
+Bruni non ringrazia. Lascia sul bancone un caffè pagato. È il suo modo di gridare.	Bruni doesn't say thank you. She leaves a paid coffee on the counter. That's her way of shouting.
+Bruni ti tiene d'occhio e il sospetto non scende. Compra un mazzo per lei al banco dei fiori	Bruni is watching you, so your heat won't drop. Buy her a bouquet at the flower stall
+Bruno	Bruno
+Bucato	Laundry
+Bucato a gettoni	Coin laundry
+Buccia di banana	Banana peel
+Buccia!	Peel!
+Buio in sala	Lights out in the hall
+Buon servizio	Good service
+Buona, questa	Good one
+Buongiorno	Good morning
+Buongiorno, capo. Si dice così, no?	Good morning, boss. That's how you say it, right?
+Buongiorno, ragionier Tito. Pausa caffè dell'ufficio, clima teso. I suoi bicchieri gioverebbero.	Good morning, Tito, accounting. Office coffee break, tense mood. Your cups would be beneficial.
+Buongiorno. Hai russato in dialetto. Tuo zio almeno russava in italiano.	Good morning. You snored in dialect. At least your uncle snored in proper Italian.
+Bustarella	Bribe
+Butta fuori il cliente molesto	Throw out the rowdy customer
+Butta fuori un cliente molesto	Throw out a rowdy customer
+C'è gente davanti alla lavanderia: esci un attimo	There are people outside the laundry: step out for a moment
+C'è già un colpo in corso	There's already a heist going on
+C'è il trucco!	It's rigged!
+C'è posto per tutti e due, in città.	There's room for both of us in this city.
+C'è un ubriaco	There's a drunk
+Caduto da un camion	Fell off a truck
+Caffè Luna  ·  ordina	Caffè Luna  ·  order
+Caffè bevuti	Coffees drunk
+Caffè da asporto	Takeaway coffee
+Calda contro il gocciolio	Warm against the dripping
+Cambia aspetto	Change look
+Cambia i colori di un retro	Change the colours of a back room
+Cambia l'ultima carta	Swap the last card
+Cambia nome	Rename
+Cameriera	Waitress
+Camice	Lab coat
+Camicia	Shirt
+Camomilla forte	Strong chamomile
+Campagna	Countryside
+Campana! +$25	Ding! +$25
+Campo visivo	Field of view
+Candele e musica	Candles and music
+Canotta	Tank top
+Cantiere	Hi-vis
+Capi	Garments
+Capi piegati	Folded clothes
+Capita. Anche a tuo zio. Soprattutto a tuo zio.	It happens. It happened to your uncle too. Especially to your uncle.
+Capitolo {0}	Chapter {0}
+Capo	Garment
+Capo! Un caffè lo offro io, stavolta.	Boss! This time the coffee's on me.
+Cappelli	Hats
+Cappellino	Small cap
+Cappuccio	Hood
+Cappuccio giù	Hood down
+CarLimo:0	CarLimo:0
+Carica	Load
+Carica sei casse, poi scarica al punto di carico dietro al locale.	Load six crates, then unload them at the loading bay behind the venue.
+Carico	Load
+Carico e scarico	Loading bay
+Carismatico	Charismatic
+Carnagione	Skin tone
+Carta	Card
+Carta al banco	Card to the house
+Carta {0}	Card {0}
+Carta!	Hit me!
+Carte	Cards
+Carte!	Cards!
+Cartella {0}	Card {0}
+Cartolina	Postcard
+Caschetto	Bob cut
+Caselle	Cells
+Cassa salva, atmosfera un po' meno.	The till is safe, the mood a little less so.
+Cassa vuota	Till empty
+Cassaforte	Safe
+Casse in deposito	Crates in storage
+Cassetta vuota	Cash box empty
+Catena	Chain
+Caverna	Cave
+Ce l'hai	Owned
+Ce l'hai la pallina buona, vero?	You do have the good ball, right?
+Cedi la puntata	Give up the bet
+Cena aziendale. Il direttore vuole provare il brivido. Riservi un tavolo.	Company dinner. The director wants a thrill. Please reserve a table.
+Centoquaranta dollari e una suora che ti fissa. Lei prega per te. A voce alta.	A hundred and forty dollars and a nun staring at you. She's praying for you. Out loud.
+Centra 25 bersagli	Hit 25 targets
+Cerca le uova	Look for eggs
+Cerco la stanza…	Looking for the room…
+Champagne gratis	Free champagne
+Che banco vuoi essere?	What kind of house will you be?
+Che numero è uscito?	What number came up?
+Che occhio, eh?	What an eye, huh?
+Che spasso, questo borgo	What fun, this borgo
+Che succede?	What's going on?
+Che tempo, eh?	Some weather, huh?
+Chi aspetta un treno, gioca	People waiting for a train will gamble
+Chi balla	Dancer
+Chi balla non ha niente da nascondere: il sospetto cala	People who dance have nothing to hide: heat drops
+Chi cerca lavoro cambia ogni sei ore: a mezzanotte, alle 6, alle 12 e alle 18. Più locali avete, più si presenta gente in gamba.	Job seekers change every six hours: midnight, 6 am, noon and 6 pm. The more venues you have, the better the people who show up.
+Chi comincia? Comincio io	Who starts? I'll start
+Chi gira, trova	Seek and you'll find
+Chi l'ha lasciata lì?	Who left that there?
+Chi lascia le bucce in giro?!	Who leaves peels lying around?!
+Chi ospitava ha chiuso la partita	The host closed the game
+Chi parla?	Who is this?
+Chi sceglie, sceglie per tutta la banda.	Whoever chooses, chooses for the whole gang.
+Chi si ferma a guardare può puntare anche lui.	Anyone who stops to watch can bet too.
+Chi si è divertito ti scrive e ti dà appuntamento. Puoi accettare, trattare o rifiutare.	People who had fun write to you and set a date. You can accept, haggle or refuse.
+Chi siamo	Who we are
+Chi ti fissa senza battere ciglio può essere un agente in borghese.	Someone staring without blinking could be an undercover cop.
+Chi è stato?!	Who did that?!
+Chiama l'autobus  ·  $5	Call the bus  ·  $5
+Chiamo mio cugino!	I'm calling my cousin!
+Chiedi di più	Ask for more
+Chiedi uno sconto sulla rata	Ask for a discount on the payment
+Chignon	Bun
+Chiudi	Close
+Chiudo prima e porto i clienti da te. Un tavolo, bella gente.	I'm closing early and bringing the customers to you. One table, nice people.
+Chiuso	Closed
+Ci ha provato. Il tavolo resta lì, se le tornano le dita.	You tried. The table stays there, should your fingers grow back.
+Ci pensa su. Poi ti allunga novanta dollari: «Questa conversazione non c'è stata».	He thinks about it. Then he slips you ninety dollars: "This conversation never happened."
+Ci penso ancora	Let me think about it
+Ci sarò.	I'll be there.
+Ci sei? Oggi si gioca.	You there? We're playing today.
+Ci serve quello che c'è dietro la lavanderia: uno sgabuzzino con la porta sul retro. Ogni impero comincia da uno sgabuzzino.	We need what's behind the laundry: a broom closet with a back door. Every empire starts in a broom closet.
+Ci serve una lavanderia?	We need a laundry?
+Ci siamo…	Almost there…
+Ci stanno	Room for
+Ci vado	I'm going
+Ci voleva	About time
+Ci voleva la ciliegina	All it needed was the cherry
+Ciao! Addio al nubilato di mia cugina, siamo in giro e su di giri. Ci raggiungi coi bicchieri?	Hi! It's my cousin's hen night, we're out and we're wild. Join us with the cups?
+Ciao! Stasera si gioca?	Hi! Playing tonight?
+Ciao, abbiamo giocato prima. Bella mano. Magari ti scrivo.	Hi, we played earlier. Nice hand. I might text you.
+Ciao, sono Nives. Facevo la croupier al Royal, finché il Barone ha deciso che sorridevo troppo ai clienti. Il retro è già tuo, ma è vuoto: le slot si comprano a parte, dal telefono alla voce Arredi o al magazzino all'ingrosso. Chi gioca non passa dalla lavanderia: entra dalla porta dietro.	Hi, I'm Nives. I was a croupier at the Royal, until the Baron decided I smiled at the customers too much. The back room is already yours, but it's empty: slots are bought separately, on the phone under Furniture or at the wholesale warehouse. Players don't walk through the laundry: they use the back door.
+Ciao, sono Olga, dal barbiere di Riva. Sala d'attesa piena e nessuno che ride. Vieni a farli giocare.	Hi, it's Olga, the barber in Riva. Waiting room full and nobody's laughing. Come and make them play.
+Ciao, sono Piero dell'osteria. Siamo rimasti in pochi dopo cena e mio cognato fa lo sbruffone. Porta i bicchieri.	Hi, it's Piero from the Osteria. Just a few of us left after dinner and my brother-in-law is showing off. Bring the cups.
+Cinema Stella	Cinema Stella
+Cinque dollari, venticinque minuti	Five dollars, twenty-five minutes
+Cinque minuti ce li ho	I've got five minutes
+Cinque scatti giusti su cinque e nessuno si accorge di niente. Ogni errore è una ronda in più.	Five clicks out of five and nobody notices a thing. Every mistake is one more patrol.
+Cinquecento dollari facili. Il giorno dopo l'ispettrice beve otto caffè e guarda solo te.	Five hundred easy dollars. The next day the inspector drinks eight coffees and looks only at you.
+Cinquina	Five in a row
+Circolare. Anzi no: restare fuori.	Move along. Actually no: stay outside.
+Città	City
+Città viva	Living city
+Ciuffo	Quiff
+Cleo	Cleo
+Clic	Click
+Clic per tirare  ·  di nuovo il numero per rimetterlo via	Click to throw  ·  press the number again to put it away
+Clic su Punto, Banco o pari: scegli chi vincerà	Click Player, Banker or tie: pick who wins
+Clic su un punto per segnarlo: la linea azzurra ti porta lì, anche sulla mappa piccola. Un altro clic la toglie.	Click a spot to mark it: the blue line takes you there, on the minimap too. Click again to clear it.
+Clic su un punto: il navigatore ti porta lì	Click anywhere: the navigator takes you there
+Clic sul tappeto per puntare: numero, colore, fila	Click the table to bet: number, colour, row
+Clicca una cassa per scaricare	Click a crate to unload it
+Cliente molesto	Rowdy customer
+Clienti rubati	Stolen customers
+Cloth	Cloth
+Club Luna Rossa	Club Luna Rossa
+Coda	Ponytail
+Codice	Code
+Codice per gli amici	Code for friends
+Col furgone compri al magazzino all'ingrosso, a meno, e sposti le macchine fra i locali.	With the van you buy cheaper at the warehouse, and move machines between venues.
+Collana di diamanti	Diamond necklace
+Collegamento in corso. Ci vogliono pochi secondi.	Connecting. It takes a few seconds.
+Collegamento…	Connecting…
+Collegato all'host	Connected to the host
+Collina dei signori	Gentlemen's Hill
+Collo	Neck
+Colore degli accenti	Accent colour
+Colore dei capelli	Hair colour
+Colore del banco	Table colour
+Colore del cappello e degli accenti	Hat and accent colour
+Colore di barba e capelli	Beard and hair colour
+Colori	Colours
+Colpi	Heists
+Colpi e refurtiva	Heists and loot
+Colpi riusciti	Heists pulled off
+Colpisci  ·  $3	Hit it  ·  $3
+Colpisci sul bordo	Hit it at the edge
+Colpo pulito	Clean job
+Colpo riuscito	Job done
+Comandi	Controls
+Come funziona	How it works
+Come hai fatto?	How did you do that?
+Come il vestito	Same as outfit
+Come la faceva lo zio, ma buona	Just like your uncle used to make, but good
+Come la faceva lo zio. Il sospetto cala	Just like your uncle used to make. Heat drops
+Come nuova. O quasi: come usata bene	Good as new. Or almost: good as well used
+Come nuovo: 100 di vita	Good as new: 100 health
+Come si chiama	What's it called
+Come si gioca	How to play
+Come suo zio	Just like your uncle
+Come ti chiami	What's your name
+Come un signore	Like a gentleman
+Commesso	Clerk
+Commesso: apre il negozio davanti.   Manager: svuota le macchine e fa rendere il doppio.	Clerk: opens the shop out front.   Manager: empties the machines and doubles the earnings.
+Compare per oggi	Stooge for today
+Comparsa	Extra
+Completa 15 corse	Complete 15 rides
+Completa 3 corse in taxi	Complete 3 taxi rides
+Completa prima uno scambio	Finish a swap first
+Completata	Completed
+Completo	Suit
+Compra e indossa	Buy and wear
+Compra il Fortuna Palace	Buy the Fortuna Palace
+Compra il casinò su tre piani	Buy the three-storey casino
+Compra il club a Riva d'Oro	Buy the club in Riva d'Oro
+Compra il furgone e scarica 2 casse in un locale	Buy the van and unload 2 crates in a venue
+Compra il letto: al tavolo nella grotta, o dal telefono in Arredi, Caverna	Buy the bed: at the table in the cave, or on the phone under Furniture, Cave
+Compra il motorino da Auto Sprint	Buy the scooter from Auto Sprint
+Compra il piede di porco ai pegni	Buy the crowbar at the pawn shop
+Compra l'officina a Riva d'Oro, retro compreso	Buy the garage in Riva d'Oro, back room included
+Compra la Sprint GT	Buy the Sprint GT
+Compra la lavanderia, retro compreso	Buy the laundry, back room included
+Compra la palestra a Borgo Grotta	Buy the gym in Borgo Grotta
+Compra la pizzeria a Riva d'Oro	Buy the pizzeria in Riva d'Oro
+Compra la tua prima auto	Buy your first car
+Compra lo skateboard al banco dei pegni	Buy the skateboard at the pawn shop
+Compra per {0}	Buy for {0}
+Compra un caffè al Luna e bevilo dalla barra	Buy a coffee at the Luna and drink it from the bar below
+Compra un gelato  ·  $2	Buy an ice cream  ·  $2
+Compra: {0}	Buy: {0}
+Con Spazio lo fai scegliere. Se sbaglia vinci quello che ha messo, se indovina lo paghi tu.	Press Space to let them choose. If they're wrong you win what they bet, if they're right you pay them.
+Con gli amici	With friends
+Con gli amici ognuno ha la sua tasca, e c'è un conto comune. Dalla tasca si pagano cibo, vestiti e mezzi, dal conto locali, macchine e stipendi.	With friends everyone has their own pocket, plus a shared account. Your pocket pays for food, clothes and rides; the account pays for venues, machines and wages.
+Con i vestiti lunghi si vede solo la punta: per ammirarle bene scegli un capo corto.	With long clothes you only see the tips: to admire them, pick something short.
+Con il commesso davanti il sospetto sale molto	With the clerk right there, your heat rises a lot
+Con lo stomaco pieno si pensa meglio	You think better on a full stomach
+Con me non funziona, baro!	That won't work on me, cheater!
+Con quelle mani? No	With those hands? No
+Congeda	Dismiss
+Conosce ogni trucco: ne ha già smascherati altri due.	He knows every trick: he's already exposed two more.
+Conosco il proprietario!	I know the owner!
+Consegna e colore si scelgono dal telefono	Choose delivery and colour on the phone
+Consegna le fiches	Hand over the chips
+Conta l'ultima cifra: 7 più 8 fa 15, cioè 5	Only the last digit counts: 7 plus 8 is 15, so 5
+Contanti e una sveglia. Il tipo doveva alzarsi presto.	Cash and an alarm clock. The guy had to get up early.
+Contanti insufficienti	Not enough cash
+Continua	Continue
+Conto comune	Shared account
+Conto comune della banda	The gang's shared account
+Conto comune {0}, poi la tua tasca {1}	Shared account {0}, then your pocket {1}
+Controlla 3 quartieri	Control 3 districts
+Controlla tutti e sei i quartieri	Control all six districts
+Controlla tutti i quartieri	Control every district
+Controllo per strada: una multa a testa. I soldi in banca non si toccano	Street check: a fine each. Money in the bank can't be touched
+Controllo…	Checking…
+Copia	Copy
+Copia il diario	Copy the log
+Copiato	Copied
+Coppola	Flat cap
+Cornetto caldo	Warm croissant
+Corno portafortuna	Lucky horn
+Corporatura	Build
+Corri	Run
+Corri più veloce per due minuti. +15 vita	Run faster for two minutes. +15 health
+Corsa in taxi	Taxi ride
+Corsa pagata  ·  +${0}	Ride paid  ·  +${0}
+Corti	Short
+Cosa rispondi?	What do you say?
+Cosa serve	What you need
+Costa meno di un taxi e arriva dove vuole lei.	Cheaper than a taxi, and it goes wherever it wants.
+Così così	So-so
+Così impari!	That'll teach you!
+Così lei è il nipote. Suo zio si metteva in quell'angolo, con quei bicchieri. Bravo, anche. Non abbastanza. Sa quanto mi deve la sua famiglia?	So you're the nephew. Your uncle used to sit in that corner, with those very cups. He was good. Not good enough. Do you know how much your family owes me?
+Così! Ancora!	That's it! Again!
+Cresta	Mohawk
+Croccante fuori, dolce dentro. Come Zia Rosa, al contrario	Crunchy outside, sweet inside. Like Aunt Rosa, but backwards
+Croupier	Croupier
+Croupier onorario	Honorary croupier
+Croupier: tiene un tavolo.   Bodyguard: caccia gli ubriachi.   Palo: avvisa della polizia.	Croupier: runs a table.   Bodyguard: throws out drunks.   Lookout: warns you about the police.
+Ctrl	Ctrl
+Cuffie	Headphones
+Cuoio	Leather
+Curioso	Curious
+D'accordo. Allora si gioca.	Very well. Then we play.
+Da 17 il banco sta	The house stands on 17
+Da Auto Sprint	At Auto Sprint
+Da aviatore	Aviators
+Da bere	Drinks
+Da cantiere	Hard hat
+Da croupier: area verde più larga, per sempre	As croupier: wider green zone, forever
+Da cuoco	Chef's hat
+Da dietro	Round the back
+Da fare	To do
+Da lassù si vede tutto	You can see everything from up there
+Da quando ci siete voi si dorme meglio.	People sleep better since you've been around.
+Da quassù si vede tutto: il Royal, la grotta e un furgone color crema che suona la stessa canzone tutto l'anno. Anche a gennaio. Nessuno si chiede mai perché.	You can see everything from up here: the Royal, the cave and a cream-coloured van that plays the same tune all year round. Even in January. Nobody ever wonders why.
+Da qui si contano le stelle. E chi entra al Royal.	From here you can count the stars. And who walks into the Royal.
+Da ritirare nei locali	To collect in your venues
+Da ritirare nei locali: {0}	To collect in your venues: {0}
+Da sole	Shades
+Da soli i soldi sono uno solo: il numero in alto a sinistra.	On your own there's only one pot of money: the number at the top left.
+Da soli, se vi allontanate dal computer, il gioco va in pausa da sé.	On your own, if you walk away from the computer, the game pauses itself.
+Da solo	Solo
+Da una partita in squadra	In a game with friends
+Da zero a {0} in {1}{2} {3}	From zero to {0} in {1}{2} {3}
+Dadi d'oro	Golden dice
+Dadi e palline	Dice and ball
+Dado calamitato	Magnetic die
+Dagli i colori	Give him the paints
+Dagli i soldi	Give him the money
+Dai la carta	Deal the card
+Dai le carte	Deal the cards
+Dai le carte a {0} e i suoi	Deal to {0} and friends
+Dal fondo	From the bottom
+Dal giorno 3, ogni quattro giorni, dalle 18	From day 3, every four days, from 6 pm
+Dal posto di guida  ·  V per uscire	From the driver's seat  ·  V to exit
+Dal telefono: Locali, Personale	On the phone: Venues, Staff
+Dal telefono: Messaggi	On the phone: Messages
+Dal vivo costa uguale.	Live costs the same.
+Dall'altra parte	The other side
+Dall'altra parte ci sono i soldi. E chi li conta.	The money is on the other side. And so are the people who count it.
+Dalle un colpo	Give it a whack
+Danni in sala	Damage in the hall
+Danni {0}%	Damage {0}%
+Danno le carte lentissime, guardandoti. È uno sciopero bellissimo.	They deal in slow motion, staring at you. It's a beautiful strike.
+Dario	Dario
+Davanti chiuso: serve un commesso	Front closed: you need a clerk
+Davanti non c'è nessuno: assumi un commesso	There's nobody out front: hire a clerk
+Davanti si lavano i panni. Dietro si lava il resto.	Out front they wash clothes. Out back, everything else.
+Davanti si lavora pulito, dietro si gioca. Le macchine nei retri vanno svuotate, e ci vuole gente in gamba.	Out front we work clean, out back we gamble. The machines need emptying, and we need capable people.
+Davanti è chiuso: manca il commesso	The front is closed: no clerk
+Davvero? Grazie!	Really? Thank you!
+Debito saldato	Debt settled
+Decisioni difficili	Tough choices
+Del monitor	Monitor's own
+Del registro dei debiti esistono due copie. Una la tiene il Barone sotto il cuscino. L'altra tiene in fresco la panna.	There are two copies of the debt ledger. The Baron keeps one under his pillow. The other keeps the whipped cream cool.
+Dente d'oro	Gold tooth
+Dentro muoviti piano: Ctrl per abbassarti. Il rumore fa arrivare la polizia.	Move slowly inside: Ctrl to crouch. Noise brings the police.
+Dentro, e nessuno ha sentito niente: fai con calma	You're in and nobody heard a thing: take your time
+Dentro, ma qualcosa si è sentito: occhio alle ronde	You're in, but someone heard something: watch for patrols
+Destinazione	Destination
+Destinazione del cliente	The customer's destination
+Destro proibito	Forbidden right hook
+Dettagli	Details
+Di là? Curioso, vengo proprio di là. Grazie lo stesso!	That way? Funny, I just came from there. Thanks anyway!
+Di notte si nota meno	Less noticeable at night
+Di notte, a negozio chiuso	At night, when the shop is closed
+Di nuovo in tre	Three of us again
+Di serie	Standard
+Dicono che nella grotta ci abiti qualcuno	They say someone lives in the cave
+Dietro al banco	Behind the counter
+Dietro il ponte c'è posto per due tavoli	Behind the car lift there's room for two tables
+Digli la verità: non sai niente	Tell him the truth: you know nothing
+Dimezza multe e sequestri	Halves fines and seizures
+Dipinge la questura. Bruni, di profilo, che beve. È stupendo.	He paints the police station. Bruni, in profile, drinking. It's stunning.
+Dirigi 25 mani da croupier	Deal 25 hands as a croupier
+Dirigi 50 mani	Deal 50 hands
+Dirigi tu	You run it
+Discreto	Discreet
+Disegno della stoffa	Fabric pattern
+Distrai chi gioca con {0}	Distract whoever's playing {0}
+Distratto	Distracted
+Divani	Sofas
+Divano	Sofa
+Divano in velluto	Velvet sofa
+Divertente. Ancora.	Amusing. Again.
+Dolcevita	Turtleneck
+Dolcezze	Sweets
+Dolcezze  ·  scegli	Sweets  ·  choose
+Domani 	Tomorrow 
+Domani ne torna {0}	Pays back {0} tomorrow
+Domani passa l'ufficio igiene in lavanderia. Lo dico per dovere, e perché il caffè era buono.	Tomorrow the health inspector visits the laundry. I'm telling you out of duty, and because the coffee was good.
+Domenica	Sunday
+Don	Don
+Don Fausto	Father Fausto
+Dopo la chiusura porto i camerieri a giocare. Se lo meritano. Più o meno.	After closing I'm taking the waiters out to play. They deserve it. More or less.
+Dopo quattro ore di gioco senza fare niente i clienti calano, fino a un quinto. Basta una mano, una cassa svuotata o una consegna e tornano.	After four in-game hours of doing nothing, customers drop to as little as a fifth. One hand, one emptied till or one delivery and they're back.
+Dormi 7 notti in grotta	Sleep 7 nights in the cave
+Dormi fino alle 7	Sleep until 7
+Dormi nella caverna	Sleep in the cave
+Dove la porto?	Where to?
+Dritto	Straight
+Due	Two
+Due assi e quattro ruote	Two boards, four wheels
+Due colpi già riusciti	Two heists already pulled off
+Due ruote	Two wheels
+E  un'altra partita, $1     Esc  basta così	E  another game, $1     Esc  that's enough
+E adesso dove vado? Avevo appena trovato l'ombra.	Now where do I go? I'd just found some shade.
+E adesso lui dov'è?	And where is he now?
+E ce l'hai. È quello per terra. Si dorme meglio di quanto si guarda.	You've got one. It's that thing on the floor. It sleeps better than it looks.
+E chiede una carta, Spazio si ferma	E takes a card, Space stands
+E i soldi?	And the money?
+E lancia la pallina. Lo zero fa vincere il banco	E spins the ball. Zero means the house wins
+E o un passo per alzarti	E or a step to get up
+E per salire e scendere, Spazio per frenare. Se il mezzo è ammaccato, c'è chi lo ripara: cercalo sulla mappa.	E to get in and out, Space to brake. If your ride is dented, someone can fix it: look on the map.
+E questo cos'era?	What was that?
+E salutami lo zio!	And say hi to your uncle!
+E se mi beccano?	What if they catch me?
+E va bene, ${0}.	Oh fine, ${0}.
+E va bene, una sola	Oh fine, just one
+E: accetta quello che mette sul tavolo	E: accept what they put on the table
+Ecco	There
+Ecco i tuoi ${0}. Sono una persona seria.	Here's your ${0}. I'm a serious person.
+Ecco qua. Domani.	Here you go. Tomorrow.
+Eccolo qua. Vent'anni di ritardo, ma il caffè è ancora caldo. Più o meno.	Well, look who's here. Twenty years late, but the coffee's still warm. More or less.
+Eccolo! Tira fuori i bicchieri	There he is! Get the cups out
+Educato. Mi piace. Per ora.	Polite. I like that. For now.
+Educato. Suo zio non lo era mai.	Polite. Your uncle never was.
+Effetti	Effects
+Ehi! Sto lavorando!	Hey! I'm working here!
+Ehi! Volevo una carta!	Hey! I wanted a card!
+Ehi, la lavanderia! Mi è tornata una camicia più pulita di me.	Hey, the laundry! A shirt of mine came back cleaner than me.
+Eleganza	Eleganza
+Elia	Elia
+Elimina partita	Delete game
+Eliminare {0}?	Delete {0}?
+Elvio	Elvio
+Entra	Enter
+Entra con {0}	Join with {0}
+Entra da un amico	Join a friend
+Entra nella sua partita	Join their game
+Entri nella partita di un amico	Joining a friend's game
+Era chiuso. Bella figura.	It was closed. Made me look great.
+Era dell'ispettrice. Un test. Non l'avete passato.	It was the inspector's. A test. You failed it.
+Era fuori. No, dai, era dentro	That was out. No, wait, it was in
+Era il {0}	It was {0}
+Era pari	It was a tie
+Era un poliziotto in borghese. Il sospetto sale.	It was an undercover cop. Heat rises.
+Ero sicurissimo…	I was so sure…
+Esc	Esc
+Esc  ·  salta	Esc  ·  skip
+Esci	Quit
+Esci dal gioco	Quit game
+Eseguilo sul verde	Pull it off on green
+Esprimi un desiderio	Make a wish
+F / SX	F / LMB
+F raddoppia: una carta sola, doppia posta	F doubles: one card only, double the bet
+Fa luce sul porto e, volendo, sugli affari.	It lights up the harbour and, if you like, business.
+Facce nuove alle {0}{1}	New faces at {0}:00{1}
+Facevo il cliente che vince sempre. È recitazione, socio. Ho il ruolo ancora addosso.	I was the customer who always wins. It's acting, partner. I never quite left the role.
+Facile, guarda e impara	Easy, watch and learn
+Fai il bucato  ·  $4	Do the laundry  ·  $4
+Fai il croupier  ·  {0}	Be the croupier  ·  {0}
+Fai il croupier per 5 mani	Be the croupier for 5 hands
+Fai lavorare 8 persone al Palace	Have 8 people working at the Palace
+Fai riparare  ·  danni {0}%  ·  {1}	Get it repaired  ·  {0}% damage  ·  {1}
+Fai scegliere	Let them choose
+Fai scendere il sospetto sotto il 20%	Bring your heat below 20%
+Fallo giocare ancora	Let him keep playing
+Falso allarme! Conta meglio.	False alarm! Count better.
+Falò in piazza	Bonfire in the square
+Fantasia	Patterned
+Farmacia  ·  banco	Pharmacy  ·  counter
+Fascia	Headband
+Fate il vostro gioco	Place your bets
+Fate largo!	Make way!
+Fate largo, passa il banco!	Make way, the house is coming through!
+Fatti investire 3 volte	Get run over 3 times
+Fatti scoprire 5 volte	Get caught 5 times
+Fatti temere dalla città	Make the city fear you
+Fatti voler bene dalla città	Make the city love you
+Fatto	Done
+Fatto: {0}	Done: {0}
+Fatto: {0}  ·  +${1}{2}	Done: {0}  ·  +${1}{2}
+Fedora	Fedora
+Fegato	Guts
+Felpa	Hoodie
+Ferma 5 scippatori	Stop 5 bag snatchers
+Ferma la lancetta nel verde. Cinque su cinque: nessuno sente niente. Ogni errore, una ronda in più	Stop the needle in the green. Five out of five: nobody hears a thing. Every mistake means one more patrol
+Fermata del bus	Bus stop
+Fermatelo! C'è dentro la foto del gatto!	Stop him! My cat's photo is in there!
+Fermo così	Hold it right there
+Fermo lì. Fammi vedere le mani. Ecco: dita lunghe e coscienza corta. Sei di famiglia.	Hold it. Show me your hands. There: long fingers, short conscience. You're family.
+Ferri del mestiere	Tools of the trade
+Festa	Festival
+Fiche	Chips
+Figliolo, ho pregato per te. Ma ho anche preso nota.	My child, I prayed for you. But I also took notes.
+Figure 10, asso 1 o 11	Face cards 10, aces 1 or 11
+Figure uguali pagano: più sono rare, più pagano	Matching symbols pay: the rarer, the better
+Finestra	Windowed
+Finisci 10 serate su invito	Finish 10 invited evenings
+Finita!	It's over!
+Fino a quattro, soldi personali e conto comune	Up to four, personal money and a shared account
+Fino alle 23 puoi fare la serata piena: dal carrello nel retro, {0}	Until 11 pm you can run a full house: from the cart in the back room, {0}
+Finora hai giocato onesto, e si vede dal portafoglio. Adesso la parte che a scuola non spiegano.	So far you've played honest, and your wallet shows it. Now for the part they don't teach at school.
+Fiore	Flower
+Fiori per l'ispettrice	Flowers for the inspector
+Fisarmonica	Accordion
+Forno a legna, conto salato	Wood oven, salty bill
+Fortuna Palace	Fortuna Palace
+Fortuna del principiante	Beginner's luck
+Fortuna… ${0}!	Fortune… ${0}!
+Forza	Force it
+Forza la serratura	Force the lock
+Fra poco puoi distrarre di nuovo	You can distract again soon
+Fruga nel cestino	Search the bin
+Fuga rocambolesca	Daring escape
+Full del cliente	The customer has a full house
+Fuochi	Fireworks
+Fuori dalla porta	Out the door
+Fuori di qui	Out you go
+Fuori servizio, per una volta. Mio fratello deve novecento dollari a un tavolo che non è il suo. Per ora. Me lo troverebbe lei, prima che lo trovi io?	Off duty, for once. My brother owes nine hundred dollars at a table that isn't yours. For now. Would you find him before I do?
+Fuori tempo	Bad timing
+Fuori è pieno di lattine che nessuno vuole. Raccoglile. Il primo dollaro è l'unico che ti ricorderai per sempre.	Outside it's full of cans nobody wants. Pick them up. The first dollar is the only one you'll remember forever.
+Fuori! La sala applaude e lascia una mancia	Out! The room applauds and leaves a tip
+Fuoristrada	Off-roader
+Furgone	Van
+Furgone al bordo della strada	Van at the roadside
+Furgone lontano	Van too far
+Furgone qui accanto	Van right here
+Galleggia. Naturalmente galleggia.	It floats. Of course it floats.
+Gancio destro	Right hook
+Gemelli da croupier	Croupier's cufflinks
+Gentilissimo! Tenga, per il disturbo.	So kind! Here, for your trouble.
+Gessato	Pinstripe
+Gestisci: {0}	Manage: {0}
+Gettoni del distributore	Vending machine coins
+Gino	Gino
+Gino alza le spalle: «Peggio per te, erano bellissime».	Gino shrugs: "Your loss, they were gorgeous."
+Gino il Lesto	Quick Gino
+Gino lavorava con lo zio. È nel vicolo, fuori dalla grotta	Gino used to work with your uncle. He's in the alley, outside the cave
+Gino. Detto il Lesto, perché quando arriva Bruni io non ci sono già più. Lavoravo con tuo zio.	Gino. They call me Quick, because when Bruni shows up I'm already gone. I used to work with your uncle.
+Gioca	Play
+Gioca a baccarat	Play baccarat
+Gioca a ping pong	Play ping pong
+Gioca a {0}  ·  $1	Play {0}  ·  $1
+Gioca al cabinato  ·  $1	Play the arcade  ·  $1
+Gioca alla roulette	Play roulette
+Gioca alla slot	Play the slot
+Gioca alle slot	Play the slots
+Gioca con {0} e i suoi	Play with {0} and friends
+Giochi	Games
+Giochi come {0}	Playing as {0}
+Gioielleria  ·  vetrina	Jeweller's  ·  display case
+Gioielli	Jewels
+Giorno e notte	Day and night
+Giorno {0}	Day {0}
+Giorno {0}  ·  {1}	Day {0}  ·  {1}
+Giorno {0}  ·  {1}  ·  {2}	Day {0}  ·  {1}  ·  {2}
+Giorno {0}  ·  {1}{2}	Day {0}  ·  {1}{2}
+Giovedì	Thursday
+Gira l'urna  ·  $5	Spin the drum  ·  $5
+Gira la fortuna	Turn of fortune
+Gira la ruota della fortuna	Spin the wheel of fortune
+Gira le carte	Turn the cards
+Gira le salsicce e prendine una	Turn the sausages and take one
+Gira piano	Turn slowly
+Gira, fatti conoscere, di' di sì agli inviti. E la sera della festa vieni alla Rotonda: lì si gioca tutti, anche chi non ha da perdere.	Get around, get known, say yes to invitations. And on festival night come to the Rotonda: everybody plays there, even those with nothing to lose.
+Giro di raccolta	Collection round
+Giureresti che ha fatto l'occhiolino	You'd swear it winked
+Giustiziere di quartiere	Neighbourhood vigilante
+Già trattato	Already haggled
+Giù! Ctrl per accovacciarti	Get down! Ctrl to crouch
+Gli altri clienti hanno visto. La sala adesso si sente sicura.	The other customers saw. The room feels safer now.
+Gli anni di Cristo	The years of Christ
+Gli inviti	Invitations
+Gli oggetti in basso	The items below
+Gli oggetti in basso si usano col loro numero. Mangiare ridà vita	Use the items below with their number. Eating restores health
+Gli uomini del Barone bloccano {0} per oggi	The Baron's men are blocking {0} for today
+Gol!	Goal!
+Gol! Sono {0}	Goal! That's {0}
+Gomme alla menta	Mint gum
+Gomme alla menta  ·  $3	Mint gum  ·  $3
+Gomme e caramelle	Gum and candy
+Gomme, freni e nessuna domanda	Tyres, brakes and no questions
+Gonna	Skirt
+Gonna e felpa	Skirt and hoodie
+Gorgiera	Ruff
+Gran Corsa	Grand Race
+Grande	Large
+Gratta e vinci	Scratch card
+Grazie	Thanks
+Grazie! La prossima è allegra. Quasi.	Thank you! The next one's cheerful. Almost.
+Grembiule	Apron
+Greta	Greta
+Grezzo	Raw
+Grida	Shout
+Grida che i tuoi bicchieri sono truccati	He's shouting that your cups are rigged
+Guantoni e tappeti	Gloves and felts
+Guarda a destra, a sinistra e ancora a destra	Look right, left and right again
+Guarda bene dov'è la pallina	Look closely where the ball is
+Guarda che mani	Look at those hands
+Guarda gli scaffali	Browse the shelves
+Guarda l'offerta	See the offer
+Guarda la parete dello zio	Look at your uncle's wall
+Guarda la tombola	Watch the bingo
+Guarda là!	Look over there!
+Guarda là! Il Barone in bicicletta!	Look over there! The Baron on a bicycle!
+Guarda là, un gabbiano!	Look over there, a seagull!
+Guarda nel cannocchiale	Look through the telescope
+Guardala. Puzza di candeggina e di futuro.	Look at her. She smells of bleach and of the future.
+Guardati allo specchio	Look in the mirror
+Guardia	Guard
+Ha carattere, il nipote. Mi segno il numero.	The nephew has backbone. I'll write down the number.
+Ha cresciuto mezzo Borgo. L'altra metà la teme.	She raised half of Borgo. The other half fears her.
+Ha detto grazie e ti ha chiamato per nome. Tu il nome non gliel'hai detto.	She said thank you and called you by name. You never told her your name.
+Ha detto solo «suo zio avrebbe fatto lo stesso». Poi ha chiuso la porta piano.	He only said "your uncle would have done the same". Then he closed the door gently.
+Ha finito le fiches: sono sul carrello	Out of chips: they're on the cart
+Ha già la testa altrove	Their mind is already elsewhere
+Ha la gente, ha la vista, ha persino i miei croupier. Prenda anche i quartieri e la finiamo qui. Suo zio non ha mai capito che non era questione di fortuna: era questione di chi teneva le carte.	You have the people, you have the view, you even have my croupiers. Take the districts too and let's end this. Your uncle never understood it wasn't about luck: it was about who held the cards.
+Ha sete	Is thirsty
+Ha sete: prendi da bere dal carrello	Thirsty: take a drink from the cart
+Ha vinto di un muso! Gino piange abbracciato a uno sconosciuto.	Won by a nose! Gino is crying in a stranger's arms.
+Hai 	You have 
+Hai accarezzato la molla	You stroked the spring
+Hai battuto il Barone al suo tavolo	You beat the Baron at his own table
+Hai perso {0} a {1}	You lost {0} to {1}
+Hai vinto {0} a {1}	You won {0} to {1}
+Hai visto la nuova Sprint GT?	Seen the new Sprint GT?
+Hai votato. Quando avete scelto tutti si parte	You voted. Once everyone has chosen, we begin
+Hanno chiesto di te. Porta i bicchieri.	They asked for you. Bring the cups.
+Hanno ordinato quaranta margherite per festeggiare. Torna quando vuoi!	They ordered forty margheritas to celebrate. Come back anytime!
+Hanno riaperto la lavanderia	The laundry's open again
+Ho chiesto in giro. La lavanderia sul Corso è in vendita: {0}. Non ridere, la vecchia vuole andare al mare.	I asked around. The laundry on the Corso is for sale: {0}. Don't laugh, the old lady wants to move to the seaside.
+Ho deciso io chi porta fuori il cane per due anni. Grazie!	I get to decide who walks the dog for two years. Thank you!
+Ho fatto due chiacchiere con la questura. Parlavamo di lei.	I had a chat with the police station. We talked about you.
+Ho finito i soldi della spesa. Mia moglie torna tra un'ora.	I'm out of grocery money. My wife's back in an hour.
+Ho già detto di no	I already said no
+Ho il gas acceso	I left the gas on
+Ho impegnato il telefono apposta. Chi lo riscatta è uno che vuole davvero rispondere. Se squilla e nessuno parla, sono io che controllo se mangi.	I pawned the phone on purpose. Whoever buys it back really wants to answer. If it rings and nobody speaks, that's me checking you're eating.
+Ho mandato un amico a tenerle compagnia. Ha una bella voce.	I sent a friend to keep you company. He has a lovely voice.
+Ho pagato. Contento?	I paid. Happy?
+Ho perso una lente a contatto! Fermi tutti!	I lost a contact lens! Nobody move!
+Ho segnato il ritardo a registro.	I have logged the delay.
+Ho un furgone di roba d'arredo. Provenienza: non chiedere. $300 e te lo scarico stanotte.	I've got a van full of furniture. Where from: don't ask. $300 and I unload it tonight.
+Ho vinto? Ho vinto!	Did I win? I won!
+I bicchieri sono truccati! Tutti!	The cups are rigged! All of them!
+I caciocavalli	The cheeses
+I clienti	The customers
+I clienti del banchetto puntano il 10% in più	Customers at the cups bet 10% more
+I clienti di Alfio non tirano leve. Vogliono una sala privata, il baccarat e un bicchiere con lo stelo lungo.	Alfio's customers don't pull levers. They want a private room, baccarat and a glass with a long stem.
+I clienti non parlano d'altro. Hanno perfino smesso di lamentarsi del taglio.	The customers talk of nothing else. They even stopped complaining about their haircuts.
+I clienti stanno puntando	The customers are betting
+I croupier vogliono una sedia. Una sola, da usare a turno. Dicono che è una questione di principio e di caviglie.	The croupiers want a chair. Just one, in turns. They say it's a matter of principle and ankles.
+I dadi fanno rumore, la roulette fa silenzio. Servono tutti e due: chi grida attira gente, chi trattiene il fiato la fa restare.	Dice make noise, roulette makes silence. You need both: the ones who shout draw people in, the ones who hold their breath make them stay.
+I denari	The coins
+I fagioli	The beans
+I fiori	The flowers
+I gettoni restano dentro la macchina finché qualcuno non apre lo sportellino. Fatti un giro a fine giornata, prendi tutto e versalo in banca. Un manager lo farebbe da solo, tutti i giorni.	The coins stay inside the machine until someone opens the little door. Take a walk at the end of the day, grab everything and bank it. A manager would do it alone, every day.
+I gettoni tornano. Tutti	Chips come back. All of them
+I locali	The venues
+I marinai sono ripartiti leggeri. Di portafoglio.	The sailors left feeling light. In the wallet.
+I marinai vogliono un tavolo vero. Non bevono, il che è peggio.	The sailors want a real table. They don't drink, which is worse.
+I numeri sono usciti	The numbers are out
+I pegni ne pagano il {0}%	The pawn shop pays {0}% of it
+I peli	The hairs
+I piccioni mi giudicano	The pigeons are judging me
+I pidocchi	The lice
+I pomodori vengono benissimo. Il resto è meglio non chiedere.	The tomatoes grow beautifully. Better not ask about the rest.
+I premi di ieri	Yesterday's awards
+I primi stendardi sui lampioni, e un uomo del Barone in meno	The first banners on the lamp posts, and one fewer of the Baron's men
+I prossimi 3 clienti puntano di più. +8 vita	The next 3 customers bet more. +8 health
+I prossimi due scambi non li segue nessuno	Nobody can follow the next two swaps
+I prossimi puntano di più	The next ones bet more
+I prossimi tre clienti puntano di più	The next three customers bet more
+I quartieri si conquistano uno alla volta, ma prima serve una reggia: il Fortuna Palace, in cima al viale di Borgo.	Districts are won one at a time, but first you need a palace: the Fortuna Palace, at the top of the avenue in Borgo.
+I soldi	Money
+I soldi in tasca sono tuoi. Il conto comune è di tutti: si versa agli sportelli, e da lì si comprano locali e slot.	The money in your pocket is yours. The shared account belongs to everyone: deposit at the ATMs, and that's what buys venues and slots.
+I soldi restano nella slot: avvicinati e premi E. Se si riempie, si ferma	The money stays in the slot: walk up and press E. If it fills up, it stops
+I suoi clienti sono persone deliziose. Li ho invitati da me.	Your customers are delightful people. I invited them over.
+I tasti da 1 a 9 usano quello che hai: il cibo si mangia, lo skateboard si mette a terra.	Keys 1 to 9 use what you have: food gets eaten, the skateboard goes on the ground.
+I tavoli da gioco	The casino tables
+I topolini	The little mice
+I tuoi soldi	Your money
+I tuoi soldi pagano le tue cose: cibo, vestiti, oggetti, mezzi. Il conto comune paga locali, slot, arredi, stipendi e furgone. Si versa e si preleva agli sportelli, segnati in verde sulla mappa. Quello che è qui non lo perdi se ti stendono.	Your money pays for your things: food, clothes, items, rides. The shared account pays for venues, slots, furniture, wages and the van. Deposit and withdraw at the ATMs, marked green on the map. What's here is safe if you get knocked out.
+Ieri i locali hanno reso {0}	Yesterday your venues made {0}
+Il	The
+Il 	On 
+Il Barone	The Baron
+Il Barone chi?	Baron who?
+Il Barone ha fermato {0}. È segnato sulla mappa: se fai in tempo, senti anche tu	The Baron stopped {0}. It's marked on the map: if you hurry, you can hear too
+Il Barone lo verrà a sapere. Cioè, glielo dico io.	The Baron will hear about this. I mean, I'll tell him.
+Il Barone mi paga anche per questo	The Baron pays me for this too
+Il Barone non ha più niente da chiedervi	The Baron has nothing left to ask of you
+Il Barone non mi paga abbastanza!	The Baron doesn't pay me enough!
+Il Barone paga meno. Buona serata!	The Baron pays less. Good evening!
+Il Barone posa le carte e sorride con una sola metà della bocca.	The Baron lays down his cards and smiles with only half his mouth.
+Il Barone posa le chiavi del Royal sul tavolo dello zio e, per la prima volta, perde sorridendo.	The Baron lays the keys of the Royal on your uncle's table and, for the first time, loses with a smile.
+Il Barone sa come ti chiami. Io no, ma lui sì.	The Baron knows your name. I don't, but he does.
+Il Barone si muove	The Baron makes a move
+Il Barone si muove: {0}	The Baron makes a move: {0}
+Il Barone si tiene la posta. Il tavolo resta lì.	The Baron keeps the stake. The table stays there.
+Il Barone vi aspetta	The Baron is waiting for you
+Il Barone vuole la sua rata, e non è uno che dimentica. Quindi si comincia oggi, e si comincia da terra.	The Baron wants his payment, and he's not the forgetting kind. So we start today, and we start from the ground.
+Il Barone vuole {0} il giorno {1}. Quel giorno Tano ti aspetta fuori dalla grotta. Se non ce la fai non perdi, ma la rata cresce	The Baron wants {0} on day {1}. That day Tano waits for you outside the cave. If you can't pay you don't lose, but the payment grows
+Il Barone, uscendo	The Baron, on his way out
+Il Barone: {0}	The Baron: {0}
+Il Lupo	The Wolf
+Il Lupo ha bisogno di liquidità. Il Lupo non lo chiede due volte.	The Wolf needs liquidity. The Wolf doesn't ask twice.
+Il Lupo non aspetta.	The Wolf doesn't wait.
+Il Lupo vuole un tavolo. Il Lupo gioca in silenzio.	The Wolf wants a table. The Wolf plays in silence.
+Il Lupo è in letargo.	The Wolf is hibernating.
+Il Palace	The Palace
+Il Royal offre da bere e le tue sale rendono meno. Vinci 3 puntate al Royal per rovinargli la festa	The Royal is pouring free drinks and your rooms earn less. Win 3 bets at the Royal to spoil the party
+Il Royal? Ci ho lasciato la tredicesima	The Royal? I left my bonus there
+Il banco	The bank
+Il banco dei pegni è segnato sulla mappa	The pawn shop is marked on the map
+Il banco deve tirare	The house must draw
+Il banco ha già diciassette!	The house already has seventeen!
+Il banco ha {0}	The house has {0}
+Il banco incassa {0}	The house takes {0}
+Il banco paga {0}	The house pays {0}
+Il banco sei tu	You're the house
+Il banco sta	The house stands
+Il banco sta a {0}	The house stands on {0}
+Il cacciatore	The hunter
+Il caffè	The coffee
+Il caffè del Luna è peggiorato	The coffee at the Luna got worse
+Il camion era della questura. Ottimo, Gino.	The truck belonged to the police. Well done, Gino.
+Il cane l'ho portato fuori io. Di nuovo.	I walked the dog myself. Again.
+Il canile ringrazia con una piccola mancia. Rosa ti tiene il muso.	The kennel thanks you with a small tip. Rosa is sulking.
+Il capitone	The big eel
+Il capolinea è diventato un bar. Il caffè passa ogni dieci minuti.	The terminus became a bar. Coffee comes every ten minutes.
+Il cappello	The hat
+Il cappotto	The coat
+Il cappotto mi sta benissimo. I soldi un po' meno.	The coat looks great on me. The money, a bit less.
+Il casco nuovo è già rotto. Pazienza?	The new hair dryer is already broken. Patience?
+Il cerchio del domino	The domino circle
+Il cliente di {0} si è voltato: bel lancio	{0}'s customer turned round: nice throw
+Il cliente ti aspetta	The customer is waiting
+Il cliente è sceso, senza salutare	The passenger got out without a word
+Il codice lo legge chi ospita premendo Esc.	The host can read the code by pressing Esc.
+Il colpo	The gunshot
+Il colpo della vita	The big score
+Il coltello	The knife
+Il comitato del tetto vorrebbe un tavolo. Diremo che era una riunione.	The roof committee would like a table. We'll say it was a meeting.
+Il commesso è lì davanti	The clerk is right there
+Il conto comune	The shared account
+Il croupier di prima era più bravo	The last croupier was better
+Il cugino di Gino	Gino's cousin
+Il cugino ha perso i soldi di qualcun altro. Sospiri di sollievo.	The cousin lost someone else's money. Sighs of relief.
+Il debito dello zio	Your uncle's debt
+Il debito dello zio è saldato. Siete liberi.	Your uncle's debt is paid. You're free.
+Il debito dorme meno di te.	The debt sleeps less than you do.
+Il didietro	The behind
+Il faro	The lighthouse
+Il filo rosso passa dal Royal e finisce a una festa. Manca una foto	The red thread passes through the Royal and ends at a party. One photo is missing
+Il finale di chi ha cercato bene	The ending for those who searched well
+Il fisarmonicista	The accordion player
+Il fornaio	The baker
+Il freno è a posto	The brake is in place
+Il funzionario trova tutto pulitissimo, senza entrare.	The official finds everything spotless, without going in.
+Il furgone	The van
+Il furgone color crema	The cream-coloured van
+Il gelataio	The ice cream man
+Il giardino	The garden
+Il gioco è gioco	A game is a game
+Il giorno della scadenza Tano aspetta fuori dalla grotta: vai da lui e premi E.	On the due date Tano waits outside the cave: go to him and press E.
+Il giorno dopo c'è un cono sul tavolino della grotta. Al tuo gusto.	The next day there's an ice cream on the table in the cave. Your flavour.
+Il giorno libero di Tano	Tano's day off
+Il giorno passa quando siete tutti a letto	The day passes when you're all in bed
+Il giovedì, in palestra, il Barone mi prendeva a pugni. Pagavo io. Sapevo contare anche allora: ogni pugno costava meno di una rata.	On Thursdays, at the gym, the Baron used me as a punching bag. I paid. I could count even then: every punch cost less than an instalment.
+Il gobbo	The hunchback
+Il kit è nella borsa	The kit is in your bag
+Il labirinto	The maze
+Il ladro	The thief
+Il lamento	The lament
+Il maiale	The pig
+Il maltempo	The bad weather
+Il manager ti accredita ogni giocata	The manager credits you every bet
+Il manager versa ogni giocata sul conto comune	The manager pays every bet into the shared account
+Il microfono è aperto: ti sente chi è vicino	Your microphone is open: whoever is close hears you
+Il mio omino	My character
+Il monaco	The monk
+Il morto	The dead man
+Il morto che parla	The dead man who talks
+Il motore fuma: portala all'Officina di Riva d'Oro prima che ti lasci a piedi	The engine is smoking: take it to the Garage in Riva d'Oro before it leaves you on foot
+Il nipote di quel gran perdente, in città? Che tenerezza. Venga al Royal, le offro da bere. Suo zio si sedeva sempre allo stesso tavolo. Glielo tengo caldo.	That great loser's nephew, in town? How touching. Come to the Royal, I'll buy you a drink. Your uncle always sat at the same table. I'm keeping it warm for you.
+Il nodo	The knot
+Il nome sull'insegna	The name on the sign
+Il numero non risulta. Chi vuoi che sia	The number doesn't exist. Who could it be
+Il numero sette si è fermato a mangiare l'erba.	Number seven stopped to eat the grass.
+Il nuovo Barone	The new Baron
+Il pacco	The parcel
+Il padre	The father
+Il padrone di casa	The landlord
+Il palazzo	The building
+Il pane	The bread
+Il pazzo	The madman
+Il personale	Staff
+Il personale incrocia le braccia	The staff fold their arms
+Il peschereccio dello zio. L'ha perso a carte, ma non l'hanno mai spostato.	Your uncle's fishing boat. He lost it at cards, but they never moved it.
+Il pianto	The weeping
+Il pilota sta bene. È sceso, ha chiesto un panino e non è più tornato.	The pilot is fine. He got out, asked for a sandwich and never came back.
+Il prato non lo ferma	Grass won't stop it
+Il primo dollaro	The first dollar
+Il primo giorno si paga subito: hai {0}	The first day is paid up front: you have {0}
+Il primo locale	Your first venue
+Il primo tavolo	The first table
+Il privé più chiacchierato della città	The most talked-about private room in town
+Il punto esclamativo è la missione principale. Una lettera è chi ti aspetta: R per Rosa, G per Gino.	The exclamation mark is the main mission. A letter is someone waiting for you: R for Rosa, G for Gino.
+Il quartiere cambia	The neighbourhood is changing
+Il quartiere è vostro. Lo dicono tutti, piano.	The neighbourhood is yours. Everyone says so, quietly.
+Il ragazzo	The boy
+Il registro	The ledger
+Il registro al fuoco e lui al suo vecchio tavolo, col grembiule da gelataio. La famiglia, finalmente, al completo.	The ledger in the fire and him at his old table, in his ice cream apron. The family, at last, complete.
+Il registro brucia per un'ora. Qualcuno porta le castagne. Il vecchio Barone guarda da lontano e, per la prima volta, perde sorridendo.	The ledger burns for an hour. Someone brings chestnuts. The old Baron watches from afar and, for the first time, loses with a smile.
+Il registro tienilo asciutto. E anche la grotta, se riesci.	Keep the ledger dry. And the cave too, if you can.
+Il resto te lo insegnano gli altri. Male, ma te lo insegnano.	The others will teach you the rest. Badly, but they'll teach you.
+Il retro l'ho già misurato. Di notte. Non chiedere.	I've already measured the back room. At night. Don't ask.
+Il retro è chiuso	The back room is closed
+Il retro è uno sgabuzzino: ci stanno solo le slot	The back is a broom closet: it only fits slots
+Il rivale	The rival
+Il salotto buono. Era del Barone	The fancy parlour. It was the Baron's
+Il sangue	The blood
+Il signore sta	The player stands
+Il soldato	The soldier
+Il sonno abbassa il sospetto il doppio	Sleep lowers your heat twice as much
+Il sospetto	Heat
+Il sospetto cala del 6%. +12 vita	Heat drops by 6%. +12 health
+Il sospetto cala un po' a ogni morso	Heat drops a little with each bite
+Il sospetto cala un po'. +18 vita	Heat drops a little. +18 health
+Il sospetto cala. +10 vita	Heat drops. +10 health
+Il sospetto sale con la folla. I retri chiudono a mezzanotte.	Heat rises with the crowd. Back rooms close at midnight.
+Il sospetto sale parecchio.	Heat rises a lot.
+Il sospetto scende del 30%	Heat drops by 30%
+Il tavolo è suo. Faccia il suo gioco.	The table is yours. Play your game.
+Il telefono dello zio	Your uncle's phone
+Il telefono di tuo zio è ancora al banco dei pegni. Venticinque dollari e torna in famiglia. Dentro ci sono i numeri di mezza città, e l'altra metà gli deve dei soldi.	Your uncle's phone is still at the pawn shop. Twenty-five dollars and it's back in the family. It has the numbers of half the city, and the other half owes him money.
+Il tempo è fermo. Quando hai finito si comincia davvero	Time is frozen. When you're done, it starts for real
+Il tenente	The lieutenant
+Il tetto della parrocchia ringrazia. Io mi confesso domani.	The parish roof thanks you. I'll go to confession tomorrow.
+Il tetto è costato di più. Il Signore restituisce, io ci sto lavorando.	The roof cost more. The Lord gives back, I'm working on it.
+Il totano nella chitarra	The squid in the guitar
+Il trucco	The trick
+Il tuo mezzo	Your ride
+Il tuo omino	Your character
+Il vaso	The vase
+Il vaso da notte	The chamber pot
+Il vecchio	The old man
+Il vento. C'era vento	The wind. There was wind
+Il vino buono	The good wine
+Impossibile!	Impossible!
+Impostazioni	Settings
+Impulso annullato	Move cancelled
+Impulso già usato	Move already used
+Impulso riuscito	Nailed it
+In cartellone dal 1971: «Lo zio che visse due volte».	Showing since 1971: "The Uncle Who Lived Twice".
+In cima al viale	At the top of the avenue
+In città  	In town  
+In città non c'è più una porta che risponda al Barone	There isn't a door left in town that answers to the Baron
+In compagnia	With friends
+In gioco {0}	At stake {0}
+In giro ci sono quattordici luoghi curiosi e otto biglietti dello zio.	Around town there are fourteen curious places and eight notes from your uncle.
+In lavanderia l'operaio c'era già. Qui no: finché dietro al banco non c'è nessuno, la porta davanti resta chiusa e l'officina non incassa. Vale per tutti i locali che comprerai.	The laundry came with a worker. Not here: until there's someone behind the counter, the front door stays closed and the garage earns nothing. Same goes for every venue you'll buy.
+In palio adesso	Up for grabs
+In pausa da solo: non c'era nessuno al computer, e la città ha aspettato	Paused on its own: nobody was at the computer, and the city waited
+In piedi si lavora meglio	You work better standing up
+In serata	In the evening
+In squadra  {0}	On the team  {0}
+In squadra {0}/4	In crew {0}/4
+In tasca	On you
+In tasca tua	In your pocket
+In uso	In use
+In vendita: {0}	For sale: {0}
+In voce	Voice on
+Incantatore di folle	Crowd charmer
+Incassa $2.000 dai curiosi	Earn $2,000 from onlookers
+Incassa $60 dai curiosi	Earn $60 from onlookers
+Incassa un milione in totale	Earn a million in total
+Incassi	Takings
+Incasso all'ora	Takings per hour
+Incredibile: è tornato. E con i soldi.	Incredible: he came back. And with the money.
+Indica il numero uscito	Point at the winning number
+Indica {0}: guarda da quella parte	Point to {0}: look that way
+Indietro	Back
+Indossa	Wear
+Ines	Ines
+Ingaggialo	Hire him
+Ingrosso	Wholesale
+Inizia	Start
+Insegnagli	Teach him
+Insonnia	Insomnia
+Interagisci	Interact
+Interessante	Interesting
+Intero	Full screen
+Intoccabile	Untouchable
+Investimenti subiti	Times run over
+Inviato	Sent
+Invita	Invite
+Invita su Steam	Invite on Steam
+Invito accettato: raggiungi la partita del tuo amico	Invitation accepted: joining your friend's game
+Io c'ero! La pallina sparisce!	I was there! The ball vanishes!
+Io da qui non mi muovo!	I'm not moving from here!
+Io non ho visto niente. Mai.	I saw nothing. Ever.
+Io non ti conosco, ricordi?	I don't know you, remember?
+Io questo lo conosco	I know this guy
+Io ti denuncio	I'm pressing charges
+Io vendo gelati. A novembre. Nessuno mi chiede niente: è perfetto.	I sell ice cream. In November. Nobody asks me anything: it's perfect.
+Io volevo solo un letto per stanotte.	I just wanted a bed for the night.
+Ispettrice	Inspector
+Ispettrice Bruni	Inspector Bruni
+Ispezione sanitaria	Health inspection
+Kevin	Kevin
+Kit del banco	Cup kit
+Kit di pronto soccorso	First aid kit
+L'Italia	Italy
+L'aereo nel prato	The plane in the meadow
+L'agente intasca ${0} e trova tutto in regola	The officer pockets ${0} and finds everything in order
+L'allarme è partito: hai pochi secondi	The alarm went off: you have a few seconds
+L'allarme! Prendi quello che puoi e scappa	The alarm! Grab what you can and run
+L'altro ha preferito la doccia	The other guy preferred the showers
+L'anello della vedova	The widow's ring
+L'articolo parla di un gatto. Meglio così.	The article is about a cat. Better that way.
+L'auto è al bordo della strada, segnata sulla mappa	The car is at the roadside, marked on the map
+L'autobus porta da Borgo Grotta a Riva d'Oro per $5. A piedi si passa dal ponte.	The bus goes from Borgo Grotta to Riva d'Oro for $5. On foot, take the bridge.
+L'esca	The bait
+L'hai mandato dalla parte sbagliata	You sent them the wrong way
+L'ho visto, l'ho visto!	I saw it, I saw it!
+L'impero	The empire
+L'investimento è andato male. Wanda bara.	The investment went badly. Wanda cheats.
+L'ispettrice Bruni ha trovato dei fiori sulla scrivania	Inspector Bruni found flowers on her desk
+L'occhio in alto a sinistra è il sospetto. Sale se ti scoprono e con la folla nei retri, scende dormendo o con un caffè. Sopra la metà può bussare la polizia	The face at the top left is your heat. It rises if you're caught and with crowds out back, and drops with sleep or coffee. Above half, the police may knock
+L'omaccio	The brute
+L'orchestra è in pausa dal 1974. Il jukebox no.	The band has been on a break since 1974. The jukebox hasn't.
+L'ospedale	The hospital
+L'osservatorio	The observatory
+L'ubriaco	The drunk
+L'ubriaco ha sfasciato mezzo locale: danni per ${0}	The drunk smashed up half the place: ${0} in damage
+L'uccellino	The birdie
+L'ultima mano	The last hand
+La Madonna	The Madonna
+La Rosa in secca	The Rosa, run aground
+La Rotonda	The Rotonda
+La bambina	The little girl
+La banda	The gang
+La banda suona alla Rotonda, a Riva d'Oro: attraversa il ponte o prendi il bus	The band is playing at the Rotonda, in Riva d'Oro: cross the bridge or take the bus
+La barca non galleggia più. Capisci che ho altri pensieri.	The boat no longer floats. You'll understand I have other worries.
+La barra in basso	The bar below
+La barra in basso è la vita: mangia o usa un kit. Se finisce, ti svegli nella grotta con meno contanti	The bar below is your health: eat or use a kit. If it runs out, you wake up in the cave with less cash
+La bella figliola	The pretty girl
+La bocca	The mouth
+La bocciofila	The bowling green
+La borsa	The bag
+La bottega	The shop
+La buccia è tua: clic per buttarla dove vuoi	The peel is yours: click to drop it wherever you like
+La busta è finita nel trita-documenti. Che sbadata.	The envelope ended up in the shredder. Clumsy me.
+La caduta	The fall
+La carne	The meat
+La casa ringrazia	The house thanks you
+La casa si rifarà	The house will recover
+La cassa del negozio	The shop till
+La cassetta è ancora vuota: lascia giocare la gente	The cash box is still empty: let people play
+La chiesa	The church
+La città	The city
+La città resta aperta. Buon divertimento.	The city stays open. Have fun.
+La città vi vuole bene	The city loves you
+La città è vostra	The city is yours
+La città è vostra.	The city is yours.
+La città è vostra. Siete il banco.	The city is yours. You are the house.
+La cortesia è una bella maschera. La conosco bene.	Courtesy is a fine mask. I know it well.
+La disgrazia	The misfortune
+La donna al balcone	The lady on the balcony
+La facciata lavora già da sola	The shop out front already runs itself
+La festa	The party
+La figliata	The litter
+La finta	The feint
+La fontana	The fountain
+La fontana restituisce: +$25	The fountain gives back: +$25
+La gatta	The cat
+La gente entra da qui per giocare. Vai a vedere	People come in here to gamble. Go and see
+La gente parla	People are talking
+La gente ti cerca	People are looking for you
+La gente vi cerca	People are looking for you
+La gente viene dove vi si vede. Finché fate qualcosa, i locali lavorano a pieno.	People go where they see you. As long as you keep busy, your venues run at full speed.
+La giacca buona	The good jacket
+La giacca! Era nuova!	My jacket! It was new!
+La grotta	The cave
+La grotta gocciola ancora? Così, per dire.	Is the cave still dripping? Just asking.
+La invito a cena. Pesce, vino bianco e una sola domanda: suo zio le ha mai parlato di un registro? Si prenda il tempo che le serve per mentire bene.	Have dinner with me. Fish, white wine and one single question: did your uncle ever mention a ledger? Take all the time you need to lie well.
+La mamma	The mamma
+La mano	The hand
+La mappa	The map
+La mappa sei tu	You are the map
+La miglior croupier del Royal. Ex.	The Royal's best croupier. Ex.
+La mongolfiera	The hot-air balloon
+La mozzarella è arrivata. I contanti no.	The mozzarella arrived. The cash didn't.
+La musica	The music
+La noia	The boredom
+La nonna	The grandma
+La palestra sul Corso dove tuo zio prendeva pugni il giovedì. Sotto il ring c'è una sala grande come una chiesa. Lui ci pregava spesso, a modo suo.	The gym on the Corso, where your uncle took punches every Thursday. Under the ring there's a room as big as a church. He often prayed there, in his own way.
+La pallina	The ball
+La pallina era nella manica!	The ball was up your sleeve!
+La pallina non è mai stata il trucco. Il trucco è far guardare gli altri dove vuoi tu. Io, per esempio, sto facendo guardare tutti verso la stazione.	The ball was never the trick. The trick is making others look where you want. Me, for instance: I've got everyone looking at the station.
+La pallina è qui	The ball is here
+La partita non risponde: chiedi se è ancora aperta	The game isn't answering: ask if it's still open
+La paura	The fear
+La pizza si è raffreddata, e pure io.	The pizza went cold, and so did I.
+La polizia	The police
+La polizia chiede il 12% in meno, per sempre	The police ask for 12% less, forever
+La poltrona è comoda, il cappello un po' largo. In strada abbassano la voce quando passi. Il silenzio, scopri, ha un prezzo e adesso lo riscuoti tu.	The chair is comfortable, the hat a little big. In the street they lower their voices when you pass. Silence, you find, has a price, and now you're the one collecting it.
+La porta sul retro	The back door
+La prigione	The prison
+La prima partita	The first game
+La prima slot	The first slot
+La prossima volta gioca pulito	Play fair next time
+La rata del Barone	The Baron's payments
+La refurtiva non è ancora denaro: portala al banco dei pegni	Loot isn't money yet: take it to the pawn shop
+La refurtiva non è ancora denaro: portala al banco dei pegni.	Loot isn't money yet: take it to the pawn shop.
+La risata	The laugh
+La roulette mi ha guardato male	That roulette looked at me funny
+La ruota si ferma su ${0}	The wheel stops on ${0}
+La sala si anima	The room livens up
+La sala è ancora vuota	The hall is still empty
+La sala è pronta	The hall is ready
+La sarta	The seamstress
+La schiena…	My back…
+La serata a lume di candela diventa leggenda. Ne chiedono un'altra.	The candlelit evening becomes a legend. They want another one.
+La serata era meno importante del vestito.	The evening mattered less than the dress.
+La serata piena	The full house
+La serata è già cominciata	The evening has already started
+La serra di Ada	Ada's greenhouse
+La serratura	The lock
+La signora	The lady
+La signora Ada ha perso al tuo tavolo i soldi della bolletta. Piange in lavanderia.	Mrs Ada lost her bill money at your table. She's crying in the laundry.
+La signora del terzo piano	The lady from the third floor
+La soffiata	The tip-off
+La sposa	The bride
+La squadra	The team
+La tavola imbandita	The laid table
+La testa	The head
+La tombola	The bingo
+La tombola delle suore	The nuns' bingo
+La tredicesima porta fortuna.	Thirteen is my lucky number.
+La tua cartella	Your card
+La valigia	The suitcase
+La vecchia	The old woman
+La vecchia lavanderia sul Corso è in vendita. Davanti le vecchiette fanno il bucato, dietro… dietro c'è uno sgabuzzino. Tuo zio diceva che ogni impero comincia da uno sgabuzzino.	The old laundry on the Corso is for sale. Out front old ladies do their washing, out back… out back there's a broom closet. Your uncle used to say every empire starts in a broom closet.
+La vedova Marchetti ha impegnato l'anello per pagare un debito al tuo banco. Al banco dei pegni lo danno per $90. Vale il triplo, se lo rivendi.	Widow Marchetti pawned her ring to pay a debt at your table. The pawn shop sells it for $90. It's worth three times that, if you resell it.
+La volante arriva fra {0} s	The patrol car arrives in {0} s
+La zuppa cotta	The cooked soup
+Ladro! L'ho visto coi miei occhi!	Thief! I saw it with my own eyes!
+Lampadari	Chandeliers
+Lampadario	Chandelier
+Lampeggiante	Flashing light
+Lampo	Flash
+Lancia  ·  {0}	Throw  ·  {0}
+Lancia i dadi	Roll the dice
+Lancia una moneta  ·  $1	Toss a coin  ·  $1
+Lanterna	Lantern
+Lasci questa città ed entri nella sua. F9 accetta	You leave this city and enter theirs. F9 to accept
+Lascia	Leave
+Lascia il tavolo	Leave the table
+Lascia il tavolo: servono $2	Leave the table: you need $2
+Lascia nel verde	Release in the green
+Lascia perdere	Let it go
+Lascia stare	Leave it
+Lascia stare. Siamo a posto così.	Never mind. We're fine as we are.
+Lascia una moneta  ·  $1	Leave a coin  ·  $1
+Lascialo in pace	Leave him alone
+Lascialo vincere: tornerà col doppio	Let him win: he'll be back with double
+Lattine raccolte	Cans collected
+Lavanderia	Laundry
+Lavorano seduti e sorridono. Nessuno li aveva mai visti sorridere: i clienti puntano di più, per nervosismo.	They work sitting down, and they smile. Nobody had ever seen them smile: customers bet more, out of nerves.
+Lavoravi o facevi il palo?	Did you work, or keep watch?
+Lavoretto annullato	Job cancelled
+Lavori	Jobs
+Lavoro perfetto: nessuno sospetta niente. Prendi tutto con calma	Perfect work: nobody suspects a thing. Take everything, take your time
+Le anime	The souls
+Le botte	The beating
+Le casse viaggiano nel furgone, sei alla volta	Crates travel in the van, six at a time
+Le chiavi del Royal sono sul tavolo. Quello che scegli adesso, la città se lo ricorda.	The keys of the Royal are on the table. Whatever you choose now, the city will remember.
+Le dita fanno male, il cuore no	Your fingers hurt, your heart doesn't
+Le do la mancia se arriviamo interi	There's a tip if we arrive in one piece
+Le due rive	The two shores
+Le due zitelle	The two spinsters
+Le faccio i complimenti. Non ci si abitui.	My compliments. Don't get used to them.
+Le foto erano nitidissime. Adesso ti seguono.	The photos were crystal clear. Now they're following you.
+Le foto erano sfocate. Ti è andata bene.	The photos were blurry. You got lucky.
+Le gambe delle donne	The ladies' legs
+Le gambe vanno da sole per due minuti	Your legs run by themselves for two minutes
+Le gambe, le gambe!	Your legs, use your legs!
+Le guardie	The guards
+Le lattine non si raccolgono guardandomi.	Cans don't pick themselves up while you stare at me.
+Le luci si sono accese e tu non c'eri.	The lights came on and you weren't there.
+Le mani, dopo, lavale	Wash your hands afterwards
+Le maniere forti	The hard way
+Le mie partite	My games
+Le nacchere	The castanets
+Le ragazze del burraco vogliono la rivincita. Sono del '48, hanno pazienza.	The card club ladies want a rematch. They were born in '48, they're patient.
+Le sette in punto	Seven o'clock sharp
+Le si è slacciata la scarpa	Your shoelace is undone
+Le suore organizzano una tombola e mi chiedono in prestito il banco. Tutto per i bambini. Una di loro, ti avverto, conta le carte.	The nuns are holding a bingo night and want to borrow our tables. All for the children. One of them, I warn you, counts cards.
+Legenda	Legend
+Leggenda del vicolo	Legend of the alley
+Leggera	Low
+Leggi il biglietto	Read the note
+Lei	Her
+Lei comincia a costarmi. Io ai costi do un nome, e i nomi li ricordo. Quando avrà finito di giocare, mi trova al Royal. Al solito tavolo.	You're starting to cost me. I give costs a name, and I remember names. When you're done playing, you'll find me at the Royal. At the usual table.
+Lei ha gli occhi di uno che conosco. Pistacchio?	You have the eyes of someone I know. Pistachio?
+Lei non sa chi sono io!	You don't know who I am!
+Lei è quello che ha aiutato Ada! Tenga.	You're the one who helped Ada! Here you go.
+Letto  ·  si dorme dalle 17	Bed  ·  sleep from 5 pm
+Letto vero	A real bed
+Li hai tutti. Ultima riga: «davanti a un cono»	You have them all. Last line: "in front of an ice cream"
+Lia	Lia
+Limousine	Limousine
+Listino	Price list
+Livia	Livia
+Livrea	Livery
+Lo paghi tu, e cambia marciapiede	You pay him, and he changes sidewalk
+Lo sapevo io!	I knew it!
+Lo sapevo, era lì	I knew it, it was there
+Lo scemo	The fool
+Lo scippatore è sparito nei vicoli	The bag snatcher vanished in the alleys
+Lo scriverò	I shall write about this
+Lo skatepark	The skatepark
+Lo so, lo so. Un'altra volta.	I know, I know. Some other time.
+Lo so. Pagherò tutto.	I know. I'll pay it all.
+Lo so. Poi verrò a riprendermi il resto.	I know. Then I'm coming to take back the rest.
+Lo stomaco pieno. +35 vita	A full stomach. +35 health
+Lo strillone	The loudmouth
+Lo stupore	The amazement
+Lo teniamo	We keep him
+Lo vedono e lo usano tutti	Everyone can see and use it
+Lo vende Auto Sprint	Sold at Auto Sprint
+Lo zio Ottavio	Uncle Ottavio
+Lo zio ha lasciato un debito: si paga a rate.	Your uncle left a debt: you pay it in instalments.
+Locali	Venues
+Locali e slot si pagano dal conto comune: versa qualcosa allo sportello	Venues and slots are paid from the shared account: deposit something at the ATM
+Lotto e tabacchi	Lottery and tobacco
+Luce festa	Party light
+Luce omino	Character light
+Lucida il nano	Polish the gnome
+Lui	Him
+Luna Rossa	Luna Rossa
+Lunedì	Monday
+Lunghi	Long
+Lungo, bollente, con dentro un consiglio	Long, boiling hot, with advice in it
+Lungolago	The Waterfront
+Ma aspetta che distolgano lo sguardo. Se ti vedono, il problema non è la mano persa: è che lo raccontano.	But wait until they look away. If they see you, the trouble isn't the lost hand: it's that they'll tell people.
+Ma come fa?	How does he do it?
+Ma era lì! Era LÌ!	But it was there! It was THERE!
+Ma io stavo!	But I was standing!
+Ma l'ispettrice Bruni dorme mai?	Does Inspector Bruni ever sleep?
+Ma quella è tua moglie?	Wait, is that your wife?
+Ma è matto?!	Are you crazy?!
+Ma è un pomodoro!	It's a tomato!
+Macchine piene  ·  {0}	Machines full  ·  {0}
+Magazziniere	Warehouse hand
+Magazzino all'ingrosso	Wholesale warehouse
+Maglietta	T-shirt
+Mai successo prima	This has never happened before
+Mamma che destro	Mamma, what a right hook
+Manca qualcuno all'appello. I suoi biglietti sono ancora in giro per la città.	Someone is missing. His notes are still scattered around the city.
+Mancano {0}. Passo domani, ma costa un quarto in più.	You're {0} short. I'll come by tomorrow, but it costs a quarter more.
+Mancano {0}{1}	You're {0} short{1}
+Mancia nascosta nel vaso	Tip hidden in the vase
+Mandalo a scuola	Send him to school
+Mangia, che sei uno stecco.	Eat, you're skin and bones.
+Mangiare e il kit di pronto soccorso ridanno vita. Da solo risali soltanto fino a metà.	Food and first aid kits restore health. On your own you only recover up to half.
+Mani	Hands
+Mani al tavolo	Hands on the table
+Mani bucate	Big spender
+Mani di burro	Butterfingers
+Mani ferme: impulso più facile per 5 mani	Steady hands: easier timing for 5 hands
+Mani giocate	Hands played
+Mani giovani	Young hands
+Mani in affitto	Hired hands
+Mani in vista	Hands where I can see them
+Mani rimaste: {0}	Hands left: {0}
+Mani svelte	Quick hands
+Mani svelte, con il commesso davanti	Quick hands, with the clerk right there
+Mani svelte, mentre il commesso guarda	Quick hands, while the clerk is watching
+Mani veloci	Quick hands
+Mani veloci, gambe di più.	Quick hands, quicker legs.
+Mani vinte	Hands won
+Mano	Hand
+Mano al Barone	The Baron's hand
+Mano destra	Right hand
+Mano di velluto	Velvet hand
+Mano lesta	Light fingers
+Mano sinistra	Left hand
+Mano tua	Your hand
+Mappa	Map
+Mappa e autobus	Map and bus
+Mara	Mara
+Marinai, dadi e poche domande	Sailors, dice and few questions
+Marinara	Sailor
+Marisa	Marisa
+Martedì	Tuesday
+Martello	Hammer
+Materiale mancante: {0}	Missing material: {0}
+Matrimonio a Riva d'Oro: in giro ci sono invitati col portafoglio gonfio	Wedding in Riva d'Oro: guests with fat wallets are wandering about
+Mattiniero	Early bird
+Mazzo segnato	Marked deck
+Meccanico  ·  il mezzo è a posto	Mechanic  ·  your ride is fine
+Meccanico  ·  parcheggia il mezzo qui davanti	Mechanic  ·  park your ride out front
+Meccanico  ·  porta qui il tuo mezzo	Mechanic  ·  bring your ride here
+Megafono	Megaphone
+Meglio di niente	Better than nothing
+Meglio il bianco	White suits me better
+Mela caramellata	Candy apple
+Menta forte: mani ferme per 5 mani	Strong mint: steady hands for 5 hands
+Mentre giochi ai tre bicchieri	While playing the three cups
+Mentre mescoli premi Q. La pallina cambia bicchiere e non lo sa nemmeno lei.	While you shuffle, press Q. The ball switches cups and doesn't even know it.
+Mercato vecchio	Old Market
+Merce per ${0}. Portala al banco dei pegni.	Goods worth ${0}. Take them to the pawn shop.
+Mercoledì	Wednesday
+Messaggi	Messages
+Metodo. Tutto metodo.	Method. Pure method.
+Metta su qualcosa di allegro	Put on something cheerful
+Metti 2 slot nel retro della lavanderia	Put 2 slots in the laundry's back room
+Metti dadi e roulette nella sala della palestra	Put dice and roulette in the gym's hall
+Metti un disco  ·  $1	Play a record  ·  $1
+Metti un tavolo da baccarat e il bar nel retro della pizzeria	Put a baccarat table and the bar in the pizzeria's back room
+Metti un tavolo da blackjack nel retro dell'officina	Put a blackjack table in the garage's back room
+Metti via	Put it away
+Metto i miei agenti migliori davanti al suo tavolino. Se riesce a ingannare anche loro, le offro io il caffè. Il settimo della giornata.	I'm putting my best agents in front of your table. If you can fool them too, I'll buy the coffee. My seventh of the day.
+Metà città	Half the city
+Mezza città	Half the city
+Mezzi e furgone	Rides and the van
+Mezzo ammaccato	Dented ride
+Mezzo personale	Personal ride
+Mi chiamano il Lupo. Io e i miei cerchiamo un gioco serio. Porta i bicchieri. Vieni solo. O in compagnia, decidi tu.	They call me the Wolf. Me and mine want a serious game. Bring the cups. Come alone. Or with company, up to you.
+Mi hai fatto fare una figura da phon.	You made me look like a wet poodle.
+Mi hai preso per scemo?	Do I look stupid to you?
+Mi mancano due spiccioli per la quota del torneo. Ines non deve saperlo.	I'm a few coins short for the tournament fee. Ines must not know.
+Mi manda {0}. Dice che con te ci si diverte.	{0} sent me. Says you're fun.
+Mi piaci. Vivrai poco, ma mi piaci.	I like you. You won't live long, but I like you.
+Mi presti qualcosa? C'è un cappotto che mi guarda.	Could you lend me something? There's a coat looking at me.
+Mi scaldavo	I was warming up
+Mi scusi, sa guidare davvero?	Excuse me, can you actually drive?
+Mi serve una cifra per battere Wanda. È un investimento.	I need a sum to beat Wanda. It's an investment.
+Mi servono soldi per la barca. Galleggia, ma con poca convinzione.	I need money for the boat. It floats, but without much conviction.
+Mi si è rotto il casco asciugacapelli. Mi anticipi qualcosa?	My hood dryer broke. Could you advance me something?
+Mi stavo grattando il naso. La mano è mia.	I was scratching my nose. The hand is mine.
+Mi tenga il posto.	Save me a seat.
+Mi è arrivata una busta con le sue foto al tavolino. Posso perderla. Le carte si perdono, in questo ufficio.	I received an envelope with photos of you at the table. I could lose it. Papers do get lost in this office.
+Mia madre la lava a mano!	My mother hand-washes this!
+Mia madre la saluta. E le manda questo.	My mother says hello. And sends you this.
+Mia madre mi ha avvertito	My mother warned me
+Mia moglie ha trovato i soldi. Anche i tuoi. Dammi qualche giorno.	My wife found the money. Yours too. Give me a few days.
+Mia moglie mi uccide	My wife's going to kill me
+Mia nonna picchiava meglio	My grandma hit harder
+Mia sorella cerca lavoro. È brava coi numeri.	My sister needs a job. She's good with numbers.
+Microfono non disponibile: {0}	Microphone unavailable: {0}
+Migliora la caverna	Improve the cave
+Milionario	Millionaire
+Milo	Milo
+Minimarket	Minimarket
+Minimarket  ·  cassa	Minimarket  ·  till
+Mio cognato non mi parla più. Serata perfetta.	My brother-in-law won't speak to me any more. Perfect evening.
+Mio cugino ha perso l'auto così	My cousin lost his car like this
+Mio cugino ha un sistema infallibile per la roulette. Gli servono $200. Raddoppia in un'ora, giura.	My cousin has a foolproof system for roulette. He needs $200. He'll double it in an hour, he swears.
+Mio figlio da grande vuole fare te.	My son wants to be you when he grows up.
+Missione	Mission
+Missione compiuta	Mission complete
+Missioni	Missions
+Mm.	Mm.
+Mmm. Panna vera.	Mmm. Real cream.
+Modello mancante: {0}	Missing model: {0}
+Molli al punto giusto per volare	Just wobbly enough to fly
+Molto grande	Very large
+Monocolo	Monocle
+Monta	Install
+Monta la ruota della fortuna nel privé del club	Install the wheel of fortune in the club's private room
+Montati in sala	Installed in the hall
+Montatura	Frames
+Morale dell'ufficio: alto. Bilancio dell'ufficio: non chieda.	Office morale: high. Office budget: don't ask.
+Mosse del Barone sventate	Baron's moves foiled
+Mosse sventate: {0}	Moves foiled: {0}
+Mossi	Wavy
+Mostra la pallina con calma. La calma costa cara.	Show the ball nice and slow. Calm costs money.
+Motorino	Scooter
+Motorino al bordo della strada	Scooter at the roadside
+Mouse	Mouse
+Mouse per muovere la racchetta, clic per colpire	Mouse to move the paddle, click to hit
+Movimento di testa	Head movement
+Mullet	Mullet
+Multa	Fine
+Muovi	Move
+Muoviti	Move
+Musica	Music
+Musica alta, vicini pazienti	Loud music, patient neighbours
+Nannina	Nannina
+Nascondi tutto  ·  {0}%	Hide everything  ·  {0}%
+Nascondi tutto alla polizia 3 volte	Hide everything from the police 3 times
+Nascondi tutto durante una visita della polizia	Hide everything during a police visit
+Natale	Christmas
+Ne hai già vinte {0}. Con le buone. Ammirevole. Adesso la parte che a scuola non spiegano.	You've already won {0}. The honest way. Admirable. Now for the part they don't teach at school.
+Ne voleva un'altra	He wanted another one
+Neanche morto	Over my dead body
+Negozio aperto	Shop open
+Negozio chiuso	Shop closed
+Nei locali più grandi	In bigger venues
+Nel cestino: ${0}	In the bin: ${0}
+Nel fiume	Into the river
+Nel menu di pausa c'è il codice da dare a chi vuole entrare. Con Steam aperto si invita anche dal telefono, in Banda.	The pause menu shows the code to give anyone who wants to join. With Steam open you can also invite from the phone, under Gang.
+Nel piatto {0}	In the pot {0}
+Nel prezzo ci sono il locale e il retro, con la sua porta dietro.{0}{1}	The price includes the venue and the back room, with its own back door.{0}{1}
+Nel retro ci stanno	The back room fits
+Nella borsa	In your bag
+Nella borsa {0}	In the bag {0}
+Nemmeno un dollaro in tasca	Not even a dollar in your pocket
+Nessun amico in linea in questo momento.	No friends online right now.
+Nessuna cassa in deposito	No crates in storage
+Nessuna per ora. Le partite sulla stessa rete compaiono qui da sole.	None yet. Games on the same network show up here on their own.
+Nessuno al tavolo per {0}	Nobody at the table for {0}
+Nessuno ci ha dato le carte. {0}	Nobody dealt us any cards. {0}
+Nessuno ha sentito niente	Nobody heard a thing
+Nessuno ha visto	Nobody saw
+Nessuno, per ora: tocca a voi.	Nobody yet: it's all on you.
+Netturbino onorario	Honorary street sweeper
+Niente	Nothing
+Niente barba da sistemare qui: prova tagli e tinta.	No beard to trim here: try cuts and dye.
+Niente da vedere	Nothing to see here
+Niente telefono, per ora: quello dello zio è al banco dei pegni	No phone for now: your uncle's is at the pawn shop
+Niente. Ma che emozione	Nothing. But what a thrill
+Nipote di Ottavio? Hai le sue stesse mani.	Ottavio's nephew? You have the very same hands.
+Nipote! Un minuto del suo tempo.	Nephew! A minute of your time.
+Nipote, se leggi questo la grotta gocciola ancora. Bene: vuol dire che nessuno l'ha comprata. Non cercarmi. O meglio, cercami male, così ci metti di più e intanto impari.	Nephew, if you're reading this the cave still drips. Good: it means nobody bought it. Don't look for me. Or rather, look badly, so it takes longer and you learn something on the way.
+Nives	Nives
+No grazie, ci sono già cascato	No thanks, I fell for that once
+No, grazie	No, thanks
+No, restiamo a ${0}.	No, we stay at ${0}.
+No, tienila	No, keep it
+Non c'è più niente da prendere.	There's nothing left to take.
+Non ci siamo mai visti. Ottimo lavoro.	We never met. Excellent work.
+Non ci vedo più!	I can't see!
+Non giocate! Venite al Royal!	Don't play! Come to the Royal!
+Non hai niente da vendere	You have nothing to sell
+Non ho visto niente, voi neanche	I saw nothing, and neither did you
+Non l'aveva chiesta	He didn't ask for it
+Non me lo dimentico. Davvero.	I won't forget this. Really.
+Non mi guardi così. Tenga, tenga.	Don't look at me like that. Here, take it.
+Non oggi	Not today
+Non perde un movimento	Doesn't miss a move
+Non puoi stare a tutti i tavoli. Un croupier tiene un tavolo solo, un bodyguard mette fuori gli ubriachi al posto tuo. E un palo sente arrivare Bruni prima che bussi.	You can't be at every table. A croupier runs just one, a bodyguard throws out drunks for you. And a lookout hears Bruni coming before she knocks.
+Non sbattete le palpebre	Don't blink
+Non sei ancora pronto per questo	You're not ready for this yet
+Non serve	Not needed
+Non si mangia: si lancia. In faccia	Not for eating: for throwing. In faces
+Non so di cosa parla	No idea what you're talking about
+Non stava barando	He wasn't cheating
+Non sul pavimento buono	Not on the nice floor
+Non toccare nessuno	Don't touch anyone
+Non vedo niente!	I can't see a thing!
+Non vi si vede in giro: clienti al {0}%. Fate qualcosa e tornano	You haven't been seen around: customers at {0}%. Do something and they'll be back
+Non è cattivo. È puntuale.	He's not mean. He's punctual.
+Non è finita! Cioè, sì, è finita	This isn't over! I mean, yes, it's over
+Non è possibile	That's not possible
+Non è vostro	It's not yours
+Nora	Nora
+Normale	Normal
+Notevole	Remarkable
+Notte blu	Midnight blue
+Nove volte su dieci, chi sparisce sta a meno di un chilometro da casa. La decima ha perso le chiavi. Io le chiavi le ho ancora.	Nine times out of ten, people who vanish are less than a kilometre from home. The tenth lost the keys. I still have mine.
+Nudo	Bare
+Numero nascosto	Hidden number
+Nuova partita	New game
+Nuovo record: {0}	New record: {0}
+Occhi addosso	Eyes on you
+Occhiali	Glasses
+Occhio	Careful
+Occhio al Barone: prima offre, poi conta.	Watch the Baron: first he offers, then he counts.
+Occhio al signore col cappello	Watch the gentleman in the hat
+Officina	Garage
+Offri $150 in beneficenza	Give $150 to charity
+Offri un giro  ·  $15	Buy a round  ·  $15
+Offrigli un caffè	Buy him a coffee
+Offrigli un lavoro migliore  ·  {0}	Offer him a better job  ·  {0}
+Offro da bere a tutti!	Drinks on me!
+Oggetto in mano	Item in hand
+Oggi le slot cantano	The slots are singing today
+Oggi non riscuoto. Si sposa mia figlia e il vestito da cerimonia non mi si chiude. Lei che ne capisce di apparenze, che faccio?	I'm not collecting today. My daughter's getting married and my good suit won't close. You know about appearances: what do I do?
+Oggi scade la rata	Payment is due today
+Oggi si paga	Payment day
+Oggi si può comprare: {0}	You can buy it today: {0}
+Oggi {0}   ·   Paghe {1}	Today {0}   ·   Wages {1}
+Ogni due giorni, finché il debito è saldato	Every two days, until the debt is paid
+Ogni giorno dalle 17 alle 23 puoi fare una serata piena. Vai al carrello e premi E: ti spiega tutto	Every day from 5 to 11 pm you can run a full house. Go to the cart and press E: it explains everything
+Ogni giorno dalle 17 alle 23, una volta al giorno	Every day from 5 to 11 pm, once a day
+Ogni macchina tiene i suoi soldi: avvicinati e premi E per prenderli. Quando è piena si ferma.	Every machine keeps its own money: walk up and press E to take it. When it's full, it stops.
+Ogni negozio ha i suoi orari: se è chiuso lo leggi sulla porta.	Every shop has its own hours: if it's closed, the door tells you.
+Ogni tavolo ha il suo croupier	Every table has its croupier
+Oh, così mi piaci. Niente curriculum, niente domande.	Oh, I like you already. No résumé, no questions.
+Olga	Olga
+Oltre i 100. Si sente arrivare	Over 100. You can hear it coming
+Oltre il borgo	Beyond the borgo
+Oltre la baia	Across the bay
+Onda	Wave
+Onesto	Honest
+Oooh!	Oooh!
+Ops	Oops
+Ora guida fino al punto di carico dietro a un tuo locale, premi E e scarica	Now drive to the loading bay behind one of your venues, press E and unload
+Ora puoi prendere i quartieri: telefono, Locali, Quartieri. Rendono ogni ora, ma alzano il sospetto	Now you can take over districts: phone, Venues, Districts. They pay by the hour, but raise your heat
+Ordina dal listino: le casse arrivano qui, pronte da caricare	Order from the list: crates arrive here, ready to load
+Orecchini	Earrings
+Oro e avorio	Gold and ivory
+Orologi. Centinaia di orologi.	Watches. Hundreds of watches.
+Orologio d'oro	Gold watch
+Orologio vero, risata facile: portafoglio gonfio	Real watch, easy laugh: fat wallet
+Oscar	Oscar
+Osservati	Watched
+Osteria  ·  ordina	Osteria  ·  order
+Ottavio	Ottavio
+Ottimo affare. La sera, al Luna, si alzano tutti quando ti siedi.	Great deal. In the evening, at the Luna, everyone stands up when you sit down.
+Padroni di casa	Masters of the house
+Paga	Pay
+Paga il conto comune: 	The shared account pays: 
+Paga il funzionario	Pay the official
+Paga il silenzio  ·  {0}	Pay for silence  ·  {0}
+Paga la rata del Barone  ·  {0}	Pay the Baron's instalment  ·  {0}
+Paga le puntate vincenti	Pay the winning bets
+Paga saltata a {0}: oggi {1} lo stesso, domani no	{0} didn't get paid: today {1} anyway, tomorrow no
+Paga saltata: domani si ferma	Missed pay: stops tomorrow
+Paga {0}	Pay {0}
+Paga, paga!	Pay up, pay up!
+Pagata {0}	Paid {0}
+Pagato	Paid
+Paghe	Wages
+Paghe  {0} al giorno	Wages  {0} a day
+Paglietta	Boater
+Palati fini	Fine palates
+Pale	Blades
+Palestra	Gym
+Palla	Ball
+Pallina fiacca	Weak spin
+Pallina impazzita	Wild spin
+Pallina vista {0} volte	Ball spotted {0} times
+Palma	Palm
+Palma in vaso d'oro	Palm in a golden vase
+Palme	Palms
+Palme vere e una partita di bicchieri buoni. Affare fatto.	Real palms and a batch of good cups. Done deal.
+Palme, divani e lampade fanno guadagnare di più tutto il locale.	Palms, sofas and lamps make the whole venue earn more.
+Palo	Lookout
+Pane e dolci	Bread and pastries
+Panino coi sapori  ·  $5	Fully loaded roll  ·  $5
+Panino imbottito	Stuffed roll
+Panino nella borsa	Roll in your bag
+Panino nella borsa, e odore di domenica	Roll in your bag, and the smell of Sunday
+Panna? La panna oggi no. Nella panna c'è… un problema.	Cream? No cream today. There's… a problem with the cream.
+Panni puliti	Clean laundry
+Panno	Felt
+Pantaloni o gonna	Trousers or skirt
+Parafulmine	Lightning rod
+Pari	Tie
+Pari  ·  {0} a {1}	Tied  ·  {0} to {1}
+Pari. La puntata resta sua	It's a tie. Your bet stays
+Pari. Si rifà.	Tie. We go again.
+Parla col Barone	Talk to the Baron
+Parla col gelataio vicino alla ruota panoramica	Talk to the ice cream man near the Ferris wheel
+Parla con chi è vicino	Talk to people nearby
+Parla con {0}	Talk to {0}
+Parti da zero. Diventi il banco.	Start from zero. Become the house.
+Partita	Game
+Partita di {0}	{0}'s game
+Partita finita: {0}	Game over: {0}
+Partita in corso: la prossima fra poco	Game in progress: next one soon
+Partita non eliminata: {0}	Game not deleted: {0}
+Partite: {0}	Games: {0}
+Passa da Gino, nel vicolo: ha qualcosa da insegnarti	Drop by Gino, in the alley: he has something to teach you
+Passa oltre	Move on
+Passa sugli arredi per sapere cosa rendono: si comprano a parte	Hover over the furniture to see what it earns: it's bought separately
+Passa sugli arredi per sapere quanto rendono	Hover over the furniture to see how much it earns
+Passante	Passer-by
+Passeggero	Passenger
+Passi fuori: giù la testa!	Footsteps outside: heads down!
+Pattinaggio artistico	Figure skating
+Pausa	Pause
+Peccato. Alla prossima.	Too bad. Next time.
+Pelliccia	Fur coat
+Penalità  −{0}	Penalty  −{0}
+Per ${0} si può fare.	${0} works for me.
+Per aprire davanti serve un commesso	You need a clerk to open the front
+Per due minuti e mezzo il locale si riempie. Sopra le macchine vedi cosa vuole ognuno: portaglielo prima che si stanchi.	For two and a half minutes the place fills up. Above each machine you see what they want: bring it before they get tired.
+Per due minuti e mezzo porta a ognuno quello che vedi sopra la sua macchina: da bere o fiches, una cosa alla volta.	For two and a half minutes bring everyone what you see above their machine: a drink or chips, one thing at a time.
+Per il Royal, da questa parte!	The Royal, this way!
+Per la lavanderia  ·  {0} di {1}	For the laundry  ·  {0} of {1}
+Per oggi basta così	That's enough for today
+Per oggi basta così. Domani, forse, ricomincio.	That will do for today. Tomorrow, perhaps, I'll start again.
+Per ora si campa coi tre bicchieri, in strada. Si mette da parte per la lavanderia del Corso.	For now we get by on the three cups, out in the street. We're saving for the laundry on the Corso.
+Per stasera le cartelle sono finite	No more cards tonight
+Per vetrine che non si rompono	For display cases that don't break
+Perde	Loses
+Perle	Pearls
+Perle per Zia Rosa	Pearls for Aunt Rosa
+Personale	Staff
+Pescatore	Bucket hat
+Piano	Easy
+Piano sulle buche, ho una torta	Easy on the bumps, I've got a cake
+Piano, piano!	Easy, easy!
+Piatto del giorno	Dish of the day
+Piccolo	Small
+Piede di porco	Crowbar
+Piena	Full
+Piero	Piero
+Pietre alte tre metri. L'ultima è caduta, la partita no.	Stones three metres tall. The last one fell, the game didn't.
+Pietro	Pietro
+Pigro	Lazy
+Ping pong	Ping pong
+Ping pong  ·  sfida chi sta giocando	Ping pong  ·  challenge whoever's playing
+Pino	Pino
+Piove, governo ladro	It's raining. I blame the government
+Pistacchio	Pistachio
+Più avanti	Later on
+Più ne servi di fila, più crescono le mance. Se ne perdi uno la serie riparte. È facoltativa.	The more you serve in a row, the bigger the tips. Lose one and the streak restarts. It's optional.
+Più piano!	Slower!
+Più quartieri, più attenzioni dal Barone. I bodyguard lo tengono a bada.	More districts, more attention from the Baron. Bodyguards keep him at bay.
+Più tardi	Later
+Più veloce che a piedi	Faster than walking
+Più è ammaccato, peggio va. Portalo dal meccanico e premi E	The more dented it is, the worse it runs. Take it to the mechanic and press E
+Pois	Polka dots
+Poker serio, soldi dei genitori	Serious poker, parents' money
+Polizia	Police
+Polizia alla porta	Police at the door
+Polizia!	Police!
+Pollo d'oro	Golden sucker
+Polvere e ricordi	Dust and memories
+Pomodori e torte si prendono in mano col numero e si tirano col clic. Dopo la banana resta la buccia: clic per buttarla.	Tomatoes and pies: pick them up with their number, throw them with a click. After a banana you keep the peel: click to drop it.
+Porta a termine la storia	See the story through
+Porta chiusa	Closed door
+Porta il furgone al magazzino e carica le casse	Take the van to the warehouse and load the crates
+Porta il mezzo ammaccato davanti all'officina, poi parla al banco degli attrezzi	Bring your dented ride to the garage, then talk at the tool bench
+Porta via i clienti davanti a {0}	He's stealing customers outside {0}
+Porta {0} non disponibile: {1}	Port {0} unavailable: {1}
+Portale a chi ha i soldi sopra la macchina, e premi E	Take them to whoever has money above their machine, and press E
+Portalo al canile	Take him to the kennel
+Portalo da Eleganza, offri tu	Take him to Eleganza, your treat
+Portalo qui vicino	Bring it closer
+Porti una cosa alla volta. Se ne servi tanti di fila le mance crescono, se ne perdi uno la serie riparte.	You carry one thing at a time. Serve many in a row and tips grow, lose one and the streak restarts.
+Porto	The Harbour
+Porto le amiche a giocare. Una ha appena divorziato, e ha vinto lei.	I'm bringing the girls to play. One just got divorced, and she won.
+Posa {0}	Put down {0}
+Possiede la città. Quasi tutta.	He owns the city. Almost all of it.
+Posta dello zio	Mail from your uncle
+Prego, passi pure. Anzi, prenda.	Please, go ahead. Actually, take this.
+Prego, si accomodi	Please, come in
+Prego, si accomodi. Quanto puntiamo?	Please, take a seat. How much are we betting?
+Preleva	Withdraw
+Prelievo	Withdrawal
+Premi	Prizes
+Premi 1 durante la mano: per un attimo nessuno ti fissa le dita	Press 1 during the hand: for a moment nobody watches your fingers
+Premi 2: i prossimi due scambi sono impossibili da seguire	Press 2: the next two swaps are impossible to follow
+Premi 3: lasci vincere questa mano, e alla prossima puntano il doppio	Press 3: you let them win this hand, and next time they bet double
+Premi Esc e apri Come si gioca: c'è una pagina per ogni cosa della città	Press Esc and open How to play: there's a page for everything in the city
+Premi M. Con un clic segni dove vuoi andare, e la linea azzurra ti ci porta	Press M. Click where you want to go and the blue line takes you there
+Premi Q per prepararti, poi F quando la barra è verde: la pallina cambia bicchiere.	Press Q to get ready, then F when the bar is green: the ball switches cups.
+Premi T per aprire il telefono	Press T to open the phone
+Prendi da bere	Take a drink
+Prendi da bere dal carrello	Take a drink from the cart
+Prendi dal carrello, porta a chi alza la mano. Veloci e senza sbagliare: la serie moltiplica le mance	Take from the cart, bring it to whoever raises a hand. Quick and with no mistakes: the streak multiplies tips
+Prendi il controllo di 3 quartieri	Take control of 3 districts
+Prendi l'autobus  ·  $5	Take the bus  ·  $5
+Prendi le fiches	Take the chips
+Prendi tutto	Take everything
+Prendi una cartella	Get a card
+Prendi: {0}  ·  ${1}	Take: {0}  ·  ${1}
+Prendile dal carrello	Take them from the cart
+Prendilo!	Grab him!
+Prepara il trucco	Set up the trick
+Preparati	Get ready
+Presentati all'ora giusta nel posto segnato e gioca una mano a testa col gruppo.	Turn up at the marked place at the right time and play one hand each with the group.
+Preso. Fattelo portare dal telefono, app Garage	Done. Have it delivered from the phone, Garage app
+Presta il banco	Lend the tables
+Presta {0}	Lend {0}
+Prestigiatore	Conjurer
+Prestigio	Prestige
+Prestito	Loan
+Prestito a {0}	Loan to {0}
+Prestito restituito	Loan repaid
+Prestito riscosso	Loan collected
+Prezzi da grossista, 25% in meno. Il trasporto è affar vostro	Wholesale prices, 25% off. Transport is your business
+Prima compra un'auto	First buy a car
+Prima compra: {0}.	First buy: {0}.
+Prima o terza persona	First or third person
+Prima persona	First person
+Prima serve un locale. Il primo è la lavanderia: costa {0}, retro compreso, e si compra al banco dentro il negozio. All'inizio ci pensate voi: croupier, buttafuori, tutto.	First you need a venue. The first is the laundry: it costs {0}, back room included, and you buy it at the counter inside the shop. At the start you do it all: croupier, bouncer, everything.
+Prima si finisce la mano	Finish the hand first
+Prima si sistema la sala	Sort out the room first
+Procedi	Go ahead
+Profumo di basilico	The smell of basil
+Pronte da caricare	Ready to load
+Pronto? Tu sei quello nuovo. Mettiti comodo, che la storia è lunga e io no.	Hello? So you're the new one. Get comfortable: the story is long and I'm not.
+Proponi 3 mani ai passanti: basta un cartone	Offer 3 games to passers-by: a cardboard box will do
+Proponi una mano	Offer a game
+Prossima porta: {0}	Next door: {0}
+Prova  ·  {0} di 4	Rehearsal  ·  {0} of 4
+Prova con calma: il tempo è fermo	Practise calmly: time is frozen
+Prova in due	Two-player test
+Prova la tua forza  ·  $3	Test your strength  ·  $3
+Prova qualcosa	Try something on
+Provati qualcosa: ti vedi qui a sinistra	Try something on: see yourself on the left
+Provo con calma	I'll try it calmly
+Pugilato e buone maniere	Boxing and good manners
+Pugile	Boxer
+Pugno, o tira quello che hai in mano	Punch, or throw what you're holding
+Pulcinella	Pulcinella
+Pulisci tutta la notte	Clean all night
+Punta $100	Bet $100
+Punta anche lei?	Are you betting too?
+Punta {0}	Bet {0}
+Puntata	Bet
+Puntata fuori tempo	Late bet
+Puntata resa	Bet returned
+Puntate fatte	Bets placed
+Punte	Spikes
+Punto	Player
+Punto dei clienti	Point to the customers
+Punto di {0}	Point to {0}
+Punto suo	Their point
+Punto tuo	Your point
+Punto, banco o pari?	Player, banker or tie?
+Puoi comprare la lavanderia: si fa al banco, dentro il negozio	You can buy the laundry: do it at the counter, inside the shop
+Q, poi F sul verde: sposti la pallina di nascosto. Se ti vede, paghi tutti	Q, then F on green: you move the ball in secret. If they see you, you pay everyone
+Quadri	Checks
+Qualche sguardo	A few glances
+Qualcosa si è sentito: poco rumore, e giù la testa quando passa la ronda	Someone heard something: keep quiet, and heads down when the patrol passes
+Qualcuno al banco	Someone at the counter
+Qualcuno che comandi	Someone in charge
+Qualcuno che vi conosce	Someone who knows you
+Qualcuno ha chiuso un occhio.	Somebody turned a blind eye.
+Qualcuno ha visto la mano muoversi	Someone saw your hand move
+Qualcuno non è stato pagato e si è fermato: salda gli arretrati in Personale	Someone hasn't been paid and stopped working: settle up under Staff
+Quali soldi? Ti ha lasciato un debito, uno scatolone e me. Mettili tu in ordine di spavento.	What money? He left you a debt, a cardboard box and me. Put them in order of scary yourself.
+Qualità	Quality
+Quando avrai finito col Barone, ti insegno la stracciatella.	When you're done with the Baron, I'll teach you stracciatella.
+Quando dirigi un tavolo l'area verde è più larga	When you run a table the green zone is wider
+Quando gira quella ruota si gira tutta la sala. Il Barone la voleva per il Royal. Peccato.	When that wheel spins, the whole room turns. The Baron wanted it for the Royal. Pity.
+Quando hai i soldi	When you have the money
+Quando il sospetto è alto	When your heat is high
+Quartiere	Neighbourhood
+Quartieri	Districts
+Quasi pulito. Forse passerà una ronda: Ctrl per accovacciarti	Almost clean. A patrol might pass: Ctrl to crouch
+Quasi tutta	Almost all of it
+Quasi. Riprova	Close. Try again
+Quaterna	Four in a row
+Quattro zampe	Four paws
+Quel furgone dei gelati passa sotto la grotta tutte le sere. A novembre. Vende tre coni in un mese e saluta sempre. Ti sembra normale?	That ice cream van drives past the cave every evening. In November. Sells three cones a month and always waves. Does that seem normal to you?
+Quel tizio con troppi anelli adesso ne ha tre di meno. Ti devo un ballo.	That guy with too many rings now has three fewer. I owe you a dance.
+Quella che guarda in terra	The one facing down
+Quella notte al Royal non ho perso. Ho pagato, che è diverso. Ho comprato il tempo che ti serviva. Il resto te lo racconto davanti a un cono. Pistacchio, grazie.	That night at the Royal I didn't lose. I paid, which is different. I bought you the time you needed. The rest I'll tell you over an ice cream. Pistachio, please.
+Quella perde	That one loses
+Quelle online le può riaprire chiunque di voi, anche senza chi le ha create.	Any of you can reopen the online ones, even without whoever created them.
+Quello che i clienti perdono è tuo	What customers lose is yours
+Quello che vincono lo paghi dalla tua tasca	What they win comes out of your pocket
+Quello lì conta le carte. Male	That one's counting cards. Badly
+Quello non è il Barone?	Isn't that the Baron?
+Questa grotta era di tuo zio Ottavio. Con tre bicchieri si è comprato mezza città. In una notte sola, al Royal, l'ha ridata indietro.	This cave belonged to your uncle Ottavio. With three cups he bought half the city. In a single night, at the Royal, he gave it back.
+Questa la chiedeva sempre un signore coi baffi e tre bicchieri.	A gentleman with a moustache and three cups always asked for this one.
+Questa la insegnano a scuola	They teach that one at school
+Questa me la paghi!	You'll pay for this!
+Questa partita non si apre	This game won't open
+Questa è sua	This is yours
+Qui arriveranno gli inviti. Chi si diverte coi tre bicchieri ti lascia il numero, e poi ti cerca lui.	Invitations will arrive here. Whoever has fun at the three cups leaves you their number, then they come looking for you.
+Qui comanda il Barone. Per ora.	The Baron's in charge here. For now.
+Qui dentro? Solo polvere. Venga di là.	In here? Nothing but dust. Come over there.
+Qui il sospetto si dimentica di te	Here your heat forgets about you
+Qui non c'è posto per il cartone: spostati di qualche passo	There's no room for the cardboard here: move a few steps
+Qui si aspetta la marea, non te.	Out here we wait for the tide, not for you.
+Quinta corsa, cavallo numero sette. Me l'ha detto il fantino. Quello di un altro cavallo, ma un fantino.	Fifth race, horse number seven. The jockey told me. Another horse's jockey, but a jockey.
+RIVA D'ORO	RIVA D'ORO
+Raccogli 15 cose da terra	Pick up 15 things from the ground
+Raccogli 5 lattine o sigarette in giro	Pick up 5 cans or cigarettes around town
+Raccogli 60 lattine	Pick up 60 cans
+Raccogli il pacchetto	Pick up the packet
+Raccogli la lattina	Pick up the can
+Raccogli la lattina piegata	Pick up the bent can
+Raccogli la lattina schiacciata	Pick up the crushed can
+Raccogli la sigaretta	Pick up the cigarette
+Raccogli quello che trovi per terra: premi E	Pick up what you find on the ground: press E
+Raccogli una lattina	Pick up a can
+Racconta la favola	Tell him a fairy tale
+Racconta una bugia elegante	Tell an elegant lie
+Racconterò tutto a Wanda. No, a Wanda no.	I'll tell Wanda everything. No, not Wanda.
+Raddoppia. Una sola carta	Doubling down. One card only
+Raddoppio	Double
+Raggiungi il cliente e fermati	Reach the customer and stop
+Rasato	Shaved
+Rastrella il resto	Rake in the rest
+Rata del Barone	The Baron's payment
+Rata pagata. Al Barone restano {0}	Payment made. {0} still owed to the Baron
+Rata saltata: il Barone aspetta, ma oggi sono ${0}	Missed payment: the Baron will wait, but today it's ${0}
+Razzo	Rocket
+Record {0}	Record {0}
+Refurtiva	Loot
+Refurtiva da {0} a {1}	Loot worth {0} to {1}
+Refurtiva sequestrata e multa	Loot seized, plus a fine
+Registratore di cassa	Cash register
+Regola uno: guarda la pallina, mai la faccia. Regola due: chi ha fretta perde, quindi non averne. Regola tre: se uno ti fissa e non ride, offrigli un caffè e cambia strada.	Rule one: watch the ball, never the face. Rule two: whoever hurries loses, so don't hurry. Rule three: if someone stares and doesn't smile, buy him a coffee and change street.
+Resa dei conti	Showdown
+Respira, che è gratis!	Breathe, it's free!
+Respiri. Anche la questura respira	You breathe. The police station breathes too
+Restate aperti, e lei un po' più ricca	You stay open, and she's a little richer
+Restituisce alle {0}	Pays back at {0}
+Restituisci $40	Give back $40
+Retro chiuso per {0}{1}, nessuna multa	Back room closed for {0}{1}, no fine
+Ricci	Curly
+Riccone	Big spender
+Ricercati	Wanted
+Ricettato per ${0}{1}	Fenced for ${0}{1}
+Ricontrollo i miei appunti	Let me check my notes
+Ridammi i soldi!	Give me my money back!
+Riempi la borsa…	Fill the bag…
+Riempi ogni posto di un locale	Fill every spot in a venue
+Rien ne va plus	Rien ne va plus
+Rien ne va plus!	Rien ne va plus!
+Rifallo. Piano.	Do it again. Slowly.
+Rimanda indietro la puntata	Send the late bet back
+Rimandata indietro	Sent back
+Rimette 100 di vita. Ne tieni fino a tre	Restores 100 health. You can carry three
+Rimetti il mio	Put mine back
+Ring	Ring
+Ring  ·  rimettiti in sesto prima di salire	Ring  ·  get back in shape before stepping in
+Ripeti	Repeat
+Riportalo a casa	Take him home
+Riprendi	Resume
+Riprendi la serata	Resume the evening
+Riscatta il telefono dello zio al banco dei pegni	Get your uncle's phone back from the pawn shop
+Riscattalo al banco dei pegni	Get it back from the pawn shop
+Riscattalo e restituiscilo	Redeem it and give it back
+Riscattalo e rivendilo	Redeem it and resell it
+Riscuoti da {0}  ·  {1}	Collect from {0}  ·  {1}
+Risoluzione	Resolution
+Risponde chi si decide per primo, a nome di tutti	Whoever decides first answers for everyone
+Rispondi a un invito in chat e finisci la serata	Answer an invitation in chat and finish the evening
+Risulta un disavanzo. La pratica è in lavorazione.	There appears to be a deficit. Your file is being processed.
+Rita	Rita
+Ritira	Collect
+Ritira {0} dalla cassa	Collect {0} from the till
+Ritirato	Collected
+Riva d'Oro	Riva d'Oro
+Riva d'Oro, viale alto, a due passi dal Royal. Il Club Luna Rossa è in vendita perché il proprietario deve dei soldi al Barone. Prendiamoglielo sotto il naso.	Riva d'Oro, upper avenue, a stone's throw from the Royal. Club Luna Rossa is for sale because its owner owes the Baron money. Let's take it right from under his nose.
+Rivincita	Rematch
+Roba che scotta	Hot goods
+Roba da matti	Madness
+Robivecchi  ·  curiosa	Junk shop  ·  browse
+Rocco	Rocco
+Rosa	Rosa
+Rosa estrae, tu copri i numeri. Chi fa il premio lo deve gridare, e in fretta	Rosa draws, you cover the numbers. Whoever gets a prize has to shout it, and fast
+Rosa lo sapeva. Rosa sa sempre tutto.	Rosa knew. Rosa always knows everything.
+Rosso velluto	Velvet red
+Rotella per avvicinare. E per smettere	Scroll to zoom. And to stop
+Rotella per ingrandire, trascina per spostarti	Scroll to zoom, drag to move
+Rotore	Rotor
+Roulette	Roulette
+Roulette francese	French roulette
+Roulette francesi	French roulettes
+Roulette: clic su un numero, un colore o una fila. Meno numeri copri, più paga.	Roulette: click a number, a colour or a row. The fewer numbers you cover, the more it pays.
+Rovista fra le cianfrusaglie	Rummage through the junk
+Ruba una salsiccia dalla griglia	Steal a sausage from the grill
+Rubrica piena, batteria eterna	Full address book, eternal battery
+Rullo	Reel
+Rumore	Noise
+Ruota	Wheel
+Ruota della fortuna	Wheel of fortune
+Ruote	Wheels
+Sabato	Saturday
+Sacco	Punching bag
+Sagoma	Target
+Sai che ore sono? Neanch'io	Know what time it is? Me neither
+Sala in delirio	The room goes wild
+Sala privata con bar: baccarat per palati fini	Private room with bar: baccarat for fine palates
+Sale se ti scoprono, se rubi e quando nei retri dei tuoi locali c'è folla.	It rises if you're caught, if you steal and when your back rooms are crowded.
+Sali in auto	Get in the car
+Sali sul furgone	Get in the van
+Sali sul motorino	Get on the scooter
+Sali sul ring	Step into the ring
+Sali sul ring  ·  sfida un pugile	Step into the ring  ·  challenge a boxer
+Sali sulla ruota  ·  $3	Ride the wheel  ·  $3
+Salta	Skip
+Salta, o termina il giro	Jump, or end the round
+Saluta tutti	Say goodbye to everyone
+Saluti Rosa. Cioè, la signora. Quella che non conosco.	Say hi to Rosa. I mean, to the lady. The one I don't know.
+Salva nome	Save name
+Salvataggio non riuscito: {0}	Save failed: {0}
+Sant'Antonio	Saint Anthony
+Santo	Santo
+Sballato, mi dispiace	Bust, I'm sorry
+Sballato…	Bust…
+Sballo io. Pagate il signore	I'm bust. Pay the player
+Sbuffo	Puff
+Scaffali vuoti. Riprova fra un giorno o due.	Empty shelves. Try again in a day or two.
+Scaffali vuoti: serve un altro giorno	Empty shelves: needs another day
+Scaldati le mani al fuoco	Warm your hands at the fire
+Scambia la pallina	Switch the ball
+Scappa, scappa!	Run, run!
+Scarica 25 casse	Unload 25 crates
+Scarpe	Shoes
+Scarpe firmate	Designer shoes
+Scarpe lucide, sguardo fermo: è un agente	Shiny shoes, steady gaze: that's a cop
+Scatolame e bottiglie	Cans and bottles
+Scatole ancora chiuse	Boxes still sealed
+Scegli	Choose
+Scegli il nome del tuo casinò	Choose your casino's name
+Scegli un mezzo	Choose a ride
+Scelgo questo	I choose this
+Scende da solo col tempo, dormendo, con caffè o camomilla e coi fiori per l'ispettrice.	It drops with time, sleep, coffee or chamomile, and flowers for the inspector.
+Scendi	Get out
+Schermo	Display
+Sciarpa	Scarf
+Scippata	Robbed
+Scippatore	Bag snatcher
+Scivola 5 volte	Slip 5 times
+Scoperta {0} di {1}	Discovery {0} of {1}
+Scopri 3 luoghi curiosi in giro per la città	Discover 3 curious places around the city
+Scopri 7 luoghi	Discover 7 places
+Scopri chi guida il furgone dei gelati	Find out who drives the ice cream van
+Scopri tutti i 14 luoghi	Discover all 14 places
+Scopri tutti i 14 luoghi della città	Discover all 14 places in the city
+Scusi, dov'è {0}?	Excuse me, where is {0}?
+Scusi, e io?	Excuse me, what about me?
+Se arriva Bruni, ero qui per il panorama.	If Bruni shows up, I was here for the view.
+Se dai tu le carte il banco sei tu: incassi quello che perdono e paghi quello che vincono.	When you deal, you're the house: you keep what they lose and pay what they win.
+Se la barra non è verde, il cliente sta guardando: aspetta.	If the bar isn't green, the customer is watching: wait.
+Se lo sapessi gli porterei i calzini. È sparito che pioveva. Tutti dicono scappato. Io dico nascosto bene.	If I knew, I'd bring him his socks. He vanished in the rain. Everyone says he ran. I say he's well hidden.
+Se n'è andato	He's gone
+Se n'è andato a suonare davanti al Royal. Ops.	He went to play outside the Royal. Oops.
+Se passa dal bar, offro io.	If you drop by the bar, it's on me.
+Se passa il Barone, io non ti ho visto.	If the Baron comes by, I never saw you.
+Se salti una rata non perdi la partita, ma il giorno dopo costa un quarto in più.	Miss a payment and you don't lose the game, but the next day it costs a quarter more.
+Se ti fai scoprire la serata finisce lì.	If you get caught, the evening ends there.
+Se ti scopre, paghi tutti e il sospetto sale. Qualcuno può anche alzare le mani.	If they catch you, you pay everyone and heat rises. Some may even raise their fists.
+Se ti scoprono, il sospetto sale il 20% in meno	If you're caught, heat rises 20% less
+Se ti stendono perdi una parte di quello che hai in tasca. Sul conto i soldi sono al sicuro.	If you get knocked out you lose part of what's in your pocket. Money in the account is safe.
+Se va male: un giorno in più e multa	If it goes wrong: an extra day and a fine
+Se vai al tappeto ti svegli nella grotta con una parte dei contanti in meno. I soldi sul conto comune sono al sicuro.	If you're knocked out you wake up in the cave with some cash missing. Money in the shared account is safe.
+Se vede mia moglie, tiri dritto	If my wife sees us, keep driving
+Se vedi un biglietto con la grafia storta, è di tuo zio. Portamelo.	If you find a note in crooked handwriting, it's your uncle's. Bring it to me.
+Sedie per tutti	Chairs for everyone
+Segna sulla mappa	Mark on the map
+Segnato sulla mappa	Marked on the map
+Segua quell'auto! No, scherzo. Forse.	Follow that car! No, kidding. Maybe.
+Segue, ma si distrae	Follows, but gets distracted
+Segui i tasti in basso: ti dicono cosa fare a ogni giro	Follow the keys at the bottom: they tell you what to do each round
+Sei ammaccato	You're banged up
+Sei caffè al giorno. Zero sorrisi.	Six coffees a day. Zero smiles.
+Sei casse di slot e tavoli alla volta	Six crates of slots and tables at a time
+Sei già qui	You're already here
+Sei metri di nero. Quella del Barone è uguale	Six metres of black. Same as the Baron's
+Sei quello della porta sul retro.	You're the one with the back door.
+Sei sceso dal ring	You left the ring
+Sei serate, sei stelle	Six evenings, six stars
+Seminali: allontanati dal negozio	Lose them: get away from the shop
+Sempre	Always
+Sempre, appena avete un locale	Always, once you own a venue
+Sempre, con almeno $2 in tasca	Always, with at least $2 on you
+Sempre: è l'occhio in alto a sinistra	Always: it's the face at the top left
+Sensibilità del mouse	Mouse sensitivity
+Senza manager rendi metà, e le macchine le svuoti tu una per una	Without a manager you earn half, and you empty the machines one by one
+Senza qualcuno che apra, chiuda e conti i gettoni, metà dell'incasso evapora. Lui svuota le slot e versa tutto sul conto da solo. Un manager vuole la sua paga ogni giorno. Pagalo sempre: chi non viene pagato se ne va, e parla.	Without someone to open, close and count the coins, half the takings evaporate. A manager empties the slots and banks everything alone. He wants his pay every day. Always pay: people who don't get paid leave, and talk.
+Senza tetto: ti vedono tutti, ed è questo il punto	No roof: everyone sees you, and that's the point
+Senza un commesso il negozio davanti resta chiuso: assumilo dal telefono	Without a clerk the shop out front stays closed: hire one on the phone
+Serata chiusa	Evening over
+Serata di {0}	{0}'s evening
+Serata finita male	Evening gone wrong
+Serata finita: {0}	Evening over: {0}
+Serata grande, ci serve il tuo tavolo.	Big night, we need your table.
+Serata piena	Full house
+Serata piena  ·  cos'è e come si fa	Full house  ·  what it is and how to do it
+Serata piena  ·  la prova	Full house  ·  the rehearsal
+Serata piena  ·  {0}: il locale è vostro, reggetelo	Full house  ·  {0}: the place is yours, hold it
+Serata piena in corso  ·  {0}  ·  {1}	Full house in progress  ·  {0}  ·  {1}
+Serata piena, ogni giorno dalle 17 alle 23  ·  {0}{1}	Full house, every day from 5 to 11 pm  ·  {0}{1}
+Serata storta	Bad night
+Serate su invito	Invited evenings
+Serie da {0} colpi{1}	{0}-hit combo{1}
+Serie fortunata	Lucky streak
+Serve $1	You need $1
+Serve il furgone	You need the van
+Serve il piede di porco, che si compra ai pegni. La finestra davanti alla porta dice cosa ti manca.	You need a crowbar, sold at the pawn shop. The window at the door tells you what's missing.
+Serve la tua auto	You need your own car
+Serve un tuo locale con almeno due macchine nel retro. Si comincia dal carrello che trovi lì: premi E.	You need a venue of yours with at least two machines out back. Start from the cart you find there: press E.
+Servi	Serve
+Servi da bere	Serve the drink
+Servirebbe un prestito per il tetto. Il Signore restituisce, io pure.	We could use a loan for the roof. The Lord gives back, and so do I.
+Servito	Served
+Servizio	Service
+Servizio perfetto	Perfect service
+Servono $3	You need $3
+Servono $4	You need $4
+Servono ${0}	You need ${0}
+Servono ${0} in tasca	You need ${0} on you
+Servono almeno $2 per tenere banco	You need at least $2 to run the game
+Servono almeno $2 per tenere banco: raccogli qualcosa in giro	You need at least $2 to run the game: pick something up around
+Servono almeno due macchine nel retro	You need at least two machines out back
+Servono contanti: raccogli lattine in giro, poi torna	You need cash: pick up cans around, then come back
+Servono due dollari	You need two dollars
+Servono {0} in tasca	You need {0} on you
+Servono {0} per sedersi col Barone	You need {0} to sit down with the Baron
+Sette fuori	Seven out
+Sfida al Barone	Challenge the Baron
+Sfida il Barone  ·  posta {0}	Challenge the Baron  ·  stake {0}
+Sfidante	Challenger
+Sguardo fisso	Fixed stare
+Shhh!	Shhh!
+Shift	Shift
+Si accomodi. Primo a tre. E mi guardi le maniche, se ci riesce.	Take a seat. First to three. And do watch my sleeves, if you can.
+Si bruciano i debiti di tutti, davanti a tutti. Il Royal resta aperto, ma si entra per giocare e non per obbligo.	Everyone's debts burn, in front of everyone. The Royal stays open, but people come in to play, not because they have to.
+Si chiama Jolly. Mangia per tre, ma abbaia ai poliziotti.	His name is Joker. He eats for three, but he barks at cops.
+Si chiude: il commesso ti accompagna fuori	Closing time: the clerk walks you out
+Si comincia	Here we go
+Si comincia dalle 17 alle 23	It starts between 5 and 11 pm
+Si comprano al banco, dentro al negozio. Il retro è compreso ma vuoto.	You buy them at the counter, inside the shop. The back room is included, but empty.
+Si dorme nella grotta dalle 17 in poi e ci si sveglia alle 7. Con gli amici il giorno passa quando siete tutti a letto.	You sleep in the cave from 5 pm on and wake at 7 am. With friends, the day passes when you're all in bed.
+Si fida di te	Trusts you
+Si gioca a soldi, ma nessuno lo ammette.	They play for money, but nobody admits it.
+Si gioca contro {0}	Playing against {0}
+Si gratta subito. Massimo $200	Scratch it right away. Up to $200
+Si parte fra {0}	Starting in {0}
+Si parte fra {0} secondi	Starting in {0} seconds
+Si parte venti secondi dopo la prima cartella: chiama gli amici	It starts twenty seconds after the first card: call your friends
+Si presentano	Applicants
+Si specchiano anche nei tubi. Il funzionario è quasi deluso.	You can see yourself in the pipes. The official is almost disappointed.
+Si spengono le luci…	Lights out…
+Si versa e si preleva agli sportelli, segnati sulla mappa.	Deposit and withdraw at the ATMs marked on the map.
+Si è fatta una certa. Alla prossima.	It's getting late. Next time.
+Si è girato: adesso	They looked away: now
+Siamo in anticipo, ma scalpitiamo	We're early, but we can't wait
+Siediti	Sit down
+Siediti al blackjack	Sit at blackjack
+Siediti dal barbiere	Sit in the barber's chair
+Siete il banco	You are the house
+Sigaro	Cigar
+Sigillato	Sealed
+Sigillato fino al giorno {0}	Sealed until day {0}
+Signori, le carte	Ladies and gentlemen, the cards
+Silenzio in sala	Silence in the room
+Sinistro colpisce, destro para, Ctrl schiva	Left punches, right guards, Ctrl ducks
+Sinistro colpisce, destro para, Ctrl schiva.	Left punches, right guards, Ctrl ducks.
+Sinistro per colpire, destro per la guardia, Ctrl per schivare	Left to punch, right to guard, Ctrl to duck
+Sinistro! L'altro sinistro!	Left! The other left!
+Slot	Slots
+Slot e tavoli si comprano dal telefono: Locali, Arredi. I clienti entrano dalla porta sul retro.	You buy slots and tables on the phone: Venues, Furniture. Customers use the back door.
+Slot e tavoli si montano nei tuoi locali. Il primo è la lavanderia: il retro è compreso nel prezzo.	Slots and tables go in your venues. The first is the laundry: the back room is included in the price.
+Slot inceppata	Jammed slot
+Slot inceppata: E tre volte. Ubriaco: E tre volte, o tiragli qualcosa.	Jammed slot: E three times. Drunk: E three times, or throw something at him.
+Slot machine	Slot machine
+Smanicato	Sleeveless
+Smeraldo	Emerald
+Smonta	Remove
+So che hai giocato con le ragazze di Wanda. Vieni dalle mie: siamo più brave e paghiamo meglio.	I know you played with Wanda's girls. Come to mine: we're better and we pay more.
+So già come si fa	I already know how
+Socio	Partner
+Socio {0}	Partner {0}
+Socio, adesso si inverte la cosa: non sei più tu che cerchi loro. Chi si è divertito ti ha lasciato il numero. Apri i Messaggi, scegli un invito, contratta se ti va, e presentati coi bicchieri all'ora giusta. A un invito si punta più che per strada.	Partner, now it works the other way: you don't look for them any more. People who had fun left you their number. Open Messages, pick an invitation, haggle if you like, and turn up with the cups at the right time. Invitations pay more than the street.
+Socio, i clienti migliori non passano da qui: sono in giro. E la città è piena di posti che nessuno guarda più. Un aereo in un prato, un tram senza rotaie. Trovane tre, col cartone sottobraccio. Più ti vedono, più puntano.	Partner, the best customers don't come through here: they're out there. And the city is full of places nobody looks at any more. A plane in a meadow, a tram with no rails. Find three, cardboard under your arm. The more they see you, the more they bet.
+Socio, pagare la consegna è da signori. Con un furgone ritiri al magazzino di Riva d'Oro a prezzo da grossista e sposti le slot da un locale all'altro. Dietro ci stanno sei casse. E io, se serve.	Partner, paying for delivery is for gentlemen. With a van you pick things up at the Riva d'Oro warehouse at wholesale prices and move slots between venues. Six crates fit in the back. And me, if needed.
+Sole	Sole
+Solleva	Lift
+Sollevalo	Lift it
+Solo a chi ha un'attività vera	Only for people with a real business
+Solo cartacce	Just waste paper
+Solo col dieci per cento	Only with ten per cent
+Solo io e lei, una mano, trecento dollari. Suo zio non ha mai saputo dirmi di no.	Just you and me, one hand, three hundred dollars. Your uncle could never say no to me.
+Sono Alfio, della pizzeria. Tavolata da venti, il forno è lento. Intrattienili tu coi bicchieri.	It's Alfio, from the pizzeria. Table of twenty, slow oven. Keep them busy with the cups.
+Sono Don Fausto. Il coro ha finito le prove e ha voglia di svago. Un quarto d'ora di bicchieri, a fin di bene.	This is Father Fausto. Choir practice is over and they want some fun. Fifteen minutes of cups, for a good cause.
+Sono l'ispettrice Bruni. In quel vicolo passa troppa gente contenta quando arriva e troppo poca quando se ne va. La tengo d'occhio. Si rilassi, beva un caffè. Io ne bevo sei.	This is Inspector Bruni. In that alley too many people arrive happy and too few leave happy. I'm watching you. Relax, have a coffee. I have six.
+Sono un amico di {0}. Bel posto, il tuo.	I'm a friend of {0}. Nice place you've got.
+Sopra	Top
+Sopra il bancone nessuna domanda, sotto nessuna risposta	Over the counter no questions, under it no answers
+Sopra la metà la polizia può bussare a un tuo locale.	Above half, the police may knock on one of your venues.
+Sorride. Paga il conto. Da quel giorno ti dà del lei con un'altra faccia.	He smiles. Pays the bill. From that day on he looks at you differently.
+Sorrisi	Smiles
+Sospetto	Heat
+Sotto	Bottom
+Sotto il 17 il banco tira	Below 17 the house draws
+Sotto il nano c'erano $7. E un biglietto: «bravo»	Under the gnome there was $7. And a note: "well done"
+Sotto il ring si tirano dadi, non pugni	Under the ring they throw dice, not punches
+Sotto le dita	Under your fingers
+Sotto tiro	Under fire
+Sotto un vecchio disco: ${0}	Under an old record: ${0}
+Sottosopra	Upside down
+Sottovoce! Ti hanno sentito	Keep it down! They heard you
+Spara	Shoot
+Sparisce da questo computer e non si può recuperare.{0}	It disappears from this computer and can't be recovered.{0}
+Sparito a novecento metri da casa.	Vanished nine hundred metres from home.
+Spazio	Space
+Spazio: fallo scegliere. Se sbaglia, i soldi sono tuoi	Space: let them choose. If they're wrong, the money's yours
+Spazzino gentiluomo	Gentleman sweeper
+Spedisci una cartolina  ·  $1	Send a postcard  ·  $1
+Spenna 10 ricconi	Fleece 10 big spenders
+Spero che non serva.	I hope that won't be necessary.
+Spesa notturna	Late-night shopping
+Spiccioli	Small change
+Spider	Spider
+Spiegando si impara. Lui, intanto, ti ha vuotato una tasca.	You learn by teaching. Meanwhile, he emptied one of your pockets.
+Spilla del Banco	House brooch
+Spina nel fianco	Thorn in the side
+Spingilo verso la porta	Push him to the door
+Sportello	ATM
+Sportello  ·  conto comune	ATM  ·  shared account
+Sportello  ·  versa o preleva	ATM  ·  deposit or withdraw
+Sportello del conto comune	Shared account ATM
+Sposta 10 casse col furgone	Move 10 crates with the van
+Sposta l'amo	Move the hook
+Sposta ›	Move ›
+Sprint GT	Sprint GT
+Spritz del Luna	Luna spritz
+Sta	Stand
+Stai benissimo: tienilo per dopo	You're feeling great: save it for later
+Stanco di svuotare macchine? Telefono, Locali, Personale: un manager fa tutto da solo	Tired of emptying machines? Phone, Venues, Staff: a manager does it all
+Stasera al Royal offro io. A tutti. Anche ai suoi.	Tonight drinks are on me at the Royal. For everyone. Yours included.
+Stasera bistecca!	Steak tonight!
+Stasera porto i suoceri a giocare. Tienici un tavolo, e fai perdere lui.	Tonight I'm bringing the in-laws to play. Save us a table, and make him lose.
+Stasera si balla	Tonight we dance
+Stasera si balla alla Rotonda, a Riva d'Oro: banda e tombola dalle 18, fuochi alle 23	Tonight there's dancing at the Rotonda, in Riva d'Oro: band and bingo from 6 pm, fireworks at 11
+Stavolta non posso.	I can't this time.
+Stavolta passo	I'll pass this time
+Stazione	The Station
+Steam non attivo	Steam not running
+Steam è chiuso: aprilo e il gioco lo riconosce da solo.	Steam is closed: open it and the game will notice by itself.
+Stempiato	Receding
+Stendi 5 clienti arrabbiati	Knock out 5 angry customers
+Steso {0} volte	Knocked out {0} times
+Stessa compagnia, tasche nuove.	Same crowd, fresh pockets.
+Stile	Style
+Sto	Stand
+Sto al verde, amico	I'm broke, pal
+Sto così	I'm good
+Stomaco di ferro	Iron stomach
+Stufa e luce	Stove and light
+Su	Upstairs
+Su e giù, attento alle meduse	Up and down, mind the jellyfish
+Sua madre ti porta una torta. È buonissima.	His mother brings you a cake. It's delicious.
+Sul conto comune servono ${0}: depositate a uno sportello	The shared account needs ${0}: deposit at an ATM
+Sul viale alto di Riva d'Oro il vecchio Alfio vende la pizzeria. Chi ci va ha soldi, noia e fame. In quest'ordine.	On Riva d'Oro's upper avenue old Alfio is selling the pizzeria. People who go there have money, boredom and hunger. In that order.
+Sull'erba	On grass
+Sulla cartella ci sono quindici numeri. Quando esce uno dei tuoi, cliccalo. Due sulla stessa riga fanno ambo, tre terno, quattro quaterna, cinque cinquina, tutti e quindici tombola. Il primo che lo grida si prende il premio.	The card has fifteen numbers. When one of yours comes up, click it. Two on the same row is a pair, then three, four and five in a row, and all fifteen is a full card. The first to shout takes the prize.
+Suo zio non avrebbe osato. O non ci avrebbe pensato.	Your uncle wouldn't have dared. Or wouldn't have thought of it.
+Suo zio sarebbe fiero. O invidioso.	Your uncle would be proud. Or jealous.
+Suona fino all'alba. Il Corso non ha mai avuto quell'aria.	He plays until dawn. The Corso never had that air about it.
+Suonavo al Royal. Poi hanno messo le slot.	I used to play at the Royal. Then they put in the slots.
+Suor Clementina ha sbancato tutti. I bambini hanno il tetto nuovo e lei un soprannome.	Sister Clementina cleaned everyone out. The children have a new roof and she has a nickname.
+Svaligia il minimarket	Rob the minimarket
+Svaligia il minimarket dopo la chiusura	Rob the minimarket after closing
+Svaligia il negozio	Rob the shop
+Svaligia la gioielleria	Rob the jewellery store
+Sventa 5 mosse del Barone	Foil 5 of the Baron's moves
+Svuota la cassetta  ·  {0}{1}	Empty the cash box  ·  {0}{1}
+Svuota le macchine	Empty the machines
+Svuota una slot	Empty a slot
+Sì, elimina	Yes, delete
+Tagli	Cuts
+Tagliavetro	Glass cutter
+Taglio	Chip
+Taglio o cappello	Haircut or hat
+Tamburello	Pillbox hat
+Tano	Tano
+Tano il Puntuale	Tano the Punctual
+Tano piange in camerino. Per una settimana saluta tutti per strada, e la gente si spaventa di più.	Tano cries in the fitting room. For a week he greets everyone in the street, which scares people even more.
+Tano è fuori dalla grotta: dagli i {0} della rata con E. Domani costerebbe un quarto in più	Tano is outside the cave: give him the {0} payment with E. Tomorrow it would cost a quarter more
+Tano: la rata del Barone	Tano: the Baron's payment
+Tanto vinco io	I'll win anyway
+Tappeto persiano	Persian rug
+Tasto M	M key
+Tavoli	Tables
+Tavoli ribaltati, tovaglie stese: solo una normale {0}	Tables flipped, tablecloths laid: just a normal {0}
+Tavoli senza croupier: {0}	Tables without a croupier: {0}
+Tavolino {0}	Table {0}
+Tavolo	Table
+Tavolo alle 	Table at 
+Tavolo baccarat	Baccarat table
+Tavolo blackjack	Blackjack table
+Tavolo da poker	Poker table
+Tavolo dei dadi	Dice table
+Tavolo per {0}  ·  {1}	Table for {0}  ·  {1}
+Te lo lasciano al bordo della strada più vicina. WASD per guidare, Spazio frena, E per scendere.	They leave it at the nearest roadside. WASD to drive, Space brakes, E to get out.
+Telefono	Phone
+Telefono dello zio	Your uncle's phone
+Telefono, Locali, Arredi: compra una slot. Finisce nel retro della lavanderia	Phone, Venues, Furniture: buy a slot. It goes in the laundry's back room
+Tenga pure il resto	Keep the change
+Teo	Teo
+Terno	Three in a row
+Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città	Ground floor: slots and wheel. First: tables. Second: poker and the view over the city
+Terrazze, cocktail, baccarat	Terraces, cocktails, baccarat
+Terza persona	Third person
+Terza persona  ·  V per tornare	Third person  ·  V to go back
+Tesoro, li ho persi contro Ines. Capisci la gravità.	Darling, I lost it to Ines. You understand how serious this is.
+Tesoro, sono Wanda, quella del burraco. Oggi le ragazze si annoiano. Vieni coi bicchieri, ma con garbo.	Darling, it's Wanda, from the card club. The girls are bored today. Come with the cups, but politely.
+Testa	Head
+Testo e finestre	Text and windows
+Ti abbiamo visto la mano. Tutti. Anche quello che dormiva.	We saw your hand. All of us. Even the one who was asleep.
+Ti alzi. Gli altri possono aspettare	You get up. The others can wait
+Ti aspettano fino alle {0}: avvicinati e premi E	They'll wait until {0}: walk up and press E
+Ti aspettano fuori	They're waiting outside
+Ti chiede {0}	Asks you for {0}
+Ti conosce	Knows you
+Ti danno poco tempo e tre scelte, coi tasti 1, 2 e 3.	They give you little time and three choices, with keys 1, 2 and 3.
+Ti deve {0}	Owes you {0}
+Ti fermano prima che sia tardi. Bel match, però	They stop you before it's too late. Good fight, though
+Ti ha visto la mano	They saw your hand
+Ti ha visto! Via, via!	He saw you! Go, go!
+Ti ha visto…	They saw you…
+Ti hanno investito	You got run over
+Ti hanno scritto	You've got a message
+Ti hanno visto cambiare la carta	They saw you swap the card
+Ti hanno visto toccare la ruota	They saw you touch the wheel
+Ti ho visto giocare da lontano. Sembrava facile. Non lo era.	I watched you play from afar. It looked easy. It wasn't.
+Ti ho visto lavorare, socio. Premi Q al momento giusto e la pallina cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente.	I watched you work, partner. Press Q at the right moment and the ball moves house. But watch out for anyone staring at your hands without blinking: that's no customer.
+Ti ho visto raccogliere lattine. Rispetto.	I saw you picking up cans. Respect.
+Ti ho visto! La mano!	I saw you! Your hand!
+Ti invita coi bicchieri	Invites you with the cups
+Ti mancano	You're short
+Ti restano	You'll have left
+Ti risvegli nella grotta, coi vestiti stesi	You wake up in the cave, your clothes hung out to dry
+Ti scusi, sorridi e stai buono un paio d'ore. La città ha la memoria corta. Bruni no, ma la città sì.	You apologise, you smile and you lie low for a couple of hours. The city has a short memory. Bruni doesn't, but the city does.
+Ti sei alzato: la posta resta al Barone	You got up: the Baron keeps the stake
+Ti serve un'auto: ordinala dal Garage	You need a car: order one from the Garage
+Ti sta studiando	Is sizing you up
+Ti svegli di soprassalto. Penalità: {0}	You wake with a start. Penalty: {0}
+Ti tengono d'occhio	They've got their eye on you
+Tieni il Royal, i debiti e la paura che si portano dietro. Domani Tano lavora per te. È quello che volevi, no?	Keep the Royal, the debts and the fear that comes with them. Tomorrow Tano works for you. That's what you wanted, isn't it?
+Tieni premuto B per parlare: ti sente chi è vicino	Hold B to talk: whoever is close hears you
+Tieni premuto B per parlare: ti sente chi è vicino. Se urli mentre un amico gioca, arriva gente.	Hold B to talk: whoever is close hears you. Shout while a friend is playing and people gather.
+Tieni premuto e lancia	Hold and throw
+Tieniti i soldi, tieniti tutto	Keep the money, keep everything
+Tinta	Dye
+Tinta unita	Plain
+Tinteggiatura	Repainting
+Tira la leva	Pull the lever
+Tiro ai barattoli  ·  $4	Tin can alley  ·  $4
+Tito il ragioniere	Tito the accountant
+Tocco finale	Final touch
+Tombola	Full card
+Tombola  ·  una cartella {0}	Bingo  ·  one card {0}
+Tombola! E chi lo tiene più, adesso.	Full card! There'll be no stopping this one now.
+Torcia	Flashlight
+Torna a dormire quando fa buio. Chi lavora stanco si fa beccare. Col sonno si calma anche la voce che gira su di te.	Come back to sleep when it gets dark. Tired people get caught. And sleep quiets down the talk about you.
+Torna al menu	Back to menu
+Torna in città	Back to the city
+Torna nella grotta e mettiti a letto	Go back to the cave and get into bed
+Torna nella grotta e mettiti a letto. La notte passa quando ci siete tutti	Go back to the cave and get into bed. The night passes when you're all there
+Torni quando ha di che giocare	Come back when you have something to play with
+Torniamo a trovarti. Tienici un tavolo.	We're coming to see you again. Save us a table.
+Torta di panna	Cream pie
+Torte in faccia	Pies in the face
+Totale {0}	Total {0}
+Touché. Mi costa più del previsto, lei.	Touché. You cost me more than I planned.
+Traguardi	Achievements
+Traguardo	Achievement
+Tram 5	Tram 5
+Tranquillo	Calm
+Trascina per girare il personaggio	Drag to turn the character
+Trascina per girarti	Drag to turn
+Trascina un bicchiere	Drag a cup
+Trascina un bicchiere sopra un altro col tasto sinistro, per confonderlo.	Drag one cup over another with the left button to confuse them.
+Trascina un bicchiere su un altro	Drag one cup over another
+Trascina un bicchiere su un altro, per confonderlo	Drag one cup over another to confuse them
+Traslochi	Removals
+Trasloco	Moving house
+Tratta	Haggle
+Tre bicchieri	Three cups
+Tre bicchieri e una pallina: tuo zio ha cominciato così, su uno scatolone. Nel vicolo c'è Gino: lavorava con lui, fatti spiegare. Poi vai dalla gente e proponiti, qualcuno dirà di no. E ricorda: il banco sorride sempre.	Three cups and a ball: that's how your uncle started, on a cardboard box. Gino is in the alley: he worked with him, let him explain. Then go and make your pitch to people, some will say no. And remember: the house always smiles.
+Tre bicchieri, una pallina. La fai vedere, mescoli, e loro sono sicuri di sapere dov'è. La gente paga per essere sicura.	Three cups, one ball. You show it, you shuffle, and they're sure they know where it is. People pay to be sure.
+Tre bicchieri: impulso più facile, per sempre	Three cups: easier timing, forever
+Tre clienti dello zio sono ancora dentro, pare.	Three of your uncle's customers are still in there, apparently.
+Tre colpi col tasto E	Three hits with E
+Tre gusti, tre bicchieri. Quello giusto è sempre in mezzo. Quasi sempre.	Three flavours, three cups. The right one is always in the middle. Almost always.
+Tre palle  ·  $4	Three balls  ·  $4
+Tre palle. Mira ai barattoli	Three balls. Aim for the cans
+Tre piani di luci	Three floors of lights
+Tre piani di luci. Il Barone li vede dalla finestra.	Three floors of lights. The Baron can see them from his window.
+Tre piani in cima al viale di Borgo Grotta, licenza vera. Lo costruivo per tenervi d'occhio, voi del borgo. Ma lei mi ha svuotato i tavoli e il cantiere costa. Centoventimila dollari e non se ne parla più. Suo zio sarebbe insopportabile.	Three floors at the top of Borgo Grotta's avenue, with a real licence. I was building it to keep an eye on you borgo people. But you emptied my tables and building sites cost money. A hundred and twenty thousand dollars and we'll say no more. Your uncle would be insufferable.
+Tre piani, tutto alla luce del sole	Three floors, all above board
+Tre pomodori passati	Three overripe tomatoes
+Tre quartieri. Complimenti. Resta un tavolo solo, quello dove suo zio ha perso tutto. Cinquemila di posta, primo a tre mani. L'avverto: io baro. Se mi vede la mano nella manica, lo dica ad alta voce. Se si sbaglia, la mano è mia.	Three districts. Congratulations. One table is left, the one where your uncle lost everything. Five thousand at stake, first to three hands. I warn you: I cheat. If you see my hand in my sleeve, say it out loud. If you're wrong, the hand is mine.
+Tre ruote e un cassone di frutta. 50 km/h in discesa	Three wheels and a crate of fruit. 50 km/h downhill
+Tre spinte col tasto E	Three pushes with E
+Tre stelle in una serata piena	Three stars in a full house
+Tre stelle su tre	Three stars out of three
+Treccia	Braid
+Troppa fretta	Too hasty
+Troppa gente	Too many people
+Troppo casino: qualcuno ha chiamato la polizia	Too much racket: someone called the police
+Troppo lento: la carta resta	Too slow: the card stays
+Troppo lento: la ruota è pulita	Too slow: the wheel is clean
+Troppo lontano	Too far
+Trova gli 8 biglietti dello zio, sparsi per la città	Find your uncle's 8 notes, scattered around the city
+Trova tutti i suoi biglietti	Find all his notes
+Trovata una fiche sotto il bancone: chiusi {0} giorni e multa di ${1}	They found a chip under the counter: closed {0} days and a ${1} fine
+Trucchi scoperti	Tricks exposed
+Trucco nuovo	New trick
+Trucco scoperto: pagate tutti	Trick exposed: pay everyone
+Tu	You
+Tu!	You!
+Tuba	Top hat
+Tullio	Tullio
+Tuo	Yours
+Tuo zio lo faceva anche per dividere il conto al ristorante.	Your uncle did it even to split the bill at restaurants.
+Tuo zio, il primo giorno, su questo marciapiede disse una cosa. Poi pestò una cacca, ma prima la disse.	On his first day, on this very sidewalk, your uncle said something. Then he stepped in dog poo, but first he said it.
+Tuo zio, no, mio zio lo faceva?	Your uncle, no, my uncle did it?
+Turista	Tourist
+Turista per caso	Accidental tourist
+Tuta	Tracksuit
+Tutorial: no	Tutorial: off
+Tutorial: sì	Tutorial: on
+Tutti a casa	Everybody goes home
+Tutti i tuoi incassi salgono del 5%	All your takings go up by 5%
+Tutti i tuoi incassi salgono dell'8%	All your takings go up by 8%
+Tutto	All
+Tutto esaurito	Sold out
+Tutto il tavolo	The whole table
+Tutto versato sul conto	Everything paid into the account
+Uffa	Phew
+Ugo del porto	Ugo from the harbour
+Ugo, porto di Riva. È attraccata una nave intera, con la paga in tasca. Vieni coi bicchieri prima che trovino il bar.	Ugo, Riva harbour. A whole ship just docked with its wages in its pocket. Come with the cups before they find the bar.
+Ultima cosa: metti da parte qualcosa. Al banco dei pegni c'è un telefono che ti riguarda.	One last thing: put some money aside. There's a phone at the pawn shop with your name on it.
+Ultimi movimenti	Latest transactions
+Umida, sporca, vostra	Damp, dirty, yours
+Un altro cliente	Another customer
+Un altro giro! Pago domani!	Another round! I'll pay tomorrow!
+Un altro ha finito le fiches. Sul carrello guarda le fiches e premi E	Another one is out of chips. Look at the chips on the cart and press E
+Un amico	A friend
+Un attimo di pace	A moment of peace
+Un avversario	One opponent
+Un baro al tavolo sei	A cheat at table six
+Un caffè dalla moka di Rosa	A coffee from Rosa's moka
+Un cane spelacchiato si è infilato nella grotta e dorme sulla mia coperta. Lo teniamo?	A mangy dog slipped into the cave and is sleeping on my blanket. Do we keep him?
+Un cartello del Barone in meno, tre stendardi vostri in più	One fewer of the Baron's signs, three more of your banners
+Un cliente molesto	A rowdy customer
+Un cliente ti aspetta: segui la freccia	A customer is waiting: follow the arrow
+Un colpo riuscito al minimarket	One successful job at the minimarket
+Un cono al freddo scalda. È fisica.	An ice cream in the cold warms you up. It's physics.
+Un consiglio da Gino	A tip from Gino
+Un croupier	A croupier
+Un croupier tiene il tavolo al posto tuo: gli incassi restano nel cassetto del tavolo	A croupier runs the table for you: the takings stay in the table's drawer
+Un disastro	A disaster
+Un dubbio?	Any doubts?
+Un errore annotato in questa partita	One error logged in this game
+Un filo col mondo	A line to the world
+Un finto cliente: puntate più alte del 50%	A fake customer: bets 50% higher
+Un giro al giorno, offre la casa	One spin a day, on the house
+Un giro intero. E per scendere prima	A full ride. E to get off early
+Un invito	An invitation
+Un lancio acceca gli agenti, distrae i clienti e fa arrabbiare i passanti.	A throw blinds cops, distracts customers and angers passers-by.
+Un letto vero	A real bed
+Un manager	A manager
+Un mazzo per l'ispettrice  ·  $9	A bouquet for the inspector  ·  $9
+Un muro nuovo	A new wall
+Un numero solo paga molto, rosso o nero paga quanto hai messo	A single number pays a lot, red or black pays what you bet
+Un palo li sente arrivare prima.	A lookout hears them coming sooner.
+Un piccione! Enorme!	A pigeon! It's huge!
+Un po' di silenzio	A bit of silence
+Un ponte, una galleria, una baia in mezzo	A bridge, a tunnel, a bay in between
+Un posto così non si tiene in piedi in due. Croupier, manager, bodyguard: spostali dagli altri locali o assumine di nuovi. E dai un giorno libero a me.	Two people can't keep a place like this standing. Croupiers, managers, bodyguards: move them from your other venues or hire new ones. And give me a day off.
+Un prestito piccolo. Vestito nuovo, serata importante.	A small loan. New dress, important evening.
+Un prezzo solo per tutti e tre i piani.	One price for all three floors.
+Un ragazzino guarda il tuo tavolino da tre giorni. Ha già capito metà dei trucchi. Vuole imparare.	A kid has been watching your table for three days. He's already figured out half the tricks. He wants to learn.
+Un ragazzo vuole dipingere la facciata della lavanderia. Gratis. Il soggetto sei tu, che dai le carte a un pesce.	A young man wants to paint the laundry's façade. For free. The subject is you, dealing cards to a fish.
+Un regalo: la città vi vuole bene e il sospetto cala molto	A gift: the city loves you and heat drops a lot
+Un retro aperto, per far sparire la merce	An open back room, to make the goods disappear
+Un saldo solo, il tuo	One balance, yours
+Un saldo solo, per tutto	One balance for everything
+Un sassofonista suona davanti alla sala. La gente si ferma, poi entra. Chiede $60 a serata.	A saxophone player performs outside the hall. People stop, then come in. He wants $60 a night.
+Un sax all'angolo	A sax on the corner
+Un secondo vero è un minuto in città	One real second is one minute in the city
+Un socio	A partner
+Un sorso, un respiro. Il sospetto cala	A sip, a breath. Heat drops
+Un suo uomo ti porta via la gente. Vai da lui e premi E: si può pagare, o litigare	One of his men is stealing your people. Go to him and press E: you can pay, or fight
+Un tavolo per me e le mie. Lontano da quello di Wanda.	A table for me and mine. Far from Wanda's.
+Un tavolo senza croupier è chiuso. Fallo tu con E: vinci e perdi di tasca tua	A table without a croupier is closed. Run it yourself with E: you win and lose from your own pocket
+Un tipo mi ha lasciato una valigia e non è più tornato. È pesante. Fa tic tac, ma piano.	Some guy left me a suitcase and never came back. It's heavy. It ticks, but quietly.
+Un tizio con troppi anelli vuole giocare. Gli ho detto che conosco il posto giusto.	A guy with too many rings wants to play. I told him I know just the place.
+Un tizio segna le carte da un'ora. È bravo, quasi elegante. Che faccio?	A guy has been marking cards for an hour. He's good, almost elegant. What do I do?
+Un tocco di stile	A touch of style
+Un ubriaco dà fastidio: {0}. Vai e premi E per cacciarlo, prima che rompa qualcosa. Un bodyguard lo farebbe da solo	A drunk is causing trouble: {0}. Go and press E to throw him out before he breaks something. A bodyguard would do it alone
+Un uomo del Barone dirotta i clienti davanti al locale. Mandalo via	One of the Baron's men is turning customers away at your door. Get rid of him
+Un uomo del Barone grida che bari: meno gente ai bicchieri. Trovalo e fallo smettere	One of the Baron's men is shouting that you cheat: fewer people at the cups. Find him and shut him up
+Un uovo, e una gallina offesa	An egg, and an offended hen
+Un'altra mano	Another hand
+Un'altra volta, forse	Some other time, maybe
+Un'altra!	Another!
+Un'altra?	Another one?
+Un'intervista	An interview
+Un'officina con quaranta clienti e nessuna macchina. Curioso. Quando il sospetto sale io busso: potrà pagare, chiudere qualche giorno o provare a nascondere tutto. Ci pensi prima.	A garage with forty customers and not one car. Curious. When your heat rises, I knock: you can pay, close for a few days or try to hide everything. Think about it beforehand.
+Una buona parola	A kind word
+Una busta anonima	An anonymous envelope
+Una cartella è così	A card looks like this
+Una cena	A dinner
+Una domanda personale	A personal question
+Una giornalista fa domande sul Corso. Se parla con lei, scriverà. Se non parla, scriverà lo stesso.	A journalist is asking about the Corso. If you talk to her, she'll write. If you don't, she'll write anyway.
+Una grotta, tre bicchieri e nessuno che ci creda.	A cave, three cups and nobody who believes in it.
+Una lavanderia con le slot nel retro. Originale. Ne ho viste aprire dodici. Ne ho viste chiudere dodici.	A laundry with slots in the back. Original. I've seen twelve of those open. I've seen twelve close.
+Una lavanderia. Che tenerezza. Pulita, mi raccomando.	A laundry. How sweet. Keep it clean, won't you.
+Una macchina è piena	One machine is full
+Una mela dal banco  ·  $4	An apple from the stall  ·  $4
+Una notte asciutta	A dry night
+Una nuvola rosa. Il sospetto cala un po'	A pink cloud. Heat drops a little
+Una partita privata	A private game
+Una piccola anticipazione di cassa, a titolo personale. Glielo metto per iscritto.	A small cash advance, in a personal capacity. I'll put it in writing.
+Una sedia per lo zio	A chair for your uncle
+Una serata così la incornicio	I'm framing this evening
+Una serata piena al giorno: domani si rifà	One full house a day: again tomorrow
+Una slot si è inceppata. Avvicinati e premi E tre volte	A slot is jammed. Walk up and press E three times
+Una stella in ogni locale	A star in every venue
+Una torta?! A me?!	A pie?! In MY face?!
+Una volta qui era tutta campagna	This was all fields once
+Under	Under
+Università	The University
+Uno	One
+Uno che ti aspetta	Someone's waiting for you
+Uno di noi	One of us
+Uno ha sete. Vai al carrello, guarda i bicchieri e premi E	Someone's thirsty. Go to the cart, look at the glasses and press E
+Uno in piena	One full in the face
+Uno scivolone	One slip
+Uomo del Barone	The Baron's man
+Usa, mangia o bevi	Use, eat or drink
+Usciti {0} su 90	{0} of 90 drawn
+Utilitaria	Runabout
+Va bene, ci arrangiamo.	All right, we'll manage.
+Va bene, va bene! Tenga la borsa!	All right, all right! Take the bag!
+Va bene, va bene! Tieni. Non ci parliamo più.	All right, all right! Take it. We're not speaking any more.
+Va bene, va bene… hai vinto tu	All right, all right… you win
+Va bene, vado!	All right, I'm going!
+Vabbè, chiederò a un piccione	Never mind, I'll ask a pigeon
+Vai a riscuotere	Go and collect
+Vai dal primo che passa e proponiti. Io resto qui e faccio finta di non conoscerti.	Go to the first passer-by and make your pitch. I'll stay here and pretend I don't know you.
+Vale {0}, ne paga il {1}%	Worth {0}, they pay {1}%
+Vapore	Steam
+Veloce	Fast
+Velocità	Speed
+Vendi la refurtiva	Sell the loot
+Vendita	Sale
+Venerdì	Friday
+Vengono a fotografarlo da Riva d'Oro. Il pesce, dicono, sta vincendo.	They come from Riva d'Oro to photograph it. The fish, they say, is winning.
+Vera	Vera
+Vernice	Paint
+Versa	Deposit
+Versamento	Deposit
+Vestiti	Clothes
+Vestiti puliti, faccia pulita	Clean clothes, clean face
+Vestito	Dress
+Vetrina dei gioielli	Jewel case
+Vetro sottile	Thin glass
+Vetro spesso, allarme nuovo. Non è per voi. Non ancora.	Thick glass, new alarm. Not for you. Not yet.
+Vi hanno notati	They've noticed you
+Vi hanno presi tutti. Refurtiva sequestrata e multa	They got you all. Loot seized, plus a fine
+Vi hanno rivisto in giro: i clienti tornano	They've seen you around again: customers are coming back
+Vi tengo il tavolo	I'll keep the table for you
+Vi tengo il tavolo.	I'll keep the table for you.
+Via alla pallina	Spin the ball
+Vicino	Neighbour
+Vicino a te	Near you
+Vince chi si avvicina di più a 9	Closest to 9 wins
+Vince il banco	Banker wins
+Vince il punto	Player wins
+Vince il {0}	{0} wins
+Vince lei, {0}	You win, {0}
+Vince {0}	{0} wins
+Vinci 10 mani di fila	Win 10 hands in a row
+Vinci 150 mani	Win 150 hands
+Vinci 25 mani	Win 25 hands
+Vinci 25 puntate al Royal	Win 25 bets at the Royal
+Vinci 3 mani di fila	Win 3 hands in a row
+Vinci 4 mani in totale	Win 4 hands in total
+Vinci 5 mani di fila	Win 5 hands in a row
+Vinci una puntata al Royal	Win a bet at the Royal
+Vincita	Winnings
+Viola reale	Royal purple
+Viso	Face
+Visto? Basta guardare	See that? You just have to look
+Visto? Naturale!	See that? A natural!
+Vita	Health
+Vita e pugni	Health and fists
+Vittoria pulita: +$6	Clean win: +$6
+Viva il Barone	Long live the Baron
+Voce: sempre aperta	Voice: always open
+Voce: spenta	Voice: off
+Voce: tasto B	Voice: B key
+Voce{0}	Voice{0}
+Vogliono la rivincita.	They want a rematch.
+Volante	Patrol car
+Volume generale	Master volume
+Vorremmo un tavolo tranquillo. Beviamo tisane e puntiamo forte.	We'd like a quiet table. We drink herbal tea and bet big.
+Vostro	Yours
+Vuoi comprare? Con quali soldi, i tuoi?	You want to buy? With what money, yours?
+Vuoi entrare nel suo gruppo? Se apri la tua copia da solo, le due partite diventano diverse: poi vale quella in cui rientrate insieme.	Do you want to join their group? If you open your copy alone, the two games drift apart: then the one you rejoin together counts.
+Vuole le mani: sinistro per colpire, destro per la guardia, Ctrl per schivare	He wants a fight: left click to punch, right click to guard, Ctrl to duck
+Vuole un tavolo	Wants a table
+Vuoto a rendere	Empties returned
+Wanda	Wanda
+Wanda ha pianto. È stato bellissimo.	Wanda cried. It was beautiful.
+Zaino	Backpack
+Zia	Aunt
+Zia Rosa	Aunt Rosa
+Zia Rosa ne sarà felice	Aunt Rosa will be happy
+Zia Rosa non dice una parola: gli mette davanti un piatto. Lui rimescola i tre bicchieri, piano. La pallina, come sempre, è dove non guardavi.	Aunt Rosa doesn't say a word: she puts a plate in front of him. He shuffles the three cups, slowly. The ball, as always, is where you weren't looking.
+Zia Rosa non si commuove mai. Quasi mai.	Aunt Rosa never gets emotional. Almost never.
+Zio Ottavio	Uncle Ottavio
+Zio Ottavio si è giocato mezza città al Royal, poi è sparito. Il debito col Barone è rimasto a noi.	Uncle Ottavio gambled away half the city at the Royal, then he vanished. The debt to the Baron is ours now.
+Zio, un altro cono  ·  $2	Uncle, another ice cream  ·  $2
+Zio?	Uncle?
+Zucchero a velo ovunque, pensieri zero	Icing sugar everywhere, zero worries
+Zucchero filato	Candy floss
+a metà	halved
+abbassano la voce	they lower their voices
+al Caffè Luna	at Caffè Luna
+al minimarket	at the minimarket
+al porto, vicino all'officina	at the harbour, near the garage
+all'ora	per hour
+apre il locale davanti	opens the shop out front
+brave persone, dicono	good people, they say
+bro mi presti qualcosa? tipo fino a domani. giuro sui bicipiti	bro can you lend me something? like until tomorrow. i swear on my biceps
+bro non si fa così	bro that's not cool
+bro portiamo la squadra a giocare. tienici il tavolo. tipo quello grosso	bro we're bringing the team to play. save us the table. like the big one
+bro sono kevin della palestra. siamo carichi e abbiamo i soldi della paghetta. vieni coi bicchieri	bro it's kevin from the gym. we're pumped and we've got our allowance. come with the cups
+bro è un periodo	bro it's a rough patch
+bro. BRO. rifacciamolo	bro. BRO. let's do it again
+butta fuori i molesti	throws out troublemakers
+cinque sulla riga: cinquina	five on the row: five in a row
+cliente adesso	customer now
+clienti adesso	customers now
+come su strada	same as on the road
+da Auto Sprint	at Auto Sprint
+da Eleganza	at Eleganza
+da riparare	needs repair
+da ritirare	to collect
+da solo	solo
+dal barbiere, a Riva	at the barber's, in Riva
+davanti all'osteria	outside the Osteria
+davanti alla lavanderia	outside the laundry
+di {0}  ·  {1} su 4	by {0}  ·  {1} of 4
+dove tutto comincia	where it all begins
+es. K7QFM	e.g. K7QFM
+fino al giorno {0}	until day {0}
+fino alle {0}	until {0}
+fuori dal Luna Rossa	outside the Luna Rossa
+fuori dalla palestra	outside the gym
+hanno vinto ${0}	they won ${0}
+i tuoi soldi	your money
+il Casinò Royal	the Casinò Royal
+il Luna Rossa	the Luna Rossa
+il Palace	the Palace
+il bicchiere	the glass
+il minimarket	the minimarket
+il retro lavora	the back room is working
+il retro è fermo	the back room is stopped
+il sospetto cala prima	heat drops sooner
+in farmacia, nel vicolo	at the pharmacy, in the alley
+in linea	online
+in pizzeria, a Riva	at the pizzeria, in Riva
+in tasca tua	in your pocket
+l'officina del porto	the harbour garage
+la grotta	the cave
+la lavanderia	the laundry
+la palestra	the gym
+la pizzeria	the pizzeria
+le fiches	the chips
+mani vinte	hands won
+meglio non incrociarvi	better not cross you
+nessun tavolo pronto	no table ready
+nessuna sorpresa	no surprises
+no {0} voti	 {0} votes
+non hanno ancora deciso	haven't decided yet
+paga cibo, vestiti e mezzi	pays for food, clothes and rides
+paga locali, slot e stipendi	pays for venues, slots and wages
+poco fa	just now
+ritira il manager	the manager collects
+ruba dalla cassa	steals from the till
+sente arrivare la polizia	hears the police coming
+serie persa	streak lost
+si prega di arrivare ricchi	please arrive rich
+si può fare adesso: carrello nel retro	you can do it now: cart in the back room
+sotto il Palace	below the Palace
+sta giocando	is playing
+sul conto comune	in the shared account
+sul tavolo	on the table
+svuota le macchine da solo	empties the machines alone
+ti deve {0}	owes you {0}
+ti mancano ${0}	you're ${0} short
+tiene un tavolo	runs a table
+una volta	once
+uno di voi	one of you
+vi vogliono bene	they love you
+{0}  ·  ancora {1}	{0}  ·  {1} left
+{0}  ·  carico e scarico	{0}  ·  loading bay
+{0}  ·  chiuso	{0}  ·  closed
+{0}  ·  giorno {1}{2}  ·  {3}	{0}  ·  day {1}{2}  ·  {3}
+{0}  ·  in vendita a {1}	{0}  ·  for sale at {1}
+{0}  ·  mance {1}	{0}  ·  tips {1}
+{0}  ·  refurtiva per {1}  ·  portala ai pegni	{0}  ·  loot worth {1}  ·  take it to the pawn shop
+{0}  ·  sigilli fino al giorno {1}	{0}  ·  sealed until day {1}
+{0}  ·  {1}  ·  ${2} da ritirare	{0}  ·  {1}  ·  ${2} to collect
+{0}  ·  {1} secondi	{0}  ·  {1} seconds
+{0} (tu)	{0} (you)
+{0} Mi presti ${1}? Domani te ne torno ${2}.	{0} Lend me ${1}? I'll give you back ${2} tomorrow.
+{0} Veniamo {1}, {2}. Abbiamo ${3} da giocarci.	{0} We're coming {1}, {2}. We've got ${3} to play with.
+{0} accompagna fuori un ubriaco: {1} tranquilla	{0} walks a drunk outside: all quiet at the {1}
+{0} al tavolo, {1} dalla folla	{0} at the table, {1} from the crowd
+{0} all'ora	{0} an hour
+{0} amici al tavolo	{0} friends at the table
+{0} avversari al tappeto	{0} opponents knocked out
+{0} bersagli centrati	{0} targets hit
+{0} casse a bordo, {1} posti liberi	{0} crates on board, {1} free spots
+{0} ci pensa, poi annuisce	{0} thinks about it, then nods
+{0} clienti serviti	{0} customers served
+{0} curiosi attorno	{0} onlookers around
+{0} da solo, {1} online	{0} solo, {1} online
+{0} di fila	{0} in a row
+{0} e compagnia: {1}	{0} and company: {1}
+{0} e i suoi  ·  si comincia alle {1}	{0} and friends  ·  starting at {1}
+{0} errori annotati in questa partita	{0} errors logged in this game
+{0} giorni fa	{0} days ago
+{0} gli ha risposto: «{1}»	{0} told him: "{1}"
+{0} grida come al mercato: arriva gente	{0} is shouting like a market trader: people are coming
+{0} ha fatto sloggiare l'uomo del Barone	{0} sent the Baron's man packing
+{0} ha finito: salutalo	{0} is done: say goodbye
+{0} ha indovinato: il banco paga {1}	{0} guessed right: the house pays {1}
+{0} ha lasciato la città	{0} left the city
+{0} ha pagato ${1}	{0} paid ${1}
+{0} ha restituito ${1}	{0} paid back ${1}
+{0} ha scelto che banco essere{1}	{0} has chosen what kind of house to be{1}
+{0} ha trovato chiuso	{0} found it closed
+{0} in piena faccia	{0} full in the face
+{0} in tasca tua	{0} in your pocket
+{0} indica il bicchiere {1}	{0} points at cup {1}
+{0} l'ora	{0} an hour
+{0} lattine raccolte	{0} cans collected
+{0} lattine raccolte, {1} caffè, {2} figuracce	{0} cans collected, {1} coffees, {2} embarrassments
+{0} li distrae: adesso!	{0} is distracting them: now!
+{0} macchine sono piene	{0} machines are full
+{0} mani coi bicchieri	{0} hands with the cups
+{0} mette sul tavolo {1}	{0} puts {1} on the table
+{0} nella borsa: premi {1}	{0} in your bag: press {1}
+{0} non ha restituito i soldi	{0} didn't pay back the money
+{0} per il nipote!	{0} for the nephew!
+{0} quartieri su 6	{0} districts of 6
+{0} sale al livello {1}	{0} goes up to level {1}
+{0} scivoloni sulle bucce	{0} slips on peels
+{0} se n'è già andato: guarda chi c'è adesso	{0} has already gone: see who's here now
+{0} serviti  ·  serie migliore {1}  ·  {2} di mance sul conto	{0} served  ·  best streak {1}  ·  {2} in tips to the account
+{0} si è unito alla banda	{0} joined the gang
+{0} spuntini in un giorno	{0} snacks in a day
+{0} su 18{1}	{0} of 18{1}
+{0} su {1} a dormire	{0} of {1} asleep
+{0} ti ha lasciato il numero	{0} left you their number
+{0} ti ha scritto	{0} texted you
+{0} ti invita	{0} invites you
+{0} torna al lavoro	{0} is back at work
+{0} urla, sentite fino al Borgo	{0} shouts, heard all the way to Borgo
+{0} {1}{2}, {3}. Siamo in {4}, ${5} a mano.	{0} {1}{2}, {3}. There are {4} of us, ${5} a hand.
+{0} è già in questa partita	{0} is already in this game
+{0} è vostro	{0} is yours
+{0}, giorno {1}	{0}, day {1}
+{0}, giorno {1}{2}	{0}, day {1}{2}
+{0}, grazie	{0}, thanks
+{0}. Carta o sta?	{0}. Hit or stand?
+{0}. Chi è nella tua stessa casa trova la partita da solo, sotto «Entra da un amico».	{0}. Anyone in the same house finds the game on their own, under "Join a friend".
+{0}. Vince il banco	{0}. The house wins
+{0}: risolto  ·  +${1}	{0}: solved  ·  +${1}
+{0}: serve per i colpi. Guarda i dettagli sul telefono	{0}: needed for heists. See the details on your phone
+{0}: sigilli e incasso sequestrato per {1}{2}	{0}: sealed and takings seized for {1}{2}
+{0}: è tuo	{0}: it's yours
+{0}{1}    {2} mani vinte   ·   {3} incassati	{0}{1}    {2} hands won   ·   {3} earned
+{0}{1} al Barone, Tano aspetta fuori dalla grotta{2}	{0}{1} for the Baron, Tano is waiting outside the cave{2}
+{0}{1} smesso di lavorare: paghi gli arretrati dal telefono, app Personale	{0}{1} stopped working: pay the arrears on the phone, Staff app
+{0}{1}{2} al lavoro	{0}{1}{2} at work
+{0}ª dozzina	{0} dozen
+«Bravo. Adesso tocca a lei non dormire.»	"Well done. Now it's your turn to lose sleep."
+«Bucato sporco»: il titolo non aiuta.	"Dirty Laundry": the headline doesn't help.
+«Buon sangue non mente», dice, e raccoglie le fiches.	"Blood will tell," he says, and gathers the chips.
+«Ce ne hai messo di tempo. Prendi: è l'altra copia. Ogni nome, ogni debito, compreso il tuo e il mio. Il Barone vive di questo libro. Quando avrai la città in mano decidi tu se tenerlo, bruciarlo o darmi una sedia. Adesso mangia, che si scioglie.»	"You took your time. Here: it's the other copy. Every name, every debt, yours and mine included. The Baron lives off this book. When the city is in your hands, you decide whether to keep it, burn it or give me a chair. Now eat, it's melting."
+«La lavanderia col cuore»: la fila arriva all'angolo.	"The laundry with a heart": the queue goes round the corner.
+«Le credo», dice. E sembra quasi deluso. Ti fa trovare duecento dollari nel tovagliolo.	"I believe you," she says. And looks almost disappointed. She leaves two hundred dollars in your napkin.
+«Non oggi», dice, e ti raddrizza il colletto. Con due mani. Lentamente.	"Not today," he says, and straightens your collar. With both hands. Slowly.
+«Pistacchio, grazie»	"Pistachio, please"
+«Pistacchio. Ti avevo detto pistacchio.»	"Pistachio. I told you pistachio."
+«Saggio. O pavido. Lo scopriremo.»	"Wise. Or cowardly. We shall see."
+«Salta o spostati». Un consiglio valido anche altrove.	"Jump or move." Good advice elsewhere too.
+«Suo zio mentiva guardando in alto. Lei guarda in basso. Buonanotte.»	"Your uncle looked up when he lied. You look down. Good night."
+«Te l'avevo detto che gocciolava.»	"I told you it was dripping."
+«Ti ho visto!»	"I saw you!"
+È a destra. No, a sinistra!	It's on the right. No, the left!
+È arrivato un pullman di turisti: per qualche ora più gente intorno ai bicchieri	A busload of tourists arrived: for a few hours there'll be more people around the cups
+È arrivato. Il giorno dopo.	It arrived. The day after.
+È da buttare: va a passo d'uomo. L'Officina di Riva d'Oro la rimette a nuovo	It's a wreck: it crawls. The Garage in Riva d'Oro can make it like new
+È entrato un ubriaco. Spingilo verso la porta: E tre volte	A drunk walked in. Push him to the door: E three times
+È facoltativa: se non ti va, il locale lavora come sempre.	It's optional: if you'd rather not, the venue runs as usual.
+È finita la mozzarella e il fornitore vuole contanti.	We're out of mozzarella and the supplier wants cash.
+È già tutto tuo	You already own everything
+È il mio compleanno?	Is it my birthday?
+È l'ultima, giuro.	It's the last one, I swear.
+È mezzanotte: per passare al giorno {0} andate tutti a letto	It's midnight: to get to day {0} everyone has to go to bed
+È presto per dormire	It's too early to sleep
+È presto per dormire.	It's too early to sleep.
+È saltata la corrente in tutto il Corso. La gente è al buio con le fiches in mano.	The power is out all along the Corso. People are in the dark with chips in their hands.
+È sempre quello in mezzo	It's always the middle one
+È senza fiches	Is out of chips
+È sparito con l'incasso del tavolo. Elegante fino alla fine.	He vanished with the table's takings. Elegant to the end.
+È sparito una notte. Ha lasciato tre bicchieri, una pallina e un debito.	He vanished one night. He left three cups, a ball and a debt.
+È tornato senza soldi, senza scarpe e con un nuovo sistema.	He came back with no money, no shoes and a new system.
+È un po' che non vi si vede: i clienti calano. Basta una mano, una consegna, una cassa da svuotare	You haven't been seen in a while: customers are dropping. One hand, one delivery or one till to empty will do
+È un sacco di mani di bicchieri. Una alla volta sono poche, te lo giuro.	It's a whole lot of cup games. One at a time they're not many, I swear.
+È un sacco di soldi.	That's a lot of money.
+È vostra	It's yours
+… Ah. Sai aspettare. Questo non l'hai preso da me.	… Ah. You know how to wait. You didn't get that from me.
+… Allo zio. Dovunque stia facendo finta di niente.	… To your uncle. Wherever he's pretending nothing happened.
+… Copriti, che la sera scende l'umido.	… Wrap up warm, it gets damp at night.
+… Hai mangiato?	… Have you eaten?
+…Ottimo occhio. La mano è sua.	…Good eye. The hand is yours.
+−25% al suo tavolo	−25% at their table
+Farmacia	Pharmacy
+{0} di {1}	{0} of {1}
+Robivecchi	Junk Shop
+Il vicolo	The alley
+minimo	minimal
+medio	medium
+enorme	huge
+partita	game
+serie	streak
+sospetto	heat
+tuo	yours
+{0} apre le porte. Siete il banco, sul serio.	{0} opens its doors. You're the house now, for real.
+Uno scivolone sulle bucce	One slip on a peel
+Prova	Try it
+Lancia una moneta	Toss a coin
+Svuota la cassetta	Empty the cash box
+Ingombro	Size
+Insegna	Sign
+Fiches	Chips
+Croupier	Croupier
+sballa	bust
+rottame	wreck
+ammaccata	dented
+ieri	yesterday
+Lingua	Language
+{0}: è vostro, retro compreso. {1}	{0}: it's yours, back room included. {1}
+{0} riapre	{0} is open again
+ giorni	 days
+ giorno	 day
+(tu)	(you)
+cliente	customer
+clienti	customers
+uno	one
+due	two
+tre	three
+di fila	in a row
+Vinci 3 mani	Win 3 hands
+ mani	 hands
+ mano	 hand

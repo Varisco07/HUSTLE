@@ -89,7 +89,7 @@ public sealed class Phone {
   foreach(var (id,o,last) in rows.Skip(page*per).Take(per)){string who=id==Sim.BaronRoom?Tale.Baron:People.Who(id).Name;if(Row(who,o!=null?State(o):last?.Text??"",last!=null?Sim.Hourly(last.At):"",Fresh(sim,id),y1=>Coin(In+12,y1,48,id),o!=null&&(o.State==0||o.State==4)))room=id;}
   if(rows.Count==0)Ui.Block(In,ay+8,"Qui arriveranno gli inviti. Chi si diverte coi tre bicchieri ti lascia il numero, e poi ti cerca lui.",15,Ui.Soft,W-2*In);if(pages>1)Pages(pages);
  }
- static string Cut(string s,int n)=>s.Length>n?s.Substring(0,n-1).TrimEnd()+"…":s;
+ static string Cut(string s0,int n)=>Snip(Lingua.T(s0),n);static string Snip(string s,int n)=>s.Length>n?s.Substring(0,n-1).TrimEnd()+"…":s;
  void Conversation(Sim sim,Func<string,bool> send){
   bool boss=room==Sim.BaronRoom;var b=boss?null:People.Who(room);if(!boss&&b==null){room="";return;}read[room]=sim.Chats.Where(c=>c.Room==room).Select(c=>c.At).DefaultIfEmpty(0).Max();
   Coin(In,106,46,room);Ui.Text(In+60,102,boss?Tale.Baron:b.Name,20,Ui.Ivory,true);if(boss)Ui.Text(In+60,130,"Mosse sventate: "+sim.Defied,14,Ui.Soft);else{int t=sim.Trust(room);Ui.Text(In+60,130,t>70?"Si fida di te":t>35?"Ti conosce":"Ti sta studiando",14,Ui.Soft);Ui.Bar(W-In-110,141,110,5,t/100f,Ui.Mint);}

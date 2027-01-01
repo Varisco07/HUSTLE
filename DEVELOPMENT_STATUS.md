@@ -1,3 +1,12 @@
+# HUSTLE 0.40 | Parla inglese
+- Lingue | Al primo avvio si sceglie la lingua; si cambia anche da Pausa, Impostazioni. Italiano e inglese completi: 2916 scritte tradotte a mano e 498 battute parlate per lingua.
+- Lingue | Il gioco resta scritto in italiano e si traduce un attimo prima di disegnare (Lingua.cs): in compagnia ognuno legge e sente la sua lingua nella stessa partita. Provato con chi ospita in italiano e l'ospite in inglese.
+- Lingue | Anche lo slogan del logo e le migliaia dei soldi seguono la lingua. Le insegne dei negozi restano italiane: e' una citta' italiana.
+- Voci | Il discorso del Barone ora ha la voce.
+- Strumenti | Tools/Lingue: testi.py raccoglie le scritte, controlla.py segnala quelle senza traduzione, voci.py prepara le battute, logo.py lo slogan.
+- In attesa | Fiches del nostro casino': idea annotata in PROSSIMA_VERSIONE.md, da non iniziare finche' non viene riproposta.
+- **Da provare in Unity:** scelta della lingua, scritte inglesi lunghe nelle finestre strette, voci inglesi a orecchio.
+
 # HUSTLE 0.39 | Insieme, con una voce
 - Multiplayer | Il Barone e' di tutti: la limousine e lui si vedono in ogni partita, la sua posizione va sulla mappa, chi e' vicino vede la stessa scena e chiunque puo' rispondere. Si avvicina a uno qualsiasi della banda, non solo a chi ospita.
 - Multiplayer | Apertura, debito saldato e finale li vedono tutti. Il finale si vota: maggioranza, a pari voti la scelta fatta per prima. Il comando degli ospiti prima era rifiutato dal filtro.

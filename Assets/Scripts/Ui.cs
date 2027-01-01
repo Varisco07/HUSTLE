@@ -70,18 +70,20 @@ public static class Ui {
   Tinted(new Rect(x-.5f,y-.5f,d+1,h+1),lids[step],lid);if(open>.03f){float e=h*cut,half=Mathf.Sqrt(Mathf.Max(0,e*(h-e)))+(d-h)/2;Panel(x+d/2-half,y+e+h*.01f,half*2,2.6f,Night,1.3f);}
  }
  public static void Text(float x,float y,string value,int size,Color color,bool strong=false,TextAnchor anchor=TextAnchor.MiddleLeft,float width=420,bool shade=true){
-  bool poster=strong&&size>=24&&Loud;if(poster)value=value.ToUpperInvariant();float drop=poster?Mathf.Max(2,size*.06f):1.5f;type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=anchor;var rect=new Rect(x+(poster?drop*.7f:0),y+drop,width,size+10);
+  value=Lingua.T(value);bool poster=strong&&size>=24&&Loud;if(poster)value=value.ToUpperInvariant();float drop=poster?Mathf.Max(2,size*.06f):1.5f;type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=anchor;var rect=new Rect(x+(poster?drop*.7f:0),y+drop,width,size+10);
   if(shade){type.normal.textColor=new Color(.07f,.035f,.045f,(poster?.95f:.82f)*color.a);GUI.Label(rect,value,type);}
   // in spazio lineare il colore del testo viene decodificato due volte: gamma lo riporta al valore scelto
   rect.x=x;rect.y=y;type.normal.textColor=color.gamma;GUI.Label(rect,value,type);
  }
  /// <summary>Paragrafo a capo automatico. Restituisce l'altezza occupata.</summary>
  public static float Block(float x,float y,string value,int size,Color color,float width,bool strong=false,bool center=false){
-  type.wordWrap=true;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=center?TextAnchor.UpperCenter:TextAnchor.UpperLeft;type.normal.textColor=color.gamma;
+  value=Lingua.T(value);type.wordWrap=true;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=center?TextAnchor.UpperCenter:TextAnchor.UpperLeft;type.normal.textColor=color.gamma;
   float h=type.CalcHeight(new GUIContent(value),width);GUI.Label(new Rect(x,y,width,h+4),value,type);type.wordWrap=false;return h;
  }
- public static float Measure(string value,int size,bool strong=false){if(strong&&size>=24&&Loud)value=value.ToUpperInvariant();type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);return type.CalcSize(new GUIContent(value)).x;}
- public static void Over(float x,float y,string label,Color? c=null)=>Text(x,y,label.ToUpperInvariant(),12,c??Soft,true,TextAnchor.MiddleLeft,400,false);
+ /// <summary>Testo già tradotto che si scrive una lettera alla volta.</summary>
+ public static void Typed(float x,float y,string ready,int size,Color color,float width){type.wordWrap=true;type.fontSize=Fit(size,false);type.font=Pick(size,false);type.alignment=TextAnchor.UpperLeft;type.normal.textColor=color.gamma;float h=type.CalcHeight(new GUIContent(ready),width);GUI.Label(new Rect(x,y,width,h+4),ready,type);type.wordWrap=false;}
+ public static float Measure(string value,int size,bool strong=false){value=Lingua.T(value);if(strong&&size>=24&&Loud)value=value.ToUpperInvariant();type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);return type.CalcSize(new GUIContent(value)).x;}
+ public static void Over(float x,float y,string label,Color? c=null)=>Text(x,y,Lingua.T(label).ToUpperInvariant(),12,c??Soft,true,TextAnchor.MiddleLeft,400,false);
  /// <summary>Titolo con contorno d'inchiostro: si legge sopra qualunque cosa.</summary>
  public static void Stamp(float x,float y,string value,int size,Color color,TextAnchor anchor=TextAnchor.MiddleLeft,float width=420){
   if(!Loud){Text(x,y,value,size,color,true,anchor,width);return;}
@@ -184,6 +186,6 @@ public static class Ui {
   }
   GUI.matrix=old*Matrix4x4.TRS(pivot,Quaternion.Euler(0,0,ball),Vector3.one);Panel(-6,-size*.32f,12,12,Color.white,6);GUI.matrix=old;
  }
- public static string Money(int v)=>"$"+v.ToString("N0",System.Globalization.CultureInfo.InvariantCulture).Replace(',','.');
+ public static string Money(int v)=>"$"+Lingua.Thousands(v);
 }
 }
