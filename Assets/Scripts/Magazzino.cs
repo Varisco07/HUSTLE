@@ -97,7 +97,8 @@ public partial class Town {
   // vicino a un muro gli dà le spalle; in mezzo alla sala guarda chi la posa
   float l=at.x+Lab.Side,r=Lab.Side-at.x,b=Lab.Back-at.z,f=at.z-Lab.Front,least=Mathf.Min(Mathf.Min(l,r),Mathf.Min(b,f));int turn=least>1.1f?Mathf.RoundToInt(Mathf.Atan2(flat.x,flat.z)*Mathf.Rad2Deg/90)*90:least==b?0:least==r?90:least==l?270:180;
   var bay=new Bay(0,0,turn+spin);var h=bay.Half(kind);bay.X=Mathf.Clamp(Mathf.Round(at.x*10)/10,-Lab.Side+h.x+.02f,Lab.Side-h.x-.02f);bay.Z=Mathf.Clamp(Mathf.Round(at.z*10)/10,Lab.Front+h.z+.02f,Lab.Back-h.z-.02f);
-  int cx=Mathf.RoundToInt(bay.X*100),cz=Mathf.RoundToInt(bay.Z*100);placeAt=new Bay(cx/100f,cz/100f,bay.Turn);placeOk=sim.Works.Fits(kind,placeAt)&&!(Mathf.Abs(me.x-placeAt.X)<h.x+.36f&&Mathf.Abs(me.z-placeAt.Z)<h.z+.36f);
+  /* mai addosso a qualcuno: né a chi posa né agli amici */bool On(Vector3 who){var q=Local1(who);return q.y>-1&&q.y<3&&Mathf.Abs(q.x-placeAt.X)<h.x+.36f&&Mathf.Abs(q.z-placeAt.Z)<h.z+.36f;}
+  int cx=Mathf.RoundToInt(bay.X*100),cz=Mathf.RoundToInt(bay.Z*100);placeAt=new Bay(cx/100f,cz/100f,bay.Turn);placeOk=sim.Works.Fits(kind,placeAt)&&!On(Here)&&!coop.Anyone(On);
   shape1.localPosition=Vector3.Lerp(shape1.localPosition,Spot1(placeAt),placeAge<.1f?1:1-Mathf.Exp(-22*dt));shape1.localRotation=Quaternion.Slerp(shape1.localRotation,Quaternion.Euler(0,placeAt.Turn,0),placeAge<.1f?1:1-Mathf.Exp(-18*dt));
   if(placeRed==placeOk){placeRed=!placeOk;var red=city.Mat("NeonRed");foreach(var (q,own) in shell1)q.sharedMaterials=placeRed?own.Select(_=>red).ToArray():own;pad.GetComponent<Renderer>().sharedMaterial=city.Mat(placeRed?"NeonRed":"NeonGreen");}
   if(input.use||input.press){if(!placeOk){Tell("Qui non ci sta: spostala un po'");Sound.Play("delusione",.3f);return true;}

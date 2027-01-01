@@ -3308,3 +3308,4 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella barra in basso: portala al magazzino e posala dove vuoi	Está en la barra de abajo: llévala al almacén y colócala donde quieras
 È nella vostra borsa	Está en vuestra bolsa
 È vostro. Il portone si apre da solo quando arrivate	Es vuestro. El portón se abre solo cuando llegáis
+Altri oggetti	Más objetos

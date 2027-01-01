@@ -190,7 +190,7 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   foreach(var p in city.plan.places)if(p.id==goal){var at=new Vector3(p.x,0,p.z);if(target!=null&&(at-player.transform.position).magnitude<7)target=null;pins.Add(new Chart.Pin{at=at,icon=target!=null?"":null,color=Ui.Gold,label=target!=null?"Destinazione":"Missione",big=true});}
  }
  void Belt(int i){
-  var own=sim.Belt;if(i<0||i>=own.Count)return;string id=own[i];belt=i;beltAge=0;if(Sim.Toss.ContainsKey(id)){Arm(id);return;}Stow();if(Sim.Food.Contains(id)){Eat(id);return;}
+  var own=sim.Belt;if(i<0||i>=own.Count)return;string id=own[i];if(id==Sim.More){sim.BeltPage++;belt=-1;beltAge=0;Stow();Sound.Play("tocco",.5f);return;}belt=i;beltAge=0;if(Sim.Toss.ContainsKey(id)){Arm(id);return;}Stow();if(Sim.Food.Contains(id)){Eat(id);return;}
   switch(id){
    case "cups":Present(id);Tell("Avvicinati a un passante e proponi una mano: il cartone fa da banco");break;case "kit":Medikit();break;
    case "loot":Present(id);target="pawn";Tell("Il banco dei pegni è segnato sulla mappa");break;case "skate":Board();break;case "stampante":case "coloratrice":case "scaffale":Unwrap(id);break;case "bobina":Tell("Va nella stampante: avvicinati e premi E");break;case "key":if(sim.HasPhone){phone.Toggle();phone.App=3;player.busy=true;}break;case "fiches":Present(id);Tell("Nella valigetta: "+sim.Carried+" fiches. Vai da un croupier e premi E");break;case "scarti":Present(id);Tell("Si buttano nel cassone verde, sul molo");break;default:Present(id);Tell(Screens.ItemName(id)+": serve per i colpi. Guarda i dettagli sul telefono");break;

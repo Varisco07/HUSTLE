@@ -1,3 +1,23 @@
+# HUSTLE 0.48 | Quattro correzioni
+- Croupier | Chi cambia tavolo ci va a piedi: prima spariva e rientrava dalla strada quando se ne assumeva uno piu' bravo.
+- Magazzino | Una macchina non si posa piu' addosso a un amico, solo dove non c'e' nessuno.
+- Barra | Con piu' di nove oggetti l'ultimo posto gira pagina: refurtiva e chiavi non restano piu' fuori.
+- Documenti | README e note di versione allineati, con le voci 0.46 e 0.47 che mancavano.
+- Prove fuori da Unity | 117 test, magazzino, croupier, partita da soli e in due: 0 errori. SpazioTest e TettiTest girano solo in Unity.
+- **Da provare in Unity:** assumere un croupier piu' bravo mentre si guarda il tavolo, posare una macchina in due.
+
+# HUSTLE 0.47 | Victor von Goon
+- Principale | Nuovo nome e nuovo aspetto: cappuccio, maschera, corona, corazza e mantello, pezzi fuori dal guardaroba.
+- Porta blu | L'anta si spalanca e la guardia viene avanti dal buio.
+- Uccelli | Piccioni e gabbiani non attraversano piu' muri, tetti e ponti (Tetti.cs).
+- Citta' | Gradini alle porte sul vicolo, ponte ritoccato, cannocchiale spostato.
+
+# HUSTLE 0.46 | Magazzino da arredare
+- Magazzino | Ci si entra dal portone; stampanti, macchina del colore e scaffali si posano dove si vuole e si spostano con F.
+- Operai | Ulisse e Zeno si vedono lavorare; senza paga incrociano le braccia.
+- Sale | Un locale chiuso si riapre con E dalla porta del retro.
+- Citta' | Galleria e spalla del monte rifatte, ringhiere del lungomare chiuse.
+
 # HUSTLE 0.45 | Il magazzino sul molo
 - Principale | Vende e basta. Nella stanza ci sono quattro uomini di guardia e le sue macchine accese, che non si toccano.
 - Magazzino | Le macchine comprate si montano solo nel vecchio magazzino in fondo al molo ($5.000, una volta). La polizia non ci entra. Chi aveva gia' macchine o scorte lo trova suo, gratis.

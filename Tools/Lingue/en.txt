@@ -3308,3 +3308,4 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella barra in basso: portala al magazzino e posala dove vuoi	It's in the bar below: take it to the warehouse and place it where you like
 È nella vostra borsa	It's in your bag
 È vostro. Il portone si apre da solo quando arrivate	It's yours. The gate opens by itself when you arrive
+Altri oggetti	More items
