@@ -9,7 +9,8 @@ namespace Hustle {
 public sealed class Flow {
  public sealed class Unit {
   public string Model;public float Length=4.3f,Width=1.8f,S,Speed,Cruise=8,Wait,Panic;public Vector3[] Path;public List<Stop> Stops;
-  public Vector3 Position,Forward=Vector3.forward;public int Cross=-1,Phase=-1;public bool Honk;public float HonkIn=2;
+  public Vector3 Position,Forward=Vector3.forward;public int Cross=-1,Phase=-1;/// <summary>Dove deve accostare, se deve.</summary>
+  public float Halt=-1;public bool Honk;public float HonkIn=2;
  }
  public struct Stop {public float S;public int Cross,Phase;}
  public struct Body {public Vector3 Position,Velocity;}
@@ -51,6 +52,8 @@ public sealed class Flow {
   Units.Add(u);return u;
  }
  public static Vector3 At(Vector3[] p,float s){s%=p.Length;if(s<0)s+=p.Length;int i=(int)s;Vector3 a=p[i%p.Length];return a+(p[(i+1)%p.Length]-a)*(s-i);}
+ /// <summary>Strada da fare per arrivare a un punto dell'anello: negativa se è già passato.</summary>
+ public static float Gap(float from,float to,int length){float d=(to-from)%length;if(d<-length*.5f)d+=length;if(d>length*.5f)d-=length;return d;}
  void Place(Unit u){float h=u.Length*.3f;Vector3 a=At(u.Path,u.S+h),b=At(u.Path,u.S-h),d=a-b;u.Position=(a+b)*.5f;if(d.sqrMagnitude>.01f)u.Forward=d*(1/d.magnitude);}
  static bool Inside(Unit u,Vector3 p,float grow){
   var d=p-u.Position;float f=d.x*u.Forward.x+d.z*u.Forward.z,r=d.x*u.Forward.z-d.z*u.Forward.x;return Mathf.Abs(f)<u.Length*.5f+grow&&Mathf.Abs(r)<u.Width*.5f+grow;
@@ -93,6 +96,7 @@ public sealed class Flow {
     if(go&&d<7)foreach(var o in Units)if(o!=u&&(o.Cross==s.Cross&&o.Phase!=s.Phase||Blocks(u,o,s))){go=false;break;}
     if(!go)room=Mathf.Min(room,d-.3f);
    }
+   if(u.Halt>=0){float d=Gap(u.S,u.Halt,u.Path.Length);if(d>-3&&d<45)room=Mathf.Min(room,d);}
    float aim=room<=0?0:Mathf.Min(u.Cruise,Mathf.Sqrt(2*4.2f*room));
    Vector3 a=At(u.Path,u.S+7)-At(u.Path,u.S+5),b=At(u.Path,u.S+2)-At(u.Path,u.S);
    float bend=(a.x*b.x+a.z*b.z)/Mathf.Max(.01f,a.magnitude*b.magnitude);if(bend<.97f)aim=Mathf.Min(aim,4.6f);

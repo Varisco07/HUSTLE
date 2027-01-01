@@ -14,31 +14,32 @@ public partial class Town {
  List<Line> chat1;Dictionary<string,Puppet> cast2;Action talkEnd;float lineAge,talkGap=1;int talkPick=-1;string talkName;Line told;
  public bool Talking=>chat1!=null;
  void Speak(Dictionary<string,Puppet> who,Action end,params Line[] lines){chat1=new List<Line>(lines);cast2=who;talkEnd=end;lineAge=0;talkPick=-1;told=null;player.busy=true;near=null;hot=null;hotText=null;Open1();}
- void Open1(){lineAge=0;talkPick=-1;var l=chat1[0];if(l.picks!=null)return;told=l;var b=Body1(l.who);Sound.Mumble(l.text,b?b.look.Voice:.82f,b?.62f:.34f);if(b&&cast1.ContainsKey(l.who))Meet1(l.who);}
+ void Open1(){lineAge=0;talkPick=-1;var l=chat1[0];if(l.picks!=null)return;told=l;var b=Body1(l.who);float said=Sound.Speak(l.text,false,1,b?.62f:.45f);letters1=said>.3f?l.text.Length/said*1.06f:46;if(b&&cast1.ContainsKey(l.who))Meet1(l.who);}
  /// <summary>Chi si presenta di persona non ha bisogno del fermo immagine.</summary>
  void Meet1(string who){var id=cast1[who].id;if(sim.Done("met_"+id)==0&&seenNow.Add(id))Send("meet "+id);}
  Puppet Body1(string who)=>cast2!=null&&who!=null&&cast2.TryGetValue(who,out var b)&&b?b:null;
- const float Letters1=46;
+ /// <summary>Le lettere escono al passo della voce.</summary>
+ float letters1=46;
  bool TalkTick(Controls input,float dt){
   if(chat1==null)return false;if(player.Down||sim.Raid!=null&&hallNow!=null){Hush1();return false;}lineAge+=Time.unscaledDeltaTime;var l=chat1[0];
-  if(cast2!=null)foreach(var q in cast2){var b=q.Value;if(!b)continue;b.speed=0;b.pose=told!=null&&told.who==q.Key&&l.picks==null&&lineAge<told.text.Length/Letters1+.6f?told.pose:Motion.Pose.Stand;Turn1(b,player.transform.position-b.transform.position,dt);}
+  if(cast2!=null)foreach(var q in cast2){var b=q.Value;if(!b)continue;b.speed=0;b.pose=told!=null&&told.who==q.Key&&l.picks==null&&lineAge<told.text.Length/letters1+.6f?told.pose:Motion.Pose.Stand;Turn1(b,player.transform.position-b.transform.position,dt);}
   var look1=Body1(told?.who);if(look1){var d=look1.transform.position-player.transform.position;d.y=0;if(d.sqrMagnitude>.05f)player.transform.rotation=Quaternion.Slerp(player.transform.rotation,Quaternion.LookRotation(d),1-Mathf.Exp(-5*dt));
    // in prima persona l'inquadratura si stringe piano sul volto di chi parla
    if(!Third){var eye=player.eye.transform;var face=look1.transform.position+Vector3.up*1.38f-eye.position;float tilt=-Mathf.Atan2(face.y,new Vector2(face.x,face.z).magnitude)*Mathf.Rad2Deg;eye.localRotation=Quaternion.Slerp(eye.localRotation,Quaternion.Euler(Mathf.Clamp(tilt,-25,25),0,0),1-Mathf.Exp(-4*dt));player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,Mathf.Min(player.eye.fieldOfView,44),1-Mathf.Exp(-1.6f*dt));}}
   if(input.escape){Hush1();return true;}
   if(l.picks!=null){int k=input.slot>0?input.slot-1:talkPick;if(k>=0&&k<l.picks.Length){Sound.Play("tocco",.6f);chat1.RemoveAt(0);chat1.InsertRange(0,l.picks[k].then);Next1();}return true;}
-  if(input.use||input.jump||input.press&&lineAge>.15f){if(lineAge*Letters1<l.text.Length){lineAge=l.text.Length/Letters1;return true;}chat1.RemoveAt(0);Next1();}
+  if(input.use||input.jump||input.press&&lineAge>.15f){if(lineAge*letters1<l.text.Length){lineAge=l.text.Length/letters1;return true;}Sound.Quiet();chat1.RemoveAt(0);Next1();}
   return true;
  }
  void Next1(){if(chat1.Count==0)Hush1();else Open1();}
- void Hush1(){var end=talkEnd;if(cast2!=null)foreach(var b in cast2.Values)if(b)b.pose=Motion.Pose.Stand;chat1=null;cast2=null;talkEnd=null;player.busy=false;talkGap=1.2f;end?.Invoke();}
+ void Hush1(){Sound.Quiet();var end=talkEnd;if(cast2!=null)foreach(var b in cast2.Values)if(b)b.pose=Motion.Pose.Stand;chat1=null;cast2=null;talkEnd=null;player.busy=false;talkGap=1.2f;end?.Invoke();}
  void TalkHud(){
   Ui.Loud=true;Ui.Sharp=11;float k=Mathf.Clamp01(lineAge*4+(told!=null?1:0));Ui.Panel(0,0,Ui.W,46*k,Color.black,0);Ui.Panel(0,Ui.H-46*k,Ui.W,47,Color.black,0);
   var l=chat1[0];const float w=860;bool ask=l.picks!=null;float h=ask?96+l.picks.Length*54:176,x=(Ui.W-w)/2,y=Ui.H-h-74;Ui.Sheet(x,y,w,h);string who=told?.who??"";
   if(ask){Ui.Text(x+36,y+22,"Cosa rispondi?",20,Ui.Gold,true);for(int i=0;i<l.picks.Length;i++){Ui.Cap(x+36,y+70+i*54,(i+1).ToString());if(Ui.Button(x+80,y+62+i*54,w-116,44,l.picks[i].say,true,Ui.Gold,17))talkPick=i;}}
   else{
    if(Body1(who)||cast1.ContainsKey(who))Screens.Avatar(x+32,y+30,112,who);else{Ui.Panel(x+29,y+27,118,118,Ui.Night,59);Ui.Panel(x+32,y+30,112,112,new Color32(74,62,70,255),56);Ui.Text(x+32,y+52,"?",60,Ui.Ivory,true,TextAnchor.MiddleCenter,112);}
-   Ui.Text(x+172,y+22,who,26,Ui.Gold,true);int n=Mathf.Min(l.text.Length,(int)(lineAge*Letters1));Ui.Block(x+172,y+64,l.text.Substring(0,n),20,Ui.Ivory,w-212);
+   Ui.Text(x+172,y+22,who,26,Ui.Gold,true);int n=Mathf.Min(l.text.Length,(int)(lineAge*letters1));Ui.Block(x+172,y+64,l.text.Substring(0,n),20,Ui.Ivory,w-212);
    if(n>=l.text.Length){float b=3*Mathf.Sin(Time.unscaledTime*5);Ui.Cap(x+w-62,y+h-46+b,"E",24);}
   }
   Ui.Text(Ui.W-260,Ui.H-37,"Esc  ·  salta",14,Ui.Soft,true,TextAnchor.MiddleRight,230);Ui.Loud=false;Ui.Sharp=Ui.Square;
@@ -61,6 +62,7 @@ public partial class Town {
  void Acts(float dt){
   if(SkipLobby||Capture.Enabled||world==null)return;if(actedIn!=Script){actedIn=Script;acted.Clear();foreach(var s in PlayerPrefs.GetString(Script,"").Split(','))if(s!="")acted.Add(s);}
   if(chat1!=null||introAge>=0||nap>=0||HonoursDue)return;talkGap-=dt;quiet-=dt;bool free=Street0&&!player.paused&&talkGap<0&&reel.Count==0&&!player.Down&&!phone.Open&&!map&&player.Grounded;var me=player.transform.position;
+  if(CatchUp(free))return;
   // Zia Rosa nella grotta: il primo minuto e la mattina dopo la prima notte
   if(RosaHome&&!Ribbon){if((RosaCave-me).sqrMagnitude<45*45)Enter1(ref rosa,Tale.Rosa,"Rosa",RosaCave);if(rosa&&free&&Close(rosa.transform.position,7)){if(sim.Story==0&&!Seen1("rosa")){FirstTalk();return;}if(Slept1){Morning();return;}}}
   else if(rosa&&!Ribbon)Exit1(ref rosa,new Vector3(0,.2f,-30));

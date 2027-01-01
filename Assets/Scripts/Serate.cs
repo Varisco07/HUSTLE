@@ -38,29 +38,42 @@ public partial class Town {
  /// <summary>Il gruppo che ha prenotato e adesso aspetta le carte in questo locale.</summary>
  public Invite Booked=>hallNow!=null&&sim.TableAt==hallNow?sim.Invites.Find(o=>o.Kind=="tavolo"&&o.State==1&&sim.Now>=o.From):null;
  // ---------------------------------------------------------------- il Barone di persona
- sealed class Limo {public Traffic.Car car;public List<Vector3> lane=new List<Vector3>();public float at,wait;public int stage;public Puppet boss;public bool done;public Vector3 door;}
+ sealed class Limo {public Traffic.Car car;public float age,wait,gone;public int stage;public string name="";public Puppet boss;public bool done;public Vector3 door,to;}
  Limo limo;float baronIn=6;static readonly (string says,string soft,string hard)[] scenes={
   ("Così lei è il nipote. Suo zio si metteva in quell'angolo, con quei bicchieri. Bravo, anche. Non abbastanza. Sa quanto mi deve la sua famiglia?","Lo so. Pagherò tutto.","Lo so. Poi verrò a riprendermi il resto."),
   ("Una lavanderia con le slot nel retro. Originale. Ne ho viste aprire dodici. Ne ho viste chiudere dodici.","C'è posto per tutti e due, in città.","La tredicesima porta fortuna."),
   ("Lei comincia a costarmi. Io ai costi do un nome, e i nomi li ricordo. Quando avrà finito di giocare, mi trova al Royal. Al solito tavolo.","Spero che non serva.","Mi tenga il posto.")};
  int Scene=>sim.Done("baron0")==0?sim.Done("won")>=2?0:-1:sim.Done("baron1")==0?sim.Has("laundry")&&sim.Done("fit")>0?1:-1:sim.Done("baron2")==0&&sim.Has("pizzeria")?2:-1;
  void Baron(float dt){
-  if(limo==null){if(coop.Guest||SkipLobby||Capture.Enabled||!Street0||Scene<0||sim.Night&&Scene>0||driving||chance!=Chance.None||reel.Count>0||Sheltered(player.transform.position)||(baronIn-=dt)>0)return;baronIn=20;Arrive1();return;}
-  var l=limo;var t=l.car.root;int stop=l.lane.Count/2;float gap=Mathf.Abs(l.at-stop),speed=Mathf.Lerp(1.4f,11,Mathf.Clamp01(gap/10));bool wait=!l.done&&l.at>=stop-.2f;
-  if(wait){speed=0;l.wait+=dt;
-   if(!l.boss){l.boss=Cast1(Tale.Baron,Look.Role("Barone",new System.Random(5)),l.door);l.boss.transform.rotation=Quaternion.LookRotation(player.transform.position-l.door+Vector3.up*.001f);Meet(Tale.Baron);crowd.Say(l.boss.transform,l.stage==0?"Nipote! Un minuto del suo tempo.":"Ancora lei. Che piacere.");Sound.At("clacson",l.door,player.transform.position,.25f,50);}
-   l.boss.pose=Motion.Pose.Cross;Turn1(l.boss,player.transform.position-l.boss.transform.position,dt);
-   if(sim.Done("baron"+l.stage)>0&&panel!="barone"||l.wait>70&&panel!="barone"){l.done=true;if(sim.Done("baron"+l.stage)==0)baronIn=90;Destroy(l.boss.gameObject);l.boss=null;Sound.At("urto",l.door,player.transform.position,.2f,30);}}
-  l.at+=speed*dt;if(l.at>=l.lane.Count-2){Destroy(t.gameObject);limo=null;return;}
-  int j=Mathf.Clamp((int)l.at,0,l.lane.Count-2);var p=Vector3.Lerp(l.lane[j],l.lane[j+1],l.at-j);p.y=City.Road(p.x,p.z);var way1=l.lane[Mathf.Min(l.lane.Count-1,j+2)]-l.lane[Mathf.Max(0,j-1)];way1.y=0;t.SetPositionAndRotation(p,Quaternion.LookRotation(way1));Traffic.Spin(l.car,speed*dt,0);
+  Milestones();
+  if(limo==null){if(coop.Guest||SkipLobby||Capture.Enabled||Lobbying||Scene<0||sim.Night&&Scene>0||sim.Raid!=null||(baronIn-=dt)>0)return;baronIn=6;
+   // chi ospita o un amico: viene da chi è per strada con le mani libere
+   var who=new List<(Vector3 at,string name)>();if(Street0&&chance==Chance.None&&reel.Count==0&&chat1==null)who.Add((player.transform.position,nick));if(coop.Hosting)who.AddRange(coop.Strollers());who.RemoveAll(q=>Sheltered(q.at));
+   if(who.Count>0){var q=who[dice.Next(who.Count)];Arrive1(q.at,q.name);}return;}
+  var l=limo;var u=l.car.unit;float left=Flow.Gap(u.S,u.Halt,u.Path.Length);l.age+=dt;
+  if(!l.done){
+   if(!l.boss&&l.age>75){l.done=true;u.Halt=-1;baronIn=20;} // imbottigliato: ripassa più tardi
+   else if(!l.boss&&u.Speed<.3f&&left<1.6f){
+    l.boss=Cast1(Tale.Baron,Look.Role("Barone",new System.Random(5)),l.door);l.boss.transform.rotation=Quaternion.LookRotation(l.to-l.door+Vector3.up*.001f);crowd.Say(l.boss.transform,l.stage==0?"Nipote! Un minuto del suo tempo.":"Ancora lei. Che piacere.");Sound.At("clacson",l.door,player.transform.position,.25f,50);BaronHere(l.stage,l.door,l.name);}
+   if(l.boss){l.wait+=dt;l.boss.pose=Motion.Pose.Cross;Turn1(l.boss,player.transform.position-l.boss.transform.position,dt);
+    if(panel!="barone"&&(sim.Done("baron"+l.stage)>0||l.wait>55)){l.done=true;u.Halt=-1;if(sim.Done("baron"+l.stage)==0)baronIn=90;BaronGone();Destroy(l.boss.gameObject);l.boss=null;Sound.At("urto",l.door,player.transform.position,.2f,30);}}
+   return;}
+  // riparte nel traffico come tutti, e sparisce solo quando è lontano da ognuno
+  bool far=(u.Position-player.transform.position).sqrMagnitude>85*85;foreach(var q in coop.Strollers())if((u.Position-q.at).sqrMagnitude<85*85)far=false;if(far||(l.gone+=dt)>90){traffic.Leave(l.car);limo=null;}
  }
- void Arrive1(){
-  var me=player.transform.position;float best=1e9f;Vector3[] loop=null;int k=0;foreach(var l in city.plan.loops){var p=Flow.Even(System.Array.ConvertAll(l.p,q=>q.Pos));for(int i=0;i<p.Length;i++){float d=(p[i]-me).sqrMagnitude;if(d<best){best=d;loop=p;k=i;}}}
-  if(loop==null||best>34*34||best<9)return;var o=new Limo{stage=Scene};for(int i=-46;i<=46;i++)o.lane.Add(loop[((k+i)%loop.Length+loop.Length)%loop.Length]);var dir=o.lane[47]-o.lane[45];dir.y=0;var side=Vector3.Cross(Vector3.up,dir.normalized);if(Vector3.Dot(side,me-o.lane[46])<0)side=-side;
-  for(float r=1.7f;r<4.6f;r+=.3f){o.door=o.lane[46]+side*r;if(City.Walk(o.door.x,o.door.z))break;}o.door.y=City.Near(o.door);o.car=Traffic.Dress(city,"CarLimo",transform,"CarB");limo=o;
+ void Arrive1(Vector3 me,string name){
+  float best=1e9f;Vector3[] loop=null;int k=0;foreach(var l in city.plan.loops){var p=Flow.Even(System.Array.ConvertAll(l.p,q=>q.Pos));for(int i=0;i<p.Length;i++){float d=(p[i]-me).sqrMagnitude;if(d>=best||d<9)continue;best=d;loop=p;k=i;}}
+  if(loop==null||best>40*40)return;int n=loop.Length;
+  // si sposta lungo la via finché non è lontano da semafori e incroci
+  var stops=new List<Flow.Stop>();{var probe=traffic.flow.Add("prova",loop,k,1,4,1.8f);stops=probe.Stops;traffic.flow.Units.Remove(probe);}int pick=-1;
+  for(int o1=0;o1<24&&pick<0;o1++)foreach(int s1 in new[]{1,-1}){int c=((k+o1*s1)%n+n)%n;bool ok=(loop[c]-me).sqrMagnitude<42*42;foreach(var s in stops){float d=Flow.Gap(s.S,c,n);if(d>-9&&d<24)ok=false;}if(ok){pick=c;break;}}
+  if(pick<0)return;k=pick;var car=traffic.Join("CarLimo",null,loop,((k-46)%n+n)%n,9,Look.Role("Bodyguard",new System.Random(3)));var u=car.unit;u.Halt=k;
+  bool seen=(u.Position-player.transform.position).sqrMagnitude<16*16;if(Flow.Gap(u.S,k,n)<16||seen){traffic.Leave(car);return;}
+  var at=Flow.At(loop,k);var dir=Flow.At(loop,k+1)-Flow.At(loop,k-1);dir.y=0;var side=Vector3.Cross(Vector3.up,dir.normalized);if(Vector3.Dot(side,me-at)<0)side=-side;var z=new Limo{stage=Scene,car=car,to=me,name=name};
+  for(float r=1.7f;r<4.6f;r+=.3f){z.door=at+side*r;if(City.Walk(z.door.x,z.door.z))break;}z.door.y=City.Near(z.door);limo=z;
  }
  void Audience1(Vector3 p,Transform eye){
-  if(hot!=null||limo==null||!limo.boss||sim.Done("baron"+limo.stage)>0)return;var d=limo.boss.transform.position-p;d.y=0;if(d.sqrMagnitude>10||Vector3.Dot(eye.forward,d.normalized)<.4f)return;near=null;hotText="Parla col Barone";hot=()=>Show("barone");
+  if(hot!=null||baronStage<0||!Boss||sim.Done("baron"+baronStage)>0)return;var d=Boss.transform.position-p;d.y=0;if(d.sqrMagnitude>10||Vector3.Dot(eye.forward,d.normalized)<.4f)return;near=null;hotText="Parla col Barone";hot=()=>BaronTalk(true);
  }
  // ---------------------------------------------------------------- i suoi uomini in strada
  Puppet thug;Foe brawler;string thugFor="";float thugIn;static readonly string[] shouts={"I bicchieri sono truccati! Tutti!","Io c'ero! La pallina sparisce!","Non giocate! Venite al Royal!"},lures={"Al Royal si beve gratis, signori!","Qui dentro? Solo polvere. Venga di là.","Per il Royal, da questa parte!"};

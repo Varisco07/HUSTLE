@@ -281,7 +281,8 @@ public partial class Street:MonoBehaviour {
   bool end=p==Phase.ReactToResult;
   float beat=end?Mathf.Sin(Mathf.Clamp01(age)*Mathf.PI):0;
   bool won=game.Pick==game.Die;
-  float gaze=glancing>0?1.9f:drag>=0?cups[drag].position.x-Desk.x:p==Phase.ChooseCup?Seat(npc.Choose()).x-Desk.x:0;
+  if(p!=Phase.FollowCups)glancing=0; // finito il giro torna a guardare chi ha davanti
+  float gaze=glancing>0?1.05f:drag>=0?cups[drag].position.x-Desk.x:p==Phase.ChooseCup?Seat(npc.Choose()).x-Desk.x:0;
   Expression(t,beat,gaze,walk,won);
   Vector3 dir=milo.position!=goal?goal-milo.position:cam.transform.position-milo.position;dir.y=0;
   if(dir.sqrMagnitude>.001f)milo.rotation=Quaternion.Slerp(milo.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-9*dt));
