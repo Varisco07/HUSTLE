@@ -904,11 +904,17 @@ def TreeC():
 def pine(name, h, seed):
     M = Mesh(name)
     r = random.Random(seed)
+    # gli alberi grandi mostrano il tronco e ci si passa sotto: i primi rami stanno sopra la testa
+    low = 2.25 if h >= 7 else h * .14
     M.cyl((0, 0, 0), (0, h * .9, 0), .2, 'Bark', .05, 8)
+    if h >= 7:
+        M.lathe((0, -.05, 0), [(.42, 0), (.28, .16), (.21, .5), (.2, .8)], 'Bark', 10)
+        for k in range(4):
+            a = k * 1.9; M.tube([(.17 * m.cos(a), 1.15 + .2 * k, .17 * m.sin(a)), (.5 * m.cos(a), 1.28 + .2 * k, .5 * m.sin(a))], .025, 'Bark', 5)
     n = 7
     for j in range(n):
         t = j / n
-        y = h * (.14 + .78 * t)
+        y = low + (h * .92 - low) * t
         rad = h * .24 * (1 - t) + .22
         k = 14
         ring = [(rad * (1 if i % 2 else .7) * r.uniform(.9, 1.1) * m.cos(i * TAU / k + j), y - (.3 if i % 2 else .1) * (1 - t * .5), rad * (1 if i % 2 else .7) * m.sin(i * TAU / k + j)) for i in range(k)]
@@ -920,12 +926,12 @@ def pine(name, h, seed):
 
 @prop
 def PineA():
-    return pine('PineA', 7, 2)
+    M = pine('PineA', 7, 2); M.solid((0, 1.1, 0), (.5, 2.2, .5)); return M
 
 
 @prop
 def PineB():
-    return pine('PineB', 10, 6)
+    M = pine('PineB', 10, 6); M.solid((0, 1.1, 0), (.55, 2.2, .55)); return M
 
 
 @prop
@@ -3306,6 +3312,75 @@ def coast(M, top, f, r):
 SIGN_Z = 36.3
 
 
+# quanto la roccia scende verso la citta' ai due imbocchi: dall'altra parte del marciapiede, mai sopra
+MOUTH = {1: (127.6, 7.2), -1: (74.3, 5.8)}
+
+
+def lean(side, z):
+    """Sporgenza del piede della roccia davanti alla parete, a quella z."""
+    d = abs(z - 66); k = terrain.ease((d - 9.6) / 7); e = min(1, max(0, (z - 48.6) / 3.5)); n = noise.noise(Vector((z * .17, side * 3.1, 2))) + .5 * noise.noise(Vector((z * .43, side * 5.3, 7)))
+    return (.5 + (MOUTH[side][1] - .5) * k * (.74 + .5 * n)) * e + .12
+
+
+def bocca(M, f, side):
+    """La parete dritta sparisce sotto una costa vera: piede largo di terra e prato, rocce che sporgono, cespugli e pini sulle cenge."""
+    x0 = MOUTH[side][0]; r = random.Random(40 + side); ground_ = f(x0) - .25; zs = list(np.arange(47.6, 107.6, .5)); n = 24
+    top = lambda z: terrain.spur(x0 - side * 1.6, z) + .25
+    def free(y, z):
+        """Distanza dal bordo dell'arco: vicino ai conci la roccia si ferma."""
+        u, v = (z - 66) / 7.5, max(0, y - f(x0) - 2.1) / 5.9 if y > f(x0) + 2.1 else 0
+        return (m.hypot(u, v) - 1) * 6.4 if y > f(x0) + 2.1 else (abs(u) - 1) * 7.5
+    def point(z, t):
+        H = top(z); y = ground_ + (H - ground_) * t; L = lean(side, z); drop = (1 - t) ** 2.1
+        crest = 1 - abs(noise.noise(Vector((z * .27, y * .2, side * 9)))) * 2; bump = 1.5 * max(-.2, crest) ** 2 * .9 - .5 + .5 * noise.noise(Vector((z * .8, y * .8, side * 4))) + .22 * noise.noise(Vector((z * 2.1, y * 2.3, side * 6)))
+        ledge_ = .5 * max(0, m.sin(y * 1.25 + 2.2 * noise.noise(Vector((z * .12, 3, side))))) ** 3
+        out = .16 + L * drop + max(0, .55 + bump + ledge_) * min(1, L / 1.6 + .35) * (1 - .55 * t)
+        e = free(y, z); k = min(1, max(0, (e - .1) / 2.4)); out = .1 + (out - .1) * k * k * (3 - 2 * k)
+        return (x0 + side * out - (side * 1.7 if t >= 1 else 0), y, z), e
+    grid, far = [], []
+    for z in zs:
+        row = [point(z, j / (n - 1)) for j in range(n)]; grid.append([q for q, _ in row]); far.append([e for _, e in row])
+    nz = len(zs); v = [q for row in grid for q in row]; first = len(M.mat); fs = []; keep = []
+    for i in range(nz - 1):
+        for j in range(n - 1):
+            a, b, c, d = i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j
+            if max(far[i][j], far[i][j + 1], far[i + 1][j], far[i + 1][j + 1]) < -.05:
+                continue
+            # triangoli con la diagonale alternata: le chiazze d'erba non vengono a quadretti
+            tri = ((a, d, c), (a, c, b)) if (i + j) % 2 else ((a, d, b), (d, c, b))
+            for q in tri:
+                fs.append(q if side > 0 else q[::-1]); keep.append(q)
+    M.skin = True; M.add(v, fs, 'Rock', True, orient=False); M.skin = False
+    for q, t in enumerate(keep):
+        A, B, C = (Vector(v[a]) for a in t); nn = (B - A).cross(C - A); up = abs(nn.y) / (nn.length or 1); c = (A + B + C) / 3; y = c.y - ground_; i = min(nz - 1, t[0] // n)
+        broad = noise.noise(Vector((c.z * .22, c.y * .3, 3)))   # chiazze larghe, non briciole
+        M.mat[first + q] = M.slot('Grass' if y < 1.3 + broad and up > .3 and lean(side, c.z) > 1.4 else 'Alpine' if up + .3 * broad > .62 and far[i][t[0] % n] > .9 else 'Rock')
+    done = []
+    for _ in range(600):   # vita sulle cenge, piu' fitta in alto
+        i, j = r.randrange(2, nz - 2), r.randrange(1, n - 2); A, B, C = (Vector(grid[a][b]) for a, b in ((i, j), (i, j + 1), (i + 1, j))); nn = (B - A).cross(C - A); up = abs(nn.y) / (nn.length or 1)
+        if far[i][j] < 1.0 or any((A - q).length < 1.9 for q in done) or up < .42 and j < n - 4:
+            continue
+        done.append(A); w = r.random(); s = r.uniform(.35, .85)
+        if w < .66 or A.y - ground_ < 3 or abs(A.z - 66) < 9:
+            M.ball((A.x, A.y + s * .2, A.z), (s * 1.1, s * .75, s * 1.2), ('Leaf0', 'Leaf2', 'Leaf1')[len(done) % 3], 14, 9, .18, len(done))
+            if w < .2:
+                for k in range(6):
+                    a = k * 1.05; M.ball((A.x + side * s * .9, A.y + s * (.3 + .3 * m.sin(a)), A.z + s * .8 * m.cos(a)), .07, ('Pink', 'Yellow', 'White')[len(done) % 3], 8, 5)
+        else:
+            paste(M, pine('p', r.uniform(2.6, 5), r.randrange(99)), (A.x - side * .2, A.y - .2, A.z), r.uniform(0, 360))
+        if len(done) > 54:
+            break
+    for s in (-1, 1):   # edera che scende accanto ai conci e massi franati ai piedi
+        for k in range(5):
+            z = 66 + s * (7.9 + .55 * k + r.uniform(-.1, .1)); y = f(x0) + 6.9 - .35 * k; L = r.uniform(1.6, 3.8); pts = [(x0 + side * (.55 + .12 * m.sin(q * 2 + k)), y - L * q / 6, z + .16 * m.sin(q * 1.3 + k)) for q in range(7)]; M.tube(pts, .03, 'VineDark', 5)
+            for q in range(13):
+                a = pts[min(6, int(q * 6 / 12))]; M.ball((a[0] + side * .07, a[1] + r.uniform(-.2, .2), a[2] + r.uniform(-.2, .2)), (.07, .13, .15), 'Vine' if q % 3 else 'VineDark', 8, 5, .2, q)
+        for k in range(6):
+            z = 66 + s * r.uniform(10.5, 24); L = lean(side, z); h = r.uniform(.3, .85)
+            if 49 < z < 106:
+                M.ball((x0 + side * (L + .3), ground_ + .25 + h * .3, z), (h * 1.1, h * .8, h * 1.25), 'Rock', 14, 9, .22, k + 20 * s)
+
+
 @prop
 def Tunnel():
     """Sperone roccioso con galleria lungo z=66, x 75-127: la strada sale di un metro. Coordinate del mondo."""
@@ -3379,6 +3454,7 @@ def Tunnel():
         a = 74 + i * 2.2
         b = a + 1.3
         M.add([(a, f(a) + .012, 65.93), (b, f(b) + .012, 65.93), (b, f(b) + .012, 66.07), (a, f(a) + .012, 66.07)], [(0, 1, 2, 3)], 'Line', orient=False)
+    bocca(M, f, 1); bocca(M, f, -1)
     M.solid((101, 5, 53.8), (52.8, 16, 12.6)); M.solid((101, 6, 91), (52.8, 20, 38.2)); M.solid((101, 13.4, 66), (53.6, 5.6, 14))
     return M
 
@@ -4621,3 +4697,4 @@ import luoghi  # noqa: E402  cinema, rotonda, skatepark, faro, mulino, orti
 import gioco  # noqa: E402  slot, tavoli, bicchieri, jukebox, cabinati, bancomat, edicola, benzinaio
 import festa  # noqa: E402  luminarie, banda, tombola, stendardi, cartelli del Barone
 import interni  # noqa: E402  stampe, tappeti, parete dello zio
+import giardini  # noqa: E402  barbecue, tavoli, amache e siepi dietro le case

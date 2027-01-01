@@ -40,7 +40,7 @@ public sealed class Phone {
   Ui.Panel(W/2-54,12,108,27,new Color32(8,9,14,255),14);Ui.Text(In+8,10,((int)sim.Minute/60).ToString("00")+":"+((int)sim.Minute/10%6)+"0",16,Ui.Ivory,true);
   for(int i=0;i<4;i++)Ui.Panel(W-74+i*7,28-i*3-4,5,6+i*3,Ui.Ivory,2);Ui.Frame(W-42,18,22,12,Ui.Ivory,4,1.5f);Ui.Panel(W-39,21,15,6,Ui.Ivory,2);
   if(App<0)Home(sim);else{
-   if(Ui.Tap(In-6,52,40,40)&&!Back()){App=-1;page=0;thread=-1;}else{
+   if(Ui.Tap(In-6,52,40,40)&&!Back()){App=-1;page=0;thread=-1;}else if(App>=0){
     Ui.Text(In,53,"‹",32,Ui.Gold,true);Ui.Text(In+28,58,apps[App].name,24,Ui.Ivory,true);
     switch(App){case 0:Messages(sim,send);break;case 1:Places(sim,send);break;case 2:Bank(sim);break;case 3:Garage(sim,send);break;case 4:Jobs(sim);break;case 5:if(club==1)Cups(sim);else Gang(sim);club=Tabs(new[]{"Chi siamo","Traguardi"},club);break;}
    }

@@ -1,3 +1,13 @@
+# HUSTLE 0.37 | Collina, galleria, skate e giardinetti
+- Collina | Il suolo era letto dall'alto compresi alberi e tetti (873 punti sbagliati su 8.990): ora conta solo il prato. Sentiero rifatto: scendeva a oltre 50 gradi e finiva in una casa, adesso e' una scaletta di tronchi che passa fra le case. Strada bianca veloce come l'asfalto, niente alberi sopra, tavolo, brace e cannocchiale in cima.
+- Alberi | I pini avevano un ingombro di 3,7 e 5,3 metri: ora mezzo metro, quanto il tronco, che si vede. Chioma piu' alta, ci si passa sotto.
+- Galleria | I due imbocchi non sono piu' una parete: il monte scende sull'arco, piede di prato e roccia, cespugli, edera, massi.
+- Skate | Urti controllati anche sotto i 45 cm, niente compenetrazioni (5 su 4.560 fotogrammi prima, 0 adesso). In discesa accelera davvero: giu' dal ponte da 14 a 37 km/h in otto secondi, prima si fermava a 20.
+- Giardinetti | 35 zone dietro le case, circa 190 pezzi, tutti usabili o con un senso. Tolti orti, baracche, legnaia, arnie e pollaio.
+- Telefono | La freccia indietro lanciava un errore a ogni tocco.
+- Verificato | Tools/Motore ora ha collisioni vere: strada e scaletta percorse su e giu' senza blocchi. 99 test.
+- **Da provare in Unity:** fluidita' con i pezzi nuovi, skate a tutta velocita' giu' dalla collina, imbocchi della galleria da vicino.
+
 # HUSTLE 0.36 | Tutto spiegato
 - Serata piena | La prima volta una finestra dice cos'e', quando si fa (ogni giorno dalle 17 alle 23, una volta) e cosa vogliono i clienti; poi una prova guidata in quattro passi col tempo fermo. Alle 17 un avviso le prime tre volte. Nella finestra del locale c'e' sempre scritto se si puo' fare, o perche' no.
 - Come si gioca | Nuova voce in pausa, 19 pagine brevi (Guida.cs).

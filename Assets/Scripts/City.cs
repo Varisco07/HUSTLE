@@ -84,7 +84,7 @@ public class City:MonoBehaviour {
  static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"CinemaStella","Rotonda","BarcaSecca","Skatepark","Domino","Tram","Aereo","Osservatorio","Labirinto","Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
  public void Build(){
-  plan=Layout.Read();pads=plan.pads;stairs=plan.stairs;
+  plan=Layout.Read();pads=plan.pads;stairs=plan.stairs;lane=plan.lane;slopes.Clear();
   var world=new GameObject("Città").transform;world.SetParent(transform,false);
   foreach(var i in plan.items){
    var o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
@@ -103,7 +103,7 @@ public class City:MonoBehaviour {
   var hull=new GameObject("Collisioni").transform;hull.SetParent(transform,false);
   foreach(var h in plan.hulls){
    var mesh=new Mesh{name="Suolo",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};var v=new Vector3[h.v.Length/3];for(int i=0;i<v.Length;i++)v[i]=new Vector3(h.v[i*3],h.v[i*3+1],h.v[i*3+2]);mesh.vertices=v;mesh.triangles=h.t;
-   var t=new GameObject("Suolo");t.transform.SetParent(hull,false);t.AddComponent<MeshCollider>().sharedMesh=mesh;
+   var t=new GameObject("Suolo");t.transform.SetParent(hull,false);var ground=t.AddComponent<MeshCollider>();ground.sharedMesh=mesh;float far=0;foreach(var q in v)far=Mathf.Max(far,q.x);if(far>East+20)slopes.Add(ground);
   }
   foreach(var s in plan.solids){
    var t=new GameObject("Solido").transform;t.SetParent(hull,false);
@@ -219,7 +219,13 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
   foreach(var l in cast)if(l&&l!=a&&l!=b)l.shadows=LightShadows.None;cast[0]=a;cast[1]=b;foreach(var l in cast)if(l&&l.shadows==LightShadows.None){l.shadows=LightShadows.Soft;l.shadowStrength=.75f;l.shadowBias=.04f;l.shadowNormalBias=.3f;}
  }
 /// <summary>Strade, marciapiedi e lotti; oltre comincia la collina, dove si corre bene solo sulla strada bianca.</summary>
- public static bool Paved(Vector3 p)=>p.x<East;
+ /// <summary>Dove si va forte: la città, e sulla collina la strada bianca.</summary>
+ public static bool Paved(Vector3 p){
+  if(p.x<East)return true;if(lane==null)return false;for(int i=0;i+3<lane.Length;i+=2){float ax=lane[i],az=lane[i+1],dx=lane[i+2]-ax,dz=lane[i+3]-az,k=Mathf.Clamp01(((p.x-ax)*dx+(p.z-az)*dz)/Mathf.Max(1e-4f,dx*dx+dz*dz)),ex=p.x-ax-dx*k,ez=p.z-az-dz*k;if(ex*ex+ez*ez<5.8f)return true;}return false;
+ }
+ static float[] lane;static readonly List<Collider> slopes=new List<Collider>();
+ /// <summary>Il prato della collina, e solo quello: alberi, tetti e mulino non contano come terreno.</summary>
+ static float Hill(float x,float z){var ray=new Ray(new Vector3(x,60,z),Vector3.down);foreach(var c in slopes)if(c&&c.Raycast(ray,out var hit,90))return hit.point.y;return Top;}
  public static bool Soft(Vector3 p)=>Chart.Green(p);
  public const float East=286,Rise=4,Top=5;
  static Layout.Pad[] pads;static Layout.Stair[] stairs;
@@ -246,7 +252,7 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
  /// <summary>Quota del suolo sotto un punto, marciapiede compreso.</summary>
  public static float Ground(float x,float z){
   if(Mathf.Abs(x)<5&&z>-25.5f&&z<17.5f)return Mathf.Abs(x)>3.34f&&Mathf.Abs(z)<12.5f?.14f:0;
-  if(x>East)return Physics.Raycast(new Vector3(x,60,z),Vector3.down,out var hit,90,1,QueryTriggerInteraction.Ignore)?hit.point.y:Top;
+  if(x>East)return Hill(x,z);
   bool bridge=x>=70&&x<140.3f&&Mathf.Abs(z-22)<6.2f,pipe=x>74&&x<127.4f&&Mathf.Abs(z-66)<6.2f;if(bridge||pipe)return Road(x,z)+(Mathf.Abs(z-(bridge?22:66))>4.5f?.14f:0);
   var p=Lot(x,z);if(p==null)return Road(x,z);if(p.k==1)return Road(x,z)+.14f;if(p.k==0)return p.y+.14f;
   foreach(var s in stairs)if(x>=s.x0-.05f&&x<=s.x1+.05f&&z>=s.z0-.05f&&z<=s.z1+.05f)return s.h*Mathf.Clamp01((z-s.b)/(s.a-s.b))+.14f;return .14f;

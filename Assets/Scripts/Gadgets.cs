@@ -43,11 +43,11 @@ public partial class Town {
  public bool Perched=>perch!=null;
  bool lounging;
  void Sit(Thing t){
-  lounging=t.model=="Sunbed";
-  if(lounging){var bed=t.at;Hold(()=>bed+t.turn*new Vector3(0,.99f,-.62f),t.turn.eulerAngles.y,0);perchPitch=6;perchSit=true;perchFeet=bed;Send("use sit");Tell("E o un passo per alzarti");return;}
+  lounging=t.model=="Sunbed"||t.model=="Sdraio"||t.model=="Amaca";
+  if(lounging){var bed=t.at;if(t.model=="Sdraio")t.turn*=Quaternion.Euler(0,180,0);else if(t.model=="Amaca"){t.turn*=Quaternion.Euler(0,90,0);bed+=Vector3.up*.06f;}Hold(()=>bed+t.turn*new Vector3(0,.99f,-.62f),t.turn.eulerAngles.y,0);perchPitch=6;perchSit=true;perchFeet=bed;Send("use sit");Tell("E o un passo per alzarti");return;}
   // le sedute hanno lo schienale verso +z; ai tavolini si prende la sedia più vicina
   var local=new Vector3(0,0,-.06f);float yaw=180;var me=Quaternion.Inverse(t.turn)*(player.transform.position-t.at);
-  if(t.model=="CafeSet"){float s=me.x>0?1:-1;local=new Vector3(.74f*s,0,0);yaw=s>0?-90:90;}else if(t.model=="PizzaTable"){float s=me.z>0?1:-1;local=new Vector3(0,0,.98f*s);yaw=s>0?180:0;}
+  if(t.model=="CafeSet"){float s=me.x>0?1:-1;local=new Vector3(.74f*s,0,0);yaw=s>0?-90:90;}else if(t.model=="PizzaTable"){float s=me.z>0?1:-1;local=new Vector3(0,0,.98f*s);yaw=s>0?180:0;}else if(t.model=="TavoloPicnic"||t.model=="Gazebo"){float s=me.z>0?1:-1;local=new Vector3(t.model=="Gazebo"?0:Mathf.Clamp(me.x,-.55f,.55f),t.model=="Gazebo"?.14f:0,(t.model=="Gazebo"?.88f:.78f)*s);yaw=s>0?180:0;}else if(t.model=="Dondolo")local=new Vector3(Mathf.Clamp(Mathf.Round(me.x/.56f),-1,1)*.56f,.1f,-.04f);
   else if(t.model=="Sofa"||t.model=="sofa")local.x=Mathf.Clamp(me.x,-.45f,.45f);else if(t.model=="FilaCinema")local.x=Mathf.Round(Mathf.Clamp(me.x,-1.24f,1.24f)/.62f)*.62f;else if(t.model=="ParkBench"||t.model=="LaundryBench")local.x=Mathf.Clamp(me.x,-.5f,.5f);
   var seat=t.at+t.turn*(local*t.size);Hold(()=>seat+Vector3.up*1.17f,t.turn.eulerAngles.y+yaw,0);perchSit=true;perchFeet=seat;Send("use sit");Tell("E o un passo per alzarti");
  }

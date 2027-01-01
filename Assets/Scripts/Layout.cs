@@ -30,7 +30,7 @@ namespace Hustle {
  /// <summary>Superficie di collisione del terreno.</summary>
  [Serializable] public class Hull {public float[] v;public int[] t;}
  /// <summary>Contorno dello specchio d'acqua e ingombri dei piloni.</summary>
- public float[] water,piers;public Signal[] signals;public Pad[] pads;public Stair[] stairs;public Hull[] hulls;
+ public float[] water,piers,lane;public Signal[] signals;public Pad[] pads;public Stair[] stairs;public Hull[] hulls;
  public Item[] items,parked;public Solid[] solids;public Point[] nodes,cans;public Link[] links;public Place[] places;public Act[] acts;/// <summary>Porte sul retro: dal marciapiede fin dentro la sala.</summary>
  public Rear[] rears;public Find[] finds;
  public Spot[] spots;public Glow[] lights;public Mount[] mounts;public Loop[] loops;

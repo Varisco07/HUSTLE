@@ -308,6 +308,26 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
  /// <summary>Dove sta davvero il corpo: sulla panchina, nel letto, sullo sgabello.</summary>
  public Vector3 BodyAt=>nap>=0?napBed:perchSit&&Perched?perchFeet:game!=null&&place?W(Chair):player.transform.position;
  public float Facing=>driving&&ride!=null?ride.root.eulerAngles.y:nap>=0?napYaw:perchSit&&Perched?perchBase:game!=null&&place?place.eulerAngles.y+(game=="deal"?180:0):Third&&self?self.transform.eulerAngles.y:player.transform.eulerAngles.y;
+ // ---------------------------------------------------------------- skateboard: pendenze e ostacoli
+ /// <summary>La tavola rotola: la discesa la tira giù, la salita la frena, l'aria la ferma. Spingendo si arriva solo alla velocità di crociera.</summary>
+ void Roll(float wish,float top,bool road,float dt){
+  if(aloft)return;float grade=-rideSlope/Mathf.Sqrt(1+rideSlope*rideSlope);if(Mathf.Abs(grade)<.012f)grade=0;
+  if(wish>0&&rideSpeed<top)rideSpeed=Mathf.Min(top,rideSpeed+top*.42f*dt);else if(wish<0)rideSpeed=Mathf.MoveTowards(rideSpeed,wish,dt*(rideSpeed>0?9:3));
+  rideSpeed+=grade*14f*dt;float drag=(road?.3f:2.4f)+.0032f*rideSpeed*rideSpeed;if(wish<=0||rideSpeed>top)rideSpeed=Mathf.MoveTowards(rideSpeed,0,drag*dt);rideSpeed=Mathf.Clamp(rideSpeed,-6,20);
+ }
+ static readonly RaycastHit[] shins=new RaycastHit[8];static readonly Collider[] inside=new Collider[6];
+ static bool Hard(Collider c,Transform own)=>c&&!(c is CharacterController)&&!(c is CapsuleCollider)&&!c.attachedRigidbody&&!c.transform.IsChildOf(own);
+ /// <summary>Quello che sta sotto il ginocchio: panchine, corrimano, fianchi delle rampe. Una superficie su cui si può salire non conta.</summary>
+ bool Low(Vector3 p,Vector3 dir,float step){
+  float from=aloft?.16f:.34f;int n=Physics.SphereCastNonAlloc(p+Vector3.up*from-dir*.12f,.14f,dir,shins,step+.46f,1,QueryTriggerInteraction.Ignore);
+  for(int i=0;i<n;i++){var h=shins[i];if(h.distance<=0||!Hard(h.collider,ride.root)||h.normal.y>.42f||h.point.y<p.y+.15f)continue;if(h.point.y>City.Near(p)+.05f)return true;}return false;
+ }
+ /// <summary>Se la tavola è finita dentro qualcosa si torna al fotogramma prima; se ci è passata sotto di poco, ci si sale sopra.</summary>
+ bool Buried(ref Vector3 p,Vector3 back,ref float floor){
+  int n=Physics.OverlapSphereNonAlloc(p+Vector3.up*.5f,.16f,inside,1,QueryTriggerInteraction.Ignore);bool stuck=false;for(int i=0;i<n;i++)stuck|=Hard(inside[i],ride.root);
+  if(Physics.Raycast(p+Vector3.up*1.7f,Vector3.down,out var top,1.66f,1,QueryTriggerInteraction.Ignore)&&Hard(top.collider,ride.root)&&top.collider is MeshCollider&&top.normal.y>.4f&&top.point.y>floor+.02f){if(top.point.y-p.y<.55f){floor=top.point.y;if(p.y<floor-.08f)p.y=floor-.08f;return false;}stuck|=top.point.y-p.y<1.5f&&!aloft;}
+  if(!stuck)return false;p=back;floor=Mathf.Max(City.Near(back),Mathf.Min(floor,back.y+.02f));return true;
+ }
  static float Pace(string m)=>m=="Skateboard"?9:m=="Scooter"?15:m=="Van"?17:m=="CarSport"?30:m=="CarClassic"?22:m=="CarSpider"?26:m=="CarLimo"?23:m=="Apetta"?13.5f:19;
  void Drive(Controls input,float dt){
   bool board=ride.model=="Skateboard",light=board||ride.model=="Scooter";
@@ -316,18 +336,17 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   bool road=City.Paved(ride.root.position);float top=Pace(ride.model)*Limp*(road||ride.model=="CarClassic"?1:board?.35f:.55f),wish=input.move.y>0?top:input.move.y<0?-(light?2:5):0;
   if(board)Ollie(input,dt);
   // in discesa la tavola prende velocità da sola, in salita la perde
-  float grade=board&&!aloft?-rideSlope/Mathf.Sqrt(1+rideSlope*rideSlope):0,cap=top+Mathf.Max(0,grade)*26;
-  rideSpeed=Mathf.MoveTowards(rideSpeed,input.jump&&!board?0:aloft?rideSpeed:wish,dt*(input.move.y==0?(board?.7f:4):rideSpeed*wish<0?16:rideSpeed>top?(board?1.2f:9):top*.42f));
-  if(board&&!aloft&&(grade>.02f||grade<-.02f))rideSpeed=Mathf.Clamp(rideSpeed+grade*7.5f*dt,-cap,Mathf.Max(cap,rideSpeed));
+  if(board)Roll(wish,top,road,dt);else rideSpeed=Mathf.MoveTowards(rideSpeed,input.jump?0:wish,dt*(input.move.y==0?4:rideSpeed*wish<0?16:rideSpeed>top?9:top*.42f));
   rideSteer=Mathf.MoveTowards(rideSteer,input.move.x,dt*4);
   var t=ride.root;t.rotation=Quaternion.Euler(0,t.eulerAngles.y,0);float turn1=rideSteer*Mathf.Clamp(rideSpeed/(light?3:5),-1,1)*Mathf.Lerp(light?118:88,46,Mathf.Abs(rideSpeed)/Mathf.Max(18,top))*dt;t.Rotate(0,turn1,0);
   var before1=t.position;float move=rideSpeed*dt/(board?Mathf.Sqrt(1+rideSlope*rideSlope):1);var dir=t.forward*Mathf.Sign(move);float half=light?.26f:.82f;var climb=(dir+Vector3.up*rideSlope*Mathf.Sign(move)).normalized;
   if(Mathf.Abs(move)>0&&Physics.BoxCast(t.position+Vector3.up*.9f,new Vector3(half,.45f,ride.length*.42f),climb,out var hit,Quaternion.LookRotation(t.forward+Vector3.up*rideSlope),Mathf.Abs(move)+.25f,1,QueryTriggerInteraction.Ignore)&&!(board&&hit.collider is MeshCollider&&hit.normal.y>.25f)){Crash(hit.point,hit.normal,Mathf.Abs(rideSpeed));move=0;rideSpeed*=-.16f;}
+  if(board&&Mathf.Abs(move)>0&&Low(t.position,dir,Mathf.Abs(move))){Crash(t.position+dir*.4f+Vector3.up*.3f,-dir,Mathf.Abs(rideSpeed));move=0;rideSpeed*=-.2f;}
   t.position+=t.forward*move;if(Unstick())rideSpeed*=.3f;if(Doorstep(t.position,ride.length*.4f)){t.position=before1;rideSpeed*=-.2f;}
   foreach(var w in crowd.people){var d=w.t.position-t.position;d.y=0;if(d.sqrMagnitude<(light?2.2f:6.5f)&&Mathf.Abs(rideSpeed)>1&&Vector3.Dot(d,dir)>0)rideSpeed=Mathf.MoveTowards(rideSpeed,0,dt*60);}
   var p=t.position;float reach=ride.length*.32f,fy=City.Near(p+t.forward*reach),by=City.Near(p-t.forward*reach);float steep=.6f,was=rideSlope;
   if(board){bool up=Mathf.Abs(rideSlope)>.35f;steep=1.5f;fy=City.Deck(p+t.forward*reach,fy,up);by=City.Deck(p-t.forward*reach,by,up);}
-  rideSlope=Mathf.Lerp(rideSlope,Mathf.Clamp((fy-by)/(2*reach),-steep,steep),1-Mathf.Exp(-(board?20:12)*dt));float floor=(fy+by)*.5f;if(board)floor=Mathf.Max(floor,Ledge(p,floor));
+  rideSlope=Mathf.Lerp(rideSlope,Mathf.Clamp((fy-by)/(2*reach),-steep,steep),1-Mathf.Exp(-(board?20:12)*dt));float floor=(fy+by)*.5f;if(board){floor=Mathf.Max(floor,Ledge(p,floor));if(Buried(ref p,before1,ref floor)){rideSpeed*=-.15f;aloft=false;hopV=0;rideSlope=0;}}
   // in cima alla rampa, se si arriva forte, ci si stacca
   if(board&&!aloft&&windup<=0&&rideSpeed>4.2f&&was>.75f&&(fy-by)/(2*reach)<was-.45f){aloft=true;hopV=Mathf.Min(6.2f,rideSpeed*.72f);Sound.Play("soffio",.5f);}
 if(board&&Fly(ref p,floor,dt))rideSlope=Mathf.Lerp(rideSlope,0,dt*8);else p.y=Mathf.MoveTowards(p.y,floor,dt*(1.8f+Mathf.Abs(rideSpeed)*(board?1.7f:.6f)));t.position=p;t.rotation=Quaternion.LookRotation(t.forward+Vector3.up*rideSlope);Traffic.Spin(ride,rideSpeed*dt,rideSteer*28);ride.shell.localRotation=Quaternion.Slerp(ride.shell.localRotation,Quaternion.Euler(board?tilt:0,0,light?-rideSteer*Mathf.Clamp(rideSpeed,0,14)*(board?1.5f:1f):rideSteer*Mathf.Clamp(rideSpeed,0,20)*.12f),dt*8);
@@ -343,7 +362,7 @@ if(board&&Fly(ref p,floor,dt))rideSlope=Mathf.Lerp(rideSlope,0,dt*8);else p.y=Ma
    glance.x=Mathf.Lerp(Mathf.Clamp(glance.x+input.look.x*player.sensitivity,-120,120),0,Mathf.Abs(rideSpeed)>2&&input.look.sqrMagnitude<.01f?dt*1.4f:0);glance.y=Mathf.Clamp(glance.y-input.look.y*player.sensitivity,-40,35);
    player.eye.transform.SetPositionAndRotation(rider.transform.TransformPoint(rider.move.Eyes+new Vector3(0,.02f,.06f)),t.rotation*Quaternion.Euler(6+glance.y,glance.x,0));player.eye.fieldOfView=68;chase=want;return;
   }
-  chase=Vector3.Lerp(chase,want,1-Mathf.Exp(-7*dt));player.eye.transform.position=chase;player.eye.transform.LookAt(p+Vector3.up*1.25f+t.forward*2);player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,PlayerPrefs.GetFloat("fov",60)+Mathf.Abs(rideSpeed)*.35f,dt*3);
+  chase=Vector3.Lerp(chase,want,1-Mathf.Exp(-7*dt));player.eye.transform.position=chase;player.eye.transform.LookAt(p+Vector3.up*1.25f+t.forward*2);player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,PlayerPrefs.GetFloat("fov",60)+(board?Mathf.Max(0,Mathf.Abs(rideSpeed)-4)*1.15f:Mathf.Abs(rideSpeed)*.35f),dt*3);
  }
 }
 public partial class Street {

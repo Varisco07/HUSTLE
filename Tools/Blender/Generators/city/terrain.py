@@ -158,8 +158,9 @@ def stair_y(x, z):
 
 # collina a est: strada bianca a tornanti, spiazzi per le ville e il mulino in cima
 LANE = smooth([(265.6, 10.5), (276, 6), (286, 2), (298, 8), (306, 20), (299, 31), (294, 41), (303, 50), (317, 47), (327, 36), (330, 22), (323, 12), (314, 25), (315, 33)], 8)
-LANE_Y = [4.3, 3.9, 4.2, 6.2, 8.4, 10, 11.3, 12.8, 14.4, 15.6, 16.8, 17.8, 19.2, 20]
-FOOT = smooth([(299, 31), (288, 42), (282, 52), (277, 61)], 6)
+LANE_Y = [4.3, 3.9, 4.2, 6.2, 8.4, 10, 11.3, 12.8, 14.4, 15.6, 16.8, 18.2, 20, 20]
+# la scorciatoia scende piano, arriva in piano al prato e passa fra le due case fino al marciapiede
+FOOT = smooth([(299, 31), (295, 29.4), (291.4, 31), (289.4, 36), (288.8, 46), (283, 53.5), (278, 56.3), (273.5, 54.8), (270, 52.6)], 6)
 VILLAS = ((293.5, 18.5, 7.6, 7.5), (310, 58.5, 14.2, 7.5), (336.5, 29.5, 16.4, 7), (316, 28, 20, 8.5))  # x, z, quota, raggio
 _lane, _foot = LineString(LANE), LineString(FOOT)
 _lane_s = [_lane.project(Point(p)) for p in LANE[::8]]
@@ -171,6 +172,12 @@ def lane_y(s):
 
 _lane_s[-1] = _lane.length
 FOOT_Y = (lane_y(_lane.project(Point(299, 31))), HI)
+_foot_flat = next((s for s in np.arange(0, _foot.length, .25) if _foot.interpolate(s).x < EAST + 3.6), _foot.length)
+
+
+def foot_y(s):
+    """Scende regolare fino ai piedi della collina, poi prosegue in piano."""
+    return FOOT_Y[0] + (FOOT_Y[1] + WALK - .02 - FOOT_Y[0]) * min(1, s / _foot_flat)
 
 
 def hill(x, z):
@@ -178,10 +185,13 @@ def hill(x, z):
     e = ease((x - EAST) / 12)
     h = slope(z) + WALK - .02 + e * (15.5 * m.exp(-((x - 316) / 25) ** 2 - ((z - 32) / 30) ** 2) + 1.6 * m.sin(x * .13 + 1) * m.cos(z * .11)) * ease((346 - x) / 14)
     q = Point(x, z)
-    for g, yy, w in ((_foot, lambda s: FOOT_Y[0] + (FOOT_Y[1] + WALK - FOOT_Y[0]) * s / _foot.length, 1.1), (_lane, lane_y, 2.6)):
+    along = _lane.distance(q)
+    for g, yy, w in ((_lane, lane_y, 2.6), (_foot, foot_y, 2.0)):
         d = g.distance(q)
         if d < 13:
-            k = 1 - ease((d - w) / (7 if w > 2 else 3))
+            k = 1 - ease((d - w) / (7 if w > 2 else 4.5))
+            if g is _foot:
+                k *= ease((along - 0.6) / 3.4)   # dove si stacca comanda ancora la strada
             h += (yy(g.project(q)) - h) * k
     for a, b, y, rad in VILLAS:
         d = m.dist((a, b), (x, z))
@@ -242,7 +252,10 @@ def spur(x, z):
     from mathutils import noise
     d = max(0, min(x - SPUR[0], SPUR[1] - x, z - 47.4)); k = min(1, d / 9)
     lip = 14.4 + 1.5 * noise.noise(Vector((x * .11, min(z, 118) * .13, 9)))
-    return max(pipe(x) + 11.6, lip) + (6 + 7 * noise.noise(Vector((x * .07, z * .07, 4)))) * k ** .7 + max(0, z - 74) * .42 * k
+    full = max(pipe(x) + 11.6, lip) + (6 + 7 * noise.noise(Vector((x * .07, z * .07, 4)))) * k ** .7 + max(0, z - 74) * .42 * k
+    # ai due imbocchi il monte scende: appena piu' alto dell'arco sulla strada, quasi a terra di lato
+    e = min(x - SPUR[0], SPUR[1] - x); side = abs(z - 66); low = pipe(x) + 8.7 - 5.4 * ease((side - 8.5) / 9) + 1.1 * noise.noise(Vector((z * .21, x * .05, 8)))
+    return low + (full - low) * ease(max(0, e + .6 * noise.noise(Vector((z * .3, 2, 5)))) / (11 + 4 * noise.noise(Vector((z * .09, 1, 3)))))
 
 
 def meadow_mat(t, x, z):
@@ -648,12 +661,25 @@ def country():
             p, q = L.interpolate(max(0, k * .6 - .9)), L.interpolate(min(L.length, k * .6 + .9))
             u = np.array((q.x - p.x, q.y - p.y)); u /= np.linalg.norm(u) or 1
             c = L.interpolate(k * .6); wob = 1 + .07 * m.sin(k * .37) + .05 * m.sin(k * .9 + 2); row = []
-            for s in (1.12, .98, .7, .35, 0, -.35, -.7, -.98, -1.12):
+            for s in (1.12, .98, .8, .6, .4, .2, 0, -.2, -.4, -.6, -.8, -.98, -1.12):
                 x, z = c.x - u[1] * w * s * wob, c.y + u[0] * w * s * wob
-                row.append((x, (turf(x, z) if x > EAST else max(flat_(x, z), slope(z) + WALK + .024 if x > EAST - 2.5 else -9)) + (.06 if abs(s) < .8 else .045 if abs(s) < 1 else -.05), z))
+                row.append((x, (turf(x, z) if x > EAST else max(flat_(x, z), slope(z) + WALK + .024 if x > EAST - 2.5 else -9)) + ((.115 if x > EAST + 2 else .06) if abs(s) < .8 else .07 if abs(s) < 1 else -.06), z))
             g.append(row)
         M.sheet(g, mt, True)
     M.skin = False
+    # scaletta di tronchi dove il sentiero scende, col corrimano di corda sul lato a valle
+    L = LineString(FOOT); posts = []
+    for k in range(int((_foot_flat - 2.6) / .62)):
+        s = 2.6 + k * .62; c, q = L.interpolate(s), L.interpolate(s + .3); u = np.array((q.x - c.x, q.y - c.y)); u /= np.linalg.norm(u); a, b = (c.x - u[1] * .95, c.y + u[0] * .95), (c.x + u[1] * .95, c.y - u[0] * .95)
+        ya, yb = turf(*a) + .05, turf(*b) + .05; M.cyl((a[0], ya, a[1]), (b[0], yb, b[1]), .085, 'Bark', n=9)
+        for e, y in ((a, ya), (b, yb)):
+            M.cyl((e[0] + u[0] * .1, y - .2, e[1] + u[1] * .1), (e[0] + u[0] * .1, y + .1, e[1] + u[1] * .1), .035, 'Noce', n=6)
+        if k % 3 == 0:
+            p = (c.x - u[1] * 1.2, c.y + u[0] * 1.2); posts.append((p[0], turf(*p), p[1]))
+    for x, y, z in posts:
+        M.cyl((x, y - .2, z), (x, y + .95, z), .05, 'Noce', .042, 8); M.ball((x, y + .96, z), .055, 'Noce', 9, 6)
+    for a, b in zip(posts, posts[1:]):
+        M.tube([(a[0] + (b[0] - a[0]) * i / 5, a[1] + .84 + (b[1] - a[1]) * i / 5 - .12 * (1 - (2 * i / 5 - 1) ** 2), a[2] + (b[2] - a[2]) * i / 5) for i in range(6)], .018, 'Crema', 6)
     return M
 
 
