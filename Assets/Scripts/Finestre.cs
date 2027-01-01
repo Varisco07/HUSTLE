@@ -64,11 +64,11 @@ public partial class Town {
  }
  // ---------------------------------------------------------------- un locale: comprarlo o mandarlo avanti
  void VenuePage(string id){
-  var v=Venues.Find(id);bool mine=sim.Has(id);const float shot=392;float h=mine?v.Palace?662:608:540;Window(v.Name,v.Cover,880,h,2);float x=px+36,rx=px+36+shot+28,rw=pw-shot-100;
+  var v=Venues.Find(id);bool mine=sim.Has(id);const float shot=392;float deep=Mathf.Max(0,(v.Room.Count-1)/5-1)*74,h=(mine?v.Palace?662:608:540)+deep;Window(v.Name,v.Cover,880,h,2);float x=px+36,rx=px+36+shot+28,rw=pw-shot-100;
   Photo(x,py+4,shot,id);Ui.Block(rx,py,v.Pitch+".",17,Ui.Ivory,rw);float q=py+56;Ui.Over(rx,q,v.Palace?"Ci stanno":"Nel retro ci stanno",Ui.Gold);q+=24;
   // quello che ci sta, con la sua immagine e quante ne hai già messe
   string told1=null;int i=0;const float cell=78;foreach(var r in v.Room){float cx=rx+i%5*(cell+5),cy=q+i/5*(cell-4);var g=Venues.Goods[r.Key];int has=sim.Number(v,r.Key);bool over=Ui.Hover(cx,cy,cell,cell-9);if(over)told1=(r.Value>1?r.Value+" ":"")+g.Some(r.Value)+"  ·  "+g.Text;Ui.Panel(cx,cy,cell,cell-9,over?FillOver:Fill,10);Ui.Picture(cx+12,cy+3,cell-24,42,g.Icon,mine&&has==0?.5f:1);Ui.Text(cx,cy+44,mine?has+" di "+r.Value:"×"+r.Value,13,mine&&has>=r.Value?Ui.Mint:Ui.Ivory,true,TextAnchor.MiddleCenter,cell,false);i++;}
-  float low=py+4+shot*9/16+24;Ui.Text(x,low,told1??(mine?"Passa sugli arredi per sapere quanto rendono":"Passa sugli arredi per sapere cosa rendono: si comprano a parte"),15,told1!=null?Ui.Gold:Ui.Soft,told1!=null,TextAnchor.MiddleLeft,pw);low+=36;
+  float low=py+4+shot*9/16+24+deep;Ui.Text(x,low,told1??(mine?"Passa sugli arredi per sapere quanto rendono":"Passa sugli arredi per sapere cosa rendono: si comprano a parte"),15,told1!=null?Ui.Gold:Ui.Soft,told1!=null,TextAnchor.MiddleLeft,pw);low+=36;
   if(!mine){
    bool can=sim.Unlocked(v);Ui.Block(x,low,!can?"Prima compra: "+Venues.All[System.Array.IndexOf(Venues.All,v)-1].Name+".":v.Palace?"Un prezzo solo per tutti e tre i piani.":"Nel prezzo ci sono il locale e il retro, con la sua porta dietro."+(v.Id=="laundry"?" L'operaio al banco c'è già.":" Per aprire davanti ti serve un commesso.")+(v.Front>0?" Il negozio davanti rende "+Ui.Money(v.Front)+" l'ora.":""),16,can?Ui.Ivory:Ui.Amber,pw-72);
    if(Ui.Primary(x,py+h-100-90,pw-72-250,56,"Compra per "+Ui.Money(v.Price),can&&sim.Bank>=v.Price,22)&&Send("venue "+id)){Sound.Play("missione",.8f);floor.Refresh();}Left(px+pw-36-226,py+h-100-74,226,v.Price,true);return;}
