@@ -1,3 +1,14 @@
+# HUSTLE 0.42 | Le fiches ce le facciamo noi
+- Fiches | I croupier le consumano: a 100 mandano un messaggio, a zero smettono di dare le carte. Si consegnano al tavolo con E dalla valigetta. Sopra ogni tavolo si legge quante ne restano, e sul telefono c'e' l'app Fiches.
+- Laboratorio | Porta blu sul molo di Riva d'Oro: stanza vera con stampanti 3D, macchina del colore, scaffali, terminale, bidone degli scarti e cassone fuori.
+- Livelli | Tornano, per tutta la banda: il numero sta accanto al sospetto. Sbloccano altre stampanti e, al 30, gli operai della porta rossa (stampatore e fattorino) che fanno tutto da soli.
+- Vecchie partite | Il livello si ricava da quello che si e' gia' fatto, e i tavoli avviati partono pieni.
+- Guida | Tre pagine nuove (Le fiches, Il laboratorio, I livelli) e lezioni passo passo dentro il laboratorio, in sei lingue.
+- Nota | In lavanderia non ci sono tavoli: le fiches servono dall'officina in poi.
+- Prove fuori da Unity | 106 test, giro completo del laboratorio col tasto E, due giocatori insieme, campagna simulata: 0 errori.
+- In arrivo | Oggetti in stile moderno: elenco in Tools/Blender/PROMPT_OGGETTI.md, in attesa delle immagini. I modelli del laboratorio sono provvisori.
+- **Da provare in Unity:** entrata e uscita dal laboratorio, luci della stanza, stampanti in movimento, consegna ai tavoli, laboratorio in due.
+
 # HUSTLE 0.41 | Sei lingue
 - Lingue | Aggiunti spagnolo, francese e portoghese (brasiliano) con scritte e 498 battute parlate ciascuno, e tedesco con le sole scritte: le voci in tedesco restano inglesi, il modello vocale non lo parla. Ogni tabella ha 2922 frasi, nessuna mancante.
 - Lingue | Al primo avvio la lingua del computer e' gia' selezionata. Logo con slogan, soldi e nomi dei tasti seguono la lingua.

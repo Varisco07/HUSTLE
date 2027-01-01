@@ -2921,3 +2921,144 @@ Paga saltata a {0}: oggi lavorano lo stesso, domani no	{0} didn't get paid: stil
 quattro	four
 cinque	five
 sei	six
+Affitta per {0}	Rent for {0}
+Al terminale compri filo, stampanti e la macchina del colore.	At the terminal you buy filament, printers and the colour machine.
+Al terminale del laboratorio c'è una stampante in più	The lab terminal has one more printer
+Alla porta rossa del molo si assumono gli operai	Dock workers can be hired at the red door
+Asciutte. Mettile sullo scaffale con E	Dry. Put them on the shelf with E
+Assumi {0}	Hire {0}
+Basta per {0} fiches. In magazzino: {1} su {2}	Enough for {0} chips. In stock: {1} of {2}
+Bidone degli scarti pieno	Scrap bin full
+Bobina di filo	Filament spool
+Butta gli scarti  ·  {0}	Throw away the scrap  ·  {0}
+Butta il sacco nel cassone verde, fuori dalla porta blu	Throw the sack in the green dumpster, outside the blue door
+Carica la bobina nella stampante: premi E	Load the spool into the printer: press E
+Carica una bobina e stampa	Load a spool and print
+Carica una bobina, aspetta la stampata, porta le fiches grezze alla macchina del colore, poi mettile sullo scaffale e riempi la valigetta.	Load a spool, wait for the print, take the raw chips to the colour machine, then shelve them and fill the case.
+Ci mette un'ora di gioco, cioè un minuto vero	It takes one game hour, which is one real minute
+Colora  ·  {0} fiches grezze	Paint  ·  {0} raw chips
+Comincia dal terminale: ordina una stampante	Start at the terminal: order a printer
+Croupier: tiene un tavolo, finché ha fiches.   Bodyguard: caccia gli ubriachi.   Palo: avvisa della polizia.	Croupier: runs a table, as long as there are chips.   Bodyguard: throws out drunks.   Lookout: warns you about the police.
+Dai le fiches a {0}  ·  ne ha {1}	Give chips to {0}  ·  has {1}
+Dal livello 30, alla porta rossa, assumi chi fa tutto da solo: uno stampa, l'altro consegna.	From level 30, at the red door, hire people who do it all: one prints, the other delivers.
+Dal telefono, app Fiches, vedi quante ne restano a ogni tavolo. Da lì puoi comprarne di usate, ma costano.	On the phone, in the Chips app, you see how many are left at each table. You can buy used ones there, but they cost.
+Di più qui non ci stanno	No more will fit in here
+Dietro la porta blu, sul molo di Riva d'Oro	Behind the blue door, on the Riva d'Oro dock
+Dà alle fiches grezze i colori del vostro casinò. Senza, i croupier non le vogliono	Gives raw chips your casino's colours. Without them, croupiers won't take the chips
+Entra nel laboratorio	Enter the lab
+Esci sul molo	Out to the dock
+Fatte in casa	Home made
+Fattorino	Courier
+Fiches all'ora	Chips per hour
+Fiches finite. Io qui sono fermo: {0}	Out of chips. I'm stuck here: {0}
+Fiches in esaurimento  ·  {0}	Running out of chips  ·  {0}
+Fiches usate	Used chips
+Filo per stampanti	Printer filament
+Filo, macchine e scorte  ·  sullo scaffale {0} fiches	Filament, machines and stock  ·  {0} chips on the shelf
+Già montata	Already fitted
+Gli operai del molo	The dock workers
+Gli scarti	The scrap
+Grezze. Ora vanno nella macchina del colore	Raw. Now they go in the colour machine
+Hai già quattro sacchi	You already have four sacks
+Hai la valigetta: vai dal croupier e premi E	You have the case: go to the croupier and press E
+I croupier	The croupiers
+I livelli	Levels
+I vostri croupier le consumano giocando. Quando finiscono, smettono di dare le carte.	Your croupiers use them up as they play. When they run out, they stop dealing.
+Il bidone si riempie: svuotalo, o le stampanti si fermano	The bin is filling up: empty it, or the printers stop
+Il croupier resta senza fiches	The croupier is running out of chips
+Il filo si ordina al terminale	Filament is ordered at the terminal
+Il laboratorio	The lab
+Il laboratorio si affitta dietro la porta blu del molo, a Riva d'Oro.	The lab is for rent behind the blue door on the dock, in Riva d'Oro.
+Il laboratorio è vostro: dentro ci sono un banco, due scaffali e odore di pesce	The lab is yours: inside there's a bench, two shelves and a smell of fish
+Il numero nel cerchio, in alto a sinistra	The number in the circle, top left
+La macchina le sta colorando: mezzo minuto	The machine is painting them: half a minute
+La prima stampata	The first print
+La prossima arriva al livello {0}. Adesso siete al livello {1}	The next one comes at level {0}. You are now at level {1}
+La scorta per una giornata di stampe	Enough for a day of printing
+La stampante lavora: un minuto e sono pronte	The printer is working: one minute and they're ready
+Laboratorio	Lab
+Laboratorio  ·  porta blu	Lab  ·  blue door
+Le fiches	Chips
+Livello della banda	Crew level
+Livello {0}	Level {0}
+Livello {0} su {1}	Level {0} of {1}
+Livello {0}: alla porta rossa del molo cercano lavoro	Level {0}: they're looking for work at the red door on the dock
+Macchina del colore	Colour machine
+Macchina del colore  ·  vuota	Colour machine  ·  empty
+Macchine montate	Machines fitted
+Manca il croupier	No croupier
+Manca il filo	No filament
+Mentre stampa, ordina la macchina del colore al terminale	While it prints, order the colour machine at the terminal
+Metti sullo scaffale  ·  {0} fiches	Put on the shelf  ·  {0} chips
+Mezz'ora di gioco, mezzo minuto vero	Half a game hour, half a real minute
+Mi restano {0} fiches. Me ne porti? {1}	I have {0} chips left. Bring me some? {1}
+Nel laboratorio ce ne sono {0}: prendi la valigetta dallo scaffale	There are {0} in the lab: take the case from the shelf
+Nella valigetta {0} su {1}	In the case {0} of {1}
+Nella valigetta: {0} fiches. Vai da un croupier e premi E	In the case: {0} chips. Go to a croupier and press E
+Nessun tavolo, per ora. Le slot non usano fiches: servono ai croupier, dall'officina in poi.	No tables yet. Slots don't use chips: croupiers need them, from the garage onwards.
+Ogni croupier usa le fiches del suo tavolo: le prime 200 ce le mette lui. A 100 ti scrive, a zero smette di dare le carte.	Each croupier uses the chips at their table: they bring the first 200. At 100 they text you, at zero they stop dealing.
+Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi nel cassone sul molo.	Every print leaves a sack of scrap. With a full bin everything stops: empty it and throw the sacks in the dumpster on the dock.
+Operai del molo	Dock workers
+Ora ordina una bobina di filo al terminale	Now order a spool of filament at the terminal
+Ordina il filo, stampa, colora e butta gli scarti. Da solo, giorno e notte	Orders filament, prints, paints and throws away the scrap. Alone, day and night
+Porta blu  ·  affittasi laboratorio	Blue door  ·  lab for rent
+Porta blu sul molo di Riva d'Oro	Blue door on the Riva d'Oro dock
+Porta le fiches dallo scaffale ai tavoli che stanno finendo	Takes chips from the shelf to the tables that are running out
+Porta le fiches grezze alla macchina del colore: premi E	Take the raw chips to the colour machine: press E
+Porta rossa  ·  gli operai del molo	Red door  ·  the dock workers
+Porta rossa  ·  lavorano nel vostro laboratorio	Red door  ·  they work in your lab
+Portale ai croupier: avvicinati al tavolo e premi E	Take them to the croupiers: go up to the table and press E
+Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500.	Take the case, go to the table and press E: a table holds 500.
+Prima buttali nel cassone fuori dalla porta	First throw them in the dumpster outside the door
+Prima il laboratorio	The lab comes first
+Prima serve un locale coi tavoli: l'officina.	First you need a venue with tables: the garage.
+Produci 500 fiches nel laboratorio del molo	Make 500 chips in the lab on the dock
+Quando avete un croupier	When you have a croupier
+Quattro bobine	Four spools
+Quattro su quattro	Four out of four
+Qui le fiches del casinò ve le fate da soli. Stampante, macchina del colore, scaffali: un po' alla volta.	Here you make the casino's chips yourselves. Printer, colour machine, shelves: a bit at a time.
+Riempi la valigetta  ·  {0} fiches	Fill the case  ·  {0} chips
+Rimetti le fiches sullo scaffale	Put the chips back on the shelf
+Ritira le fiches grezze  ·  {0}	Take the raw chips  ·  {0}
+Sacco di scarti	Sack of scrap
+Salendo si possono montare altre stampanti, e al 30 si assumono gli operai del molo.	Higher levels let you fit more printers, and at 30 you can hire the dock workers.
+Scrivono quando le fiches finiscono	They text when chips run out
+Serve la macchina del colore: ordinala al terminale	You need the colour machine: order it at the terminal
+Servono fiches grezze: escono dalla stampante	You need raw chips: they come out of the printer
+Servono fiches: usate dal telefono, app Fiches, o fatte da voi dietro la porta blu del molo	You need chips: used ones from the phone, Chips app, or your own, made behind the blue door on the dock
+Si asciugano  ·  {0} minuti	Drying  ·  {0} minutes
+Si buttano nel cassone verde, sul molo	They go in the green dumpster, on the dock
+Si sale giocando: mani vinte, missioni, locali, fiches consegnate.	You level up by playing: hands won, missions, venues, chips delivered.
+Si sale giocando: mani vinte, missioni, locali, serate, fiches consegnate. Il livello è di tutta la banda.	You level up by playing: hands won, missions, venues, full houses, chips delivered. The level belongs to the whole crew.
+Spariti	Gone
+Stampa in corso  ·  {0} minuti	Printing  ·  {0} minutes
+Stampante	Printer
+Stampante 3D	3D printer
+Stampata finita: ritira le fiches grezze con E	Print finished: take the raw chips with E
+Stampatore	Printer operator
+Sullo scaffale. Da lì riempi la valigetta	On the shelf. Fill the case from there
+Svuota il bidone	Empty the bin
+Svuota il bidone, poi butta il sacco nel cassone sul molo	Empty the bin, then throw the sack in the dumpster on the dock
+Terminale	Terminal
+Terminale  ·  filo e macchine	Terminal  ·  filament and machines
+Un sacco di scarti: buttalo nel cassone sul molo	A sack of scrap: throw it in the dumpster on the dock
+Una bobina alla volta. Ogni stampata lascia un sacco di scarti da buttare	One spool at a time. Every print leaves a sack of scrap to throw away
+Usate, da Gino: pronte subito, ma care	Used, from Gino: ready now, but pricey
+Valigetta di fiches	Case of chips
+Vanno stampate: il laboratorio è dietro la porta blu del molo	They have to be printed: the lab is behind the blue door on the dock
+sacchi di scarti	sacks of scrap
+senza fiches	no chips
+stanno stampando	printing
+sullo scaffale	on the shelf
+tavolo {0}, {1}	table {0}, {1}
+{0}  ·  croupier	{0}  ·  croupier
+{0}  ·  tavolo {1}	{0}  ·  table {1}
+{0} al giorno	{0} a day
+{0} comincia subito	{0} starts right away
+{0} fiches a {1}	{0} chips to {1}
+{0} ha finito le fiches: {1}	{0} is out of chips: {1}
+{0} ha solo {1} fiches: {2}	{0} only has {1} chips: {2}
+{0} punti al prossimo	{0} points to the next
+{0} è senza fiches	{0} is out of chips
+«Chi vi manda? Livello {0}? Tornate quando vi conosce tutta la città. Livello {1}, e ne parliamo.»	“Who sent you? Level {0}? Come back when the whole town knows you. Level {1}, then we'll talk.”
+tavolo {0}	table {0}

@@ -95,11 +95,11 @@ public class Floor:MonoBehaviour {
   if(at!=null){
    var v=Venues.Find(at.id);int Turn(int n,int i)=>(int)((sim.Day*1440+sim.Minute+n*37+i*53)/95);var turn=Quaternion.Euler(0,at.r,0);var origin=new Vector3(at.x,City.Ground(at.x,at.z),at.z);string id=v.Id;
    Vector3 L(float x,float z,float y=0)=>origin+turn*new Vector3(x,y,z);
-   int guests=sim.Raid!=null&&sim.Raid.Venue==id?0:sim.Guests(v),dealers=sim.Hired(v,"Croupier"),used=0;var croupiers=sim.Staff.Where(w=>w.Role=="Croupier"&&w.Place==id).ToList();
+   int guests=sim.Raid!=null&&sim.Raid.Venue==id?0:sim.Guests(v),used=0;var desks=sim.Desks(v).ToList();
    foreach(var kind in order)foreach(var m in city.Placed(id,kind)){
-    bool staffed=used<dealers,mine=town.Dealing==m;tables.Add((kind,m,staffed));
-    if(staffed){var w=croupiers[used];if(sim.BackOpen(v)||v.Palace)Put(id+"/c"+used+w.Name,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,Motion.Pose.Deal,()=>Person(w));}
-    if(staffed||mine){int seats=Venues.Goods[kind].Seats;for(int i=0;i<seats&&(guests>0||mine&&i<3);i++){if(!mine&&(i*7+used*3)%5==4)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+used+"/"+i+"/"+Turn(used,i),p,m.eulerAngles.y+y,Motion.Pose.Stool,kind,m);}}
+    bool staffed=used<desks.Count&&desks[used].dealer!=null,dry=staffed&&sim.Chips(v,desks[used].unit)<1,mine=town.Dealing==m;tables.Add((kind,m,staffed));
+    if(staffed){var w=desks[used].dealer;if(sim.BackOpen(v)||v.Palace)Put(id+"/c"+used+w.Name,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,dry?Motion.Pose.Cross:Motion.Pose.Deal,()=>Person(w));}
+    if(staffed&&!dry||mine){int seats=Venues.Goods[kind].Seats;for(int i=0;i<seats&&(guests>0||mine&&i<3);i++){if(!mine&&(i*7+used*3)%5==4)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+used+"/"+i+"/"+Turn(used,i),p,m.eulerAngles.y+y,Motion.Pose.Stool,kind,m);}}
     used++;
    }
    foreach(var kind in new[]{"wheel","slot"}){int n=0;foreach(var m in city.Placed(id,kind)){for(int i=0;i<Venues.Goods[kind].Seats&&guests>0;i++){if((n*3+i+sim.Day)%4==3)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+n+"/"+i+"/"+Turn(n,i),p,m.eulerAngles.y+y,kind=="wheel"?Motion.Pose.Bar:Motion.Pose.Use,kind,m);}n++;}}

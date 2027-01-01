@@ -120,3 +120,6 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 - Voci es, fr, pt (City/Voci/<lingua>, 498 battute ciascuna): Kokoro-82M, Apache 2.0, come le precedenti. In francese il modello ha una sola voce, di donna: gli uomini sono una miscela abbassata di altezza.
 - Tabelle Resources/Lingue/es, fr, pt, de: traduzioni scritte con l'IA, da far rileggere a una persona madrelingua prima della vendita. Anche questo va dichiarato su Steam.
 - Logo con slogan per ogni lingua: Tools/Lingue/logo.py.
+
+## 0.42 | Laboratorio
+- LabStanza, Stampante (con testa, ugello e bobina separati), Coloratrice, FichesGrezze, FichesPronte, ScaffaleFiches, BancoLab, BidoneScarti, MucchioScarti, CassoneScarti, Food_fiches, Food_scarti: originali, da Tools/Blender/Generators/fiches.py. Provvisori, da rifare nello stile moderno.

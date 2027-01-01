@@ -2921,3 +2921,144 @@ Paga saltata a {0}: oggi lavorano lo stesso, domani no	{0} nicht bezahlt: heute 
 quattro	vier
 cinque	fünf
 sei	sechs
+Affitta per {0}	Für {0} mieten
+Al terminale compri filo, stampanti e la macchina del colore.	Am Terminal kaufst du Filament, Drucker und die Farbmaschine.
+Al terminale del laboratorio c'è una stampante in più	Am Labor-Terminal gibt es einen Drucker mehr
+Alla porta rossa del molo si assumono gli operai	An der roten Tür am Pier stellt man die Arbeiter ein
+Asciutte. Mettile sullo scaffale con E	Trocken. Stell sie mit E ins Regal
+Assumi {0}	Einstellen {0}
+Basta per {0} fiches. In magazzino: {1} su {2}	Reicht für {0} Jetons. Auf Lager: {1} von {2}
+Bidone degli scarti pieno	Abfalltonne voll
+Bobina di filo	Filamentspule
+Butta gli scarti  ·  {0}	Abfall wegwerfen  ·  {0}
+Butta il sacco nel cassone verde, fuori dalla porta blu	Wirf den Sack in den grünen Container vor der blauen Tür
+Carica la bobina nella stampante: premi E	Setz die Spule in den Drucker: drück E
+Carica una bobina e stampa	Spule einsetzen und drucken
+Carica una bobina, aspetta la stampata, porta le fiches grezze alla macchina del colore, poi mettile sullo scaffale e riempi la valigetta.	Setz eine Spule ein, warte auf den Druck, bring die rohen Jetons zur Farbmaschine, stell sie ins Regal und füll den Koffer.
+Ci mette un'ora di gioco, cioè un minuto vero	Dauert eine Spielstunde, also eine echte Minute
+Colora  ·  {0} fiches grezze	Färben  ·  {0} rohe Jetons
+Comincia dal terminale: ordina una stampante	Fang am Terminal an: bestell einen Drucker
+Croupier: tiene un tavolo, finché ha fiches.   Bodyguard: caccia gli ubriachi.   Palo: avvisa della polizia.	Croupier: führt einen Tisch, solange er Jetons hat.   Leibwächter: wirft Betrunkene raus.   Späher: warnt vor der Polizei.
+Dai le fiches a {0}  ·  ne ha {1}	{0} Jetons geben  ·  hat {1}
+Dal livello 30, alla porta rossa, assumi chi fa tutto da solo: uno stampa, l'altro consegna.	Ab Stufe 30 stellst du an der roten Tür Leute ein, die alles allein machen: einer druckt, der andere liefert.
+Dal telefono, app Fiches, vedi quante ne restano a ogni tavolo. Da lì puoi comprarne di usate, ma costano.	Am Telefon, App Jetons, siehst du, wie viele an jedem Tisch übrig sind. Dort gibt es auch gebrauchte, aber teuer.
+Di più qui non ci stanno	Mehr passen hier nicht rein
+Dietro la porta blu, sul molo di Riva d'Oro	Hinter der blauen Tür, am Pier von Riva d'Oro
+Dà alle fiches grezze i colori del vostro casinò. Senza, i croupier non le vogliono	Gibt den rohen Jetons die Farben eures Casinos. Ohne nehmen die Croupiers sie nicht
+Entra nel laboratorio	Ins Labor gehen
+Esci sul molo	Raus auf den Pier
+Fatte in casa	Hausgemacht
+Fattorino	Bote
+Fiches all'ora	Jetons pro Stunde
+Fiches finite. Io qui sono fermo: {0}	Keine Jetons mehr. Ich stehe hier still: {0}
+Fiches in esaurimento  ·  {0}	Jetons gehen aus  ·  {0}
+Fiches usate	Gebrauchte Jetons
+Filo per stampanti	Druckerfilament
+Filo, macchine e scorte  ·  sullo scaffale {0} fiches	Filament, Maschinen und Vorrat  ·  {0} Jetons im Regal
+Già montata	Schon aufgebaut
+Gli operai del molo	Die Hafenarbeiter
+Gli scarti	Der Abfall
+Grezze. Ora vanno nella macchina del colore	Roh. Jetzt kommen sie in die Farbmaschine
+Hai già quattro sacchi	Du hast schon vier Säcke
+Hai la valigetta: vai dal croupier e premi E	Du hast den Koffer: geh zum Croupier und drück E
+I croupier	Die Croupiers
+I livelli	Die Stufen
+I vostri croupier le consumano giocando. Quando finiscono, smettono di dare le carte.	Eure Croupiers verbrauchen sie beim Spielen. Sind sie alle, geben sie keine Karten mehr.
+Il bidone si riempie: svuotalo, o le stampanti si fermano	Die Tonne wird voll: leer sie, sonst stehen die Drucker still
+Il croupier resta senza fiches	Dem Croupier gehen die Jetons aus
+Il filo si ordina al terminale	Filament bestellt man am Terminal
+Il laboratorio	Das Labor
+Il laboratorio si affitta dietro la porta blu del molo, a Riva d'Oro.	Das Labor mietet man hinter der blauen Tür am Pier, in Riva d'Oro.
+Il laboratorio è vostro: dentro ci sono un banco, due scaffali e odore di pesce	Das Labor gehört euch: drinnen sind eine Werkbank, zwei Regale und Fischgeruch
+Il numero nel cerchio, in alto a sinistra	Die Zahl im Kreis oben links
+La macchina le sta colorando: mezzo minuto	Die Maschine färbt sie: eine halbe Minute
+La prima stampata	Der erste Druck
+La prossima arriva al livello {0}. Adesso siete al livello {1}	Der nächste kommt auf Stufe {0}. Ihr seid jetzt auf Stufe {1}
+La scorta per una giornata di stampe	Der Vorrat für einen Tag Drucken
+La stampante lavora: un minuto e sono pronte	Der Drucker arbeitet: eine Minute, dann sind sie fertig
+Laboratorio	Labor
+Laboratorio  ·  porta blu	Labor  ·  blaue Tür
+Le fiches	Die Jetons
+Livello della banda	Stufe der Bande
+Livello {0}	Stufe {0}
+Livello {0} su {1}	Stufe {0} von {1}
+Livello {0}: alla porta rossa del molo cercano lavoro	Stufe {0}: an der roten Tür am Pier sucht man Arbeit
+Macchina del colore	Farbmaschine
+Macchina del colore  ·  vuota	Farbmaschine  ·  leer
+Macchine montate	Aufgebaute Maschinen
+Manca il croupier	Croupier fehlt
+Manca il filo	Filament fehlt
+Mentre stampa, ordina la macchina del colore al terminale	Bestell während des Drucks die Farbmaschine am Terminal
+Metti sullo scaffale  ·  {0} fiches	Ins Regal stellen  ·  {0} Jetons
+Mezz'ora di gioco, mezzo minuto vero	Eine halbe Spielstunde, eine halbe echte Minute
+Mi restano {0} fiches. Me ne porti? {1}	Ich habe noch {0} Jetons. Bringst du mir welche? {1}
+Nel laboratorio ce ne sono {0}: prendi la valigetta dallo scaffale	Im Labor sind {0}: nimm den Koffer aus dem Regal
+Nella valigetta {0} su {1}	Im Koffer {0} von {1}
+Nella valigetta: {0} fiches. Vai da un croupier e premi E	Im Koffer: {0} Jetons. Geh zu einem Croupier und drück E
+Nessun tavolo, per ora. Le slot non usano fiches: servono ai croupier, dall'officina in poi.	Noch keine Tische. Automaten brauchen keine Jetons: die Croupiers brauchen sie, ab der Werkstatt.
+Ogni croupier usa le fiches del suo tavolo: le prime 200 ce le mette lui. A 100 ti scrive, a zero smette di dare le carte.	Jeder Croupier verbraucht die Jetons seines Tisches: die ersten 200 bringt er mit. Bei 100 schreibt er dir, bei null gibt er keine Karten mehr.
+Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi nel cassone sul molo.	Jeder Druck hinterlässt einen Sack Abfall. Ist die Tonne voll, steht alles still: leer sie und wirf die Säcke in den Container am Pier.
+Operai del molo	Hafenarbeiter
+Ora ordina una bobina di filo al terminale	Bestell jetzt eine Filamentspule am Terminal
+Ordina il filo, stampa, colora e butta gli scarti. Da solo, giorno e notte	Bestellt Filament, druckt, färbt und wirft den Abfall weg. Allein, Tag und Nacht
+Porta blu  ·  affittasi laboratorio	Blaue Tür  ·  Labor zu vermieten
+Porta blu sul molo di Riva d'Oro	Blaue Tür am Pier von Riva d'Oro
+Porta le fiches dallo scaffale ai tavoli che stanno finendo	Bringt die Jetons vom Regal zu den Tischen, denen sie ausgehen
+Porta le fiches grezze alla macchina del colore: premi E	Bring die rohen Jetons zur Farbmaschine: drück E
+Porta rossa  ·  gli operai del molo	Rote Tür  ·  die Hafenarbeiter
+Porta rossa  ·  lavorano nel vostro laboratorio	Rote Tür  ·  sie arbeiten in eurem Labor
+Portale ai croupier: avvicinati al tavolo e premi E	Bring sie den Croupiers: geh zum Tisch und drück E
+Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500.	Nimm den Koffer, geh zum Tisch und drück E: an einen Tisch passen 500.
+Prima buttali nel cassone fuori dalla porta	Wirf sie erst in den Container vor der Tür
+Prima il laboratorio	Erst das Labor
+Prima serve un locale coi tavoli: l'officina.	Erst braucht ihr einen Laden mit Tischen: die Werkstatt.
+Produci 500 fiches nel laboratorio del molo	Stell 500 Jetons im Labor am Pier her
+Quando avete un croupier	Wenn ihr einen Croupier habt
+Quattro bobine	Vier Spulen
+Quattro su quattro	Vier von vier
+Qui le fiches del casinò ve le fate da soli. Stampante, macchina del colore, scaffali: un po' alla volta.	Hier macht ihr die Jetons des Casinos selbst. Drucker, Farbmaschine, Regale: Stück für Stück.
+Riempi la valigetta  ·  {0} fiches	Koffer füllen  ·  {0} Jetons
+Rimetti le fiches sullo scaffale	Jetons zurück ins Regal
+Ritira le fiches grezze  ·  {0}	Rohe Jetons nehmen  ·  {0}
+Sacco di scarti	Sack Abfall
+Salendo si possono montare altre stampanti, e al 30 si assumono gli operai del molo.	Mit höherer Stufe passen mehr Drucker rein, und ab 30 stellt ihr die Hafenarbeiter ein.
+Scrivono quando le fiches finiscono	Sie schreiben, wenn die Jetons ausgehen
+Serve la macchina del colore: ordinala al terminale	Du brauchst die Farbmaschine: bestell sie am Terminal
+Servono fiches grezze: escono dalla stampante	Du brauchst rohe Jetons: sie kommen aus dem Drucker
+Servono fiches: usate dal telefono, app Fiches, o fatte da voi dietro la porta blu del molo	Du brauchst Jetons: gebrauchte am Telefon, App Jetons, oder eigene hinter der blauen Tür am Pier
+Si asciugano  ·  {0} minuti	Trocknen  ·  {0} Minuten
+Si buttano nel cassone verde, sul molo	Gehört in den grünen Container am Pier
+Si sale giocando: mani vinte, missioni, locali, fiches consegnate.	Ihr steigt durchs Spielen auf: gewonnene Runden, Missionen, Läden, gelieferte Jetons.
+Si sale giocando: mani vinte, missioni, locali, serate, fiches consegnate. Il livello è di tutta la banda.	Ihr steigt durchs Spielen auf: gewonnene Runden, Missionen, Läden, volle Häuser, gelieferte Jetons. Die Stufe gilt für die ganze Bande.
+Spariti	Weg damit
+Stampa in corso  ·  {0} minuti	Druckt  ·  {0} Minuten
+Stampante	Drucker
+Stampante 3D	3D-Drucker
+Stampata finita: ritira le fiches grezze con E	Druck fertig: nimm die rohen Jetons mit E
+Stampatore	Druckarbeiter
+Sullo scaffale. Da lì riempi la valigetta	Im Regal. Von dort füllst du den Koffer
+Svuota il bidone	Tonne leeren
+Svuota il bidone, poi butta il sacco nel cassone sul molo	Leer die Tonne, dann wirf den Sack in den Container am Pier
+Terminale	Terminal
+Terminale  ·  filo e macchine	Terminal  ·  Filament und Maschinen
+Un sacco di scarti: buttalo nel cassone sul molo	Ein Sack Abfall: wirf ihn in den Container am Pier
+Una bobina alla volta. Ogni stampata lascia un sacco di scarti da buttare	Eine Spule nach der anderen. Jeder Druck hinterlässt einen Sack Abfall
+Usate, da Gino: pronte subito, ma care	Gebraucht, von Gino: sofort da, aber teuer
+Valigetta di fiches	Koffer mit Jetons
+Vanno stampate: il laboratorio è dietro la porta blu del molo	Sie müssen gedruckt werden: das Labor ist hinter der blauen Tür am Pier
+sacchi di scarti	Säcke Abfall
+senza fiches	ohne Jetons
+stanno stampando	drucken gerade
+sullo scaffale	im Regal
+tavolo {0}, {1}	Tisch {0}, {1}
+{0}  ·  croupier	{0}  ·  Croupier
+{0}  ·  tavolo {1}	{0}  ·  Tisch {1}
+{0} al giorno	{0} pro Tag
+{0} comincia subito	{0} fängt sofort an
+{0} fiches a {1}	{0} Jetons für {1}
+{0} ha finito le fiches: {1}	{0} hat keine Jetons mehr: {1}
+{0} ha solo {1} fiches: {2}	{0} hat nur noch {1} Jetons: {2}
+{0} punti al prossimo	{0} Punkte bis zur nächsten
+{0} è senza fiches	{0} hat keine Jetons
+«Chi vi manda? Livello {0}? Tornate quando vi conosce tutta la città. Livello {1}, e ne parliamo.»	„Wer schickt euch? Stufe {0}? Kommt wieder, wenn euch die ganze Stadt kennt. Stufe {1}, dann reden wir.“
+tavolo {0}	Tisch {0}
