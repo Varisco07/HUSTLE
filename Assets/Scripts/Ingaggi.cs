@@ -129,7 +129,7 @@ public sealed partial class Sim {
   var c=CultureInfo.InvariantCulture;float R(string k)=>list(k).Length>0?float.Parse(list(k)[0],c):0;
   var all=list("invites").Select(s=>s.Split(',')).Select(s=>new Invite{Id=int.Parse(s[0],c),Who=s[1],Kind=s[2],N=int.Parse(s[3],c),Pay=int.Parse(s[4],c),State=int.Parse(s[5],c),Left=int.Parse(s[6],c),Won=int.Parse(s[7],c),From=float.Parse(s[8],c),To=float.Parse(s[9],c),Sent=float.Parse(s[10],c),Haggled=s[11]=="1"}).ToList();
   // le stanze del vecchio laboratorio non esistono più: restano solo persone in rubrica e il Barone
-  var chats=list("chats").Select(s=>s.Split('~')).Select(s=>new Chat{Room=s[0],From=s[1],At=int.Parse(s[2],c),Text=s[3]}).Where(m=>m.Room==BaronRoom||People.Who(m.Room)!=null).ToList();
+  var chats=list("chats").Select(s=>s.Split('~')).Select(s=>new Chat{Room=s[0],From=s[1],At=int.Parse(s[2],c),Text=s[3]}).Where(m=>m.Room==BaronRoom||m.Room==Floor1||People.Who(m.Room)!=null).ToList();
   if(all.Any(o=>People.Who(o.Who)==null||o.Pay<0||o.State<0||o.State>4))throw new FormatException();float a1=R("fresh"),a2=R("crowdy"),a3=R("richy");int ids=(int)R("inv");
   string plot="",at="";float end=0;if(list("plot").Length>0){var p=list("plot")[0].Split(',');plot=p[0];at=p[1];end=float.Parse(p[2],c);if(plot!=""&&!Schemes.ContainsKey(plot)||at!=""&&Venues.Find(at)==null)throw new FormatException();}
   return()=>{Invites.Clear();Invites.AddRange(all);Chats.Clear();Chats.AddRange(chats);freshAt=a1;crowdy=a2;richy=a3;inviteIds=ids;Plot=plot;PlotAt=at;PlotEnd=end;};

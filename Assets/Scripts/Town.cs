@@ -30,7 +30,7 @@ public partial class Town:MonoBehaviour {
   street=s;player=s.player;s.town=this;sim.Who=Pid;
   look=Look.Unpack(PlayerPrefs.GetString("look",Look.Fresh.Pack()));nick=PlayerPrefs.GetString("nick","Socio");
   Clean();
-  sound=gameObject.AddComponent<Sound>();sound.Begin();Ui.tick=()=>Sound.Play("tasto",.3f);city=gameObject.AddComponent<City>();city.Build();
+  sound=gameObject.AddComponent<Sound>();sound.Begin();Lingua.Begin();Ui.tick=()=>Sound.Play("tasto",.3f);city=gameObject.AddComponent<City>();city.Build();
   foreach(var t in FindObjectsByType<Transform>()){if(t.parent)continue;if(t.name=="Lamp")city.Adopt(t);else if(t.name=="Ambra"){var l=t.GetComponent<Light>();if(l)city.Adopt(l);}}
   life=gameObject.AddComponent<Life>();life.Begin(city,player.transform);player.landed=v=>life.Puff(player.transform.position,v>7?9:6,v>7?.2f:.14f);
   traffic=gameObject.AddComponent<Traffic>();traffic.Begin(city,player.transform);traffic.obstacles.Add(player.transform);traffic.struck=Struck;
@@ -66,10 +66,11 @@ public partial class Town:MonoBehaviour {
   modelLight=new GameObject("Luce omino").AddComponent<Light>();modelLight.type=LightType.Point;modelLight.color=new Color(1,.8f,.6f);modelLight.intensity=9;modelLight.range=7;modelLight.transform.position=spot+new Vector3(1.4f,2,1.8f);
  }
  void Launch(){
+  LabReset();
   PlayerPrefs.SetString("look",look.Pack());PlayerPrefs.SetString("nick",nick);PlayerPrefs.Save();
   Lobbying=false;if(model)Destroy(model.gameObject);if(modelLight)Destroy(modelLight.gameObject);
   player.busy=false;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);storySeen=sim.Story;letter=sim.Current;alerts.Clear();shownNow=null;if(letter!=null&&sim.Story>0)Call(letter.Who,letter.Text);Curtains();phone.Unread=1;phone.Archive(sim);player.Teleport(new Vector3(0,.25f,-46),0);player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;
-  city.Furnish(sim);street.NewHand();Tell(sim.Earned>0?"Bentornati nella caverna.":"Parti da zero. Diventi il banco.");
+  if(Dev.On&&!coop.Guest)Send("dev soldi");city.Furnish(sim);street.NewHand();Tell(sim.Earned>0?"Bentornati nella caverna.":"Parti da zero. Diventi il banco.");
  }
  /// <summary>La partita aperta adesso: chi entra da un amico riceve la stessa etichetta e ne tiene una copia.</summary>
  public World world;
@@ -112,11 +113,11 @@ public partial class Town:MonoBehaviour {
   people.Clear();people.Add(player.transform.position);foreach(var w in crowd.people)if(w.body.gameObject.activeSelf&&!w.clerk)people.Add(w.t.position);coop.Positions(people);
   city.Swing(sim,people,dt);weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);
   crowd.hurry=1+weather.rain*.35f;
-  Chores(dt);
+  Chores(dt);Laboratory(dt);DoorTick(dt);KnockTick(dt);
   if(player.transform.position.y<-1.1f){Drowned();return;}
   player.pointing=map||phone.Open||lockShop!=null;Reel();
   if(player.paused)return;
-  var input=player.Read();Absent(input);if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
+  var input=player.Read();Absent(input);DevTick(input,dt);if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
   Honours(input,dt);if(honorAge<20&&chat1==null)return;Faint(dt);if(NapTick(input,dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
   if(game!=null){GameTick(input,dt);return;}if(ponging){PongTick(input,dt);return;}if(arcade){ArcadeTick(input,dt);return;}if(fair!=null){FairTick(input,dt);return;}
   Plates(input);if(plate1)return;if(Intro(input))return;if(TalkTick(input,dt))return;if(DanceTick(input,dt))return;if(HeistTick(input,dt))return;
@@ -152,7 +153,7 @@ public partial class Town:MonoBehaviour {
  /// <summary>Musica e ambienti secondo il luogo e l'ora.</summary>
  void Mood(float dt){
   finaleAge+=dt;
-  var p=Here;bool cave=p.z<-40&&Mathf.Abs(p.x)<6,royal=p.z>80&&p.z<101&&Mathf.Abs(p.x)<17;hallNow=Inside(p);bool hall=hallNow!=null&&sim.Has(hallNow.Id),roof=cave||royal||hallNow!=null||p.x>-36&&p.x<36&&Mathf.Abs(p.x)>5&&p.z>4&&p.z<13.7f;
+  var p=Here;bool cave=p.z<-40&&Mathf.Abs(p.x)<6||InLab,royal=p.z>80&&p.z<101&&Mathf.Abs(p.x)<17;hallNow=Inside(p);bool hall=hallNow!=null&&sim.Has(hallNow.Id),roof=cave||royal||hallNow!=null||p.x>-36&&p.x<36&&Mathf.Abs(p.x)>5&&p.z>4&&p.z<13.7f;
   Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":plate1?"tema":cave?"grotta":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
   Sound.Loop("citta",cave?.02f:roof?.06f:.16f);Sound.Loop("grilli",sim.Night&&!roof?.3f:0);Sound.Loop("goccia",cave?.55f:0);Sound.Loop("sala",royal?.6f:hall&&sim.Guests(hallNow)>0?.5f:0);Sound.Loop("folla",Mathf.Clamp01(crowd.Watching/9f)*.55f);
   aria.Blow(sim,roof||Sheltered(p),dt);Around(dt,p,roof);
@@ -163,7 +164,7 @@ public partial class Town:MonoBehaviour {
  public IReadOnlyList<Chart.Pin> Markers=>pins;
  Navigatore nav;
  /// <summary>La strada fino al punto che si è segnato. Solo per quello: le missioni hanno già la loro freccia.</summary>
- Navigatore Route1(){if(!way.HasValue){nav?.Clear();return null;}nav??=new Navigatore(city.plan);if(Event.current.type==EventType.Repaint)nav.Follow(Here,way.Value,driving&&ride!=null&&ride.model!="Skateboard",Time.unscaledTime);return nav;}
+ Navigatore Route1(){if(!way.HasValue){nav?.Clear();return null;}nav??=new Navigatore(city.plan);if(Event.current.type==EventType.Repaint)nav.Follow(OnMap(Here),way.Value,driving&&ride!=null&&ride.model!="Skateboard",Time.unscaledTime);return nav;}
  void Pins(float dt){
   if((pinIn-=dt)>0)return;pinIn=.5f;pins.Clear();
   foreach(var p in city.plan.places){
@@ -174,7 +175,7 @@ public partial class Town:MonoBehaviour {
   foreach(var f in city.plan.finds)if(sim.Done("f_"+f.id)>0)pins.Add(new Chart.Pin{at=f.Pos,icon="m_lampada",rank=1,color=new Color32(214,105,42,255),label=Tale.Finds[f.id].name});
   foreach(var a in city.plan.acts)if(a.kind=="bus")pins.Add(new Chart.Pin{at=a.Pos,icon="m_autobus",rank=1,color=new Color32(40,160,180,255),label="Fermata del bus"});
   if(sim.Shared)foreach(var a in city.plan.acts)if(a.kind=="atm")pins.Add(new Chart.Pin{at=a.Pos,icon="m_banca",rank=2,color=new Color32(24,132,96,255),label="Sportello  ·  conto comune"});
-  Sides1();
+  LabPins();Sides1();
   foreach(var v0 in sim.Mine)if(sim.Hired(v0,"Manager")==0&&FullIn(v0)>0){var gate=city.plan.rears==null?null:System.Array.Find(city.plan.rears,r=>r.place==v0.Id);var home=Spot(v0.Id);pins.Add(new Chart.Pin{at=gate!=null?new Vector3(gate.x,0,gate.z):new Vector3(home.x,0,home.z),icon="m_dollaro",rank=2,color=new Color32(38,166,98,255),label="Macchine piene  ·  "+Ui.Money(sim.Till(v0))});}
   if(ride!=null&&!driving)pins.Add(new Chart.Pin{at=ride.root.position,icon=ride.model=="Scooter"?"m_scooter":ride.model=="Van"?"m_furgone":"m_auto",rank=2,color=new Color32(110,180,240,255),label="Il tuo mezzo"});
   if(job!=Job.None)pins.Add(new Chart.Pin{at=loaded?drop:pick,icon="",color=new Color32(96,214,232,255),label=loaded?"Destinazione del cliente":"Il cliente ti aspetta",big=true});
@@ -183,7 +184,7 @@ public partial class Town:MonoBehaviour {
 foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People.Who(o.Who);if(o.Kind=="tavolo"){var v1=sim.TableAt;if(v1==null)continue;var q1=Spot(v1.Id);pins.Add(new Chart.Pin{at=new Vector3(q1.x,0,q1.z),letter=b.Name.Substring(0,1).ToUpperInvariant(),icon="m_dadi",rank=2,color=new Color32(236,120,150,255),label="Tavolo per "+b.Name+"  ·  "+Sim.Hourly(o.From)});continue;}pins.Add(new Chart.Pin{at=SpotOf(o.Who),letter=b.Name.Substring(0,1).ToUpperInvariant(),icon=o.State==4?"m_dollaro":"m_bicchieri",rank=2,color=o.State==4?Ui.Amber:sim.Now>=o.From?new Color32(236,120,150,255):new Color32(150,110,130,255),label=b.Name+"  ·  "+(o.State==4?"ti deve "+Ui.Money(o.Pay):sim.Now<o.From?"dalle "+Sim.Hourly(o.From):"fino alle "+Sim.Hourly(o.To))});}
   if(sim.Plot!=""){var at0=sim.Plot=="champagne"?Where("@duello"):sim.Plot=="soffiata"?FlowerAt():ThugAt();if(at0.HasValue)pins.Add(new Chart.Pin{at=at0.Value,icon="m_pugno",rank=2,color=new Color32(150,70,110,255),label="Il Barone: "+Sim.Schemes[sim.Plot].name.ToLowerInvariant()});}
   coop.Pins(pins);if(job!=Job.None)return;if(sim.Raid!=null||sim.Brawl!=""){var q=Spot(sim.Raid!=null?sim.Raid.Venue:sim.Brawl);pins.Add(new Chart.Pin{at=new Vector3(q.x,0,q.z),icon=sim.Raid!=null?"m_distintivo":"m_pugno",color=Ui.Loss,label=sim.Raid!=null?"Polizia!":"Cliente molesto",big=true});return;}
-  if(way.HasValue){if((way.Value-Here).sqrMagnitude<90)way=null;else{pins.Add(new Chart.Pin{at=way.Value,icon="",color=new Color32(96,214,232,255),label="Destinazione",big=true});return;}}
+  if(way.HasValue){if((way.Value-OnMap(Here)).sqrMagnitude<90)way=null;else{pins.Add(new Chart.Pin{at=way.Value,icon="",color=new Color32(96,214,232,255),label="Destinazione",big=true});return;}}
   string goal=target??sim.Current?.Place;if(string.IsNullOrEmpty(goal))return;
   if(goal[0]=='@'){var a=Where(goal);if(a!=null)pins.Add(new Chart.Pin{at=a.Value,color=Ui.Gold,label="Missione",big=true});return;}
   foreach(var p in city.plan.places)if(p.id==goal){var at=new Vector3(p.x,0,p.z);if(target!=null&&(at-player.transform.position).magnitude<7)target=null;pins.Add(new Chart.Pin{at=at,icon=target!=null?"":null,color=Ui.Gold,label=target!=null?"Destinazione":"Missione",big=true});}
@@ -192,7 +193,7 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   var own=sim.Belt;if(i<0||i>=own.Count)return;string id=own[i];belt=i;beltAge=0;if(Sim.Toss.ContainsKey(id)){Arm(id);return;}Stow();if(Sim.Food.Contains(id)){Eat(id);return;}
   switch(id){
    case "cups":Present(id);Tell("Avvicinati a un passante e proponi una mano: il cartone fa da banco");break;case "kit":Medikit();break;
-   case "loot":Present(id);target="pawn";Tell("Il banco dei pegni è segnato sulla mappa");break;case "skate":Board();break;case "key":if(sim.HasPhone){phone.Toggle();phone.App=3;player.busy=true;}break;default:Present(id);Tell(Screens.ItemName(id)+": serve per i colpi. Guarda i dettagli sul telefono");break;
+   case "loot":Present(id);target="pawn";Tell("Il banco dei pegni è segnato sulla mappa");break;case "skate":Board();break;case "key":if(sim.HasPhone){phone.Toggle();phone.App=3;player.busy=true;}break;case "fiches":Present(id);Tell("Nella valigetta: "+sim.Carried+" fiches. Vai da un croupier e premi E");break;case "scarti":Present(id);Tell("Si buttano nel cassone verde, sul molo");break;default:Present(id);Tell(Screens.ItemName(id)+": serve per i colpi. Guarda i dettagli sul telefono");break;
   }
  }
  void Struck(Vector3 way,float speed){
@@ -213,12 +214,12 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
    if(m<a.reach&&m<best&&Vector3.Dot(eye.forward,(a.Pos-(p+Vector3.up*1.6f)).normalized)>.35f){best=m;near=a;}
   }
   // azioni che nascono dallo stato: ubriachi e tavoli senza croupier
-  hot=null;hotText=null;
+  hot=null;hotText=null;if(LabSeek(p,eye))return;
   if(sim.Brawl!=""&&(floor.Drunk-p).sqrMagnitude<9&&Inside(p)?.Id==sim.Brawl){hotText="Butta fuori il cliente molesto";hot=()=>{Send("bounce "+sim.Brawl);Sound.Play("urto",.7f);Sound.Play("esulta",.6f);floor.Refresh();};}
-  else if(hallNow!=null&&sim.BackOpen(hallNow)&&sim.Raid==null)foreach(var (kind,at,staffed) in floor.tables){if(staffed)continue;var d=at.position-p;d.y=0;if(d.sqrMagnitude>7||Mathf.Abs(at.position.y-p.y)>2)continue;string k=kind;var q=at;hotText=Booked!=null?"Dai le carte a "+People.Who(Booked.Who).Name+" e i suoi":"Fai il croupier  ·  "+Venues.Goods[kind].Name;hot=()=>Deal(k,q);break;}
+  else if(hallNow!=null&&sim.BackOpen(hallNow)&&sim.Raid==null){int nth=-1;foreach(var (kind,at,staffed) in floor.tables){nth++;var d=at.position-p;d.y=0;if(d.sqrMagnitude>7||Mathf.Abs(at.position.y-p.y)>2)continue;if(staffed){if(d.sqrMagnitude<4.6f&&FeedSeek(nth,at,p))break;continue;}string k=kind;var q=at;hotText=Booked!=null?"Dai le carte a "+People.Who(Booked.Who).Name+" e i suoi":"Fai il croupier  ·  "+Venues.Goods[kind].Name;hot=()=>Deal(k,q);break;}}
   if(Raiding){near=null;Loot(p,eye);return;}Dun(p);
   float close=2.6f;foreach(var c in city.cans)if(c.gameObject.activeSelf&&(c.position-p).sqrMagnitude<close){close=(c.position-p).sqrMagnitude;canAt=c;}
-  Audience1(p,eye);Company(p,eye);Bouncer(p,eye);Decoy(p,Time.deltaTime);Meddle(p,eye);Cone(p,eye);Hawk(p,eye);Greet1(p,eye);Feast1(p,eye);Waiting(p,eye);
+  Audience1(p,eye);Company(p,eye);Bouncer(p,eye);Decoy(p,Time.deltaTime);Meddle(p,eye);Cone(p,eye);Hawk(p,eye);Greet1(p,eye);Feast1(p,eye);Waiting(p,eye);QuaySeek(p,eye);
  }
  /// <summary>Punti che adesso non servono: non devono rubare il tasto E a quello che c'è vicino.</summary>
  bool Dormant(Layout.Act a)=>a.kind switch{"atm"=>!sim.Shared,"dock"=>!sim.Has(a.place)||!sim.Has("Van")&&sim.Crates(a.place)==0,"bed"=>Lone(a),_=>false};
@@ -263,7 +264,7 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   if(id!="Skateboard"){var b=ride.root.gameObject.AddComponent<BoxCollider>();b.center=Vector3.up*.75f;b.size=new Vector3(Traffic.Width(id),1.4f,ride.length);ride.root.gameObject.layer=1;}Probe();traffic.ride=null;traffic.mine=id=="Skateboard"?null:ride;cargoSeen=-1;
  }
  /// <summary>Skateboard: esce dalla borsa e ci si sale subito.</summary>
- void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=City.Near(p);Deliver("Skateboard",p,player.transform.eulerAngles.y,0);Enter();}
+ void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=Ledge(p,City.Near(p));Deliver("Skateboard",p,player.transform.eulerAngles.y,0);Enter();}
  /// <summary>Alla guida senza schermate aperte: Esc mette in pausa.</summary>
  public bool Riding=>driving&&!phone.Open&&!map&&panel==null;
  void Enter(){
@@ -333,7 +334,7 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
  bool Buried(ref Vector3 p,Vector3 back,ref float floor){
   int n=Physics.OverlapSphereNonAlloc(p+Vector3.up*.5f,.16f,inside,1,QueryTriggerInteraction.Ignore);bool stuck=false;for(int i=0;i<n;i++)stuck|=Hard(inside[i],ride.root);
   if(Physics.Raycast(p+Vector3.up*1.7f,Vector3.down,out var top,1.66f,1,QueryTriggerInteraction.Ignore)&&Hard(top.collider,ride.root)&&top.collider is MeshCollider&&top.normal.y>.4f&&top.point.y>floor+.02f){if(top.point.y-p.y<.55f){floor=top.point.y;if(p.y<floor-.08f)p.y=floor-.08f;return false;}stuck|=top.point.y-p.y<1.5f&&!aloft;}
-  if(!stuck)return false;p=back;floor=Mathf.Max(City.Near(back),Mathf.Min(floor,back.y+.02f));return true;
+  if(!stuck)return false;/* già sotto una pedana: si torna sopra, invece di restare incastrati */if(top.collider&&top.collider is MeshCollider&&top.normal.y>.8f&&Mathf.Abs(back.y-p.y)<.05f&&(back-p).sqrMagnitude<.04f){p.y=floor=top.point.y;return false;}p=back;floor=Mathf.Max(City.Near(back),Mathf.Min(floor,back.y+.02f));return true;
  }
  static float Pace(string m)=>m=="Skateboard"?9:m=="Scooter"?15:m=="Van"?17:m=="CarSport"?30:m=="CarClassic"?22:m=="CarSpider"?26:m=="CarLimo"?23:m=="Apetta"?13.5f:19;
  void Drive(Controls input,float dt){

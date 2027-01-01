@@ -2,82 +2,160 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 namespace Hustle {
-/// <summary>Dietro al tavolo sul serio: si dà la carta a chi la chiede, si pagano le puntate giuste, si lancia la pallina. Le mance dicono come è andata.</summary>
+/// <summary>
+/// Dietro al tavolo: i clienti si siedono e puntano uno alla volta, voi chiudete le puntate, girate la ruota o date le carte, poi si fanno i conti.
+/// Un tasto solo per andare avanti, e fa sempre la cosa giusta. Chi vuole barare preme Q prima di cominciare.
+/// </summary>
 public partial class Town {
- HouseBlackjack bank;HouseRoulette ruota;readonly List<Transform> guestPiles=new List<Transform>();readonly Dictionary<HouseRoulette.Bet,Transform> chips=new Dictionary<HouseRoulette.Bet,Transform>();
- float phaseAge,throwPower=-1,lateAge=-1,grade=9;string gradeText="";bool gradeGood,holeUp,nudged;int betsLeft;bool Classic=>dealKind=="blackjack"||dealKind=="roulette";
- static readonly string[] thanks1={"Grazie","Buona, questa","Ecco","Ci voleva"},moans={"Ma io stavo!","Ehi! Volevo una carta!","Scusi, e io?","Il croupier di prima era più bravo"};
- void Grade(bool ok,string text){grade=0;gradeGood=ok;gradeText=text;Sound.Play(ok?"tocco":"urto",ok?.5f:.35f);}
- void OpenTable(){
-  phaseAge=0;holeUp=nudged=false;throwPower=-1;lateAge=-1;grade=9;guestPiles.Clear();chips.Clear();mineCards.Clear();felt.Clear();turnOf=2;
-  if(dealKind=="blackjack"){
-   shoe??=new Shoe(luck);bank=new HouseBlackjack(shoe,luck,stakes);float w=.3f;for(int i=0;i<3;i++){var at=GuestSpot("blackjack",i);guestPiles.Add(felt.Stack(stakes[i],at+new Vector3(0,.15f,-.35f),at,.1f*i));}
-   for(int r=0;r<2;r++){for(int g=0;g<3;g++){felt.Card(bank.Hands[g][r],ShoeAt,GuestCard(g,r),GuestYaw(GuestSpot("blackjack",g)),true,w);w+=.15f;}mineCards.Add(felt.Card(bank.Own[r],ShoeAt,OwnCard(r),180,r==0,w));w+=.15f;}Gesture("push");Speak("Signori, le carte");}
-  else{ruota=new HouseRoulette(luck,stakes);betsLeft=5+luck.Next(2);Speak("Fate il vostro gioco");}
+ enum Beat {Arrivi,Puntate,Pronti,Colore,Trucco,Corsa,Clienti,Banco,Conti,Paga,Fine}
+ Beat beat;float beatAge;string dealKind;float cursor,sweep;readonly int[] stakes=new int[3];readonly string[] who=new string[3];readonly bool[] here1=new bool[3];
+ /// <summary>Cambia a ogni turno al tavolo: clienti nuovi.</summary>
+ public int DealSeed{get;private set;}
+ HouseBlackjack bank;HouseRoulette ruota;readonly Queue<int> toBet=new Queue<int>();readonly Dictionary<HouseRoulette.Bet,Transform> chips=new Dictionary<HouseRoulette.Bet,Transform>();readonly Transform[] piles1=new Transform[3];
+ readonly Vector3[] reach1=new Vector3[3];readonly float[] reachAge={9,9,9},talkAge={9,9,9};readonly string[] talk1={"","",""};readonly Color[] talkTone=new Color[3];
+ readonly Queue<System.Action> toPay=new Queue<System.Action>();bool rigged,tried,holeUp,bankWins;string rigColor="";float peek=9;int payoff;System.Action after;
+ static readonly string[] boys={"Milo","Elia","Teo","Bruno","Santo","Pietro","Nello","Ciro"},girls1={"Nora","Ada","Livia","Greta","Emma","Dina","Iris","Mina"};
+ static readonly string[] happy1={"Evviva!","Grazie!","Lo sapevo!","Ancora!"},sad1={"Uffa","Peccato","Ci rifaremo","Sigh"};
+ bool Cards1=>dealKind=="blackjack";bool Wheel1=>dealKind=="roulette";
+ void Go(Beat b){beat=b;beatAge=0;turnOf=b==Beat.Fine?9:b<Beat.Corsa?2:3;}
+ void Deal(string kind,Transform at){
+  Dealing=at;dealKind=kind;DealSeed=luck.Next(99999);for(int i=0;i<3;i++){who[i]=null;here1[i]=false;}Play("deal",at);floor.Refresh();NewDeal();
  }
- void GuestSay(int g,string s){grade=Mathf.Min(grade,9);guestLine=s;guestWho=g;guestAge=0;}
- string guestLine="";int guestWho;float guestAge=9;
- void ServeTick(Controls input,float dt){
-  phaseAge+=dt;grade+=dt;guestAge+=dt;if(covered>0)covered-=dt;sweep+=dt;cursor=Mathf.PingPong(sweep*.85f,1);
-  if(turnOf==9){if(!felt.Busy&&gameAge>1.4f&&(input.use||input.press)){if(sim.Cash>5)NewDeal();else LeaveTable();}return;}
-  if(dealKind=="blackjack")CardsTick(input);else BallTick(input,dt);
+ void NewDeal(){
+  sweep=0;int hour=Venues.Goods[dealKind].Hour;for(int i=0;i<3;i++)stakes[i]=Mathf.Max(5,Hustle.Deal.Stake(hour,luck)/3/5*5);
+  // chi ha prenotato porta i suoi soldi: tre mani, divise fra tutti
+  var party=Booked;if(party!=null)for(int i=0;i<3;i++)stakes[i]=Mathf.Max(5,party.Pay/9/5*5);
+  int cover=Mathf.Max(9,sim.Cash+DeskChips);if(stakes.Sum()>cover)for(int i=0;i<3;i++)stakes[i]=Mathf.Max(1,cover/3);
+  result=null;after=null;gameAge=0;rigged=tried=holeUp=false;rigColor="";peek=9;payoff=0;toBet.Clear();toPay.Clear();chips.Clear();mineCards.Clear();bank=null;ruota=null;felt.Clear();for(int i=0;i<3;i++){piles1[i]=null;reachAge[i]=9;}
+  Go(Beat.Arrivi);
  }
- // ---------------------------------------------------------------- blackjack
- void CardsTick(Controls input){
-  if(felt.Busy||bank==null)return;
-  if(bank.Turn<3){int g=bank.Turn;
-   if(input.use||input.press){int n=bank.Hands[g].Count;bool ok=bank.Card();felt.Card(bank.Hands[g][n],ShoeAt,GuestCard(g,n),GuestYaw(GuestSpot("blackjack",g)),true,0);Gesture("push");bool bust=Blackjack.Total(bank.Hands[g])>21;Grade(ok,ok?"Servito":"Non l'aveva chiesta");GuestSay(g,ok?bust?"Sballato…":thanks1[luck.Next(4)]:moans[0]);if(bust&&ok)Sound.Play("delusione",.3f);}
-   else if(input.jump||input.lift){bool ok=bank.Pass();Gesture("wave");Grade(ok,ok?"Sta":"Ne voleva un'altra");if(!ok)GuestSay(g,moans[1]);}
-   return;}
-  if(!holeUp){holeUp=true;felt.Flip(mineCards[1],180,.15f);Speak("Il banco ha "+Blackjack.Total(bank.Own));swapped=false;return;}
-  if(bank.Turn==3){
-   if(input.pulse&&!swapped){swapped=true;float green=sim.Sleight+(covered>0?.12f:0);bool ok=Mathf.Abs(cursor-.5f)<green,bad=covered<=0&&(cursor<.12f||cursor>.88f);if(bad&&luck.Next(2)==0){Settle(-stakes.Sum(),true,"Ti hanno visto cambiare la carta");return;}if(ok){int c=bank.Switch();var last=mineCards[mineCards.Count-1];mineCards.RemoveAt(mineCards.Count-1);felt.Remove(last);OwnHit(c,bank.Own.Count-1);Sound.Play("striscio",.6f);Grade(true,"Nessuno ha visto");}else Grade(false,"Troppo lento: la carta resta");return;}
-   if(input.use||input.press){if(bank.Draw()){OwnHit(bank.Own[bank.Own.Count-1],bank.Own.Count-1);Gesture("push");}else{Grade(false,"Da 17 il banco sta");Speak("Il banco ha già diciassette!");}}
-   else if(input.jump||input.lift){if(bank.Stay()){Gesture("wave");Speak("Il banco sta a "+Blackjack.Total(bank.Own));}else{Grade(false,"Sotto il 17 il banco tira");Speak("Il banco deve tirare");}}
-   return;}
-  if(bank.Turn==4){int g=bank.Paying,call=9;float x=input.move.x;if(x<-.5f&&pushed>=-.5f)call=-1;else if(x>.5f&&pushed<=.5f)call=1;else if(input.jump)call=0;pushed=x;if(call==9||g>2)return;
-   int truth=bank.Verdict(g);bool ok=bank.Settle(call);var spot=GuestSpot("blackjack",g);if(truth<0)felt.Stack(stakes[g],Rack,spot+new Vector3(.09f,0,0),.05f);else if(truth>0)felt.Move(guestPiles[g],Rack+Vector3.up*.02f,.05f,.4f,"striscio");Gesture(truth>0?"tap":"push");
-   Grade(ok,ok?truth<0?"Pagato":truth>0?"Ritirato":"Pari":truth<0?"Aveva vinto lui":truth>0?"Aveva perso":"Era pari");GuestSay(g,ok?truth<0?thanks1[luck.Next(4)]:truth>0?"Uffa":"Meglio di niente":moans[3]);return;}
-  if(bank.Turn==5)Balance(bank,Mathf.Clamp(bank.Sum,-sim.Cash,99999));
+ void Settle(int value,bool caught,string line){
+  var party=Booked;gameAge=1;Go(Beat.Fine);Outcome(line,value>0);Send("deal "+value+" "+(caught?1:0)+" "+(party!=null?party.Id:0)+" "+DeskKey);Sound.Play(caught?"sconfitta":value>0?"cassa":"delusione",.8f);if(value>0)life.Burst(Dealing.position+Vector3.up*1.1f,Mathf.Clamp(5+value/14,6,30),Mathf.Clamp(value/40,0,10));
  }
- /// <summary>Conto finale: quello che ha vinto il banco, più le mance per come si è lavorato.</summary>
- void Balance(House h,int sum){int tip=h.Tip;string how=h.Service>=100?"Servizio perfetto":h.Service>=60?"Buon servizio":h.Service>=30?"Così così":"Un disastro";Settle(sum+tip,false,(sum>0?"Banco +"+Ui.Money(sum):sum<0?"Banco −"+Ui.Money(-sum):"Banco pari")+"  ·  mance "+Ui.Money(tip));Speak(how+". "+(sum>=0?"La casa ringrazia":"La casa si rifarà"));}
- // ---------------------------------------------------------------- roulette
- void ThrowIn(bool late){var b=ruota.Place(luck.Next(3),late);var at=Middle(b.Cell)+new Vector3((b.Who-1)*.022f,0,.01f*chips.Count%.03f);chips[b]=felt.Stack(b.Amount,at+new Vector3(0,.25f,-.5f),at,0);GuestSay(b.Who,late?"Aspetti! Anch'io!":Name(b.Cell)+", grazie");}
- void BallTick(Controls input,float dt){
-  switch(turnOf){
-   case 2: // la gente punta; quando il tavolo è pieno si chiama la chiusura
-    if(betsLeft>0&&phaseAge>.8f&&!felt.Busy){phaseAge=0;betsLeft--;ThrowIn(false);}
-    if((input.use||input.press)&&betsLeft<3&&!felt.Busy){turnOf=3;phaseAge=0;Speak("Rien ne va plus!");Gesture("wave");lateAge=luck.Next(100)<55?0:-1;}break;
-   case 3:
-    if(lateAge>=0){lateAge+=dt;if(lateAge>.5f&&lateAge-dt<=.5f)ThrowIn(true);var late=ruota.Bets.Find(b=>b.Late);if(late!=null&&(input.jump||input.lift)){var t=chips[late];chips.Remove(late);ruota.Refuse();felt.Move(t,Middle(late.Cell)+new Vector3(0,.1f,-.7f),0,.35f,"striscio",()=>felt.Remove(t));Grade(true,"Rimandata indietro");lateAge=-1;}else if(lateAge>2.4f){ruota.Overlook();Grade(false,"Puntata fuori tempo");lateAge=-1;}return;}
-    if(throwPower<0){if(input.pulse&&!nudged){nudged=true;swapped=Mathf.Abs(cursor-.5f)<sim.Sleight+(covered>0?.12f:0);Grade(swapped,swapped?"Il freno è a posto":"Troppo lento: la ruota è pulita");if(!swapped&&covered<=0&&(cursor<.12f||cursor>.88f)&&luck.Next(2)==0){Settle(-stakes.Sum(),true,"Ti hanno visto toccare la ruota");return;}}if(input.use||input.press)throwPower=0;return;}throwPower+=dt*.9f;
-    if(!(input.held||UseHeld())||throwPower>=1.15f){bool clean=throwPower>.5f&&throwPower<.92f;if(!clean)ruota.Fumble(12);Grade(clean,clean?"Bel lancio":throwPower<=.5f?"Pallina fiacca":"Pallina impazzita");int n=luck.Next(37);if(swapped)for(int i=0,low=int.MaxValue;i<14;i++){int k=luck.Next(37);ruota.Number=k;int loss=ruota.Bets.Sum(b=>ruota.Pays(b));if(loss<low){low=loss;n=k;}}ruota.Number=n;turnOf=4;Gesture("push");wheel.Spin(n,()=>{turnOf=5;phaseAge=0;Speak("Che numero è uscito?");});}break;
-   case 5:{string cell=Aim(input,out var q)?Cell(q,out var mid):null;mid=default;if(cell!=null)Cell(q,out mid);bool number=cell!=null&&cell[0]=='n'&&cell!="nero";Hover(number?cell:null,mid);if(!number||!input.press)break;bool ok=ruota.Announce(cell);int n=ruota.Number;Grade(ok,ok?"Annunciato":"Era il "+n);Speak(n+(n==0?", verde":Games.Red(n)?", rosso":", nero")+"!");felt.Stack(1,Middle("n"+n)+Vector3.up*.3f,Middle("n"+n)+Vector3.up*.03f,.05f,"bicchiere");Hover(null,default);turnOf=6;phaseAge=0;break;}
-   case 6:{HouseRoulette.Bet hit=null;float best=.09f;if(Aim(input,out var q))foreach(var c in chips){if(c.Key.Done)continue;var d=c.Value.localPosition-q;d.y=0;if(d.magnitude<best){best=d.magnitude;hit=c.Key;}}Hover(hit!=null?hit.Cell:null,hit!=null?chips[hit].localPosition+Vector3.up*.03f:default);
-    if(hit!=null&&input.press){bool ok=ruota.Pick(hit);if(ok)felt.Stack(Mathf.Min(ruota.Pays(hit),hit.Amount*8),new Vector3(.4f,.95f,.55f),chips[hit].localPosition+new Vector3(.05f,0,-.03f),0);Grade(ok,ok?"Pagata "+Ui.Money(ruota.Pays(hit)):"Quella perde");GuestSay(hit.Who,ok?thanks1[luck.Next(4)]:"Davvero? Grazie!");}
-    if(input.use&&!felt.Busy){ruota.Rake();Hover(null,default);foreach(var c in chips)if(!ruota.Wins(c.Key))felt.Move(c.Value,new Vector3(.4f,.95f,.58f),0,.55f,"striscio");Gesture("tap");Balance(ruota,Mathf.Clamp(ruota.Sum,-sim.Cash,99999));}break;}
+ // ---------------------------------------------------------------- dove stanno le cose
+ static Vector3 GuestSeat(string kind,int g)=>Floor.Seat(kind,g+1,out _);
+ /// <summary>Dove poggia le fiche il cliente: davanti a lui, sempre.</summary>
+ static Vector3 GuestSpot(string kind,int g){var p=GuestSeat(kind,g);return kind=="poker"?new Vector3(p.x*.42f,.853f,p.z*.42f):kind=="dice"?new Vector3(p.x,.916f,-.28f):new Vector3(p.x*.568f,.935f,p.z*.577f);}
+ static float GuestYaw(Vector3 p)=>Mathf.Atan2(-p.x,-p.z)*Mathf.Rad2Deg;
+ static Vector3 GuestCard(int g,int i){var p=GuestSpot("blackjack",g);var d=new Vector3(-p.x,0,-p.z).normalized;var s=new Vector3(d.z,0,-d.x);return p+d*(.24f+i*.012f)+s*(-.03f+i*.055f)+Vector3.up*.0018f*i;}
+ static Vector3 OwnCard(int i)=>new Vector3(.12f-i*.145f,.9345f+i*.0012f,.0f);
+ void GuestSay(int g,string s,Color? tone=null){talk1[g]=s;talkAge[g]=0;talkTone[g]=tone??Ui.Ivory;}
+ string Who1(int g)=>who[g]??"Cliente";
+ // ---------------------------------------------------------------- un fotogramma
+ void HouseTick(Controls input,float dt){
+  beatAge+=dt;peek+=dt;if(covered>0)covered-=dt;sweep+=dt;cursor=Mathf.PingPong(sweep*.8f,1);for(int i=0;i<3;i++){reachAge[i]+=dt;talkAge[i]+=dt;}
+  for(int g=0;g<3;g++){var b=floor.Guest(g,out bool sat);if(!b)continue;if(sat&&!here1[g]){here1[g]=true;var pool=b.look.sex==1?girls1:boys;who[g]=g==0&&Booked!=null?People.Who(Booked.Who).Name:pool[(DealSeed+g*3)%pool.Length];}
+   var m=b.move;float k=reachAge[g]<.8f?Mathf.Sin(reachAge[g]/.8f*Mathf.PI):0;m.hold[1]=k;if(k>0)m.grab[1]=b.transform.InverseTransformPoint(W(reach1[g]+Vector3.up*.06f));}
+  Peek();bool go=input.use||input.press;
+  switch(beat){
+   case Beat.Arrivi: // si aspetta che siano seduti davvero: nessuna fiche senza un padrone
+    if(here1.All(h=>h)||beatAge>16&&here1.Any(h=>h)){if(beatAge<.5f)break;OpenBets();}break;
+   case Beat.Puntate:if(beatAge>.95f&&!felt.Busy){if(toBet.Count>0){beatAge=0;PlaceBet(toBet.Dequeue());}else{Speak(Wheel1?"Avete puntato tutti?":"Puntate fatte?");for(int g=0;g<3;g++)if(here1[g])GuestSay(g,"Sì!");Go(Beat.Pronti);}}break;
+   case Beat.Pronti:if(beatAge<.35f)break;
+    if(go)Run1();else if(input.pulse&&!tried){if(Wheel1)Go(Beat.Colore);else{sweep=0;Go(Beat.Trucco);}Sound.Play("tocco",.5f);}break;
+   case Beat.Colore:if(input.pulse){Go(Beat.Pronti);break;}if(input.slot>0&&input.slot<4){rigColor=new[]{"rosso","nero","zero"}[input.slot-1];sweep=0;Go(Beat.Trucco);Sound.Play("tocco",.5f);}break;
+   case Beat.Trucco:if(beatAge<.25f||!go&&!input.pulse)break;Sleight1();break;
+   case Beat.Corsa:if(felt.Busy||wheel&&wheel.Spinning)break;if(after!=null){var f=after;after=null;f();}break;
+   case Beat.Clienti:if(felt.Busy)break;if(input.fire){peek=0;break;}if(bank.Turn>2){Go(Beat.Banco);break;}if(go)ServeGuest();break;
+   case Beat.Banco:if(felt.Busy)break;
+    if(!holeUp){if(input.fire){peek=0;break;}if(bank.Natural||bank.Turn>3){Reveal1();break;}if(go)Reveal1();break;}
+    if(bank.Turn>3){if(beatAge>.5f)Go(Beat.Conti);break;}if(!go)break;
+    if(bank.Bank()){int i=bank.Own.Count-1;mineCards.Add(felt.Card(bank.Own[i],ShoeAt,OwnCard(i),180,true,0,1.15f));Gesture("push");int t=Blackjack.Total(bank.Own);Speak(t>21?"Il banco sballa!":"Il banco ha "+t);beatAge=0;if(t>21)bank.Bank();}else{Speak("Il banco sta a "+Blackjack.Total(bank.Own));Gesture("wave");beatAge=0;}break;
+   case Beat.Conti:if(beatAge>.3f&&go){Accounts();Go(Beat.Paga);}break;
+   case Beat.Paga:if(beatAge<.55f||felt.Busy)break;beatAge=0;if(toPay.Count>0)toPay.Dequeue()();else{int tip=stakes.Where((s,g)=>here1[g]).Sum()/10,sum=Mathf.Clamp(payoff,-sim.Cash-DeskChips,99999);Settle(sum+tip,false,(sum>0?"Banco +"+Ui.Money(sum):sum<0?"Banco −"+Ui.Money(-sum):"Banco pari")+"  ·  mance "+Ui.Money(tip));Speak(sum>=0?"La casa ringrazia":"La casa si rifarà");}break;
+   case Beat.Fine:if(!felt.Busy&&gameAge>1.4f&&go){if(sim.Cash+DeskChips>5)NewDeal();else LeaveTable();}break;
   }
  }
- static bool UseHeld()=>UnityEngine.InputSystem.Keyboard.current!=null&&UnityEngine.InputSystem.Keyboard.current.eKey.isPressed;
- // ---------------------------------------------------------------- scritte
- void ServeHud(){
-  House h=dealKind=="blackjack"?(House)bank:ruota;if(h==null)return;float r=Ui.W-40;Ui.Text(r-240,34,"Servizio",14,Ui.Soft,true,TextAnchor.MiddleRight,240);Ui.Bar(r-160,64,160,6,h.Service/100f,h.Service>=60?Ui.Mint:h.Service>=30?Ui.Amber:Ui.Loss);
-  if(guestAge<1.8f&&guestLine!=""){var at=dealKind=="blackjack"?GuestSpot("blackjack",guestWho)+new Vector3(0,.62f,-.55f):new Vector3(-.5f+guestWho*.75f,1.45f,-1.05f);Tag(at,guestLine,Ui.Ivory,17);}
-  if(grade<1.2f)Ui.Text(Ui.W/2-300,Ui.H-176,gradeText,24,Ui.A(gradeGood?Ui.Mint:Ui.Loss,Mathf.Clamp01((1.2f-grade)*3)),true,TextAnchor.MiddleCenter,600);
-  if(turnOf==9){Hints(("E","Altra mano"),("Esc","Lascia il tavolo"));return;}
-  if(dealKind=="blackjack"){
-   if(felt.Busy)return;for(int g=0;g<3;g++){int t=Blackjack.Total(bank.Hands[g]);bool now=bank.Turn==g||bank.Turn==4&&bank.Paying==g;Tag(GuestSpot("blackjack",g)+new Vector3(0,.1f,-.04f),t>21?"sballa":t.ToString(),now?Ui.Gold:t>21?Ui.Loss:Ui.Ivory,now?24:18);}
-   if(holeUp){int m=Blackjack.Total(bank.Own);Tag(new Vector3(.27f,.95f,-.02f),m.ToString(),m>21?Ui.Loss:Ui.Gold,24);}
-   if(bank.Turn<3){Tag(GuestSpot("blackjack",bank.Turn)+new Vector3(0,.42f,-.5f),bank.Wants?"Carta!":"Sto così",Ui.Gold,21);Hints(("E","Dai la carta"),("Spazio","Passa oltre"));}
-   else if(bank.Turn==3&&holeUp){if(!swapped)Blade();if(swapped)Hints(("E","Carta al banco"),("Spazio","Il banco sta"));else Hints(("E","Carta al banco"),("Spazio","Il banco sta"),("Q","Cambia l'ultima carta"));}
-   else if(bank.Turn==4)Hints(("A","Paga"),("Spazio","Pari"),("D","Ritira"));return;}
-  if(turnOf==2){Ui.Text(Ui.W/2-300,Ui.H-96,betsLeft>0?"I clienti stanno puntando":"Puntate fatte",18,Ui.Soft,true,TextAnchor.MiddleCenter,600);if(betsLeft<3)Hints(("E","Rien ne va plus"));}
-  else if(turnOf==3){if(lateAge>.5f)Hints(("Spazio","Rimanda indietro la puntata"));else if(lateAge<0){float bw=360,x=(Ui.W-bw)/2,y=Ui.H-112;if(throwPower>=0){Ui.Panel(x,y,bw,10,new Color(1,1,1,.16f),5);Ui.Panel(x+bw*.5f/1.15f,y,bw*.42f/1.15f,10,Ui.Mint,5);Ui.Panel(x+bw*Mathf.Clamp01(throwPower/1.15f)-2,y-8,4,26,Ui.Ivory,2);}if(throwPower<0&&!nudged){Blade();Hints(("E","Tieni premuto e lancia"),("Q","Accompagna la ruota"));}else Hints(("E",throwPower<0?"Tieni premuto e lancia":"Lascia nel verde"));}}
-  else if(turnOf==5){if(hover!=null)Tag(ghost.localPosition+Vector3.up*.09f,Name(hover),Ui.Gold,18);Hints(("SX","Indica il numero uscito"));}
-  else if(turnOf==6){if(hover!=null)Tag(ghost.localPosition+Vector3.up*.09f,Name(hover),Ui.Gold,18);Hints(("SX","Paga le puntate vincenti"),("E","Rastrella il resto"));}
+ // ---------------------------------------------------------------- le puntate
+ void OpenBets(){
+  Speak("Fate il vostro gioco");for(int g=0;g<3;g++)if(!here1[g])stakes[g]=0;if(Wheel1)ruota=new HouseRoulette(luck,stakes);
+  for(int r=0;r<2;r++)for(int g=0;g<3;g++)if(here1[g]&&(r==0||Wheel1&&luck.Next(2)==0))toBet.Enqueue(g);Go(Beat.Puntate);
  }
- void Blade(){const float bw=420;float bx=(Ui.W-bw)/2,by=Ui.H-112,green=sim.Sleight+(covered>0?.12f:0);Ui.Panel(bx,by,bw,6,new Color(1,1,1,.16f),3);Ui.Panel(bx+bw*(.5f-green),by,bw*green*2,6,Ui.Mint,3);Ui.Panel(bx+bw*cursor-2,by-8,4,22,Ui.Ivory,2);}
+ void PlaceBet(int g){
+  Vector3 to;int sum;string on="";if(Wheel1){var b=ruota.Place(g);to=Middle(b.Cell)+new Vector3((g-1)*.03f,0,0);sum=b.Amount;on="  ·  "+Name(b.Cell);}else{to=GuestSpot(dealKind,g);sum=stakes[g];}
+  var seat=GuestSeat(dealKind,g);var from=new Vector3(seat.x*.8f,1.05f,seat.z*.8f);var pile=felt.Stack(sum,from,to,.25f);if(Wheel1)chips[ruota.Bets[ruota.Bets.Count-1]]=pile;else piles1[g]=pile;reach1[g]=to;reachAge[g]=0;GuestSay(g,Ui.Money(sum)+on,Ui.Gold);
+ }
+ // ---------------------------------------------------------------- la mano svelta
+ void Sleight1(){
+  float green=sim.Sleight+(covered>0?.12f:0);bool ok=Mathf.Abs(cursor-.5f)<green,bad=covered<=0&&(cursor<.12f||cursor>.88f);tried=true;
+  if(bad&&luck.Next(100)<55){for(int g=0;g<3;g++)if(here1[g])GuestSay(g,new[]{"Ehi!","Imbroglione!","Ti ho visto!"}[g],Ui.Loss);Settle(-stakes.Sum(),true,Wheel1?"Ti hanno visto toccare la ruota":"Qualcuno ha visto la mano muoversi");return;}
+  rigged=ok;Sound.Play(ok?"striscio":"urto",.5f);Tell(ok?"Nessuno ha visto. Adesso vai avanti come se niente fosse":"Troppo lento: questa mano resta onesta");Go(Beat.Pronti);
+ }
+ // ---------------------------------------------------------------- si gioca
+ void Run1(){
+  Gesture("push");if(Wheel1){Speak("Rien ne va plus!");int n=rigged?ruota.Steer(rigColor):luck.Next(37);ruota.Number=n;Go(Beat.Corsa);wheel.Spin(n,()=>after=()=>Called(n));return;}
+  if(Cards1){
+   shoe??=new Shoe(luck);bank=new HouseBlackjack(shoe,luck,stakes,rigged);Speak("Carte!");float w=.15f;for(int r=0;r<2;r++){for(int g=0;g<3;g++)if(here1[g]){felt.Card(bank.Hands[g][r],ShoeAt,GuestCard(g,r),GuestYaw(GuestSpot("blackjack",g)),true,w,1.15f);w+=.48f;}mineCards.Add(felt.Card(bank.Own[r],ShoeAt,OwnCard(r),180,r==0,w,1.15f));w+=.6f;}
+   Go(Beat.Corsa);after=()=>{peek=0;Go(bank.Turn<3?Beat.Clienti:Beat.Banco);};return;}
+  bankWins=luck.NextDouble()<(rigged?.9:.53);Unfold(bankWins);Go(Beat.Corsa);after=()=>{Speak(dealKind=="dice"?bankWins?"Sette! Vince il banco":"Vincono i clienti":dealKind=="poker"?bankWins?"Colore del banco":"Full del cliente":bankWins?"Vince il banco":"Vince il punto");Cheer1(g=>bankWins?-1:1);Go(Beat.Conti);};
+ }
+ void Called(int n){
+  Speak(n==0?"0, verde!":Games.Red(n)?n%2==0?n+", rosso, pari!":n+", rosso, dispari!":n%2==0?n+", nero, pari!":n+", nero, dispari!");felt.Stack(1,Middle("n"+n)+Vector3.up*.3f,Middle("n"+n)+Vector3.up*.04f,.05f,"bicchiere");history.Insert(0,n);if(history.Count>8)history.RemoveAt(8);
+  Cheer1(g=>ruota.Bets.Where(b=>b.Who==g).Sum(b=>ruota.Pays(b)));Go(Beat.Conti);
+ }
+ void Cheer1(System.Func<int,int> sum){for(int g=0;g<3;g++){if(!here1[g])continue;int v=sum(g);if(v>0)floor.Cheer(g,1.8f);GuestSay(g,v>0?happy1[luck.Next(4)]:v<0?sad1[luck.Next(4)]:"Pari",v>0?Ui.Mint:Ui.Ivory);}}
+ void ServeGuest(){
+  int g=bank.Turn;if(!here1[g]){while(bank.Turn==g)bank.Serve();return;}int n=bank.Hands[g].Count;
+  if(bank.Serve()){felt.Card(bank.Hands[g][n],ShoeAt,GuestCard(g,n),GuestYaw(GuestSpot("blackjack",g)),true,0,1.15f);Gesture("push");int t=Blackjack.Total(bank.Hands[g]);GuestSay(g,t>21?"Sballato!":t==21?"Ventuno!":"Grazie",t>21?Ui.Loss:Ui.Ivory);if(t>21)Sound.Play("delusione",.3f);}else{GuestSay(g,"Sto così");Gesture("wave");}
+ }
+ void Reveal1(){holeUp=true;peek=9;felt.Flip(mineCards[1],180,.1f);Speak(bank.Natural?"Blackjack del banco!":"Il banco ha "+Blackjack.Total(bank.Own));beatAge=0;}
+ /// <summary>La carta coperta si solleva verso di voi: i clienti ne vedono solo il dorso.</summary>
+ void Peek(){if(!Cards1||holeUp||mineCards.Count<2||felt.Busy)return;var t=mineCards[1];float k=peek<1.9f?Mathf.Clamp01(peek*5)*Mathf.Clamp01((1.9f-peek)*5):0;t.localPosition=OwnCard(1)+Vector3.up*.1f*k;t.localRotation=Quaternion.Euler(-112*k,0,0)*Felt.Lay(180,false);}
+ /// <summary>Un conto alla volta, da sinistra a destra: chi vince incassa, a chi perde si ritira la puntata.</summary>
+ void Accounts(){
+  var rack=Wheel1?new Vector3(.4f,.95f,.56f):dealKind=="poker"?new Vector3(0,.87f,.5f):dealKind=="dice"?new Vector3(0,.93f,.45f):Rack;
+  void One(int g,int win,Transform pile,int stake){toPay.Enqueue(()=>{payoff-=win;if(pile){var at=pile.localPosition;if(win>0)felt.Stack(Mathf.Min(win,2000),rack,at+new Vector3(.09f,0,0),0);else if(win<0)felt.Move(pile,rack,0,.5f,"striscio",()=>felt.Remove(pile));reach1[g]=at;if(win>=0)reachAge[g]=0;}Gesture(win>0?"push":"tap");GuestSay(g,win>0?"+"+Ui.Money(win):win<0?"−"+Ui.Money(-win):"Pari",win>0?Ui.Mint:win<0?Ui.Loss:Ui.Ivory);});}
+  if(Wheel1){foreach(var b in ruota.Bets.OrderBy(b=>ruota.Wins(b)?0:1))One(b.Who,ruota.Pays(b),chips[b],b.Amount);return;}
+  for(int g=0;g<3;g++)if(here1[g])One(g,Cards1?-bank.Verdict(g)*stakes[g]:bankWins?-stakes[g]:stakes[g],piles1[g],stakes[g]);
+ }
+ /// <summary>Dadi, poker e baccarat: succede sul tavolo l'esito già deciso.</summary>
+ void Unfold(bool win){
+  switch(dealKind){
+   case "dice":{var seven=new[]{(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)};var other=new[]{(4,6),(5,5),(6,2),(4,4),(3,1),(6,5)};var (a,b)=(win?seven:other)[luck.Next(6)];var from=new Vector3(.9f,1.2f,.5f);felt.Die(from,new Vector3(-.55f,.957f,.08f),a,luck.Next(360),0);felt.Die(from+new Vector3(.1f,0,.05f),new Vector3(-.32f,.957f,-.07f),b,luck.Next(360),.06f);break;}
+   case "poker":{ // due carte a testa, cinque in tavola e le proprie due: il punto si vede davvero
+     float w=0;for(int r=0;r<2;r++)for(int g=0;g<3;g++)if(here1[g]){felt.Card(luck.Next(52),new Vector3(0,.95f,.6f),GuestSpot("poker",g)+new Vector3(-.2f+r*.06f,.0005f*r,.16f),0,false,w);w+=.2f;}
+     int s=luck.Next(4);int[] board=win?new[]{s*13+1,s*13+6,(s+1)%4*13+10,s*13+9,(s+2)%4*13+3}:new[]{12,25,4,(s+1)%4*13+8,17},mine2=win?new[]{s*13+12,s*13+3}:new[]{7,22};var his=new[]{38,43};
+     for(int i=0;i<5;i++)felt.Card(board[i],new Vector3(0,.95f,.6f),new Vector3(.26f-i*.13f,.8535f,.02f),180,true,w+i*.42f);for(int i=0;i<2;i++)felt.Card(mine2[i],new Vector3(0,.95f,.6f),new Vector3(.065f-i*.13f,.8535f,.3f),180,true,w+2.3f+i*.3f);if(!win)for(int i=0;i<2;i++)felt.Card(his[i],GuestSpot("poker",1)+new Vector3(0,.05f,.16f),GuestSpot("poker",1)+new Vector3(-.06f+i*.13f,.002f,.2f),180,true,w+3f+i*.25f);break;}
+   default:{shoe??=new Shoe(luck);Baccarat b;int guard=0;do b=new Baccarat(shoe);while(b.Winner!=(win?1:0)&&guard++<400);deal=b;float w=0;for(int i=0;i<3;i++)for(int q=0;q<2;q++){var l=q==0?b.Punto:b.Banco;if(i<l.Count){felt.Card(l[i],ShoeAt,Table(q==1,i),i==2?90:180,true,w);w+=.6f;}}break;}
+  }
+ }
+ // ---------------------------------------------------------------- scritte
+ /// <summary>Le tappe in alto, una frase su cosa succede, i tasti in basso. Niente da indovinare.</summary>
+ void HouseHud(){
+  var steps=Wheel1?new[]{"Puntate","Ruota","Conti"}:Cards1?new[]{"Puntate","Carte","Clienti","Banco","Conti"}:new[]{"Puntate","Mano","Conti"};
+  int now=beat<Beat.Corsa?0:beat==Beat.Corsa?1:beat==Beat.Clienti?2:beat==Beat.Banco?3:steps.Length-1;float sw=132,sx=(Ui.W-sw*steps.Length)/2;
+  for(int i=0;i<steps.Length;i++){bool on=i==now,past=i<now;Ui.Panel(sx+i*sw+4,24,sw-8,32,on?Ui.Gold:Ui.A(Ui.Night,past?.85f:.6f),9);Ui.Text(sx+i*sw,26,steps[i],16,on?Ui.Night:past?Ui.Mint:Ui.Soft,true,TextAnchor.MiddleCenter,sw);}
+  for(int g=0;g<3;g++){
+   if(!here1[g])continue;var seat=GuestSeat(dealKind,g);var head=new Vector3(seat.x*.9f,1.66f,seat.z*.9f);bool turn=beat==Beat.Clienti&&bank!=null&&bank.Turn==g;Tag(head,Who1(g),turn?Ui.Gold:Ui.Soft,turn?19:15);
+   if(talkAge[g]<2.2f&&talk1[g]!="")Tag(head-Vector3.up*.17f,talk1[g],Ui.A(talkTone[g],Mathf.Clamp01((2.2f-talkAge[g])*3)),19);else if(turn&&!felt.Busy)Tag(head-Vector3.up*.17f,bank.Wants?"Carta!":"Sto così",Ui.Gold,21);
+   if(bank!=null&&!Busy1)Tag(GuestSpot("blackjack",g)+new Vector3(0,.1f,-.04f),Total1(bank.Hands[g]),Blackjack.Total(bank.Hands[g])>21?Ui.Loss:turn?Ui.Gold:Ui.Ivory,turn?23:18);
+  }
+  if(bank!=null&&!Busy1&&mineCards.Count>1){int all=Blackjack.Total(bank.Own);string s=holeUp?Total1(bank.Own):peek<1.9f?"Hai "+all+", lo sai solo tu":Blackjack.Total(bank.Own.Take(1).ToList())+" + coperta";Tag(new Vector3(.3f,.95f,.02f),s,all>21&&holeUp?Ui.Loss:Ui.Gold,holeUp?24:17);}
+  if(deal!=null&&dealKind=="baccarat"&&beat>=Beat.Conti){Tag(new Vector3(-.46f,.95f,-.06f),"Punto "+Baccarat.Total(deal.Punto),Ui.Ivory,18);Tag(new Vector3(.4f,.95f,-.06f),"Banco "+Baccarat.Total(deal.Banco),Ui.Ivory,18);}
+  if(ruota!=null)Board1();string line="";int sitting=here1.Count(h=>h);
+  switch(beat){
+   case Beat.Arrivi:line="I clienti stanno prendendo posto  ·  "+sitting+" su 3";Hints(("Esc","Lascia il tavolo"));break;
+   case Beat.Puntate:line="Stanno puntando, aspetta che finiscano";break;
+   case Beat.Pronti:line=rigged?"Trucco pronto. Nessuno sospetta niente":"Hanno puntato tutti. In gioco "+Ui.Money(ruota!=null?ruota.Bets.Sum(b=>b.Amount):stakes.Sum());string e=Wheel1?"Chiudi le puntate e gira":Cards1?"Distribuisci le carte":dealKind=="dice"?"Lancia i dadi":"Dai le carte";if(tried)Hints(("E",e),("Esc","Lascia il tavolo"));else Hints(("E",e),("Q",Wheel1?"Trucca la ruota":Cards1?"Mescola a modo tuo":"Bara"),("Esc","Lascia il tavolo"));break;
+   case Beat.Colore:line="Dove la fai cadere? Guarda cosa conviene al banco";Hints(("1","Rosso  "+Signed(ruota.Expect("rosso"))),("2","Nero  "+Signed(ruota.Expect("nero"))),("3","Zero  "+Signed(ruota.Expect("zero"))),("Q","Lascia perdere"));break;
+   case Beat.Trucco:line="Ferma la lama nel verde. Ai bordi ti vedono";Blade();Hints(("E","Adesso"));break;
+   case Beat.Corsa:line=Wheel1?"La pallina gira":Cards1?"Una carta a testa, poi la tua. La seconda tua resta coperta":"";break;
+   case Beat.Clienti:if(!felt.Busy&&bank.Turn<3){line=bank.Wants?Who1(bank.Turn)+" chiede carta":Who1(bank.Turn)+" sta";Hints(("E",bank.Wants?"Dai la carta":"Passa oltre"),("F","Guarda la tua coperta"));}break;
+   case Beat.Banco:if(felt.Busy)break;if(!holeUp){line="Tocca a te";Hints(("E","Scopri la tua carta"),("F","Guardala prima"));}else if(bank.Turn<4){line=bank.MustDraw?"Sotto il 17 il banco pesca":"Da 17 in su il banco si ferma";Hints(("E",bank.MustDraw?"Prendi una carta":"Fermati"));}break;
+   case Beat.Conti:line="Chi ha vinto incassa, il resto è della casa";Hints(("E","Fai i conti"));break;
+   case Beat.Fine:Hints(("E","Altra mano"),("Esc","Lascia il tavolo"));break;
+  }
+  if(line!="")Ui.Text(Ui.W/2-500,beat==Beat.Trucco?Ui.H-164:Ui.H-106,line,20,Ui.Ivory,true,TextAnchor.MiddleCenter,1000);
+ }
+ bool Busy1=>felt.Busy&&beat==Beat.Corsa;
+ static string Total1(List<int> h){int t=Blackjack.Total(h);return h.Count==2&&t==21?"Blackjack":t>21?t+" sballa":t.ToString();}
+ static string Signed(int v)=>(v<0?"−":"+")+Ui.Money(Mathf.Abs(v));
+ /// <summary>Quanto c'è su ogni casella: serve a capire dove pende il tavolo.</summary>
+ void Board1(){
+  var rows=ruota.Bets.GroupBy(b=>b.Cell).Select(g=>(cell:g.Key,sum:g.Sum(b=>b.Amount))).OrderByDescending(r=>r.sum).ToList();if(rows.Count==0)return;float w=196,x=Ui.W-w-26,y=96;Ui.Panel(x,y,w,40+rows.Count*28,Ui.A(Ui.Night,.84f),12);Ui.Text(x+14,y+7,"Sul tavolo",14,Ui.Soft,true);Ui.Text(x,y+5,Ui.Money(rows.Sum(r=>r.sum)),17,Ui.Gold,true,TextAnchor.MiddleRight,w-14);
+  for(int i=0;i<rows.Count;i++){var (cell,sum)=rows[i];float q=y+36+i*28;bool win=beat>=Beat.Conti&&ruota.Number>=0&&Games.Roulette(cell,ruota.Number)>0;string n=Name(cell);var dot=cell=="rosso"||cell[0]=='n'&&cell!="nero"&&Games.Red(int.Parse(cell.Substring(1)))?(Color)new Color32(200,44,46,255):cell=="nero"||cell[0]=='n'?(Color)new Color32(60,56,66,255):Ui.Soft;Ui.Panel(x+14,q+6,12,12,dot,6);Ui.Text(x+34,q,char.ToUpperInvariant(n[0])+n.Substring(1),15,win?Ui.Mint:Ui.Ivory,true);Ui.Text(x,q,Ui.Money(sum),15,win?Ui.Mint:Ui.Ivory,true,TextAnchor.MiddleRight,w-14);}
+ }
+ void Blade(){const float bw=420;float bx=(Ui.W-bw)/2,by=Ui.H-112,green=sim.Sleight+(covered>0?.12f:0);Ui.Panel(bx,by,bw,10,new Color(1,1,1,.16f),5);if(covered<=0)foreach(float q in new[]{0f,.88f})Ui.Panel(bx+bw*q,by,bw*.12f,10,Ui.Loss,5);Ui.Panel(bx+bw*(.5f-green),by,bw*green*2,10,Ui.Mint,5);Ui.Panel(bx+bw*cursor-2,by-8,4,26,Ui.Ivory,2);}
  // ---------------------------------------------------------------- la sfida al Barone: primo a tre
  bool duello;int mineWon,hisWon;float sleeve=-1;bool cheats,decoy;public bool Duelling=>sim.Current!=null&&sim.Current.Place=="@duello";
  bool Challenge1(Transform at){if(!at||!Send("duel open")){Tell("Servono "+Ui.Money(Sim.DuelStake)+" per sedersi col Barone");return false;}duello=true;mineWon=hisWon=0;Play("blackjack",at);Speak("Si accomodi. Primo a tre. E mi guardi le maniche, se ci riesce.");return true;}

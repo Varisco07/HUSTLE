@@ -17,6 +17,60 @@
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
 
+# HUSTLE 0.44 | Ogni locale la sua squadra
+- Personale | Ogni locale ha la sua lista, con un candidato per ogni posto libero, e il tasto "Assumi tutti". Un tavolo resta sempre libero per voi.
+- Croupier | Rifatto in tutti i giochi: i clienti si siedono e puntano uno alla volta, si chiudono le puntate, si gira o si distribuisce, si fanno i conti. E va sempre avanti nel modo giusto, le tappe sono scritte in alto. Con Q si bara: colore alla roulette, mazzo preparato a blackjack.
+- Corretto | Le fiches stavano davanti al posto sbagliato e comparivano anche senza clienti.
+- Bar | Nuovo ruolo: il barista. Serve i clienti e fa rendere il bancone quattro volte tanto.
+- Sale | Officina, palestra, club, Palace e lavanderia riempite: divanetti, tavolini alti, tappeti, colonne, cordoni, neon, scaffali di bottiglie, cassa, piu' posti per slot e tavoli, gente sui divani e ai tavolini.
+- Corretto | La missione "Svuota una slot" si bloccava se si assumeva subito il manager.
+- Prove fuori da Unity | 111 test, tre mani in ognuno dei cinque giochi, due giocatori insieme, passaggi liberi in tutte le sale: 0 errori.
+- **Da provare in Unity:** inquadratura del croupier, mani che danno le carte, fluidita' del Palace pieno di gente, luci delle sale.
+
+# HUSTLE 0.43 | La porta del Principale
+- Sviluppatore | SVILUPPATORE_HUSTLE.bat: stesso gioco con volo (F2), pannello (F1) per soldi, locali, livelli, ora, cielo e viaggi, segnaposto (F3), foto con posizione (F5). Partite in una cartella a parte. PROVA_HUSTLE.bat resta il gioco normale e non rifa' l'exe se e' gia' aggiornato.
+- Molo | Una porta sola: si bussa, la guardia caccia via o fa passare. Dentro il Principale sul trono vende macchine e filo. Si entra dal secondo locale, l'officina; i due uomini arrivano con la palestra e si gestiscono dal telefono.
+- Tavoli | Se le carte le dai tu, le perdite le pagano prima le fiches del tavolo.
+- Livelli | Esperienza da ogni vendita, scambio, mano e trucco, con il "+N esp." accanto al cerchio e un soprannome ogni cinque livelli.
+- Soldi | Premi delle missioni tagliati molto, soprattutto all'inizio.
+- Partite | Cinque al massimo, con la spiegazione quando sono piene.
+- Voci | Tolte le voci parlate (in italiano uomini e donne erano scambiati): mugugni a bocca chiusa, piano, che cambiano tono con l'umore.
+- Mappa | Rotonda diventata un prato, magazzino di prima, insegna dell'approdo fissata alla roccia, prato senza riga, 14 lampioni tolti da davanti ai portoni, persiane fuori dagli spigoli.
+- Corretto | Salendo sullo skate stando su una pedana ci si affondava dentro. I passanti si sedevano per aria davanti alla panchina.
+- Prove fuori da Unity | 108 test, giro completo dal Principale, due giocatori insieme, festa, skatepark, sei lingue: 0 errori.
+- **Da provare in Unity:** porta e guardia, luci della stanza, mugugni a orecchio, volo, ritmo dei soldi nella prima ora.
+
+# HUSTLE 0.42 | Le fiches ce le facciamo noi
+- Fiches | I croupier le consumano: a 100 mandano un messaggio, a zero smettono di dare le carte. Si consegnano al tavolo con E dalla valigetta. Sopra ogni tavolo si legge quante ne restano, e sul telefono c'e' l'app Fiches.
+- Laboratorio | Porta blu sul molo di Riva d'Oro: stanza vera con stampanti 3D, macchina del colore, scaffali, terminale, bidone degli scarti e cassone fuori.
+- Livelli | Tornano, per tutta la banda: il numero sta accanto al sospetto. Sbloccano altre stampanti e, al 30, gli operai della porta rossa (stampatore e fattorino) che fanno tutto da soli.
+- Vecchie partite | Il livello si ricava da quello che si e' gia' fatto, e i tavoli avviati partono pieni.
+- Guida | Tre pagine nuove (Le fiches, Il laboratorio, I livelli) e lezioni passo passo dentro il laboratorio, in sei lingue.
+- Nota | In lavanderia non ci sono tavoli: le fiches servono dall'officina in poi.
+- Prove fuori da Unity | 106 test, giro completo del laboratorio col tasto E, due giocatori insieme, campagna simulata: 0 errori.
+- In arrivo | Oggetti in stile moderno: elenco in Tools/Blender/PROMPT_OGGETTI.md, in attesa delle immagini. I modelli del laboratorio sono provvisori.
+- **Da provare in Unity:** entrata e uscita dal laboratorio, luci della stanza, stampanti in movimento, consegna ai tavoli, laboratorio in due.
+
+# HUSTLE 0.41 | Sei lingue
+- Lingue | Aggiunti spagnolo, francese e portoghese (brasiliano) con scritte e 498 battute parlate ciascuno, e tedesco con le sole scritte: le voci in tedesco restano inglesi, il modello vocale non lo parla. Ogni tabella ha 2922 frasi, nessuna mancante.
+- Lingue | Al primo avvio la lingua del computer e' gia' selezionata. Logo con slogan, soldi e nomi dei tasti seguono la lingua.
+- Lingue | Le scritte tradotte troppo lunghe si stringono da sole dentro pulsanti, schede e telefono (Ui.Squeeze). L'italiano non cambia.
+- Corretto | Anche in inglese alcune frasi restavano a meta' in italiano (imprevisti, paghe saltate, missioni, azioni col prezzo): ora le frasi intere vincono sui modelli generici.
+- Corretto | Come si gioca: l'ultima voce dell'elenco finiva sulla cornice, in tutte le lingue.
+- Voci | Riconoscitore automatico: spagnolo 97%, portoghese 94%, francese 79%. In francese il modello ha una sola voce nativa, di donna: e' la lingua parlata piu' debole.
+- Prove fuori da Unity | 102 test, bot da soli in ogni lingua, partita a due francese/portoghese, collaudo in spagnolo: 0 errori.
+- **Da provare in Unity:** scelta fra sei lingue, voci a orecchio, finestre in tedesco.
+- **Prima di vendere:** far rileggere ogni lingua a una persona madrelingua.
+
+# HUSTLE 0.40 | Parla inglese
+- Lingue | Al primo avvio si sceglie la lingua; si cambia anche da Pausa, Impostazioni. Italiano e inglese completi: 2916 scritte tradotte a mano e 498 battute parlate per lingua.
+- Lingue | Il gioco resta scritto in italiano e si traduce un attimo prima di disegnare (Lingua.cs): in compagnia ognuno legge e sente la sua lingua nella stessa partita. Provato con chi ospita in italiano e l'ospite in inglese.
+- Lingue | Anche lo slogan del logo e le migliaia dei soldi seguono la lingua. Le insegne dei negozi restano italiane: e' una citta' italiana.
+- Voci | Il discorso del Barone ora ha la voce.
+- Strumenti | Tools/Lingue: testi.py raccoglie le scritte, controlla.py segnala quelle senza traduzione, voci.py prepara le battute, logo.py lo slogan.
+- In attesa | Fiches del nostro casino': idea annotata in PROSSIMA_VERSIONE.md, da non iniziare finche' non viene riproposta.
+- **Da provare in Unity:** scelta della lingua, scritte inglesi lunghe nelle finestre strette, voci inglesi a orecchio.
+
 # HUSTLE 0.39 | Insieme, con una voce
 - Multiplayer | Il Barone e' di tutti: la limousine e lui si vedono in ogni partita, la sua posizione va sulla mappa, chi e' vicino vede la stessa scena e chiunque puo' rispondere. Si avvicina a uno qualsiasi della banda, non solo a chi ospita.
 - Multiplayer | Apertura, debito saldato e finale li vedono tutti. Il finale si vota: maggioranza, a pari voti la scelta fatta per prima. Il comando degli ospiti prima era rifiutato dal filtro.

@@ -40,6 +40,7 @@ public partial class Street {
    Range("bob","Movimento di testa",5,ref Walker.Bob,0,1,Mathf.RoundToInt(Walker.Bob*100)+"%");player.view=field;if(!player.seated&&!player.busy)cam.fieldOfView=field;y+=250;
    if(Ui.Chip(x+k-380,y-4,200,36,Voce.Labels[Voce.Mode],Voce.Mode>0))Voce.Mode=(Voce.Mode+1)%3;if(Ui.Chip(x+k-170,y-4,170,36,Town.Tutorial?"Tutorial: sì":"Tutorial: no",Town.Tutorial))Town.Tutorial=!Town.Tutorial;Ui.Text(x,y,"Risoluzione",18,Ui.Ivory,true);y+=36;for(int i=0;i<sizes.Length;i++)if(Ui.Chip(x+i*(k/4),y,k/4-10,42,i==0?"Del monitor":sizes[i].x+" × "+sizes[i].y,resolution==i)){resolution=i;ApplySize();}y+=64;
    {string[] big={"Piccolo","Normale","Grande","Molto grande"};Ui.Text(x,y+8,"Testo e finestre",18,Ui.Ivory,true);for(int i=0;i<4;i++)if(Ui.Chip(x+170+i*((k-170)/4),y,(k-170)/4-8,42,big[i],Ui.Size==i))Ui.Size=i;y+=62;}
+   Ui.Text(x,y+8,"Lingua",18,Ui.Ivory,true);for(int i=0;i<Lingua.All.Length;i++)if(Ui.Chip(x+170+i*((k-170)/Lingua.All.Length),y,(k-170)/Lingua.All.Length-8,42,Lingua.All[i].name,Lingua.All[i].id==Lingua.Id))Lingua.Set(Lingua.All[i].id);y+=62;
    Ui.Text(x,y,"Schermo",18,Ui.Ivory,true);Ui.Text(x+half+40,y,"Qualità",18,Ui.Ivory,true);y+=36;
    if(Ui.Chip(x,y,half/2-6,42,"Finestra",!full)){full=false;ApplySize();}if(Ui.Chip(x+half/2+4,y,half/2-6,42,"Intero",full)){full=true;ApplySize();}
    int level=QualitySettings.GetQualityLevel();float qx=x+half+40;if(Ui.Chip(qx,y,half/2-6,42,"Leggera",level==0))SetQuality(0);if(Ui.Chip(qx+half/2+4,y,half/2-6,42,"Alta",level!=0))SetQuality(1);

@@ -17,20 +17,33 @@ public class Sound:MonoBehaviour {
  /// <summary>Correzione dei suoni nati troppo forti: così nessun effetto spacca le orecchie.</summary>
  static readonly Dictionary<string,float> gain=new Dictionary<string,float>{{"sconfitta",.36f},{"delusione",.4f},{"telefono",.5f},{"clacson",.3f},{"sirena",.3f},{"slot",.7f},{"tocco",.75f},{"esulta",.7f}};
  public static void Play(string name,float volume=1,float jitter=.05f){if(!me)return;var c=Clip(name);if(!c)return;if(gain.TryGetValue(name,out float g))volume*=g;me.voice.pitch=Random.Range(1-jitter,1+jitter);me.voice.PlayOneShot(c,volume*Effects);}
- /// <summary>Lingua delle voci: una cartella per lingua, gli stessi nomi dappertutto.</summary>
- public static string Tongue="it";
+ // ---------------------------------------------------------------- mugugni
  static readonly Dictionary<string,AudioClip> spoken=new Dictionary<string,AudioClip>();
- /// <summary>Il nome del file nasce dalla battuta: lo stesso conto lo fa Tools/Voci/voci.py.</summary>
- public static string Key(string text){uint h=2166136261;unchecked{foreach(char c in text){h=(h^(uint)(c&255))*16777619;h=(h^(uint)(c>>8))*16777619;}}return h.ToString("x8");}
- static AudioClip Line(string text,bool girl){
-  string id=Key(text.Trim());foreach(var end in new[]{"_x",girl?"_f":"_m"}){string path="City/Voci/"+Tongue+"/"+id+end;if(!spoken.TryGetValue(path,out var c)){if(spoken.Count>90)spoken.Clear();spoken[path]=c=Resources.Load<AudioClip>(path);}if(c)return c;}return null;
+ sealed class Hum {public AudioSource from;public string key;public int last;public float left,gap,tone;}
+ readonly List<Hum> hums=new List<Hum>();static readonly System.Random pick=new System.Random();
+ static readonly (string name,string voice)[] known={("rosa","rosa"),("gino","gino"),("barone","barone"),("bruni","bruni"),("nives","nives"),("tano","tano"),("zio","zio"),("ottavio","zio"),("numero nascosto","zio"),("principale","tano"),("guardia","guardia")};
+ /// <summary>Chi parla sempre con lo stesso timbro; gli altri ne hanno uno a testa, scelto dal nome.</summary>
+ static string Voice1(string who,bool girl,string text){string n=(who??"").ToLowerInvariant();foreach(var (name,voice) in known)if(n.Contains(name))return voice;uint h=7;foreach(char c in n==""?text:n)h=h*31+c;return (girl?"f":"m")+h%3;}
+ static bool Any1(string t,params string[] words){foreach(var w in words)if(t.Contains(w))return true;return false;}
+ /// <summary>L'umore si legge dalla battuta italiana: punteggiatura e poche parole spia.</summary>
+ public static string Mood(string text,string voice=null){
+  string t=text.ToLowerInvariant();bool loud=t.Contains("!");
+  if(Any1(t,"sparisci","sparite","fermo lì","gira al largo","poveracci","basta","vergogna","ladro","uccide","polizia","trucco!","urla","fuori di qui","via di qui","non sbattete","bussa un'altra"))return "rabbia";
+  if(Any1(t,"impossibile","ma come","oh!","ma no!","che occhio","non ci credo")||t.StartsWith("ah"))return "sorpresa";
+  if(t.TrimEnd().EndsWith("?"))return "domanda";
+  if(Any1(t,"peccato","perso","purtroppo","ci ho lasciato","sparito","debito","capita.","mi giudicano","peggiorato")||t.StartsWith("…"))return "triste";
+  return loud||Any1(t,"bravo","brindiamo","mi piaci","complimenti","vinto")?"allegro":"calmo";
  }
- /// <summary>Dice la battuta con una voce vera. Restituisce quanto dura, zero se quella frase non ha voce.</summary>
- public static float Speak(string text,bool girl,float tone,float volume=.5f){
-  if(!me||volume<.03f||string.IsNullOrEmpty(text))return 0;var c=Line(text,girl);if(!c)return 0;int seat=me.seat=(me.seat+1)%me.talk.Length;var s=me.talk[seat];s.Stop();s.clip=c;s.pitch=Mathf.Clamp(tone,.94f,1.07f);s.volume=Mathf.Clamp01(volume*1.5f)*Effects;s.Play();me.speaking=Mathf.Max(me.speaking,c.length);return c.length/s.pitch;
+ static AudioClip Murmur(string key,int n){string path="City/Mugugni/"+key+n;if(!spoken.TryGetValue(path,out var c)){if(spoken.Count>70)spoken.Clear();spoken[path]=c=Resources.Load<AudioClip>(path);}return c;}
+ void Next1(Hum h){int n=pick.Next(3);if(n==h.last)n=(n+1)%3;h.last=n;var c=Murmur(h.key,n);if(!c){h.left=0;return;}h.from.clip=c;h.from.pitch=h.tone*(.985f+.03f*(float)pick.NextDouble());h.from.Play();h.left-=c.length/h.from.pitch;h.gap=.06f+.14f*(float)pick.NextDouble();}
+ /// <summary>Nessuna parola: un mugugno a bocca chiusa, piano, col tono della battuta. Restituisce quanto dura.</summary>
+ public static float Speak(string text,string who,bool girl,float tone,float volume=.5f){
+  if(!me||volume<.03f||string.IsNullOrWhiteSpace(text)||text.StartsWith("(")||text.Trim()=="…")return 0;string voice=Voice1(who,girl,text);int seat=me.seat=(me.seat+1)%me.talk.Length;var s=me.talk[seat];s.Stop();me.hums.RemoveAll(h=>h.from==s);
+  float whole=Mathf.Clamp(text.Length/17f,.8f,4.2f);s.volume=Mathf.Clamp01(volume*.62f)*Effects;var hum=new Hum{from=s,key=voice+"_"+Mood(text,voice),last=-1,left=whole,tone=Mathf.Clamp(tone,.94f,1.07f)};me.Next1(hum);if(!s.clip)return 0;me.hums.Add(hum);me.speaking=Mathf.Max(me.speaking,whole);return whole;
  }
+ void Humming(float dt){for(int i=hums.Count-1;i>=0;i--){var h=hums[i];if(h.from.isPlaying)continue;if(h.left<.5f){hums.RemoveAt(i);continue;}if((h.gap-=dt)<0)Next1(h);}}
  /// <summary>Chi salta la battuta la interrompe.</summary>
- public static void Quiet(){if(me)foreach(var s in me.talk)s.Stop();}
+ public static void Quiet(){if(!me)return;me.hums.Clear();foreach(var s in me.talk)s.Stop();}
  /// <summary>Volume che cala con la distanza da chi ascolta.</summary>
  public static void At(string name,Vector3 where,Vector3 ear,float volume=1,float reach=45){float d=(where-ear).magnitude/reach;if(d<1)Play(name,volume*(1-d)*(1-d));}
  public static void Loop(string name,float volume){
@@ -43,6 +56,7 @@ public class Sound:MonoBehaviour {
  }
  readonly List<string> keys=new List<string>();
  void Update(){
+  Humming(Time.unscaledDeltaTime);
   speaking-=Time.unscaledDeltaTime;
   float dt=Time.unscaledDeltaTime;for(int i=0;i<2;i++){deck[i].volume=Mathf.MoveTowards(deck[i].volume,i==live?Music*.42f*Duck*(speaking>0?.55f:1):0,dt*.22f);if(i!=live&&deck[i].volume<=0&&deck[i].isPlaying)deck[i].Stop();}
   keys.Clear();keys.AddRange(loops.Keys);foreach(var k in keys){var (s,aim)=loops[k];s.volume=Mathf.MoveTowards(s.volume,aim*Effects,dt*.6f);}

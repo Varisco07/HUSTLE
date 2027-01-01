@@ -14,7 +14,7 @@ public partial class Town {
  List<Line> chat1;Dictionary<string,Puppet> cast2;Action talkEnd;float lineAge,talkGap=1;int talkPick=-1;string talkName;Line told;
  public bool Talking=>chat1!=null;
  void Speak(Dictionary<string,Puppet> who,Action end,params Line[] lines){chat1=new List<Line>(lines);cast2=who;talkEnd=end;lineAge=0;talkPick=-1;told=null;player.busy=true;near=null;hot=null;hotText=null;Open1();}
- void Open1(){lineAge=0;talkPick=-1;var l=chat1[0];if(l.picks!=null)return;told=l;var b=Body1(l.who);float said=Sound.Speak(l.text,false,1,b?.62f:.45f);letters1=said>.3f?l.text.Length/said*1.06f:46;if(b&&cast1.ContainsKey(l.who))Meet1(l.who);}
+ void Open1(){lineAge=0;talkPick=-1;var l=chat1[0];if(l.picks!=null)return;told=l;var b=Body1(l.who);float said=Sound.Speak(l.text,l.who,false,1,b?.62f:.45f);letters1=said>.3f?l.text.Length/said*1.06f:46;if(b&&cast1.ContainsKey(l.who))Meet1(l.who);}
  /// <summary>Chi si presenta di persona non ha bisogno del fermo immagine.</summary>
  void Meet1(string who){var id=cast1[who].id;if(sim.Done("met_"+id)==0&&seenNow.Add(id))Send("meet "+id);}
  Puppet Body1(string who)=>cast2!=null&&who!=null&&cast2.TryGetValue(who,out var b)&&b?b:null;
@@ -22,7 +22,7 @@ public partial class Town {
  float letters1=46;
  bool TalkTick(Controls input,float dt){
   if(chat1==null)return false;if(player.Down||sim.Raid!=null&&hallNow!=null){Hush1();return false;}lineAge+=Time.unscaledDeltaTime;var l=chat1[0];
-  if(cast2!=null)foreach(var q in cast2){var b=q.Value;if(!b)continue;b.speed=0;b.pose=told!=null&&told.who==q.Key&&l.picks==null&&lineAge<told.text.Length/letters1+.6f?told.pose:Motion.Pose.Stand;Turn1(b,player.transform.position-b.transform.position,dt);}
+  if(cast2!=null)foreach(var q in cast2){var b=q.Value;if(!b||b==boss1)continue;b.speed=0;b.pose=told!=null&&told.who==q.Key&&l.picks==null&&lineAge<told.text.Length/letters1+.6f?told.pose:Motion.Pose.Stand;Turn1(b,player.transform.position-b.transform.position,dt);}
   var look1=Body1(told?.who);if(look1){var d=look1.transform.position-player.transform.position;d.y=0;if(d.sqrMagnitude>.05f)player.transform.rotation=Quaternion.Slerp(player.transform.rotation,Quaternion.LookRotation(d),1-Mathf.Exp(-5*dt));
    // in prima persona l'inquadratura si stringe piano sul volto di chi parla
    if(!Third){var eye=player.eye.transform;var face=look1.transform.position+Vector3.up*1.38f-eye.position;float tilt=-Mathf.Atan2(face.y,new Vector2(face.x,face.z).magnitude)*Mathf.Rad2Deg;eye.localRotation=Quaternion.Slerp(eye.localRotation,Quaternion.Euler(Mathf.Clamp(tilt,-25,25),0,0),1-Mathf.Exp(-4*dt));player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,Mathf.Min(player.eye.fieldOfView,44),1-Mathf.Exp(-1.6f*dt));}}
@@ -39,8 +39,8 @@ public partial class Town {
   if(ask){Ui.Text(x+36,y+22,"Cosa rispondi?",20,Ui.Gold,true);for(int i=0;i<l.picks.Length;i++){Ui.Cap(x+36,y+70+i*54,(i+1).ToString());if(Ui.Button(x+80,y+62+i*54,w-116,44,l.picks[i].say,true,Ui.Gold,17))talkPick=i;}}
   else{
    if(Body1(who)||cast1.ContainsKey(who))Screens.Avatar(x+32,y+30,112,who);else{Ui.Panel(x+29,y+27,118,118,Ui.Night,59);Ui.Panel(x+32,y+30,112,112,new Color32(74,62,70,255),56);Ui.Text(x+32,y+52,"?",60,Ui.Ivory,true,TextAnchor.MiddleCenter,112);}
-   Ui.Text(x+172,y+22,who,26,Ui.Gold,true);int n=Mathf.Min(l.text.Length,(int)(lineAge*letters1));Ui.Block(x+172,y+64,l.text.Substring(0,n),20,Ui.Ivory,w-212);
-   if(n>=l.text.Length){float b=3*Mathf.Sin(Time.unscaledTime*5);Ui.Cap(x+w-62,y+h-46+b,"E",24);}
+   Ui.Text(x+172,y+22,who,26,Ui.Gold,true);string full=Lingua.T(l.text);int n=Mathf.Min(full.Length,(int)(lineAge*letters1*full.Length/Mathf.Max(1,l.text.Length)));Ui.Typed(x+172,y+64,full.Substring(0,n),20,Ui.Ivory,w-212);
+   if(n>=full.Length){float b=3*Mathf.Sin(Time.unscaledTime*5);Ui.Cap(x+w-62,y+h-46+b,"E",24);}
   }
   Ui.Text(Ui.W-260,Ui.H-37,"Esc  ·  salta",14,Ui.Soft,true,TextAnchor.MiddleRight,230);Ui.Loud=false;Ui.Sharp=Ui.Square;
  }

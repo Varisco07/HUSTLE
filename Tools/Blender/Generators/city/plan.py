@@ -234,6 +234,13 @@ class Local:
             for q in spots:
                 self.mount(kind, q[0], q[1], q[2] if len(q) > 2 else 0, MODEL[kind], y)
 
+    def arredo(self, y, **spots):
+        """Arredi fissi della sala: si vedono appena il locale e' vostro. Il tipo dice quanto ingombrano."""
+        WHAT = dict(tavolino='SalaTavolino', separe='SalaSepare', cordone='SalaCordone', colonna='SalaColonna', piano='SalaTappeto', neon='SalaNeon', bottiglie='SalaBottiglie', lampada='SalaLampada', cassa='SalaCassa')
+        for k, l in spots.items():
+            for q in l:
+                wall = k in ('neon', 'bottiglie', 'lampada'); self.mount('arredo_' + ('muro' if wall else k), q[0], q[1], q[2] if len(q) > 2 else 0, WHAT[k], y + dict(neon=2.55, lampada=1.95).get(k, 0) + (.028 if k == 'piano' else 0))
+
     def dock(self, x):
         self.act('dock', x, -1.3, .8, 2.2)
 
@@ -350,7 +357,8 @@ def compose(models):
     L.p.spots.append(dict(node=L.node(-1.6, 7.62), kind='clerk', place='laundry', r=L.yaw))
     L.light(-2.5, 3, 3.5, color='D8F2F0'); L.light(2.5, 3, 3.5, color='D8F2F0'); L.light(0, 2.8, 10.4, 7, 7, 'FF8E5A')
     L.mount('backdoor', 4.3, 8.08, 0)
-    L.dock(-5); L.goods(dict(slot=[(-4.7, 12.05), (-3.4, 12.05), (-2.1, 12.05), (-.8, 12.05)], palm=[(-5.2, 9.1)]))
+    L.dock(-5); L.goods(dict(slot=[(-4.7, 12.05), (-3.4, 12.05), (-2.1, 12.05), (-.8, 12.05), (-4.2, 8.65, 180), (-2.9, 8.65, 180)], palm=[(-5.3, 10.4), (5.3, 12.4)]))
+    L.arredo(0, piano=[(-2.6, 10.35)], tavolino=[(.6, 9.3)], neon=[(-2.7, 12.6)], lampada=[(.5, 12.62), (3.6, 12.62)])
     L.mount('desk', 2.0, 11.5, 0, 'Direzione')
     L.rear(6, 11.0, -90, [(18.1, -1), (18.1, 1.2), (18.2, 11.0), (17, 11.4), (7.4, 11.0)], (4.8, 11.0))
     house('House4', -18.5, 30, 0)
@@ -360,7 +368,8 @@ def compose(models):
     L.p.spots.append(dict(node=L.node(3, 6.4), kind='clerk', place='gym', r=L.yaw))
     L.spot(h, 4.4, 2.75, 180, 'wash'); L.spot(h, 1.9, 4.6, 0, 'queue'); L.spot(h, 7.7, 3.2, 90, 'wash')
     L.mount('backdoor', 8, 7.08, 0)
-    L.goods(dict(slot=[(-8.85, 8.5 + i * 1.3, -90) for i in range(6)], blackjack=[(-4.9, 11), (-4.9, 15.2)], dice=[(-.5, 10.6), (-.5, 14.6)], roulette=[(4.3, 11.8)], bar=[(4.6, 16)], sofa=[(9, 9.4, 90), (-1.6, 16.4, 0)], aquarium=[(1.6, 16.4)]))
+    L.goods(dict(slot=[(-8.85, 8.5 + i * 1.3, -90) for i in range(6)], blackjack=[(-4.9, 11.4), (-4.9, 15.3)], dice=[(-.5, 11.0), (-.5, 14.45)], roulette=[(4.3, 11.8)], bar=[(4.6, 15.5)], sofa=[(9, 9.6, 90), (-2.2, 16.4, 0)], aquarium=[(1.6, 16.4)], jukebox=[(-7.5, 16.3)], palm=[(9.2, 11.6), (-9.1, 16.2)], chandelier=[(-4.9, 13.2), (4.3, 11.8)]))
+    L.arredo(0, separe=[(-3.6, 8.2, 180), (1.2, 8.2, 180), (4.6, 8.2, 180)], tavolino=[(7.0, 10.9), (2.1, 13.9)], piano=[(-4.9, 11), (-4.9, 15), (4.3, 11.9)], neon=[(-3.6, 16.6)], bottiglie=[(4.6, 16.6)], lampada=[(-6.2, 16.62), (-.4, 16.62), (2.4, 16.62), (7, 16.62), (-6, 7.35, 180), (-1.2, 7.35, 180), (2.9, 7.35, 180)])
     L.mount('desk', 8.1, 15.4, 0, 'Direzione')
     L.rear(10, 13.4, -90, [(19.4, -1), (19.4, 1), (19.9, 11.2), (12.2, 11.4), (11.5, 13.4)], (8.8, 13.4))
     for x in (-5, 0, 5):
@@ -539,6 +548,16 @@ def compose(models):
         q = P.node(x, z); P.link(prev, q); prev = q
     P.link(prev, P.attach(190, -29.6))
     P.close_rings()
+    # nessun lampione davanti a un portone
+    wide = [10, 10, 9, 12, 11, 12, 10, 10, 9, 10, 8, 9, 8, 8, 8, 8]; doors_ = []
+    for it in P.items:
+        if it['m'].startswith('House') and it['m'][5:].isdigit():
+            q = m.radians(it['r']); u = (-wide[int(it['m'][5:])] / 2 + 1.5) * it['s']; doors_.append((it['x'] + u * m.cos(q) - .9 * m.sin(q), it['z'] - u * m.sin(q) - .9 * m.cos(q)))
+    off_ = [(it['x'], it['z']) for it in P.items if it['m'] in ('Lamp1', 'Lamp2') and any(m.dist((it['x'], it['z']), q) < 2.6 for q in doors_)]
+    keep_ = [not (s['sx'] < 1.2 and s['sz'] < 1.2 and any(m.dist((s['x'], s['z']), q) < .5 for q in off_)) for s in P.solids]
+    stay_ = [k for k, it in enumerate(P.items) if not (it['m'] in ('Lamp1', 'Lamp2') and (it['x'], it['z']) in off_)]; ix_ = {k: n for n, k in enumerate(stay_)}
+    P.owner[:] = [ix_.get(o, -1) for o, k in zip(P.owner, keep_) if k]; P.solids[:] = [s for s, k in zip(P.solids, keep_) if k]
+    P.items[:] = [it for it in P.items if not (it['m'] in ('Lamp1', 'Lamp2') and (it['x'], it['z']) in off_)]; print('lampioni davanti ai portoni tolti', len(off_))
     for it in P.items:
         if it['m'] in ('Lamp1', 'Lamp2'):
             q = m.radians(it['r'])
@@ -746,12 +765,11 @@ def wonders(P):
                 for u in (-2.95, 2.95):
                     a, b = W.w(u, v); P.put('FilaCinema', a, b, yaw + 180, y=WALK + up)
         elif n == 'Rotonda':
-            a, b = W.w(-2.5, 1.9); P.put('Jukebox', a, b, yaw + 40, y=WALK + .54)
             for u in (-6.5, 6.5):
                 a, b = W.w(u, 0); P.put('ParkBench', a, b, yaw + (90 if u > 0 else -90))
         P.finds.append(dict(id=n, x=x, y=round(base(x, z) + WALK, 2), z=z, reach=reach + 0.))
         print('LUOGO', n, 'tolti', len(gone), 'case', bad, 'sentieri tagliati', cut, 'dislivello', round(max(h) - min(h), 2), 'sull acqua' if terrain.WATER.intersects(g) else '', 'su strada' if terrain.unary_union([terrain.borgo_roads, terrain.riva_roads]).intersects(g) else '')
-    for x, y, z, c, w in ((230.5, 4, -14, 'FFC27A', 16), (211.6, 4.6, -11.6, 'FFC27A', 18), (57, 7, 79, 'FFC27A', 14), (152, 8, 102, 'FFE2AE', 9), (280, 8, 74, 'FFE2AE', 9), (274, 4, -47, 'BFE0FF', 14), (50, 13, -52, 'FFE2AE', 26)):
+    for x, y, z, c, w in ((230.5, 4, -14, 'FFC27A', 16), (57, 7, 79, 'FFC27A', 14), (152, 8, 102, 'FFE2AE', 9), (280, 8, 74, 'FFE2AE', 9), (274, 4, -47, 'BFE0FF', 14), (50, 13, -52, 'FFE2AE', 26)):
         P.lights.append(dict(x=x, y=y, z=z, range=17, power=w, color=c, night=1))
 
 
@@ -1098,9 +1116,10 @@ def towns(P, house, shop):
     L.p.spots.append(dict(node=L.node(1.6, 7.2), kind='clerk', place='garage', r=L.yaw))
     L.spot(h, .6, 5.2, 0, 'queue'); L.spot(h, 4.4, 3.8, 180, 'buy')
     L.mount('backdoor', 5.2, 8.08, 0)
-    L.goods(dict(slot=[(-5.85, 9.6 + i * 1.3, -90) for i in range(4)], blackjack=[(-1.7, 12.4), (2.9, 12.4)], jukebox=[(.6, 15.1)], palm=[(6, 15)]))
+    L.goods(dict(slot=[(-5.85, 9.6 + i * 1.3, -90) for i in range(4)] + [(-3.2, 8.65, 180), (-1.9, 8.65, 180)], blackjack=[(-2.1, 12.4), (1.7, 12.4)], jukebox=[(.7, 15.2)], bar=[(5.35, 12.2, 90)], sofa=[(-1.7, 15.3)], palm=[(5.9, 15.2), (-6.1, 15.1)]))
+    L.arredo(0, piano=[(-2.1, 12.1), (1.7, 12.1)], tavolino=[(1.0, 9.5)], bottiglie=[(6.55, 12.2, 90)], neon=[(-1.7, 15.6)], lampada=[(-3.2, 15.62), (1.9, 15.62), (.6, 8.35, 180), (3.0, 8.35, 180)])
     L.act('fix', -4.6, 6.7, 1.1, 1.9)
-    L.mount('desk', 3.4, 14.7, 0, 'Direzione')
+    L.mount('desk', 3.5, 14.9, 0, 'Direzione')
     L.rear(-4.4, 16, 180, [(-8.6, -1), (-8.6, 17.4), (-4.4, 17.5)], (-4.4, 14.9))
     L.light(-3.5, 3.4, 4, 9, 10); L.light(3.5, 3.4, 4, 9, 10); L.light(0, 3.4, 12, 10, 12, 'FFB070')
     house('House4', *facing(shore, 203, 1), 'Wall6'); house('House13', *facing(shore, 212.6, 1), 'Wall3')
@@ -1130,17 +1149,23 @@ def towns(P, house, shop):
     L.p.spots.append(dict(node=L.node(3.6, 6.75), kind='clerk', place='club', r=L.yaw))
     L.spot(h, -3.6, 3, 40, 'table'); L.spot(h, -5.8, 4, -60, 'table'); L.spot(h, 2.6, 4.5, 0, 'bar'); L.spot(h, 4.6, 4.5, 0, 'bar')
     L.mount('backdoor', 8, 8.08, 0)
-    L.goods(dict(slot=[(-8.85, 9.6 + i * 1.3, -90) for i in range(6)], baccarat=[(-5, 12), (-5, 16.4)], dice=[(-.2, 11.4)], roulette=[(-.2, 15.6), (4.8, 12.6)], wheel=[(0, 20.7)], bar=[(5.4, 20.4)], sofa=[(9, 16.4, 90), (-5.4, 21)], chandelier=[(-2.4, 13.6), (3.4, 16.6)], jukebox=[(-9, 19.2, -90)]))
+    L.goods(dict(slot=[(-8.85, 9.4 + i * 1.25, -90) for i in range(8)], baccarat=[(-5, 12.6), (-5, 16.9)], blackjack=[(4.6, 17.0)], dice=[(-.2, 12.2)], roulette=[(-.2, 16.2), (4.8, 12.9)], wheel=[(0, 20.9)], bar=[(5.2, 20.5)], sofa=[(9, 16.4, 90), (-5.4, 21)], chandelier=[(-2.4, 14.4), (3.4, 15), (0, 19)], jukebox=[(-9, 20.1, -90)], aquarium=[(2.3, 21.4)], palm=[(9.2, 12.4), (-9.1, 21.3), (-2.9, 21.3)]))
+    L.arredo(0, separe=[(-1.6, 9.2, 180), (2.0, 9.2, 180), (5.2, 9.2, 180)], tavolino=[(8.0, 14.2), (-2.6, 19.0), (-7.0, 19.4)], piano=[(-5, 12.3), (-5, 16.6), (-.2, 16.2), (4.8, 12.9), (4.6, 16.7)], colonna=[(-2.55, 14.4), (2.2, 14.6), (7.4, 18.3)], cordone=[(8.0, 9.9, 90)], neon=[(0, 21.55), (-5.4, 21.55)], bottiglie=[(5.2, 21.58)], lampada=[(-7.3, 21.6), (-3.4, 21.6), (2.3, 21.6), (-3.4, 8.35, 180), (.2, 8.35, 180), (3.6, 8.35, 180)])
     L.mount('desk', -5.2, 9.25, 180, 'Direzione')
     L.rear(8.6, 22, 180, [(11.6, -1), (11.6, 23.4), (8.6, 23.5)], (8.6, 20.8))
     for x, z, c in ((-5, 3.5, 'FF5FA8'), (4, 4, '7FD0FF'), (-5, 11, 'FFB070'), (3, 11, 'FFB070'), (-5, 17, 'FFB070'), (4, 18, 'FFB070')):
         L.light(x, 3.7, z, 10, 12, c)
     # ------------------------------------------------ il Palace, a Borgo, in fondo al viale
     L, h = shop('palace', 'Fortuna Palace', 'Palace', 0, 77, 0, 3.6)
-    L.put('WorkDesk', -13, 3, 90); L.act('venue', -12.6, 3, reach=2.4); L.dock(-9)
-    L.goods(dict(slot=[(s * x, z, q) for s in (-1, 1) for x in (6.2, 7.5, 8.8) for z, q in ((13.4, 0), (14.4, 180))], wheel=[(0, 22.3)], bar=[(-9, 21.6)], statue=[(0, 11.5)], palm=[(-2.7, 1.5), (2.7, 1.5), (-13.6, 12), (13.6, 15)], aquarium=[(13.9, 19, 90)], sofa=[(8.6, 22.6)], chandelier=[(0, 7)]))
-    L.goods(dict(blackjack=[(-7.6, 5.2), (-2.6, 5.2), (2.6, 5.2)], baccarat=[(-7.6, 11), (-2.6, 11)], roulette=[(3.6, 11), (3.6, 15.4)], dice=[(-4.6, 16)], bar=[(-9, 21.6)], sofa=[(7, 22.6), (-13.6, 16, -90)], chandelier=[(0, 8.4)], jukebox=[(13.6, 20.6, 90)]), 4.6)
-    L.goods(dict(poker=[(-4.6, 8), (4.8, 8)], sofa=[(0, 22.6)], aquarium=[(9, 22.8)], chandelier=[(0, 14)]), 9.2)
+    L.act('venue', -12.4, 3.4, reach=2.6); L.dock(-9)
+    L.goods(dict(slot=[(s * x, z, q) for s in (-1, 1) for x in (6.2, 7.5, 8.8) for z, q in ((13.4, 0), (14.4, 180))] + [(s * x, z, q) for s in (-1, 1) for x in (6.2, 7.5, 8.8) for z, q in ((6.8, 0), (7.8, 180))], wheel=[(0, 22.3), (4.6, 22.3)], bar=[(-9, 21.6)], statue=[(0, 11.5)],
+                 palm=[(-2.7, 1.5), (2.7, 1.5), (-13.7, 12.4), (13.6, 16.8), (-2.7, 19.6), (2.5, 19.6), (-13.7, 18), (-13.7, 6.6)], aquarium=[(13.9, 19, 90)], sofa=[(8.9, 22.6)], chandelier=[(0, 7), (0, 16.6)], jukebox=[(13.6, 21.8, 90)]))
+    L.arredo(0, colonna=[(s * 4.2, z) for s in (-1, 1) for z in (4.6, 10.6, 17.4)], cordone=[(s * 2.15, z, 90) for s in (-1, 1) for z in (3.6, 5.9)], separe=[(-13.5, 9.6, -90), (-13.5, 15.2, -90), (13.5, 14.4, 90), (-6.8, 1.5, 180), (6.8, 1.5, 180), (10.6, 1.5, 180)], cassa=[(-12.8, 3.4, -90)],
+             tavolino=[(-11.0, 18.3), (-6.4, 18.3), (6.6, 18.3), (10.8, 18.3), (8.7, 4.0), (-8.7, 4.0), (0, 14.4)], piano=[(-7.5, 7.3), (7.5, 7.3), (-7.5, 13.9), (7.5, 13.9), (4.6, 20.2), (0, 20.2)], bottiglie=[(-9, 23.58)], neon=[(-4.4, 23.58), (8.9, 23.58)], lampada=[(-2, 23.6), (2.3, 23.6), (11.6, 23.6), (-12.2, 23.6)])
+    L.goods(dict(blackjack=[(-7.6, 5.2), (-2.6, 5.2), (2.6, 5.2), (7.6, 5.2)], baccarat=[(-7.6, 11), (-2.6, 11), (8.3, 11)], roulette=[(3.4, 11), (3.4, 15.6), (8.8, 16)], dice=[(-3.6, 16), (-8.4, 16)], bar=[(-9, 21.6)], sofa=[(7, 22.6), (-13.6, 16, -90)], chandelier=[(0, 8.4)], jukebox=[(13.6, 20.6, 90)]), 4.6)
+    L.arredo(4.6, colonna=[(-5.1, 8.1), (5.4, 8.1), (0, 13.5)], separe=[(13.5, 14.4, 90), (13.5, 17.6, 90), (-13.5, 19.6, -90), (3.2, 22.6)], tavolino=[(.2, 19.6), (4.6, 19.6), (-4.4, 19.8), (10.6, 19.4), (10.6, 3.4)], piano=[(x, z) for x in (-7.6, -2.6) for z in (4.9, 10.7)] + [(2.6, 4.9), (7.6, 4.9), (3.4, 10.9), (8.3, 10.7), (3.4, 15.6), (8.8, 16)], bottiglie=[(-9, 23.58)], neon=[(-4, 23.58), (7, 23.58)], lampada=[(-1.6, 23.6), (1.2, 23.6), (5.2, 23.6), (11.6, 23.6)])
+    L.goods(dict(poker=[(-4.6, 8), (4.8, 8), (0, 15.4)], blackjack=[(-7.6, 15.6)], roulette=[(7.6, 15.6)], bar=[(-9, 21.6)], sofa=[(0, 22.6), (4.4, 22.6), (13.6, 4.6, 90)], aquarium=[(9, 22.8), (13.9, 12, 90)], chandelier=[(0, 12)]), 9.2)
+    L.arredo(9.2, colonna=[(-4.3, 12.2), (4.3, 12.2), (0, 8)], separe=[(13.5, 8.4, 90), (13.5, 15.8, 90), (-13.5, 15.4, -90), (-13.5, 19.4, -90)], tavolino=[(-5.6, 18.6), (5.4, 18.8), (9.8, 19), (9.6, 4.6), (0, 4.4)], cordone=[(-4.6, 5.2), (4.8, 5.2), (0, 12.7)], piano=[(-4.6, 8), (4.8, 8), (0, 15.4), (-7.6, 15.3), (7.6, 15.6)], bottiglie=[(-9, 23.58)], neon=[(4.4, 23.58)], lampada=[(-2, 23.6), (2, 23.6), (6.8, 23.6), (12, 23.6)])
     for k in range(3):
         for x in (-8, 0, 8):
             for z in (6, 16):
@@ -1174,9 +1199,9 @@ def towns(P, house, shop):
     # ------------------------------------------------ passeggiata sotto il ponte
     P.quay = True
     # magazzini dei pescatori nel muro, fiori che scendono dalla strada
-    for i, z in enumerate((3.75, 10.25)):
-        P.put(('QuayArch', 'QuayArchB')[i], 140.22, z, 90); P.lights.append(dict(x=139.6, y=2.8, z=z, range=7, power=9, color='FFC27A', night=1))
-    for z in (.5, 7, 12.6):
+    for i, z in enumerate((7,)):   # la porta del Principale
+        P.put('QuayArch', 140.22, z, 90); P.lights.append(dict(x=139.6, y=2.8, z=z, range=7, power=9, color='FFC27A', night=1))
+    for z in (.5, 3.4, 12.6):
         P.put('Bougainvillea', 140.2 if z < 20 else 140.2, z, 90, (terrain.slope(z) if z < 16 else 5) + .5) if z < 16 else None
     P.put('Crates', 137.6, 5.5, 14); P.put('Barrel', 138.6, 9.8)
     for z in (-14, .6, 14.6):
@@ -1249,7 +1274,8 @@ def towns(P, house, shop):
     L.p.spots.append(dict(node=L.node(-1.8, 6.9), kind='clerk', place='pizzeria', r=L.yaw))
     L.spot(h, -1, 4.8, 0, 'queue'); L.spot(h, 1.1, 3.9, 90, 'bar'); L.spot(h, -2.6, 3.4, -90, 'bar')
     L.mount('backdoor', 5.6, 8.08, 0)
-    L.goods(dict(slot=[(-6.35, 9.7 + i * 1.3, -90) for i in range(5)], blackjack=[(-2.3, 11.2), (2.2, 11.2)], baccarat=[(-2.9, 15.0), (2.8, 15.0)], bar=[(6.2, 14.6, 90)], sofa=[(6.6, 11.2, 90)], palm=[(-6.7, 17), (4.6, 17.1)]))
+    L.goods(dict(slot=[(-6.35, 9.7 + i * 1.3, -90) for i in range(5)], blackjack=[(-2.3, 11.2), (2.2, 11.2)], baccarat=[(-2.9, 15.0), (2.8, 15.0)], bar=[(5.9, 14.6, 90)], sofa=[(6.6, 11.2, 90)], palm=[(-6.7, 17), (4.3, 17.1), (6.7, 9.4)]))
+    L.arredo(0, piano=[(-2.3, 10.9), (2.2, 10.9), (-2.9, 14.7), (2.7, 14.7)], tavolino=[(.0, 12.9)], bottiglie=[(7.05, 14.6, 90)], neon=[(-2.4, 17.6)], lampada=[(-5.6, 17.62), (2.2, 17.62), (-3.4, 8.35, 180), (0, 8.35, 180), (3.2, 8.35, 180)])
     L.mount('desk', -4.4, 16.6, 0, 'Direzione')
     L.rear(0, 18, 180, [(-8.9, -1), (-8.9, 19.5), (0, 19.5)], (0, 16.9))
     for x in (-4, 3.5):

@@ -9,7 +9,7 @@ public partial class Town {
  Transform fest;readonly List<Pair> pairs=new List<Pair>();readonly List<Puppet> band=new List<Puppet>(),table1=new List<Puppet>();Puppet caller;Transform festLeft,festRight,festBellows;float festIn;int called;Tombola heard;
  readonly List<ParticleSystem> sparks=new List<ParticleSystem>();float rocketIn;Light blaze;
  readonly HashSet<int> beans=new HashSet<int>();int beansFor=-1;float wrong=9;int wrongAt=-1;
- Vector3 Fest(float x,float z)=>Ground1(Rotonda1+new Vector3(x,.3f,z));
+ Vector3 Fest(float x,float z)=>Ground1(Rotonda1+new Vector3(x,.3f,z))+Vector3.up*(x*x+z*z<25?.06f:0);
  static Vector3 Ground1(Vector3 p){p.y=City.Ground(p.x,p.z);return p;}
  Vector3 Bench1=>Fest(-12.4f,5.2f);
  bool InFesta=>fest&&(Rotonda1-player.transform.position).sqrMagnitude<16*16;
@@ -23,10 +23,10 @@ public partial class Town {
   fest=new GameObject("Festa").transform;fest.SetParent(transform,false);
   Transform Solid1(string kind,Vector3 at,float yaw,params (Vector3 c,Vector3 s)[] boxes){var t=city.Spawn(kind,fest,at,yaw).transform;foreach(var (c,s) in boxes){var b=t.gameObject.AddComponent<BoxCollider>();b.center=c;b.size=s;}return t;}
   var feet=new[]{(new Vector3(-3.62f,1.5f,0),new Vector3(.8f,3,.3f)),(new Vector3(3.62f,1.5f,0),new Vector3(.8f,3,.3f))};Solid1("Luminaria",Fest(-17,.8f),90,feet);
-  // la Rotonda sta fra le case e il muro della terrazza: la festa si allarga a ponente, verso la scalinata
+  // la Rotonda, un prato tondo, sta fra le case e il muro della terrazza: la festa si allarga a ponente, verso la scalinata
   void Wire(string kind,Vector3 a,Vector3 b){var d=b-a;var t=city.Spawn(kind,fest,(a+b)/2,0).transform;t.rotation=Quaternion.LookRotation(d)*Quaternion.Euler(0,-90,0);t.localScale=new Vector3(d.magnitude/(kind=="FiloLuci"?9:5),1,1);}
-  var top=Rotonda1+Vector3.up*3.95f;foreach(float z in new[]{-2.6f,.8f,4.2f}){float q=Mathf.Min(3.4f,Mathf.Abs(z-.8f));Wire("FiloLuci",top+new Vector3(-Mathf.Sqrt(22.5f-z*z),0,z),Rotonda1+new Vector3(-17,4.35f+(3.4f-q)*.55f,.8f+(z-.8f)*.95f));}
-  foreach(var (x,z,wx) in new[]{(-3.4f,3.3f,-9.6f),(-2.2f,4.1f,-3.8f),(1.6f,4.4f,3.4f)})Wire(wx<-9?"FiloLuci":"FiloCorto",top+new Vector3(x,0,z),Rotonda1+new Vector3(wx,5.75f,6.05f));
+  Solid1("PaloFesta",Fest(0,-3.7f),0,(new Vector3(0,2,0),new Vector3(.3f,4,.3f)));Solid1("Batteria",Fest(2.5f,1.5f),150);var top=Rotonda1+new Vector3(0,4.5f,-3.7f);foreach(float z in new[]{-2.6f,.8f,4.2f}){float q=Mathf.Min(3.4f,Mathf.Abs(z-.8f));Wire("FiloLuci",top,Rotonda1+new Vector3(-17,4.35f+(3.4f-q)*.55f,.8f+(z-.8f)*.95f));}
+  foreach(float wx in new[]{-9.6f,-3.8f,3.4f})Wire("FiloLuci",top,Rotonda1+new Vector3(wx,5.75f,6.05f));
   Solid1("BancoTombola",Bench1,0,(new Vector3(0,.42f,0),new Vector3(2.3f,.84f,.86f)));
   foreach(var (p,c,r) in new[]{(new Vector3(0,3.4f,0),new Color(1,.8f,.55f),13f),(new Vector3(-11,3.6f,2),new Color(1,.7f,.45f),11f)}){var l=new GameObject("Luce festa").AddComponent<Light>();l.transform.SetParent(fest,false);l.transform.position=Rotonda1+p;l.type=LightType.Point;l.color=c;l.range=r;l.intensity=11;l.shadows=LightShadows.None;}
   // la banda: fisarmonica, tromba, contrabbasso e chi batte il tempo alla batteria della Rotonda
@@ -34,7 +34,7 @@ public partial class Town {
   var acc=Player1("Fisarmonica",812,0,-1.5f,-2.4f,10).transform;festLeft=city.Spawn("FisarFianco",acc,Vector3.zero,180).transform;festRight=city.Spawn("FisarFianco",acc,Vector3.zero,0).transform;festBellows=city.Spawn("FisarMantice",acc,Vector3.zero,0).transform;
   var horn=Player1("Tromba",833,1,-.2f,-2.75f,0).transform;city.Spawn("Tromba",horn,new Vector3(0,1.38f,.2f),0).transform.localRotation=Quaternion.Euler(-6,0,0);
   var low=Player1("Contrabbasso",845,0,1.15f,-2.6f,-12).transform;city.Spawn("Contrabbasso",low,new Vector3(-.12f,0,.36f),180);
-  var beat1=Player1("Batteria",858,1,2.87f,.85f,330);beat1.pose=Motion.Pose.Sit;beat1.move.seat=.52f;
+  var beat1=Player1("Batteria",858,1,2.87f,.85f,330);beat1.pose=Motion.Pose.Sit;beat1.move.seat=.5f;
   // coppie: tre in pista, tre sul selciato
   var r1=new System.Random(sim.Day*13+5);foreach(var (x,z) in new[]{(-1.9f,.3f),(.3f,-.2f),(-.9f,2.2f),(-9.6f,2.3f),(-12.6f,-.6f),(-9.4f,-2.6f)}){var q=new Pair{at=Fest(x,z),turn=(float)r1.NextDouble()*360,pace=52+r1.Next(26)};for(int i=0;i<2;i++){var l=Look.Any(r1,i);l.tool=0;var b=Cast1("Chi balla",l,q.at);b.transform.SetParent(fest,true);if(i==0)q.a=b;else q.b=b;}pairs.Add(q);}
   caller=Cast1(Tale.Rosa,Look.Role("Rosa",new System.Random(5)),Bench1+Quaternion.identity*new Vector3(1.55f,0,.1f));caller.transform.SetParent(fest,true);caller.transform.rotation=Quaternion.Euler(0,180,0);

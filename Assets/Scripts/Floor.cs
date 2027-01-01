@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Hustle {
 /// <summary>Anima il locale più vicino: clienti ai tavoli, croupier, bodyguard, manager, palo, ubriachi e polizia.</summary>
 public class Floor:MonoBehaviour {
- sealed class Actor {public Puppet body;public Vector3 goal;public float yaw,bid,cheer;public Motion.Pose pose;public readonly List<Vector3> path=new List<Vector3>();public string game="";public bool gone,win;public int stake;public Transform at;}
+ sealed class Actor {public Puppet body;public Vector3 goal;public float yaw,bid,cheer;public Motion.Pose pose;public readonly List<Vector3> path=new List<Vector3>();public string game="";public bool gone,win;public int stake;public Transform at;public bool mine;}
  /// <summary>Una puntata che si legge sopra la testa di chi gioca.</summary>
  sealed class Bid {public Transform who;public string text;public Color tone;public float age;}
  readonly List<Bid> bids=new List<Bid>();readonly List<Actor> leaving=new List<Actor>();string hall="";float hallAge;readonly System.Random luck=new System.Random();
@@ -21,7 +21,17 @@ public class Floor:MonoBehaviour {
  static readonly string[] order=Venues.Goods.Values.Where(g=>g.Table).OrderByDescending(g=>g.Hour).Select(g=>g.Id).ToArray();
  void Put(string key,Vector3 at,float yaw,Motion.Pose pose,System.Func<Look> look){
   if(!cast.TryGetValue(key,out var a)){a=new Actor{body=new GameObject(key).AddComponent<Puppet>()};a.body.transform.SetParent(transform,false);a.body.transform.position=at;a.body.transform.rotation=Quaternion.Euler(0,yaw,0);a.body.Build(look());cast[key]=a;}
-  a.goal=at;a.yaw=yaw;a.pose=pose;stale.Remove(key);
+  a.goal=at;a.yaw=yaw;a.pose=pose;if(pose==Motion.Pose.Sit)a.body.move.seat=.46f;stale.Remove(key);
+ }
+ // ---------------------------------------------------------------- i tre al tavolo che dirigete voi
+ string MyKey(int g)=>hall+"/mio"+town.DealSeed+"/"+g;
+ public Puppet Guest(int g,out bool sat){sat=false;if(!cast.TryGetValue(MyKey(g),out var a))return null;sat=a.path.Count==0&&Flat(a.goal-a.body.transform.position)<.02f;return a.body;}
+ public void Cheer(int g,float time){if(cast.TryGetValue(MyKey(g),out var a))a.cheer=time;}
+ void MyGuest(int g,string kind,Transform m){
+  var p=m.TransformPoint(Seat(kind,g+1,out float y));string key=MyKey(g);bool fresh=!cast.ContainsKey(key);Put(key,p,m.eulerAngles.y+y,Motion.Pose.Stool,()=>Look.Any(new System.Random(Seed(key))));var a=cast[key];a.mine=true;a.game=kind;a.at=m;if(!fresh)return;
+  // entrano dalla porta del retro, a passo svelto; dove non c'è, arrivano da dietro il tavolo
+  if(rear!=null){Way(p,a.path);int skip=Mathf.Min(rear.p.Length-1,a.path.Count-1);a.path.RemoveRange(0,skip);}else{var back=p-m.position;back.y=0;a.path.Add(p+back.normalized*3);a.path.Add(p);}
+  if(a.path.Count>0){a.body.transform.position=a.path[0]+m.right*(g-1)*.6f;a.body.pose=Motion.Pose.Stand;}
  }
  /// <summary>Un cliente del retro: arriva dalla porta dietro a piedi, gioca, e quando ha finito esce da dove è entrato.</summary>
  void Gambler(string key,Vector3 at,float yaw,Motion.Pose pose,string game,Transform machine){
@@ -29,7 +39,7 @@ public class Floor:MonoBehaviour {
   if(hallAge<2.5f||rear==null)return;Way(at,a.path);if(a.path.Count==0)return;a.body.transform.position=a.path[0];a.body.pose=Motion.Pose.Stand;
  }
  Layout.Rear rear;Layout.Place rearHome;bool[] block;int gw,gd;float gz;const float Cell=.35f;
- static Vector2 Bulk(string kind)=>kind switch{"slot"=>new Vector2(.42f,.42f),"blackjack"=>new Vector2(1.15f,.8f),"baccarat"=>new Vector2(1.3f,.8f),"dice"=>new Vector2(1.35f,.75f),"roulette"=>new Vector2(1.4f,.8f),"wheel"=>new Vector2(.95f,.4f),"poker"=>new Vector2(1.5f,1),"bar"=>new Vector2(1.6f,.6f),"sofa"=>new Vector2(1,.5f),"desk"=>new Vector2(.85f,.75f),"aquarium"=>new Vector2(.9f,.4f),"chandelier"=>Vector2.zero,_=>new Vector2(.4f,.4f)};
+ static Vector2 Bulk(string kind)=>kind switch{"slot"=>new Vector2(.42f,.42f),"blackjack"=>new Vector2(1.15f,.8f),"baccarat"=>new Vector2(1.3f,.8f),"dice"=>new Vector2(1.35f,.75f),"roulette"=>new Vector2(1.4f,.8f),"wheel"=>new Vector2(.95f,.4f),"poker"=>new Vector2(1.5f,1),"bar"=>new Vector2(1.6f,.6f),"sofa"=>new Vector2(1,.5f),"desk"=>new Vector2(.85f,.75f),"aquarium"=>new Vector2(.9f,.4f),"chandelier"=>Vector2.zero,"arredo_piano"=>Vector2.zero,"arredo_muro"=>Vector2.zero,"arredo_tavolino"=>new Vector2(.8f,.35f),"arredo_separe"=>new Vector2(1.4f,.85f),"arredo_cordone"=>new Vector2(.95f,.15f),"arredo_cassa"=>new Vector2(1.45f,.35f),_=>new Vector2(.4f,.4f)};
  /// <summary>Dal marciapiede alla sedia: fuori lungo la strada del retro, dentro aggirando tavoli e macchine.</summary>
  void Way(Vector3 seat,List<Vector3> path){
   path.Clear();var turn=Quaternion.Euler(0,rearHome.r,0);var origin=new Vector3(rearHome.x,seat.y,rearHome.z);Vector3 Local(Vector3 p)=>Quaternion.Inverse(turn)*(p-origin);var h=city.Hall(rearHome.id);gw=Mathf.CeilToInt(h.w/Cell);gz=h.z+.4f;gd=Mathf.CeilToInt((h.d-gz)/Cell);block=new bool[gw*gd];
@@ -44,7 +54,8 @@ public class Floor:MonoBehaviour {
  void Pop(Actor a,string text,Color tone){bids.RemoveAll(b=>b.who==a.body.transform);if(bids.Count<14)bids.Add(new Bid{who=a.body.transform,text=text,tone=tone});}
  /// <summary>Si punta, si aspetta un attimo, si vince o si perde: quasi sempre vince il banco.</summary>
  void Gamble(Actor a,float dt){
-  if(a.game==""||town.sim.Raid!=null)return;if(a.cheer>0){a.cheer-=dt;a.body.pose=Motion.Pose.Cheer;return;}float was=a.bid;a.bid-=dt;var me=town.Here;
+  if(a.game==""||a.game=="riposo"||town.sim.Raid!=null)return;if(a.cheer>0){a.cheer-=dt;a.body.pose=Motion.Pose.Cheer;return;}float was=a.bid;a.bid-=dt;var me=town.Here;
+  if(a.game=="bar"){if(was>0&&a.bid<=0){Pop(a,"Beve  ·  "+Ui.Money(5+luck.Next(4)*2),Ui.Mint);Sound.At("bicchiere",a.body.transform.position,me,.16f,9);}else if(a.bid<-3.4f)a.bid=6+(float)luck.NextDouble()*10;return;}
   if(was>0&&a.bid<=0){int unit=a.game=="slot"?1+luck.Next(3):a.game=="wheel"?5:5+luck.Next(6)*5;a.stake=unit;Pop(a,"Punta "+Ui.Money(unit),Ui.Ivory);if(a.game=="slot"&&a.at){var r=a.at.GetComponent<Reels>();if(r)r.Idle();}Sound.At(a.game=="slot"?"slot":"moneta",a.body.transform.position,me,.16f,9);}
   else if(was>-1.9f&&a.bid<=-1.9f){bool win=luck.Next(100)<22;Pop(a,win?"Vince "+Ui.Money(a.stake*(a.game=="slot"?5:2)):"Perde",win?Ui.Mint:Ui.Loss);if(win){a.cheer=1.3f;Sound.At("cassa",a.body.transform.position,me,.2f,9);}}
   else if(a.bid<-3.4f)a.bid=2.5f+(float)luck.NextDouble()*6;
@@ -63,7 +74,7 @@ public class Floor:MonoBehaviour {
  readonly Dictionary<string,int> count1=new Dictionary<string,int>();
  static int Seed(string s){int h=17;foreach(char c in s)h=h*31+c;return h&0x7fffffff;}
  public static Vector3 Dealer(string kind)=>kind=="roulette"||kind=="dice"?new Vector3(0,0,1.15f):kind=="poker"?new Vector3(0,0,1.4f):new Vector3(0,0,.8f);
- static Vector3 Seat(string kind,int i,out float yaw){
+ public static Vector3 Seat(string kind,int i,out float yaw){
   if(kind=="slot"){yaw=0;return new Vector3(0,0,-.95f);}if(kind=="wheel"){yaw=0;return new Vector3(-1.1f+i*1.1f,0,-1.8f-i%2*.4f);}
   if(kind=="roulette"){yaw=0;return new Vector3(-.5f+i*.5f,0,-1.05f);}if(kind=="dice"){yaw=0;return new Vector3(-1.3f+i*.65f,0,-1.05f);}
   float a=Mathf.PI+(i+.8f)*Mathf.PI/5.6f,rx=1.62f,rz=1.42f;if(kind=="poker"){a=Mathf.PI*(1.02f+i*.19f);rx=2.15f;}var p=new Vector3(rx*Mathf.Cos(a),0,rz*Mathf.Sin(a));yaw=Quaternion.LookRotation(-p).eulerAngles.y;return p;
@@ -73,13 +84,13 @@ public class Floor:MonoBehaviour {
   if(!town||town.Lobbying)return;float dt=Time.deltaTime;var sim=town.sim;
   if((tick-=dt)<0){tick=.8f;Compose(sim);}
   hallAge+=dt;for(int i=bids.Count-1;i>=0;i--)if((bids[i].age+=dt)>1.7f||!bids[i].who)bids.RemoveAt(i);
-  foreach(var a in cast.Values)if(Walk(a,dt)){a.body.pose=a.pose;Gamble(a,dt);}
+  foreach(var a in cast.Values)if(Walk(a,dt)){a.body.pose=a.pose;if(!a.mine)Gamble(a,dt);else if(a.cheer>0){a.cheer-=dt;a.body.pose=Motion.Pose.Cheer;}}
   for(int i=leaving.Count-1;i>=0;i--)if(Walk(leaving[i],dt)){Destroy(leaving[i].body.gameObject);leaving.RemoveAt(i);}
  }
  /// <summary>Segue la sua strada; vero quando è arrivato.</summary>
  bool Walk(Actor a,float dt){
   var t=a.body.transform;while(a.path.Count>1&&Flat(a.path[0]-t.position)<.04f)a.path.RemoveAt(0);var goal=a.path.Count>0?a.path[0]:a.goal;var d=goal-t.position;d.y=0;float far=d.magnitude;
-  if(far>.06f){if(a.body.pose==Motion.Pose.Stool||a.path.Count>0)a.body.pose=Motion.Pose.Stand;var dir=d/far;float pace=a.path.Count>0?1.45f:2.2f;t.position=Vector3.MoveTowards(t.position,goal,dt*pace);t.rotation=Quaternion.Slerp(t.rotation,Quaternion.LookRotation(dir),dt*8);a.body.speed=pace;return false;}
+  if(far>.06f){if(a.body.pose==Motion.Pose.Stool||a.path.Count>0)a.body.pose=Motion.Pose.Stand;var dir=d/far;float pace=a.mine?2.5f:a.path.Count>0?1.45f:2.2f;t.position=Vector3.MoveTowards(t.position,goal,dt*pace);t.rotation=Quaternion.Slerp(t.rotation,Quaternion.LookRotation(dir),dt*8);a.body.speed=pace;return false;}
   if(a.path.Count>1){a.path.RemoveAt(0);return false;}a.path.Clear();if(a.gone)return true;a.body.speed=0;t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,a.yaw,0),dt*6);return true;
  }
  static float Flat(Vector3 v)=>v.x*v.x+v.z*v.z;
@@ -87,6 +98,7 @@ public class Floor:MonoBehaviour {
   if(a.game==""||rear==null||leaving.Count>14||a.body.transform.position.y>rear.y+2){Destroy(a.body.gameObject);return;}
   var here=a.body.transform.position;Way(here,a.path);a.path.Reverse();a.path.Insert(0,here);a.gone=true;a.goal=a.path[a.path.Count-1];a.body.pose=Motion.Pose.Stand;leaving.Add(a);
  }
+ float pourIn=5;static readonly string[] pourLines={"Il solito?","Offre la casa. Scherzo","Con ghiaccio o con rimpianto?","Uno spritz in arrivo","Chi perde beve, chi vince offre"};
  float bossIn=6;static readonly string[] bossLines={"Tutto versato sul conto","Occhio al signore col cappello","Oggi le slot cantano","Quello lì conta le carte. Male","I gettoni tornano. Tutti","Una serata così la incornicio"};
  void Compose(Sim sim){
   stale.Clear();stale.AddRange(cast.Keys);tables.Clear();Dealers.Clear();var me=town.Here;Layout.Place at=null;float best=46*46;
@@ -95,14 +107,26 @@ public class Floor:MonoBehaviour {
   if(at!=null){
    var v=Venues.Find(at.id);int Turn(int n,int i)=>(int)((sim.Day*1440+sim.Minute+n*37+i*53)/95);var turn=Quaternion.Euler(0,at.r,0);var origin=new Vector3(at.x,City.Ground(at.x,at.z),at.z);string id=v.Id;
    Vector3 L(float x,float z,float y=0)=>origin+turn*new Vector3(x,y,z);
-   int guests=sim.Raid!=null&&sim.Raid.Venue==id?0:sim.Guests(v),dealers=sim.Hired(v,"Croupier"),used=0;var croupiers=sim.Staff.Where(w=>w.Role=="Croupier"&&w.Place==id).ToList();
+   int guests=sim.Raid!=null&&sim.Raid.Venue==id?0:sim.Guests(v),used=0;var desks=sim.Desks(v).ToList();
    foreach(var kind in order)foreach(var m in city.Placed(id,kind)){
-    bool staffed=used<dealers,mine=town.Dealing==m;tables.Add((kind,m,staffed));
-    if(staffed){var w=croupiers[used];if(sim.BackOpen(v)||v.Palace)Put(id+"/c"+used+w.Name,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,Motion.Pose.Deal,()=>Person(w));}
-    if(staffed||mine){int seats=Venues.Goods[kind].Seats;for(int i=0;i<seats&&(guests>0||mine&&i<3);i++){if(!mine&&(i*7+used*3)%5==4)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+used+"/"+i+"/"+Turn(used,i),p,m.eulerAngles.y+y,Motion.Pose.Stool,kind,m);}}
+    bool staffed=used<desks.Count&&desks[used].dealer!=null,dry=staffed&&sim.Chips(v,desks[used].unit)<1,mine=town.Dealing==m;tables.Add((kind,m,staffed));
+    if(staffed){var w=desks[used].dealer;if(sim.BackOpen(v)||v.Palace)Put(id+"/c"+used+w.Name,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,dry?Motion.Pose.Cross:Motion.Pose.Deal,()=>Person(w));}
+    if(mine){for(int i=0;i<3;i++)MyGuest(i,kind,m);}
+    else if(staffed&&!dry){int seats=Venues.Goods[kind].Seats;for(int i=0;i<seats&&guests>0;i++){if((i*7+used*3)%5==4)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+used+"/"+i+"/"+Turn(used,i),p,m.eulerAngles.y+y,Motion.Pose.Stool,kind,m);}}
     used++;
    }
    foreach(var kind in new[]{"wheel","slot"}){int n=0;foreach(var m in city.Placed(id,kind)){for(int i=0;i<Venues.Goods[kind].Seats&&guests>0;i++){if((n*3+i+sim.Day)%4==3)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+n+"/"+i+"/"+Turn(n,i),p,m.eulerAngles.y+y,kind=="wheel"?Motion.Pose.Bar:Motion.Pose.Use,kind,m);}n++;}}
+   // al bancone: il barista versa, i clienti bevono e pagano
+   var baristas=sim.Staff.Where(w=>w.Place==id&&w.Role=="Barista"&&!w.Idle).ToList();int bn=0;bool open1=sim.BackOpen(v)||v.Palace;foreach(var m in city.Placed(id,"bar")){var tender=bn<baristas.Count?baristas[bn]:null;
+    if(tender!=null&&open1){string key=id+"/bar"+tender.Name;Put(key,m.TransformPoint(new Vector3(.35f*Mathf.Sin(Time.time*.13f+bn),0,.82f)),m.eulerAngles.y+180,(int)(Time.time/5+bn)%3==0?Motion.Pose.Host:Motion.Pose.Use,()=>Person(tender));if((pourIn-=.8f)<0){pourIn=14+Random.value*14;town.crowd.Say(cast[key].body.transform,pourLines[Random.Range(0,pourLines.Length)]);}}
+    for(int i=0;i<(tender!=null?3:1)&&guests>0;i++){guests--;Gambler(id+"/bar"+bn+"/"+i+"/"+Turn(bn+5,i),m.TransformPoint(new Vector3(-.95f+i*.95f,0,-1.02f)),m.eulerAngles.y,Motion.Pose.Bar,"bar",m);}bn++;}
+   // chi non gioca: sul divano, davanti all'acquario, accanto al jukebox
+   if(open1&&sim.Guests(v)>1&&(sim.Raid==null||sim.Raid.Venue!=id)){int sn=0;
+    foreach(var m in city.Placed(id,"sofa")){for(int i=0;i<2;i++){if((sn*5+i*3+sim.Day)%5==0)continue;Gambler(id+"/sofa"+sn+"/"+i+"/"+Turn(sn+9,i),m.TransformPoint(new Vector3(i==0?-.45f:.45f,0,-.06f)),m.eulerAngles.y+180,Motion.Pose.Sit,"riposo",m);}sn++;}
+    bool Near1(Transform m)=>Mathf.Abs(m.position.y-me.y)<3;int loose=Mathf.Min(14,1+sim.Guests(v)/2);
+    foreach(var m in city.Placed(id,"arredo_separe")){sn++;if(!Near1(m)||loose<2||(sn+sim.Day)%4==0)continue;for(int i=0;i<2;i++){loose--;Gambler(id+"/divano"+sn+"/"+i+"/"+Turn(sn+11,i),m.TransformPoint(new Vector3(i==0?-.62f:.62f,0,.28f)),m.eulerAngles.y+180+(i==0?-24:24),Motion.Pose.Sit,"riposo",m);}}
+    foreach(var m in city.Placed(id,"arredo_tavolino")){sn++;if(!Near1(m)||loose<2||(sn+sim.Day)%5==0)continue;for(int i=0;i<2;i++){loose--;Gambler(id+"/alto"+sn+"/"+i+"/"+Turn(sn+11,i),m.TransformPoint(new Vector3(i==0?-.82f:.82f,0,0)),m.eulerAngles.y+(i==0?90:-90),Motion.Pose.Stool,"riposo",m);}}
+    foreach(var (kind,pose,z) in new[]{("aquarium",Motion.Pose.Stand,-1.05f),("jukebox",Motion.Pose.Dance,-1.25f),("statue",Motion.Pose.Cross,-1.5f)})foreach(var m in city.Placed(id,kind)){Gambler(id+"/"+kind+sn+"/"+Turn(sn+3,0),m.TransformPoint(new Vector3(-.3f,0,z)),m.eulerAngles.y,pose,"riposo",m);sn++;}}
    // squadra: bodyguard alla porta del retro, manager in giro, palo sul marciapiede
    var back=city.Hall(id);int b=0,q=0,g=0;
    foreach(var w in sim.Staff.Where(w=>w.Place==id)){
@@ -111,7 +135,7 @@ public class Floor:MonoBehaviour {
      // alla sua scrivania in fondo alla sala: segue i tavoli con lo sguardo e ogni tanto dice la sua
      var key=id+"/m"+w.Name;Put(key,desk.TransformPoint(new Vector3(0,0,.62f)),desk.eulerAngles.y+180+22*Mathf.Sin(Time.time*.35f),Motion.Pose.Sit,()=>Person(w));cast[key].body.move.seat=.46f;g++;if((bossIn-=.8f)<0){bossIn=16+Random.value*18;town.crowd.Say(cast[key].body.transform,bossLines[Random.Range(0,bossLines.Length)]);}
     }
-    else if(w.Role=="Manager"){Put(id+"/m"+w.Name,v.Palace?L(-12.2f+g,4.6f):L(back.door-2.8f,back.z-1.1f),at.r+180,Motion.Pose.Stand,()=>Person(w));g++;}
+    else if(w.Role=="Manager"){Put(id+"/m"+w.Name,v.Palace?L(-13.9f,3.4f-g*1.1f):L(back.door-2.8f,back.z-1.1f),at.r+(v.Palace?90:180),Motion.Pose.Stand,()=>Person(w));g++;}
     else if(w.Role=="Palo"){Put(id+"/p"+w.Name,L(-back.w/2+.8f+q*1.1f,-1.1f),at.r+180,Motion.Pose.Cross,()=>Person(w));q++;}
    }
    var loud=sim.Party!=null&&sim.Party.Venue==id?sim.Party.Asks.Find(a=>a.Kind==Need.Drunk):null;Sot=null;if(sim.Brawl==id||loud!=null){Drunk=v.Palace?L(3,8):L(back.door-2.4f,back.z+2.2f);string key=id+"/ubriaco"+sim.Day+(loud!=null?"s"+loud.Id:"");Put(key,Drunk,at.r+Time.time*40%360,Motion.Pose.Cheer,()=>Look.Any(new System.Random(Seed(key)),0));if(cast.TryGetValue(key,out var a))Sot=a.body.transform;if(a!=null&&Random.value<.35f)town.crowd.Say(a.body.transform,new[]{"Io da qui non mi muovo!","Lei non sa chi sono io!","Un altro giro! Pago domani!","La roulette mi ha guardato male"}[Random.Range(0,4)]);}

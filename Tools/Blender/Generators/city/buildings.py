@@ -28,7 +28,7 @@ def wall(M, w, h, holes, mat, t=.32, solid=False):
         M.box(((x + w / 2) / 2, h / 2, t / 2), (w / 2 - x, h, t), mat, solid=solid)
 
 
-def window(M, cx, y0, w, h, frame, pane='Glass', trim='Stone', ar=0, shutters=None, box=None, rng=random):
+def window(M, cx, y0, w, h, frame, pane='Glass', trim='Stone', ar=0, shutters=None, box=None, rng=random, leaf=.5):
     z = .16
     if ar:
         M.prism(arch(cx, y0, w, h, 10, ar), z + .02, z + .05, pane, 'z')
@@ -53,10 +53,10 @@ def window(M, cx, y0, w, h, frame, pane='Glass', trim='Stone', ar=0, shutters=No
     if shutters:
         for s in (-1, 1):
             hh = h - ar * .55
-            x = cx + s * (w / 2 + w * .25 + .02)
-            M.box((x, y0 + hh / 2, -.035), (w * .5, hh, .05), shutters, .012)
+            x = cx + s * (w / 2 + w * leaf / 2 + .02)
+            M.box((x, y0 + hh / 2, -.035), (w * leaf, hh, .05), shutters, .012)
             for i in range(int(hh / .13)):
-                M.box((x, y0 + .09 + i * .13, -.068), (w * .4, .035, .025), shutters, tilt=(24, 0))
+                M.box((x, y0 + .09 + i * .13, -.068), (w * (leaf - .1), .035, .025), shutters, tilt=(24, 0))
     if box:
         # cassetta posata sul davanzale e retta da due mensole di ferro: niente sospeso
         zb, L = -.2, w * .84
@@ -257,7 +257,8 @@ def upper(M, w, d, floors, base, st, rng, sides):
             for f in range(floors):
                 holes = []
                 for i in range(k):
-                    cx = -sw / 2 + (i + .5) * sw / k
+                    edge = .6 if st.get('quoins') and st.get('shutters') else 0   # le persiane non finiscono sulle pietre d'angolo
+                    cx = -sw / 2 + edge + (i + .5) * (sw - 2 * edge) / k
                     bay = side == 'F' and st.get('bay') and i == k // 2
                     if bay:
                         continue
@@ -267,7 +268,7 @@ def upper(M, w, d, floors, base, st, rng, sides):
                     wall(M, sw, FLOOR, holes, wm)
                     for cx, y0, hw, hh, a in holes:
                         pane = 'Window' if rng.random() < .34 else 'Glass'
-                        window(M, cx, y0, hw, hh, fr, pane, tr, a, st.get('shutters') if y0 > .5 else None, y0 > .5 and side == 'F' and rng.random() < .3, rng)
+                        window(M, cx, y0, hw, hh, fr, pane, tr, a, st.get('shutters') if y0 > .5 else None, y0 > .5 and side == 'F' and rng.random() < .3, rng, min(.5, ((sw - 1.2) / k / 1.15 - 1) / 2 - .03) if st.get('quoins') and st.get('shutters') else .5)
                         if y0 < .5:
                             balcony(M, cx, .1, 2, d=.9)
                         elif rng.random() < .12:

@@ -123,3 +123,19 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 
 ## Pagina Steam
 - Marketing/Steam: immagini originali da Tools/Video/steam_gruppi.py (gruppi) e steam_immagini.py (impaginazione), con i personaggi del gioco e Locandina.ttf. Logo senza slogan: sulle capsule è ammesso solo il titolo.
+
+## 0.41 | Lingue
+- Voci es, fr, pt (City/Voci/<lingua>, 498 battute ciascuna): Kokoro-82M, Apache 2.0, come le precedenti. In francese il modello ha una sola voce, di donna: gli uomini sono una miscela abbassata di altezza.
+- Tabelle Resources/Lingue/es, fr, pt, de: traduzioni scritte con l'IA, da far rileggere a una persona madrelingua prima della vendita. Anche questo va dichiarato su Steam.
+- Logo con slogan per ogni lingua: Tools/Lingue/logo.py.
+
+## 0.42 | Laboratorio
+- LabStanza, Stampante (con testa, ugello e bobina separati), Coloratrice, FichesGrezze, FichesPronte, ScaffaleFiches, BancoLab, BidoneScarti, MucchioScarti, CassoneScarti, Food_fiches, Food_scarti: originali, da Tools/Blender/Generators/fiches.py. Provvisori, da rifare nello stile moderno.
+
+## 0.43 | Stanza del Principale e mugugni
+- City/Mugugni: 252 mugugni (14 timbri, 6 umori, 3 varianti), generati con Tools/Voci/mugugni.py da Kokoro-82M (Apache 2.0) e dal vocoder WORLD (pyworld, MIT). Valgono per tutte le lingue. Sostituiscono City/Voci, tolte: in italiano uomini e donne erano scambiati.
+- Modelli del laboratorio rifatti in stile moderno (Tools/Blender/Generators/fiches.py), piu' Trono, PortaBoss, AntaBoss. Forme ispirate alle immagini fornite dall'autore del gioco.
+- Audio/bussa: sintesi propria (Tools/Audio/score.py). Icona face_principale: ritratto generato da icons.py.
+
+## 0.44 | Arredi delle sale
+- SalaTavolino, SalaSepare, SalaCordone, SalaColonna, SalaTappeto, SalaNeon, SalaBottiglie, SalaLampada, SalaCassa: modelli propri, generati da arredi.py. Icone face_barista0 e 1: ritratti generati da icons.py.

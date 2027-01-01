@@ -60,3 +60,20 @@ Regola: niente nel gioco deve richiedere una spiegazione fuori dal gioco. Ogni n
 
 ## Giardinetti e collina (0.37)
 Dietro le case niente campi ne' capannoni: giardinetti di cinque tipi (griglia, sole, fuoco, gazebo, amaca), in plan.py YARDS e garden. Ogni pezzo si usa: brace, fuoco, nano, sedute. La collina si sale dalla strada bianca, veloce come l'asfalto, o dalla scaletta di tronchi. Lo skateboard prende velocita' in discesa fino a 72 km/h e la perde in salita e per attrito.
+
+## Fiches, Principale e livelli (0.43)
+- Una porta sola sul molo. Si bussa: senza l'officina la guardia caccia via, con l'officina si entra, anche di notte. Dentro c'e' il Principale sul trono, che vende macchine e filo. Nessun affitto.
+- Stampanti $4.500, $9.000, $18.000, $34.000 (livelli 1, 10, 17, 24), macchina del colore $3.500, bobina $35 per 250 fiches, un'ora di gioco a stampata, mezz'ora di colore. Quattro sacchi di scarti e ci si ferma.
+- Il tavolo perde prima le sue fiches, poi la tasca di chi da' le carte. Vale col croupier e quando da' le carte un giocatore. Il primo croupier ne porta 200. A 100 avvisa, a zero si ferma.
+- Con la palestra il Principale presta stampatore ($15.000, $190 al giorno) e fattorino ($12.000, $150 al giorno): non si vedono, si gestiscono dal telefono.
+- Livelli: esperienza da ogni vendita, scambio, mano e trucco, di piu' da missioni e locali. Un soprannome nuovo ogni cinque.
+- Premi: le prime quattro missioni danno in tutto meno di $40. Lavanderia $1.400. Senza un locale le rate del Barone, dopo le prime due, arrivano ogni quattro giorni.
+- Cinque partite salvate al massimo; quelle in piu' gia' esistenti restano.
+
+
+## Personale, croupier e sale (0.44)
+- Personale per locale: un candidato per ogni posto libero (commesso 1, manager 1, croupier = tavoli meno uno, barista = banconi, bodyguard 1-2-4, palo 1-2). Un tasto assume tutti. Le facce cambiano ogni sei ore, il numero no.
+- Un tavolo di blackjack o roulette resta sempre senza croupier: lo tengono i giocatori.
+- Barista: il bancone rende $42 l'ora con lui, $10 senza.
+- Fare il croupier: tre clienti entrano, si siedono, puntano uno alla volta (mai fiches senza un cliente). E fa sempre la cosa giusta. Con Q, prima di cominciare, si bara: colore alla roulette, mazzo preparato a blackjack, mano accompagnata negli altri giochi. Mance: un decimo del piatto.
+- Sale: arredi fissi compresi nel locale (Sala* in Tools/Blender/Generators/city/arredi.py), posti in vendita aumentati. Distanze e passaggi si verificano con uno script prima di pubblicare.

@@ -1,0 +1,442 @@
+ Milo 
+*.sav
+6E9DB8
+7FB0B8
+8A6FA0
+;fresh={0};crowdy={1};richy={2};inv={3};plot={4},{5},{6};invites={7};chats={8}
+Acqua
+Aereo
+Amaca
+Amber
+Ambra
+Apetta
+Apron
+Aquarium
+Arrow
+Aviator
+Backpack
+Bag
+Band
+Bar
+Barbecue
+Barber
+Barn
+Beacon
+Beam
+Beanie
+Beard
+Bed
+Belly
+Belt
+Beret
+Bicchiere
+Bill
+Billboard
+Black
+Bob
+Bocciofila
+Bowler
+Braces
+Braciere
+Braid
+Bridge
+Bucket
+Bulb
+Bun
+Bus
+Buttons
+Cafe
+Camera
+Campetto
+Can
+Cane
+Cannocchiale
+Cap
+Car
+Cars
+Cartone
+Cascata
+Case
+Cave
+Chain
+Chandelier
+Cheeks
+Chip
+Cicca
+Cigar
+Cloud
+Club
+Coin
+Collar
+Collisioni
+Container
+Contrabbasso
+Country
+Crane
+Cream
+Crop
+Cross
+Curly
+Custodia
+Cypress
+Dado
+Domino
+Dondolo
+Door
+Drum
+Earrings
+Ember
+English
+Eye
+Fall
+Faro
+Fashion
+Feather
+Fez
+Flower
+Flowers
+Foot
+Fore
+Forearm
+Forest
+Fountain
+Fridge
+Front
+Fur
+Garage
+Gazebo
+Gelati
+Glasses
+Gold
+Grigliata
+Ground
+Gym
+Hair
+Hat
+Headband
+Headset
+Head{0}{1}
+Hi
+Hill
+House
+Hustle/Cascata
+Infill
+Ink
+Italiano
+Jewel
+Jukebox
+Kerchief
+Kiosk
+Labirinto
+Lake
+Lamp
+Lap
+Laundry
+Leather
+Lens
+Lid
+Lid{0}
+Lighthouse
+Lingua / Language / Idioma / Langue / Sprache
+Lingue/{0}
+Livery
+Locandina
+Lotto
+Luce
+Luminaria
+Mailbox
+Manager
+Mannequin
+Market
+Mascherone
+Mattress
+Meadow
+Medal
+Mohawk
+Mongolfiera
+Monocle
+Mountains
+Moustache
+Mozzo
+Nail
+Nano
+Navy
+Nome
+Nuvola
+Osservatorio
+Osteria
+Pacchetto
+Palace
+Pallina
+Pallone
+Palm
+Pants
+Paper
+Patch
+Pawn
+Pearls
+Pelle
+Pencil
+Petal
+Pickup
+Pier
+Pigeon
+Pine
+Pizzeria
+Pockets
+Pole
+Police
+Pollaio
+Ponytail
+Porta {0}
+Puffer
+Quiff
+Racchetta
+Red
+Reflex
+Rione 03
+Riva
+Robi
+Rotonda
+Rouge
+Ruff
+Safe
+Scarf
+Scooter
+Sdraio
+Serra
+Shades
+Shelf
+Shin
+Shoe
+Showcase
+Skateboard
+Skatepark
+Skin
+Skirt
+Sleeve
+Sofa
+Solido
+Spikes
+Splash
+Square
+Stake
+Stall
+Statue
+Stendardo
+Stetho
+Stone
+Stove
+Straw
+Stripe
+Suit
+Sunbed
+Suolo
+Table
+Tactical
+Tail
+Tape
+Teal
+Thigh
+Thinning
+Throat
+Tie
+Toolbox
+Torso
+Tote
+Towel
+Tram
+Tree
+Trim
+Tromba
+Tunnel
+Uniform
+Upper
+Van
+Vending
+Voce
+Waistcoat
+Wall
+Walrus
+Warehouse
+Washer
+Waterfall
+Waves
+Wheel
+White
+Windmill
+Yacht
+Zip
+bet 3
+bet 4
+buy crowbar
+buy cutter
+buy phone
+buy skate
+chat {0} forgive
+chat {0} more
+chat {0} no
+chat {0} yes
+choose 0
+choose 1
+debt open
+debt pay
+duel lose
+duel open
+duel win
+eat coffee
+fight bully
+fight law
+fight start
+fight win
+gag got
+gag hit
+gag shout
+gag slip
+open {0} 0
+open {0} 1
+rush do {0}
+rush go {0}
+rush go {0}{1}
+street gift
+street guide
+street thief
+street tip
+street wrong
+till {0} front
+tombola buy
+tombola say
+use arcade
+use ferris
+use pong
+use punch
+use sit
+use spar
+win 100
+win 500
+Español
+Français
+Português
+Deutsch
+Bobina
+Coloratrice
+Lampada
+Muro
+Ulisse
+Zeno
+lab bin
+lab colour
+lab dump
+lab feed {0} {1}
+lab hire {0}
+lab leave {0}
+lab load {0}
+lab mix
+lab pack
+lab printer
+lab rack
+lab reel 1
+lab reel 4
+lab rent
+lab store
+lab take {0}
+lab used {0}
+Principale
+Trono
+dev soldi
+Ada
+Agata
+Berto
+Bruno
+Carla
+Carmelo
+Ciro
+Cleo
+Dario
+Delia
+Diego
+Dina
+Dora
+Duilio
+Elda
+Elia
+Elvio
+Emma
+Enzo
+Ettore
+Fiamma
+Fosco
+Furio
+Gaia
+Gaspare
+Gerardo
+Gilda
+Gino
+Greta
+Igor
+Ilaria
+Ines
+Iris
+Irma
+Ivo
+Lauro
+Leo
+Lia
+Livia
+Loretta
+Loris
+Manlio
+Mara
+Marisa
+Milo
+Mina
+Mirella
+Mirko
+Nando
+Nello
+Nevio
+Nives
+Nora
+Norma
+Olga
+Olmo
+Ombretta
+Omero
+Oscar
+Osvaldo
+Palma
+Perla
+Pia
+Piero
+Pietro
+Pino
+Quinto
+Remo
+Renzo
+Rino
+Rita
+Rocco
+Romeo
+Rosalba
+Sandro
+Santo
+Sara
+Saverio
+Selma
+Silvana
+Silvio
+Sole
+Stella
+Tea
+Teo
+Tilde
+Tonio
+Tosca
+Tullio
+Ugo
+Vera
+Viola
+Vito
+Wanda
+Zaira
+Zelda

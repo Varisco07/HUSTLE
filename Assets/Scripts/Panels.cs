@@ -27,12 +27,12 @@ public partial class Town {
   if(lastCash<0){lastCash=sim.Cash;shown=sim.Cash;}
   if(sim.Cash!=lastCash){int d=sim.Cash-lastCash;cashDelta=cashAge<1.2f&&Mathf.Sign(d)==Mathf.Sign(cashDelta)?cashDelta+d:d;lastCash=sim.Cash;cashAge=0;}
   if(Event.current.type==EventType.Repaint){cashAge+=Time.unscaledDeltaTime;shown=Mathf.MoveTowards(shown,sim.Cash,Mathf.Max(40,Mathf.Abs(sim.Cash-shown)*4)*Time.unscaledDeltaTime);}
-  if(map){int seen=0;for(int i=0;i<townIds.Length;i++)if(sim.Done("t_"+townIds[i])>0)seen|=1<<i;if(chart.Full(Here,driving?ride.root.eulerAngles.y:player.transform.eulerAngles.y,pins,quests,seen,way,out var pick1,Route1())){way=way.HasValue&&(way.Value-pick1).sqrMagnitude<150?(Vector3?)null:pick1;pinIn=0;Sound.Play("tocco",.6f);}return;}
-  if(chat1!=null){TalkHud();return;}Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated||game!=null||fair!=null;
+  if(map){int seen=0;for(int i=0;i<townIds.Length;i++)if(sim.Done("t_"+townIds[i])>0)seen|=1<<i;if(chart.Full(OnMap(Here),driving?ride.root.eulerAngles.y:player.transform.eulerAngles.y,pins,quests,seen,way,out var pick1,Route1())){way=way.HasValue&&(way.Value-pick1).sqrMagnitude<150?(Vector3?)null:pick1;pinIn=0;Sound.Play("tocco",.6f);}return;}
+  if(chat1!=null){TalkHud();return;}Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot,sim.Level,sim.Climb,sim.Xp);bool table=player.seated||game!=null||fair!=null;
   if(!table&&!phone.Open)Screens.Clock(sim.Day,sim.Minute,weather.sky.ToString(),sim.Night,coop.Online?coop.Label:"");
   if(!table&&panel==null){
    if(!phone.Open)Screens.Task(sim.Current,sim.Current!=null?sim.Current.Progress(sim):0);if(job!=Job.None)Screens.Errand(JobLine(),loaded?left/total:1);BedHud();BagHud();GoalHud();LessonHud();SavingHud();float yaw=driving?ride.root.eulerAngles.y:player.eye.transform.eulerAngles.y;
-   chart.Mini(26,Ui.H-190,160,Here,yaw,pins,TownAt(Here)>=0?TownNames[TownAt(Here)]:"Campagna",driving&&ride.model!="Skateboard"?64:46,Route1());
+   chart.Mini(26,Ui.H-190,160,OnMap(Here),yaw,pins,TownAt(Here)>=0?TownNames[TownAt(Here)]:"Campagna",driving&&ride.model!="Skateboard"?64:46,Route1());
    if(driving){Ui.Text(Ui.W/2-140,Ui.H-112,Mathf.RoundToInt(Mathf.Abs(rideSpeed)*3.6f).ToString(),64,Ui.Ivory,true,TextAnchor.MiddleCenter,280);Ui.Text(Ui.W/2-140,Ui.H-42,"km/h",16,Ui.Soft,true,TextAnchor.MiddleCenter,280);if(Worn>0){Ui.Bar(Ui.W/2-60,Ui.H-14,120,5,1-Worn/100f,Worn>60?Ui.Loss:Worn>30?Ui.Amber:Ui.Mint);Ui.Text(Ui.W/2+72,Ui.H-26,Worn>=100?"rottame":Worn>60?"da riparare":"ammaccata",13,Ui.Soft,true);}if(sim.Day<3)Ui.Key(Ui.W-150,Ui.H-60,"E","Scendi");}
    else if(!phone.Open){
     LifeHud();if(!ponging&&!arcade)Screens.Belt(sim,belt,beltAge,true);
@@ -42,7 +42,7 @@ public partial class Town {
    }
   }
   Voices();voce.Draw(player.eye);if(!phone.Open&&panel==null)RushHud();SplatHud();RulesHud();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
-  if(game!=null&&!phone.Open&&!map)GameHud();if(ponging)PongHud();if(arcade)ArcadeHud();if(scope)Ui.Vignette();if(!table&&panel==null&&!phone.Open){floor.Bids(player.eye);floor.Drawers(player.eye);}if(fair!=null&&!phone.Open&&!map)FairHud();
+  if(game!=null&&!phone.Open&&!map)GameHud();if(ponging)PongHud();if(arcade)ArcadeHud();if(scope)Ui.Vignette();if(!table&&panel==null&&!phone.Open){floor.Bids(player.eye);floor.Drawers(player.eye);DeskTags(player.eye);}if(fair!=null&&!phone.Open&&!map)FairHud();
   if(player.Down)Screens.Curtain2(downText,downTip);
   // i camerini e il barbiere tengono il loro aspetto da locandina, con l'omino in vista e le miniature
   if(panel!=null&&Fitting){Ui.Begin(true);Page();Ui.Begin();if(panel!=null)AlertHud();return;}
@@ -51,7 +51,7 @@ public partial class Town {
   phone.Draw(sim,Send);
   if(!table)HeistHud();
   if(finaleAge>0&&finaleAge<22){Screens.Finale(sim,finaleAge);return;}
-  if(!table&&reel.Count>0)Cards.Draw(reel.Peek(),reelAge);if(nap<0)HonourHud();if(introAge>=0){Cards.Titles(introAge);return;}Lids();AlertHud();
+  DevHud();if(!table&&reel.Count>0)Cards.Draw(reel.Peek(),reelAge);if(nap<0)HonourHud();if(introAge>=0){Cards.Titles(introAge);return;}Lids();DoorFade();AlertHud();
  }
  /// <summary>Fumetti sopra la testa di chi parla.</summary>
  void Voices(){
@@ -82,6 +82,7 @@ public partial class Town {
  }
  void LobbyPage(){
   if(Event.current.type==EventType.Layout)Staged();if(!Lobbying)return;
+  if(!Lingua.Chosen&&!Capture.Enabled){string pick=Screens.Tongues();if(pick!="")Lingua.Set(pick);return;}
   worlds??=Worlds.All();
   if(lobbyPage==0){
    int go=Screens.Wardrobe(ref look,ref nick,ref tab,Field,out bool changed);if(go==2){look=Look.Mine(luck);changed=true;}
@@ -119,6 +120,7 @@ public partial class Town {
   if(panel.StartsWith("venue:")){VenuePage(panel.Substring(6));return;}if(panel.StartsWith("dock:")){DockPage(panel.Substring(5));return;}if(panel.StartsWith("bus:")){BusPage(panel.Substring(4));return;}
   if(panel=="bivio"){Fork();return;}if(panel=="atm"){Counter();return;}if(panel=="pienone"){PienonePage();return;}
   switch(panel){
+   case "dev":DevPage();break;case "lab":LabPage();break;case "operai":YardPage();break;
    case "desk":CavePage();break;case "pawn":PawnPage();break;case "cars":CarsPage();break;case "barone":BaronPage();break;case "sgherro":ThugPage();break;case "tombola":TombolaPage();break;
   }
  }

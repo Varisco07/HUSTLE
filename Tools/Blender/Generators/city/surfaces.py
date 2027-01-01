@@ -154,6 +154,7 @@ mat('Carpet', 'FFFFFF', 'Carpet', 2.4, .06); mat('Tiles', 'E4E0D4', 'Tiles', 1.2
 mat('TilesTeal', '7DB0AC', 'Tiles', 1.2, .6); mat('TilesDark', '4C4A52', 'Tiles', 1.2, .65)
 mat('Marble', 'F0EAE0', 'Marble', 2.5, .8); mat('MarbleDark', '3A3436', 'Marble', 2.5, .34)
 mat('Rubber', '222226', None, 1, .2)
+mat('Grafite', '34373E', None, 1, .34); mat('Avorio', 'EFE8DA', None, 1, .34); mat('Gesso', 'E9E0CF', 'Plaster', 4, .12); mat('Cemento', 'A7A6A2', 'Concrete', 3, .3); mat('Velluto', '7A1626', 'Fabric', .35, .16)
 for n, c in dict(CarA='B8322A', CarB='E0A52E', CarC='3F6F96', CarD='EDE3CE', CarE='7A2230', CarF='4A7F5E', CarG='D06A28', CarH='7FB0B8', CarI='8A6FA0', CarJ='A8835A').items():
     mat(n, c, None, 1, .82, .25)
 mat('Bulb', 'FFD9A0', None, 1, .5, 0, 2.4); mat('NeonPink', 'FF4F8B', None, 1, .5, 0, 3); mat('NeonCyan', '46E0E8', None, 1, .5, 0, 2.6)
