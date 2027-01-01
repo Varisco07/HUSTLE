@@ -70,3 +70,10 @@ Dietro le case niente campi ne' capannoni: giardinetti di cinque tipi (griglia, 
 - Premi: le prime quattro missioni danno in tutto meno di $40. Lavanderia $1.400. Senza un locale le rate del Barone, dopo le prime due, arrivano ogni quattro giorni.
 - Cinque partite salvate al massimo; quelle in piu' gia' esistenti restano.
 
+
+## Personale, croupier e sale (0.44)
+- Personale per locale: un candidato per ogni posto libero (commesso 1, manager 1, croupier = tavoli meno uno, barista = banconi, bodyguard 1-2-4, palo 1-2). Un tasto assume tutti. Le facce cambiano ogni sei ore, il numero no.
+- Un tavolo di blackjack o roulette resta sempre senza croupier: lo tengono i giocatori.
+- Barista: il bancone rende $42 l'ora con lui, $10 senza.
+- Fare il croupier: tre clienti entrano, si siedono, puntano uno alla volta (mai fiches senza un cliente). E fa sempre la cosa giusta. Con Q, prima di cominciare, si bara: colore alla roulette, mazzo preparato a blackjack, mano accompagnata negli altri giochi. Mance: un decimo del piatto.
+- Sale: arredi fissi compresi nel locale (Sala* in Tools/Blender/Generators/city/arredi.py), posti in vendita aumentati. Distanze e passaggi si verificano con uno script prima di pubblicare.

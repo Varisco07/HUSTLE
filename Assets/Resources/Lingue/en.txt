@@ -3123,3 +3123,91 @@ Vanno stampate dal Principale, dietro la porta del molo. O comprale usate dal te
 {0} fiches sul tavolo: se perdi, paghi con quelle	{0} chips on the table: if you lose, you pay with those
 «I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	“I lend my men to people with three venues and a gym. Be good, you'll get there.”
 «Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	“Pick. I keep the tab.”  ·  {0} chips on the shelf
+0, verde!	0, green!
+A un tavolo senza croupier, premi E	At a table with no croupier, press E
+Ancora!	Again!
+Assumi tutti  ·  {0}  ·  {1} al giorno	Hire everyone  ·  {0}  ·  {1} a day
+Avete puntato tutti?	Has everyone placed a bet?
+Banco {0}	Bank {0}
+Bara	Cheat
+Barista	Bartender
+Beve  ·  {0}	Drinks  ·  {0}
+Blackjack del banco!	Dealer blackjack!
+Chi ha vinto incassa, il resto è della casa	Winners collect, the rest goes to the house
+Chi perde beve, chi vince offre	Losers drink, winners pay
+Chiudi le puntate e gira	Close the bets and spin
+Ci rifaremo	Next time
+Cliente	Customer
+Clienti	Players
+Col barista $42 l'ora, +3% agli incassi	With a bartender $42 an hour, +3% takings
+Con ghiaccio o con rimpianto?	On the rocks or with regret?
+Conti	Payout
+Croupier: prima monta un tavolo	Croupier: set up a table first
+Da 17 in su il banco si ferma	From 17 up the dealer stands
+Distribuisci le carte	Deal the cards
+Dove la fai cadere? Guarda cosa conviene al banco	Where should it land? See what suits the house
+Ehi!	Hey!
+Evviva!	Hooray!
+Fai i conti	Settle up
+Fare il croupier	Being the croupier
+Ferma la lama nel verde. Ai bordi ti vedono	Stop the blade in the green. At the edges they see you
+Fermati	Stand
+Grazie!	Thanks!
+Guarda la tua coperta	Peek at your hidden card
+Guardala prima	Peek first
+Hai {0}, lo sai solo tu	You have {0}, only you know
+Hanno puntato tutti. In gioco {0}	Everyone has bet. {0} in play
+I clienti si siedono e puntano uno alla volta. Quando hanno finito chiudi le puntate e giri la ruota o dai le carte, sempre con E.	Customers sit down and bet one at a time. When they are done, close the bets and spin the wheel or deal the cards, always with E.
+I clienti stanno prendendo posto  ·  {0} su 3	Customers are taking their seats  ·  {0} of 3
+Il banco sballa!	Dealer busts!
+Il barista fa rendere il bancone quattro volte tanto. Le facce cambiano ogni sei ore.	A bartender makes the bar earn four times as much. Faces change every six hours.
+Il solito?	The usual?
+Imbroglione!	Cheater!
+La pallina gira	The ball is rolling
+Lo sapevo!	I knew it!
+Mescola a modo tuo	Shuffle your way
+Nero  {0}	Black  {0}
+Nessuno ha visto. Adesso vai avanti come se niente fosse	Nobody saw. Now carry on as if nothing happened
+Offre la casa. Scherzo	On the house. Just kidding
+Ogni locale ha i suoi posti e la sua fila: per ogni posto libero si presenta una persona. Con un tasto assumi tutti.	Every venue has its own jobs and its own queue: one person shows up for each open job. One button hires them all.
+Peccato	Too bad
+Poi si fanno i conti: chi ha vinto incassa, il resto è della casa. Un decimo del piatto arriva in mance.	Then you settle up: winners collect, the rest goes to the house. A tenth of the pot comes back as tips.
+Posti di {0} tutti occupati.	All {0} jobs are filled.
+Prendi una carta	Draw a card
+Prima di cominciare puoi barare con Q. Alla roulette scegli il colore guardando cosa c'è sul tavolo, a blackjack ti prepari il mazzo. Ferma la lama nel verde: nel rosso ti vedono.	Before you start you can cheat with Q. At roulette you pick the colour after checking the table, at blackjack you stack the deck. Stop the blade in the green: in the red they see you.
+Puntate	Bets
+Puntate fatte?	Bets placed?
+Punto {0}	Player {0}
+Quello che vincono lo pagano le fiches del tavolo, poi la tua tasca	What they win is paid by the table's chips, then your pocket
+Rosso  {0}	Red  {0}
+Sballato!	Bust!
+Scopri la tua carta	Reveal your card
+Sette! Vince il banco	Seven! The house wins
+Sigh	Sigh
+Sotto il 17 il banco pesca	Below 17 the dealer draws
+Squadra al completo: qui non manca nessuno.	Full crew: nobody is missing here.
+Stanno puntando, aspetta che finiscano	They are betting, wait for them to finish
+Sul tavolo	On the table
+Sì!	Yes!
+Telefono, Locali, Personale	Phone, Venues, Staff
+Ti ho visto!	I saw you!
+Tocca a te	Your turn
+Troppo lento: questa mano resta onesta	Too slow: this hand stays honest
+Trucca la ruota	Rig the wheel
+Trucco pronto. Nessuno sospetta niente	Trick ready. Nobody suspects a thing
+Un tasto solo: E fa sempre la cosa giusta. Con Q, se vuoi, bari	One key: E always does the right thing. With Q, if you like, you cheat
+Un tavolo resta libero: lo tenete voi	One table stays free: you run it
+Un tavolo resta sempre senza croupier: è quello dove date le carte voi o i vostri amici.	One table never gets a croupier: that is where you or your friends deal.
+Una carta a testa, poi la tua. La seconda tua resta coperta	One card each, then yours. Your second stays face down
+Uno spritz in arrivo	One spritz coming up
+Ventuno!	Twenty-one!
+Vincono i clienti	The customers win
+Zero  {0}	Zero  {0}
+{0} + coperta	{0} + hidden
+{0} chiede carta	{0} wants a card
+{0}, nero, dispari!	{0}, black, odd!
+{0}, nero, pari!	{0}, black, even!
+{0}, rosso, dispari!	{0}, red, odd!
+{0}, rosso, pari!	{0}, red, even!
+{0}: una persona assunta	{0}: one person hired
+{0}: {1} persone assunte	{0}: {1} people hired

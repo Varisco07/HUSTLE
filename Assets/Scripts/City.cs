@@ -126,7 +126,7 @@ public class City:MonoBehaviour {
    }else{
     o=Spawn(m.model,transform,new Vector3(m.x,m.model=="Chandelier"?m.y+(m.place=="palace"?4.3f:m.place=="club"?4.5f:4.2f):m.y,m.z),m.r);
     var size=Vector3.zero;var renderers=o.GetComponentsInChildren<Renderer>();
-    if(m.model!="Chandelier"&&m.model!="Mattress"&&renderers.Length>0){
+    if(m.model!="Chandelier"&&m.model!="Mattress"&&m.kind!="arredo_piano"&&m.kind!="arredo_muro"&&renderers.Length>0){
      var mesh=o.GetComponentInChildren<MeshFilter>();var b=mesh.sharedMesh.bounds;size=Vector3.Min(b.size,new Vector3(3.4f,2.2f,1.7f));
      var box=new GameObject("Ingombro").AddComponent<BoxCollider>();box.transform.SetParent(mesh.transform,false);box.center=b.center;box.size=size;
     }
@@ -154,7 +154,7 @@ public class City:MonoBehaviour {
   foreach(var (m,o) in mounts){
    bool show;var v=Venues.Find(m.place);
    if(v!=null&&v.Room.ContainsKey(m.kind)){string k=m.place+m.kind;used.TryGetValue(k,out int n);used[k]=n+1;show=n<sim.Number(v,m.kind);}
-   else show=m.kind switch{"backdoor"=>!sim.Has(m.place),"desk"=>v!=null&&sim.Hired(v,"Manager")>0,"bed0"=>!sim.Has("bed1"),_=>m.kind.IndexOf(':') is var c0&&c0>0?m.kind[c0+1]-'0'<sim.Crowded&&sim.Has("bed1")==(m.kind[3]=='1'):sim.Has(m.kind)};
+   else show=m.kind switch{"backdoor"=>!sim.Has(m.place),_ when m.kind.StartsWith("arredo")=>sim.Has(m.place),"desk"=>v!=null&&sim.Hired(v,"Manager")>0,"bed0"=>!sim.Has("bed1"),_=>m.kind.IndexOf(':') is var c0&&c0>0?m.kind[c0+1]-'0'<sim.Crowded&&sim.Has("bed1")==(m.kind[3]=='1'):sim.Has(m.kind)};
    if(o.activeSelf!=show)o.SetActive(show);
   }
   if(lettered!=sim.Sign)Letters(sim.Sign);

@@ -1,3 +1,13 @@
+# HUSTLE 0.44 | Ogni locale la sua squadra
+- Personale | Ogni locale ha la sua lista, con un candidato per ogni posto libero, e il tasto "Assumi tutti". Un tavolo resta sempre libero per voi.
+- Croupier | Rifatto in tutti i giochi: i clienti si siedono e puntano uno alla volta, si chiudono le puntate, si gira o si distribuisce, si fanno i conti. E va sempre avanti nel modo giusto, le tappe sono scritte in alto. Con Q si bara: colore alla roulette, mazzo preparato a blackjack.
+- Corretto | Le fiches stavano davanti al posto sbagliato e comparivano anche senza clienti.
+- Bar | Nuovo ruolo: il barista. Serve i clienti e fa rendere il bancone quattro volte tanto.
+- Sale | Officina, palestra, club, Palace e lavanderia riempite: divanetti, tavolini alti, tappeti, colonne, cordoni, neon, scaffali di bottiglie, cassa, piu' posti per slot e tavoli, gente sui divani e ai tavolini.
+- Corretto | La missione "Svuota una slot" si bloccava se si assumeva subito il manager.
+- Prove fuori da Unity | 111 test, tre mani in ognuno dei cinque giochi, due giocatori insieme, passaggi liberi in tutte le sale: 0 errori.
+- **Da provare in Unity:** inquadratura del croupier, mani che danno le carte, fluidita' del Palace pieno di gente, luci delle sale.
+
 # HUSTLE 0.43 | La porta del Principale
 - Sviluppatore | SVILUPPATORE_HUSTLE.bat: stesso gioco con volo (F2), pannello (F1) per soldi, locali, livelli, ora, cielo e viaggi, segnaposto (F3), foto con posizione (F5). Partite in una cartella a parte. PROVA_HUSTLE.bat resta il gioco normale e non rifa' l'exe se e' gia' aggiornato.
 - Molo | Una porta sola: si bussa, la guardia caccia via o fa passare. Dentro il Principale sul trono vende macchine e filo. Si entra dal secondo locale, l'officina; i due uomini arrivano con la palestra e si gestiscono dal telefono.

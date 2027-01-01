@@ -14,8 +14,7 @@ public sealed class Worker {
  public int Job;public float Until,Work;
  /// <summary>Per farlo tornare: gli arretrati e un decimo in più per il disturbo.</summary>
  public int Settle=>(int)Math.Ceiling(Owed*1.1);
- static readonly HashSet<string> girls=new HashSet<string>{"Rita","Sole","Lia","Nives","Ines","Mara","Cleo","Vera"};
- public bool Girl=>girls.Contains(Name);
+ public bool Girl=>Sim.Girls.Contains(Name);
  public string Pack()=>string.Join(",",Name,Role,Trait,Wage,Place,Owed,Late,Job,Until.ToString("R",CultureInfo.InvariantCulture),Work.ToString("R",CultureInfo.InvariantCulture));
  public static Worker Unpack(string s){var a=s.Split(',');return new Worker{Name=a[0],Role=a[1],Trait=a[2],Wage=int.Parse(a[3]),Place=a.Length>4?a[4]:"",Owed=a.Length>5?int.Parse(a[5]):0,Late=a.Length>6?int.Parse(a[6]):0,Job=a.Length>7?int.Parse(a[7]):0,Until=a.Length>8?float.Parse(a[8],CultureInfo.InvariantCulture):0,Work=a.Length>9?float.Parse(a[9],CultureInfo.InvariantCulture):0};}
 }
@@ -57,7 +56,7 @@ public sealed partial class Sim {
  /// <summary>Tutto ciò che incassa in un locale, una voce per macchina: nome del cassetto e resa all'ora.</summary>
  public IEnumerable<(string unit,float rate)> Units(Venue v){
   if(!v.Palace&&Front(v)>0)yield return ("front",Front(v));if(!BackOpen(v))yield break;float k=Mood(v);
-  foreach(var g in Venues.Goods.Values)if(!g.Table&&g.Hour>0)for(int i=0;i<Number(v,g.Id);i++)yield return (g.Id+i,g.Hour*k);
+  foreach(var g in Venues.Goods.Values)if(!g.Table&&g.Hour>0)for(int i=0;i<Number(v,g.Id);i++)yield return (g.Id+i,g.Hour*k*(g.Id=="bar"?BarRate(v,i):1));
   foreach(var d in Desks(v))if(d.dealer!=null&&Chips(v,d.unit)>0)yield return (d.unit,d.good.Hour*Skill(d.dealer)*k);
  }
  float Mood(Venue v){var boss=Staff.FirstOrDefault(w=>w.Role=="Manager"&&w.Place==v.Id&&!w.Idle);float k=Squeeze(v)*(1+Style(v))*(boss==null?.55f:1.1f*Skill(boss))*(Night?1.5f:.8f);if(Staff.Any(w=>w.Trait=="Mano lesta"&&w.Place==v.Id&&!w.Idle))k*=Hired(v,"Bodyguard")>0?.96f:.86f;return k;}
@@ -139,9 +138,7 @@ public sealed partial class Sim {
  static readonly HashSet<string> met=new HashSet<string>{"rosa","gino","bruni","nives","barone","tano","ottavio"};
  public int Done(string id)=>Stat.TryGetValue(id,out int n)?n:0;
  void Mark(string id,int n=1)=>Stat[id]=Done(id)+n;
- static readonly string[] names={"Rita","Gino","Sole","Berto","Lia","Oscar","Nives","Tullio","Ines","Dario","Mara","Elvio","Cleo","Rocco","Vera","Pino"};
  static readonly string[] traits={"Veloce","Carismatico","Discreto","Onesto","Pigro","Mano lesta"};
- public static readonly string[] Roles={"Commesso","Manager","Croupier","Bodyguard","Palo"};
 
  // ---------------------------------------------------------------- crescita e giornate
  public int Streak{get;private set;}
@@ -224,16 +221,6 @@ public sealed partial class Sim {
  public bool CanPay(int price)=>Bank>=price||Shared&&Cash>=price;
  bool Wages(int price,string why)=>Shared&&Bank<price&&Cash>=price?Pay(price):Charge(price,why);
  readonly Random faces;
- void Applicants(){
-  Candidates.Clear();int size=Has("palace")?9:Mine.Count()>2?7:5;
-  for(int i=0;i<size;i++){
-   string role=Roles[i<5?i:faces.Next(3)==0?faces.Next(5):2],trait=traits[faces.Next(traits.Length)];
-   // più locali avete, più si presenta gente in gamba
-   if((trait=="Pigro"||trait=="Mano lesta")&&faces.Next(10)<2+Math.Min(5,Mine.Count()))trait=traits[faces.Next(4)];
-   int wage=(role=="Manager"?95:role=="Bodyguard"?65:role=="Palo"?50:role=="Commesso"?35:45)+faces.Next(-2,4)*5+(trait=="Pigro"||trait=="Mano lesta"?-15:0);
-   Candidates.Add(new Worker{Name=names[(faces.Next(3)+i*3+Day+(int)(Minute/360)*5)%names.Length],Role=role,Trait=trait,Wage=wage});
-  }
- }
  void Warm(float v)=>Heat=Math.Max(0,Math.Min(1,Heat+v));
  void Gain(int v){Cash+=v;if(v>0)Earned+=v;if(Cash<0)Cash=0;}
 
@@ -338,7 +325,7 @@ public sealed partial class Sim {
  static readonly HashSet<string> lively=new HashSet<string>{"hand","can","deal","till","gig","rush","toss","taxi","rob","grab","breach","fence","fit","hire","venue","buy","sell","load","unload","set","order","pack","bounce","raid","foil","duel","bribe","turf","street","fight","find","note","tombola","ballo","choose","chat","collect","side","lab"};
  /// <summary>La gente viene dove vi si vede: dopo quattro ore senza fare niente i clienti calano, fino a un quinto.</summary>
  public float Bustle=>Still<240?1:Math.Max(.2f,1-(Still-240)/180*.8f);
- public bool Execute(string line){bool ok=Run1(line);string verb=line.Split(' ')[0];if(ok&&lessons.TryGetValue(verb,out int taught))Learn(taught);if(ok&&(verb=="hire"||verb=="fit"||verb=="set"||verb=="unload"||verb=="move"||verb=="settle"))Seed();if(ok&&lively.Contains(verb)){if(stillTold)Say("Vi hanno rivisto in giro: i clienti tornano");Still=0;stillTold=false;}return ok;}
+ public bool Execute(string line){bool ok=Run1(line);string verb=line.Split(' ')[0];if(ok)Recruit();if(ok&&lessons.TryGetValue(verb,out int taught))Learn(taught);if(ok&&(verb=="hire"||verb=="crew"||verb=="fit"||verb=="set"||verb=="unload"||verb=="move"||verb=="settle"))Seed();if(ok&&lively.Contains(verb)){if(stillTold)Say("Vi hanno rivisto in giro: i clienti tornano");Still=0;stillTold=false;}return ok;}
  bool Run1(string line){
   var a=line.Split(' ');
   int Num(int i)=>a.Length>i&&int.TryParse(a[i],NumberStyles.Integer,CultureInfo.InvariantCulture,out int n)?n:0;
@@ -416,9 +403,9 @@ public sealed partial class Sim {
     int v=Num(1);string desk=Arg(4);if(v<0&&chips.TryGetValue(desk,out float pile)&&pile>0){int from=Math.Min(-v,(int)pile);chips[desk]=pile-from;v+=from;Mark("paidchips",from);}if(-v>Cash)v=-Cash;if(v!=0)Gain(v);Mark("dealt");if(Num(2)==1){Warm(.09f);Mark("caught");}var party=Invites.FirstOrDefault(o=>o.Id==Num(3)&&o.Kind=="tavolo"&&o.State==1&&Now>=o.From);if(party!=null&&--party.Left<=0)TableDone(party,People.Who(party.Who).Happy);return true;}
    case "name":{string s=new string(line.Length>5?line.Substring(5).ToUpperInvariant().Where(c=>c>='A'&&c<='Z'||c>='0'&&c<='9'||c==' ').Take(12).ToArray():new char[0]).Trim();if(s.Length<2)return false;Sign=s;Mark("name");return true;}
    case "pay":return Pay(Num(1));
-   case "hire":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Candidates.Count||v==null||!Back(v)||Staff.Count>=60)return false;
-    var w=Candidates[i];if(Arg(3).Length>1&&Arg(3)!=w.Name){Tip(Arg(3)+" se n'è già andato: guarda chi c'è adesso");return false;}if(!Wages(w.Wage,"Assunzioni"))return false;Candidates.RemoveAt(i);w.Place=Arg(2);Staff.Add(w);Mark("hired");if(w.Role=="Manager")Sweep(v,true);return true;}
-   case "move":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Staff.Count||v==null||!Back(v)||Staff[i].Place=="molo")return false;Staff[i].Place=v.Id;return true;}
+   case "hire":return Hire(Num(1),Arg(2),Arg(3));
+   case "crew":return Crew(Arg(1));
+   case "move":{int i=Num(1);var v=Venues.Find(Arg(2));if(i<0||i>=Staff.Count||v==null||!Back(v)||Staff[i].Place=="molo"||Staff[i].Place==v.Id||Vacant(v,Staff[i].Role)<1)return false;Staff[i].Place=v.Id;return true;}
    case "settle":{int i=Num(1);if(i<0||i>=Staff.Count||Staff[i].Owed<1||!Wages(Staff[i].Settle,"Arretrati"))return false;Staff[i].Owed=Staff[i].Late=0;Say(Staff[i].Name+" torna al lavoro");return true;}
    case "fire":{int i=Num(1);if(i<0||i>=Staff.Count)return false;Staff.RemoveAt(i);return true;}
    case "rob":{string s=Arg(1);if(!CanRob(s))return false;
@@ -573,7 +560,7 @@ public sealed partial class Sim {
    Story=story;Stat.Clear();foreach(var p in stat)Stat[p.Key]=p.Value;
    Owned.Clear();Owned.UnionWith(own);Count.Clear();foreach(var p in cnt)Count[p.Key]=p.Value;
    robbed.Clear();foreach(var p in rob)robbed[p.Key]=p.Value;
-   Game=tomb;gigs();fun();Staff.Clear();Staff.AddRange(staff);Candidates.Clear();Candidates.AddRange(cand);lab();return true;
+   Game=tomb;gigs();fun();Staff.Clear();Staff.AddRange(staff);Candidates.Clear();Candidates.AddRange(cand);Recruit();lab();return true;
   }catch(Exception e) when(e is FormatException||e is KeyNotFoundException||e is IndexOutOfRangeException||e is ArgumentException||e is OverflowException){return false;}
  }
  /// <summary>Chi si ferma al banchetto: più sospetto, più agenti in borghese.</summary>

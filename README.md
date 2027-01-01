@@ -1,4 +1,4 @@
-# HUSTLE 0.43
+# HUSTLE 0.44
 Per provare l'ultima versione su Windows: chiudi Unity e fai doppio clic su PROVA_HUSTLE.bat. Scarica le modifiche, crea Builds/v0.4/HUSTLE v0.4.exe e lo avvia. Richiede Unity 6000.6.12f1 e Git.
 
 Aprire in Unity 6000.6.12f1, scena Assets/Scenes/Prototype_Street.unity, Play. La prima apertura importa circa 110 modelli.

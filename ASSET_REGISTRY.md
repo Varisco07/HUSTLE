@@ -128,3 +128,6 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 - City/Mugugni: 252 mugugni (14 timbri, 6 umori, 3 varianti), generati con Tools/Voci/mugugni.py da Kokoro-82M (Apache 2.0) e dal vocoder WORLD (pyworld, MIT). Valgono per tutte le lingue. Sostituiscono City/Voci, tolte: in italiano uomini e donne erano scambiati.
 - Modelli del laboratorio rifatti in stile moderno (Tools/Blender/Generators/fiches.py), piu' Trono, PortaBoss, AntaBoss. Forme ispirate alle immagini fornite dall'autore del gioco.
 - Audio/bussa: sintesi propria (Tools/Audio/score.py). Icona face_principale: ritratto generato da icons.py.
+
+## 0.44 | Arredi delle sale
+- SalaTavolino, SalaSepare, SalaCordone, SalaColonna, SalaTappeto, SalaNeon, SalaBottiglie, SalaLampada, SalaCassa: modelli propri, generati da arredi.py. Icone face_barista0 e 1: ritratti generati da icons.py.
