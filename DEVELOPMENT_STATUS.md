@@ -1,3 +1,8 @@
+# HUSTLE 0.37.1 | L'exe si crea di nuovo
+- Corretto | Dalla 0.31 il progetto non compilava in Unity: fumo, foglie e fuochi usano le particelle, ma il modulo com.unity.modules.particlesystem non era nel manifest. Aggiunto a manifest e lock.
+- Controllo | La verifica fuori da Unity usava tutti i moduli, anche quelli spenti. Ora usa solo quelli del progetto: con il manifest vecchio ridà gli stessi cinque errori visti sul PC, con quello nuovo nessuno.
+- **Da provare in Unity:** tutto cio' che va dalla 0.31 alla 0.37 non e' mai stato aperto in Unity.
+
 # HUSTLE 0.37 | Collina, galleria, skate e giardinetti
 - Collina | Il suolo era letto dall'alto compresi alberi e tetti (873 punti sbagliati su 8.990): ora conta solo il prato. Sentiero rifatto: scendeva a oltre 50 gradi e finiva in una casa, adesso e' una scaletta di tronchi che passa fra le case. Strada bianca veloce come l'asfalto, niente alberi sopra, tavolo, brace e cannocchiale in cima.
 - Alberi | I pini avevano un ingombro di 3,7 e 5,3 metri: ora mezzo metro, quanto il tronco, che si vede. Chioma piu' alta, ci si passa sotto.
