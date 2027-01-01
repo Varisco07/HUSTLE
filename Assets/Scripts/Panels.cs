@@ -120,6 +120,8 @@ public partial class Town {
  void Window(string title,string sub,float w,float h){
   // con il testo grande la finestra può non starci: si rimpicciolisce attorno al centro
   Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.035f,.04f,.5f),0);float fit=Mathf.Min(1,Mathf.Min((Ui.H-28)/h,(Ui.W-28)/w));if(fit<1)GUI.matrix=GUI.matrix*Matrix4x4.TRS(new Vector3(Ui.W/2*(1-fit),Ui.H/2*(1-fit),0),Quaternion.identity,new Vector3(fit,fit,1));pw=w;px=(Ui.W-w)/2;py=(Ui.H-h)/2;
+  // la finestra arriva con un piccolo slancio invece di comparire di colpo
+  float pop=1-Mathf.Pow(1-Mathf.Clamp01(panelAge*5.5f),3);if(pop<1){float z=Mathf.Lerp(.94f,1,pop);GUI.matrix=GUI.matrix*Matrix4x4.TRS(new Vector3(Ui.W/2*(1-z),Ui.H/2*(1-z)+26*(1-pop),0),Quaternion.identity,new Vector3(z,z,1));}
   Ui.Sheet(px,py,w,h,28);Ui.Text(px+34,py+22,title,28,Ui.Ivory,true,TextAnchor.MiddleLeft,w);Ui.Text(px+34,py+60,sub,16,Ui.Soft,false,TextAnchor.MiddleLeft,w);
   if(Ui.Button(px+w-104,py+26,72,36,"Esc",true,null,14))Close();py+=112;
  }
