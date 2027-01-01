@@ -1,3 +1,9 @@
+# HUSTLE 0.35.1 | Serata piena ribilanciata
+- Mance | Meno di un terzo di prima. Chi serve un cliente ogni sei secondi prende $124 in lavanderia e $2.038 al Palace (simulazione, 40 semi per caso, senza i tempi di cammino).
+- Difficolta' | Clienti piu' frequenti e meno pazienti, stelle a 45, 70 e 90 per cento.
+- Spiegazione | La freccia sul carrello dice che e' facoltativa, quanto dura e cosa fare.
+- **Da provare in Unity:** se diverte davvero. Se annoia, si toglie.
+
 # HUSTLE 0.35 | Serata piena, lanci, voce e collaudo
 - Corretti | Dopo una rissa o la scomparsa di chi stava parlando tutta la folla si fermava (Crowd.Gossip). Chi usciva dalla partita restava come fantasma agli altri ospiti, e dopo tre i nuovi non si vedevano. Errori alzandosi dalla roulette e al letto. Suono mancante "goccia". Riga di rete portata a 64 KB.
 - Serata piena | Serata.cs, Pienone.cs: 150 secondi nel proprio locale, carrello, quattro richieste, serie, stelle, mance. Una al giorno dalle 17 alle 23.
