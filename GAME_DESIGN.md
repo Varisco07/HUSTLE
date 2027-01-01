@@ -57,3 +57,6 @@ Al risveglio fino a quattro premi scherzosi sulla giornata di ognuno, e quanto m
 
 ## Chiarezza (0.36)
 Regola: niente nel gioco deve richiedere una spiegazione fuori dal gioco. Ogni novita' ha tre cose: una lezione con la freccia la prima volta (Lezioni.cs), una voce in Pausa, Come si gioca (Guida.cs), e orari e condizioni scritti dove si usa. La prima serata piena apre una finestra e una prova guidata in quattro passi col tempo fermo. Le regole dei giochi stanno accanto al tavolo le prime tre volte.
+
+## Giardinetti e collina (0.37)
+Dietro le case niente campi ne' capannoni: giardinetti di cinque tipi (griglia, sole, fuoco, gazebo, amaca), in plan.py YARDS e garden. Ogni pezzo si usa: brace, fuoco, nano, sedute. La collina si sale dalla strada bianca, veloce come l'asfalto, o dalla scaletta di tronchi. Lo skateboard prende velocita' in discesa fino a 72 km/h e la perde in salita e per attrito.

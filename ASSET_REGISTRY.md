@@ -107,3 +107,6 @@ Undici Icons/foto_*.jpg rese dai modelli originali con Tools/Blender/Locandina/f
 
 ## 0.35 | Lanci e serata
 Modelli originali in icons.py: Food_pomodoro, Food_torta, Food_banana, Food_buccia, Food_spruzzo, Food_panna, Food_carrello. Icone omonime e macchia_rossa, macchia_panna (le due macchie viste dall'alto). Nessuna risorsa di terzi.
+
+## 0.37 | Giardinetti, galleria, collina
+Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, TavoloPicnic, Sdraio, Amaca, Dondolo, Braciere, Gazebo, Siepe, Staccionata, Nano, LuciGiardino, Vialetto. Imbocchi della galleria in props.py bocca, scaletta di tronchi in terrain.py country. PineA e PineB rifatti col tronco in vista. Non piu' piazzati: Orto*, Baracca, Legnaia, Arnie, Pollaio. Nessuna risorsa di terzi.

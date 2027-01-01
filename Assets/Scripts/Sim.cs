@@ -420,7 +420,7 @@ public sealed partial class Sim {
     switch(id){
      case "posy":Warm(-.05f);if(Plot=="soffiata")Foiled(true);break;
      case "soda":case "gum":case "fruit":case "bite":{string food=id=="soda"?"energy":id=="gum"?"gomme":id=="fruit"?"mela":"panino";Bag[food]=Math.Min(5,Held(food)+1);break;}
-     case "sit":Warm(-.006f);return true;case "eggs":Gain(3);break;case "grill":Bag["panino"]=Math.Min(5,Held("panino")+1);break;case "pong":Gain(6);Mark("pongwin");break;case "sip":Warm(-.01f);break;case "moka":Warm(-.02f);break;case "wall":break;case "wash":Warm(-.03f);break;case "juke":case "punch":break;case "spar":Gain(15);break;
+     case "sit":Warm(-.006f);return true;case "eggs":Gain(3);break;case "fire":Warm(-.02f);break;case "gnome":Mark("gnome");if(Done("gnome")%7==0){Gain(7);Tip("Sotto il nano c'erano $7. E un biglietto: «bravo»");return true;}break;case "bbq":case "grill":Bag["panino"]=Math.Min(5,Held("panino")+1);break;case "pong":Gain(6);Mark("pongwin");break;case "sip":Warm(-.01f);break;case "moka":Warm(-.02f);break;case "wall":break;case "wash":Warm(-.03f);break;case "juke":case "punch":break;case "spar":Gain(15);break;
      case "draw":Scratch();return true;case "coin":if(random.Next(100)<7){Gain(25);Tip("La fontana restituisce: +$25");return true;}break;
      case "trash":{int v=random.Next(100)<45?1+random.Next(4):0;Gain(v);Tip(v>0?"Nel cestino: $"+v:"Solo cartacce");return true;}case "rummage":{int v=random.Next(100)<35?6+random.Next(20):0;Gain(v);Tip(v>0?"Sotto un vecchio disco: $"+v:"Polvere e ricordi");return true;}
      case "post":break;case "toast":tipsy=3;Boost(Math.Min(1.4f,boost+.04f));break;case "ferris":Warm(-.02f);break;
