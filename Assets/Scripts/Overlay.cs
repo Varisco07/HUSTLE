@@ -27,8 +27,8 @@ public partial class Street {
   int pick=Screens.PauseMenu(menuPage,fade,town?town.sim:null,town&&town.coop?town.coop.Ticket:"",town&&town.world!=null?town.world.Name:"");
   if(player.paused&&pick>=0){if(pick==0)Pause(false);else if(pick==3&&town){Pause(false);town.ToMenu(true);}else if(pick==4){PlayerPrefs.Save();if(town)town.Save();Application.Quit();}else menuPage=menuPage==pick?0:pick;}
   if(menuPage==0)return;var before=GUI.color;GUI.color=new Color(1,1,1,fade);
-  const float pw=720;float ph=menuPage==1?736:640,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
-  Ui.Text(x,y,menuPage==1?"Impostazioni":"Comandi",30,Ui.Ivory,true);y+=66;
+  float pw=menuPage==5?900:720,ph=menuPage==1?736:menuPage==5?716:640,px=w-pw-84,py=(h-ph)/2;Ui.Sheet(px,py,pw,ph,28);float x=px+40,y=py+32,k=pw-80;
+  Ui.Text(x,y,menuPage==1?"Impostazioni":menuPage==5?"Come si gioca":"Comandi",30,Ui.Ivory,true);y+=66;if(menuPage==5){Guida.Draw(x,y,k,py+ph-y-30);GUI.color=before;return;}
   if(menuPage==2){Screens.Controls(x,y);int n=Diario.Count;if(n>0){Ui.Text(x,py+ph-58,n==1?"Un errore annotato in questa partita":n+" errori annotati in questa partita",16,Ui.Amber,true);if(Ui.Button(x+k-250,py+ph-66,250,42,copied>Time.unscaledTime?"Copiato":"Copia il diario",true,Ui.Gold)){GUIUtility.systemCopyBuffer=Diario.Text;copied=Time.unscaledTime+2;}}}
   else{
    float half=(k-40)/2;

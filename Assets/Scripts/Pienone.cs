@@ -27,7 +27,7 @@ public partial class Town {
   rushAge+=dt;bool here=hallNow!=null&&hallNow.Id==r.Venue;rushHere|=here;
   if(r.Made>madeSeen){tipNow=r.Tips-tipSeen;tipSeen=r.Tips;if(here){popAge=0;Sound.Play("moneta",.75f,.02f+Mathf.Min(r.Combo,10)*.01f);if(r.Combo>0&&r.Combo%5==0){Sound.Play("esulta",.5f);life.Burst(player.transform.position+player.transform.forward*1.4f+Vector3.up*1.3f,26,r.Combo/2);}}}
   if(r.Lost>lostSeen&&here){missAge=0;Sound.Play("delusione",.35f);}madeSeen=r.Made;lostSeen=r.Lost;
-  if(here&&r.Left<10&&Mathf.Ceil(r.Left)!=Mathf.Ceil(r.Left+dt))Sound.Play("tasto",.5f);
+  if(here&&r.Drill<0&&r.Left<10&&Mathf.Ceil(r.Left)!=Mathf.Ceil(r.Left+dt))Sound.Play("tasto",.5f);
  }
  Vector3 SpotPos(Venue v){var p=Spot(v.Id);return new Vector3(p.x,0,p.z);}
  void Applause(string[] a){
@@ -38,7 +38,7 @@ public partial class Town {
  void Waiting(Vector3 p,Transform eye){
   var r=sim.Party;if(hallNow==null)return;var view=eye.forward;view.y=0;view.Normalize();
   bool Facing1(Vector3 q,float reach,float tight=.45f){var d=q-p;if(Mathf.Abs(d.y)>2)return false;d.y=0;return d.magnitude<reach&&(d.magnitude<.7f||Vector3.Dot(view,d.normalized)>tight);}
-  if(r==null){if(trolley&&hot==null&&Facing1(trolley.position,2)&&sim.RushBar(hallNow)==""){string id=hallNow.Id;near=null;hotText="Apri la serata piena  ·  due minuti e mezzo";hot=()=>{if(Send("rush go "+id)){Sound.Play("missione",.8f);rushHere=true;}};}return;}
+  if(r==null){if(trolley&&hot==null&&Facing1(trolley.position,2)&&sim.RushBar(hallNow)==""){string id=hallNow.Id;near=null;hotText=sim.Done("rush")==0?"Serata piena  ·  cos'è e come si fa":"Apri la serata piena  ·  una al giorno";hot=()=>{if(sim.Done("rush")==0){Show("pienone");return;}if(Send("rush go "+id)){Sound.Play("missione",.8f);rushHere=true;}};}return;}
   if(hallNow.Id!=r.Venue)return;Need best=null;float score=1e9f;Vector3 spot=default;
   foreach(var a in r.Asks){var q=AskAt(hallNow,a);if(q==null||!Facing1(q.Value,a.At.StartsWith("slot")||a.Kind==Need.Drunk?2.4f:3.1f))continue;var d=q.Value-p;d.y=0;float s=d.magnitude+(a.Kind==tray||a.Kind>1?-3:0);if(s<score){score=s;best=a;spot=q.Value;}}
   if(best!=null&&(best.Kind>1||best.Kind==tray)){near=null;int id=best.Id;
@@ -48,21 +48,25 @@ public partial class Town {
   if(trolley&&Facing1(trolley.position,1.9f,.3f)){var q=trolley.InverseTransformPoint(p+view*1.2f);int pick=q.x<0?Need.Drink:Need.Chips;near=null;hotText=tray==pick?"Posa "+(pick==Need.Drink?"il bicchiere":"le fiches"):pick==Need.Drink?"Prendi da bere":"Prendi le fiches";hot=()=>{tray=tray==pick?-1:pick;trayAge=0;Sound.Play(pick==Need.Drink?"bicchiere":"moneta",.5f);};return;}
   if(best!=null){near=null;hotText=best.Kind==Need.Drink?"Ha sete: prendi da bere dal carrello":"Ha finito le fiches: sono sul carrello";hot=()=>{};}
  }
- static readonly string[] askIcons={"spritz","cash","m_officina",""};
+ static readonly string[] askIcons={"spritz","cash","m_chiave",""};
  static Color AskTone(float part)=>part>.5f?Ui.Mint:part>.25f?Ui.Amber:Ui.Loss;
  void RushHud(){
   var r=sim.Party;if(r==null)return;bool here=hallNow!=null&&hallNow.Id==r.Venue;var v=Venues.Find(r.Venue);
-  if(!here){Ui.Text(Ui.W/2-300,24,"Serata piena in corso  ·  "+v.Name+"  ·  "+Clock1(r.Left),18,Ui.Gold,true,TextAnchor.MiddleCenter,600);return;}
+  if(!here){Ui.Text(Ui.W/2-300,24,"Serata piena in corso  ·  "+v.Name+"  ·  "+(r.Drill>=0?"prova":Clock1(r.Left)),18,Ui.Gold,true,TextAnchor.MiddleCenter,600);return;}
   // chi aspetta: un tondo sopra la macchina che si svuota col tempo; fuori dallo schermo si appoggia al bordo
-  var cam=player.eye;foreach(var a in r.Asks){var at=AskAt(v,a);if(at==null)continue;float part=a.Left/Need.Patience[a.Kind];var q=cam.WorldToScreenPoint(at.Value+Vector3.up*(a.Kind==Need.Drunk?2:a.At.StartsWith("slot")?2.35f:1.95f));float x=q.x/Ui.Scale,y=Ui.H-q.y/Ui.Scale;if(q.z<.2f){x=Ui.W-x;y=Ui.H*.8f;if(Mathf.Abs(x-Ui.W/2)<Ui.W*.3f)x=x<Ui.W/2?0:Ui.W;}
-   x=Mathf.Clamp(x,60,Ui.W-60);y=Mathf.Clamp(y,120,Ui.H-170);bool mine=a.Kind==tray,hurry1=part<.25f;float s=(mine?30:26)+(hurry1?2.5f*Mathf.Sin(Time.time*14):0);Ui.Panel(x-s,y-s,s*2,s*2,Ui.A(Ui.Night,.92f),s);Ui.Ring(x,y,s-3,part,AskTone(part),40,4.5f);
+  var cam=player.eye;foreach(var a in r.Asks){var at=AskAt(v,a);if(at==null)continue;float part=r.Drill>=0?1:a.Left/Need.Patience[a.Kind];var q=cam.WorldToScreenPoint(at.Value+Vector3.up*(a.Kind==Need.Drunk?2:a.At.StartsWith("slot")?2.35f:1.95f));float x=q.x/Ui.Scale,y=Ui.H-q.y/Ui.Scale;if(q.z<.2f){x=Ui.W-x;y=Ui.H*.8f;if(Mathf.Abs(x-Ui.W/2)<Ui.W*.3f)x=x<Ui.W/2?0:Ui.W;}
+   x=Mathf.Clamp(x,60,Ui.W-60);y=Mathf.Clamp(y,120,Ui.H-(x<240?250:170));bool mine=a.Kind==tray,hurry1=part<.25f;float s=(mine?30:26)+(hurry1?2.5f*Mathf.Sin(Time.time*14):0);Ui.Panel(x-s,y-s,s*2,s*2,Ui.A(Ui.Night,.92f),s);Ui.Ring(x,y,s-3,part,AskTone(part),40,4.5f);
    if(a.Kind==Need.Drunk)Ui.Text(x-s,y-17,"!",26,Ui.Loss,true,TextAnchor.MiddleCenter,s*2,false);else Ui.Picture(x-s*.64f,y-s*.64f,s*1.28f,s*1.28f,askIcons[a.Kind]);}
   // in alto: tempo, mance, serie
   const float w=520;float left=Ui.W/2-w/2,top=22,k=1-Mathf.Pow(1-Mathf.Clamp01(rushAge*2.2f),3);top-=110*(1-k);Ui.Label(left,top,w,76,Ui.A(Ui.Night,.93f),3,16,2);bool end=r.Left<20;
   Ui.Text(left+22,top+12,Clock1(r.Left),38,end?Color.Lerp(Ui.Loss,Ui.Ivory,.5f+.5f*Mathf.Sin(Time.time*9)):Ui.Ivory,true,TextAnchor.MiddleLeft,130);Ui.Bar(left+22,top+62,w-44,4,r.Left/Rush.Length,end?Ui.Loss:Ui.Gold);
+  if(r.Drill>=0){GUI.color=Color.white;Ui.Label(left,top,w,76,Ui.A(Ui.Night,.97f),3,16,2);Ui.Text(left,top+8,"Prova  ·  "+(r.Drill+1)+" di 4",24,Ui.Gold,true,TextAnchor.MiddleCenter,w);Ui.Text(left,top+44,"Il tempo è fermo. Quando hai finito si comincia davvero",14,Ui.Soft,true,TextAnchor.MiddleCenter,w);if(!Tutorial)Ui.Text(Ui.W/2-400,top+92,DrillText(),18,Ui.Ivory,true,TextAnchor.MiddleCenter,800);Hands1();return;}
   float pop=popAge<.3f?Mathf.Sin(popAge/.3f*Mathf.PI):0;Ui.Text(left+150,top+15-3*pop,Ui.Money(r.Tips),30,Ui.Gold,true,TextAnchor.MiddleCenter,w-300);if(popAge<1.1f)Ui.Text(left+150,top+74+18*popAge,"+"+Ui.Money(tipNow),24,Ui.A(Ui.Mint,1.1f-popAge),true,TextAnchor.MiddleCenter,w-300);
   Ui.Text(left+w-182,top+10,r.Combo>1?"×"+(1+Mathf.Min(10,r.Combo-1)*.1f).ToString("0.0").Replace('.',','):"×1",30+(int)(6*pop),missAge<.6f?Ui.Loss:r.Combo>=5?Ui.Orange:Ui.Ivory,true,TextAnchor.MiddleRight,160);Ui.Text(left+w-182,top+44,r.Combo>1?r.Combo+" di fila":missAge<2?"serie persa":"serie",13,Ui.Soft,true,TextAnchor.MiddleRight,160);
   if(rushAge<9&&r.Made==0)Ui.Text(Ui.W/2-400,top+92,"Prendi dal carrello, porta a chi alza la mano. Veloci e senza sbagliare: la serie moltiplica le mance",16,Ui.A(Ui.Ivory,Mathf.Clamp01(9-rushAge)),true,TextAnchor.MiddleCenter,800);
+  Hands1();
+ }
+ void Hands1(){
   if(tray>=0){float g=1-Mathf.Pow(1-Mathf.Clamp01(trayAge*5),3),x=Ui.W-300,y=Ui.H-190+60*(1-g);Ui.Label(x,y,84,84,Ui.Gold,3,20,2);Ui.Picture(x+8,y+8,68,68,askIcons[tray]);Ui.Text(x-60,y+88,tray==Need.Drink?"Da bere":"Fiches",15,Ui.Ivory,true,TextAnchor.MiddleCenter,204);}
  }
  static string Clock1(float s){int n=Mathf.CeilToInt(s);return n/60+":"+(n%60).ToString("00");}

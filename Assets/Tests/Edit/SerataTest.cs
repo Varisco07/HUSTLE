@@ -16,4 +16,8 @@ public class SerataTest {
   s.Tick(3*60);s.Who="a";s.Execute("sleep");s.Who="b";s.Execute("sleep");Assert.True(s.Honors.Any(h=>h.who=="Amico0"&&h.title=="Braccio d'oro"));Assert.True(s.Honors.Any(h=>h.who=="Amico1"&&h.title=="Parafulmine"));Assert.LessOrEqual(s.Honors.Count,4);
   var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Honors.Count,t.Honors.Count);Assert.True(s.Purses.Values.All(p=>p.Today.Count==0));}
  [Test] public void ThereIsAlwaysANextGoal(){var s=new Sim(1){Who="a"};Assert.AreEqual("Lavanderia",s.Ahead.Value.name);foreach(var v in Venues.All)s.Owned.Add(v.Id);Assert.Null(s.Ahead);}
+ [Test] public void TheFirstRushIsARehearsal(){
+  var s=Ready();Assert.True(s.Execute("rush go laundry prova"));for(int k=0;k<4;k++){s.Tick(40);Assert.AreEqual(k,s.Party.Drill);Assert.AreEqual(1,s.Party.Asks.Count);Assert.AreEqual(k,s.Party.Asks[0].Kind);Assert.AreEqual(Rush.Length,s.Party.Left,.01f,"il tempo è fermo");var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Save(),t.Save());Assert.True(s.Execute("rush do "+s.Party.Asks[0].Id));}
+  Assert.AreEqual(-1,s.Party.Drill);Assert.AreEqual(0,s.Party.Made);while(s.Party!=null)s.Tick(1);Assert.AreEqual(1,s.Done("rush"));}
+ [Test] public void AnAbandonedRehearsalDoesNotCount(){var s=Ready();s.Execute("rush go laundry prova");s.Tick(310);Assert.Null(s.Party);Assert.AreEqual(0,s.Done("rush"));Assert.True(s.Execute("rush go laundry"));}
 }

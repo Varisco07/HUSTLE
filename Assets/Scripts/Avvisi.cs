@@ -23,7 +23,7 @@ public partial class Town {
   else if((alertAge+=dt)>shownNow.life)shownNow=null;
  }
  void AlertHud(){
-  var a=shownNow;if(a==null||Hush)return;float y=player.seated||game!=null?84:24;
+  var a=shownNow;if(a==null||Hush)return;float y=player.seated||game!=null?84:sim.Party!=null&&panel==null?sim.Party.Drill>=0?108:138:24;
   Screens.Strip(a.over,a.big,a.small,alertAge,a.life,a.tone,a.icon,a.who,a.call&&sim.HasPhone,y);
  }
  int wonSeen=-1;

@@ -37,15 +37,30 @@ public partial class Town {
    L("cassa","La cassa del negozio",()=>hallNow!=null&&sim.Has(hallNow.Id)&&sim.Done("till")>0&&sim.Till(hallNow,"front")>30&&sim.Hired(hallNow,"Manager")==0,()=>panel!=null&&panel.StartsWith("venue:"),()=>"Anche il negozio incassa: apri il banco e ritira dalla cassa",()=>hallNow==null?null:ActAt("venue",hallNow.Id)),
    L("manager","Un manager",()=>sim.Done("till")>=6&&sim.Hired("Manager")==0&&sim.Bank>=150,()=>sim.Hired("Manager")>0,()=>"Stanco di svuotare macchine? Telefono, Locali, Personale: un manager fa tutto da solo",()=>null),
    L("commesso","Dietro al banco",()=>sim.Mine.Any(v=>!sim.Served(v)),()=>sim.Mine.All(sim.Served),()=>"Senza un commesso il negozio davanti resta chiuso: assumilo dal telefono",()=>null),
-   L("serata","La sala è pronta",()=>trolley&&sim.Party==null&&sim.Done("rush")==0&&hallNow!=null,()=>sim.Done("rush")>0||sim.Party!=null,()=>"Serata piena, se ti va: due minuti e mezzo a servire la sala. E sul carrello per cominciare, poi porta a ognuno quello che vedi sopra la sua macchina",()=>trolley?Up(trolley.position,1.5f):(Vector3?)null),
+   L("prova","Serata piena  ·  la prova",()=>sim.Party!=null&&sim.Party.Drill>=0,()=>sim.Done("rush")>0||sim.Party!=null&&sim.Party.Drill<0,DrillText,DrillAt),
+   L("pienone","La sala è pronta",()=>trolley&&sim.Party==null&&sim.Done("rush")==0&&hallNow!=null,()=>sim.Done("rush")>0||sim.Party!=null,()=>"Ogni giorno dalle 17 alle 23 puoi fare una serata piena. Vai al carrello e premi E: ti spiega tutto",()=>trolley?Up(trolley.position,1.5f):(Vector3?)null),
    L("tavolo","Dai le carte",()=>hallNow!=null&&sim.Tables(hallNow)>0&&sim.Done("dealt")==0&&sim.Hired(hallNow,"Croupier")==0,()=>sim.Done("dealt")>0,()=>"Un tavolo senza croupier è chiuso. Fallo tu con E: vinci e perdi di tasca tua",()=>{foreach(var (_,at,staffed) in floor.tables)if(!staffed)return Up(at.position,1.8f);return null;}),
    L("croupier","Un croupier",()=>sim.Done("dealt")>=4&&sim.Hired("Croupier")==0&&sim.Bank>=200,()=>sim.Hired("Croupier")>0,()=>"Un croupier tiene il tavolo al posto tuo: gli incassi restano nel cassetto del tavolo",()=>null),
-   L("arretrati","Braccia incrociate",()=>sim.Staff.Any(w=>w.Idle),()=>!sim.Staff.Any(w=>w.Idle),()=>"Qualcuno non è stato pagato e si è fermato: salda gli arretrati in Personale",()=>null)};
+   L("arretrati","Braccia incrociate",()=>sim.Staff.Any(w=>w.Idle),()=>!sim.Staff.Any(w=>w.Idle),()=>"Qualcuno non è stato pagato e si è fermato: salda gli arretrati in Personale",()=>null),
+   L("ubriaco","Un cliente molesto",()=>sim.Brawl!=""&&sim.Done("bounce")==0,()=>sim.Done("bounce")>0,()=>"Un ubriaco dà fastidio: "+(Venues.Find(sim.Brawl)?.Name??"")+". Vai e premi E per cacciarlo, prima che rompa qualcosa. Un bodyguard lo farebbe da solo",()=>Venues.Find(sim.Brawl) is Venue v?hallNow==v?Up(floor.Drunk,2.2f):Rear1(v.Id)??ActAt("venue",v.Id):null),
+   L("refurtiva","Roba che scotta",()=>sim.Loot>0&&sim.Done("fence")==0,()=>sim.Done("fence")>0,()=>"La refurtiva non è ancora denaro: portala al banco dei pegni",()=>ActAt("pawn")),
+   L("rata","Oggi si paga",()=>sim.DebtDue&&sim.Paid==0&&Mathf.Max(sim.Cash,sim.Bank)>=sim.Rate1,()=>sim.Paid>0,()=>"Tano è fuori dalla grotta: dagli i "+Ui.Money(sim.Rate1)+" della rata con E. Domani costerebbe un quarto in più",()=>Up(TanoAt,2.6f)),
+   L("furgone","Il furgone",()=>sim.Has("Van")&&sim.Done("unload")==0,()=>sim.Done("unload")>0,()=>sim.Crates("van")>0?"Ora guida fino al punto di carico dietro a un tuo locale, premi E e scarica":sim.Crates("depot")>0?"Porta il furgone al magazzino e carica le casse":"Al magazzino di Riva d'Oro slot e tavoli costano meno: ordina, poi carica col furgone vicino",()=>sim.Crates("van")>0?ActAt("dock",sim.Mine.FirstOrDefault()?.Id):ActAt("depot")),
+   L("riparare","Mezzo ammaccato",()=>!driving&&ride!=null&&Worn>40&&sim.Done("fixed")==0,()=>sim.Done("fixed")>0,()=>"Più è ammaccato, peggio va. Portalo dal meccanico e premi E",()=>ActAt("fix")),
+   L("mappa","La mappa",()=>sim.Done("won")>0&&!player.seated,()=>map,()=>"Premi M. Con un clic segni dove vuoi andare",()=>null),
+   L("barra","Nella borsa",()=>sim.Belt.Any(Sim.Food.Contains)&&sim.Done("ate")==0,()=>sim.Done("ate")>0,()=>"Gli oggetti in basso si usano col loro numero. Mangiare ridà vita",()=>null),
+   L("vita","Sei ammaccato",()=>health<60&&!Fighting,()=>Told("vita",11),()=>"La barra in basso è la vita: mangia o usa un kit. Se finisce, ti svegli nella grotta con meno contanti",()=>null),
+   L("sospetto","Ti tengono d'occhio",()=>sim.Heat>.22f,()=>Told("sospetto",14),()=>"L'occhio in alto a sinistra è il sospetto. Sale se ti scoprono e con la folla nei retri, scende dormendo o con un caffè. Sopra la metà può bussare la polizia",()=>null),
+   L("debito","Il debito dello zio",()=>sim.Debt>0&&sim.Paid==0&&sim.Done("hand")>1&&!sim.DebtDue,()=>Told("debito",13),()=>"Il Barone vuole "+Ui.Money(sim.Rate1)+" il giorno "+sim.DueDay+". Quel giorno Tano ti aspetta fuori dalla grotta. Se non ce la fai non perdi, ma la rata cresce",()=>null),
+   L("guida","Un dubbio?",()=>sim.Done("won")>1,()=>Told("guida",10),()=>"Premi Esc e apri Come si gioca: c'è una pagina per ogni cosa della città",()=>null),
+   L("quartieri","La città",()=>sim.Has("palace")&&sim.Turf.Count==0,()=>sim.Turf.Count>0,()=>"Ora puoi prendere i quartieri: telefono, Locali, Quartieri. Rendono ogni ora, ma alzano il sospetto",()=>null)};
  }
+ /// <summary>Una cosa solo da sapere: dopo averla letta per un po' si considera detta.</summary>
+ bool Told(string id,float seconds)=>lesson!=null&&lesson.Id==id&&lessonAge>seconds;
  string Book=>"lezioni_"+(world?.Id??"prova");
  void Lessons(float dt){
   if(SkipLobby||Capture.Enabled)return;if(lessons==null)Teach();if(learnedIn!=Book){learnedIn=Book;learned.Clear();foreach(var s in PlayerPrefs.GetString(Book,"").Split(','))if(s!="")learned.Add(s);lesson=null;}
-  lessonAge+=dt;praise+=dt;lessonAt=null;if(!Tutorial||introAge>=0){lesson=null;return;}
+  if(!player.seated&&!player.busy&&!player.paused&&game==null||lessonAge<1)lessonAge+=dt;praise+=dt;lessonAt=null;if(!Tutorial||introAge>=0){lesson=null;return;}
   if((lessonIn-=dt)<0){lessonIn=.3f;
    // chi ha già fatto una cosa per conto suo non deve sentirsela spiegare
    foreach(var l in lessons)if(!learned.Contains(l.Id)&&l.Done()&&(l==lesson||l.Id!="commesso"&&l.Id!="arretrati"&&l.Id!="retro"&&l.Id!="cassa"&&l.Id!="lattine"&&l.Id!="mossa"&&l.Id!="serata"&&l.Id!="festa")){learned.Add(l.Id);PlayerPrefs.SetString(Book,string.Join(",",learned));if(l==lesson){praised=l.Title;praise=0;Sound.Play("missione",.45f);lesson=null;}}
