@@ -13,11 +13,16 @@ public partial class Town {
    if(hit)clash1++;}
  }
  string Gauged=>"distanza minima "+least1.ToString("F2")+" m, fotogrammi con corpi uno nell'altro "+clash1+" su "+frames1+(worst1==""?"":"  ·  "+worst1);
- /// <summary>Solo gli ultimi punti segnalati: piccioni, ponte, cannocchiale, porta blu, scale, Principale. Da solo: -hustleQA -hustlePunti.</summary>
+ /// <summary>Solo gli ultimi punti segnalati: sale, collina, ponte, vicolo, grotta. Da solo: -hustleQA -hustlePunti.</summary>
  IEnumerator Points1(Capture c,Action<Vector3,Vector3> aim){
   var rest=new WaitForSecondsRealtime(.6f);sim.Tick(11*60-sim.Minute);
-  Act("principale");Act("magazzino");BuildBoss();player.Teleport(L1(new Vector3(0,.05f,1.9f)),0);yield return rest;yield return rest;yield return c.Shot("re-entrata");
-  player.Teleport(L1(new Vector3(0,.05f,4.3f)),0);yield return rest;yield return c.Shot("re-fronte");player.Teleport(L1(new Vector3(-1.5f,.05f,4.9f)),35);yield return rest;yield return c.Shot("re-lato");player.Teleport(L1(new Vector3(0,.05f,5.3f)),0);yield return rest;yield return c.Shot("re-vicino");Hello1();yield return rest;yield return c.Shot("re-dialogo");yield return rest;yield return c.Shot("re-parla");while(chat1!=null){chat1.RemoveAt(0);Next1();}player.Teleport(L1(new Vector3(0,.05f,4)),0);yield return rest;Hurl("torta",L1(new Vector3(0,1.9f,4.6f)),new Vector3(0,1.5f,13),coop.Me1);yield return rest;yield return c.Shot("re-torta");if(!stains.Any(s=>s.t&&bossHead&&s.t.IsChildOf(bossHead)))c.Note("LA TORTA NON PRENDE IL CAPO");
+  for(int i=0;i<48;i++)sim.Execute("win 30000");sim.Execute("bank in 900000");foreach(var v in Venues.All)Send("venue "+v.Id);foreach(var id in new[]{"gym","club","pizzeria"}){var v=Venues.All.First(q=>q.Id==id);foreach(var q in v.Room)for(int i=0;i<q.Value;i++)Send("fit "+id+" "+q.Key);}
+  foreach(var (n,id,from,yaw) in new[]{("palestra","gym",new Vector3(4.3f,.1f,8.4f),25f),("club","club",new Vector3(0,.1f,9.9f),0f),("club-destra","club",new Vector3(1.2f,.1f,10.2f),50f),("pizzeria","pizzeria",new Vector3(0,.1f,9.4f),0f)}){
+   var p=city.plan.places.First(q=>q.id==id);var t=Quaternion.Euler(0,p.r,0);player.Teleport(new Vector3(p.x,p.y,p.z)+t*from,p.r+yaw);yield return rest;yield return rest;yield return c.Shot(n);}
+  // dall'alto: la camera si stacca da chi gioca, che resta a terra li' vicino
+  foreach(var (n,eye,look) in new[]{("collina-foto4",new Vector3(60,14,45),new Vector3(95,12,72)),("collina-foto5",new Vector3(84,24,38),new Vector3(84,6,52)),("collina-foto6",new Vector3(70,12,30),new Vector3(84,10,48)),("collina-sud",new Vector3(100,16,8),new Vector3(92,9,55)),("ponte-nord",new Vector3(84,7,24),new Vector3(92,2,30)),("ponte-sud",new Vector3(100,8,19),new Vector3(92,2.5f,14)),("ponte-lato",new Vector3(78,4,40),new Vector3(98,4,24)),("vicolo-nord",new Vector3(0,3,23),new Vector3(0,0,14)),("vicolo-sud",new Vector3(0,3,-31),new Vector3(0,0,-22)),("grotta",new Vector3(5,7,-26),new Vector3(0,4,-44)),("grotta-cima",new Vector3(9,13,-38),new Vector3(0,7,-50)),("collina-erba",new Vector3(100,24,66),new Vector3(92,16,52)),("monte-erba",new Vector3(-30,10,-46),new Vector3(-36,9,-60))}){
+   aim(new Vector3(eye.x,0,eye.z),look);yield return null;player.enabled=false;float until=Time.realtimeSinceStartup+.8f;while(Time.realtimeSinceStartup<until){player.eye.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(look-eye));yield return null;}
+   yield return c.Shot(n);player.enabled=true;}
  }
  IEnumerator People1(Capture c,Action<Vector3,Vector3> aim){
   var rest=new WaitForSecondsRealtime(.6f);
