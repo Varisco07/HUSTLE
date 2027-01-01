@@ -3112,6 +3112,31 @@ def Raccordi():
     return M
 
 
+def scala_retro(name, d, drop, n, seed, tread=.29):
+    """Scala di pietra grezza dalla porta sul retro al prato. Origine della casa, solo da vedere: nessun ingombro."""
+    M = Mesh(name); r = random.Random(seed); rise = drop / n
+    with M.at(0, 0, d, 180):
+        # pianerottolo di due lastroni, poi blocchi uno per gradino: affondano nel terreno, che e' in pendenza
+        for s in (-1, 1):
+            M.box((s * .47, .13 - (drop + .6) / 2, -.46), (.93, drop + .6, .92), 'Stone' if s < 0 else 'StoneDark', .035)
+        M.box((0, .135, -.47), (1.98, .09, 1.0), 'Stone', .03)
+        for i in range(1, n):
+            y = .18 - i * rise; z = -.97 - (i - .5) * tread; w = 1.9 + .07 * i + r.uniform(-.04, .04); a = r.uniform(-.28, .28)
+            for x0, x1 in ((-w / 2, a - .008), (a + .008, w / 2)):
+                M.box(((x0 + x1) / 2, y - .5 + r.uniform(-.008, .008), z), (x1 - x0, 1.0, tread + .05 + r.uniform(0, .03)), r.choice(('Stone', 'StoneDark', 'Stone')), .035)
+    return M
+
+
+@prop
+def ScalaRetroA():
+    return scala_retro('ScalaRetroA', 11, 1.34, 6, 3)
+
+
+@prop
+def ScalaRetroB():
+    return scala_retro('ScalaRetroB', 10, 1.1, 5, 8, .24)
+
+
 @prop
 def Bridge():
     """Ponte ad arco che sale verso Riva: x 70-140.3, asse z=22. Coordinate del mondo."""
@@ -3132,10 +3157,11 @@ def Bridge():
             M.sheet(g, 'Curb', True); M.sheet(g, 'Curb', True, flip=True)
         M.skin = False
         z = 22 + s * 5.95
-        for x in np.arange(70.4, 140.2, 2):
+        first = 72.4 if s > 0 else 70.4   # il primo paletto e' quello a cui si attacca l'argine: niente corrimano che sporge
+        for x in np.arange(first, 140.2, 2):
             M.box((x, h(x) + .66, z), (.12, 1.05, .12), 'Stone', .02)
         for y, r in ((1.18, .07), (.75, .03), (.45, .03)):
-            M.tube([(x, h(x) + y, z) for x in xs[::2]] + [(xs[-1], h(xs[-1]) + y, z)], r, 'Iron' if r < .05 else 'Stone', 8)
+            M.tube([(x, h(x) + y, z) for x in [first] + [q for q in xs[::2] if q > first + .3]] + [(xs[-1], h(xs[-1]) + y, z)], r, 'Iron' if r < .05 else 'Stone', 8)
         # arco d'acciaio sopra l'impalcato: doppio corrente e pendini
         for up, w in ((8.4, .24), (6.9, .13)):
             M.tube([(74 + 54 * i / 28, h(74 + 54 * i / 28) + up * m.sin(m.pi * i / 28), 22 + s * 6.35) for i in range(29)], w, 'Red', 12)
@@ -3146,7 +3172,8 @@ def Bridge():
             if i % 2 == 0:
                 M.cyl((x, h(x), 22 + s * 6.35), (x, h(x) + 6.9 * y, 22 + s * 6.35), .05, 'Red', n=8)
         for x in np.arange(72, 140, 4):
-            M.solid((x, h(x) + .7, z), (4.05, 1.6, .3))
+            c, l = (73.163, 1.725) if s > 0 and x == 72 else (x, 4.05)
+            M.solid((c, h(x) + .7, z), (l, 1.6, .3))
     for i in (7, 10, 14, 18, 21):
         x = 74 + 54 * i / 28
         y = h(x) + 8.4 * m.sin(m.pi * i / 28)

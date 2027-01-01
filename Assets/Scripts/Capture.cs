@@ -37,6 +37,7 @@ public partial class Town {
   Controls input=default;player.Read=()=>input;player.busy=false;var rest=new WaitForSecondsRealtime(.5f);
   void Aim(Vector3 from,Vector3 at){from.y=City.Near(from)+.08f;var d=at-from;player.Teleport(from,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg);}
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"-hustleGente")>=0){for(int i=0;i<12;i++)for(int k=0;k<4;k++)sim.Execute(k<3?"win 30000":"bank in 90000");sim.Tick(11*60-sim.Minute);foreach(var v in Venues.All){Send("venue "+v.Id);foreach(var q in v.Room)for(int i=0;i<q.Value;i++)Send("fit "+v.Id+" "+q.Key);}var only=People1(c,Aim);while(only.MoveNext())yield return only.Current;yield break;}
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"-hustlePunti")>=0){var only=Points1(c,Aim);while(only.MoveNext())yield return only.Current;yield break;}
   void Rich(){for(int i=0;i<4;i++)sim.Execute("win 30000");sim.Execute("bank in 60000");}
   // strade: ogni negozio visto dal marciapiede di fronte
   sim.Tick(11*60-sim.Minute);foreach(var p in city.plan.places){if(p.w<=0)continue;var door=new Vector3(p.x,p.y,p.z);Aim(door+Quaternion.Euler(0,p.r,0)*new Vector3(1.5f,0,-7),door);yield return c.Shot("strada-"+p.id);}

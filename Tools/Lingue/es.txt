@@ -3073,53 +3073,53 @@ Bussa. Senza l'officina la guardia ti manda via, con l'officina ti fa passare, a
 Butta il sacco nel cassone verde, sul molo	Tira el saco al contenedor verde, en el muelle
 Che vuoi? Qui non c'è niente. Sparisci.	¿Qué quieres? Aquí no hay nada. Largo.
 Comincia con una stampante e con la macchina del colore. Carichi il filo, colori, riempi la valigetta.	Empieza con una impresora y la máquina de color. Cargas el filamento, coloreas, llenas el maletín.
-Comincia dal Principale: compra una stampante	Empieza por el Jefe: compra una impresora
+Comincia da Victor: compra una stampante	Empieza por Victor: compra una impresora
 Con la palestra ti presta due uomini: uno stampa, l'altro consegna. Si gestiscono dal telefono.	Con el gimnasio te presta dos hombres: uno imprime y el otro reparte. Se gestionan desde el teléfono.
 Con un croupier o con voi che date le carte, il tavolo usa le sue fiches: se perde, paga con quelle. Finite quelle, chi dà le carte paga di tasca sua e il croupier si ferma.	Con un crupier o repartiendo vosotros, la mesa usa sus fichas: si pierde, paga con ellas. Cuando se acaban, quien reparte paga de su bolsillo y el crupier se para.
 Da pagare	Por pagar
-Dal Principale ce ne sono {0}: riempi la valigetta allo scaffale	Donde el Jefe hay {0}: llena el maletín en la estantería
-Dal Principale compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	El Jefe vende filamento, impresoras y la máquina de color. Carga una bobina, espera, colorea las fichas en bruto, ponlas en la estantería y llena el maletín.
+Da Victor ce ne sono {0}: riempi la valigetta allo scaffale	Donde Victor hay {0}: llena el maletín en la estantería
+Da Victor compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	Victor vende filamento, impresoras y la máquina de color. Carga una bobina, espera, colorea las fichas en bruto, ponlas en la estantería y llena el maletín.
 Dall'officina in poi	Desde el taller en adelante
 Dentro, svelti. E niente domande.	Adentro, rápido. Y sin preguntas.
-Di notte il Principale ragiona meglio. Entrate.	De noche el Jefe piensa mejor. Entrad.
+Di notte Victor ragiona meglio. Entrate.	De noche Victor piensa mejor. Entrad.
 E quando avrete anche la palestra, vi presto due dei miei. Gente che non fa domande.	Y cuando tengáis también el gimnasio, os presto a dos de los míos. Gente que no hace preguntas.
 Furbetto	Listillo
-Gli uomini del Principale	Los hombres del Jefe
+Gli uomini di Victor	Los hombres de Victor
 Hai già cinque partite: eliminane una per cominciarne un'altra	Ya tienes cinco partidas: elimina una para empezar otra
 I suoi uomini	Sus hombres
-Il Principale	El Jefe
-Il Principale ha una stampante in più per voi	El Jefe tiene una impresora más para vosotros
-Il Principale non riceve i poveracci.	El Jefe no recibe a muertos de hambre.
-Il Principale vi aspetta. Pulitevi le scarpe.	El Jefe os espera. Limpiaos los zapatos.
-Il filo lo vende il Principale	El filamento lo vende el Jefe
+Victor von Goon	Victor von Goon
+Victor ha una stampante in più per voi	Victor tiene una impresora más para vosotros
+Victor von Goon non riceve i poveracci.	Victor von Goon no recibe a muertos de hambre.
+Victor von Goon vi aspetta. Pulitevi le scarpe.	Victor von Goon os espera. Limpiaos los zapatos.
+Il filo lo vende Victor	El filamento lo vende Victor
 Il primo croupier ne porta 200. A 100 vi scrive.	El primer crupier trae 200. Cuando quedan 100, os escribe.
 L'orchestra è in pausa dal 1974. L'erba no.	La orquesta está de descanso desde 1974. La hierba no.
 La guardia	El guardia
 La porta sul molo di Riva d'Oro	La puerta del muelle de Riva d'Oro
-Le fiches si stampano dal Principale, dietro la porta del molo. Riceve chi ha l'officina.	Las fichas se imprimen donde el Jefe, tras la puerta del muelle. Recibe a quien tiene el taller.
+Le fiches si stampano da Victor, dietro la porta del molo. Riceve chi ha l'officina.	Las fichas se imprimen donde Victor, tras la puerta del muelle. Recibe a quien tiene el taller.
 Le fiches vanno ai tavoli, col croupier o con te che dai le carte. Finché ce ne sono, quando perdi paghi in plastica. Finite quelle, paghi di tasca tua.	Las fichas van a las mesas, con el crupier o contigo repartiendo. Mientras queden, cuando pierdes pagas en plástico. Cuando se acaban, pagas de tu bolsillo.
 Le mie partite  ·  {0} di {1}	Mis partidas  ·  {0} de {1}
 Livello  ·  {0}	Nivel  ·  {0}
-Mentre stampa, compra la macchina del colore dal Principale	Mientras imprime, compra la máquina de color al Jefe
+Mentre stampa, compra la macchina del colore da Victor	Mientras imprime, compra la máquina de color a Victor
 Metti le fiches sul tavolo  ·  ce ne sono {0}	Pon las fichas en la mesa  ·  hay {0}
 Non ti conoscono. Torna quando avrai il secondo locale: l'officina	No te conocen. Vuelve cuando tengas el segundo local: el taller
-Ogni cinque livelli vi chiamano in un altro modo, e salendo il Principale vi vende altre stampanti.	Cada cinco niveles os llaman de otra forma, y al subir el Jefe os vende más impresoras.
+Ogni cinque livelli vi chiamano in un altro modo, e salendo Victor vi vende altre stampanti.	Cada cinco niveles os llaman de otra forma, y al subir Victor os vende más impresoras.
 Ogni vendita, ogni scambio, ogni mano e ogni trucco danno un po' di esperienza. Missioni e locali ne danno di più. Il livello è di tutta la banda.	Cada venta, cada trato, cada mano y cada truco dan un poco de experiencia. Misiones y locales dan más. El nivel es de toda la banda.
-Ora compra una bobina di filo dal Principale	Ahora compra una bobina de filamento al Jefe
-Parla col Principale  ·  macchine, filo e uomini	Habla con el Jefe  ·  máquinas, filamento y hombres
+Ora compra una bobina di filo da Victor	Ahora compra una bobina de filamento a Victor
+Parla con Victor  ·  macchine, filo e uomini	Habla con Victor  ·  máquinas, filamento y hombres
 Pezzo grosso	Pez gordo
 Poi si gestiscono dal telefono, app Fiches	Luego se gestionan desde el teléfono, app Fichas
 Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Coge el maletín, ve a la mesa y pulsa E: en una mesa caben 500. En el teléfono, app Fichas, ves cuántas quedan y puedes comprar usadas, pero cuestan.
-Produci 500 fiches dal Principale, al molo	Produce 500 fichas donde el Jefe, en el muelle
+Produci 500 fiches da Victor, al molo	Produce 500 fichas donde Victor, en el muelle
 Qui sotto si stampano le fiches. Le macchine le vendo io, il filo pure. La stanza potete usarla. Il trono no.	Aquí abajo se imprimen las fichas. Las máquinas las vendo yo, el filamento también. La sala podéis usarla. El trono no.
 Sei ancora qui? Gira al largo.	¿Sigues aquí? Aléjate.
-Serve la macchina del colore: la vende il Principale	Hace falta la máquina de color: la vende el Jefe
+Serve la macchina del colore: la vende Victor	Hace falta la máquina de color: la vende Victor
 Si sbloccano con la palestra	Se desbloquean con el gimnasio
 Signor nessuno	Don nadie
 Spiantato	Pelado
 Un tavolo senza croupier è chiuso. Fallo tu con E: le perdite le pagano le fiches del tavolo, poi la tua tasca	Una mesa sin crupier está cerrada. Hazlo tú con E: las pérdidas las pagan las fichas de la mesa, luego tu bolsillo
 Uno che conta	Alguien que cuenta
-Vanno stampate dal Principale, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Hay que imprimirlas donde el Jefe, tras la puerta del muelle. O cómpralas usadas desde el teléfono, app Fichas
+Vanno stampate da Victor, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Hay que imprimirlas donde Victor, tras la puerta del muelle. O cómpralas usadas desde el teléfono, app Fichas
 {0} fiches sul tavolo: se perdi, paghi con quelle	{0} fichas en la mesa: si pierdes, pagas con ellas
 «I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	«Mis hombres se los presto a quien ya tiene tres locales y un gimnasio. Portaos bien, llegaréis.»
 «Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	«Elige. La cuenta la llevo yo.»  ·  {0} fichas en la estantería
@@ -3216,8 +3216,8 @@ Affare fatto. La roba ve la faccio imballare, ma non la lasciate in giro.	Trato 
 Al vecchio magazzino ce ne sono {0}: riempi la valigetta allo scaffale	En el viejo almacén hay {0}: llena el maletín en la estantería
 Chiuso da anni, pare. Qualcuno al molo saprà di chi è	Cerrado desde hace años, parece. Alguien del muelle sabrá de quién es
 Compra  ·  {0}	Comprar  ·  {0}
-Compra una stampante dal Principale e produci 500 fiches nel vecchio magazzino	Compra una impresora al Jefe y produce 500 fichas en el viejo almacén
-Compra una stampante dal Principale, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Compra una impresora al Jefe, tras la puerta del muelle. O cógelas usadas con el teléfono, app Fichas
+Compra una stampante da Victor e produci 500 fiches nel vecchio magazzino	Compra una impresora a Victor y produce 500 fichas en el viejo almacén
+Compra una stampante da Victor, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Compra una impresora a Victor, tras la puerta del muelle. O cógelas usadas con el teléfono, app Fichas
 Da montare al magazzino	Por montar en el almacén
 Dentro ci stanno quattro stampanti, la macchina del colore e gli scaffali delle fiches.	Dentro caben cuatro impresoras, la máquina de color y las estanterías de las fichas.
 Di più nel magazzino non ci stanno	En el almacén no caben más
@@ -3225,15 +3225,15 @@ Dà alle fiches grezze i colori del vostro casinò. Si monta nel vecchio magazzi
 Entra nel vecchio magazzino	Entra en el viejo almacén
 Finestre inchiodate, cartello di pericolo, nemmeno i gabbiani si fermano. La polizia non lo controlla mai: sembra abbandonato.	Ventanas clavadas, cartel de peligro, ni las gaviotas se paran. La policía nunca lo revisa: parece abandonado.
 Giù le mani.	Las manos quietas.
-Il Principale vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	El Jefe vende filamento, impresoras y la máquina de color. En su casa no se monta nada: hace falta el viejo almacén al final del muelle, puerta lateral con el cartel amarillo. Se compra una sola vez y la policía no lo revisa.
+Victor vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	Victor vende filamento, impresoras y la máquina de color. En su casa no se monta nada: hace falta el viejo almacén al final del muelle, puerta lateral con el cartel amarillo. Se compra una sola vez y la policía no lo revisa.
 Il tavolo è già pieno  ·  ne ha {0}	La mesa ya está llena  ·  tiene {0}
 Imballata. Prima però serve il vecchio magazzino, in fondo al molo	Embalada. Pero antes hace falta el viejo almacén, al final del muelle
 Imballata. Ti aspetta al vecchio magazzino, da montare	Embalada. Te espera en el viejo almacén, por montar
 In fondo al molo c'è il vecchio magazzino. Porta di lato, cartello giallo, finestre inchiodate. È in vendita, e lo vendo io.	Al final del muelle está el viejo almacén. Puerta lateral, cartel amarillo, ventanas clavadas. Está en venta, y lo vendo yo.
 In fondo al molo, porta di lato	Al final del muelle, puerta lateral
-Le fiches del Principale	Las fichas del Jefe
-Le macchine del Principale	Las máquinas del Jefe
-Le macchine per le fiches le vende il Principale, dietro la porta del molo. Riceve chi ha l'officina.	Las máquinas para las fichas las vende el Jefe, tras la puerta del muelle. Recibe a quien tiene el taller.
+Le fiches di Victor	Las fichas de Victor
+Le macchine di Victor	Las máquinas de Victor
+Le macchine per le fiches le vende Victor, dietro la porta del molo. Riceve chi ha l'officina.	Las máquinas para las fichas las vende Victor, tras la puerta del muelle. Recibe a quien tiene el taller.
 Macchine vostre	Vuestras máquinas
 Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo	Pon las máquinas a salvo: compra el viejo almacén, al final del muelle
 Monta la macchina del colore: premi E sulla cassa	Monta la máquina de color: pulsa E en la caja
@@ -3242,12 +3242,12 @@ Monta qui la macchina del colore	Monta aquí la máquina de color
 Monta qui la stampante	Monta aquí la impresora
 Montata. Aspetta solo le fiches grezze	Montada. Solo espera las fichas en bruto
 Montata. Carica una bobina	Montada. Carga una bobina
-Montata. Il filo lo vende il Principale	Montada. El filamento lo vende el Jefe
+Montata. Il filo lo vende Victor	Montada. El filamento lo vende Victor
 Ne vendo di uguali, e vendo pure il filo. Una stampante e una macchina del colore, per cominciare. Poi ve le portate via: qui dentro lavoro solo io.	Vendo otras iguales, y también el filamento. Una impresora y una máquina de color, para empezar. Luego os las lleváis: aquí dentro solo trabajo yo.
 Nel magazzino monta le macchine con E. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	En el almacén monta las máquinas con E. Carga una bobina, espera, colorea las fichas en bruto, ponlas en la estantería y llena el maletín.
 Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi in un cassone sul molo.	Cada impresión deja un saco de desechos. Con el cubo lleno todo se para: vacíalo y tira los sacos a un contenedor del muelle.
 Prima buttali nel cassone qui fuori	Primero tíralos al contenedor de aquí fuera
-Quella roba è del Principale.	Eso es del Jefe.
+Quella roba è di Victor.	Eso es de Victor.
 Quelle che vedi sono le mie macchine, e quelli i miei uomini. Le prime non si toccano, i secondi nemmeno.	Esas que ves son mis máquinas, y esos mis hombres. Las primeras no se tocan, los segundos tampoco.
 Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì.	Parece abandonado desde hace veinte años. La policía pasa por delante cada día y nunca se ha parado. Metedlo todo ahí.
 Si guarda e basta.	Se mira y punto.
@@ -3297,8 +3297,8 @@ Se vibra è normale. Se smette, no	Si vibra es normal. Si para, no
 Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare.	Parece abandonado desde hace veinte años. La policía pasa por delante cada día y nunca se ha parado. Ponedlo todo ahí, donde os parezca.
 Senza paga non muovo un dito	Sin paga no muevo un dedo
 Serve un posto sicuro: il vecchio magazzino, in fondo al molo	Hace falta un sitio seguro: el viejo almacén, al final del muelle
-Serve uno scaffale per le fiches: lo vende il Principale	Hace falta un estante para las fichas: lo vende el Jefe
-Serve uno scaffale: lo vende il Principale	Hace falta un estante: lo vende el Jefe
+Serve uno scaffale per le fiches: lo vende Victor	Hace falta un estante para las fichas: lo vende Victor
+Serve uno scaffale: lo vende Victor	Hace falta un estante: lo vende Victor
 Sigillato dalla polizia: croupier e clienti tornano il giorno {0}	Precintado por la policía: crupieres y clientes vuelven el día {0}
 Sposta	Mover
 Un giro e torno	Una vuelta y vuelvo

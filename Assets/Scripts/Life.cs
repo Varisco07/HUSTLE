@@ -6,13 +6,18 @@ public class Life:MonoBehaviour {
  class Bird {public Transform t;public Transform[] wings=new Transform[2];public Vector3 home,goal,speed;public float wait,air,phase;}
  class Bit {public Transform t;public Vector3 speed,spin;public float age,life;}
  readonly List<Bird> birds=new List<Bird>();readonly List<Bit> bits=new List<Bit>();readonly List<Transform> beams=new List<Transform>();
+ Tetti walls;
+ /// <summary>Dove becchettano gli stormi: sempre in strada, mai dentro un locale.</summary>
+ public static readonly Vector3[] Flocks={new Vector3(-22,0,45.6f),new Vector3(-29,0,52),new Vector3(7.5f,0,71),new Vector3(-9,0,71),new Vector3(.6f,0,-20),new Vector3(30,0,28),new Vector3(-15.6f,0,17),new Vector3(197,0,68.4f),new Vector3(135,0,-12),new Vector3(190,0,12),new Vector3(3.6f,0,71)};
+ /// <summary>Quanti piccioni e gabbiani stanno dentro un edificio o attraverso un tetto: deve essere sempre zero.</summary>
+ public string Trapped(){foreach(var b in birds)if(walls.Blocked(b.t.position))return "piccione "+b.t.position+" casa "+b.home+" aria "+b.air;foreach(var g in gulls)if(walls.Under(g.t.position))return "gabbiano "+g.t.position+" centro "+g.center+" raggio "+g.radius+" quota "+g.high;return "";}
  City city;Transform me;System.Random random=new System.Random(31);Transform beacon,arrow;float flutter;
  float R(float a,float b)=>a+(float)random.NextDouble()*(b-a);
  public void Begin(City c,Transform player){
-  city=c;me=player;
-  foreach(var p in new[]{new Vector3(-22,0,45.6f),new Vector3(-29,0,52),new Vector3(7,0,72.6f),new Vector3(-9,0,72.8f),new Vector3(.6f,0,-20),new Vector3(30,0,28),new Vector3(-20,0,16),new Vector3(194,0,76),new Vector3(135,0,-12),new Vector3(190,0,12),new Vector3(4,0,73.6f)})
+  city=c;me=player;walls=new Tetti(c.plan);
+  foreach(var p in Flocks)
    for(int i=0;i<5;i++){
-    var at=p+new Vector3(R(-2.4f,2.4f),0,R(-1.2f,1.2f));at.y=City.Ground(at.x,at.z);var b=new Bird{t=c.Spawn("Pigeon",transform,at,R(0,360),1.15f).transform,home=at,goal=at,wait=R(0,4),phase=R(0,9)};
+    var at=p;for(int k=0;k<12;k++){at=p+new Vector3(R(-2.4f,2.4f),0,R(-1.2f,1.2f));if(!walls.Blocked(at))break;at=p;}at.y=City.Ground(at.x,at.z);var b=new Bird{t=c.Spawn("Pigeon",transform,at,R(0,360),1.15f).transform,home=at,goal=at,wait=R(0,4),phase=R(0,9)};
     for(int k=0;k<2;k++){var w=new GameObject("Ala").transform;w.SetParent(b.t,false);w.localPosition=new Vector3((k*2-1)*.045f,.165f,.01f);var q=c.Spawn("PigeonWing",w,Vector3.zero,0).transform;q.localScale=new Vector3(k*2-1,1,1);b.wings[k]=w;}
     birds.Add(b);
    }
@@ -69,7 +74,7 @@ public class Life:MonoBehaviour {
  void Sea(float dt){
   if(hulls.Count==0&&city.afloat.Count>0){
    foreach(var a in city.afloat)hulls.Add((a,a.position,a.rotation,a.name=="NoteBuoy"?2.2f:1));
-   for(int i=0;i<9;i++){var g=new Gull{t=city.Spawn("Pigeon",transform,Vector3.zero,0,1.9f,null).transform,center=new Vector3(R(82,122),0,R(-34,30)),radius=R(9,24),high=R(9,22),speed=R(5,8)*(i%2==0?1:-1),phase=R(0,6.28f)};foreach(var r in g.t.GetComponentsInChildren<Renderer>())Pale(r);for(int k=0;k<2;k++){var w=new GameObject("Ala").transform;w.SetParent(g.t,false);w.localPosition=new Vector3((k*2-1)*.045f,.165f,.01f);var q=city.Spawn("PigeonWing",w,Vector3.zero,0).transform;q.localScale=new Vector3((k*2-1)*1.7f,1,1.15f);foreach(var r in q.GetComponentsInChildren<Renderer>())Pale(r);g.wings[k]=w;}gulls.Add(g);}
+   for(int i=0;i<9;i++){var (center,radius,high)=walls.Loop(R);var g=new Gull{t=city.Spawn("Pigeon",transform,Vector3.zero,0,1.9f,null).transform,center=center,radius=radius,high=high,speed=R(5,8)*(i%2==0?1:-1),phase=R(0,6.28f)};foreach(var r in g.t.GetComponentsInChildren<Renderer>())Pale(r);for(int k=0;k<2;k++){var w=new GameObject("Ala").transform;w.SetParent(g.t,false);w.localPosition=new Vector3((k*2-1)*.045f,.165f,.01f);var q=city.Spawn("PigeonWing",w,Vector3.zero,0).transform;q.localScale=new Vector3((k*2-1)*1.7f,1,1.15f);foreach(var r in q.GetComponentsInChildren<Renderer>())Pale(r);g.wings[k]=w;}gulls.Add(g);}
    for(int i=0;i<mist.Length;i++){var o=GameObject.CreatePrimitive(PrimitiveType.Sphere);Destroy(o.GetComponent<Collider>());o.name="Vapore";o.transform.SetParent(transform,false);var r=o.GetComponent<Renderer>();r.sharedMaterial=city.Mat("Cloud");r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;mist[i]=o.transform;}
   }
   float t=Time.time;foreach(var (h,at,turn,k) in hulls){if(!h||(at-me.position).sqrMagnitude>150*150)continue;float p=at.x*.7f+at.z;h.position=at+Vector3.up*(.07f*k*Mathf.Sin(t*1.05f+p)+.03f*Mathf.Sin(t*2.3f+p));h.rotation=turn*Quaternion.Euler(1.5f*k*Mathf.Sin(t*.8f+p),1.2f*Mathf.Sin(t*.31f+p),2.6f*k*Mathf.Sin(t*.95f+p*1.7f));}
@@ -108,13 +113,14 @@ public class Life:MonoBehaviour {
    if(b.air<=0&&d2<11&&me.gameObject.activeInHierarchy){b.air=R(7,12);b.speed=away.normalized*R(2,3.4f)+new Vector3(R(-1,1),R(2.6f,3.8f),R(-1,1));if(flutter<0){flutter=1.2f;Sound.At("ali",p,me.position,.7f,16);}}
    if(b.air>0){
     b.air-=dt;bool back=b.air<3.2f;var to=back?b.home+Vector3.up*Mathf.Max(0,(b.air-.4f)*2.4f):p+b.speed;if(back)b.speed=Vector3.Lerp(b.speed,(to-p)*1.6f,dt*2.5f);else if(p.y>9)b.speed.y=Mathf.Lerp(b.speed.y,0,dt*2);
-    p+=b.speed*dt;if(b.air<=0){p=b.home;b.goal=p;}b.t.position=p;var flat=b.speed;flat.y*=.3f;if(flat.sqrMagnitude>.01f)b.t.rotation=Quaternion.Slerp(b.t.rotation,Quaternion.LookRotation(flat),dt*6);
+    p=walls.Glide(p,ref b.speed,dt);if(b.air<=0){p=b.home;b.goal=p;}b.t.position=p;var flat=b.speed;flat.y*=.3f;if(flat.sqrMagnitude>.01f)b.t.rotation=Quaternion.Slerp(b.t.rotation,Quaternion.LookRotation(flat),dt*6);
     float flap=Mathf.Sin((Time.time+b.phase)*34)*58;for(int k=0;k<2;k++)b.wings[k].localRotation=Quaternion.Euler(0,0,(k*2-1)*flap);continue;
    }
    for(int k=0;k<2;k++)b.wings[k].localRotation=Quaternion.Euler(0,0,(k*2-1)*-72);
    b.wait-=dt;var step=b.goal-p;step.y=0;
-   if(step.sqrMagnitude>.004f){p+=step.normalized*Mathf.Min(step.magnitude,.42f*dt);p.y=b.home.y;b.t.position=p;b.t.rotation=Quaternion.Slerp(b.t.rotation,Quaternion.LookRotation(step)*Quaternion.Euler(Mathf.Sin(Time.time*17+b.phase)*5,0,0),dt*8);}
-   else{float peck=Mathf.Max(0,Mathf.Sin(Time.time*6+b.phase*3))*(Mathf.Sin(Time.time*.7f+b.phase)>0?34:0);b.t.rotation=Quaternion.Euler(peck,b.t.eulerAngles.y,0);if(b.wait<0){b.wait=R(1.5f,5);b.goal=b.home+new Vector3(R(-1.5f,1.5f),0,R(-1.1f,1.1f));}}
+   if(step.sqrMagnitude>.004f&&walls.Blocked(p+step.normalized*Mathf.Min(step.magnitude,.42f*dt)))b.goal=p;
+   else if(step.sqrMagnitude>.004f){p+=step.normalized*Mathf.Min(step.magnitude,.42f*dt);p.y=b.home.y;b.t.position=p;b.t.rotation=Quaternion.Slerp(b.t.rotation,Quaternion.LookRotation(step)*Quaternion.Euler(Mathf.Sin(Time.time*17+b.phase)*5,0,0),dt*8);}
+   else{float peck=Mathf.Max(0,Mathf.Sin(Time.time*6+b.phase*3))*(Mathf.Sin(Time.time*.7f+b.phase)>0?34:0);b.t.rotation=Quaternion.Euler(peck,b.t.eulerAngles.y,0);if(b.wait<0){b.wait=R(1.5f,5);b.goal=b.home+new Vector3(R(-1.5f,1.5f),0,R(-1.1f,1.1f));if(walls.Blocked(b.goal))b.goal=b.home;}}
   }
   Winds(dt);for(int i=0;i<beams.Count;i++){bool on=city.night;if(beams[i].gameObject.activeSelf!=on)beams[i].gameObject.SetActive(on);if(on)beams[i].rotation=Quaternion.Euler(24+9*Mathf.Sin(Time.time*.31f+i*2),Time.time*(i==0?13:-16)+i*140,0);}
  }

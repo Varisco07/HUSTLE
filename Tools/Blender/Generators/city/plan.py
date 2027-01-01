@@ -271,6 +271,9 @@ def compose(models):
     P = Plan(models)
     P.put('Ground', 0, 0, y=0)
     P.put('Country', 0, 0, y=0)
+    for a, b, seat in (('House7', 'ScalaRetroA', (57.031, 43.237)), ('House2', 'ScalaRetroB', (59.252, 53.013))):   # gradini dalle porte sul vicolo
+        for q in [q for q in P.items if q['m'] == a and m.hypot(q['x'] - seat[0], q['z'] - seat[1]) < 1]:
+            P.items.append(dict(q, m=b, tint=''))
     P.put('Bridge', 0, 0, y=0); P.put('Tunnel', 0, 0, y=0); P.put('Raccordi', 0, 0, y=0)
     P.put('Waterfall', 0, 0, y=0); P.put('Splash', terrain.FALL + .9 * m.sin(-56 * .32), -54.4, y=-1.5, up=0)
     P.put('Mountains', 0, 0, y=0)
@@ -1254,7 +1257,7 @@ def towns(P, house, shop):
         k = 3.4 if n != 'Windmill' else 0
         P.put(n, x - k * m.sin(q), z - k * m.cos(q), m.degrees(q), tint=tint)
     # in cima: tavolo e brace per chi sale, cannocchiale verso le luci della citta'
-    P.put('TavoloPicnic', 321.4, 29.4, 80); P.put('Barbecue', 320.4, 33.2, 50); P.put('Cannocchiale', 309.4, 22.2, 90); P.put('Nano', 319.4, 24.6, 120)
+    P.put('TavoloPicnic', 321.4, 29.4, 80); P.put('Barbecue', 320.4, 33.2, 50); P.put('Cannocchiale', 310.2, 32.2, 270); P.put('Nano', 319.4, 24.6, 120)
     for x, z in ((310.4, 24.4), (309.6, 29.4)):
         P.put('ParkBench', x, z, 90)
     P.put('Lamp1', 309.4, 26.8)

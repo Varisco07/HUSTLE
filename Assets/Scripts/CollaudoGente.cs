@@ -13,6 +13,19 @@ public partial class Town {
    if(hit)clash1++;}
  }
  string Gauged=>"distanza minima "+least1.ToString("F2")+" m, fotogrammi con corpi uno nell'altro "+clash1+" su "+frames1+(worst1==""?"":"  ·  "+worst1);
+ /// <summary>Solo gli ultimi punti segnalati: piccioni, ponte, cannocchiale, porta blu, scale, Principale. Da solo: -hustleQA -hustlePunti.</summary>
+ IEnumerator Points1(Capture c,Action<Vector3,Vector3> aim){
+  var rest=new WaitForSecondsRealtime(.6f);sim.Tick(11*60-sim.Minute);
+  foreach(var (n,f,t) in new[]{("ponte-alto",new Vector3(70.5f,0,24.5f),new Vector3(71.6f,0,29)),("ponte-lato",new Vector3(69.5f,0,32),new Vector3(73,0,27.5f)),("cannocchiale",new Vector3(314.5f,0,35.5f),new Vector3(310,0,31.6f)),("scale-arancio",new Vector3(74,0,46),new Vector3(68,0,41)),("scale-grigia",new Vector3(75.5f,0,54),new Vector3(69,0,51))}){aim(f,t);yield return rest;yield return c.Shot(n);}
+  // si spaventano gli stormi davanti al Palace, correndogli addosso da fuori
+  string worst="";foreach(var home in Life.Flocks){aim(home+Vector3.back*1.5f,home);for(float s=0;s<2.2f;s+=Time.deltaTime){if(worst=="")worst=life.Trapped();yield return null;}}for(float s=0;s<9;s+=Time.deltaTime){if(worst=="")worst=life.Trapped();yield return null;}c.Note("Piccioni dentro un edificio: "+(worst==""?"0":worst));
+  foreach(var (n,f,t) in new[]{("piccioni-palace",new Vector3(5.5f,0,65.5f),new Vector3(5.5f,0,71)),("piccioni-royal",new Vector3(197,0,62.5f),new Vector3(197,0,68)),("piccioni-caffe",new Vector3(-15.6f,0,22),new Vector3(-15.6f,0,17))}){aim(f,t);yield return c.Shot(n);}
+  aim(new Vector3(7,4,79.5f),new Vector3(7,4,90));yield return rest;yield return c.Shot("palace-sala");
+  aim(new Vector3(136.6f,0,5.6f),new Vector3(140,0,7.2f));yield return rest;Knock1();foreach(var s in new[]{.25f,.05f,.1f,1.1f,0})
+   {yield return new WaitForSecondsRealtime(s);yield return c.Shot("porta-"+knock.ToString("F1").Replace(',','.'));}
+  while(knock>=0)yield return null;Act("principale");Act("magazzino");BuildBoss();player.Teleport(L1(new Vector3(0,.05f,1.9f)),0);yield return rest;yield return rest;yield return c.Shot("re-entrata");
+  player.Teleport(L1(new Vector3(0,.05f,4.3f)),0);yield return rest;yield return c.Shot("re-fronte");player.Teleport(L1(new Vector3(-1.5f,.05f,4.9f)),35);yield return rest;yield return c.Shot("re-lato");player.Teleport(L1(new Vector3(0,.05f,5.3f)),0);yield return rest;yield return c.Shot("re-vicino");Hello1();yield return rest;yield return c.Shot("re-dialogo");
+ }
  IEnumerator People1(Capture c,Action<Vector3,Vector3> aim){
   var rest=new WaitForSecondsRealtime(.6f);
   // auto in mostra e sul ponte: si vedono e non ci si entra

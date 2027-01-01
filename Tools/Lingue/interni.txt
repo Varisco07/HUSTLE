@@ -485,3 +485,11 @@ crew palace
 open laundry 0
 Dopo E: aperta {0}, clienti {1}
 Porta chiusa da noi: scritta «{0}», clienti {1}
+Raccordi
+Piccioni dentro un edificio: {0}
+Bush
+Clothesline
+Ivy
+Scala
+gabbiano {0} centro {1} raggio {2} quota {3}
+piccione {0} casa {1} aria {2}
