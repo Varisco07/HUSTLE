@@ -195,17 +195,23 @@ def Coloratrice():
         M.box((s * .44, .46, -.408), (.8, .5, .02), 'Avorio', .01); M.cyl((s * .09, .4, -.44), (s * .09, .6, -.44), .012, 'Grafite', n=8)
         for z in (-.3, .3):
             M.cyl((s * .74 - .025, .07, z), (s * .74 + .025, .07, z), .07, 'Black', n=16); M.box((s * .74, .13, z), (.07, .04, .07), 'Steel', .008)
-    M.loft([[(-.66 + a * q, y, b * q) for a, b in ((-.27, -.27), (.27, -.27), (.27, .27), (-.27, .27))] for y, q in ((.94, .5), (1.12, .56), (1.42, 1), (1.5, 1.02))], 'Avorio', False, caps=False)
-    M.loft([[(-.66 + a * q, y, b * q) for a, b in ((-.27, .27), (.27, .27), (.27, -.27), (-.27, -.27))] for y, q in ((.94, .46), (1.12, .52), (1.42, .96), (1.5, .98))], 'Grafite', False, caps=False)
-    M.box((-.66, .88, 0), (.4, .14, .46), 'Grafite', .02); M.box((-.66, 1.68, .29), (.56, .42, .03), 'Avorio', .012, tilt=(-12, 0))
+    # tramoggia in un pezzo solo, parete fuori e dentro, chiusa da un piano: le fiches ci stanno appoggiate
+    M.loft([[(-.66 + a * q, y, b * q) for a, b in ((-.27, -.27), (.27, -.27), (.27, .27), (-.27, .27))] for y, q in ((.94, .5), (1.12, .56), (1.42, 1), (1.5, 1.02), (1.5, .92), (1.42, .9), (1.3, .74))], 'Avorio', False)
+    M.box((-.66, 1.305, 0), (.395, .012, .395), 'Grafite')
+    M.box((-.66, .88, 0), (.4, .14, .46), 'Grafite', .02); M.box((-.43, .95, 0), (.16, .16, .3), 'Grafite', .02); M.box((-.66, 1.7, .305), (.56, .42, .03), 'Avorio', .012, tilt=(-12, 0))
+    for s in (-1, 1):
+        M.cyl((-.66 + s * .17 - .05, 1.505, .275), (-.66 + s * .17 + .05, 1.505, .275), .02, 'Grafite', n=12)
     M.box((.08, 1.03, .03), (.94, .42, .58), 'Avorio', .05); M.box((.02, 1.03, -.268), (.66, .27, .02), 'Grafite', .03); M.box((.02, 1.03, -.281), (.6, .21, .01), 'Glass', .02); M.cyl((-.2, 1.05, -.282), (.24, 1.05, -.282), .05, 'Rosso', n=18)
+    for s in (-.215, .255):
+        M.box((s, 1.05, -.285), (.03, .13, .07), 'Grafite', .008)
     M.box((.49, 1.03, -.268), (.13, .3, .02), 'Grafite', .012); M.cyl((.49, 1.11, -.276), (.49, 1.11, -.3), .028, 'NeonGreen', n=16); M.cyl((.49, 1.0, -.276), (.49, 1.0, -.285), .042, 'Ocra', n=18); M.cyl((.49, 1.0, -.285), (.49, 1.0, -.315), .03, 'Rosso', n=16)
     M.cyl((-.2, 1.44, .2), (.46, 1.44, .2), .022, 'Grafite', n=10)
     for s in (-.2, .46):
         M.cyl((s, 1.22, .2), (s, 1.44, .2), .022, 'Grafite', n=10)
+    M.box((.13, 1.285, .05), (.66, .1, .25), 'Grafite', .02)   # il collettore su cui poggiano i serbatoi
     for i, c in enumerate(('Rosso', 'Petrolio', 'Avorio')):
         x = -.08 + i * .21
-        M.cyl((x, 1.36, .05), (x, 1.62, .05), .085, c, n=22); M.cyl((x, 1.62, .05), (x, 1.72, .05), .084, 'VetroAcqua', n=22); M.cyl((x, 1.72, .05), (x, 1.76, .05), .09, 'Grafite', n=22); M.cyl((x, 1.33, .05), (x, 1.36, .05), .09, 'Grafite', n=22); M.cyl((x, 1.22, .05), (x, 1.34, .05), .02, c, n=10)
+        M.cyl((x, 1.36, .05), (x, 1.62, .05), .085, c, n=22); M.cyl((x, 1.62, .05), (x, 1.72, .05), .084, 'VetroAcqua', n=22); M.cyl((x, 1.72, .05), (x, 1.76, .05), .09, 'Grafite', n=22); M.cyl((x, 1.33, .05), (x, 1.36, .05), .09, 'Grafite', n=22)
     M.box((.76, .88, -.02), (.42, .07, .36), 'Grafite', .014); M.box((.76, .92, -.02), (.4, .012, .28), 'Black'); M.cyl((.97, .9, -.17), (.97, .9, .13), .035, 'Steel', n=14)
     M.box((.66, 1.04, .1), (.06, .2, .4), 'Avorio', .02); M.cyl((.42, 1.24, .2), (.42, 1.36, .2), .03, 'NeonGreen', n=14)
     M.text('TINTA', (-.36, .62, -.42), .1, 'Petrolio', .01)
@@ -323,7 +329,73 @@ def sacco_scarti():
     return M
 
 
-MODELS = (PortaBoss, AntaBoss, AntaBossB, Trono, LabStanza, Stampante, StampanteTesta, StampanteUgello, Bobina, FichesGrezze, Coloratrice, FichesPronte, Scaffale, Bidone, Scarti, Cassone)
+def PortaDeposito():
+    """Porta laterale del vecchio magazzino sul molo: lamiera arrugginita, catena e assi. Da fuori non ci entra nessuno da anni."""
+    M = Mesh('PortaDeposito')
+    M.box((0, 1.22, -.03), (1.5, 2.44, .08), 'Rust', .012)
+    for i in range(7):
+        M.box((-.6 + i * .2, 1.2, -.08), (.05, 2.3, .04), 'Rust', .01)
+    for s in (-1, 1):
+        M.box((s * .82, 1.25, -.06), (.14, 2.5, .2), 'Iron', .015)
+    M.box((0, 2.5, -.06), (1.78, .14, .2), 'Iron', .015)
+    M.cyl((.5, 1.0, -.13), (.5, 1.28, -.13), .016, 'Iron', n=8)
+    M.box((0, 1.72, -.115), (1.02, .4, .02), 'Ocra', .01); M.text('PERICOLANTE', (0, 1.75, -.13), .125, 'Black', .006); M.text('VIETATO ENTRARE', (0, 1.6, -.13), .075, 'Black', .006)
+    M.tube([(.5, 1.05, -.16), (.62, .93, -.17), (.74, 1.0, -.17), (.8, 1.1, -.17)], .016, 'Steel', 6); M.box((.64, .88, -.18), (.09, .11, .04), 'Ottone', .012)
+    for x, y, a in ((1.75, 1.45, 11), (1.8, 1.85, -7), (1.74, 2.2, 5)):     # finestra inchiodata, accanto
+        M.box((x, y, -.1), (1.5, .17, .035), 'WoodDark', .008, tilt=(0, a))
+    M.box((1.77, 1.82, -.055), (1.2, 1.0, .05), 'Black'); M.solid((0, 1.25, 0), (1.8, 2.5, .2))
+    return M
+
+
+def DepositoStanza():
+    """L'interno del vecchio magazzino: mattoni, capriate di ferro, finestre inchiodate, cemento. Largo 11, lungo 10."""
+    M = Mesh('DepositoStanza'); w, d, h = 11., 10., 4.2
+    M.box((0, -.05, d / 2), (w + .6, .1, d + .6), 'Cemento'); M.box((0, h + .1, d / 2), (w + .6, .2, d + .6), 'WoodDark')
+    for s in (-1, 1):
+        M.box((s * (w / 2 + .15), h / 2, d / 2), (.3, h, d + .6), 'BrickDark'); M.box((s * (w / 2 - .01), .14, d / 2), (.04, .28, d), 'Grafite')
+        for z in (.2, d / 3, d * 2 / 3, d - .2):
+            M.box((s * (w / 2 - .09), h / 2, z), (.2, h, .24), 'Iron', .015)
+    M.box((0, h / 2, -.15), (w, h, .3), 'BrickDark'); M.box((0, h / 2, d + .15), (w, h, .3), 'BrickDark')
+    for z in (.2, d / 3, d * 2 / 3, d - .2):       # capriate
+        M.box((0, h - .12, z), (w, .16, .16), 'Iron', .01); M.box((0, h - .62, z), (w, .1, .1), 'Iron', .01)
+        for k in range(10):
+            M.cyl((-5 + k, h - .62, z), (-4.5 + k, h - .14, z), .025, 'Iron', n=6); M.cyl((-4.5 + k, h - .14, z), (-4 + k, h - .62, z), .025, 'Iron', n=6)
+    for x in (-3.1, 3.1):                          # finestre in fondo, chiuse con le assi
+        M.box((x, 2.3, d - .03), (1.7, 1.2, .05), 'Window')
+        for k, a in enumerate((4, -6, 3, -3)):
+            M.box((x, 1.85 + k * .31, d - .1), (1.95, .25, .04), 'WoodDark', .008, tilt=(0, a))
+    for s in (-1, 1):                              # porta d'uscita, vista da dentro
+        M.box((s * .82, 1.25, .05), (.14, 2.5, .14), 'Iron', .015)
+    M.box((0, 1.2, .03), (1.5, 2.4, .06), 'Rust', .01); M.box((0, 2.5, .05), (1.78, .14, .14), 'Iron', .015); M.cyl((.5, 1.0, .1), (.5, 1.28, .1), .016, 'Steel', n=8)
+    M.box((0, 2.78, .04), (.8, .24, .05), 'Petrolio', .02); M.text('USCITA', (0, 2.78, .075), .15, 'Avorio', .02, yaw=180)
+    for x in (-2.6, 2.6):                          # due file di neon nuovi: l'unica cosa nuova
+        for z in (2.6, 6.8):
+            for q in (-.6, .6):
+                M.cyl((x, 2.9, z + q), (x, h, z + q), .008, 'Black', n=5)
+            M.box((x, 2.86, z), (.16, .08, 1.7), 'Grafite', .015); M.box((x, 2.815, z), (.11, .02, 1.6), 'Bulb', .006)
+    for i in range(4):                             # piazzole dipinte a terra: una per stampante
+        pad(M, -4.75, 1.7 + i * 1.75, .62, .8)
+    pad(M, 4.8, 2.0, .66, 1.12)
+    return M
+
+
+def pad(M, x, z, a, b):
+    for s in (-1, 1):
+        M.box((x + s * a, .004, z), (.06, .01, b * 2), 'Ocra'); M.box((x, .004, z + s * b), (a * 2, .01, .06), 'Ocra')
+
+
+def CassaMacchina():
+    """Macchina imballata: cassa di legno con le regge, da portare al magazzino."""
+    M = Mesh('CassaMacchina'); M.box((0, .5, 0), (1.0, .8, .8), 'WoodPale', .012)
+    for y in (.16, .5, .84):
+        M.box((0, y, 0), (1.04, .09, .84), 'Wood', .01)
+    for s in (-1, 1):
+        M.box((s * .34, .52, 0), (.05, .86, .87), 'Grafite', .006); M.box((s * .4, .05, 0), (.12, .1, .8), 'Wood', .01)
+    M.box((0, .67, -.43), (.5, .2, .01), 'Avorio'); M.text('FRAGILE', (0, .67, -.437), .12, 'Rosso', .004); M.solid((0, .48, 0), (1.04, .96, .84))
+    return M
+
+
+MODELS = (PortaDeposito, DepositoStanza, CassaMacchina, PortaBoss, AntaBoss, AntaBossB, Trono, LabStanza, Stampante, StampanteTesta, StampanteUgello, Bobina, FichesGrezze, Coloratrice, FichesPronte, Scaffale, Bidone, Scarti, Cassone)
 
 
 def export(o, path):

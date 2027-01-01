@@ -87,7 +87,8 @@ public class City:MonoBehaviour {
   plan=Layout.Read();pads=plan.pads;stairs=plan.stairs;lane=plan.lane;slopes.Clear();
   var world=new GameObject("Città").transform;world.SetParent(transform,false);
   foreach(var i in plan.items){
-   var o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
+   // le auto in mostra e quella sul ponte hanno anche le ruote
+   GameObject o;if(Traffic.Known(i.m)){var car=Traffic.Dress(this,i.m,world,i.tint).root;car.localPosition=new Vector3(i.x,i.y,i.z);car.localRotation=Quaternion.Euler(0,i.r,0);car.localScale=Vector3.one*i.s;o=car.gameObject;}else o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
    if(i.m=="Splash")splash=o.transform;if(i.m=="PunchBag")bags.Add(o.transform);if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
    if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
    if(i.m.StartsWith("Meadow")){Layer(o,Small);foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}

@@ -440,3 +440,27 @@ Vito
 Wanda
 Zaira
 Zelda
+Barrel
+Crates
+Stanza del Principale
+Uomo del Principale
+lab depot
+lab place colour
+lab place printer
+ (passaggio forzato)
+AUTO SENZA OSTACOLO: {0}
+Croupier {0}: {1} in servizio, {2} al loro posto, {3} a portata di valigetta
+IL CARTONE NON SI APRE
+IL MAGAZZINO NON SI COMPRA
+MACCHINA MONTATA SENZA MAGAZZINO
+Magazzino: macchine {0}, fiches {1}
+Principale: stanza {0}, guardie {1}, macchine sue {2}
+Sala {0}: {1}
+Strada: {0}
+Tre bicchieri: curiosi {0}, {1}
+dev fiches
+distanza minima {0} m, fotogrammi con corpi uno nell'altro {1} su {2}{3}
+lab load 0
+lab reel 8
+lab take 0
+lab used 500

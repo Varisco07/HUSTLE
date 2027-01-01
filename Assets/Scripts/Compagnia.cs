@@ -63,7 +63,7 @@ public partial class Town {
  // ---------------------------------------------------------------- missioni sulla mappa e in legenda
  readonly List<Chart.Quest> quests=new List<Chart.Quest>();Vector3? bedHint;
  Layout.Act ActNear(string kind){Layout.Act best=null;float d=1e9f;foreach(var a in city.plan.acts)if(a.kind==kind){float q=(a.Pos-Here).sqrMagnitude;if(q<d){d=q;best=a;}}return best;}
- Vector3? Where(string place){if(string.IsNullOrEmpty(place))return null;if(place=="@lab")return BlueDoor;if(place=="@duello"){var q=Spot("royal");return new Vector3(q.x,0,q.z);}if(place[0]=='@')return ActNear(place.Substring(1))?.Pos;var p=Spot(place);return p==null?(Vector3?)null:new Vector3(p.x,0,p.z);}
+ Vector3? Where(string place){if(string.IsNullOrEmpty(place))return null;if(place=="@lab")return sim.Works.Owned>0?DepotDoor:BlueDoor;if(place=="@duello"){var q=Spot("royal");return new Vector3(q.x,0,q.z);}if(place[0]=='@')return ActNear(place.Substring(1))?.Pos;var p=Spot(place);return p==null?(Vector3?)null:new Vector3(p.x,0,p.z);}
  static string Step1(Mission m,Sim s)=>m.Need>1?m.Progress(s)+"/"+m.Need:"";
  /// <summary>Chi te l'ha chiesto: Zia Rosa è la R, non la Z.</summary>
  static string Short1(string who){var a=(who??"").Split(' ');return a.Length>1&&(a[0]=="Zia"||a[0]=="Ispettrice"||a[0]=="Il"||a[0]=="Don")?a[1]:a[0];}

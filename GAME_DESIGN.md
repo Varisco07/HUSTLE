@@ -61,6 +61,14 @@ Regola: niente nel gioco deve richiedere una spiegazione fuori dal gioco. Ogni n
 ## Giardinetti e collina (0.37)
 Dietro le case niente campi ne' capannoni: giardinetti di cinque tipi (griglia, sole, fuoco, gazebo, amaca), in plan.py YARDS e garden. Ogni pezzo si usa: brace, fuoco, nano, sedute. La collina si sale dalla strada bianca, veloce come l'asfalto, o dalla scaletta di tronchi. Lo skateboard prende velocita' in discesa fino a 72 km/h e la perde in salita e per attrito.
 
+## Il Principale e il vecchio magazzino (0.45)
+- Il Principale vende e basta. Nella sua stanza ci sono quattro uomini di guardia e le sue macchine, sempre accese: si guardano e non si toccano.
+- Le macchine comprate arrivano imballate e si montano solo nel vecchio magazzino in fondo al molo, porta di lato. Si compra una volta, $5.000, in vendita dall'officina in poi. Sembra abbandonato: la polizia non ci entra mai.
+- Nel magazzino stanno quattro stampanti, macchina del colore, scaffali e bidone. Secondo cassone degli scarti fuori dalla porta.
+- Partite di prima: chi aveva gia' macchine o scorte trova il magazzino suo, gratis.
+- Persone: in piedi stanno ad almeno 58 cm fra loro. Chi cammina gira attorno agli altri; se resta bloccato 3,5 secondi passa comunque. Chi e' di passaggio non taglia fra il banco dei tre bicchieri e chi guarda.
+- Croupier e manager vanno al posto a piedi, aggirando i tavoli. Le fiches si danno da ogni lato del tavolo. I primi due bodyguard stanno fuori, ai lati della porta del retro.
+
 ## Fiches, Principale e livelli (0.43)
 - Una porta sola sul molo. Si bussa: senza l'officina la guardia caccia via, con l'officina si entra, anche di notte. Dentro c'e' il Principale sul trono, che vende macchine e filo. Nessun affitto.
 - Stampanti $4.500, $9.000, $18.000, $34.000 (livelli 1, 10, 17, 24), macchina del colore $3.500, bobina $35 per 250 fiches, un'ora di gioco a stampata, mezz'ora di colore. Quattro sacchi di scarti e ci si ferma.

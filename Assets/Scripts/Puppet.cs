@@ -8,6 +8,8 @@ public class Puppet:MonoBehaviour {
  static Shader lit;
  static readonly Dictionary<string,Material> paints=new Dictionary<string,Material>();
  public Look look;
+ /// <summary>Tutti quelli accesi adesso: servono a non passarsi attraverso.</summary>
+ public static readonly HashSet<Puppet> All=new HashSet<Puppet>();void OnEnable()=>All.Add(this);void OnDisable()=>All.Remove(this);
  public string uniform="";
  /// <summary>Quanto è aperta la bocca mentre un amico parla davvero.</summary>
  public float talk;public Transform Face=>head;

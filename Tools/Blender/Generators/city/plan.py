@@ -213,6 +213,15 @@ class Local:
     def put(self, name, x, z, yaw=0, y=0, s=1., tint=''):
         self.p.put(name, *self.w(x, z), yaw + self.yaw, WALK + y, s, tint, self.up)
 
+    def car(self, name, x, z, yaw=0, y=.02, high=1.5, tint=''):
+        """Auto ferma in un locale: modello e ingombro pieno, da terra fino a high."""
+        long, wide = dict(CarClassic=(4.15, 1.86), CarSport=(3.95, 1.88), CarSpider=(3.95, 1.84))[name]
+        self.put(name, x, z, yaw, y, tint=tint)
+        a, b = self.w(x, z)
+        t = (yaw + self.yaw) % 180
+        self.p.owner.append(-1)
+        self.p.solids.append(dict(x=round(a, 3), y=round(self.up + WALK + high / 2, 3), z=round(b, 3), sx=wide, sy=high, sz=long, r=t))
+
     def node(self, x, z):
         return self.p.node(*self.w(x, z), up=self.up)
 
@@ -382,7 +391,8 @@ def compose(models):
     L.light(0, 3, 3.5, color='D9F4FF'); L.light(0, 3, 7, color='D9F4FF')
     # --- concessionaria e distributore
     L, h = shop('cars', 'Auto Sprint', 'Cars', 17, 59.3, 180, 3.6)
-    L.put('CarSport', -4.7, 5.4, 150, .02); L.put('CarClassic', 4.6, 4.9, 205, .02); L.put('CarSpider', 5, 9.4, 160, .02)
+    for n, x in (('CarSport', -4.9), ('CarClassic', 3.9), ('CarSpider', 6.7)):   # in fila, muso alla vetrina
+        L.car(n, x, 3.7, 180)
     L.put('WorkDesk', -5.4, 10, 0); L.act('cars', -5.4, 9.7, reach=2)
     L.spot(h, -1.8, 4, -90, 'buy'); L.spot(h, 1.8, 4.2, 90, 'buy')
     L.p.spots.append(dict(node=L.node(-5.4, 10.8), kind='clerk', place='cars', r=L.yaw))
@@ -1112,7 +1122,7 @@ def towns(P, house, shop):
     avenue, shore = R['HK'] + R['KL'][1:], R['HS'] + R['SL'][1:]
     # ------------------------------------------------ porto: officina, magazzino
     L, h = shop('garage', 'Officina', 'Garage', *facing(shore, 169, 1), 3.4)
-    L.put('CarLift', -3.4, 4.2); L.put('CarClassic', -3.4, 4.2, 0, 1.28); L.put('ToolBench', -4.6, 7.35); L.put('Tires', 5.6, 2.2); L.put('Counter', 1.6, 6.5); L.act('venue', 1.6, 6.1); L.dock(-6)
+    L.put('CarLift', -3.4, 3.8); L.car('CarClassic', -3.4, 3.8, 0, 1.28, 3.2); L.put('ToolBench', -4.6, 7.35); L.put('Tires', 5.6, 2.2); L.put('Counter', 1.6, 6.5); L.act('venue', 1.6, 6.1); L.dock(-6)
     L.p.spots.append(dict(node=L.node(1.6, 7.2), kind='clerk', place='garage', r=L.yaw))
     L.spot(h, .6, 5.2, 0, 'queue'); L.spot(h, 4.4, 3.8, 180, 'buy')
     L.mount('backdoor', 5.2, 8.08, 0)

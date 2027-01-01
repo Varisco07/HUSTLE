@@ -10,16 +10,21 @@ public sealed class Lab {
  public const float Print=60,Paint=30;
  /// <summary>Quanto costa ogni stampante e da che livello si compra.</summary>
  public static readonly (int price,int level)[] Printers={(4500,1),(9000,10),(18000,17),(34000,24)};
- public const int Painter=3500,Reel=35;
+ /// <summary>Home1 è il vecchio magazzino del molo: le macchine si montano solo lì.</summary>
+ public const int Painter=3500,Reel=35,Home1=5000;
  /// <summary>Per ogni stampante: minuti mancanti; zero spenta, meno uno finita.</summary>
  public readonly List<float> Jobs=new List<float>();
  public bool Colour;public int Spools,Raw,Mix,Done,Stock,Bin;public float Dry;
+ /// <summary>Il magazzino è vostro; macchine comprate e ancora imballate: stampanti, e quella del colore.</summary>
+ public bool Home,Tint;public int Crates;public int Owned=>Jobs.Count+Crates;
  static string F(float v)=>v.ToString("R",CultureInfo.InvariantCulture);
- public string Pack()=>string.Join(",",Colour?1:0,Spools,Raw,Mix,Done,Stock,Bin,F(Dry))+"|"+string.Join(",",Jobs.Select(F));
+ public string Pack()=>string.Join(",",Colour?1:0,Spools,Raw,Mix,Done,Stock,Bin,F(Dry),Home?1:0,Crates,Tint?1:0)+"|"+string.Join(",",Jobs.Select(F));
  public static Lab Unpack(string s){
   var l=new Lab();if(string.IsNullOrEmpty(s))return l;var p=s.Split('|');var a=p[0].Split(',');float R(string t)=>float.Parse(t,CultureInfo.InvariantCulture);int I(int i)=>int.Parse(a[i],CultureInfo.InvariantCulture);
   l.Colour=a[0]=="1";l.Spools=I(1);l.Raw=I(2);l.Mix=I(3);l.Done=I(4);l.Stock=I(5);l.Bin=I(6);l.Dry=R(a[7]);if(p[1]!="")l.Jobs.AddRange(p[1].Split(',').Select(R));
-  if(l.Jobs.Count>Printers.Length||l.Jobs.Any(j=>!(j>=-1&&j<=Print))||!(l.Dry>=0&&l.Dry<=Paint)||new[]{l.Spools,l.Raw,l.Mix,l.Done,l.Stock,l.Bin}.Any(n=>n<0||n>999999))throw new FormatException();return l;
+  // partite di prima del magazzino: chi aveva già macchine o scorte le ritrova lì, senza pagare
+  if(a.Length>10){l.Home=a[8]=="1";l.Crates=I(9);l.Tint=a[10]=="1";}else l.Home=l.Colour||l.Jobs.Count>0||l.Raw+l.Mix+l.Done+l.Stock>0;
+  if(l.Crates<0||l.Owned>Printers.Length||l.Tint&&l.Colour||!l.Home&&(l.Colour||l.Jobs.Count>0)||l.Jobs.Any(j=>!(j>=-1&&j<=Print))||!(l.Dry>=0&&l.Dry<=Paint)||new[]{l.Spools,l.Raw,l.Mix,l.Done,l.Stock,l.Bin}.Any(n=>n<0||n>999999))throw new FormatException();return l;
  }
 }
 public sealed partial class Sim {
@@ -84,15 +89,17 @@ public sealed partial class Sim {
   if(what=="dump"){if(Sacks<1)return false;int n=Sacks;Bag["scarti"]=0;Mark("dumped",n);Learn(2*n);return true;}
   if(!LabOpen)return false;
   switch(what){
-   case "printer":{int n=l.Jobs.Count;if(n>=Lab.Printers.Length||Level<Lab.Printers[n].level||!Charge(Lab.Printers[n].price,"Stampante"))return false;l.Jobs.Add(0);Learn(30);return true;}
-   case "colour":if(l.Colour||!Charge(Lab.Painter,"Macchina del colore"))return false;l.Colour=true;Learn(30);return true;
+   case "depot":if(l.Home||!Charge(Lab.Home1,"Vecchio magazzino"))return false;l.Home=true;Learn(40);return true;
+   case "printer":{int n=l.Owned;if(n>=Lab.Printers.Length||Level<Lab.Printers[n].level||!Charge(Lab.Printers[n].price,"Stampante"))return false;l.Crates++;Learn(30);return true;}
+   case "colour":if(l.Colour||l.Tint||!Charge(Lab.Painter,"Macchina del colore"))return false;l.Tint=true;Learn(30);return true;
+   case "place":{string m=a.Length>2?a[2]:"";if(!l.Home)return false;if(m=="printer"&&l.Crates>0){l.Crates--;l.Jobs.Add(0);return true;}if(m=="colour"&&l.Tint){l.Tint=false;l.Colour=true;return true;}return false;}
    case "reel":{int n=N(2);if(n<1||n>8||l.Spools+n>Lab.Reels||!Either(n*Lab.Reel,"Filo per stampanti"))return false;l.Spools+=n;return true;}
    case "load":{int i=N(2);if(i<0||i>=l.Jobs.Count||l.Jobs[i]!=0||l.Spools<1||l.Bin>=Lab.Bins)return false;l.Spools--;l.Jobs[i]=Lab.Print;Mark("printed");Learn(3);return true;}
    case "take":{int i=N(2);if(i<0||i>=l.Jobs.Count||l.Jobs[i]!=-1)return false;l.Jobs[i]=0;l.Raw+=Lab.Batch;l.Bin++;Learn(4);return true;}
    case "mix":{int n=Math.Min(Lab.Hopper,l.Raw);if(!l.Colour||l.Mix>0||l.Done>0||n<1)return false;l.Raw-=n;l.Mix=n;l.Dry=Lab.Paint;Learn(3);return true;}
    case "rack":if(l.Done<1)return false;l.Stock+=l.Done;Mark("made",l.Done);l.Done=0;Learn(5);return true;
    case "pack":{int n=Math.Min(l.Stock,Case-Carried);if(n<1)return false;l.Stock-=n;Bag["fiches"]=Carried+n;return true;}
-   case "store":{int n=Carried;if(n<1)return false;Bag["fiches"]=0;l.Stock+=n;return true;}
+   case "store":{int n=Carried;if(n<1||!l.Home)return false;Bag["fiches"]=0;l.Stock+=n;return true;}
    case "bin":{int n=Math.Min(l.Bin,Lab.Sacks-Sacks);if(n<1)return false;l.Bin-=n;Bag["scarti"]=Sacks+n;return true;}
    case "hire":{int i=N(2);if(i<0||i>=Yard.Length||!HandsOpen||Hand(Yard[i].role)!=null||!Charge(Yard[i].price,"Assunzioni"))return false;Staff.Add(new Worker{Name=Yard[i].name,Role=Yard[i].role,Trait="Onesto",Wage=Yard[i].wage,Place="molo"});Mark("hired");Learn(40);Say(Yard[i].name+" comincia subito");return true;}
    case "leave":{var w=Hand(Yard[Math.Max(0,Math.Min(1,N(2)))].role);return w!=null&&Staff.Remove(w);}

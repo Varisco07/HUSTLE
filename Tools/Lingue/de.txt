@@ -3211,3 +3211,48 @@ Zero  {0}	Null  {0}
 {0}, rosso, pari!	{0}, Rot, gerade!
 {0}: una persona assunta	{0}: eine Person eingestellt
 {0}: {1} persone assunte	{0}: {1} Personen eingestellt
+A un tavolo ne stanno {0}	An einen Tisch passen {0}
+Affare fatto. La roba ve la faccio imballare, ma non la lasciate in giro.	Abgemacht. Ich lasse euch alles einpacken, aber lasst es nicht herumstehen.
+Al vecchio magazzino ce ne sono {0}: riempi la valigetta allo scaffale	Im alten Lagerhaus liegen {0}: füll den Koffer am Regal
+Chiuso da anni, pare. Qualcuno al molo saprà di chi è	Seit Jahren zu, wie es aussieht. Am Pier weiß sicher jemand, wem es gehört
+Compra  ·  {0}	Kaufen  ·  {0}
+Compra una stampante dal Principale e produci 500 fiches nel vecchio magazzino	Kauf beim Chef einen Drucker und stell im alten Lagerhaus 500 Jetons her
+Compra una stampante dal Principale, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Kauf beim Chef einen Drucker, hinter der Tür am Pier. Oder hol gebrauchte per Telefon, App Jetons
+Da montare al magazzino	Im Lagerhaus aufzubauen
+Dentro ci stanno quattro stampanti, la macchina del colore e gli scaffali delle fiches.	Drinnen ist Platz für vier Drucker, die Farbmaschine und die Jetonregale.
+Di più nel magazzino non ci stanno	Mehr passen nicht ins Lagerhaus
+Dà alle fiches grezze i colori del vostro casinò. Si monta nel vecchio magazzino	Gibt den rohen Jetons die Farben eures Casinos. Wird im alten Lagerhaus aufgebaut
+Entra nel vecchio magazzino	Geh ins alte Lagerhaus
+Finestre inchiodate, cartello di pericolo, nemmeno i gabbiani si fermano. La polizia non lo controlla mai: sembra abbandonato.	Vernagelte Fenster, ein Warnschild, nicht mal die Möwen halten an. Die Polizei sieht nie nach: Es wirkt verlassen.
+Giù le mani.	Finger weg.
+Il Principale vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	Der Chef verkauft Filament, Drucker und die Farbmaschine. Bei ihm wird nichts aufgebaut: Ihr braucht das alte Lagerhaus am Ende des Piers, Seitentür mit dem gelben Schild. Man kauft es nur einmal, und die Polizei sieht dort nie nach.
+Il tavolo è già pieno  ·  ne ha {0}	Der Tisch ist schon voll  ·  er hat {0}
+Imballata. Prima però serve il vecchio magazzino, in fondo al molo	Eingepackt. Aber erst braucht ihr das alte Lagerhaus, am Ende des Piers
+Imballata. Ti aspetta al vecchio magazzino, da montare	Eingepackt. Sie wartet im alten Lagerhaus auf den Aufbau
+In fondo al molo c'è il vecchio magazzino. Porta di lato, cartello giallo, finestre inchiodate. È in vendita, e lo vendo io.	Am Ende des Piers steht das alte Lagerhaus. Seitentür, gelbes Schild, vernagelte Fenster. Es ist zu verkaufen, und zwar von mir.
+In fondo al molo, porta di lato	Am Ende des Piers, Seitentür
+Le fiches del Principale	Die Jetons des Chefs
+Le macchine del Principale	Die Maschinen des Chefs
+Le macchine per le fiches le vende il Principale, dietro la porta del molo. Riceve chi ha l'officina.	Die Jetonmaschinen verkauft der Chef, hinter der Tür am Pier. Er empfängt, wer die Werkstatt hat.
+Macchine vostre	Eure Maschinen
+Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo	Bring die Maschinen in Sicherheit: Kauf das alte Lagerhaus, am Ende des Piers
+Monta la macchina del colore: premi E sulla cassa	Bau die Farbmaschine auf: drück E an der Kiste
+Monta la stampante nel vecchio magazzino: premi E sulla cassa	Bau den Drucker im alten Lagerhaus auf: drück E an der Kiste
+Monta qui la macchina del colore	Farbmaschine hier aufbauen
+Monta qui la stampante	Drucker hier aufbauen
+Montata. Aspetta solo le fiches grezze	Aufgebaut. Jetzt fehlen nur die rohen Jetons
+Montata. Carica una bobina	Aufgebaut. Leg eine Spule ein
+Montata. Il filo lo vende il Principale	Aufgebaut. Das Filament verkauft der Chef
+Ne vendo di uguali, e vendo pure il filo. Una stampante e una macchina del colore, per cominciare. Poi ve le portate via: qui dentro lavoro solo io.	Ich verkaufe die gleichen, und das Filament auch. Einen Drucker und eine Farbmaschine für den Anfang. Dann nehmt ihr sie mit: Hier drin arbeite nur ich.
+Nel magazzino monta le macchine con E. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	Im Lagerhaus baust du die Maschinen mit E auf. Spule einlegen, warten, rohe Jetons färben, ins Regal legen und den Koffer füllen.
+Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi in un cassone sul molo.	Jeder Druck hinterlässt einen Sack Abfall. Ist die Tonne voll, steht alles still: leer sie und wirf die Säcke in einen Container am Pier.
+Prima buttali nel cassone qui fuori	Wirf sie erst in den Container draußen
+Quella roba è del Principale.	Das Zeug gehört dem Chef.
+Quelle che vedi sono le mie macchine, e quelli i miei uomini. Le prime non si toccano, i secondi nemmeno.	Was du da siehst, sind meine Maschinen, und das sind meine Männer. Die einen fasst man nicht an, die anderen auch nicht.
+Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì.	Es sieht aus, als stünde es seit zwanzig Jahren leer. Die Polizei fährt jeden Tag vorbei und hat nie angehalten. Bringt alles dorthin.
+Si guarda e basta.	Nur gucken.
+Si monta nel vecchio magazzino del molo. Una bobina alla volta, e ogni stampata lascia un sacco di scarti	Wird im alten Lagerhaus am Pier aufgebaut. Eine Spule nach der anderen, und jeder Druck hinterlässt einen Sack Abfall
+Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fiches	Druck sie im alten Lagerhaus am Pier. Oder kauf gebrauchte per Telefon, App Jetons
+Vecchio magazzino	Altes Lagerhaus
+Vecchio magazzino  ·  in vendita, {0}	Altes Lagerhaus  ·  zu verkaufen, {0}
+È vostro. Premi E sulla porta per entrare	Es gehört euch. Drück E an der Tür, um hineinzugehen

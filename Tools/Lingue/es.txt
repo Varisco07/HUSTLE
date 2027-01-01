@@ -3211,3 +3211,48 @@ Zero  {0}	Cero  {0}
 {0}, rosso, pari!	¡{0}, rojo, par!
 {0}: una persona assunta	{0}: una persona contratada
 {0}: {1} persone assunte	{0}: {1} personas contratadas
+A un tavolo ne stanno {0}	En una mesa caben {0}
+Affare fatto. La roba ve la faccio imballare, ma non la lasciate in giro.	Trato hecho. Os lo hago embalar, pero no lo dejéis por ahí.
+Al vecchio magazzino ce ne sono {0}: riempi la valigetta allo scaffale	En el viejo almacén hay {0}: llena el maletín en la estantería
+Chiuso da anni, pare. Qualcuno al molo saprà di chi è	Cerrado desde hace años, parece. Alguien del muelle sabrá de quién es
+Compra  ·  {0}	Comprar  ·  {0}
+Compra una stampante dal Principale e produci 500 fiches nel vecchio magazzino	Compra una impresora al Jefe y produce 500 fichas en el viejo almacén
+Compra una stampante dal Principale, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Compra una impresora al Jefe, tras la puerta del muelle. O cógelas usadas con el teléfono, app Fichas
+Da montare al magazzino	Por montar en el almacén
+Dentro ci stanno quattro stampanti, la macchina del colore e gli scaffali delle fiches.	Dentro caben cuatro impresoras, la máquina de color y las estanterías de las fichas.
+Di più nel magazzino non ci stanno	En el almacén no caben más
+Dà alle fiches grezze i colori del vostro casinò. Si monta nel vecchio magazzino	Da a las fichas en bruto los colores de vuestro casino. Se monta en el viejo almacén
+Entra nel vecchio magazzino	Entra en el viejo almacén
+Finestre inchiodate, cartello di pericolo, nemmeno i gabbiani si fermano. La polizia non lo controlla mai: sembra abbandonato.	Ventanas clavadas, cartel de peligro, ni las gaviotas se paran. La policía nunca lo revisa: parece abandonado.
+Giù le mani.	Las manos quietas.
+Il Principale vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	El Jefe vende filamento, impresoras y la máquina de color. En su casa no se monta nada: hace falta el viejo almacén al final del muelle, puerta lateral con el cartel amarillo. Se compra una sola vez y la policía no lo revisa.
+Il tavolo è già pieno  ·  ne ha {0}	La mesa ya está llena  ·  tiene {0}
+Imballata. Prima però serve il vecchio magazzino, in fondo al molo	Embalada. Pero antes hace falta el viejo almacén, al final del muelle
+Imballata. Ti aspetta al vecchio magazzino, da montare	Embalada. Te espera en el viejo almacén, por montar
+In fondo al molo c'è il vecchio magazzino. Porta di lato, cartello giallo, finestre inchiodate. È in vendita, e lo vendo io.	Al final del muelle está el viejo almacén. Puerta lateral, cartel amarillo, ventanas clavadas. Está en venta, y lo vendo yo.
+In fondo al molo, porta di lato	Al final del muelle, puerta lateral
+Le fiches del Principale	Las fichas del Jefe
+Le macchine del Principale	Las máquinas del Jefe
+Le macchine per le fiches le vende il Principale, dietro la porta del molo. Riceve chi ha l'officina.	Las máquinas para las fichas las vende el Jefe, tras la puerta del muelle. Recibe a quien tiene el taller.
+Macchine vostre	Vuestras máquinas
+Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo	Pon las máquinas a salvo: compra el viejo almacén, al final del muelle
+Monta la macchina del colore: premi E sulla cassa	Monta la máquina de color: pulsa E en la caja
+Monta la stampante nel vecchio magazzino: premi E sulla cassa	Monta la impresora en el viejo almacén: pulsa E en la caja
+Monta qui la macchina del colore	Monta aquí la máquina de color
+Monta qui la stampante	Monta aquí la impresora
+Montata. Aspetta solo le fiches grezze	Montada. Solo espera las fichas en bruto
+Montata. Carica una bobina	Montada. Carga una bobina
+Montata. Il filo lo vende il Principale	Montada. El filamento lo vende el Jefe
+Ne vendo di uguali, e vendo pure il filo. Una stampante e una macchina del colore, per cominciare. Poi ve le portate via: qui dentro lavoro solo io.	Vendo otras iguales, y también el filamento. Una impresora y una máquina de color, para empezar. Luego os las lleváis: aquí dentro solo trabajo yo.
+Nel magazzino monta le macchine con E. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	En el almacén monta las máquinas con E. Carga una bobina, espera, colorea las fichas en bruto, ponlas en la estantería y llena el maletín.
+Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi in un cassone sul molo.	Cada impresión deja un saco de desechos. Con el cubo lleno todo se para: vacíalo y tira los sacos a un contenedor del muelle.
+Prima buttali nel cassone qui fuori	Primero tíralos al contenedor de aquí fuera
+Quella roba è del Principale.	Eso es del Jefe.
+Quelle che vedi sono le mie macchine, e quelli i miei uomini. Le prime non si toccano, i secondi nemmeno.	Esas que ves son mis máquinas, y esos mis hombres. Las primeras no se tocan, los segundos tampoco.
+Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì.	Parece abandonado desde hace veinte años. La policía pasa por delante cada día y nunca se ha parado. Metedlo todo ahí.
+Si guarda e basta.	Se mira y punto.
+Si monta nel vecchio magazzino del molo. Una bobina alla volta, e ogni stampata lascia un sacco di scarti	Se monta en el viejo almacén del muelle. Una bobina cada vez, y cada impresión deja un saco de desechos
+Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fiches	Imprímelas en el viejo almacén, en el muelle. O cómpralas usadas con el teléfono, app Fichas
+Vecchio magazzino	Viejo almacén
+Vecchio magazzino  ·  in vendita, {0}	Viejo almacén  ·  en venta, {0}
+È vostro. Premi E sulla porta per entrare	Es vuestro. Pulsa E en la puerta para entrar

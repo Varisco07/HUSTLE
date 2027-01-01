@@ -216,7 +216,8 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   // azioni che nascono dallo stato: ubriachi e tavoli senza croupier
   hot=null;hotText=null;if(LabSeek(p,eye))return;
   if(sim.Brawl!=""&&(floor.Drunk-p).sqrMagnitude<9&&Inside(p)?.Id==sim.Brawl){hotText="Butta fuori il cliente molesto";hot=()=>{Send("bounce "+sim.Brawl);Sound.Play("urto",.7f);Sound.Play("esulta",.6f);floor.Refresh();};}
-  else if(hallNow!=null&&sim.BackOpen(hallNow)&&sim.Raid==null){int nth=-1;foreach(var (kind,at,staffed) in floor.tables){nth++;var d=at.position-p;d.y=0;if(d.sqrMagnitude>7||Mathf.Abs(at.position.y-p.y)>2)continue;if(staffed){if(d.sqrMagnitude<4.6f&&FeedSeek(nth,at,p))break;continue;}string k=kind;var q=at;hotText=Booked!=null?"Dai le carte a "+People.Who(Booked.Who).Name+" e i suoi":"Fai il croupier  ·  "+Venues.Goods[kind].Name;hot=()=>Deal(k,q);break;}}
+  else if(hallNow!=null&&sim.BackOpen(hallNow)&&sim.Raid==null){foreach(var (nth,at,staffed,kind) in TablesBy(p,eye)){if(staffed){if(FeedSeek(nth,at,p))break;continue;}string k=kind;var q=at;hotText=Booked!=null?"Dai le carte a "+People.Who(Booked.Who).Name+" e i suoi":"Fai il croupier  ·  "+Venues.Goods[kind].Name;hot=()=>Deal(k,q);break;}
+   if(hotText==null&&sim.Carried>0&&close1.Count>0&&close1[0].staffed){int full=sim.Chips(hallNow,sim.Desks(hallNow).ElementAtOrDefault(close1[0].nth).unit);hotText="Il tavolo è già pieno  ·  ne ha "+full;hot=()=>Tell("A un tavolo ne stanno "+Sim.Tray);}}
   if(Raiding){near=null;Loot(p,eye);return;}Dun(p);
   float close=2.6f;foreach(var c in city.cans)if(c.gameObject.activeSelf&&(c.position-p).sqrMagnitude<close){close=(c.position-p).sqrMagnitude;canAt=c;}
   Audience1(p,eye);Company(p,eye);Bouncer(p,eye);Decoy(p,Time.deltaTime);Meddle(p,eye);Cone(p,eye);Hawk(p,eye);Greet1(p,eye);Feast1(p,eye);Waiting(p,eye);QuaySeek(p,eye);

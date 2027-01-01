@@ -1,0 +1,45 @@
+using System;
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+namespace Hustle {
+/// <summary>Collaudo di auto, macchine, stanza del Principale, magazzino, squadra e distanza fra le persone. Da solo: -hustleQA -hustleGente.</summary>
+public partial class Town {
+ float least1;int clash1,frames1;string worst1="";
+ /// <summary>Per qualche secondo guarda ogni coppia vicina in cui almeno uno cammina: quante volte i corpi entrano uno nell'altro.</summary>
+ IEnumerator Gauge(float seconds){
+  least1=99;clash1=frames1=0;worst1="";for(float t=0;t<seconds;t+=Time.deltaTime){yield return null;frames1++;bool hit=false;
+   for(int i=0;i<bodies.Count;i++)for(int j=i+1;j<bodies.Count;j++){var a=bodies[i];var b=bodies[j];if(!a.Free&&!b.Free||a==me1||b==me1||!a.T||!b.T)continue;var d=a.T.position-b.T.position;if(Mathf.Abs(d.y)>1.2f||(a.T.position-Here).sqrMagnitude>900)continue;d.y=0;float m=d.magnitude;if(m<least1){least1=m;worst1=a.T.name+" / "+b.T.name+(a.Pass>0||b.Pass>0?" (passaggio forzato)":"");}hit|=m<.34f;}
+   if(hit)clash1++;}
+ }
+ string Gauged=>"distanza minima "+least1.ToString("F2")+" m, fotogrammi con corpi uno nell'altro "+clash1+" su "+frames1+(worst1==""?"":"  ·  "+worst1);
+ IEnumerator People1(Capture c,Action<Vector3,Vector3> aim){
+  var rest=new WaitForSecondsRealtime(.6f);
+  // auto in mostra e sul ponte: si vedono e non ci si entra
+  foreach(var i in city.plan.items.Where(q=>q.m.StartsWith("Car")&&Traffic.Known(q.m))){var at=new Vector3(i.x,i.y,i.z);if(!Physics.CheckBox(at+Vector3.up*.7f,new Vector3(.4f,.3f,1.2f),Quaternion.Euler(0,i.r,0),1,QueryTriggerInteraction.Ignore))c.Note("AUTO SENZA OSTACOLO: "+i.m);}
+  foreach(var id in new[]{"cars","garage"}){var p=city.plan.places.First(q=>q.id==id);var turn=Quaternion.Euler(0,p.r,0);var o=new Vector3(p.x,p.y,p.z);foreach(float s in new[]{-2.5f,2.5f}){aim(o+turn*new Vector3(-s*.3f,0,1.2f),o+turn*new Vector3(s*1.6f,0,5));yield return rest;yield return c.Shot("auto-"+id+(s<0?"-sinistra":"-destra"));}}
+  foreach(var id in new[]{"laundry","gym"}){var p=city.plan.places.First(q=>q.id==id);var turn=Quaternion.Euler(0,p.r,0);var o=new Vector3(p.x,p.y,p.z);aim(o+turn*new Vector3(-15,0,-5),o+turn*new Vector3(-9,0,6));yield return rest;yield return c.Shot("fianco-"+id);}
+  // il Principale, le sue macchine, le guardie
+  Act("principale");Act("magazzino");BuildBoss();player.Teleport(L1(new Vector3(0,.05f,1.3f)),0);yield return rest;yield return rest;yield return c.Shot("principale-entrata");player.Teleport(L1(new Vector3(1.4f,.05f,5.6f)),205);yield return rest;yield return c.Shot("principale-porta");player.Teleport(L1(new Vector3(-1,.05f,4)),90);yield return rest;yield return c.Shot("principale-colore");player.Teleport(L1(new Vector3(0,.05f,3.6f)),-80);yield return rest;yield return c.Shot("principale-stampanti");
+  Show("lab");yield return c.Shot("principale-listino");Close();c.Note("Principale: stanza "+(lab1?"montata":"ASSENTE")+", guardie "+gorillas.Count+", macchine sue "+his.Count);
+  Send("lab printer");Send("lab colour");Send("lab reel 8");if(Send("lab place printer"))c.Note("MACCHINA MONTATA SENZA MAGAZZINO");
+  aim(DepotDoor+DepotTurn*new Vector3(1.2f,0,4.6f),DepotDoor);yield return rest;yield return c.Shot("magazzino-fuori");Show("deposito");yield return c.Shot("magazzino-vendita");Close();if(!Send("lab depot"))c.Note("IL MAGAZZINO NON SI COMPRA");
+  BuildDepot();player.Teleport(D1(new Vector3(.8f,.05f,5.4f)),200);yield return rest;yield return rest;yield return c.Shot("magazzino-casse");Send("lab place printer");Send("lab place colour");for(int i=0;i<3;i++){Send("lab printer");Send("lab place printer");}Send("lab load 0");yield return rest;player.Teleport(D1(new Vector3(-.5f,.05f,3)),-75);yield return rest;yield return c.Shot("magazzino-stampanti");
+  sim.Tick(Lab.Print+1);Send("lab take 0");Send("lab mix");player.Teleport(D1(new Vector3(1.6f,.05f,2.4f)),95);yield return rest;yield return c.Shot("magazzino-colore");sim.Tick(Lab.Paint+1);Send("lab rack");player.Teleport(D1(new Vector3(1.4f,.05f,5.6f)),90);yield return rest;yield return c.Shot("magazzino-scaffali");c.Note("Magazzino: macchine "+machines.Count+", fiches "+sim.Works.Stock);Send("lab pack");
+  // squadra al completo in ogni locale, poi la sala guardata mentre si riempie
+  for(int k=0;k<40&&sim.Mine.Any(v=>sim.Desks(v).Count(d=>d.dealer==null)>1);k++){for(int i=sim.Candidates.Count-1;i>=0;i--){var w=sim.Candidates[i];Send("hire "+i+" "+w.Place);}sim.Tick(360);}
+  sim.Execute("dev fiches");sim.Sealed.Clear();while((int)(sim.Minute/60)!=18)sim.Tick(30);
+  foreach(var v in Venues.All.Where(q=>!q.Palace&&city.plan.rears!=null&&city.plan.rears.Any(r=>r.place==q.Id))){
+   sim.Sealed.Clear();var r=city.plan.rears.First(q=>q.place==v.Id);var t=Quaternion.Euler(0,r.r,0);var door=new Vector3(r.x,r.y,r.z);{var q=door+t*new Vector3(.9f,0,v.Id=="garage"?-2.1f:-4.2f);q.y=City.Near(new Vector3(q.x,r.y+.3f,q.z))+.1f;player.Teleport(q,r.r);}yield return new WaitForSecondsRealtime(1.5f);yield return c.Shot("guardie-"+v.Id);
+   player.Teleport(door+t*new Vector3(0,.1f,1.6f),r.r);yield return new WaitForSecondsRealtime(1.4f);var g=Gauge(10);while(g.MoveNext())yield return g.Current;yield return c.Shot("sala-"+v.Id);c.Note("Sala "+v.Name+": "+Gauged);
+   int staffed=0,placed=0,offered=0;foreach(var (kind,at,on) in floor.tables.ToList()){if(!on)continue;staffed++;if(!floor.Hands.TryGetValue(at,out var h)||!h)continue;var spot=at.TransformPoint(Floor.Dealer(kind))-h.position;spot.y=0;if(spot.magnitude<.35f)placed++;
+    // da dove sta un giocatore in piedi, guardando il croupier
+    bool ok=false;foreach(var side in new[]{new Vector3(0,0,-1.9f),new Vector3(2.1f,0,0),new Vector3(-2.1f,0,0)}){var q=at.TransformPoint(side);player.Teleport(q+Vector3.up*.05f,0);var d=at.position-player.transform.position;player.Teleport(player.transform.position,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg);if(sim.Carried<1)sim.Execute("lab used 500");yield return null;yield return null;yield return null;ok|=TablesBy(player.transform.position,player.eye.transform).Any(z=>z.at==at);}if(ok)offered++;}
+   c.Note("Croupier "+v.Name+": "+staffed+" in servizio, "+placed+" al loro posto, "+offered+" a portata di valigetta");}
+  // i tre bicchieri con la gente attorno
+  sim.Tick(11*60+1440-sim.Minute);aim(new Vector3(0,0,-20),new Vector3(0,0,0));yield return rest;var cw=crowd.people.Find(w=>!w.clerk&&!w.inside&&w.body.uniform==""&&w.t.gameObject.activeInHierarchy);
+  if(cw!=null){cw.t.position=new Vector3(.4f,City.Near(new Vector3(.4f,0,-18.4f)),-18.4f);yield return null;if(street.Pitch(cw)){crowd.Gather(street.Desk,10);var g=Gauge(24);while(g.MoveNext())yield return g.Current;yield return c.Shot("bicchieri-folla");c.Note("Tre bicchieri: curiosi "+crowd.Watching+", "+Gauged);street.Exit();}else c.Note("IL CARTONE NON SI APRE");}
+  aim(new Vector3(0,0,-12),new Vector3(0,0,20));{var g=Gauge(15);while(g.MoveNext())yield return g.Current;}c.Note("Strada: "+Gauged);
+ }
+}
+}

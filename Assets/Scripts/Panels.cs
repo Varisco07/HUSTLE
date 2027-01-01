@@ -120,7 +120,7 @@ public partial class Town {
   if(panel.StartsWith("venue:")){VenuePage(panel.Substring(6));return;}if(panel.StartsWith("dock:")){DockPage(panel.Substring(5));return;}if(panel.StartsWith("bus:")){BusPage(panel.Substring(4));return;}
   if(panel=="bivio"){Fork();return;}if(panel=="atm"){Counter();return;}if(panel=="pienone"){PienonePage();return;}
   switch(panel){
-   case "dev":DevPage();break;case "lab":LabPage();break;case "operai":YardPage();break;
+   case "dev":DevPage();break;case "lab":LabPage();break;case "operai":YardPage();break;case "deposito":DepotPage();break;
    case "desk":CavePage();break;case "pawn":PawnPage();break;case "cars":CarsPage();break;case "barone":BaronPage();break;case "sgherro":ThugPage();break;case "tombola":TombolaPage();break;
   }
  }

@@ -97,6 +97,6 @@ public static class Tale {
   X(Rosa,"Pistacchio","Parla col gelataio vicino alla ruota panoramica","",250,1,s=>s.Done("ledger"),s=>s.Done("note")>=8),
   X(Nives,"Cartolina","Scopri tutti i 14 luoghi della città","",300,14,s=>s.Done("find"),s=>s.Done("find")>=3),
   X(Baron,"Tutto il tavolo","Controlla tutti e sei i quartieri","palace",60000,6,s=>s.Held3(),s=>s.Current==null),
-  X(Nives,"Fatte in casa","Produci 500 fiches dal Principale, al molo","@lab",250,500,s=>s.Done("made"),s=>s.Has("garage"))};
+  X(Nives,"Fatte in casa","Compra una stampante dal Principale e produci 500 fiches nel vecchio magazzino","@lab",250,500,s=>s.Done("made"),s=>s.Has("garage"))};
 }
 }

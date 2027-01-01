@@ -36,6 +36,7 @@ public partial class Town {
  public IEnumerator Tour(Capture c){
   Controls input=default;player.Read=()=>input;player.busy=false;var rest=new WaitForSecondsRealtime(.5f);
   void Aim(Vector3 from,Vector3 at){from.y=City.Near(from)+.08f;var d=at-from;player.Teleport(from,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg);}
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"-hustleGente")>=0){for(int i=0;i<12;i++)for(int k=0;k<4;k++)sim.Execute(k<3?"win 30000":"bank in 90000");sim.Tick(11*60-sim.Minute);foreach(var v in Venues.All){Send("venue "+v.Id);foreach(var q in v.Room)for(int i=0;i<q.Value;i++)Send("fit "+v.Id+" "+q.Key);}var only=People1(c,Aim);while(only.MoveNext())yield return only.Current;yield break;}
   void Rich(){for(int i=0;i<4;i++)sim.Execute("win 30000");sim.Execute("bank in 60000");}
   // strade: ogni negozio visto dal marciapiede di fronte
   sim.Tick(11*60-sim.Minute);foreach(var p in city.plan.places){if(p.w<=0)continue;var door=new Vector3(p.x,p.y,p.z);Aim(door+Quaternion.Euler(0,p.r,0)*new Vector3(1.5f,0,-7),door);yield return c.Shot("strada-"+p.id);}
@@ -53,6 +54,7 @@ public partial class Town {
   // retri arredati, tavoli e slot
   foreach(var v in Venues.All){var m=city.Fitted(v.Id).FirstOrDefault().at;if(!m){c.Note("Nessun arredo montato: "+v.Name);continue;}Aim(m.position-m.forward*2.6f,m.position);yield return rest;yield return c.Shot("retro-"+v.Id);}
   foreach(var k in new[]{"slot","blackjack","roulette","baccarat"}){foreach(var a in city.plan.acts)if(a.kind==k){Aim(a.Pos-Vector3.forward,a.Pos);yield return rest;Use(a);break;}yield return rest;if(game==null){c.Note("Il tavolo non si apre: "+k);continue;}yield return c.Shot("gioco-"+k);input.use=true;yield return null;input=default;yield return new WaitForSecondsRealtime(4);yield return c.Shot("gioco-"+k+"-dopo");for(int i=0;i<20&&game!=null;i++){LeaveTable();if(game!=null){input.jump=true;yield return null;input=default;yield return rest;}}}
+  {var part=People1(c,Aim);while(part.MoveNext())yield return part.Current;}
   // lanci e bucce
   Send("buy pomodoro");Send("buy torta");var w=crowd.people.FirstOrDefault(q=>q.body.gameObject.activeSelf&&!q.clerk&&!q.inside);
   if(w!=null)foreach(var id in new[]{"pomodoro","torta"}){Aim(w.t.position+w.t.forward*2.4f,w.t.position);yield return null;Arm(id);yield return new WaitForSecondsRealtime(.8f);yield return c.Shot("mano-"+id);input.press=true;yield return null;input=default;yield return new WaitForSecondsRealtime(.3f);yield return c.Shot("lancio-"+id);Stow();}

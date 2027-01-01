@@ -3211,3 +3211,48 @@ Zero  {0}	Zero  {0}
 {0}, rosso, pari!	{0}, red, even!
 {0}: una persona assunta	{0}: one person hired
 {0}: {1} persone assunte	{0}: {1} people hired
+A un tavolo ne stanno {0}	A table holds {0}
+Affare fatto. La roba ve la faccio imballare, ma non la lasciate in giro.	Deal. I'll have it crated up, but don't leave it lying around.
+Al vecchio magazzino ce ne sono {0}: riempi la valigetta allo scaffale	There are {0} at the old warehouse: fill the case at the shelf
+Chiuso da anni, pare. Qualcuno al molo saprà di chi è	Closed for years, it seems. Someone on the dock must know whose it is
+Compra  ·  {0}	Buy  ·  {0}
+Compra una stampante dal Principale e produci 500 fiches nel vecchio magazzino	Buy a printer from the Boss and produce 500 chips in the old warehouse
+Compra una stampante dal Principale, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Buy a printer from the Boss, behind the door on the dock. Or get used ones from your phone, Chips app
+Da montare al magazzino	To be fitted at the warehouse
+Dentro ci stanno quattro stampanti, la macchina del colore e gli scaffali delle fiches.	Inside there's room for four printers, the colour machine and the chip shelves.
+Di più nel magazzino non ci stanno	The warehouse won't hold any more
+Dà alle fiches grezze i colori del vostro casinò. Si monta nel vecchio magazzino	Gives raw chips your casino's colours. It's fitted in the old warehouse
+Entra nel vecchio magazzino	Enter the old warehouse
+Finestre inchiodate, cartello di pericolo, nemmeno i gabbiani si fermano. La polizia non lo controlla mai: sembra abbandonato.	Boarded windows, a danger sign, even the seagulls don't stop. The police never check it: it looks abandoned.
+Giù le mani.	Hands off.
+Il Principale vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	The Boss sells filament, printers and the colour machine. Nothing gets fitted at his place: you need the old warehouse at the end of the dock, side door with the yellow sign. You buy it once and the police never check it.
+Il tavolo è già pieno  ·  ne ha {0}	The table is already full  ·  it has {0}
+Imballata. Prima però serve il vecchio magazzino, in fondo al molo	Crated up. But first you need the old warehouse, at the end of the dock
+Imballata. Ti aspetta al vecchio magazzino, da montare	Crated up. It's waiting at the old warehouse, ready to fit
+In fondo al molo c'è il vecchio magazzino. Porta di lato, cartello giallo, finestre inchiodate. È in vendita, e lo vendo io.	At the end of the dock there's the old warehouse. Side door, yellow sign, boarded windows. It's for sale, and I'm the one selling.
+In fondo al molo, porta di lato	At the end of the dock, side door
+Le fiches del Principale	The Boss's chips
+Le macchine del Principale	The Boss's machines
+Le macchine per le fiches le vende il Principale, dietro la porta del molo. Riceve chi ha l'officina.	The Boss sells the chip machines, behind the door on the dock. He sees those who own the garage.
+Macchine vostre	Your machines
+Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo	Put the machines somewhere safe: buy the old warehouse, at the end of the dock
+Monta la macchina del colore: premi E sulla cassa	Fit the colour machine: press E on the crate
+Monta la stampante nel vecchio magazzino: premi E sulla cassa	Fit the printer in the old warehouse: press E on the crate
+Monta qui la macchina del colore	Fit the colour machine here
+Monta qui la stampante	Fit the printer here
+Montata. Aspetta solo le fiches grezze	Fitted. Now it just needs raw chips
+Montata. Carica una bobina	Fitted. Load a spool
+Montata. Il filo lo vende il Principale	Fitted. The Boss sells the filament
+Ne vendo di uguali, e vendo pure il filo. Una stampante e una macchina del colore, per cominciare. Poi ve le portate via: qui dentro lavoro solo io.	I sell the same kind, and the filament too. A printer and a colour machine, to start with. Then you take them away: I'm the only one who works in here.
+Nel magazzino monta le macchine con E. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	In the warehouse, fit the machines with E. Load a spool, wait, colour the raw chips, put them on the shelf and fill the case.
+Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi in un cassone sul molo.	Every print leaves a sack of scrap. With a full bin everything stops: empty it and throw the sacks in a dumpster on the dock.
+Prima buttali nel cassone qui fuori	First throw them in the dumpster just outside
+Quella roba è del Principale.	That stuff belongs to the Boss.
+Quelle che vedi sono le mie macchine, e quelli i miei uomini. Le prime non si toccano, i secondi nemmeno.	What you see there are my machines, and those are my men. Don't touch the first, or the second.
+Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì.	It looks like it's been abandoned for twenty years. The police drive past every day and have never stopped. Put everything there.
+Si guarda e basta.	Look, don't touch.
+Si monta nel vecchio magazzino del molo. Una bobina alla volta, e ogni stampata lascia un sacco di scarti	Fitted in the old warehouse on the dock. One spool at a time, and every print leaves a sack of scrap
+Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fiches	Print them at the old warehouse, on the dock. Or buy used ones from your phone, Chips app
+Vecchio magazzino	Old warehouse
+Vecchio magazzino  ·  in vendita, {0}	Old warehouse  ·  for sale, {0}
+È vostro. Premi E sulla porta per entrare	It's yours. Press E at the door to go in
