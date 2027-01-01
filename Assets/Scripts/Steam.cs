@@ -48,7 +48,7 @@ public sealed class Steam:IDisposable {
    // funziona anche se l'eseguibile parte da un'altra cartella
    Environment.SetEnvironmentVariable("SteamAppId","480");Environment.SetEnvironmentVariable("SteamGameId","480");
    var r=SteamAPI.InitEx(out string why);if(r!=ESteamAPIInitResult.k_ESteamAPIInitResult_OK){Problem="Apri Steam per invitare gli amici";Debug.Log("Steam non attivo: "+why);return;}
-   On=true;SteamNetworkingUtils.InitRelayNetworkAccess();
+   On=true;Private();SteamNetworkingUtils.InitRelayNetworkAccess();
    hooks.Add(Callback<LobbyCreated_t>.Create(e=>{if(e.m_eResult!=EResult.k_EResultOK){Failed?.Invoke("Steam non ha creato la stanza");return;}room=new CSteamID(e.m_ulSteamIDLobby);owner=true;SteamMatchmaking.SetLobbyData(room,"game",Tag);const string set="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";var dice=new System.Random();Code="";for(int i=0;i<5;i++)Code+=set[dice.Next(set.Length)];SteamMatchmaking.SetLobbyData(room,"code",Code);SteamMatchmaking.SetLobbyData(room,"world",World);SteamMatchmaking.SetLobbyData(room,"boss",SteamFriends.GetPersonaName());SteamMatchmaking.SetLobbyJoinable(room,true);SteamFriends.SetRichPresence("connect","+connect_lobby "+room.m_SteamID);}));
    hooks.Add(Callback<LobbyInvite_t>.Create(e=>{var who=SteamFriends.GetFriendPersonaName(new CSteamID(e.m_ulSteamIDUser));Invites.RemoveAll(q=>q.lobby==e.m_ulSteamIDLobby);Invites.Add((e.m_ulSteamIDLobby,who,Time.unscaledTime));}));
    hooks.Add(Callback<GameRichPresenceJoinRequested_t>.Create(e=>{var q=e.m_rgchConnect.Split(' ');if(q.Length>1&&ulong.TryParse(q[q.Length-1],out ulong id))Join(id);}));
@@ -62,6 +62,8 @@ public sealed class Steam:IDisposable {
    var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"+connect_lobby");if(at>=0&&at+1<args.Length&&ulong.TryParse(args[at+1],out ulong lobby))wanted=lobby;
   }catch(Exception e) when(e is DllNotFoundException||e is EntryPointNotFoundException||e is InvalidOperationException||e is BadImageFormatException){On=false;Problem="Steam non disponibile su questo computer";Debug.Log("Steam: "+e.Message);}
  }
+ /// <summary>Si passa sempre dai server di Steam: nessuno riceve l'indirizzo di casa degli altri.</summary>
+ static void Private(){var off=GCHandle.Alloc(0,GCHandleType.Pinned);try{SteamNetworkingUtils.SetConfigValue(ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_P2P_Transport_ICE_Enable,ESteamNetworkingConfigScope.k_ESteamNetworkingConfig_Global,IntPtr.Zero,ESteamNetworkingConfigDataType.k_ESteamNetworkingConfig_Int32,off.AddrOfPinnedObject());}finally{off.Free();}}
  bool Member(CSteamID who){if(!room.IsValid())return false;for(int i=0;i<SteamMatchmaking.GetNumLobbyMembers(room);i++)if(SteamMatchmaking.GetLobbyMemberByIndex(room,i)==who)return true;return false;}
  public void Host(){if(!On)return;Quit();SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypePublic,4);}
  public void Find(string code){if(!On)return;SteamMatchmaking.AddRequestLobbyListStringFilter("game",Tag,ELobbyComparison.k_ELobbyComparisonEqual);SteamMatchmaking.AddRequestLobbyListStringFilter("code",code.Trim().ToUpperInvariant(),ELobbyComparison.k_ELobbyComparisonEqual);SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);search.Set(SteamMatchmaking.RequestLobbyList());}

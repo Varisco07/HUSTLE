@@ -6,7 +6,7 @@ namespace Hustle {
 public partial class Town {
  string panel;float shown,moved,panelAge;int lastCash=-1;float cashAge=9;int cashDelta;
  int stage;
- string address="127.0.0.1",roomCode="";int lobbyPage;
+ string roomCode="";int lobbyPage;
  public void Show(string id){panel=id;panelAge=0;stage=0;player.busy=true;}
  void Close(){
   panel=null;player.busy=false;if(bought!=null){string b=bought;bought=null;Present(b);}
@@ -27,17 +27,17 @@ public partial class Town {
   if(lastCash<0){lastCash=sim.Cash;shown=sim.Cash;}
   if(sim.Cash!=lastCash){int d=sim.Cash-lastCash;cashDelta=cashAge<1.2f&&Mathf.Sign(d)==Mathf.Sign(cashDelta)?cashDelta+d:d;lastCash=sim.Cash;cashAge=0;}
   if(Event.current.type==EventType.Repaint){cashAge+=Time.unscaledDeltaTime;shown=Mathf.MoveTowards(shown,sim.Cash,Mathf.Max(40,Mathf.Abs(sim.Cash-shown)*4)*Time.unscaledDeltaTime);}
-  if(map){int seen=0;for(int i=0;i<townIds.Length;i++)if(sim.Done("t_"+townIds[i])>0)seen|=1<<i;if(chart.Full(Here,driving?ride.root.eulerAngles.y:player.transform.eulerAngles.y,pins,quests,seen,way,out var pick1)){way=way.HasValue&&(way.Value-pick1).sqrMagnitude<150?(Vector3?)null:pick1;pinIn=0;Sound.Play("tocco",.6f);}return;}
+  if(map){int seen=0;for(int i=0;i<townIds.Length;i++)if(sim.Done("t_"+townIds[i])>0)seen|=1<<i;if(chart.Full(Here,driving?ride.root.eulerAngles.y:player.transform.eulerAngles.y,pins,quests,seen,way,out var pick1,Route1())){way=way.HasValue&&(way.Value-pick1).sqrMagnitude<150?(Vector3?)null:pick1;pinIn=0;Sound.Play("tocco",.6f);}return;}
   if(chat1!=null){TalkHud();return;}Screens.Purse(shown,cashDelta,cashAge,sim.Heat,sim.Loot);bool table=player.seated||game!=null||fair!=null;
   if(!table&&!phone.Open)Screens.Clock(sim.Day,sim.Minute,weather.sky.ToString(),sim.Night,coop.Online?coop.Label:"");
   if(!table&&panel==null){
    if(!phone.Open)Screens.Task(sim.Current,sim.Current!=null?sim.Current.Progress(sim):0);if(job!=Job.None)Screens.Errand(JobLine(),loaded?left/total:1);BedHud();BagHud();GoalHud();LessonHud();SavingHud();float yaw=driving?ride.root.eulerAngles.y:player.eye.transform.eulerAngles.y;
-   chart.Mini(26,Ui.H-190,160,Here,yaw,pins,TownAt(Here)>=0?TownNames[TownAt(Here)]:"Campagna",driving&&ride.model!="Skateboard"?64:46);
+   chart.Mini(26,Ui.H-190,160,Here,yaw,pins,TownAt(Here)>=0?TownNames[TownAt(Here)]:"Campagna",driving&&ride.model!="Skateboard"?64:46,Route1());
    if(driving){Ui.Text(Ui.W/2-140,Ui.H-112,Mathf.RoundToInt(Mathf.Abs(rideSpeed)*3.6f).ToString(),64,Ui.Ivory,true,TextAnchor.MiddleCenter,280);Ui.Text(Ui.W/2-140,Ui.H-42,"km/h",16,Ui.Soft,true,TextAnchor.MiddleCenter,280);if(Worn>0){Ui.Bar(Ui.W/2-60,Ui.H-14,120,5,1-Worn/100f,Worn>60?Ui.Loss:Worn>30?Ui.Amber:Ui.Mint);Ui.Text(Ui.W/2+72,Ui.H-26,Worn>=100?"rottame":Worn>60?"da riparare":"ammaccata",13,Ui.Soft,true);}if(sim.Day<3)Ui.Key(Ui.W-150,Ui.H-60,"E","Scendi");}
    else if(!phone.Open){
     LifeHud();if(!ponging&&!arcade)Screens.Belt(sim,belt,beltAge,true);
     // i tasti si leggono i primi due giorni, poi si sanno
-    if(sim.Day<3){if(sim.HasPhone)Ui.Key(Ui.W-150,Ui.H-92,"T","Telefono");Ui.Key(Ui.W-150,Ui.H-54,"M","Mappa");}
+    if(sim.Day<3){if(sim.HasPhone)Ui.Key(Ui.W-150,Ui.H-130,"T","Telefono");Ui.Key(Ui.W-150,Ui.H-92,"V",Third?"Prima persona":"Terza persona");Ui.Key(Ui.W-150,Ui.H-54,"M","Mappa");}
     string prompt=street.NearTable||ponging||arcade?null:Prompt();if(prompt!=null)Screens.Prompt("E",prompt);var door=ponging||arcade?null:ClosedDoor();if(door!=null)Door(door,prompt==null);
    }
   }
@@ -74,7 +74,14 @@ public partial class Town {
 
  // ---------------------------------------------------------------- lobby
  int tab;List<World> worlds;string insider;ulong insideRoom;bool looking;float lookedAt;World wanted;
+ static bool staged;
+ /// <summary>PROVA_IN_DUE.bat: una finestra ospita, l'altra entra da sola.</summary>
+ void Staged(){
+  if(staged||worlds==null)return;var a=System.Environment.GetCommandLineArgs();bool host=System.Array.IndexOf(a,"-hustleOspita")>=0,guest=System.Array.IndexOf(a,"-hustleEntra")>=0;if(!host&&!guest){staged=true;return;}
+  if(host){staged=true;nick="Uno";Fresh("Prova in due",true);}else if(coop.nearby.Found.Count>0){staged=true;nick="Due";look=Look.Any(new System.Random(8));coop.JoinNear(coop.nearby.Found[0]);}
+ }
  void LobbyPage(){
+  if(Event.current.type==EventType.Layout)Staged();if(!Lobbying)return;
   worlds??=Worlds.All();
   if(lobbyPage==0){
    int go=Screens.Wardrobe(ref look,ref nick,ref tab,Field,out bool changed);if(go==2){look=Look.Mine(luck);changed=true;}
@@ -83,12 +90,12 @@ public partial class Town {
   bool steam=coop.steam!=null&&coop.steam.On;
   // chi vuole aprire una partita online controlla prima se un amico c'è già dentro
   if(looking&&Time.unscaledTime-lookedAt>4){looking=false;var w=wanted;wanted=null;Play(w,true);return;}
-  string r=Screens.Doorway(nick,worlds,coop.Guest,coop.Ready,ref address,ref roomCode,coop.Error,insider,looking,Field,steam);if(r==""||leaving1)return;
+  string r=Screens.Doorway(nick,worlds,coop.Guest,coop.Ready,coop.nearby.Found,ref roomCode,coop.Error,insider,looking,Field,steam);if(r==""||leaving1)return;
   int cut=r.IndexOf(':');string act=cut<0?r:r.Substring(0,cut),arg=cut<0?"":r.Substring(cut+1);World Find(string id)=>worlds.Find(z=>z.Id==id);
   switch(act){
    case "play":{var w=Find(arg);if(w==null)break;if(!w.Online||!steam){Play(w,true);break;}wanted=w;looking=true;lookedAt=Time.unscaledTime;coop.steam.Seen=(room,boss)=>{if(!looking)return;looking=false;if(room==0){var q=wanted;wanted=null;Play(q,true);}else{insider=string.IsNullOrEmpty(boss)?"Un amico":boss;insideRoom=room;}};coop.steam.Watch(w.Id);break;}
    case "inside":insider=null;coop.steam.Join(insideRoom);break;case "force":insider=null;Play(Find(arg),true);break;case "forget":insider=null;break;
-   case "new":Fresh(arg.Substring(2),arg[0]=='1');break;case "code":coop.Join(arg);break;case "addr":coop.Join(arg);break;case "steam":Application.OpenURL("steam://open/main");break;
+   case "new":Fresh(arg.Substring(2),arg[0]=='1');break;case "code":coop.Join(arg);break;case "near":{int k=int.Parse(arg);if(k<coop.nearby.Found.Count)coop.JoinNear(coop.nearby.Found[k]);break;}case "steam":Application.OpenURL("steam://open/main");break;
    case "leave":coop.Stop();break;case "look":lobbyPage=0;break;case "quit":Application.Quit();break;case "delete":{var w=Find(arg);if(w!=null)Worlds.Delete(w);worlds=null;break;}case "rename":{int c=arg.IndexOf(':');var w=Find(arg.Substring(0,c));if(w!=null)Worlds.Rename(w,arg.Substring(c+1));worlds=null;break;}
   }
  }

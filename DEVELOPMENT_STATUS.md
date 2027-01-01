@@ -16,6 +16,47 @@
 - Rifare | shots.py assemble citta.blend, poi trailer.py per ogni inquadratura (648 di larghezza, 4 campioni), infine montaggio.py.
 - Da fare | Sostituire le scene con riprese dal gioco quando la 0.7 gira in Unity. Nessuna pubblicazione eseguita.
 
+# HUSTLE 0.39 | Insieme, con una voce
+- Multiplayer | Il Barone e' di tutti: la limousine e lui si vedono in ogni partita, la sua posizione va sulla mappa, chi e' vicino vede la stessa scena e chiunque puo' rispondere. Si avvicina a uno qualsiasi della banda, non solo a chi ospita.
+- Multiplayer | Apertura, debito saldato e finale li vedono tutti. Il finale si vota: maggioranza, a pari voti la scelta fatta per prima. Il comando degli ospiti prima era rifiutato dal filtro.
+- Multiplayer | Chi entra a storia cominciata riceve un riassunto di Zia Rosa.
+- Regola | Cio' che cambia la citta' si vive e si decide insieme; cio' che insegna (Rosa, Gino, capitoli) ognuno lo vede quando ci arriva.
+- Privacy | L'IP non compare piu' da nessuna parte. Le partite in casa si trovano da sole per nome (Vicini.cs). Su Steam si passa sempre dai suoi server, mai in diretta.
+- Voci | 498 battute parlate in italiano, una voce per personaggio, al posto dei versi. Riconoscitore automatico: 93% capito. Le frasi con numeri variabili restano solo scritte.
+- Musica | Un tema originale arrangiato per menu, giorno, notte, casino', fuga, grotta, festa e musicista di strada, con strumenti campionati. Rumore di citta' dimezzato; la musica si abbassa quando qualcuno parla.
+- Equilibrio | Fermi non si guadagna: dopo quattro ore di gioco senza fare niente i clienti calano fino a un quinto, e da soli il gioco va in pausa dopo due minuti e mezzo senza toccare nulla.
+- Equilibrio | Premi delle missioni: +35% da soli, un po' meno a testa in compagnia. Simulazione: 7-11 ore da soli fino al Palace, circa 6-7 in tre.
+- Personale | Chi cerca lavoro cambia ogni sei ore; piu' locali, gente migliore. Il telefono dice quanto manca; se il conto comune e' vuoto paga la tasca.
+- Corretto | La limousine fa parte del traffico: 0 compenetrazioni in 6113 fotogrammi. La testa del cliente torna dritta dopo il tasto 1.
+- Nuovo | PROVA_IN_DUE.bat: due finestre gia' collegate sullo stesso PC.
+- **Da provare in Unity:** tutto l'audio a orecchio, PROVA_IN_DUE.bat, Barone in compagnia, due account Steam veri.
+
+# HUSTLE 0.38.1 | Cosa ha visto il collaudo
+- Collaudo | Primo giro completo in Unity (0.37.1, RTX 2060, 1600x900): media 149 fps, minimo 97 (retro della pizzeria), materiali a posto, un errore, 95 foto guardate una per una.
+- Corretto | Errore "invalid matrix": le macchie di panna partivano da grandezza zero.
+- Corretto | Mappa grande: dentro un gruppo Unity sposta cio' che ruota. Bussola, freccia del giocatore e linea del navigatore ora si disegnano senza rotazione o fuori dal gruppo.
+- Corretto | Nel vicolo restavano alberi, staccionata e sei lampioni del prototipo. Alberi e staccionata tolti; i due lampioni davanti a Osteria e Robivecchi spostati fra le porte; tutti spenti di giorno.
+- Corretto | Luci delle stanze a mezzo metro dal soffitto: lo bruciavano. Scese di 80 cm.
+- Corretto | Insegne di Lavanderia e Pizzeria illeggibili (chiaro su chiaro): fondo nero come le altre.
+- Corretto | Finestra del Fortuna Palace: la terza fila di arredi finiva sotto i riquadri.
+- Cambiato | Di giorno facciate in ombra piu' chiare, finestre e lampioni quasi spenti; ombra delle scritte piu' forte.
+- Collaudo | Il giro fotografa anche grotta, vicolo, ponte, galleria, collina, rotonda, baia, giardini, skatepark e navigatore.
+- **Da provare in Unity:** luci interne, giorno e mappa, con un nuovo COLLAUDO.bat.
+
+# HUSTLE 0.38 | Navigatore e primi guai veri
+- Corretto | Dopo la prima notte i premi e il racconto di Zia Rosa partivano insieme: testo vuoto, comandi fermi, missione, sospetto e tasti nascosti. Ora prima i premi, poi il racconto.
+- Corretto | "Un'altra mano" tre volte su dieci faceva alzare dal tavolo. Ora il cliente puo' andarsene solo dalla terza mano, e il tasto lo dice prima: "ha finito: salutalo".
+- Aggiunto | Navigatore (Navigatore.cs): segnato un punto, una linea azzurra segue la strada vera su carta e minimappa, con i metri che mancano. Chi guida resta in strada, chi cammina usa marciapiedi e scale. 22 percorsi a piedi provati fuori da Unity senza blocchi.
+- Cambiato | Sulla mappa il punto esclamativo e' solo della missione principale; chi ti aspetta ha la sua iniziale (R Rosa, G Gino).
+- Cambiato | Il sospetto si vede sempre, anche a zero. V e' scritto fra i tasti in basso a destra.
+- Corretto | Cabina del telefono: vetro arretrato e listelli pieni fino alla base.
+- **Da provare in Unity:** linea sulla minimappa, mattina dopo la prima notte, cabina da vicino. Rapporto del collaudo non ancora ricevuto.
+
+# HUSTLE 0.37.1 | L'exe si crea di nuovo
+- Corretto | Dalla 0.31 il progetto non compilava in Unity: fumo, foglie e fuochi usano le particelle, ma il modulo com.unity.modules.particlesystem non era nel manifest. Aggiunto a manifest e lock.
+- Controllo | La verifica fuori da Unity usava tutti i moduli, anche quelli spenti. Ora usa solo quelli del progetto: con il manifest vecchio ridà gli stessi cinque errori visti sul PC, con quello nuovo nessuno.
+- **Da provare in Unity:** tutto cio' che va dalla 0.31 alla 0.37 non e' mai stato aperto in Unity.
+
 # HUSTLE 0.37 | Collina, galleria, skate e giardinetti
 - Collina | Il suolo era letto dall'alto compresi alberi e tetti (873 punti sbagliati su 8.990): ora conta solo il prato. Sentiero rifatto: scendeva a oltre 50 gradi e finiva in una casa, adesso e' una scaletta di tronchi che passa fra le case. Strada bianca veloce come l'asfalto, niente alberi sopra, tavolo, brace e cannocchiale in cima.
 - Alberi | I pini avevano un ingombro di 3,7 e 5,3 metri: ora mezzo metro, quanto il tronco, che si vede. Chioma piu' alta, ci si passa sotto.

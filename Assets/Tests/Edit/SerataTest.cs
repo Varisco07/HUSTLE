@@ -20,4 +20,8 @@ public class SerataTest {
   var s=Ready();Assert.True(s.Execute("rush go laundry prova"));for(int k=0;k<4;k++){s.Tick(40);Assert.AreEqual(k,s.Party.Drill);Assert.AreEqual(1,s.Party.Asks.Count);Assert.AreEqual(k,s.Party.Asks[0].Kind);Assert.AreEqual(Rush.Length,s.Party.Left,.01f,"il tempo è fermo");var t=new Sim(1);Assert.True(t.Load(s.Save()));Assert.AreEqual(s.Save(),t.Save());Assert.True(s.Execute("rush do "+s.Party.Asks[0].Id));}
   Assert.AreEqual(-1,s.Party.Drill);Assert.AreEqual(0,s.Party.Made);while(s.Party!=null)s.Tick(1);Assert.AreEqual(1,s.Done("rush"));}
  [Test] public void AnAbandonedRehearsalDoesNotCount(){var s=Ready();s.Execute("rush go laundry prova");s.Tick(310);Assert.Null(s.Party);Assert.AreEqual(0,s.Done("rush"));Assert.True(s.Execute("rush go laundry"));}
+ [Test] public void TheGangVotesTheEnding(){
+  var s=new Sim(3){Who="a"};s.Share(true);s.Enter("a","Nico");s.Enter("b","Lia");s.Enter("c","Pino");s.Roll(new[]{"a","b","c"});typeof(Sim).GetProperty("Story").SetValue(s,Tale.Missions.Length);
+  bool As(string who,int n){s.Who=who;return s.Execute("end "+n);}Assert.True(As("b",1));Assert.AreEqual(0,s.Done("end"));Assert.True(As("b",2),"si può cambiare idea");Assert.True(As("a",1));Assert.AreEqual(0,s.Done("end"));Assert.True(As("c",2));Assert.AreEqual(2,s.Done("end"));Assert.False(As("a",1));
+ }
 }

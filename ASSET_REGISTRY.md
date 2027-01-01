@@ -115,3 +115,8 @@ Modelli originali in icons.py: Food_pomodoro, Food_torta, Food_banana, Food_bucc
 
 ## 0.37 | Giardinetti, galleria, collina
 Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, TavoloPicnic, Sdraio, Amaca, Dondolo, Braciere, Gazebo, Siepe, Staccionata, Nano, LuciGiardino, Vialetto. Imbocchi della galleria in props.py bocca, scaletta di tronchi in terrain.py country. PineA e PineB rifatti col tronco in vista. Non piu' piazzati: Orto*, Baracca, Legnaia, Arnie, Pollaio. Nessuna risorsa di terzi.
+
+## 0.39 | Voci e musica
+- Voci parlate (City/Voci/<lingua>): generate con Tools/Voci/voci.py usando Kokoro-82M, pesi Apache 2.0 (hexgrad/Kokoro-82M). Le frasi si raccolgono dal codice con frasi.py. Steam chiede di dichiarare i contenuti generati con l'IA: voci e immagini vanno dichiarate nella scheda del negozio.
+- Musica (musica_*, giro_festa, giro_fisarmonica): tema originale scritto in Tools/Audio/orchestra.py, suonato con FluidR3 GM di Frank Wen, licenza MIT. Il nome va nei riconoscimenti.
+- Scartata la voce Piper "Paola": deriva da registrazioni senza uso commerciale chiaro.

@@ -66,6 +66,13 @@ public sealed partial class Sim {
  static readonly HashSet<string> gags=new HashSet<string>{"hit","got","slip","shout"};
  void Tally(string k,int n=1){var d=Me.Today;d.TryGetValue(k,out int v);d[k]=Math.Min(999999,v+n);}
  /// <summary>Premi dell'ultima giornata: chi, titolo, motivo.</summary>
+ readonly List<(string who,int n)> ballot=new List<(string,int)>();
+ /// <summary>Il finale lo sceglie la banda. Vero quando hanno votato tutti quelli che ci sono.</summary>
+ bool Poll(ref int n){
+  if(Here.Count<2)return true;ballot.RemoveAll(q=>q.who==Who||!Here.Contains(q.who));ballot.Add((Who,n));int left=Here.Count(h=>ballot.All(q=>q.who!=h));
+  Say(Me.Name+" ha scelto che banco essere"+(left>0?": manca"+(left==1?" un voto":"no "+left+" voti"):""));if(left>0)return false;
+  n=ballot.GroupBy(q=>q.n).OrderByDescending(g=>g.Count()).ThenBy(g=>ballot.FindIndex(q=>q.n==g.Key)).First().Key;ballot.Clear();return true;
+ }
  public readonly List<(string who,string title,string why)> Honors=new List<(string,string,string)>();
  static readonly (string key,int least,string title,string why)[] prizes={
   ("cups",60,"Mano di velluto","${0} coi tre bicchieri"),("serve",6,"Anima della sala","{0} clienti serviti"),("hit",2,"Braccio d'oro","{0} bersagli centrati"),("got",1,"Parafulmine","{0} in piena faccia"),("slip",1,"Pattinaggio artistico","{0} scivoloni sulle bucce"),
@@ -81,11 +88,11 @@ public sealed partial class Sim {
  // ---------------------------------------------------------------- il prossimo traguardo
  /// <summary>La cosa più vicina che si può comprare: nome, soldi pronti, prezzo.</summary>
  public (string name,int have,int need)? Ahead{get{var v=Venues.All.Where(q=>!Has(q.Id)).OrderBy(q=>q.Price).FirstOrDefault();return v==null?((string,int,int)?)null:(v.Name,Shared?Bank+Cash:Cash,v.Price);}}
- string SaveFun()=>";rush="+(Party?.Pack()??"")+";rlast="+LastRush+";rday="+RushDay+";hon="+string.Join("|",Honors.Select(h=>h.who+"~"+h.title+"~"+h.why));
+ string SaveFun()=>";still="+(int)Still+";rush="+(Party?.Pack()??"")+";rlast="+LastRush+";rday="+RushDay+";hon="+string.Join("|",Honors.Select(h=>h.who+"~"+h.title+"~"+h.why));
  /// <summary>Prima si legge tutto, poi si applica: un testo rovinato non lascia lo stato a metà.</summary>
- Action LoadFun(Dictionary<string,string> d){
+ Action LoadFun(Dictionary<string,string> d){float quiet=d.TryGetValue("still",out var q0)&&int.TryParse(q0,out int q1)?Math.Max(0,Math.Min(9999,q1)):0;
   string S(string k)=>d.TryGetValue(k,out var s)?s:"";var r=Rush.Unpack(S("rush"));string last=S("rlast");if(last!=""){var a=last.Split(',');if(a.Length!=6||Venues.Find(a[0])==null)throw new FormatException();foreach(var x in a.Skip(1))int.Parse(x);}int day=S("rday")==""?0:int.Parse(S("rday"));
-  var h=S("hon")==""?new List<(string,string,string)>():S("hon").Split('|').Select(q=>q.Split('~')).Select(q=>(q[0],q[1],q[2])).ToList();return()=>{Party=r;LastRush=last;RushDay=day;Honors.Clear();Honors.AddRange(h);};
+  var h=S("hon")==""?new List<(string,string,string)>():S("hon").Split('|').Select(q=>q.Split('~')).Select(q=>(q[0],q[1],q[2])).ToList();return()=>{Still=quiet;stillTold=quiet>=240;Party=r;LastRush=last;RushDay=day;Honors.Clear();Honors.AddRange(h);};
  }
 }
 }

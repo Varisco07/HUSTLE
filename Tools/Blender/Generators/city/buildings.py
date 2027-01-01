@@ -705,7 +705,7 @@ def venues():
     """Attivita' di copertura: facciata pulita davanti, retro sempre piu' grande."""
     out = []
     s = shell('Laundry', 12, 13, 1, dict(wall='Wall3', frame='Frame', roof='flat', shutters='Teal'), 5, floor='TilesTeal', inner='In7', parts=[(8, 4.3, 1.05)], panel='Teal', rear=('R', 11.0))
-    signboard(s, 'LAVANDERIA', 3.2, 6.4, 'NeonCyan', 'White', size=.6)
+    signboard(s, 'LAVANDERIA', 3.2, 6.4, 'NeonCyan', size=.6)
     s.cyl((4.6, 4.3, -.55), (4.6, 4.3, -.7), .75, 'White', n=28)
     s.cyl((4.6, 4.3, -.7), (4.6, 4.3, -.74), .52, 'NeonCyan', n=28)
     back(s, 12, 8.2, 13, 0, neon='NeonCyan', rear=('R', 11.0))
@@ -721,7 +721,7 @@ def venues():
     lamps(s, [(-3.5, 4), (3.5, 4), (-3.5, 11), (3, 11), (0, 14)], 4.2)
     out.append(s)
     s = shell('Pizzeria', 15, 18, 1, dict(wall='Wall0', frame='FrameGreen', roof='hip', shutters='FrameGreen', balcony=True, arch=.3, base='Stone'), 22, floor='Tiles', inner='In1', parts=[(8, 5.6, 1.05)], panel='FrameGreen', rear=('B', 0))
-    signboard(s, 'PIZZERIA DA ALFIO', 3.2, 8.8, 'NeonRed', 'Cream', size=.62)
+    signboard(s, 'PIZZERIA DA ALFIO', 3.2, 8.8, 'NeonRed', size=.62)
     for q in (-1, 1):
         awning(s, q * 4.1, 2.8, 5.4, 'FabricRed', 'FabricCream', 1.2)
     back(s, 15, 8.2, 18, 2, neon='NeonRed', rear=('B', 0))

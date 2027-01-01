@@ -18,8 +18,8 @@ public partial class Street {
   var size=sizes[resolution];if(size.x==0){size=new Vector2Int(Display.main.systemWidth,Display.main.systemHeight);if(!full)size=new Vector2Int(size.x*4/5,size.y*4/5);}Screen.SetResolution(size.x,size.y,full?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
   PlayerPrefs.SetInt("size8",resolution);PlayerPrefs.SetInt("full8",full?1:0);PlayerPrefs.Save();
  }
- void Pause(bool value){
-  player.paused=value;menuPage=0;bool alone=!town||!town.coop||!town.coop.Online;Time.timeScale=value&&alone?0:1;AudioListener.pause=value&&alone;
+ public void Pause(bool value){
+  Screens.Away=false;player.paused=value;menuPage=0;bool alone=!town||!town.coop||!town.coop.Online;Time.timeScale=value&&alone?0:1;AudioListener.pause=value&&alone;
   Cursor.lockState=value||player.seated?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=value||player.seated;
   if(!value)PlayerPrefs.Save();
  }

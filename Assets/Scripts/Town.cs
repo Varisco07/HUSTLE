@@ -30,7 +30,9 @@ public partial class Town:MonoBehaviour {
   street=s;player=s.player;s.town=this;sim.Who=Pid;
   look=Look.Unpack(PlayerPrefs.GetString("look",Look.Fresh.Pack()));nick=PlayerPrefs.GetString("nick","Socio");
   Clean();
-  sound=gameObject.AddComponent<Sound>();sound.Begin();Ui.tick=()=>Sound.Play("tasto",.3f);city=gameObject.AddComponent<City>();city.Build();life=gameObject.AddComponent<Life>();life.Begin(city,player.transform);player.landed=v=>life.Puff(player.transform.position,v>7?9:6,v>7?.2f:.14f);
+  sound=gameObject.AddComponent<Sound>();sound.Begin();Ui.tick=()=>Sound.Play("tasto",.3f);city=gameObject.AddComponent<City>();city.Build();
+  foreach(var t in FindObjectsByType<Transform>()){if(t.parent)continue;if(t.name=="Lamp")city.Adopt(t);else if(t.name=="Ambra"){var l=t.GetComponent<Light>();if(l)city.Adopt(l);}}
+  life=gameObject.AddComponent<Life>();life.Begin(city,player.transform);player.landed=v=>life.Puff(player.transform.position,v>7?9:6,v>7?.2f:.14f);
   traffic=gameObject.AddComponent<Traffic>();traffic.Begin(city,player.transform);traffic.obstacles.Add(player.transform);traffic.struck=Struck;
   crowd=gameObject.AddComponent<Crowd>();crowd.Begin(city,traffic,player.transform,34);crowd.Attach(sim);
   var sun=RenderSettings.sun;if(!sun)foreach(var l in FindObjectsByType<Light>())if(l.type==LightType.Directional)sun=l;
@@ -51,7 +53,8 @@ public partial class Town:MonoBehaviour {
    var t=r.transform;var p=t.position;
    if(t.name.StartsWith("Front")||Mathf.Abs(p.x)>4.55f&&r.bounds.size.y>.05f&&Mathf.Abs(p.z)<13&&r.bounds.size.x<9||p.z>10.9f&&r.bounds.min.z>10.9f&&t.root.name!="Città viva")r.gameObject.SetActive(false);
   }
-  var old=GameObject.Find("Rione 03");if(old){var b=old.GetComponent<BoxCollider>();if(b)b.enabled=false;}
+  // alberi spigolosi e staccionata del primo prototipo: la città nuova ha i suoi
+  var old=GameObject.Find("Rione 03");if(old)old.SetActive(false);
  }
  void Start(){if(Lobbying)PlaceModel();}
 
@@ -113,8 +116,8 @@ public partial class Town:MonoBehaviour {
   if(player.transform.position.y<-1.1f){Drowned();return;}
   player.pointing=map||phone.Open||lockShop!=null;Reel();
   if(player.paused)return;
-  var input=player.Read();if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
-  Honours(input,dt);if(honorAge<20)return;Faint(dt);if(NapTick(input,dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
+  var input=player.Read();Absent(input);if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
+  Honours(input,dt);if(honorAge<20&&chat1==null)return;Faint(dt);if(NapTick(input,dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));
   if(game!=null){GameTick(input,dt);return;}if(ponging){PongTick(input,dt);return;}if(arcade){ArcadeTick(input,dt);return;}if(fair!=null){FairTick(input,dt);return;}
   Plates(input);if(plate1)return;if(Intro(input))return;if(TalkTick(input,dt))return;if(DanceTick(input,dt))return;if(HeistTick(input,dt))return;
   if(reel.Count>0&&reel.Peek().kind==3){if(reelAge>.5f&&(input.use||input.escape||input.jump)){reel.Dequeue();reelAge=0;Sound.Play("carta",.6f);}return;}
@@ -141,7 +144,7 @@ public partial class Town:MonoBehaviour {
    if(sim.Trouble!=troubleSeen){troubleSeen=sim.Trouble;if(troubleSeen!=""){phone.Unread++;if(sim.Pending!=null)Call(sim.Pending.Who,sim.Pending.Title+". "+sim.Pending.Text);}}
    if(!coop.Guest&&sim.Current!=null&&sim.Current.Met(sim))Send("claim");if(!coop.Guest)foreach(var (i,q) in sim.Extra())if(q.Met(sim)&&Send("side "+i)){Sound.Play("missione",.6f);break;}}
   if(sim.Story==storySeen)return;
-  if(sim.Story>storySeen&&storySeen<Tale.Missions.Length){var m=Tale.Missions[storySeen];News("Missione compiuta",m.Title,m.Reward>0?"+"+Ui.Money(m.Reward):null,Ui.Mint,"trophy");Sound.Play("missione",.8f);Save();}
+  if(sim.Story>storySeen&&storySeen<Tale.Missions.Length){var m=Tale.Missions[storySeen];News("Missione compiuta",m.Title,m.Reward>0?"+"+Ui.Money(sim.Prize(m.Reward)):null,Ui.Mint,"trophy");Sound.Play("missione",.8f);Save();}
   storySeen=sim.Story;letter=sim.Current;if(letter!=null){phone.Unread++;Call(letter.Who,letter.Text);}
  }
  Venue hallNow;public Venue HallNow=>hallNow;Vector3? way;System.Action hot;string hotText;
@@ -151,13 +154,16 @@ public partial class Town:MonoBehaviour {
   finaleAge+=dt;
   var p=Here;bool cave=p.z<-40&&Mathf.Abs(p.x)<6,royal=p.z>80&&p.z<101&&Mathf.Abs(p.x)<17;hallNow=Inside(p);bool hall=hallNow!=null&&sim.Has(hallNow.Id),roof=cave||royal||hallNow!=null||p.x>-36&&p.x<36&&Mathf.Abs(p.x)>5&&p.z>4&&p.z<13.7f;
   Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":plate1?"tema":cave?"grotta":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
-  Sound.Loop("citta",cave?.04f:roof?.12f:.34f);Sound.Loop("grilli",sim.Night&&!roof?.3f:0);Sound.Loop("goccia",cave?.55f:0);Sound.Loop("sala",royal?.6f:hall&&sim.Guests(hallNow)>0?.5f:0);Sound.Loop("folla",Mathf.Clamp01(crowd.Watching/9f)*.55f);
+  Sound.Loop("citta",cave?.02f:roof?.06f:.16f);Sound.Loop("grilli",sim.Night&&!roof?.3f:0);Sound.Loop("goccia",cave?.55f:0);Sound.Loop("sala",royal?.6f:hall&&sim.Guests(hallNow)>0?.5f:0);Sound.Loop("folla",Mathf.Clamp01(crowd.Watching/9f)*.55f);
   aria.Blow(sim,roof||Sheltered(p),dt);Around(dt,p,roof);
   Sound.Loop("motore",driving&&ride.model!="Skateboard"?ride.model=="Scooter"?.24f:.35f:0);if(driving)Sound.Pitch("motore",(ride.model=="Scooter"?1.25f:.75f)+Mathf.Abs(rideSpeed)*.075f);
   Vector3? at=null;bool ring=false;if(job!=Job.None){at=loaded?drop:pick;ring=true;}else foreach(var q in pins)if(q.big&&(q.at-p).sqrMagnitude>36)at=q.at;if(at==null&&cave&&bedHint.HasValue)at=bedHint;if(lessonAt.HasValue&&job==Job.None&&sim.Raid==null)life.Point(lessonAt.Value);else life.Mark(at,ring);
  }
  Vector3? FlowerAt(){Vector3? best=null;foreach(var i in city.plan.items)if(i.m=="StallFlower"){var q=new Vector3(i.x,0,i.z);if(best==null||(q-Here).sqrMagnitude<(best.Value-Here).sqrMagnitude)best=q;}return best;}
  public IReadOnlyList<Chart.Pin> Markers=>pins;
+ Navigatore nav;
+ /// <summary>La strada fino al punto che si è segnato. Solo per quello: le missioni hanno già la loro freccia.</summary>
+ Navigatore Route1(){if(!way.HasValue){nav?.Clear();return null;}nav??=new Navigatore(city.plan);if(Event.current.type==EventType.Repaint)nav.Follow(Here,way.Value,driving&&ride!=null&&ride.model!="Skateboard",Time.unscaledTime);return nav;}
  void Pins(float dt){
   if((pinIn-=dt)>0)return;pinIn=.5f;pins.Clear();
   foreach(var p in city.plan.places){
@@ -171,15 +177,16 @@ public partial class Town:MonoBehaviour {
   Sides1();
   foreach(var v0 in sim.Mine)if(sim.Hired(v0,"Manager")==0&&FullIn(v0)>0){var gate=city.plan.rears==null?null:System.Array.Find(city.plan.rears,r=>r.place==v0.Id);var home=Spot(v0.Id);pins.Add(new Chart.Pin{at=gate!=null?new Vector3(gate.x,0,gate.z):new Vector3(home.x,0,home.z),icon="m_dollaro",rank=2,color=new Color32(38,166,98,255),label="Macchine piene  ·  "+Ui.Money(sim.Till(v0))});}
   if(ride!=null&&!driving)pins.Add(new Chart.Pin{at=ride.root.position,icon=ride.model=="Scooter"?"m_scooter":ride.model=="Van"?"m_furgone":"m_auto",rank=2,color=new Color32(110,180,240,255),label="Il tuo mezzo"});
-  if(job!=Job.None)pins.Add(new Chart.Pin{at=loaded?drop:pick,color=new Color32(96,214,232,255),label=loaded?"Destinazione del cliente":"Il cliente ti aspetta",big=true});
+  if(job!=Job.None)pins.Add(new Chart.Pin{at=loaded?drop:pick,icon="",color=new Color32(96,214,232,255),label=loaded?"Destinazione del cliente":"Il cliente ti aspetta",big=true});
+  if(baronStage>=0&&sim.Done("baron"+baronStage)==0)pins.Add(new Chart.Pin{at=baronAt,letter="B",rank=2,color=new Color32(124,62,84,255),label="Il Barone vi aspetta"});
   if(sim.DebtDue)pins.Add(new Chart.Pin{at=TanoAt,icon="m_pugno",rank=2,color=Ui.Loss,label="Tano: la rata del Barone"});
-foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People.Who(o.Who);if(o.Kind=="tavolo"){var v1=sim.TableAt;if(v1==null)continue;var q1=Spot(v1.Id);pins.Add(new Chart.Pin{at=new Vector3(q1.x,0,q1.z),icon="m_dadi",rank=2,color=new Color32(236,120,150,255),label="Tavolo per "+b.Name+"  ·  "+Sim.Hourly(o.From)});continue;}pins.Add(new Chart.Pin{at=SpotOf(o.Who),icon=o.State==4?"m_dollaro":"m_bicchieri",rank=2,color=o.State==4?Ui.Amber:sim.Now>=o.From?new Color32(236,120,150,255):new Color32(150,110,130,255),label=b.Name+"  ·  "+(o.State==4?"ti deve "+Ui.Money(o.Pay):sim.Now<o.From?"dalle "+Sim.Hourly(o.From):"fino alle "+Sim.Hourly(o.To))});}
+foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People.Who(o.Who);if(o.Kind=="tavolo"){var v1=sim.TableAt;if(v1==null)continue;var q1=Spot(v1.Id);pins.Add(new Chart.Pin{at=new Vector3(q1.x,0,q1.z),letter=b.Name.Substring(0,1).ToUpperInvariant(),icon="m_dadi",rank=2,color=new Color32(236,120,150,255),label="Tavolo per "+b.Name+"  ·  "+Sim.Hourly(o.From)});continue;}pins.Add(new Chart.Pin{at=SpotOf(o.Who),letter=b.Name.Substring(0,1).ToUpperInvariant(),icon=o.State==4?"m_dollaro":"m_bicchieri",rank=2,color=o.State==4?Ui.Amber:sim.Now>=o.From?new Color32(236,120,150,255):new Color32(150,110,130,255),label=b.Name+"  ·  "+(o.State==4?"ti deve "+Ui.Money(o.Pay):sim.Now<o.From?"dalle "+Sim.Hourly(o.From):"fino alle "+Sim.Hourly(o.To))});}
   if(sim.Plot!=""){var at0=sim.Plot=="champagne"?Where("@duello"):sim.Plot=="soffiata"?FlowerAt():ThugAt();if(at0.HasValue)pins.Add(new Chart.Pin{at=at0.Value,icon="m_pugno",rank=2,color=new Color32(150,70,110,255),label="Il Barone: "+Sim.Schemes[sim.Plot].name.ToLowerInvariant()});}
   coop.Pins(pins);if(job!=Job.None)return;if(sim.Raid!=null||sim.Brawl!=""){var q=Spot(sim.Raid!=null?sim.Raid.Venue:sim.Brawl);pins.Add(new Chart.Pin{at=new Vector3(q.x,0,q.z),icon=sim.Raid!=null?"m_distintivo":"m_pugno",color=Ui.Loss,label=sim.Raid!=null?"Polizia!":"Cliente molesto",big=true});return;}
-  if(way.HasValue){if((way.Value-Here).sqrMagnitude<90)way=null;else{pins.Add(new Chart.Pin{at=way.Value,color=new Color32(96,214,232,255),label="Destinazione",big=true});return;}}
+  if(way.HasValue){if((way.Value-Here).sqrMagnitude<90)way=null;else{pins.Add(new Chart.Pin{at=way.Value,icon="",color=new Color32(96,214,232,255),label="Destinazione",big=true});return;}}
   string goal=target??sim.Current?.Place;if(string.IsNullOrEmpty(goal))return;
   if(goal[0]=='@'){var a=Where(goal);if(a!=null)pins.Add(new Chart.Pin{at=a.Value,color=Ui.Gold,label="Missione",big=true});return;}
-  foreach(var p in city.plan.places)if(p.id==goal){var at=new Vector3(p.x,0,p.z);if(target!=null&&(at-player.transform.position).magnitude<7)target=null;pins.Add(new Chart.Pin{at=at,color=Ui.Gold,label=target!=null?"Destinazione":"Missione",big=true});}
+  foreach(var p in city.plan.places)if(p.id==goal){var at=new Vector3(p.x,0,p.z);if(target!=null&&(at-player.transform.position).magnitude<7)target=null;pins.Add(new Chart.Pin{at=at,icon=target!=null?"":null,color=Ui.Gold,label=target!=null?"Destinazione":"Missione",big=true});}
  }
  void Belt(int i){
   var own=sim.Belt;if(i<0||i>=own.Count)return;string id=own[i];belt=i;beltAge=0;if(Sim.Toss.ContainsKey(id)){Arm(id);return;}Stow();if(Sim.Food.Contains(id)){Eat(id);return;}

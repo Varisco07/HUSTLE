@@ -32,6 +32,7 @@ public partial class Town {
    case "t":if(a.Length>7&&(Sim.Toss.ContainsKey(a[1])||a[1]=="buccia")){Hurl(a[1],new Vector3(N(2),N(3),N(4)),Vector3.ClampMagnitude(new Vector3(N(5),N(6),N(7)),30),from);Sound.At("soffio",new Vector3(N(2),N(3),N(4)),Here,.5f,18);}break;
    case "b":if(a.Length>4)Lay1((int)N(4),new Vector3(N(1),N(2),N(3)));break;
    case "r":if(a.Length>1)Lift1((int)N(1));break;
+   case "n":HeardBaron(a);break;
    case "s":Shout1(new Vector3(N(1),N(2),N(3)),coop.NameOf(from));break;
   }
  }
@@ -86,7 +87,7 @@ public partial class Town {
  void Startle(Vector3 p){if(!coop.Online||decoyIn>0)return;int id=coop.Busy(p,4,out string friend);if(id<0)return;decoyIn=10;coop.Decoy(id,dice.Next(decoys.Length));Tell("Il cliente di "+friend+" si è voltato: bel lancio");}
  /// <summary>Macchie sugli occhi: colano e si tolgono in qualche secondo.</summary>
  void SplatHud(){
-  float life=splatCream?4.6f:2.8f;if(splatAge>life)return;float a=Mathf.Clamp01((life-splatAge)*.9f),pop=1-Mathf.Pow(1-Mathf.Clamp01(splatAge*7),3);var r=new System.Random(splatSeed);string what=splatCream?"macchia_panna":"macchia_rossa";var drip=splatCream?new Color(.93f,.89f,.8f,a):new Color(.72f,.13f,.08f,a);
+  float life=splatCream?4.6f:2.8f;if(splatAge>life)return;float a=Mathf.Clamp01((life-splatAge)*.9f),pop=Mathf.Max(.02f,1-Mathf.Pow(1-Mathf.Clamp01(splatAge*7),3));var r=new System.Random(splatSeed);string what=splatCream?"macchia_panna":"macchia_rossa";var drip=splatCream?new Color(.93f,.89f,.8f,a):new Color(.72f,.13f,.08f,a);
   for(int i=0;i<(splatCream?9:6);i++){
    float u=(float)r.NextDouble(),v=(float)r.NextDouble(),s=(i==0?620:splatCream?400:290)*(.6f+.6f*(float)r.NextDouble()),x=Ui.W*(.5f+(u-.5f)*(i==0?.12f:1)),y=Ui.H*(.46f+(v-.5f)*(i==0?.15f:1)),slow=Mathf.Max(0,splatAge-.35f),run=slow*(18+50*(float)r.NextDouble()),turn=(float)r.NextDouble()*360,w=s*.035f;
    for(int k=-1;k<2;k++)Ui.Panel(x+k*s*.17f-w/2,y,w,s*.22f+run*(1.4f-.5f*Mathf.Abs(k)),drip,w/2);

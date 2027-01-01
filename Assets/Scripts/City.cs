@@ -111,7 +111,8 @@ public class City:MonoBehaviour {
    t.gameObject.AddComponent<BoxCollider>().size=new Vector3(s.sx,s.sy,s.sz);
   }
   foreach(var g in plan.lights){
-   var l=new GameObject("Luce").AddComponent<Light>();l.transform.SetParent(transform,false);l.transform.localPosition=new Vector3(g.x,g.y,g.z);
+   var l=new GameObject("Luce").AddComponent<Light>();l.transform.SetParent(transform,false);// le luci delle stanze stavano a mezzo metro dal soffitto e lo bruciavano: scendono sotto le lampade
+   l.transform.localPosition=new Vector3(g.x,g.y-(g.night==0&&g.range<=12?.8f:0),g.z);
    l.type=LightType.Point;l.range=g.range;l.intensity=g.power;l.shadows=LightShadows.None;
    ColorUtility.TryParseHtmlString("#"+g.color,out var c);l.color=c;l.enabled=false;(g.night==1?lamps:rooms).Add(l);
   }
@@ -210,8 +211,16 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
  void Stream(float dt){
   flow=Mathf.Repeat(flow+dt*.55f,1);var fall=Mat("Fall");if(fall.shader.name!="Hustle/Cascata")fall.SetTextureOffset("_BaseMap",new Vector2(0,flow));if(splash)splash.localScale=new Vector3(1+.05f*Mathf.Sin(Time.time*2.1f),1+.3f*Mathf.Sin(Time.time*3.3f),1+.06f*Mathf.Sin(Time.time*2.7f+1));
  }
+ readonly List<(Renderer r,Color c)> lanterns=new List<(Renderer,Color)>();int burning=-1;
+ /// <summary>I lampioni arancioni del vicolo: si accendono la sera come gli altri, e stanno fra una porta e l'altra.</summary>
+ public void Adopt(Transform post){
+  var p=post.position;if(Mathf.Abs(p.z)<1){p.z+=3.9f;post.position=p;}
+  foreach(var r in post.GetComponentsInChildren<Renderer>()){var m=r.sharedMaterial;if(m&&m.HasProperty("_EmissionColor")&&m.GetColor("_EmissionColor").maxColorComponent>.05f)lanterns.Add((r,m.GetColor("_EmissionColor")));}
+ }
+ public void Adopt(Light old){var p=old.transform.position;if(Mathf.Abs(p.z)<1){p.z+=3.9f;old.transform.position=p;}lamps.Add(old);}
  public void Lights(Vector3 eye,float dt,Sim sim){
   tick-=dt;if(tick>0)return;tick=.35f;
+  if(lanterns.Count>0&&burning!=(night?1:0)){burning=night?1:0;var tint=new MaterialPropertyBlock();foreach(var (r,c) in lanterns)if(r){tint.SetColor("_EmissionColor",c*(night?1:.06f));r.SetPropertyBlock(tint);}}
   foreach(var l in lamps)l.enabled=night&&(l.transform.position-eye).sqrMagnitude<75*75;
   foreach(var l in rooms)l.enabled=(l.transform.position-eye).sqrMagnitude<42*42;
   // le due luci più vicine proiettano ombre morbide, le altre no

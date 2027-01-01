@@ -71,7 +71,7 @@ public static class Ui {
  }
  public static void Text(float x,float y,string value,int size,Color color,bool strong=false,TextAnchor anchor=TextAnchor.MiddleLeft,float width=420,bool shade=true){
   bool poster=strong&&size>=24&&Loud;if(poster)value=value.ToUpperInvariant();float drop=poster?Mathf.Max(2,size*.06f):1.5f;type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=anchor;var rect=new Rect(x+(poster?drop*.7f:0),y+drop,width,size+10);
-  if(shade){type.normal.textColor=new Color(.07f,.035f,.045f,(poster?.95f:.6f)*color.a);GUI.Label(rect,value,type);}
+  if(shade){type.normal.textColor=new Color(.07f,.035f,.045f,(poster?.95f:.82f)*color.a);GUI.Label(rect,value,type);}
   // in spazio lineare il colore del testo viene decodificato due volte: gamma lo riporta al valore scelto
   rect.x=x;rect.y=y;type.normal.textColor=color.gamma;GUI.Label(rect,value,type);
  }

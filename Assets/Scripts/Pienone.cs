@@ -73,8 +73,11 @@ public partial class Town {
  // ---------------------------------------------------------------- i premi del mattino
  float honorAge=99;string honorSeen;
  /// <summary>Appena svegli: chi si è distinto ieri, e quanto manca alla prossima porta da aprire.</summary>
+ string HonourKey=>sim.Day+"|"+string.Join("|",sim.Honors.Select(h=>h.who+h.title));
+ /// <summary>Ci sono premi da mostrare, o sono già sullo schermo: chi vuole parlare aspetta.</summary>
+ bool HonoursDue=>honorAge<20||honorSeen!=null&&sim.Honors.Count>0&&honorSeen!=HonourKey;
  void Honours(Controls input,float dt){
-  string now=sim.Day+"|"+string.Join("|",sim.Honors.Select(h=>h.who+h.title));if(honorSeen==null)honorSeen=now;if(now!=honorSeen&&nap<0){honorSeen=now;if(sim.Honors.Count>0){honorAge=0;Sound.Play("timbro",.7f);}}
+  if(chat1!=null)return;string now=HonourKey;if(honorSeen==null)honorSeen=now;if(now!=honorSeen&&nap<0){honorSeen=now;if(sim.Honors.Count>0){honorAge=0;Sound.Play("timbro",.7f);}}
   if(honorAge>20)return;float was=honorAge;honorAge+=dt;for(int i=0;i<sim.Honors.Count;i++){float at=.55f+i*.5f;if(was<at&&honorAge>=at)Sound.Play("timbro",.55f);}if(honorAge>2&&(input.use||input.escape||input.jump)||honorAge>13)honorAge=99;
  }
  void HonourHud(){

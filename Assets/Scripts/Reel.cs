@@ -30,7 +30,7 @@ public partial class Town {
  void Curtains(){
   daySeen=sim.Day;if(SkipLobby||Capture.Enabled)return;
   if(sim.Debt==0&&sim.Done("free")==0&&!coop.Guest)Send("debt open");
-  if(sim.Earned==0&&sim.Done("hand")==0&&!coop.Guest){introAge=0;player.busy=true;}
+  if(sim.Earned==0&&sim.Done("hand")==0){introAge=0;player.busy=true;}
  }
  bool Intro(Controls input){
   if(introAge<0)return false;introAge+=Time.unscaledDeltaTime;if(input.use||input.jump||input.escape||introAge>Cards.Opening.Length*Cards.Panel){introAge=-1;player.busy=false;return false;}return true;
@@ -45,7 +45,7 @@ public partial class Town {
  void Dun(Vector3 p){
   if(!tano||(tano.transform.position-p).sqrMagnitude>7)return;Meet(Tale.Tano);
   hotText="Paga la rata del Barone  ·  "+Ui.Money(sim.Rate1);hot=()=>{int n=sim.Rate1;if(sim.Cash<n&&sim.Bank<n){crowd.Say(tano.transform,"Mancano "+Ui.Money(n-Mathf.Max(sim.Cash,sim.Bank))+". Passo domani, ma costa un quarto in più.");return;}
-   if(Send("debt pay")){Sound.Play("cassa",.8f);if(sim.Debt==0&&!coop.Guest)Card(new Frame{kind=2,big="Debito saldato",small="Il Barone non ha più niente da chiedervi",stars=3});else Tell("Rata pagata. Al Barone restano "+Ui.Money(sim.Debt));}};
+   if(Send("debt pay")){Sound.Play("cassa",.8f);if(sim.Debt>0)Tell("Rata pagata. Al Barone restano "+Ui.Money(sim.Debt));}};
  }
 }
 }
