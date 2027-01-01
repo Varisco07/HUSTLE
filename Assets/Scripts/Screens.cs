@@ -143,8 +143,8 @@ public static class Screens {
  /// <summary>Riporta l'inizio alla prima schermata.</summary>
  public static void DoorReset(){door=0;listPage=0;marked=null;newName="";}
  static string Ago(long stamp){double h=(DateTimeOffset.UtcNow.ToUnixTimeSeconds()-stamp)/3600.0;return h<1?"poco fa":h<24?(int)h+(h<2?" ora fa":" ore fa"):h<48?"ieri":(int)(h/24)+" giorni fa";}
- /// <summary>Restituisce cosa fare: play:id, force:id, new:0|1:nome, code:, addr:, look, quit, delete:id, rename:id:nome, leave, enter, inside, steam. Vuoto se si sta ancora scegliendo.</summary>
- public static string Doorway(string nick,List<World> worlds,bool guest,bool ready,ref string address,ref string room,string error,string inside,bool looking,Func<Rect,string,int,string> field,bool steam){
+ /// <summary>Restituisce cosa fare: play:id, force:id, new:0|1:nome, code:, near:, look, quit, delete:id, rename:id:nome, leave, enter, inside, steam. Vuoto se si sta ancora scegliendo.</summary>
+ public static string Doorway(string nick,List<World> worlds,bool guest,bool ready,List<Vicini.Party> near,ref string room,string error,string inside,bool looking,Func<Rect,string,int,string> field,bool steam){
   string r="";if(!Ui.Cover("keyart",1,.05f))Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.04f,.45f),0);Ui.SideShade(0,0,Ui.W*.62f,Ui.H,.82f,false);Ui.FootShade(200,.55f);Title(70,64);float x=76,y=Mathf.Max(276,Ui.H*.33f);const float w=640;
   void Head(string s,string sub,float h){Ui.Sheet(x,y,w,h);Ui.Text(x+36,y+24,s,32,Ui.Ivory,true,TextAnchor.MiddleLeft,w-190);if(sub!="")Ui.Block(x+37,y+72,sub,16,Ui.Soft,w-76);}
   bool Back1(){if(Ui.Button(x+w-140,y+28,104,36,"Indietro",true,null,14)){door=door==4||door==5?1:0;return true;}return false;}
@@ -173,9 +173,10 @@ public static class Screens {
    Way(0,!newOnline,"Da solo","Un saldo solo, il tuo");Way(1,newOnline,"In compagnia","Fino a quattro, soldi personali e conto comune");if(Ui.Primary(x+36,y+282,w-72,50,"Inizia"))r="new:"+(newOnline?1:0)+":"+newName;
   }
   else if(door==3){
-   Head("Entra da un amico",steam?"Il codice lo legge chi ospita premendo Esc.":"Steam è chiuso: aprilo e il gioco lo riconosce da solo.",330);Back1();
+   Head("Entra da un amico",steam?"Il codice lo legge chi ospita premendo Esc.":"Steam è chiuso: aprilo e il gioco lo riconosce da solo.",360);Back1();
    Ui.Text(x+36,y+112,"Codice",16,Ui.Soft,true);Ui.Panel(x+36,y+138,220,50,Ui.Night,12);room=field(new Rect(x+52,y+148,190,30),room,5).ToUpperInvariant();if(room=="")Ui.Text(x+52,y+145,"es. K7QFM",18,Ui.A(Ui.Ivory,.3f));if(steam){if(Ui.Primary(x+270,y+138,160,50,"Entra",room.Length==5))r="code:"+room;}else if(Ui.Primary(x+270,y+138,200,50,"Apri Steam"))r="steam";
-   Ui.Stripes(x+36,y+214,w-72,2,.5f);Ui.Text(x+36,y+230,"Stessa rete, senza Steam: scrivi il suo indirizzo",15,Ui.Soft,true);Ui.Panel(x+36,y+262,260,44,new Color(1,.93f,.8f,.1f),11);address=field(new Rect(x+50,y+269,234,30),address,40);if(Ui.Button(x+308,y+262,110,44,"Entra",true,null,16))r="addr:"+address;
+   Ui.Stripes(x+36,y+214,w-72,2,.5f);Ui.Text(x+36,y+226,"Aperte in casa tua, senza codice",15,Ui.Soft,true);if(near==null||near.Count==0)Ui.Text(x+36,y+262,"Nessuna per ora. Le partite sulla stessa rete compaiono qui da sole.",15,Ui.Soft);
+   else for(int i=0;i<near.Count&&i<2;i++){var n=near[i];float q=y+254+i*46;Ui.Text(x+36,q,n.Name,17,Ui.Ivory,true,TextAnchor.MiddleLeft,300);Ui.Text(x+36,q+20,"di "+n.Host+"  ·  "+n.People+" su 4",13,Ui.Soft);if(Ui.Button(x+w-150,q,114,38,n.People<4?"Entra":"Piena",n.People<4,Ui.Mint,15))r="near:"+i;}
   }
   else if(door==4&&marked!=null){
    Head(marked.Name,"Giorno "+marked.Day+"  ·  "+Ui.Money(marked.Cash)+(marked.Online?"  ·  online":"  ·  da solo"),290);Back1();Ui.Text(x+36,y+110,"Cambia nome",16,Ui.Soft,true);Ui.Panel(x+36,y+136,360,48,Ui.Night,12);newName=field(new Rect(x+52,y+145,330,30),newName,24);if(Ui.Button(x+408,y+136,150,48,"Salva nome",newName.Trim()!=""&&newName!=marked.Name,Ui.Gold,16)){r="rename:"+marked.Id+":"+newName;door=1;}
@@ -186,10 +187,12 @@ public static class Screens {
   if(!string.IsNullOrEmpty(error)&&(guest||door==3||door==0))Ui.Text(x,Ui.H-92,error,17,Ui.Loss,true,TextAnchor.MiddleLeft,900);Ui.Text(x+2,Ui.H-56,"Giochi come "+nick,15,Ui.Soft,true,TextAnchor.MiddleLeft,400);return r;
  }
  // ---------------------------------------------------------------- pausa
+ public static bool Away;
  public static int PauseMenu(int page,float fade,Sim sim,string code="",string world=""){
   var before=GUI.color;GUI.color=new Color(1,1,1,fade);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.06f,.03f,.04f,.4f),0);Ui.Bow(Ui.W+4,Ui.H+4,210,.85f,-90);Ui.SideShade(0,0,Ui.W*.62f,Ui.H,.8f,false);float slide=26*(1-fade);
   float x=92-slide,y=Mathf.Max(40,Ui.H*.12f);int r=-1;Title(x-2,y,.8f);y+=212;
   var items=new (int id,string name)[]{(0,"Riprendi"),(5,"Come si gioca"),(1,"Impostazioni"),(2,"Comandi"),(3,"Torna al menu"),(4,"Esci dal gioco")};for(int i=0;i<items.Length;i++)if(Ui.Entry(x,y+i*60,340,items[i].name,page==items[i].id&&page>0,40))r=items[i].id;
+  if(Away)Ui.Text(x,Ui.H-104,"In pausa da solo: non c'era nessuno al computer, e la città ha aspettato",17,Ui.Gold,true,TextAnchor.MiddleLeft,900);
   Ui.Key(x,Ui.H-64,"Esc",page==0?"Torna in città":"Indietro");
   if(page==0&&sim!=null){
    // stesso stile delle missioni: testo allineato a destra su un velo

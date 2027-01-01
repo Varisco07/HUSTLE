@@ -1,3 +1,18 @@
+# HUSTLE 0.39 | Insieme, con una voce
+- Multiplayer | Il Barone e' di tutti: la limousine e lui si vedono in ogni partita, la sua posizione va sulla mappa, chi e' vicino vede la stessa scena e chiunque puo' rispondere. Si avvicina a uno qualsiasi della banda, non solo a chi ospita.
+- Multiplayer | Apertura, debito saldato e finale li vedono tutti. Il finale si vota: maggioranza, a pari voti la scelta fatta per prima. Il comando degli ospiti prima era rifiutato dal filtro.
+- Multiplayer | Chi entra a storia cominciata riceve un riassunto di Zia Rosa.
+- Regola | Cio' che cambia la citta' si vive e si decide insieme; cio' che insegna (Rosa, Gino, capitoli) ognuno lo vede quando ci arriva.
+- Privacy | L'IP non compare piu' da nessuna parte. Le partite in casa si trovano da sole per nome (Vicini.cs). Su Steam si passa sempre dai suoi server, mai in diretta.
+- Voci | 498 battute parlate in italiano, una voce per personaggio, al posto dei versi. Riconoscitore automatico: 93% capito. Le frasi con numeri variabili restano solo scritte.
+- Musica | Un tema originale arrangiato per menu, giorno, notte, casino', fuga, grotta, festa e musicista di strada, con strumenti campionati. Rumore di citta' dimezzato; la musica si abbassa quando qualcuno parla.
+- Equilibrio | Fermi non si guadagna: dopo quattro ore di gioco senza fare niente i clienti calano fino a un quinto, e da soli il gioco va in pausa dopo due minuti e mezzo senza toccare nulla.
+- Equilibrio | Premi delle missioni: +35% da soli, un po' meno a testa in compagnia. Simulazione: 7-11 ore da soli fino al Palace, circa 6-7 in tre.
+- Personale | Chi cerca lavoro cambia ogni sei ore; piu' locali, gente migliore. Il telefono dice quanto manca; se il conto comune e' vuoto paga la tasca.
+- Corretto | La limousine fa parte del traffico: 0 compenetrazioni in 6113 fotogrammi. La testa del cliente torna dritta dopo il tasto 1.
+- Nuovo | PROVA_IN_DUE.bat: due finestre gia' collegate sullo stesso PC.
+- **Da provare in Unity:** tutto l'audio a orecchio, PROVA_IN_DUE.bat, Barone in compagnia, due account Steam veri.
+
 # HUSTLE 0.38.1 | Cosa ha visto il collaudo
 - Collaudo | Primo giro completo in Unity (0.37.1, RTX 2060, 1600x900): media 149 fps, minimo 97 (retro della pizzeria), materiali a posto, un errore, 95 foto guardate una per una.
 - Corretto | Errore "invalid matrix": le macchie di panna partivano da grandezza zero.

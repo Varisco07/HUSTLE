@@ -74,7 +74,7 @@ public partial class Town {
    if(Ui.Primary(x,py+h-100-90,pw-72-250,56,"Compra per "+Ui.Money(v.Price),can&&sim.Bank>=v.Price,22)&&Send("venue "+id)){Sound.Play("missione",.8f);floor.Refresh();}Left(px+pw-36-226,py+h-100-74,226,v.Price,true);return;}
   int close=sim.Reopens(v),till=sim.Till(v),desk=sim.Till(v,"front");bool boss=sim.Hired(v,"Manager")>0;float tw=(pw-72-36)/4;
   Tile(x,low,tw,close>0?"Sigillato":sim.BackOpen(v)?"Aperto":"Chiuso",close>0?"fino al giorno "+close:sim.BackOpen(v)?"il retro lavora":"il retro è fermo",close>0?Ui.Loss:sim.BackOpen(v)?Ui.Mint:Ui.Amber);Tile(x+(tw+12),low,tw,sim.Guests(v).ToString(),sim.Guests(v)==1?"cliente adesso":"clienti adesso",Ui.Ivory);Tile(x+2*(tw+12),low,tw,Ui.Money(Mathf.RoundToInt(sim.Rate(v))),"all'ora",Ui.Gold);Tile(x+3*(tw+12),low,tw,Ui.Money(till),boss?"ritira il manager":"da ritirare",till>0?Ui.Mint:Ui.Soft);low+=86;
-  string warn=!sim.Served(v)?"Davanti non c'è nessuno: assumi un commesso":!boss?"Senza manager rendi metà, e le macchine le svuoti tu una per una":null;if(warn!=null){Ui.Diamond(x+7,low+13,5,Ui.Amber);Ui.Text(x+24,low,warn,15,Ui.Amber,true,TextAnchor.MiddleLeft,pw);}else Ui.Text(x,low,sim.Shared?"Il manager versa ogni giocata sul conto comune":"Il manager ti accredita ogni giocata",15,Ui.Soft);low+=26;
+  string warn=sim.Bustle<1?"Non vi si vede in giro: clienti al "+Mathf.RoundToInt(sim.Bustle*100)+"%. Fate qualcosa e tornano":!sim.Served(v)?"Davanti non c'è nessuno: assumi un commesso":!boss?"Senza manager rendi metà, e le macchine le svuoti tu una per una":null;if(warn!=null){Ui.Diamond(x+7,low+13,5,Ui.Amber);Ui.Text(x+24,low,warn,15,Ui.Amber,true,TextAnchor.MiddleLeft,pw);}else Ui.Text(x,low,sim.Shared?"Il manager versa ogni giocata sul conto comune":"Il manager ti accredita ogni giocata",15,Ui.Soft);low+=26;
   {string bar=sim.RushBar(v);int won=sim.StarsOf(id);Ui.Diamond(x+7,low+13,5,bar==""?Ui.Mint:Ui.Gold);Ui.Text(x+24,low,"Serata piena, ogni giorno dalle 17 alle 23  ·  "+(bar==""?"si può fare adesso: carrello nel retro":bar)+(won>0?"  ·  migliore "+won+(won==1?" stella":" stelle"):""),15,bar==""?Ui.Mint:Ui.Soft,true,TextAnchor.MiddleLeft,pw);low+=36;}
   bool shut=sim.Closed.Contains(id);if(Ui.Chip(x,low,110,42,"Aperto",!shut))Send("open "+id+" 1");if(Ui.Chip(x+118,low,110,42,"Chiuso",shut))Send("open "+id+" 0");if(Ui.Button(x+252,low,150,42,"Arredi",sim.HasPhone))OpenApp("arredi",id);if(Ui.Button(x+412,low,150,42,"Personale",sim.HasPhone))OpenApp("personale",id);
   if(!v.Palace&&!boss&&Ui.Button(x+572,low,pw-72-572,42,desk>0?"Ritira "+Ui.Money(desk)+" dalla cassa":"Cassa vuota",desk>0,Ui.Gold)&&Send("till "+id+" front"))Sound.Play("cassa",.8f);
@@ -123,9 +123,10 @@ public partial class Town {
  }
  // ---------------------------------------------------------------- faccia a faccia
  void BaronPage(){
-  if(limo==null){Close();return;}var s=scenes[limo.stage];int stage1=limo.stage;const float w=860;float h=326;px=(Ui.W-w)/2;py=Ui.H-h-56;pw=w;Ui.Sheet(px,py,w,h);Screens.Avatar(px+34,py+32,116,Tale.Baron);Ui.Text(px+180,py+24,Tale.Baron,26,Ui.Gold,true);Ui.Block(px+180,py+66,s.says,20,Ui.Ivory,w-220);
-  void Say1(int i,string text){if(!Choice(i+1,px+34,py+196+i*54,w-68,text,null,i==1))return;Send("baron "+stage1+" "+i);if(limo.boss)crowd.Say(limo.boss.transform,i==0?"Educato. Mi piace. Per ora.":"Ah. Allora c'è speranza di divertirsi.");Close();}
-  Say1(0,s.soft);Say1(1,s.hard);
+  if(baronStage<0||sim.Done("baron"+baronStage)>0){Close();return;}var s=scenes[baronStage];const float w=860;float h=326;px=(Ui.W-w)/2;py=Ui.H-h-56;pw=w;Ui.Sheet(px,py,w,h);Screens.Avatar(px+34,py+32,116,Tale.Baron);Ui.Text(px+180,py+24,Tale.Baron,26,Ui.Gold,true);Ui.Block(px+180,py+66,s.says,20,Ui.Ivory,w-220);
+  void Say1(int i,string text){if(Choice(i+1,px+34,py+196+i*54,w-68,text,null,i==1))BaronAnswer(i,true,nick);}
+  Say1(0,s.soft);if(panel=="barone")Say1(1,s.hard);
+  if(coop.Company>0&&panel=="barone")Ui.Text(px+180,py+h-22,"Risponde chi si decide per primo, a nome di tutti",13,Ui.Soft,true);
  }
  void ThugPage(){
   if(!thug){Close();return;}Window("Uomo del Barone",sim.Plot=="esca"?"Porta via i clienti davanti a "+Venues.Find(sim.PlotAt).Name:"Grida che i tuoi bicchieri sono truccati",700,300,1);Screens.Avatar(px+40,py+12,120,"Uomo del Barone","Bodyguard0");float x=px+190,w=pw-190-36;
@@ -143,7 +144,7 @@ public partial class Town {
  readonly HashSet<ulong> invited=new HashSet<ulong>();int friendPage;
  /// <summary>Amici Steam in linea, con invito diretto.</summary>
  void Invites(float x,float y,float w,float h){
-  bool loud=Ui.Loud;Ui.Loud=true;Ui.Sheet(x,y,w,h,26);Ui.Text(x+28,y+22,"Invita su Steam",24,Ui.Ivory,true);if(coop.steam==null||!coop.steam.On){Ui.Block(x+28,y+72,(coop.steam?.Problem??"Steam non attivo")+". Senza Steam si può entrare con l'indirizzo, sulla stessa rete.",16,Ui.Soft,w-56);Ui.Loud=loud;return;}
+  bool loud=Ui.Loud;Ui.Loud=true;Ui.Sheet(x,y,w,h,26);Ui.Text(x+28,y+22,"Invita su Steam",24,Ui.Ivory,true);if(coop.steam==null||!coop.steam.On){Ui.Block(x+28,y+72,(coop.steam?.Problem??"Steam non attivo")+". Chi è nella tua stessa casa trova la partita da solo, sotto «Entra da un amico».",16,Ui.Soft,w-56);Ui.Loud=loud;return;}
   var l=coop.steam.Friends();int per=(int)((h-130)/58),pages=Mathf.Max(1,(l.Count+per-1)/per);friendPage=Mathf.Clamp(friendPage,0,pages-1);if(l.Count==0)Ui.Block(x+28,y+72,"Nessun amico in linea in questo momento.",16,Ui.Soft,w-56);
   for(int i=0;i<per&&friendPage*per+i<l.Count;i++){var f=l[friendPage*per+i];float q=y+70+i*58;Ui.Panel(x+20,q,w-40,52,Ui.Hover(x+20,q,w-40,52)?FillOver:Fill,13);Initial(x+32,q+8,36,f.Name,f.Playing?Ui.Teal:new Color32(92,80,88,255));string n=f.Name.Length>18?f.Name.Substring(0,17)+"…":f.Name;Ui.Text(x+82,q+4,n,16,Ui.Ivory,true);Ui.Text(x+82,q+26,f.Playing?"sta giocando":"in linea",13,f.Playing?Ui.Mint:Ui.Soft,true);bool sent=invited.Contains(f.Id);if(f.Lobby!=0&&!coop.Hosting){if(Ui.Button(x+w-122,q+9,90,34,"Entra",true,Ui.Mint,14))coop.steam.Join(f.Lobby);}else if(Ui.Button(x+w-122,q+9,90,34,sent?"Inviato":"Invita",!sent,Ui.Gold,14)&&coop.steam.Invite(f.Id))invited.Add(f.Id);}
   if(pages>1){if(Ui.Button(x+20,y+h-52,54,36,"‹",friendPage>0))friendPage--;if(Ui.Button(x+w-74,y+h-52,54,36,"›",friendPage<pages-1))friendPage++;}Ui.Loud=loud;

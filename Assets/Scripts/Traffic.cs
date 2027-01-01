@@ -69,6 +69,13 @@ public class Traffic:MonoBehaviour {
    lights.Add((s,view,slots,-1));
   }
  }
+ /// <summary>Un mezzo in più nella circolazione: gli altri lo vedono e lui vede loro.</summary>
+ public Car Join(string model,string paint,Vector3[] path,float s,float cruise,Look driver){
+  var car=Dress(city,model,transform,paint);car.unit=flow.Add(model,path,s,cruise,car.length,frame[model][5]);
+  var b=car.root.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,.75f,0);b.size=new Vector3(frame[model][5],1.5f,car.length);car.root.gameObject.AddComponent<Rigidbody>().isKinematic=true;
+  cars.Add(car);Seat(car,driver);Pose(car,0);return car;
+ }
+ public void Leave(Car c){if(c==null)return;flow.Units.Remove(c.unit);cars.Remove(c);if(c.root)Destroy(c.root.gameObject);}
  void Pose(Car c,float dt){
   var u=c.unit;var q=u.Position;float a=City.Road(q.x+u.Forward.x*c.length*.3f,q.z+u.Forward.z*c.length*.3f),b=City.Road(q.x-u.Forward.x*c.length*.3f,q.z-u.Forward.z*c.length*.3f);q.y=(a+b)*.5f;var look=Quaternion.LookRotation(u.Forward+Vector3.up*((a-b)/(c.length*.6f)));
   var next=Flow.At(u.Path,u.S+c.length*.3f+2)-Flow.At(u.Path,u.S+c.length*.3f);
