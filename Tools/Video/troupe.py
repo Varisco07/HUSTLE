@@ -58,11 +58,14 @@ def source(name):
     """FBX del gioco importato una volta, fuori scena."""
     key = 'src_' + name
     if key not in bpy.data.collections:
-        before = set(bpy.data.objects)
+        before, grezzi = set(bpy.data.objects), set(bpy.data.materials)
         path = surfaces.OUT / 'Models' / f'{name}.fbx'
         old = not path.exists()
         bpy.ops.import_scene.fbx(filepath=str(ROOT / 'Assets/Art/Models' / f'{name}.fbx' if old else path))
         bpy.context.view_layer.update()
+        if name != 'Extras' and not old:                  # i materiali grezzi dell'FBX non devono rubare il nome a quelli del gioco
+            for mt in set(bpy.data.materials) - grezzi:
+                mt.name = mt.name.split('.')[0] + '.fbx'
         c = bpy.data.collections.new(key)
         for o in set(bpy.data.objects) - before:
             for u in o.users_collection:
