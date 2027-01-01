@@ -10,12 +10,13 @@ public static class Screens {
  // ---------------------------------------------------------------- HUD
  static float needle,notice=9;static int moodSeen=-1;
  /// <summary>I soldi, sempre. La faccia della guardia compare solo quando c'è da stare attenti.</summary>
- public static void Purse(float shown,int delta,float age,float heat,int loot){
+ public static void Purse(float shown,int delta,float age,float heat,int loot,int rank=0,float climb=0){
   float pulse=Mathf.Clamp01(1-age*2);var tone=delta>=0?Ui.Mint:Ui.Loss;string cash=Ui.Money(Mathf.RoundToInt(shown));const int size=34;float w=Ui.Measure(cash,size,true);
   Ui.Text(30,20,cash,size,Color.Lerp(Ui.Ivory,tone,pulse),true,TextAnchor.MiddleLeft,600);if(age<2.2f&&delta!=0)Ui.Text(44+w,27,(delta>0?"+":"−")+Ui.Money(Mathf.Abs(delta)),20,Ui.A(tone,Mathf.Clamp01((2.2f-age)*2)),true);
   int level=Mathf.Min(4,(int)(heat*5));if(level!=moodSeen){if(moodSeen>=0)notice=0;moodSeen=level;}notice+=Event.current.type==EventType.Repaint?Time.unscaledDeltaTime:0;needle=Mathf.MoveTowards(needle,heat,Time.unscaledDeltaTime*.6f);float x=30;
   {var c=level>=3?Ui.Loss:level==2?Ui.Amber:level==1?Ui.Ivory:Ui.Soft;float a=level>1||notice<4?1:.82f,r=17,cx=x+r,cy=84,t=Time.unscaledTime;bool beat=(int)(t*4)%2==0;Ui.Panel(cx-r,cy-r,r*2,r*2,Ui.A(Ui.Night,.8f*a),r);Ui.Ring(cx,cy,r,needle,Ui.A(level==4&&!beat?new Color32(96,148,255,255):c,a),60,3);Ui.Picture(cx-14+(level==4?Mathf.Sin(t*42):0),cy-16,28,28,"face_mood"+level,a);Ui.Text(cx+26,cy-13,mood[level],16,Ui.A(c,a),true);x+=60+Ui.Measure(mood[level],16,true);}
-  if(loot>0){Ui.Picture(x,68,30,30,"loot");Ui.Text(x+34,71,Ui.Money(loot),16,Ui.Amber,true);}
+  if(loot>0){Ui.Picture(x,68,30,30,"loot");Ui.Text(x+34,71,Ui.Money(loot),16,Ui.Amber,true);x+=48+Ui.Measure(Ui.Money(loot),16,true);}
+  if(rank>0){float r=15,cx=x+r;Ui.Panel(cx-r,84-r,r*2,r*2,Ui.A(Ui.Night,.8f),r);Ui.Ring(cx,84,r,climb,Ui.Gold,48,2.5f);Ui.Text(cx-r,84-13,rank.ToString(),14,Ui.Ivory,true,TextAnchor.MiddleCenter,r*2,false);}
  }
  /// <summary>L'ora, e sotto il giorno. Niente altro.</summary>
  public static void Clock(int day,float minute,string sky,bool night,string online){
@@ -56,7 +57,7 @@ public static class Screens {
   Way(3,"face_ottavio",new Color32(74,122,96,255),"Una sedia per lo zio","Il registro al fuoco e lui al suo vecchio tavolo, col grembiule da gelataio. La famiglia, finalmente, al completo.","Il finale di chi ha cercato bene",found);
   if(Ui.Button(Ui.W/2-90,y+h+26,180,40,"Ci penso ancora",true,null,16))r=4;return r;
  }
- static readonly Dictionary<string,string> items=new Dictionary<string,string>{{"cups","Kit del banco"},{"skate","Skateboard"},{"crowbar","Piede di porco"},{"cutter","Tagliavetro"},{"loot","Refurtiva"},{"key","Garage"},{"kit","Kit di pronto soccorso"}};
+ static readonly Dictionary<string,string> items=new Dictionary<string,string>{{"cups","Kit del banco"},{"skate","Skateboard"},{"crowbar","Piede di porco"},{"cutter","Tagliavetro"},{"loot","Refurtiva"},{"key","Garage"},{"fiches","Valigetta di fiches"},{"scarti","Sacco di scarti"},{"kit","Kit di pronto soccorso"}};
  public static string ItemName(string id)=>items.TryGetValue(id,out var s)?s:Shelves.Find(id)?.Name??id;
  /// <summary>Barra oggetti in basso al centro: bottoni tondi, quello scelto si alza.</summary>
  static readonly float[] hop=new float[9];

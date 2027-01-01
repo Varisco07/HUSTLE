@@ -318,3 +318,26 @@ Español
 Français
 Português
 Deutsch
+Bobina
+Coloratrice
+Lampada
+Muro
+Ulisse
+Zeno
+lab bin
+lab colour
+lab dump
+lab feed {0} {1}
+lab hire {0}
+lab leave {0}
+lab load {0}
+lab mix
+lab pack
+lab printer
+lab rack
+lab reel 1
+lab reel 4
+lab rent
+lab store
+lab take {0}
+lab used {0}

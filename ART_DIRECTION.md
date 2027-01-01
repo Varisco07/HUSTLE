@@ -15,3 +15,6 @@ Smalto crema, rosso corallo e verde petrolio; angoli tondi, cornici spesse, onda
 
 ## Interfaccia
 Resta quella della 0.29 (aperture di capitolo: tavola illustrata a tutto schermo, mai cartelli astratti): carta scura calda, cornice da locandina con le tre strisce per finestre e negozi, titoli in corsivo forte, HUD sobrio senza riquadri. La versione smaltata crema e verde (0.30) e' stata provata e scartata dall'autore: non riproporla.
+
+## Dalla 0.42: oggetti moderni
+Gli oggetti si rifanno in stile cartoon moderno e pulito, tutti uguali fra loro: niente anni '70, onde, corsivi, ottone e noce. Base bianco caldo, grafite e grigio, con due accenti al massimo. Regole complete in Tools/Blender/PROMPT_OGGETTI.md. Facciate dei palazzi e personaggi restano come sono.

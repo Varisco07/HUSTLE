@@ -56,7 +56,7 @@ public sealed partial class Sim {
  }
  void RushEnd(){
   var r=Party;if(r==null)return;Party=null;if(r.Drill>=0){RushDay=0;return;}int stars=Rush.Stars(r.Made,r.Lost),sum=r.Tips+r.Tips*stars/5;var v=Venues.Find(r.Venue);if(sum>0){Post(sum,"Serata piena");Earned+=sum;}
-  Mark("rush");string k="star_"+v.Id;if(stars>Done(k))Stat[k]=stars;LastRush=string.Join(",",v.Id,r.Made,r.Lost,sum,stars,r.Best);
+  Mark("rush");Learn(10+r.Made+stars*8);string k="star_"+v.Id;if(stars>Done(k))Stat[k]=stars;LastRush=string.Join(",",v.Id,r.Made,r.Lost,sum,stars,r.Best);
  }
  // ---------------------------------------------------------------- roba da tirare
  /// <summary>Cose fatte per volare: pezzi per acquisto e quanti se ne tengono.</summary>

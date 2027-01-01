@@ -96,6 +96,7 @@ public static class Tale {
   X(Rosa,"Posta dello zio","Trova gli 8 biglietti dello zio, sparsi per la città","",400,8,s=>s.Done("note"),s=>s.Done("note")>0||s.Day>2),
   X(Rosa,"Pistacchio","Parla col gelataio vicino alla ruota panoramica","",600,1,s=>s.Done("ledger"),s=>s.Done("note")>=8),
   X(Nives,"Cartolina","Scopri tutti i 14 luoghi della città","",900,14,s=>s.Done("find"),s=>s.Done("find")>=3),
-  X(Baron,"Tutto il tavolo","Controlla tutti e sei i quartieri","palace",60000,6,s=>s.Held3(),s=>s.Current==null)};
+  X(Baron,"Tutto il tavolo","Controlla tutti e sei i quartieri","palace",60000,6,s=>s.Held3(),s=>s.Current==null),
+  X(Nives,"Fatte in casa","Produci 500 fiches nel laboratorio del molo","@lab",900,500,s=>s.Done("made"),s=>s.Hired("Croupier")>0)};
 }
 }

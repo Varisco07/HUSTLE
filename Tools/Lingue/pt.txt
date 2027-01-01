@@ -2921,3 +2921,144 @@ Paga saltata a {0}: oggi lavorano lo stesso, domani no	Salário atrasado para {0
 quattro	quatro
 cinque	cinco
 sei	seis
+Affitta per {0}	Alugar por {0}
+Al terminale compri filo, stampanti e la macchina del colore.	No terminal você compra filamento, impressoras e a máquina de cor.
+Al terminale del laboratorio c'è una stampante in più	No terminal do laboratório há mais uma impressora
+Alla porta rossa del molo si assumono gli operai	Na porta vermelha do cais contratam-se os operários
+Asciutte. Mettile sullo scaffale con E	Secas. Coloque na prateleira com E
+Assumi {0}	Contratar {0}
+Basta per {0} fiches. In magazzino: {1} su {2}	Dá para {0} fichas. No estoque: {1} de {2}
+Bidone degli scarti pieno	Lixeira de sobras cheia
+Bobina di filo	Bobina de filamento
+Butta gli scarti  ·  {0}	Jogar fora as sobras  ·  {0}
+Butta il sacco nel cassone verde, fuori dalla porta blu	Jogue o saco na caçamba verde, fora da porta azul
+Carica la bobina nella stampante: premi E	Carregue a bobina na impressora: aperte E
+Carica una bobina e stampa	Carregar uma bobina e imprimir
+Carica una bobina, aspetta la stampata, porta le fiches grezze alla macchina del colore, poi mettile sullo scaffale e riempi la valigetta.	Carregue uma bobina, espere a impressão, leve as fichas brutas à máquina de cor, depois coloque na prateleira e encha a maleta.
+Ci mette un'ora di gioco, cioè un minuto vero	Leva uma hora de jogo, ou seja, um minuto real
+Colora  ·  {0} fiches grezze	Colorir  ·  {0} fichas brutas
+Comincia dal terminale: ordina una stampante	Comece pelo terminal: peça uma impressora
+Croupier: tiene un tavolo, finché ha fiches.   Bodyguard: caccia gli ubriachi.   Palo: avvisa della polizia.	Crupiê: cuida de uma mesa, enquanto tiver fichas.   Segurança: expulsa os bêbados.   Olheiro: avisa da polícia.
+Dai le fiches a {0}  ·  ne ha {1}	Dar fichas a {0}  ·  tem {1}
+Dal livello 30, alla porta rossa, assumi chi fa tutto da solo: uno stampa, l'altro consegna.	A partir do nível 30, na porta vermelha, contrate quem faz tudo sozinho: um imprime, o outro entrega.
+Dal telefono, app Fiches, vedi quante ne restano a ogni tavolo. Da lì puoi comprarne di usate, ma costano.	No telefone, app Fichas, você vê quantas restam em cada mesa. Ali dá para comprar usadas, mas custam caro.
+Di più qui non ci stanno	Não cabem mais aqui
+Dietro la porta blu, sul molo di Riva d'Oro	Atrás da porta azul, no cais de Riva d'Oro
+Dà alle fiches grezze i colori del vostro casinò. Senza, i croupier non le vogliono	Dá às fichas brutas as cores do cassino de vocês. Sem elas, os crupiês não querem
+Entra nel laboratorio	Entrar no laboratório
+Esci sul molo	Sair para o cais
+Fatte in casa	Feitas em casa
+Fattorino	Entregador
+Fiches all'ora	Fichas por hora
+Fiches finite. Io qui sono fermo: {0}	Fichas acabaram. Estou parado aqui: {0}
+Fiches in esaurimento  ·  {0}	Fichas acabando  ·  {0}
+Fiches usate	Fichas usadas
+Filo per stampanti	Filamento para impressoras
+Filo, macchine e scorte  ·  sullo scaffale {0} fiches	Filamento, máquinas e estoque  ·  {0} fichas na prateleira
+Già montata	Já montada
+Gli operai del molo	Os operários do cais
+Gli scarti	As sobras
+Grezze. Ora vanno nella macchina del colore	Brutas. Agora vão para a máquina de cor
+Hai già quattro sacchi	Você já tem quatro sacos
+Hai la valigetta: vai dal croupier e premi E	Você tem a maleta: vá ao crupiê e aperte E
+I croupier	Os crupiês
+I livelli	Os níveis
+I vostri croupier le consumano giocando. Quando finiscono, smettono di dare le carte.	Seus crupiês as gastam jogando. Quando acabam, param de dar as cartas.
+Il bidone si riempie: svuotalo, o le stampanti si fermano	A lixeira está enchendo: esvazie, ou as impressoras param
+Il croupier resta senza fiches	O crupiê está ficando sem fichas
+Il filo si ordina al terminale	O filamento se pede no terminal
+Il laboratorio	O laboratório
+Il laboratorio si affitta dietro la porta blu del molo, a Riva d'Oro.	O laboratório é alugado atrás da porta azul do cais, em Riva d'Oro.
+Il laboratorio è vostro: dentro ci sono un banco, due scaffali e odore di pesce	O laboratório é de vocês: dentro há uma bancada, duas prateleiras e cheiro de peixe
+Il numero nel cerchio, in alto a sinistra	O número no círculo, no alto à esquerda
+La macchina le sta colorando: mezzo minuto	A máquina está colorindo: meio minuto
+La prima stampata	A primeira impressão
+La prossima arriva al livello {0}. Adesso siete al livello {1}	A próxima chega no nível {0}. Agora vocês estão no nível {1}
+La scorta per una giornata di stampe	O estoque para um dia de impressões
+La stampante lavora: un minuto e sono pronte	A impressora está trabalhando: um minuto e ficam prontas
+Laboratorio	Laboratório
+Laboratorio  ·  porta blu	Laboratório  ·  porta azul
+Le fiches	As fichas
+Livello della banda	Nível do bando
+Livello {0}	Nível {0}
+Livello {0} su {1}	Nível {0} de {1}
+Livello {0}: alla porta rossa del molo cercano lavoro	Nível {0}: na porta vermelha do cais procuram trabalho
+Macchina del colore	Máquina de cor
+Macchina del colore  ·  vuota	Máquina de cor  ·  vazia
+Macchine montate	Máquinas montadas
+Manca il croupier	Falta o crupiê
+Manca il filo	Falta filamento
+Mentre stampa, ordina la macchina del colore al terminale	Enquanto imprime, peça a máquina de cor no terminal
+Metti sullo scaffale  ·  {0} fiches	Colocar na prateleira  ·  {0} fichas
+Mezz'ora di gioco, mezzo minuto vero	Meia hora de jogo, meio minuto real
+Mi restano {0} fiches. Me ne porti? {1}	Me restam {0} fichas. Me traz mais? {1}
+Nel laboratorio ce ne sono {0}: prendi la valigetta dallo scaffale	No laboratório há {0}: pegue a maleta na prateleira
+Nella valigetta {0} su {1}	Na maleta {0} de {1}
+Nella valigetta: {0} fiches. Vai da un croupier e premi E	Na maleta: {0} fichas. Vá a um crupiê e aperte E
+Nessun tavolo, per ora. Le slot non usano fiches: servono ai croupier, dall'officina in poi.	Nenhuma mesa, por enquanto. Os caça-níqueis não usam fichas: quem precisa são os crupiês, da oficina em diante.
+Ogni croupier usa le fiches del suo tavolo: le prime 200 ce le mette lui. A 100 ti scrive, a zero smette di dare le carte.	Cada crupiê usa as fichas da sua mesa: as primeiras 200 ele traz. Com 100 ele te escreve, com zero para de dar as cartas.
+Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi nel cassone sul molo.	Cada impressão deixa um saco de sobras. Com a lixeira cheia tudo para: esvazie e jogue os sacos na caçamba do cais.
+Operai del molo	Operários do cais
+Ora ordina una bobina di filo al terminale	Agora peça uma bobina de filamento no terminal
+Ordina il filo, stampa, colora e butta gli scarti. Da solo, giorno e notte	Pede o filamento, imprime, colore e joga fora as sobras. Sozinho, dia e noite
+Porta blu  ·  affittasi laboratorio	Porta azul  ·  aluga-se laboratório
+Porta blu sul molo di Riva d'Oro	Porta azul no cais de Riva d'Oro
+Porta le fiches dallo scaffale ai tavoli che stanno finendo	Leva as fichas da prateleira às mesas que estão acabando
+Porta le fiches grezze alla macchina del colore: premi E	Leve as fichas brutas à máquina de cor: aperte E
+Porta rossa  ·  gli operai del molo	Porta vermelha  ·  os operários do cais
+Porta rossa  ·  lavorano nel vostro laboratorio	Porta vermelha  ·  trabalham no laboratório de vocês
+Portale ai croupier: avvicinati al tavolo e premi E	Leve aos crupiês: chegue perto da mesa e aperte E
+Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500.	Pegue a maleta, vá até a mesa e aperte E: numa mesa cabem 500.
+Prima buttali nel cassone fuori dalla porta	Primeiro jogue na caçamba fora da porta
+Prima il laboratorio	Primeiro o laboratório
+Prima serve un locale coi tavoli: l'officina.	Primeiro é preciso um local com mesas: a oficina.
+Produci 500 fiches nel laboratorio del molo	Produza 500 fichas no laboratório do cais
+Quando avete un croupier	Quando vocês têm um crupiê
+Quattro bobine	Quatro bobinas
+Quattro su quattro	Quatro de quatro
+Qui le fiches del casinò ve le fate da soli. Stampante, macchina del colore, scaffali: un po' alla volta.	Aqui vocês mesmos fazem as fichas do cassino. Impressora, máquina de cor, prateleiras: aos poucos.
+Riempi la valigetta  ·  {0} fiches	Encher a maleta  ·  {0} fichas
+Rimetti le fiches sullo scaffale	Devolver as fichas à prateleira
+Ritira le fiches grezze  ·  {0}	Retirar as fichas brutas  ·  {0}
+Sacco di scarti	Saco de sobras
+Salendo si possono montare altre stampanti, e al 30 si assumono gli operai del molo.	Subindo dá para montar outras impressoras, e no 30 contratam-se os operários do cais.
+Scrivono quando le fiches finiscono	Escrevem quando as fichas acabam
+Serve la macchina del colore: ordinala al terminale	Precisa da máquina de cor: peça no terminal
+Servono fiches grezze: escono dalla stampante	Precisa de fichas brutas: saem da impressora
+Servono fiches: usate dal telefono, app Fiches, o fatte da voi dietro la porta blu del molo	Precisa de fichas: usadas pelo telefone, app Fichas, ou feitas por vocês atrás da porta azul do cais
+Si asciugano  ·  {0} minuti	Secando  ·  {0} minutos
+Si buttano nel cassone verde, sul molo	Jogam-se na caçamba verde, no cais
+Si sale giocando: mani vinte, missioni, locali, fiches consegnate.	Sobe-se jogando: mãos ganhas, missões, locais, fichas entregues.
+Si sale giocando: mani vinte, missioni, locali, serate, fiches consegnate. Il livello è di tutta la banda.	Sobe-se jogando: mãos ganhas, missões, locais, casas cheias, fichas entregues. O nível é do bando inteiro.
+Spariti	Sumiram
+Stampa in corso  ·  {0} minuti	Imprimindo  ·  {0} minutos
+Stampante	Impressora
+Stampante 3D	Impressora 3D
+Stampata finita: ritira le fiches grezze con E	Impressão pronta: retire as fichas brutas com E
+Stampatore	Impressor
+Sullo scaffale. Da lì riempi la valigetta	Na prateleira. Dali você enche a maleta
+Svuota il bidone	Esvaziar a lixeira
+Svuota il bidone, poi butta il sacco nel cassone sul molo	Esvazie a lixeira, depois jogue o saco na caçamba do cais
+Terminale	Terminal
+Terminale  ·  filo e macchine	Terminal  ·  filamento e máquinas
+Un sacco di scarti: buttalo nel cassone sul molo	Um saco de sobras: jogue na caçamba do cais
+Una bobina alla volta. Ogni stampata lascia un sacco di scarti da buttare	Uma bobina por vez. Cada impressão deixa um saco de sobras para jogar fora
+Usate, da Gino: pronte subito, ma care	Usadas, do Gino: prontas na hora, mas caras
+Valigetta di fiches	Maleta de fichas
+Vanno stampate: il laboratorio è dietro la porta blu del molo	Precisam ser impressas: o laboratório fica atrás da porta azul do cais
+sacchi di scarti	sacos de sobras
+senza fiches	sem fichas
+stanno stampando	imprimindo
+sullo scaffale	na prateleira
+tavolo {0}, {1}	mesa {0}, {1}
+{0}  ·  croupier	{0}  ·  crupiê
+{0}  ·  tavolo {1}	{0}  ·  mesa {1}
+{0} al giorno	{0} por dia
+{0} comincia subito	{0} começa já
+{0} fiches a {1}	{0} fichas para {1}
+{0} ha finito le fiches: {1}	{0} ficou sem fichas: {1}
+{0} ha solo {1} fiches: {2}	{0} só tem {1} fichas: {2}
+{0} punti al prossimo	{0} pontos para o próximo
+{0} è senza fiches	{0} está sem fichas
+«Chi vi manda? Livello {0}? Tornate quando vi conosce tutta la città. Livello {1}, e ne parliamo.»	«Quem mandou vocês? Nível {0}? Voltem quando a cidade toda conhecer vocês. Nível {1}, e a gente conversa.»
+tavolo {0}	mesa {0}
