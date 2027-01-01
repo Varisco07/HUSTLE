@@ -17,7 +17,7 @@ public partial class Town {
  IEnumerator Points1(Capture c,Action<Vector3,Vector3> aim){
   var rest=new WaitForSecondsRealtime(.6f);sim.Tick(11*60-sim.Minute);
   Act("principale");Act("magazzino");BuildBoss();player.Teleport(L1(new Vector3(0,.05f,1.9f)),0);yield return rest;yield return rest;yield return c.Shot("re-entrata");
-  player.Teleport(L1(new Vector3(0,.05f,4.3f)),0);yield return rest;yield return c.Shot("re-fronte");player.Teleport(L1(new Vector3(-1.5f,.05f,4.9f)),35);yield return rest;yield return c.Shot("re-lato");player.Teleport(L1(new Vector3(0,.05f,5.3f)),0);yield return rest;yield return c.Shot("re-vicino");Hello1();yield return rest;yield return c.Shot("re-dialogo");yield return rest;yield return c.Shot("re-parla");
+  player.Teleport(L1(new Vector3(0,.05f,4.3f)),0);yield return rest;yield return c.Shot("re-fronte");player.Teleport(L1(new Vector3(-1.5f,.05f,4.9f)),35);yield return rest;yield return c.Shot("re-lato");player.Teleport(L1(new Vector3(0,.05f,5.3f)),0);yield return rest;yield return c.Shot("re-vicino");Hello1();yield return rest;yield return c.Shot("re-dialogo");yield return rest;yield return c.Shot("re-parla");while(chat1!=null){chat1.RemoveAt(0);Next1();}player.Teleport(L1(new Vector3(0,.05f,4)),0);yield return rest;Hurl("torta",L1(new Vector3(0,1.9f,4.6f)),new Vector3(0,1.5f,13),coop.Me1);yield return rest;yield return c.Shot("re-torta");if(!stains.Any(s=>s.t&&bossHead&&s.t.IsChildOf(bossHead)))c.Note("LA TORTA NON PRENDE IL CAPO");
  }
  IEnumerator People1(Capture c,Action<Vector3,Vector3> aim){
   var rest=new WaitForSecondsRealtime(.6f);

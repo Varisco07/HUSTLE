@@ -81,7 +81,7 @@ public partial class Town {
   foreach(var w in crowd.people){if(w.lent||w.inside||!w.body||!w.body.gameObject.activeSelf||!Touches(p,w.t.position))continue;
    Smear(w.body,f.id,f.v);Send("gag hit");w.held=Time.time+1.6f;bool angry=!w.clerk&&!Fighting&&dice.Next(100)<(cream?22:34);crowd.Say(w.t,cream?creamLines[dice.Next(creamLines.Length)]:hitLines[dice.Next(hitLines.Length)]);
    if(angry){var l=w.body.look;var at=w.t.position;crowd.Lend(w);var g=Challenge(l,at,w,"");Smear(g.body,f.id,f.v);crowd.Say(g.body.transform,"Questa me la paghi!");}Startle(p);return true;}
-  return false;
+  return LabHit(p,f);
  }
  /// <summary>Un lancio vicino al tavolo di un amico: chi gioca con lui si volta a guardare.</summary>
  void Startle(Vector3 p){if(!coop.Online||decoyIn>0)return;int id=coop.Busy(p,4,out string friend);if(id<0)return;decoyIn=10;coop.Decoy(id,dice.Next(decoys.Length));Tell("Il cliente di "+friend+" si è voltato: bel lancio");}

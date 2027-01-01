@@ -15,13 +15,13 @@ public class Sound:MonoBehaviour {
   Effects=PlayerPrefs.GetFloat("fx",.88f);Music=PlayerPrefs.GetFloat("music",.5f);
  }
  /// <summary>Correzione dei suoni nati troppo forti: così nessun effetto spacca le orecchie.</summary>
- static readonly Dictionary<string,float> gain=new Dictionary<string,float>{{"sconfitta",.36f},{"delusione",.4f},{"telefono",.5f},{"clacson",.3f},{"sirena",.3f},{"slot",.7f},{"tocco",.75f},{"esulta",.7f}};
+ static readonly Dictionary<string,float> gain=new Dictionary<string,float>{{"sconfitta",.28f},{"delusione",.4f},{"telefono",.5f},{"clacson",.42f},{"sirena",.32f},{"slot",.7f},{"tocco",.75f},{"esulta",.7f}};
  public static void Play(string name,float volume=1,float jitter=.05f){if(!me)return;var c=Clip(name);if(!c)return;if(gain.TryGetValue(name,out float g))volume*=g;me.voice.pitch=Random.Range(1-jitter,1+jitter);me.voice.PlayOneShot(c,volume*Effects);}
  // ---------------------------------------------------------------- mugugni
  static readonly Dictionary<string,AudioClip> spoken=new Dictionary<string,AudioClip>();
  sealed class Hum {public AudioSource from;public string key;public int last;public float left,gap,tone;}
  readonly List<Hum> hums=new List<Hum>();static readonly System.Random pick=new System.Random();
- static readonly (string name,string voice)[] known={("rosa","rosa"),("gino","gino"),("barone","barone"),("bruni","bruni"),("nives","nives"),("tano","tano"),("zio","zio"),("ottavio","zio"),("numero nascosto","zio"),("fichanos","tano"),("guardia","guardia")};
+ static readonly (string name,string voice)[] known={("rosa","rosa"),("gino","gino"),("barone","barone"),("bruni","bruni"),("nives","nives"),("tano","tano"),("zio","zio"),("ottavio","zio"),("numero nascosto","zio"),("chipnos","tano"),("guardia","guardia")};
  /// <summary>Chi parla sempre con lo stesso timbro; gli altri ne hanno uno a testa, scelto dal nome.</summary>
  static string Voice1(string who,bool girl,string text){string n=(who??"").ToLowerInvariant();foreach(var (name,voice) in known)if(n.Contains(name))return voice;uint h=7;foreach(char c in n==""?text:n)h=h*31+c;return (girl?"f":"m")+h%3;}
  static bool Any1(string t,params string[] words){foreach(var w in words)if(t.Contains(w))return true;return false;}

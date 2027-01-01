@@ -1,5 +1,5 @@
 """Colonna sonora ed effetti originali di HUSTLE, sintetizzati con numpy. Uscita in Assets/Resources/City/Audio (ogg via ffmpeg)."""
-import hashlib, pathlib, subprocess, sys, wave
+import hashlib, pathlib, shutil, subprocess, sys, wave
 import numpy as np
 P = pathlib.Path(__file__).resolve().parents[2]
 OUT = P / 'Assets/Resources/City/Audio'
@@ -475,6 +475,50 @@ def voci():
     return o
 
 
+def rifatti():
+    """Suoni rifatti nella 0.50: attacchi e code morbidi, niente onde quadre, niente tagli a meta' coda."""
+    r = np.random.default_rng(50); o = {}
+    def dolce(x, a=.004, c=.03):
+        n, m = int(SR * a), int(SR * c); x = x.copy(); x[:n] *= np.linspace(0, 1, n) ** 2; x[-m:] *= np.linspace(1, 0, m) ** 2
+        return x
+    def tromba(f, s, vib=0., taglio=2200):     # ottone di latta: armoniche che calano, due ance appena scordate
+        t = t_(s); ph = np.cumsum(np.broadcast_to(f, t.shape) * (1 + vib * np.sin(2 * np.pi * 5.6 * t))) / SR
+        return lowpass(sum(np.sin(2 * np.pi * ph * k * d) / k ** 1.25 for k in range(1, 9) for d in (.9985, 1.0015)), taglio)
+    def marimba(n, s, v=1.):
+        t = t_(s); f = hz(n)
+        return (np.sin(2 * np.pi * f * t) * np.exp(-t * 7) + .28 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t * 22) + .1 * np.sin(2 * np.pi * f * 9.2 * t) * np.exp(-t * 60)) * np.minimum(1, t / .003) * v
+    # clacson: due colpetti da utilitaria, non una sirena da nave
+    def pe(s): return dolce(tromba(392, s) + .8 * tromba(494, s), .012, .05)
+    o['clacson'] = mix(.62, (0, pe(.16)), (.22, pe(.36)))
+    # sirena: due toni che scivolano uno nell'altro, come se girasse l'angolo
+    t = t_(3); alto = np.clip(np.sin(2 * np.pi * t * 1.0) * 6, -1, 1) * .5 + .5; f = 587 + 196 * lowpass(alto, 9)
+    o['sirena'] = dolce(tromba(f, 3, .004, 1900) * (.9 + .1 * np.sin(2 * np.pi * 7 * t)), .18, .45)
+    # telefono: quattro note di legno e il ronzio sul tavolo sotto, che si spegne prima della fine
+    b = t_(.34); ronzio = lowpass(np.sin(2 * np.pi * 155 * b) + .4 * np.sin(2 * np.pi * 310 * b), 700) * (.6 + .4 * np.sin(2 * np.pi * 27 * b)) * np.hanning(len(b)) * .22
+    o['telefono'] = dolce(mix(1.1, (0, ronzio), (.5, ronzio * .8), *[(a, marimba(n, .55, v)) for a, n, v in ((.0, 76, .55), (.11, 79, .5), (.22, 83, .55), (.5, 79, .45), (.61, 86, .55))]), .002, .2)
+    # sconfitta: tre passi in giu' di trombone con la sordina, l'ultimo si affloscia
+    def sordo(n, s, giu=0.):
+        t = t_(s); f = hz(n) * 2 ** (-giu * (t / s) ** 2 / 12); ph = np.cumsum(f * (1 + .012 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t * 4))) / SR
+        apre = .5 + .5 * np.cos(2 * np.pi * np.minimum(1, t / s))
+        scuro, chiaro = (sum(np.sin(2 * np.pi * ph * k) / k ** q for k in range(1, 10)) for q in (2.1, 1.15))
+        return dolce((scuro * apre + chiaro * (1 - apre) * .8) * np.minimum(1, t / .03), .01, .09)
+    o['sconfitta'] = mix(1.5, (0, sordo(58, .26) * .8), (.27, sordo(57, .26) * .8), (.54, sordo(55, .88, 2.6)))
+    # tocco: un polpastrello sul legno invece di un bip
+    t = t_(.09); o['tocco'] = dolce((np.sin(2 * np.pi * 620 * t) * np.exp(-t * 75) + .35 * np.sin(2 * np.pi * 1480 * t) * np.exp(-t * 130) + lowpass(r.standard_normal(len(t)), 2600) * np.exp(-t * 320) * .5), .0012, .02)
+    # grilli: versi veri, a gruppi, lontani e vicini, sopra un filo d'aria
+    n = int(SR * 12); notte1 = np.array([band(r.standard_normal(n + int(SR * .5)), 180, 900) * .05 for _ in range(2)]); notte1 = loop(notte1)[:, :n]
+    for f, passo, lato, v, giri in ((4300, .62, .2, .30, 4), (3850, .8, .8, .24, 3), (4650, .5, .55, .13, 5), (4050, 1.2, .35, .12, 6)):
+        a = r.uniform(0, passo)
+        while a < 12 - .001:
+            for g in range(giri):
+                u = t_(.022); y = np.sin(2 * np.pi * f * (1 + r.uniform(-.004, .004)) * u) * np.hanning(len(u)) * v * (1 - .1 * g) * r.uniform(.8, 1.1)
+                idx = (int((a + g * .037) * SR) + np.arange(len(y))) % n
+                np.add.at(notte1[0], idx, y * np.sqrt(1 - lato)); np.add.at(notte1[1], idx, y * np.sqrt(lato))
+            a += passo * r.uniform(.94, 1.06) * (1 if r.random() > .09 else 2.6)
+    o['~grilli'] = notte1
+    return o
+
+
 def natura():
     """La citta' oltre la strada: onde del porto, passeri, una fisarmonica al caffe' e il carillon della giostra."""
     r = np.random.default_rng(77); o = {}
@@ -588,18 +632,22 @@ def save(name, x, peak=None, rate=5):
         x = x / (np.abs(x).max() or 1) * peak
     raw = (np.clip(x.T, -1, 1) * 32767).astype('<i2').tobytes()
     path = OUT / f'{name}.ogg'
+    if not shutil.which('ffmpeg'):     # senza ffmpeg basta il Python di Blender
+        import aud
+        aud.Sound.buffer(np.ascontiguousarray(np.clip(x.T, -1, 1), dtype=np.float32), SR).write(str(path), SR, x.shape[0], aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, 160000)
+        return
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', str(x.shape[0]), '-i', '-', '-c:a', 'libvorbis', '-q:a', str(rate), str(path)], input=raw, check=True)
     path.with_name(path.name + '.meta').write_text('fileFormatVersion: 2\nguid: %s\n' % hashlib.md5(('hustle05/audio/' + name).encode()).hexdigest())
 
 
 OUT.mkdir(parents=True, exist_ok=True)
 OUT.with_name('Audio.meta').write_text('fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % hashlib.md5(b'hustle05/audio').hexdigest())
-which = sys.argv[1:] or ['giorno', 'notte', 'casino', 'grotta', 'tema', 'fuga', 'effetti', 'voci', 'natura', 'festa']
+which = (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]) or ['giorno', 'notte', 'casino', 'grotta', 'tema', 'fuga', 'effetti', 'voci', 'natura', 'festa']
 for f in (giorno, notte, casino, grotta, tema, fuga):
     if f.__name__ in which:
         save('musica_' + f.__name__, f(), None, 5)
-if 'effetti' in which:
-    for n, x in effects().items():
+if 'effetti' in which or 'rifatti' in which:
+    for n, x in ({**effects(), **rifatti()} if 'effetti' in which else rifatti()).items():
         save(('giro_' + n[1:]) if n[0] == '~' else n, x, .5 if n[0] == '~' else .85, 4)
 if 'voci' in which:
     for n, x in voci().items():
