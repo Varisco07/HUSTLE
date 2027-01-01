@@ -35,7 +35,7 @@ public partial class Town {
   if(!Send("use "+t.use))return;useAge=0;useText=t.use;
   switch(t.use){
    case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
-   case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "sip":Cure("sip");Sound.Play("goccia",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
+   case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "moka":Cure("moka");Sound.Play("goccia",.5f);life.Puff(t.at+Vector3.up*1.05f,3,.05f,.12f);break;case "sip":Cure("sip");Sound.Play("goccia",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
  }
  float party;bool scope;float zoom=16;
  // ---------------------------------------------------------------- appoggiati a qualcosa: panchina, divano, cabina

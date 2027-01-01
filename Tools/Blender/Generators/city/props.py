@@ -2123,6 +2123,21 @@ def Cave():
                 nn = np.cross(p[1] - p[0], p[2] - p[0])
                 up = nn[1] / (np.linalg.norm(nn) or 1)
                 M.add(list(tri), [(0, 1, 2)], 'Alpine' if j > 4 and abs(up) > .7 else 'Rock', False, orient=False)
+    # stalattiti a gruppi, lontane dalle travi, e massi bassi ai piedi delle pareti
+    r = random.Random(17)
+    for z, x in ((2.6, .9), (3.1, -.7), (5.6, -1.1), (6.2, 1.5), (7.1, .2), (9.7, -1.9), (10.3, .9), (11.0, -.4), (11.3, 1.9)):
+        w, h = size(z)
+        for i in range(4):
+            a, b = x + r.uniform(-.4, .4), z + r.uniform(-.3, .3); top = h * max(.2, 1 - (abs(a) / w) ** 2.6) ** .5 + .12; L = r.uniform(.25, .75) * (1 if i else 1.25); q = r.uniform(.05, .1) * (1 + L)
+            M.loft([[(a + q * s * m.cos(t) * (1 + .18 * m.sin(3 * t + i)), top - L * u, b + q * s * m.sin(t)) for t in (j * TAU / 9 for j in range(9))] for u, s in ((1, .06), (.82, .2), (.5, .5), (.22, .85), (0, 1.5))], 'CaveWall')
+    for z in (3.2, 5.4, 7.6, 9.4, 11.4):
+        w, h = size(z)
+        for s in (-1, 1):
+            for i in range(3):
+                M.ball((s * (w - r.uniform(.02, .3)), .1, z + r.uniform(-.7, .7)), (r.uniform(.2, .42), r.uniform(.14, .34), r.uniform(.22, .5)), 'CaveWall', 8, 6, .22, int(z * 10) + i)
+    # due pozze dove gocciola
+    for x, z, q in ((.9, 10.3, .42), (-.7, 3.1, .3)):
+        M.prism([(x + q * (1 + .22 * m.sin(3 * a + x)) * m.cos(a), z + q * .8 * (1 + .18 * m.cos(2 * a)) * m.sin(a)) for a in (i * TAU / 26 for i in range(26))], .072, .078, 'Black')
     # telaio di legno dentro l'imbocco, lanterne
     for s in (-1, 1):
         M.box((s * 1.86, 1.35, .35), (.24, 2.8, .26), 'Wood', .04, tilt=(0, s * 2)); M.cyl((s * 1.62, 2.1, .1), (s * 1.62, 2.4, .1), .02, 'Iron', n=7); M.lathe((s * 1.62, 1.82, .1), [(.08, 0), (.1, .03), (.09, .24), (.03, .3)], 'Bulb', 14)
@@ -4605,3 +4620,4 @@ import negozi  # noqa: E402  prodotti con una marca, rifatti sulle tavole disegn
 import luoghi  # noqa: E402  cinema, rotonda, skatepark, faro, mulino, orti
 import gioco  # noqa: E402  slot, tavoli, bicchieri, jukebox, cabinati, bancomat, edicola, benzinaio
 import festa  # noqa: E402  luminarie, banda, tombola, stendardi, cartelli del Barone
+import interni  # noqa: E402  stampe, tappeti, parete dello zio

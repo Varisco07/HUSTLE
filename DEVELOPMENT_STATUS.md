@@ -1,3 +1,10 @@
+# HUSTLE 0.33 | Interni: la grotta dello zio, manifesti, tappeti
+- Pavimenti | Al club e in pizzeria il prato copriva il pavimento (terrain.HALLS lo ritaglia); all'autosalone spuntava il lastricato.
+- Stampe | Sedici manifesti della citta' (cinema Stella, pugilato, Riva d'Oro, Royal, festa, tombola, caffe' Tosto...) al posto dei due quadri uguali ovunque: 24 cornici nei locali, scelte per ogni negozio.
+- Tappeti | Sei disegni diversi: sole, onde, carte, fiore, scacchi, ventagli.
+- Grotta | Roccia con rilievo, stalattiti, massi, pozze. Parete dello zio con foto e filo rosso (si guarda), angolo di Rosa con moka e radio (due caffe' al giorno, +12 vita), tappeto, due luci calde in piu'.
+- **Da provare in Unity:** luce della grotta, leggibilita' delle stampe da vicino, passaggio fra parete dello zio e letti.
+
 # HUSTLE 0.32 | Tavole dei capitoli, aria della citta'
 - Capitoli | Il cartello col sole non piaceva. Ora quattro tavole illustrate a tutto schermo (capitolo1-4.jpg), nello stile dei titoli di testa: la grotta all'alba, la lavanderia, il ponte sulla baia, il Palace di notte. Le tre strisce aprono e chiudono la tavola (Cards.Chapter, Town.Plates). E per continuare, tema musicale sotto.
 - Titoli di testa | La tavola dello zio ha i bicchieri smaltati e la pallina rossa; via la riga orizzontale nel cielo.
