@@ -99,189 +99,11 @@ def LabStanza():
         M.cyl((x, 2.1, .3), (x, 2.1, D - .3), .03, 'Steel', n=10)
         for z in (1.0, 3.4, 5.8):
             M.box((x, 2.1, z), (.09, .12, .12), 'Steel', .015)
-    # pedana e tappeto del Principale, lo stemma alle spalle
+    # pedana e tappeto del Principale
     M.box((0, .09, D - 1.05), (2.9, .18, 2.0), 'Noce', .03); M.box((0, .19, D - 1.05), (2.5, .02, 1.7), 'Velluto', .008); M.box((0, .012, 3.9), (1.5, .02, 3.9), 'Velluto', .008)
     for s in (-1, 1):
         M.box((s * .7, .024, 3.9), (.05, .006, 3.9), 'Ottone')
-    with M.at(0, 2.72, D - .03, 0, 1.35):
-        M.prism([(.36 * m.cos(a), .36 * m.sin(a)) for a in (i * TAU / 40 for i in range(40))], -.03, 0, 'Grafite', 'z'); M.prism([(.325 * m.cos(a), .325 * m.sin(a)) for a in (i * TAU / 40 for i in range(40))], -.036, -.03, 'Petrolio', 'z'); cups(M, -.05, -.036, .95)
     return M
-
-
-def Trono():
-    """Il trono del Principale: schienale alto trapuntato, braccioli tondi, oro dove non serve."""
-    M = Mesh('Trono')
-    M.box((0, .2, .05), (1.0, .2, .86), 'Noce', .05); M.box((0, .38, .0), (.84, .2, .78), 'Velluto', .07)
-    M.box((0, 1.12, .42), (.98, 1.6, .2), 'Noce', .08); M.box((0, 1.12, .31), (.8, 1.38, .1), 'Velluto', .05)
-    for i in range(3):
-        for j in range(4):
-            M.ball((-.25 + i * .25, .68 + j * .3, .255), .026, 'Gold', 10, 7)
-    for s in (-1, 1):
-        M.box((s * .5, .56, .02), (.16, .34, .8), 'Noce', .05); M.cyl((s * .5, .77, -.4), (s * .5, .77, .36), .1, 'Velluto', n=18); M.ball((s * .5, .77, -.41), (.1, .1, .03), 'Gold', 16, 10)
-        M.ball((s * .44, 1.98, .42), .085, 'Gold', 14, 10)
-        for z in (-.3, .42):
-            M.lathe((s * .42, 0, z), [(.05, 0), (.075, .05), (.05, .11)], 'Gold', 14)
-    M.lathe((0, 1.9, .42), [(.17, 0), (.19, .02), (.15, .05), (.16, .09), (.02, .11)], 'Gold', 20)
-    for k in range(5):
-        a = -.13 + k * .065; M.prism([(a - .03, 1.98), (a + .03, 1.98), (a, 2.1 + (.05 if k == 2 else 0))], .4, .44, 'Gold', 'z')
-    return M
-
-
-# ---- le insegne del Principale: fuori dal guardaroba, si montano solo su di lui (Laboratorio.cs, Crown1)
-def pelle(M, grid, mat, heart, out=True):
-    """Un velo di stoffa o metallo col dritto verso l'esterno rispetto a heart (o verso l'interno)."""
-    import numpy as np
-    from kit import to_blender
-    g = np.array([[to_blender(p) for p in r] for r in grid]); a, b, c = g[:-1, :-1], g[:-1, 1:], g[1:, :-1]
-    k = (np.cross(b - a, c - a) * (a - np.array(to_blender(heart)))).sum()
-    M.sheet(grid, mat, True, flip=(k < 0) == out)
-
-
-def pelo(M, pts, r, seed=1, mat='Snow'):
-    """Bordo di pelliccia: ciuffi fitti e disuguali lungo una linea."""
-    import random
-    q = random.Random(seed)
-    for i, p in enumerate(pts):
-        k = r * q.uniform(.82, 1.16); M.ball(tuple(c + q.uniform(-.2, .2) * r for c in p), (k, k * q.uniform(.9, 1.15), k), mat, 9, 6, .2, i)
-
-
-def lungo(pts, n):
-    """n punti a distanza uguale lungo una spezzata."""
-    L = [0]
-    for a, b in zip(pts, pts[1:]):
-        L.append(L[-1] + m.dist(a, b))
-    out = []
-    for i in range(n):
-        t = L[-1] * i / (n - 1); k = min(max(j for j in range(len(L)) if L[j] <= t + 1e-9), len(pts) - 2); u = (t - L[k]) / (L[k + 1] - L[k]); out.append(tuple(a + (b - a) * u for a, b in zip(pts[k], pts[k + 1])))
-    return out
-
-
-def ReCappuccio():
-    """Cappuccio bianco profondo, a punta, foderato di scuro e bordato di pelliccia."""
-    M = Mesh('ReCappuccio'); n = 40
-    def ring(z, k, grow=0.):
-        r = []
-        for i in range(n + 1):
-            a = m.tau * i / n; s, c = m.sin(a), m.cos(a); w = 1 + .022 * m.sin(7 * a + 9 * z) * (1 if s < .5 else .3)
-            x = (.285 + grow) * k * w * c; y = 1.49 + ((.33 + grow) if s > 0 else (.27 + grow)) * k * w * s + .07 * max(0, s) ** 8 * (.4 + .6 * m.sin(m.pi * min(1, max(0, (.3 - z) / .5))))
-            r.append((x, y, z + .035 * max(0, s) - .03 * max(0, -s)))
-        return r
-    prof = [(.235, .80), (.2, .845), (.13, .9), (.05, .95), (-.04, .96), (-.12, .9), (-.2, .76), (-.26, .54), (-.295, .28), (-.305, .02)]
-    pelle(M, [ring(z, k) for z, k in prof], 'Avorio', (0, 1.5, 0)); pelle(M, [ring(z - .004, k * .93) for z, k in prof], 'Grafite', (0, 1.5, 0), False)
-    pelo(M, lungo(ring(.232, .8), 64)[:-1], .028, 4)
-    M.tube([(x * .955, 1.49 + (y - 1.49) * .955, z - .012) for x, y, z in ring(.24, .8)], .011, 'Gold', 8)
-    return M
-
-
-def ReMaschera():
-    """Maschera d'acciaio: fronte alta, feritoie, crinale del naso, griglia sulla bocca. Il diadema d'oro la chiude in alto."""
-    M = Mesh('ReMaschera')
-    def face(u, v, k=0.):
-        """u da -1 a 1 attraverso il viso, v da 0 (mento) a 1 (fronte)."""
-        w = .178 * (.66 + .34 * m.sin(m.pi * min(1, .16 + .62 * v)) ** .8); a = u * 1.12
-        z = .03 + .162 * m.cos(a) + .012 * m.sin(m.pi * v) + .034 * max(0, 1 - abs(u) * 5.5) * m.sin(m.pi * min(1, max(0, (v - .2) / .5)))
-        z -= .018 * m.exp(-((v - .60) / .06) ** 2) * m.exp(-((abs(u) - .42) / .26) ** 2)
-        return (w * m.sin(a) / m.sin(1.12), 1.262 + .36 * v, z + k)
-    N, K = 36, 30
-    pelle(M, [[face(-1 + 2 * i / N, j / K) for i in range(N + 1)] for j in range(K + 1)], 'Steel', (0, 1.45, 0))
-    for s in (-1, 1):
-        # feritoie buie con dentro un filo di luce, sotto un sopracciglio d'acciaio
-        M.tube([face(s * (.17 + .055 * i), .592 + .006 * i, .004) for i in range(9)], .0125, 'Black', 8)
-        M.tube([face(s * (.27 + .05 * i), .594 + .005 * i, .0135) for i in range(5)], .0042, 'NeonGold', 6)
-        M.tube([face(s * (.07 + .088 * i), .645 + .022 * m.sin(i * .36), .004) for i in range(10)], .0125, 'Chrome', 8)
-        M.tube([face(s * (.98 - .03 * m.sin(m.pi * j / 12)), .04 + .9 * j / 12, .002) for j in range(13)], .009, 'Gold', 8)
-        # solco dallo zigomo alla mascella, e i chiodi
-        M.tube([face(s * (.78 - .4 * (i / 8) ** 1.4), .5 - .34 * i / 8, .001) for i in range(9)], .005, 'Grafite', 6)
-        for v in (.2, .42, .76):
-            M.ball(face(s * .87, v, .002), .0085, 'Gold', 8, 6)
-        for i in range(3):
-            M.tube([face(s * (.07 + .11 * i), .13 + .01 * i, .002), face(s * (.07 + .115 * i), .27 - .015 * i, .002)], .0062, 'Black', 6)
-    M.tube([face(0, v / 20, .003) for v in range(13, 21)], .008, 'Gold', 8)
-    M.tube([face(-.9 + 1.8 * i / 16, .035, .003) for i in range(17)], .009, 'Gold', 8)
-    # diadema: fascia e cinque punte, quella di mezzo con la pietra
-    M.tube([face(-.97 + 1.94 * i / 20, .93, .006) for i in range(21)], .0165, 'Gold', 8)
-    for i, h in ((-2, .05), (-1, .07), (0, .105), (1, .07), (2, .05)):
-        p = face(i * .36, .94, .006); M.cyl(p, (p[0] * 1.05, p[1] + h, p[2] + .012), .019, 'Gold', .002, 8); M.ball((p[0] * 1.05, p[1] + h, p[2] + .012), .008, 'Gold', 8, 6)
-    p = face(0, .935, .02); M.ball(p, (.019, .025, .013), 'Velluto', 14, 9)
-    return M
-
-
-def ReCorazza():
-    """Pettorale chiaro inciso, con nervature, gorgiera e cinturone d'oro."""
-    M = Mesh('ReCorazza'); A = 1.42
-    def skin(u, y, k=0.):
-        t = (y - .66) / .54; a = u * A; fold = .014 * max(0, 1 - abs(abs(u) - .34) / .3) * m.sin(m.pi * min(1, max(0, (t - .42) / .5)))
-        return ((.262 + .035 * m.sin(m.pi * t * .8) + k) * m.sin(a), y, (.208 + .03 * m.sin(m.pi * min(1, t * .9 + .08)) + fold + k) * m.cos(a))
-    N, K = 32, 18
-    pelle(M, [[skin(-1 + 2 * i / N, .66 + .54 * j / K) for i in range(N + 1)] for j in range(K + 1)], 'Marble', (0, .9, 0))
-    for y in (.78, .845, .91):       # lamine sull'addome
-        M.tube([skin(-.62 + 1.24 * i / 16, y - .03 * m.cos(m.pi * (i / 16 - .5)), .002) for i in range(17)], .0085, 'Stone', 6)
-    M.tube([skin(0, .74 + .42 * i / 10, .002) for i in range(11)], .008, 'Gold', 6)
-    for s in (-1, 1):
-        M.tube([skin(s * (.06 + .62 * i / 12), 1.0 - .035 * m.sin(m.pi * i / 12) + .06 * (i / 12) ** 2, .003) for i in range(13)], .009, 'Gold', 6)
-    M.lathe((0, 0, .005), [(.262, .655), (.272, .67), (.272, .725), (.262, .74)], 'Grafite', 32); M.lathe((0, 0, .005), [(.266, .675), (.278, .683), (.278, .712), (.266, .72)], 'Gold', 32)
-    M.box((0, .698, .275), (.14, .095, .03), 'Gold', .012); M.ball((0, .698, .292), (.032, .032, .012), 'Velluto', 14, 8)
-    M.lathe((0, 0, .0), [(.17, 1.14), (.15, 1.2), (.145, 1.27), (.155, 1.285)], 'Steel', 28)
-    return M
-
-
-def ReMantello():
-    """Mantello di panno bianco pesante: copre le spalle, passa sopra i braccioli e si allarga fino a terra. Pelliccia e fibbia tonda."""
-    M = Mesh('ReMantello'); K, N = 30, 40
-    # quota, mezza larghezza, quanto sporge davanti, dove finisce il lembo: prima le spalle, poi i braccioli, poi giu' fino a terra
-    prof = lungo([(1.26, .14, .15, .10), (1.21, .26, .2, .14), (1.14, .36, .25, .19), (1.06, .46, .31, .24), (1.01, .6, .4, .29), (.94, .7, .47, .33), (.74, .735, .5, .35), (.45, .79, .55, .37), (.25, .88, .62, .39), (.165, 1.0, .74, .41), (.15, 1.12, .88, .42)], K)
-    for s in (-1, 1):
-        def cloth(t, u, k=0.):
-            """t dal collo a terra, u da dietro al lembo davanti."""
-            i = min(K - 2, int(t * (K - 1))); w = t * (K - 1) - i; y, X, Z, e = (p + (q - p) * w for p, q in zip(prof[i], prof[i + 1]))
-            f = max(0, t - .22) / .78; wave = .042 * f * m.sin(u * 23 + 1.2 * t) + .02 * f * m.sin(u * 41 + 2.2); X += wave - k; Z += wave - k
-            a0 = m.pi - min(1, t * 2.6) * 1.05; a1 = m.asin(min(1, (e / X) ** 1.5)); a = a0 + (a1 - a0) * u; q = lambda v: m.copysign(abs(v) ** (2 / 3), v)
-            return (s * X * q(m.sin(a)), y - k * .8 * (1 - f) + .012 * f * m.sin(u * 31), (Z if m.cos(a) > 0 else .34) * q(m.cos(a)))
-        c = (s * .3, .5, .05)
-        pelle(M, [[cloth(i / (K - 1), j / (N - 1)) for j in range(N)] for i in range(K)], 'Avorio', c); pelle(M, [[cloth(i / (K - 1), j / (N - 1), .016) for j in range(N)] for i in range(K)], 'Velluto', c, False)
-        pelo(M, lungo([cloth(i / 40, 1) for i in range(3, 41)], 74), .03, 7 + s)
-        M.tube([cloth(.9, .04 + .93 * j / 40, -.004) for j in range(41)], .009, 'Gold', 6)
-        # la stella del Principale ricamata in oro sul davanti del panno
-        at = lambda r, a: cloth(.60 + r * m.cos(a), .80 + r * .95 * m.sin(a), -.004)
-        for r in (.105, .068):
-            M.tube([at(r, m.tau * i / 32) for i in range(33)], .0065, 'Ottone', 6)
-        for i in range(8):
-            M.tube([at(.13 * j / 5, m.tau * i / 8) for j in range(6)], .0055, 'Ottone', 6)
-        # cordone dalla fibbia alla spalla
-        M.tube([(s * (.07 + .2 * i / 10), 1.12 + .075 * i / 10 - .028 * m.sin(m.pi * i / 10), .285 - .07 * (i / 10) ** 2) for i in range(11)], .013, 'Gold', 8)
-    # schiena: dal collo alla seduta, contro il velluto del trono
-    pelle(M, [[(-.44 + .88 * j / 12, 1.24 - .6 * i / 8 - .3 * (abs(j / 6 - 1)) ** 2.5 * (1 - i / 8) * .6, -.19 - .14 * min(1, i / 3)) for j in range(13)] for i in range(9)], 'Avorio', (0, .9, 0))
-    # collo di pelliccia in due giri
-    for r, rz, y, n, b in ((.235, .2, 1.235, 40, .05), (.33, .245, 1.16, 52, .046)):
-        pelo(M, [(r * m.sin(a), y + .02 * m.cos(a) * -1, rz * m.cos(a) - .01) for a in (m.tau * i / n for i in range(n)) if not (m.cos(a) > .9)], b, int(r * 100))
-    # fibbia: disco d'oro, smalto, stella a otto punte
-    with M.at(0, 0, .268):
-        for r, d, t in ((.088, .03, 'Gold'), (.07, .036, 'Petrolio')):
-            M.cyl((0, 1.115, 0), (0, 1.115, d), r, t, n=28)
-        star = [((.058 if i % 2 == 0 else .024) * m.sin(m.tau * i / 16), 1.115 + (.058 if i % 2 == 0 else .024) * m.cos(m.tau * i / 16)) for i in range(16)]; M.prism(star, .03, .044, 'Gold', 'z'); M.ball((0, 1.115, .046), (.014, .014, .008), 'Velluto', 12, 7)
-        for i in range(12):
-            a = m.tau * i / 12; M.ball((.079 * m.sin(a), 1.115 + .079 * m.cos(a), .03), .0065, 'Chrome', 7, 5)
-    return M
-
-
-def ReBracciale():
-    """Avambraccio corazzato, due fasce d'oro. Gomito sull'asse, origine a terra."""
-    M = Mesh('ReBracciale'); M.lathe((0, 0, 0), [(.083, .58), (.092, .6), (.094, .7), (.102, .8), (.108, .85), (.1, .87)], 'Marble', 22)
-    for y, r in ((.605, .094), (.83, .107)):
-        M.lathe((0, 0, 0), [(r, y - .014), (r + .009, y - .007), (r + .009, y + .007), (r, y + .014)], 'Gold', 22)
-    M.ball((0, .885, -.05), (.07, .07, .06), 'Steel', 14, 9); return M
-
-
-def ReSchiniere():
-    """Schiniere con ginocchiera a punta."""
-    M = Mesh('ReSchiniere'); M.lathe((0, 0, 0), [(.088, .09), (.098, .11), (.1, .22), (.108, .32), (.104, .37)], 'Marble', 22)
-    for y, r in ((.115, .099), (.3, .107)):
-        M.lathe((0, 0, 0), [(r, y - .014), (r + .009, y - .007), (r + .009, y + .007), (r, y + .014)], 'Gold', 22)
-    M.ball((0, .385, .03), (.1, .1, .1), 'Steel', 18, 11); M.ball((0, .39, .125), (.03, .04, .016), 'Gold', 12, 8)
-    M.tube([(0, .13 + .17 * i / 6, .104 + .008 * m.sin(m.pi * i / 6)) for i in range(7)], .009, 'Gold', 6); return M
-
-
-INSEGNE = (ReCappuccio, ReMaschera, ReCorazza, ReMantello, ReBracciale, ReSchiniere)
 
 
 def Stampante():
@@ -497,7 +319,7 @@ def CassaMacchina():
     return M
 
 
-MODELS = (CassaMacchina, PortaBoss, AntaBoss, AntaBossB, Trono, LabStanza, Stampante, StampanteTesta, StampanteUgello, Bobina, FichesGrezze, Coloratrice, FichesPronte, Scaffale, Bidone, Scarti, Cassone, *INSEGNE)
+MODELS = (CassaMacchina, PortaBoss, AntaBoss, AntaBossB, LabStanza, Stampante, StampanteTesta, StampanteUgello, Bobina, FichesGrezze, Coloratrice, FichesPronte, Scaffale, Bidone, Scarti, Cassone)
 
 
 def export(o, path):
@@ -528,7 +350,7 @@ if __name__ == '__main__':
         for i in range(4):
             z = 1.5 + i * 1.62; put(Stampante, -3.82, 0, z, -90); put(Bobina, -3.82, 1.3, z - .58, -90)
             put(StampanteTesta, -3.82, .8, z, -90); put(StampanteUgello, -3.82, .8, z + .1, -90); put(FichesGrezze, -3.82, .808, z, -90)
-        put(Trono, 0, .2, 7.15); put(Coloratrice, 3.84, 0, 2.0, 90); put(FichesPronte, 3.84, .93, 1.25, 90, .7)
+        put(Coloratrice, 3.84, 0, 2.0, 90); put(FichesPronte, 3.84, .93, 1.25, 90, .7)
         for z in (4.35, 6.35):
             put(Scaffale, 4.2, 0, z, 90)
             for y in (.2, .7, 1.2):

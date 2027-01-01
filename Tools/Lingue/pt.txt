@@ -3073,53 +3073,53 @@ Bussa. Senza l'officina la guardia ti manda via, con l'officina ti fa passare, a
 Butta il sacco nel cassone verde, sul molo	Jogue o saco na caçamba verde, no cais
 Che vuoi? Qui non c'è niente. Sparisci.	O que você quer? Aqui não tem nada. Suma.
 Comincia con una stampante e con la macchina del colore. Carichi il filo, colori, riempi la valigetta.	Comece com uma impressora e a máquina de cor. Carregue o filamento, pinte, encha a maleta.
-Comincia da Victor: compra una stampante	Comece pelo Victor: compre uma impressora
+Comincia da Fichanos: compra una stampante	Comece pelo Fichanos: compre uma impressora
 Con la palestra ti presta due uomini: uno stampa, l'altro consegna. Si gestiscono dal telefono.	Com a academia ele te empresta dois homens: um imprime, o outro entrega. Você cuida deles pelo telefone.
 Con un croupier o con voi che date le carte, il tavolo usa le sue fiches: se perde, paga con quelle. Finite quelle, chi dà le carte paga di tasca sua e il croupier si ferma.	Com um crupiê ou com vocês dando as cartas, a mesa usa as próprias fichas: se perde, paga com elas. Quando acabam, quem dá as cartas paga do bolso e o crupiê para.
 Da pagare	A pagar
-Da Victor ce ne sono {0}: riempi la valigetta allo scaffale	No Victor há {0}: encha a maleta na prateleira
-Da Victor compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	O Victor vende filamento, impressoras e a máquina de cor. Carregue uma bobina, espere, pinte as fichas brutas, ponha na prateleira e encha a maleta.
+Da Fichanos ce ne sono {0}: riempi la valigetta allo scaffale	No Fichanos há {0}: encha a maleta na prateleira
+Da Fichanos compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	O Fichanos vende filamento, impressoras e a máquina de cor. Carregue uma bobina, espere, pinte as fichas brutas, ponha na prateleira e encha a maleta.
 Dall'officina in poi	Da oficina em diante
 Dentro, svelti. E niente domande.	Para dentro, rápido. E sem perguntas.
-Di notte Victor ragiona meglio. Entrate.	De noite o Victor pensa melhor. Entrem.
+Di notte Fichanos ragiona meglio. Entrate.	De noite o Fichanos pensa melhor. Entrem.
 E quando avrete anche la palestra, vi presto due dei miei. Gente che non fa domande.	E quando tiverem também a academia, empresto dois dos meus. Gente que não faz perguntas.
 Furbetto	Espertinho
-Gli uomini di Victor	Os homens do Victor
+Gli uomini di Fichanos	Os homens do Fichanos
 Hai già cinque partite: eliminane una per cominciarne un'altra	Você já tem cinco partidas: apague uma para começar outra
 I suoi uomini	Os homens dele
-Victor von Goon	Victor von Goon
-Victor ha una stampante in più per voi	O Victor tem mais uma impressora para vocês
-Victor von Goon non riceve i poveracci.	Victor von Goon não recebe pobretões.
-Victor von Goon vi aspetta. Pulitevi le scarpe.	Victor von Goon está esperando. Limpem os sapatos.
-Il filo lo vende Victor	Quem vende o filamento é o Victor
+Fichanos	Fichanos
+Fichanos ha una stampante in più per voi	O Fichanos tem mais uma impressora para vocês
+Fichanos non riceve i poveracci.	Fichanos não recebe pobretões.
+Fichanos vi aspetta. Pulitevi le scarpe.	Fichanos está esperando. Limpem os sapatos.
+Il filo lo vende Fichanos	Quem vende o filamento é o Fichanos
 Il primo croupier ne porta 200. A 100 vi scrive.	O primeiro crupiê traz 200. Com 100, ele escreve para vocês.
 L'orchestra è in pausa dal 1974. L'erba no.	A orquestra está de folga desde 1974. A grama não.
 La guardia	O segurança
 La porta sul molo di Riva d'Oro	A porta no cais de Riva d'Oro
-Le fiches si stampano da Victor, dietro la porta del molo. Riceve chi ha l'officina.	As fichas são impressas no Victor, atrás da porta do cais. Ele recebe quem tem a oficina.
+Le fiches si stampano da Fichanos, dietro la porta del molo. Riceve chi ha l'officina.	As fichas são impressas no Fichanos, atrás da porta do cais. Ele recebe quem tem a oficina.
 Le fiches vanno ai tavoli, col croupier o con te che dai le carte. Finché ce ne sono, quando perdi paghi in plastica. Finite quelle, paghi di tasca tua.	As fichas vão para as mesas, com o crupiê ou com você dando as cartas. Enquanto houver, você paga as perdas em plástico. Depois, paga do seu bolso.
 Le mie partite  ·  {0} di {1}	Minhas partidas  ·  {0} de {1}
 Livello  ·  {0}	Nível  ·  {0}
-Mentre stampa, compra la macchina del colore da Victor	Enquanto imprime, compre a máquina de cor do Victor
+Mentre stampa, compra la macchina del colore da Fichanos	Enquanto imprime, compre a máquina de cor do Fichanos
 Metti le fiches sul tavolo  ·  ce ne sono {0}	Ponha as fichas na mesa  ·  há {0}
 Non ti conoscono. Torna quando avrai il secondo locale: l'officina	Não te conhecem. Volte quando tiver o segundo ponto: a oficina
-Ogni cinque livelli vi chiamano in un altro modo, e salendo Victor vi vende altre stampanti.	A cada cinco níveis chamam vocês de outro jeito, e subindo o Victor vende mais impressoras.
+Ogni cinque livelli vi chiamano in un altro modo, e salendo Fichanos vi vende altre stampanti.	A cada cinco níveis chamam vocês de outro jeito, e subindo o Fichanos vende mais impressoras.
 Ogni vendita, ogni scambio, ogni mano e ogni trucco danno un po' di esperienza. Missioni e locali ne danno di più. Il livello è di tutta la banda.	Cada venda, cada troca, cada mão e cada truque dão um pouco de experiência. Missões e pontos dão mais. O nível é de todo o bando.
-Ora compra una bobina di filo da Victor	Agora compre uma bobina de filamento do Victor
-Parla con Victor  ·  macchine, filo e uomini	Fale com o Victor  ·  máquinas, filamento e homens
+Ora compra una bobina di filo da Fichanos	Agora compre uma bobina de filamento do Fichanos
+Parla con Fichanos  ·  macchine, filo e uomini	Fale com o Fichanos  ·  máquinas, filamento e homens
 Pezzo grosso	Peixe grande
 Poi si gestiscono dal telefono, app Fiches	Depois você cuida deles pelo telefone, app Fichas
 Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Pegue a maleta, vá até a mesa e aperte E: cabem 500 por mesa. No telefone, app Fichas, você vê quantas restam e pode comprar usadas, mas custam caro.
-Produci 500 fiches da Victor, al molo	Produza 500 fichas no Victor, no cais
+Produci 500 fiches da Fichanos, al molo	Produza 500 fichas no Fichanos, no cais
 Qui sotto si stampano le fiches. Le macchine le vendo io, il filo pure. La stanza potete usarla. Il trono no.	Aqui embaixo se imprimem as fichas. As máquinas quem vende sou eu, o filamento também. A sala vocês podem usar. O trono não.
 Sei ancora qui? Gira al largo.	Ainda está aqui? Fique longe.
-Serve la macchina del colore: la vende Victor	Precisa da máquina de cor: o Victor vende
+Serve la macchina del colore: la vende Fichanos	Precisa da máquina de cor: o Fichanos vende
 Si sbloccano con la palestra	Liberados com a academia
 Signor nessuno	Zé-ninguém
 Spiantato	Pé-rapado
 Un tavolo senza croupier è chiuso. Fallo tu con E: le perdite le pagano le fiches del tavolo, poi la tua tasca	Uma mesa sem crupiê fica fechada. Assuma você com E: as perdas saem das fichas da mesa, depois do seu bolso
 Uno che conta	Alguém que importa
-Vanno stampate da Victor, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Imprima no Victor, atrás da porta do cais. Ou compre usadas pelo telefone, app Fichas
+Vanno stampate da Fichanos, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Imprima no Fichanos, atrás da porta do cais. Ou compre usadas pelo telefone, app Fichas
 {0} fiches sul tavolo: se perdi, paghi con quelle	{0} fichas na mesa: se perder, paga com elas
 «I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	“Empresto meus homens a quem já tem três pontos e uma academia. Comportem-se, vocês chegam lá.”
 «Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	“Escolha. A conta é comigo.”  ·  {0} fichas na prateleira
@@ -3216,8 +3216,8 @@ Affare fatto. La roba ve la faccio imballare, ma non la lasciate in giro.	Negóc
 Al vecchio magazzino ce ne sono {0}: riempi la valigetta allo scaffale	No velho armazém há {0}: encha a maleta na prateleira
 Chiuso da anni, pare. Qualcuno al molo saprà di chi è	Fechado há anos, parece. Alguém no cais deve saber de quem é
 Compra  ·  {0}	Comprar  ·  {0}
-Compra una stampante da Victor e produci 500 fiches nel vecchio magazzino	Compre uma impressora do Victor e produza 500 fichas no velho armazém
-Compra una stampante da Victor, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Compre uma impressora do Victor, atrás da porta do cais. Ou pegue usadas pelo telefone, app Fichas
+Compra una stampante da Fichanos e produci 500 fiches nel vecchio magazzino	Compre uma impressora do Fichanos e produza 500 fichas no velho armazém
+Compra una stampante da Fichanos, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Compre uma impressora do Fichanos, atrás da porta do cais. Ou pegue usadas pelo telefone, app Fichas
 Da montare al magazzino	Para montar no armazém
 Dentro ci stanno quattro stampanti, la macchina del colore e gli scaffali delle fiches.	Lá dentro cabem quatro impressoras, a máquina de cor e as prateleiras das fichas.
 Di più nel magazzino non ci stanno	No armazém não cabem mais
@@ -3225,15 +3225,15 @@ Dà alle fiches grezze i colori del vostro casinò. Si monta nel vecchio magazzi
 Entra nel vecchio magazzino	Entre no velho armazém
 Finestre inchiodate, cartello di pericolo, nemmeno i gabbiani si fermano. La polizia non lo controlla mai: sembra abbandonato.	Janelas pregadas, placa de perigo, nem as gaivotas param. A polícia nunca o revista: parece abandonado.
 Giù le mani.	Tire as mãos.
-Victor vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	O Victor vende filamento, impressoras e a máquina de cor. No lugar dele não se monta nada: é preciso o velho armazém no fim do cais, porta lateral com a placa amarela. Compra-se uma vez só e a polícia não o revista.
+Fichanos vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	O Fichanos vende filamento, impressoras e a máquina de cor. No lugar dele não se monta nada: é preciso o velho armazém no fim do cais, porta lateral com a placa amarela. Compra-se uma vez só e a polícia não o revista.
 Il tavolo è già pieno  ·  ne ha {0}	A mesa já está cheia  ·  tem {0}
 Imballata. Prima però serve il vecchio magazzino, in fondo al molo	Embalada. Mas antes é preciso o velho armazém, no fim do cais
 Imballata. Ti aspetta al vecchio magazzino, da montare	Embalada. Espera você no velho armazém, para montar
 In fondo al molo c'è il vecchio magazzino. Porta di lato, cartello giallo, finestre inchiodate. È in vendita, e lo vendo io.	No fim do cais fica o velho armazém. Porta lateral, placa amarela, janelas pregadas. Está à venda, e quem vende sou eu.
 In fondo al molo, porta di lato	No fim do cais, porta lateral
-Le fiches di Victor	As fichas do Victor
-Le macchine di Victor	As máquinas do Victor
-Le macchine per le fiches le vende Victor, dietro la porta del molo. Riceve chi ha l'officina.	Quem vende as máquinas de fichas é o Victor, atrás da porta do cais. Ele recebe quem tem a oficina.
+Le fiches di Fichanos	As fichas do Fichanos
+Le macchine di Fichanos	As máquinas do Fichanos
+Le macchine per le fiches le vende Fichanos, dietro la porta del molo. Riceve chi ha l'officina.	Quem vende as máquinas de fichas é o Fichanos, atrás da porta do cais. Ele recebe quem tem a oficina.
 Macchine vostre	Máquinas de vocês
 Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo	Ponha as máquinas em segurança: compre o velho armazém, no fim do cais
 Monta la macchina del colore: premi E sulla cassa	Monte a máquina de cor: aperte E na caixa
@@ -3242,12 +3242,12 @@ Monta qui la macchina del colore	Monte aqui a máquina de cor
 Monta qui la stampante	Monte aqui a impressora
 Montata. Aspetta solo le fiches grezze	Montada. Só espera as fichas brutas
 Montata. Carica una bobina	Montada. Carregue uma bobina
-Montata. Il filo lo vende Victor	Montada. O filamento quem vende é o Victor
+Montata. Il filo lo vende Fichanos	Montada. O filamento quem vende é o Fichanos
 Ne vendo di uguali, e vendo pure il filo. Una stampante e una macchina del colore, per cominciare. Poi ve le portate via: qui dentro lavoro solo io.	Vendo outras iguais, e o filamento também. Uma impressora e uma máquina de cor, para começar. Depois vocês levam embora: aqui dentro só eu trabalho.
 Nel magazzino monta le macchine con E. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	No armazém, monte as máquinas com E. Carregue uma bobina, espere, pinte as fichas brutas, ponha na prateleira e encha a maleta.
 Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi in un cassone sul molo.	Cada impressão deixa um saco de sobras. Com a lixeira cheia tudo para: esvazie e jogue os sacos numa caçamba do cais.
 Prima buttali nel cassone qui fuori	Primeiro jogue na caçamba aqui fora
-Quella roba è di Victor.	Isso aí é do Victor.
+Quella roba è di Fichanos.	Isso aí é do Fichanos.
 Quelle che vedi sono le mie macchine, e quelli i miei uomini. Le prime non si toccano, i secondi nemmeno.	Essas aí são as minhas máquinas, e aqueles os meus homens. Nas primeiras não se toca, nos segundos também não.
 Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì.	Parece abandonado há vinte anos. A polícia passa em frente todo dia e nunca parou. Ponham tudo lá.
 Si guarda e basta.	É só olhar.
@@ -3297,8 +3297,8 @@ Se vibra è normale. Se smette, no	Se vibra é normal. Se para, não
 Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare.	Parece abandonado há vinte anos. A polícia passa à frente todos os dias e nunca parou. Ponham tudo lá, onde quiserem.
 Senza paga non muovo un dito	Sem pagamento não mexo um dedo
 Serve un posto sicuro: il vecchio magazzino, in fondo al molo	É preciso um sítio seguro: o velho armazém, ao fundo do cais
-Serve uno scaffale per le fiches: lo vende Victor	É preciso uma estante para as fichas: vende-a o Victor
-Serve uno scaffale: lo vende Victor	É preciso uma estante: vende-a o Victor
+Serve uno scaffale per le fiches: lo vende Fichanos	É preciso uma estante para as fichas: vende-a o Fichanos
+Serve uno scaffale: lo vende Fichanos	É preciso uma estante: vende-a o Fichanos
 Sigillato dalla polizia: croupier e clienti tornano il giorno {0}	Selado pela polícia: crupiês e clientes voltam no dia {0}
 Sposta	Mover
 Un giro e torno	Uma volta e já venho

@@ -176,6 +176,8 @@ mat('VetroPetrolio', '2C7C6E', None, 1, .92); mat('VetroBruno', '80430F', None, 
 mat('Ambra', 'C46A14', None, 1, .92); mat('Sughero', 'C99A62', None, 1, .12); mat('Noce', '7E4526', 'Wood', 1.1, .42); mat('Graniglia', 'EAD7B2', 'Marble', 1.1, .62); mat('Ocra', 'F2BC26', None, 1, .35); mat('Caffe', '4A2A20', None, 1, .4); mat('Rosso', 'C5251C', None, 1, .5); mat('Turchese', '2B8A87', None, 1, .5)
 mat('Fall', 'E4F4F8', 'Fall', 1, .5, 0, .12); mat('Path', 'B79A72', 'Asphalt', 3, .05); mat('Lot', '4A4C52', 'Asphalt', 4, .08)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
+# il gigante delle fiches (gigante.py): il colore della pelle si cambia qui
+mat('PelleViola', '9A5CB6', None, 1, 0.34, 0, 0); mat('PelleViolaScura', '663480', None, 1, 0.3, 0, 0); mat('PeloRosso', 'A31F33', None, 1, 0.16, 0, 0); mat('PeloScuro', '6E1122', None, 1, 0.14, 0, 0); mat('PeloChiaro', 'C93A4C', None, 1, 0.18, 0, 0); mat('Gilet', '232C36', None, 1, 0.22, 0, 0); mat('Riga', '5D6A76', None, 1, 0.2, 0, 0); mat('Camicia', 'E8E4EC', None, 1, 0.2, 0, 0); mat('Pantaloni', '2C262E', None, 1, 0.2, 0, 0); mat('Lente', '0C0D12', None, 1, 0.95, 0, 0); mat('Cuoio', '3A2117', None, 1, 0.45, 0, 0); mat('Lucido', '101014', None, 1, 0.88, 0, 0); mat('Sigaro', '6B3B1E', None, 1, 0.25, 0, 0); mat('Brace', 'FF6A1E', None, 1, 0.3, 0, 2.0); mat('Cicatrice', 'D9734E', None, 1, 0.3, 0, 0); mat('Acciaio', '8D9299', 'Metal', 1.5, 0.66, 0.75, 0); mat('Ferro', '3B3E45', 'Metal', 1.5, 0.5, 0.6, 0)
 
 
 def linear(h):

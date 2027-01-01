@@ -12,10 +12,10 @@ public partial class Town {
  /// <summary>Angolo della stanza del Principale: la porta è a z zero, il fondo a otto.</summary>
  static readonly Vector3 Room0=new Vector3(600,City.Top,0);
  public static readonly Vector3 BlueDoor=new Vector3(139.3f,.14f,7),Skip1=new Vector3(138.75f,.14f,11.2f);
- static readonly Vector3 Throne=new Vector3(0,.2f,7.02f),Before1=new Vector3(0,0,6.1f);
+ static readonly Vector3 Throne=new Vector3(0,.18f,7.02f),Before1=new Vector3(0,0,5.6f);
  /// <summary>Le macchine del Principale: si guardano e non si toccano.</summary>
  static readonly Vector3 HisMixer=new Vector3(3.84f,0,2.0f),HisRacks=new Vector3(4.2f,0,5.35f);static Vector3 HisPress(int i)=>new Vector3(-3.82f,0,1.5f+i*1.62f);
- public const string Chief="Victor von Goon",Guard1="La guardia";
+ public const string Chief="Fichanos",Guard1="La guardia";
  public bool InLab=>Here.x>560;
  /// <summary>Sulla carta la stanza sta dove c'è la sua porta.</summary>
  public static Vector3 OnMap(Vector3 p)=>p.x>560?BlueDoor:p;
@@ -41,18 +41,26 @@ public partial class Town {
  Transform Rack1(Transform room,Vector3 p,float yaw,List<GameObject> list){
   var t=city.Spawn("ScaffaleFiches",room,p,yaw).transform;var b=t.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,1,0);b.size=new Vector3(1.9f,2,.5f);for(int i=0;i<12;i++)list.Add(city.Spawn("FichesPronte",t,new Vector3(-.66f+i%4*.44f,.205f+i/4*.5f,-.02f),0));return t;
  }
- /// <summary>Le insegne del Principale: modelli a parte, fuori dal guardaroba. Nessuno le può comprare, sbloccare o indossare.</summary>
- public static readonly string[] Regalia={"ReCappuccio","ReMaschera","ReCorazza","ReMantello","ReBracciale","ReSchiniere"};
+ /// <summary>Il capo è un modello suo, corpo e testa: niente pezzi del guardaroba, nessuno lo può comprare, sbloccare o indossare.</summary>
+ public static readonly string[] Regalia={"BossCorpo","BossTesta"};
+ static readonly Vector3 BossNeck=new Vector3(0,1.795f,.07f);Transform bossHead;Vector3 bossLook;
+ /// <summary>L'omino sotto non si vede: tiene la parte nei dialoghi, il gigante sopra fa la figura.</summary>
  void Crown1(Puppet p){
-  p.Build(Look.Role("Principale",new System.Random(5)));
-  void On(string model,string joint,float mirror=1){var t=p.Hang(joint);t.localScale=new Vector3(mirror,1,1);foreach(var q in city.Spawn(model,t,Vector3.zero,0).GetComponentsInChildren<Transform>())q.gameObject.layer=1;}
-  On(Regalia[0],"head");On(Regalia[1],"head");On(Regalia[2],"spine");On(Regalia[3],"spine");for(int i=0;i<2;i++){On(Regalia[4],"elbow"+i,i*2-1);On(Regalia[5],"knee"+i,i*2-1);}
+  p.Build(Look.Role("Principale",new System.Random(5)));foreach(var r in p.GetComponentsInChildren<Renderer>(true))r.forceRenderingOff=true;
+  city.Spawn(Regalia[0],p.transform,Vector3.zero,0);bossHead=city.Spawn(Regalia[1],p.transform,BossNeck,0).transform;bossLook=Vector3.zero;
+ }
+ /// <summary>Segue con la testa chi entra, e quando parla la muove a tempo.</summary>
+ void BossTick(float dt){
+  if(!bossHead)return;var d=boss1.transform.InverseTransformPoint(player.eye.transform.position)-BossNeck-Vector3.up*.25f;bool speaks=chat1!=null&&told!=null&&told.who==Chief&&lineAge<told.text.Length/letters1;float t=Time.time;
+  var goal=new Vector3(Mathf.Clamp(-Mathf.Atan2(d.y,Mathf.Max(.5f,d.z))*Mathf.Rad2Deg,-8,11),Mathf.Clamp(Mathf.Atan2(d.x,Mathf.Max(.3f,d.z))*Mathf.Rad2Deg,-34,34),0);
+  if(speaks)goal+=new Vector3(2.6f*Mathf.Sin(t*7.3f)+1.4f*Mathf.Sin(t*11.9f),0,2.2f*Mathf.Sin(t*2.7f));else goal.x+=.7f*Mathf.Sin(t*1.5f);
+  bossLook=Vector3.Lerp(bossLook,goal,1-Mathf.Exp(-(speaks?11:4)*dt));bossHead.localRotation=Quaternion.Euler(bossLook);
  }
  void BuildBoss(){
   if(lab1)return;lab1=Room1("Stanza del Principale","LabStanza",Room0,9,8,3.7f);
-  Wall1(lab1,new Vector3(0,.09f,6.95f),new Vector3(2.9f,.18f,2));Wall1(lab1,new Vector3(0,1,7.3f),new Vector3(1.2f,2.2f,.9f));
+  Wall1(lab1,new Vector3(0,.09f,6.95f),new Vector3(2.9f,.18f,2));Wall1(lab1,new Vector3(0,1.5f,7.05f),new Vector3(2.3f,2.8f,1.9f));
   foreach(var (x,z) in new[]{(-2.3f,2.7f),(2.3f,2.7f),(-2.3f,5.4f),(2.3f,5.4f)})Lamp1(lab1,x,z,2.3f,7.5f);
-  city.Spawn("Trono",lab1,new Vector3(0,.18f,7.15f),0);boss1=new GameObject("Principale").AddComponent<Puppet>();boss1.transform.SetParent(lab1,false);boss1.transform.localPosition=Throne;boss1.transform.localRotation=Quaternion.Euler(0,180,0);Crown1(boss1);
+  city.Spawn("TronoGrande",lab1,Throne,180);boss1=new GameObject("Principale").AddComponent<Puppet>();boss1.transform.SetParent(lab1,false);boss1.transform.localPosition=Throne;boss1.transform.localRotation=Quaternion.Euler(0,180,0);Crown1(boss1);
   // le sue macchine: quattro stampanti sempre accese, il colore, gli scaffali pieni
   his.Clear();for(int i=0;i<4;i++)his.Add(Printer1(lab1,HisPress(i),i*1.7f));Painter1(lab1,HisMixer,90,out _,out _);foreach(int s in new[]{-1,1})Rack1(lab1,HisRacks+Vector3.forward*s,90,new List<GameObject>());
   // due uomini ai lati del trono, due ai lati della porta: guardano chi entra
@@ -70,7 +78,7 @@ public partial class Town {
   if((labIn-=dt)<0){labIn=.25f;Listen1();ShutNews();bool boss=InLab,mine=sim.Works.Home&&!InLab&&(Here-DepotAt).sqrMagnitude<70*70;if(sim.LabOpen&&(boss||coop.Anyone(q=>q.x>560)))BuildBoss();if(mine)BuildDepot();if(lab1)Show1(lab1.gameObject,boss);if(depot1){Show1(depot1.gameObject,mine);if(mine)FillDepot();}}
   DepotTick(dt);if(!InLab)return;
   if(lab1){
-   foreach(var m in his)Press1(m,Mathf.Repeat(m.turn*.011f,1),true,dt,.03f);if(boss1){boss1.speed=0;boss1.pose=Motion.Pose.Sit;boss1.move.seat=.48f;}
+   foreach(var m in his)Press1(m,Mathf.Repeat(m.turn*.011f,1),true,dt,.03f);if(boss1){boss1.speed=0;boss1.pose=Motion.Pose.Sit;boss1.move.seat=.48f;BossTick(dt);}
    if(boss1&&chat1==null&&doorAge<0&&panel==null&&!phone.Open){if(!Seen1("principale")){if(Here.z>1.2f)Hello1();}else if(sim.Works.Crates+(sim.Works.Tint?1:0)>0&&!Seen1("magazzino"))Away1();}return;}
  }
  // ---------------------------------------------------------------- la porta
@@ -81,7 +89,7 @@ public partial class Town {
  }
  void DoorFade(){if(doorAge>=0)Ui.Panel(0,0,Ui.W,Ui.H,new Color(.03f,.015f,.02f,Mathf.Clamp01(doorAge<.4f?doorAge*3.2f:(.8f-doorAge)*3)),0);}
  // ---------------------------------------------------------------- si bussa
- static readonly string[] goAway={"Che vuoi? Qui non c'è niente. Sparisci.","Sei ancora qui? Gira al largo.","Victor von Goon non riceve i poveracci.","Bussa un'altra volta e ti faccio vedere il mare da sotto."},comeIn={"Ah, siete voi. Passate pure.","Victor von Goon vi aspetta. Pulitevi le scarpe.","Dentro, svelti. E niente domande."},lateIn={"A quest'ora? Per voi sempre. Passate pure.","Di notte Victor ragiona meglio. Entrate."};
+ static readonly string[] goAway={"Che vuoi? Qui non c'è niente. Sparisci.","Sei ancora qui? Gira al largo.","Fichanos non riceve i poveracci.","Bussa un'altra volta e ti faccio vedere il mare da sotto."},comeIn={"Ah, siete voi. Passate pure.","Fichanos vi aspetta. Pulitevi le scarpe.","Dentro, svelti. E niente domande."},lateIn={"A quest'ora? Per voi sempre. Passate pure.","Di notte Fichanos ragiona meglio. Entrate."};
  float knock=-1;int knocks;Transform gate1;Transform leaf1;bool letIn;
  void Knock1(){
   if(knock>=0)return;knock=0;hot=null;hotText=null;letIn=sim.LabOpen;Sound.Play("bussa",.8f);player.busy=letIn;
@@ -116,14 +124,14 @@ public partial class Town {
    L(Chief,"Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare."));
  }
  // ---------------------------------------------------------------- tasto E
- static readonly string[] handsOff={"Giù le mani.","Si guarda e basta.","Quella roba è di Victor."};
+ static readonly string[] handsOff={"Giù le mani.","Si guarda e basta.","Quella roba è di Fichanos."};
  /// <summary>Dal Principale o nel magazzino: la cosa più vicina fra quelle guardate. Vero se si è dentro.</summary>
  bool LabSeek(Vector3 p,Transform eye){
   bool inside=InDepot;liftCmd=null;if(!InLab&&!inside)return false;near=null;canAt=null;thing=null;float best=9;var flat=eye.forward;flat.y=0;flat.Normalize();if(inside){DepotSeek(p,flat);return true;}
   void Try(Vector3 at,float reach,string text,System.Action act){var d=Room0+at-p;d.y=0;float m=d.magnitude;if(m>reach||m>best||m>.5f&&Vector3.Dot(flat,d.normalized)<.45f)return;best=m;hotText=text;hot=act;}
-  Try(new Vector3(0,0,.1f),1.9f,"Esci sul molo",()=>Cross(BlueDoor+new Vector3(-1.1f,.05f,0),-90));Try(Before1,2.2f,"Parla con Victor  ·  macchine, filo e uomini",()=>Show("lab"));
+  Try(new Vector3(0,0,.1f),1.9f,"Esci sul molo",()=>Cross(BlueDoor+new Vector3(-1.1f,.05f,0),-90));Try(Before1,2.2f,"Parla con Fichanos  ·  macchine, filo e uomini",()=>Show("lab"));
   void Hands1(){var g=gorillas.OrderBy(q=>(q.transform.position-p).sqrMagnitude).FirstOrDefault();if(g)crowd.Say(g.transform,handsOff[knocks++%handsOff.Length]);}
-  for(int i=0;i<4;i++)Try(HisPress(i),1.7f,"Le macchine di Victor",Hands1);Try(HisMixer,1.9f,"Le macchine di Victor",Hands1);Try(HisRacks,2,"Le fiches di Victor",Hands1);return true;
+  for(int i=0;i<4;i++)Try(HisPress(i),1.7f,"Le macchine di Fichanos",Hands1);Try(HisMixer,1.9f,"Le macchine di Fichanos",Hands1);Try(HisRacks,2,"Le fiches di Fichanos",Hands1);return true;
  }
  /// <summary>Sul molo: la porta del Principale, il portone del magazzino ancora in vendita e i cassoni.</summary>
  void QuaySeek(Vector3 p,Transform eye){
@@ -140,12 +148,12 @@ public partial class Town {
   string id=hallNow.Id,unit=d.unit,who=d.dealer!=null?d.dealer.Name:null;if(sim.Carried<1){hotText=who+" è senza fiches";hot=()=>Tell(Hint1);return true;}
   hotText=who!=null?"Dai le fiches a "+who+"  ·  ne ha "+left:"Metti le fiches sul tavolo  ·  ce ne sono "+left;hot=()=>{int n=Mathf.Min(sim.Carried,Sim.Tray-left);if(!Send("lab feed "+id+" "+unit))return;Sound.Play("moneta",.9f);life.Burst(at.position+Vector3.up*1.1f,14,0);Tell(who!=null?n+" fiches a "+who:n+" fiches sul tavolo: se perdi, paghi con quelle");floor.Refresh();};return true;
  }
- string Hint1=>sim.Works.Stock>0?"Al vecchio magazzino ce ne sono "+sim.Works.Stock+": riempi la valigetta allo scaffale":sim.Works.Jobs.Count>0?"Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fiches":"Compra una stampante da Victor, dietro la porta del molo. O prendile usate dal telefono, app Fiches";
+ string Hint1=>sim.Works.Stock>0?"Al vecchio magazzino ce ne sono "+sim.Works.Stock+": riempi la valigetta allo scaffale":sim.Works.Jobs.Count>0?"Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fiches":"Compra una stampante da Fichanos, dietro la porta del molo. O prendile usate dal telefono, app Fiches";
  // ---------------------------------------------------------------- la prima volta, un passo alla volta
  string LabStep(){
-  var w=sim.Works;if(w.Owned==0)return "Comincia da Victor: compra una stampante";if(!w.Home)return "Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo";if(w.Crates>0&&w.Jobs.Count==0)return InDepot?"Scegli la stampante dalla barra in basso, col suo numero, e posala dove vuoi":"Porta la stampante nel vecchio magazzino: si entra dal portone";if(w.Tint)return InDepot?"Scegli la macchina del colore dalla barra in basso e posala dove vuoi":"Porta la macchina del colore nel vecchio magazzino";if(w.Shelves.Count==0&&w.Done+w.Raw+w.Mix>0)return w.Planks>0?"Monta lo scaffale: lì vanno le fiches pronte":"Serve uno scaffale per le fiches: lo vende Victor";
-  if(w.Done>0)return "Asciutte. Mettile sullo scaffale con E";if(w.Mix>0)return "La macchina le sta colorando: mezzo minuto";if(w.Raw>0)return w.Colour?"Porta le fiches grezze alla macchina del colore: premi E":"Serve la macchina del colore: la vende Victor";
-  if(w.Jobs.Any(j=>j==-1))return "Stampata finita: ritira le fiches grezze con E";if(w.Jobs.Any(j=>j>0))return w.Colour?"La stampante lavora: un minuto e sono pronte":"Mentre stampa, compra la macchina del colore da Victor";return w.Spools>0?"Carica la bobina nella stampante: premi E":"Ora compra una bobina di filo da Victor";
+  var w=sim.Works;if(w.Owned==0)return "Comincia da Fichanos: compra una stampante";if(!w.Home)return "Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo";if(w.Crates>0&&w.Jobs.Count==0)return InDepot?"Scegli la stampante dalla barra in basso, col suo numero, e posala dove vuoi":"Porta la stampante nel vecchio magazzino: si entra dal portone";if(w.Tint)return InDepot?"Scegli la macchina del colore dalla barra in basso e posala dove vuoi":"Porta la macchina del colore nel vecchio magazzino";if(w.Shelves.Count==0&&w.Done+w.Raw+w.Mix>0)return w.Planks>0?"Monta lo scaffale: lì vanno le fiches pronte":"Serve uno scaffale per le fiches: lo vende Fichanos";
+  if(w.Done>0)return "Asciutte. Mettile sullo scaffale con E";if(w.Mix>0)return "La macchina le sta colorando: mezzo minuto";if(w.Raw>0)return w.Colour?"Porta le fiches grezze alla macchina del colore: premi E":"Serve la macchina del colore: la vende Fichanos";
+  if(w.Jobs.Any(j=>j==-1))return "Stampata finita: ritira le fiches grezze con E";if(w.Jobs.Any(j=>j>0))return w.Colour?"La stampante lavora: un minuto e sono pronte":"Mentre stampa, compra la macchina del colore da Fichanos";return w.Spools>0?"Carica la bobina nella stampante: premi E":"Ora compra una bobina di filo da Fichanos";
  }
  /// <summary>La freccia porta alla stanza giusta: il punto se ci si è già, altrimenti la porta per arrivarci.</summary>
  Vector3 Toward(bool depot,Vector3 p,float h)=>depot&&InDepot?Up(D1(p),h):!depot&&InLab?Up(Room0+p,h):InLab?Up(Room0+new Vector3(0,0,.3f),2.2f):Up(depot?DepotDoor:BlueDoor,2.7f);
@@ -163,10 +171,10 @@ public partial class Town {
  void Listen1(){
   float last=sim.Chats.Where(c=>c.Room==Sim.Floor1).Select(c=>c.At).DefaultIfEmpty(0).Max();if(roomHeard<0||last<roomHeard)roomHeard=last;
   else if(last>roomHeard){var m=sim.Chats.Last(c=>c.Room==Sim.Floor1);roomHeard=last;News(m.From+"  ·  croupier",m.Text,null,Ui.Amber,"fiches",6);Sound.Play("telefono",.7f);}
-  int now=sim.Level;if(levelSeen<0||now<levelSeen)levelSeen=now;else if(now>levelSeen){levelSeen=now;string open=Lab.Printers.Skip(1).Any(q=>q.level==now)?"Victor ha una stampante in più per voi":now%5==0?"Adesso vi chiamano: «"+Sim.Rank(now)+"»":null;News(null,"Livello "+now,open,Ui.Gold,"trophy",open==null?2.4f:5);Sound.Play("livello",.7f);}
+  int now=sim.Level;if(levelSeen<0||now<levelSeen)levelSeen=now;else if(now>levelSeen){levelSeen=now;string open=Lab.Printers.Skip(1).Any(q=>q.level==now)?"Fichanos ha una stampante in più per voi":now%5==0?"Adesso vi chiamano: «"+Sim.Rank(now)+"»":null;News(null,"Livello "+now,open,Ui.Gold,"trophy",open==null?2.4f:5);Sound.Play("livello",.7f);}
  }
  void LabPins(){
-  if(sim.LabOpen)pins.Add(new Chart.Pin{at=BlueDoor,icon="m_cassa",rank=1,color=new Color32(196,150,60,255),label="Victor von Goon"});
+  if(sim.LabOpen)pins.Add(new Chart.Pin{at=BlueDoor,icon="m_cassa",rank=1,color=new Color32(196,150,60,255),label="Fichanos"});
   if(sim.Works.Home||sim.Works.Owned>0)pins.Add(new Chart.Pin{at=DepotDoor,icon="m_casa",rank=1,color=new Color32(150,112,78,255),label="Vecchio magazzino"});
   foreach(var v in sim.Mine){int low=sim.Desks(v).Count(d=>d.dealer!=null&&sim.Chips(v,d.unit)<=Sim.Low);if(low<1)continue;var gate=city.plan.rears==null?null:System.Array.Find(city.plan.rears,r=>r.place==v.Id);var home=Spot(v.Id);pins.Add(new Chart.Pin{at=gate!=null?new Vector3(gate.x,0,gate.z):new Vector3(home.x,0,home.z),icon="m_dadi",rank=2,color=Ui.Amber,label="Fiches in esaurimento  ·  "+v.Name});}
  }
@@ -185,7 +193,7 @@ public partial class Town {
   list.Add(new Ware1{icon="Stampante",name="Stampante 3D",own=max?"Quattro su quattro":null,text=max?"Di più nel magazzino non ci stanno":!high?"La prossima arriva al livello "+next.level+". Adesso siete al livello "+sim.Level:"Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta, e ogni stampata lascia un sacco di scarti",price=next.price,can=high,common=true,have=n,stats=new[]{("Fiches all'ora",Lab.Batch.ToString(),.5f),("Macchine vostre",n+"/"+Lab.Printers.Length,n/(float)Lab.Printers.Length)},buy=()=>{if(Send("lab printer")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
   list.Add(new Ware1{icon="Coloratrice",name="Macchina del colore",own=w.Colour?"Già montata":w.Tint?"È nella vostra borsa":null,text="Dà alle fiches grezze i colori del vostro casinò. Si posa nel vecchio magazzino",price=Lab.Painter,can=true,common=true,buy=()=>{if(Send("lab colour")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
   int planks=w.Shelves.Count+w.Planks;bool full1=planks>=Lab.Boards;list.Add(new Ware1{icon="ScaffaleFiches",name="Scaffale",own=full1?"Quattro su quattro":null,text="Ci stanno "+Lab.Board+" fiches pronte. Senza scaffali le fiches colorate restano nella macchina",price=Lab.Rack,can=!full1,common=true,have=planks,buy=()=>{if(Send("lab rackbuy")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
-  Counter1("Victor von Goon","«Scegli. Il conto lo tengo io.»  ·  sullo scaffale "+w.Stock+" fiches",list,"I suoi uomini",true,()=>Show("operai"));
+  Counter1("Fichanos","«Scegli. Il conto lo tengo io.»  ·  sullo scaffale "+w.Stock+" fiches",list,"I suoi uomini",true,()=>Show("operai"));
  }
  /// <summary>Comprata la prima macchina si chiude il listino, così il Principale può dire dove portarla.</summary>
  void Sold1(){if(!Seen1("magazzino")&&!sim.Works.Home){panel=null;player.busy=false;}else Tell(sim.Works.Home?"È nella barra in basso: portala al magazzino e posala dove vuoi":"È nella barra in basso. Prima però serve il vecchio magazzino, in fondo al molo");}
@@ -195,7 +203,7 @@ public partial class Town {
   if(Ui.Button(x,py+162,w,54,"Compra  ·  "+Ui.Money(Lab.Home1),sim.Bank>=Lab.Home1,Ui.Gold,19)&&Send("lab depot")){Sound.Play("missione",.8f);panel=null;player.busy=false;Tell("È vostro. Il portone si apre da solo quando arrivate");}
  }
  void YardPage(){
-  bool high=sim.HandsOpen;Window("Gli uomini di Victor","Poi si gestiscono dal telefono, app Fiches",760,high?430:270,2);float x=px+34,w=pw-68;
+  bool high=sim.HandsOpen;Window("Gli uomini di Fichanos","Poi si gestiscono dal telefono, app Fiches",760,high?430:270,2);float x=px+34,w=pw-68;
   if(!high){Ui.Block(x,py,"«I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»",19,Ui.Ivory,w);Ui.Text(x,py+96,"Si sbloccano con la palestra",15,Ui.Gold,true);return;}
   for(int i=0;i<Sim.Yard.Length;i++){
    var q=Sim.Yard[i];var h=sim.Hand(q.role);float y=py+i*142;Ui.Panel(x,y,w,130,Fill,14);Ui.Picture(x+14,y+20,112,88,i==0?"Stampante":"fiches");Ui.Text(x+144,y+12,q.name+"  ·  "+q.role,20,Ui.Gold,true);Ui.Block(x+144,y+44,q.text+".",15,Ui.Ivory,330);Ui.Text(x+144,y+96,Ui.Money(q.wage)+" al giorno",14,Ui.Soft,true);int k=i;
