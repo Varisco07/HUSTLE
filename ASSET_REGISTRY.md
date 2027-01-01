@@ -120,3 +120,6 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 - Voci parlate (City/Voci/<lingua>): generate con Tools/Voci/voci.py usando Kokoro-82M, pesi Apache 2.0 (hexgrad/Kokoro-82M). Le frasi si raccolgono dal codice con frasi.py. Steam chiede di dichiarare i contenuti generati con l'IA: voci e immagini vanno dichiarate nella scheda del negozio.
 - Musica (musica_*, giro_festa, giro_fisarmonica): tema originale scritto in Tools/Audio/orchestra.py, suonato con FluidR3 GM di Frank Wen, licenza MIT. Il nome va nei riconoscimenti.
 - Scartata la voce Piper "Paola": deriva da registrazioni senza uso commerciale chiaro.
+
+## Pagina Steam
+- Marketing/Steam: immagini originali da Tools/Video/steam_gruppi.py (gruppi) e steam_immagini.py (impaginazione), con i personaggi del gioco e Locandina.ttf. Logo senza slogan: sulle capsule è ammesso solo il titolo.
