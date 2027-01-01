@@ -189,7 +189,7 @@ public static class Screens {
  public static int PauseMenu(int page,float fade,Sim sim,string code="",string world=""){
   var before=GUI.color;GUI.color=new Color(1,1,1,fade);Ui.Panel(0,0,Ui.W,Ui.H,new Color(.06f,.03f,.04f,.4f),0);Ui.Bow(Ui.W+4,Ui.H+4,210,.85f,-90);Ui.SideShade(0,0,Ui.W*.62f,Ui.H,.8f,false);float slide=26*(1-fade);
   float x=92-slide,y=Mathf.Max(40,Ui.H*.12f);int r=-1;Title(x-2,y,.8f);y+=212;
-  string[] items={"Riprendi","Impostazioni","Comandi","Torna al menu","Esci dal gioco"};for(int i=0;i<5;i++)if(Ui.Entry(x,y+i*64,330,items[i],page==i&&i>0,42))r=i;
+  var items=new (int id,string name)[]{(0,"Riprendi"),(5,"Come si gioca"),(1,"Impostazioni"),(2,"Comandi"),(3,"Torna al menu"),(4,"Esci dal gioco")};for(int i=0;i<items.Length;i++)if(Ui.Entry(x,y+i*60,340,items[i].name,page==items[i].id&&page>0,40))r=items[i].id;
   Ui.Key(x,Ui.H-64,"Esc",page==0?"Torna in città":"Indietro");
   if(page==0&&sim!=null){
    // stesso stile delle missioni: testo allineato a destra su un velo

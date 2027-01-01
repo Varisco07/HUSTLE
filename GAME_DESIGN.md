@@ -54,3 +54,6 @@ Pomodori e torte si comprano e si tirano col clic; la banana lascia la buccia. C
 
 ## Premi del mattino (0.35)
 Al risveglio fino a quattro premi scherzosi sulla giornata di ognuno, e quanto manca al prossimo locale.
+
+## Chiarezza (0.36)
+Regola: niente nel gioco deve richiedere una spiegazione fuori dal gioco. Ogni novita' ha tre cose: una lezione con la freccia la prima volta (Lezioni.cs), una voce in Pausa, Come si gioca (Guida.cs), e orari e condizioni scritti dove si usa. La prima serata piena apre una finestra e una prova guidata in quattro passi col tempo fermo. Le regole dei giochi stanno accanto al tavolo le prime tre volte.

@@ -41,7 +41,7 @@ public partial class Town {
     string prompt=street.NearTable||ponging||arcade?null:Prompt();if(prompt!=null)Screens.Prompt("E",prompt);var door=ponging||arcade?null:ClosedDoor();if(door!=null)Door(door,prompt==null);
    }
   }
-  Voices();voce.Draw(player.eye);if(!phone.Open&&panel==null)RushHud();SplatHud();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
+  Voices();voce.Draw(player.eye);if(!phone.Open&&panel==null)RushHud();SplatHud();RulesHud();if(sim.Raid!=null&&!phone.Open&&panel==null)RaidCard();
   if(game!=null&&!phone.Open&&!map)GameHud();if(ponging)PongHud();if(arcade)ArcadeHud();if(scope)Ui.Vignette();if(!table&&panel==null&&!phone.Open){floor.Bids(player.eye);floor.Drawers(player.eye);}if(fair!=null&&!phone.Open&&!map)FairHud();
   if(player.Down)Screens.Curtain2(downText,downTip);
   // i camerini e il barbiere tengono il loro aspetto da locandina, con l'omino in vista e le miniature
@@ -110,7 +110,7 @@ public partial class Town {
    Offer("Collana di diamanti","Vetro spesso, allarme nuovo. Non è per voi. Non ancora.",25000,false,false,"Showcase");if(Offer("Mani svelte","Con il commesso davanti il sospetto sale molto",0,false,sim.CanRob(s)))Show("rob:"+s);return;}
   if(Fitting){FitPage(panel=="barber");return;}
   if(panel.StartsWith("venue:")){VenuePage(panel.Substring(6));return;}if(panel.StartsWith("dock:")){DockPage(panel.Substring(5));return;}if(panel.StartsWith("bus:")){BusPage(panel.Substring(4));return;}
-  if(panel=="bivio"){Fork();return;}if(panel=="atm"){Counter();return;}
+  if(panel=="bivio"){Fork();return;}if(panel=="atm"){Counter();return;}if(panel=="pienone"){PienonePage();return;}
   switch(panel){
    case "desk":CavePage();break;case "pawn":PawnPage();break;case "cars":CarsPage();break;case "barone":BaronPage();break;case "sgherro":ThugPage();break;case "tombola":TombolaPage();break;
   }

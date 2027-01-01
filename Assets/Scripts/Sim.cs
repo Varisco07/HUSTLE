@@ -275,6 +275,8 @@ public sealed partial class Sim {
   // un imprevisto ogni tanto, mai due insieme
   if(Trouble==""&&Day>1&&(calm-=1)<0&&Minute>8*60&&Minute<23*60&&random.Next(4)==0){
    var able=Fate.Dilemmas.Where(d=>d.When(this)&&Done("d_"+d.Id)<=Day/9).ToList();if(able.Count>0){Trouble=able[random.Next(able.Count)].Id;calm=9;}}
+  // le prime volte lo si ricorda all'ora giusta, poi si sa
+  if(!asleep&&(int)(Minute/60)==17&&Done("rush")<3){var hall=Mine.FirstOrDefault(v=>RushBar(v)=="");if(hall!=null)Say("Fino alle 23 puoi fare la serata piena: dal carrello nel retro, "+hall.Name);}
   if(asleep)return;Rowdy();
   if(Raid==null&&Heat>.5f&&random.NextDouble()<(Heat-.4f)*.5f)Knock();
  }
@@ -425,7 +427,7 @@ public sealed partial class Sim {
      case "spin":{int v=(random.Next(20)==0?250:15+random.Next(60))+Mine.Count()*12;Gain(v);Tip("La ruota si ferma su $"+v);return true;}}
     Tip(c.Done);return true;}
    case "bump":Mark("hurt");return true;
-   case "rush":return Arg(1)=="go"?RushGo(Arg(2)):Arg(1)=="do"?RushDo(Num(2)):false;
+   case "rush":return Arg(1)=="go"?RushGo(Arg(2),Arg(3)=="prova"):Arg(1)=="via"?RushSerious():Arg(1)=="do"?RushDo(Num(2)):false;
    case "toss":{string id=Arg(1);if(!Toss.ContainsKey(id)||Held(id)<1)return false;Bag[id]--;Mark("toss");return true;}
    case "gag":if(!gags.Contains(Arg(1)))return false;Tally(Arg(1));Mark("g_"+Arg(1));return true;
    case "ko":{int v=Vigor.Bill(Cash);Cash-=v;Mark("ko");Tally("ko");return true;}

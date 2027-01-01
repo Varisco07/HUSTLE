@@ -1,3 +1,12 @@
+# HUSTLE 0.36 | Tutto spiegato
+- Serata piena | La prima volta una finestra dice cos'e', quando si fa (ogni giorno dalle 17 alle 23, una volta) e cosa vogliono i clienti; poi una prova guidata in quattro passi col tempo fermo. Alle 17 un avviso le prime tre volte. Nella finestra del locale c'e' sempre scritto se si puo' fare, o perche' no.
+- Come si gioca | Nuova voce in pausa, 19 pagine brevi (Guida.cs).
+- Regole al tavolo | Bicchieri, blackjack, baccarat, roulette, slot e quando si fa il banco: le prime tre volte, accanto al gioco.
+- Lezioni nuove | Sospetto, vita, mappa, borsa, debito e rata, ubriaco, refurtiva, furgone, mezzo ammaccato, quartieri, guida.
+- Corretti | La freccia della serata non compariva a chi aveva gia' finito un invito. Icona della slot inceppata assente. Nella retata il testo guardava la tasca invece del conto. Gli avvisi coprivano il pannello della serata.
+- Verificato | 99 test e gioco intero in Tools/Motore, da solo e in due: nessuna eccezione, nessuna immagine mancante fra quelle aperte.
+- **Da provare in Unity:** la prova guidata dall'inizio alla fine, e se le lezioni nuove sono troppe.
+
 # HUSTLE 0.35.1 | Serata piena ribilanciata
 - Mance | Meno di un terzo di prima. Chi serve un cliente ogni sei secondi prende $124 in lavanderia e $2.038 al Palace (simulazione, 40 semi per caso, senza i tempi di cammino).
 - Difficolta' | Clienti piu' frequenti e meno pazienti, stelle a 45, 70 e 90 per cento.
