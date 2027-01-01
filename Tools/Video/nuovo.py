@@ -13,8 +13,11 @@ GX, GY, GZ = 0, 4.14, 77           # il Fortuna Palace, in fondo al viale
 def suolo(x, z, da=30):
     """Quota calpestabile sotto un punto, misurata con un raggio."""
     dg = bpy.context.evaluated_depsgraph_get()
-    ok, p, *_ = bpy.context.scene.ray_cast(dg, Vector(to_blender((x, da, z))), Vector((0, 0, -1)))
-    return p.z if ok else 0
+    for d in (0, .013, -.017):                              # il raggio puo' infilarsi nella giunta fra due pezzi
+        ok, p, *_ = bpy.context.scene.ray_cast(dg, Vector(to_blender((x + d, da, z + d * 1.3))), Vector((0, 0, -1)))
+        if ok:
+            return p.z
+    return 0
 
 
 def neon(forza=3.2):
