@@ -1,0 +1,2923 @@
+  ·  clicca per scaricare qui	  ·  klicken, um hier abzuladen
+  ·  da solo	  ·  allein
+  ·  in viaggio	  ·  unterwegs
+  ·  migliore {0}{1}	  ·  bestes {0}{1}
+  ·  online	  ·  online
+  ·  pari	  ·  unentschieden
+  ·  piena	  ·  voll
+  ·  resa	  ·  Aufgabe
+ (mezzanotte)	 (Mitternacht)
+ Il negozio davanti rende {0} l'ora.	 Der Laden vorne bringt {0} pro Stunde.
+ L'operaio al banco c'è già.	 Der Angestellte an der Theke ist dabei.
+ Le copie degli amici restano.	 Die Kopien der Freunde bleiben.
+ Per aprire davanti ti serve un commesso.	 Um vorne zu öffnen, brauchst du einen Verkäufer.
+ a testa	 pro Kopf
+ apre le porte. Siete il banco, sul serio.	 öffnet die Türen. Ihr seid die Bank, wirklich.
+ cliente  ·  	 Kunde  ·  
+ clienti  ·  	 Kunden  ·  
+ giorni   ·	 Tage   ·
+ giorno   ·	 Tag   ·
+ mani da 	 Runden zu 
+ mano da 	 Runde zu 
+ ora fa	 Stunde her
+ ore fa	 Stunden her
+ stella su tre	 Stern von drei
+ stelle su tre	 Sterne von drei
+ sul conto comune	 auf dem Gemeinschaftskonto
+ un voto	t eine Stimme
+$115 l'ora con croupier	$115 pro Stunde mit Croupier
+$20 l'ora, si gioca da sola	$20 pro Stunde, spielt von allein
+$210 l'ora con croupier	$210 pro Stunde mit Croupier
+$26 l'ora, +3% agli incassi	$26 pro Stunde, +3% Einnahmen
+$54 l'ora con croupier	$54 pro Stunde mit Croupier
+$70 l'ora con croupier	$70 pro Stunde mit Croupier
+$80 l'ora, gira da sola	$80 pro Stunde, dreht von allein
+$90 l'ora con croupier	$90 pro Stunde mit Croupier
+${0} coi tre bicchieri	${0} mit den drei Bechern
+${0} spesi senza battere ciglio	${0} ohne Wimpernzucken ausgegeben
+${0}/dì	${0}/Tag
+(Qualcuno respira. In fondo si sente una musichetta, di quelle dei furgoni dei gelati.)	(Jemand atmet. Im Hintergrund eine kleine Melodie, wie von einem Eiswagen.)
+(Resta in ascolto)	(Weiter zuhören)
+(Riattacca.)	(Aufgelegt.)
++$50.000  ·  La città vi teme	+$50.000  ·  Die Stadt fürchtet euch
++12%, e nessuno si dimentica di voi	+12%, und keiner vergisst euch
++15% al suo tavolo	+15% am eigenen Tisch
++16 vita. E la buccia resta a voi	+16 Leben. Und die Schale bleibt euch
++2% agli incassi	+2% Einnahmen
++25% al suo tavolo	+25% am eigenen Tisch
++4% agli incassi	+4% Einnahmen
++6% agli incassi	+6% Einnahmen
++7% agli incassi	+7% Einnahmen
++8% agli incassi	+8% Einnahmen
+, dispari	, ungerade
+, nero	, Schwarz
+, pari	, gerade
+, ritardo compreso	, Verspätung inklusive
+, rosso	, Rot
+, verde	, Grün
+1 avversari	1 Gegner
+1 in piena	1 Volltreffer
+1 scivoloni	1 Ausrutscher
+1 volte	1 Mal
+1, paghi: il locale resta aperto.   2, chiudi: niente multa, ma il retro si ferma per qualche giorno.	1, zahlen: der Laden bleibt offen.   2, schließen: keine Strafe, aber das Hinterzimmer steht ein paar Tage.
+3, nascondi tutto: se va bene non perdi niente, se va male multa e un giorno in più.	3, alles verstecken: klappt es, verlierst du nichts, sonst Strafe und ein Tag mehr.
+54 km/h, si infila ovunque	54 km/h, passt überall durch
+68 km/h, parte sempre	68 km/h, springt immer an
+: ${0} a testa	: ${0} pro Kopf
+: domani le senti tutte	: morgen spürst du sie alle
+: manca{0}	: es fehl{0}
+: è vostro, retro compreso. {0}	: gehört euch, Hinterzimmer inklusive. {0}
+A Riva d'Oro, dall'altra parte della baia, giù al porto, vendono un'officina. Attraversa il ponte in fondo al Corso, o prendi il bus. Dietro il ponte sollevatore c'è un capannone vuoto. Vuoto per ora.	In Riva d'Oro, auf der anderen Seite der Bucht, unten am Hafen, verkaufen sie eine Werkstatt. Geh über die Brücke am Ende des Corso, oder nimm den Bus. Hinter der Hebebühne ist eine leere Halle. Noch leer.
+A caso	Zufällig
+A dormire	Ab ins Bett
+A e D cambiano la puntata, E tira la leva	A und D ändern den Einsatz, E zieht den Hebel
+A noi tre.	Auf uns drei.
+A noi! Io porto fortuna. Agli altri, di solito, ma stavolta anche a noi.	Auf uns! Ich bringe Glück. Sonst den anderen, aber diesmal auch uns.
+A quattro ruote	Auf vier Rädern
+A terra le slot e la ruota, al primo i tavoli, al secondo il poker e la vista. Scegli i colori, il nome sull'insegna, tutto. Niente più tende, niente più retri.	Unten Automaten und Rad, im ersten Stock die Tische, im zweiten Poker und die Aussicht. Du wählst Farben, Schild, alles. Keine Vorhänge mehr, keine Hinterzimmer.
+Abbassa	Senken
+Abbassa la serranda	Rollladen runter
+Abbassa o alza la puntata	Einsatz senken oder erhöhen
+Abbassati	Ducken
+Abbiamo aspettato un'ora. Al freddo. Coi suoceri.	Wir haben eine Stunde gewartet. In der Kälte. Mit den Schwiegereltern.
+Abbiamo vinto noi! Torniamo di sicuro.	Wir haben gewonnen! Wir kommen sicher wieder.
+Accanto a un amico che gioca premi E per distrarre il suo cliente.	Neben einem spielenden Freund drück E, um seinen Kunden abzulenken.
+Accendi	Einschalten
+Accessori	Accessoires
+Accetta	Annehmen
+Accetta {0}	{0} annehmen
+Accetti un consiglio: resti piccolo.	Nehmen Sie einen Rat an: Bleiben Sie klein.
+Accetto	Einverstanden
+Accompagna la mano	Hand führen
+Accompagna la ruota	Rad anschubsen
+Acqua fresca. Lui ti guarda male	Frisches Wasser. Er schaut dich böse an
+Acquari	Aquarien
+Acquario	Aquarium
+Ada	Ada
+Ada racconta a tutti che siete brave persone. Ed è peggio di una pubblicità.	Ada erzählt allen, ihr seid gute Leute. Schlimmer als jede Werbung.
+Ada racconta a tutti che siete dei mostri. Ha una bella voce.	Ada erzählt allen, ihr seid Monster. Sie hat eine schöne Stimme.
+Adesso	Jetzt
+Adesso il trucco te lo faccio io!	Jetzt zeig ich dir mal einen Trick!
+Adesso si fa sul serio: due minuti e mezzo	Jetzt wird es ernst: zweieinhalb Minuten
+Adesso si gioca sul serio. Un tavolo verde, un mazzo nuovo e una lampada bassa. Il croupier? Guardati allo specchio.	Jetzt wird es ernst. Ein grüner Tisch, ein neues Deck und eine tiefe Lampe. Der Croupier? Schau in den Spiegel.
+Adesso!	Jetzt!
+Affronta 10 imprevisti	Meistere 10 Zwischenfälle
+Affronta l'uomo del Barone	Den Mann des Barons stellen
+Afro	Afro
+Agente a terra! È panna!	Beamter am Boden! Es ist Sahne!
+Aggressione a pubblico ufficiale!	Angriff auf einen Beamten!
+Ah, i tre bicchieri!	Ah, die drei Becher!
+Ah, vuoi fare a botte?	Ach, du willst Prügel?
+Ah. Allora c'è speranza di divertirsi.	Ah. Dann besteht ja Hoffnung auf Vergnügen.
+Ah. Sei tu. Che piacere.	Ah. Du bist's. Wie schön.
+Ahia! Tenga, tenga la borsa!	Aua! Hier, nehmen Sie die Tasche!
+Aiuto! Mi mena!	Hilfe! Er schlägt mich!
+Al Barone, che ci guarda.	Auf den Baron, der uns zusieht.
+Al Royal e nei tuoi locali	Im Royal und in deinen Läden
+Al Royal si beve gratis, signori!	Im Royal trinkt man gratis, meine Herren!
+Al fuoco! Ah no, è il forno	Feuer! Ach nein, das ist der Ofen
+Al ladro! La borsa!	Haltet den Dieb! Meine Tasche!
+Al lavoro	Bei der Arbeit
+Al magazzino di Riva d'Oro slot e tavoli costano meno: ordina, poi carica col furgone vicino	Im Lager von Riva d'Oro sind Automaten und Tische billiger: bestell und lade mit dem Lieferwagen in der Nähe
+Al magazzino sul molo costa il 25% in meno	Im Lager am Pier 25% günstiger
+Al massimo	Maximum
+Al mattino vedi i premi di ieri e quanto manca al prossimo locale.	Morgens siehst du die Auszeichnungen von gestern und was zum nächsten Laden fehlt.
+Al solito posto, e in fretta!	An den üblichen Ort, und schnell!
+Al suo tavolo	An seinem Tisch
+Al tappeto	K. o.
+Al tappeto! La palestra parla di te	K. o.! Das Studio redet von dir
+Ala	Ala
+Alfio	Alfio
+All'inizio i croupier siete voi. Tu e i tuoi soci, uno per tavolo. Impara a dare le carte prima di pagare qualcuno che lo faccia per te.	Am Anfang seid ihr die Croupiers. Du und deine Partner, einer pro Tisch. Lern zu geben, bevor du jemanden dafür bezahlst.
+Alla Rotonda di Riva d'Oro: banda, tombola e fuochi alle 23.	An der Rotonda in Riva d'Oro: Band, Bingo und Feuerwerk um 23 Uhr.
+Alla guida	Am Steuer
+Alla mia età non si fa aspettare una signora.	In meinem Alter lässt man eine Dame nicht warten.
+Alla tombola compri una cartella: i numeri si segnano da soli, tu premi E quando hai fatto il premio.	Beim Bingo kaufst du eine Karte: Zahlen markieren sich selbst, du drückst E, wenn du einen Preis hast.
+Allarme	Alarm
+Allenatore	Trainer
+Allo zio Ottavio.	Auf Onkel Ottavio.
+Allora insegnami.	Dann bring's mir bei.
+Allora lascia perdere.	Dann vergiss es.
+Allora? A cosa brindiamo?	Na? Worauf trinken wir?
+Alta	Hoch
+Altra mano	Noch eine Runde
+Altri stendardi, e un filo di luci sul vicolo dove tutto è cominciato	Mehr Banner, und eine Lichterkette über der Gasse, in der alles begann
+Altri {0} da ritirare nei locali	Noch {0} in den Läden abzuholen
+Altro	Mehr
+Alza la voce	Erhöhe den Einsatz
+Alza quella guardia!	Deckung hoch!
+Alzati	Aufstehen
+Ambo	Zwei in Reihe
+Amici	Freunde
+Amico di {0}	Freund von {0}
+Anche il negozio incassa: apri il banco e ritira dalla cassa	Auch der Laden nimmt Geld ein: öffne die Theke und nimm es aus der Kasse
+Ancora coi bicchieri, eh?	Immer noch die Becher, was?
+Ancora lei. Che piacere.	Sie schon wieder. Wie schön.
+Ancora nessuno	Noch niemand
+Ancora una e smetto	Eine noch, dann höre ich auf
+Andata male	Schiefgelaufen
+Anello col sigillo	Siegelring
+Anima della sala	Seele des Saals
+Annulla	Abbrechen
+Annunciato	Angesagt
+Anonimi. Il sospetto cala del 10%	Anonym. Der Verdacht sinkt um 10%
+Aperte in casa tua, senza codice	Offen bei dir zu Hause, ohne Code
+Aperto	Offen
+Aperto fino alle 20	Offen bis 20 Uhr
+Apetta al bordo della strada, frutta compresa	Apetta am Straßenrand, Obst inklusive
+Appiccica le dita, scioglie i pensieri	Klebt die Finger zusammen, löst die Gedanken
+Appuntamento alle 	Termin um 
+Appuntamento alle {0} {1}	Termin um {0} {1}
+Appuntamento saltato con {0}	Termin mit {0} verpasst
+Apre i negozi dopo la chiusura	Öffnet Läden nach Ladenschluss
+Apri	Öffnen
+Apri Messaggi, scegli chi ha scritto e rispondi	Öffne Nachrichten, wähl, wer geschrieben hat, und antworte
+Apri Steam	Steam öffnen
+Apri il carretto: raduna gente	Öffne den Karren: er zieht Leute an
+Apri il primo retro	Öffne das erste Hinterzimmer
+Apri la mia copia	Meine Kopie öffnen
+Apri la partita agli amici	Spiel für Freunde öffnen
+Apri la serata piena  ·  una al giorno	Volles Haus eröffnen  ·  einmal am Tag
+Apri: {0}	Öffnen: {0}
+Aprila	Öffnen
+Arreda il Palace con 15 pezzi	Richte das Palace mit 15 Stücken ein
+Arredi	Einrichtung
+Arrenditi	Aufgeben
+Arretrati	Rückstände
+Arriva entro {0} s	Ankunft in {0} s
+Arriva vicino a 21 senza superarlo, e batti il banco	Komm nah an 21, ohne drüber zu gehen, und schlag die Bank
+Aspetta il verde	Warte auf Grün
+Aspetta una risposta	Wartet auf Antwort
+Aspetta. Una rata ogni due giorni, e non accetta scuse.	Warte. Alle zwei Tage eine Rate, und keine Ausreden.
+Aspetti! Anch'io!	Warten Sie! Ich auch!
+Aspetti, mi ero distratto	Warten Sie, ich war abgelenkt
+Aspettiamo gli ultimi, un attimo	Wir warten noch auf die Letzten, Moment
+Assumere costa subito una giornata: dal conto comune, o dalla tua tasca se il conto è vuoto. Poi le paghe partono da sole ogni giorno. Chi non viene pagato per due giorni smette di lavorare finché non saldi.	Einstellen kostet sofort einen Tageslohn: vom Gemeinschaftskonto, oder aus deiner Tasche, wenn es leer ist. Danach gehen die Löhne täglich von selbst raus. Wer zwei Tage nicht bezahlt wird, hört auf, bis du zahlst.
+Assumi un commesso per l'officina	Stell einen Verkäufer für die Werkstatt ein
+Assumi un croupier e un bodyguard	Stell einen Croupier und einen Leibwächter ein
+Assumi un manager per la lavanderia	Stell einen Geschäftsführer für den Waschsalon ein
+Assumi un palo	Stell einen Späher ein
+Assumilo	Stell ihn ein
+Assunzioni	Einstellungen
+Attento	Aufmerksam
+Attenzione	Achtung
+Attività in vendita	Geschäft zu verkaufen
+Attraversa la baia e visita Riva d'Oro	Überquere die Bucht und besuche Riva d'Oro
+Attraversamento pericoloso	Gefährliche Kreuzung
+Auto Sprint	Auto Sprint
+Autobus	Bus
+Autunno. Piove sui tavolini.	Herbst. Es regnet auf die Tischchen.
+Avanti	Weiter
+Avanti il prossimo	Der Nächste bitte
+Aveva perso	Er hatte verloren
+Aveva vinto lui	Er hatte gewonnen
+Avevo steso i panni!	Ich hatte gerade Wäsche aufgehängt!
+Avversario	Gegner
+Avvicinati a un passante e premi E per proporre una mano	Geh zu einem Passanten und drück E, um eine Runde anzubieten
+Avvicinati a un passante e premi E: se accetta, mette dei soldi sul tavolo.	Geh zu einem Passanten und drück E: wenn er annimmt, legt er Geld auf den Tisch.
+Avvicinati a un passante e proponi una mano: il cartone fa da banco	Geh zu einem Passanten und biete eine Runde an: der Karton ist dein Tisch
+BORGO GROTTA	BORGO GROTTA
+Baccarat	Baccara
+Baccarat: punta su Punto, Banco o pari. Vince chi si avvicina a 9, e conta solo l'ultima cifra della somma.	Baccara: setz auf Spieler, Bank oder Unentschieden. Wer näher an 9 ist, gewinnt, und nur die letzte Ziffer der Summe zählt.
+Baffetti	Bärtchen
+Baffi	Schnurrbart
+Baffoni	Walrossbart
+Bagno fuori stagione	Bad außerhalb der Saison
+Bah, spiccioli	Pah, Kleingeld
+Baia	Bucht
+Balla	Tanzen
+Ballare fa scendere il sospetto.	Tanzen senkt den Verdacht.
+Banana matura	Reife Banane
+Banca	Bank
+Banchi, urla e tombola nel retro	Stände, Geschrei und Bingo im Hinterzimmer
+Banco	Bank
+Banco +{0}	Bank +{0}
+Banco dei pegni	Pfandhaus
+Banco pari	Bank ausgeglichen
+Banco pieno	Volle Bank
+Banco −{0}	Bank −{0}
+Bancone	Theke
+Bancone bar	Bartheke
+Banconi	Theken
+Banda	Bande
+Bandana	Bandana
+Barattoli	Dosen
+Barba	Bart
+Barba e baffi	Bart und Schnurrbart
+Barbiere	Barbier
+Barone	Baron
+Basco	Baskenmütze
+Basta così	Genug
+Batteria	Schlagzeug
+Batti il Barone a blackjack, al Royal: primo a tre mani	Schlag den Baron im Blackjack, im Royal: wer zuerst drei Runden hat
+Batti un agente in borghese	Schlag einen Zivilpolizisten
+Batti un agente in borghese con le tue mani	Schlag einen Zivilpolizisten mit deinen eigenen Händen
+Bavero	Kragen
+Beccati	Erwischt
+Beccato	Erwischt
+Beccato! La carta era nella manica	Erwischt! Die Karte war im Ärmel
+Bel colpo! +${0}	Guter Treffer! +${0}
+Bel lancio	Schöner Wurf
+Bel tempo per i funghi	Gutes Pilzwetter
+Bella giornata per perdere soldi	Schöner Tag, um Geld zu verlieren
+Bella!	Schön!
+Bene. E adesso dentro, che le slot non si montano da sole.	Gut. Und jetzt rein, die Automaten bauen sich nicht von allein auf.
+Bene. Ora portalo a chi ha il bicchiere sopra la macchina, e premi E	Gut. Jetzt bring es dem, der das Glas über dem Automaten hat, und drück E
+Bentornati nella caverna.	Willkommen zurück in der Höhle.
+Benvenuto nella grotta, nipote. Sì, gocciola. Tuo zio ci ha cresciuto un impero, poi se l'è giocato al Royal in una notte sola. Raccatta qualche lattina: il primo dollaro è quello che pesa di più.	Willkommen in der Höhle, Neffe. Ja, sie tropft. Dein Onkel hat hier ein Imperium großgezogen und es dann in einer einzigen Nacht im Royal verspielt. Sammle ein paar Dosen: der erste Dollar wiegt am schwersten.
+Berretto	Mütze
+Berto	Berto
+Bevi 20 caffè	Trink 20 Kaffee
+Bevi dalla fontanella	Aus dem Brunnen trinken
+Bianca	Bianca
+Bianca, Luna Rossa. Fuori c'è la fila e la fila si annoia. Portami quei bicchieri.	Bianca, Luna Rossa. Draußen steht eine Schlange und die langweilt sich. Bring die Becher mit.
+Bibita energetica	Energydrink
+Bibita energetica  ·  $4	Energydrink  ·  $4
+Biglietti dello zio	Zettel des Onkels
+Biglietto {0} di {1}	Zettel {0} von {1}
+Blackjack	Blackjack
+Blackjack! Tre a due	Blackjack! Drei zu zwei
+Blackjack: arriva vicino a 21 senza superarlo e batti il banco. Le figure valgono 10, l'asso 1 o 11.	Blackjack: komm nah an 21, ohne drüber zu gehen, und schlag die Bank. Bilder zählen 10, das Ass 1 oder 11.
+Blocca il numero	Zahl einrasten
+Bloccato dal Barone fino a domani	Vom Baron bis morgen blockiert
+Bodyguard	Leibwächter
+Bombetta	Melone
+Borgo Grotta	Borgo Grotta
+Borsa del vincitore: +$15	Siegprämie: +$15
+Borsa piena	Tasche voll
+Borsa restituita. La città se lo ricorda	Tasche zurückgegeben. Die Stadt merkt sich das
+Borsello	Umhängetasche
+Braccia calde, pensieri zero	Warme Arme, null Sorgen
+Braccia incrociate	Verschränkte Arme
+Braccia incrociate: non è stato pagato	Verschränkte Arme: nicht bezahlt
+Braccio d'oro	Goldarm
+Bravo, però	Nicht schlecht
+Bravo. Bravo davvero.	Bravo. Wirklich bravo.
+Bruni	Bruni
+Bruni ha arrossito, dicono	Bruni ist rot geworden, heißt es
+Bruni non ringrazia. Lascia sul bancone un caffè pagato. È il suo modo di gridare.	Bruni sagt nicht Danke. Sie lässt einen bezahlten Kaffee auf der Theke. Das ist ihre Art zu schreien.
+Bruni ti tiene d'occhio e il sospetto non scende. Compra un mazzo per lei al banco dei fiori	Bruni hat dich im Auge und der Verdacht sinkt nicht. Kauf ihr einen Strauß am Blumenstand
+Bruno	Bruno
+Bucato	Wäsche
+Bucato a gettoni	Münzwäscherei
+Buccia di banana	Bananenschale
+Buccia!	Schale!
+Buio in sala	Stromausfall im Saal
+Buon servizio	Guter Service
+Buona, questa	Gut, die hier
+Buongiorno	Guten Morgen
+Buongiorno, capo. Si dice così, no?	Guten Morgen, Chef. So sagt man doch, oder?
+Buongiorno, ragionier Tito. Pausa caffè dell'ufficio, clima teso. I suoi bicchieri gioverebbero.	Guten Morgen, Buchhalter Tito. Kaffeepause im Büro, angespannte Stimmung. Ihre Becher täten gut.
+Buongiorno. Hai russato in dialetto. Tuo zio almeno russava in italiano.	Guten Morgen. Du hast im Dialekt geschnarcht. Dein Onkel schnarchte wenigstens auf Italienisch.
+Bustarella	Schmiergeld
+Butta fuori il cliente molesto	Wirf den lästigen Kunden raus
+Butta fuori un cliente molesto	Wirf einen lästigen Kunden raus
+C'è gente davanti alla lavanderia: esci un attimo	Vor dem Waschsalon stehen Leute: geh kurz raus
+C'è già un colpo in corso	Es läuft schon ein Coup
+C'è il trucco!	Das ist getürkt!
+C'è posto per tutti e due, in città.	In dieser Stadt ist Platz für uns beide.
+C'è un ubriaco	Da ist ein Betrunkener
+Caduto da un camion	Vom Laster gefallen
+Caffè Luna  ·  ordina	Caffè Luna  ·  bestellen
+Caffè bevuti	Getrunkene Kaffees
+Caffè da asporto	Kaffee zum Mitnehmen
+Calda contro il gocciolio	Warm gegen das Tropfen
+Cambia aspetto	Aussehen ändern
+Cambia i colori di un retro	Ändere die Farben eines Hinterzimmers
+Cambia l'ultima carta	Letzte Karte tauschen
+Cambia nome	Umbenennen
+Cameriera	Kellnerin
+Camice	Kittel
+Camicia	Hemd
+Camomilla forte	Starke Kamille
+Campagna	Umland
+Campana! +$25	Glocke! +$25
+Campo visivo	Sichtfeld
+Candele e musica	Kerzen und Musik
+Canotta	Tanktop
+Cantiere	Baustelle
+Capi	Kleidung
+Capi piegati	Gefaltete Kleidung
+Capita. Anche a tuo zio. Soprattutto a tuo zio.	Kommt vor. Auch bei deinem Onkel. Vor allem bei deinem Onkel.
+Capitolo {0}	Kapitel {0}
+Capo	Kleidungsstück
+Capo! Un caffè lo offro io, stavolta.	Chef! Diesmal geht der Kaffee auf mich.
+Cappelli	Hüte
+Cappellino	Käppi
+Cappuccio	Kapuze
+Cappuccio giù	Kapuze unten
+CarLimo:0	CarLimo:0
+Carica	Laden
+Carica sei casse, poi scarica al punto di carico dietro al locale.	Lade sechs Kisten und lade sie an der Rampe hinter dem Laden ab.
+Carico	Laden
+Carico e scarico	Laderampe
+Carismatico	Charismatisch
+Carnagione	Hautton
+Carta	Karte
+Carta al banco	Karte für die Bank
+Carta {0}	Karte {0}
+Carta!	Karte!
+Carte	Karten
+Carte!	Karten!
+Cartella {0}	Karte {0}
+Cartolina	Postkarte
+Caschetto	Bob
+Caselle	Felder
+Cassa salva, atmosfera un po' meno.	Die Kasse ist gerettet, die Stimmung weniger.
+Cassa vuota	Kasse leer
+Cassaforte	Tresor
+Casse in deposito	Kisten im Lager
+Cassetta vuota	Geldfach leer
+Catena	Kette
+Caverna	Höhle
+Ce l'hai	Hast du
+Ce l'hai la pallina buona, vero?	Du hast die gute Kugel dabei, oder?
+Cedi la puntata	Einsatz abgeben
+Cena aziendale. Il direttore vuole provare il brivido. Riservi un tavolo.	Firmenessen. Der Direktor will Nervenkitzel. Reservieren Sie einen Tisch.
+Centoquaranta dollari e una suora che ti fissa. Lei prega per te. A voce alta.	Hundertvierzig Dollar und eine Nonne, die dich anstarrt. Sie betet für dich. Laut.
+Centra 25 bersagli	Triff 25 Ziele
+Cerca le uova	Eier suchen
+Cerco la stanza…	Suche den Raum…
+Champagne gratis	Gratis-Champagner
+Che banco vuoi essere?	Was für eine Bank willst du sein?
+Che numero è uscito?	Welche Zahl kam?
+Che occhio, eh?	Was für ein Auge, was?
+Che spasso, questo borgo	Was für ein Spaß, dieses Borgo
+Che succede?	Was ist los?
+Che tempo, eh?	Ein Wetter ist das, was?
+Chi aspetta un treno, gioca	Wer auf den Zug wartet, spielt
+Chi balla	Tänzer
+Chi balla non ha niente da nascondere: il sospetto cala	Wer tanzt, hat nichts zu verbergen: der Verdacht sinkt
+Chi cerca lavoro cambia ogni sei ore: a mezzanotte, alle 6, alle 12 e alle 18. Più locali avete, più si presenta gente in gamba.	Bewerber wechseln alle sechs Stunden: um Mitternacht, 6, 12 und 18 Uhr. Je mehr Läden, desto bessere Leute.
+Chi comincia? Comincio io	Wer fängt an? Ich fang an
+Chi gira, trova	Wer sucht, der findet
+Chi l'ha lasciata lì?	Wer hat die da hingelegt?
+Chi lascia le bucce in giro?!	Wer lässt hier Schalen liegen?!
+Chi ospitava ha chiuso la partita	Der Gastgeber hat das Spiel beendet
+Chi parla?	Wer ist da?
+Chi sceglie, sceglie per tutta la banda.	Wer wählt, wählt für die ganze Bande.
+Chi si ferma a guardare può puntare anche lui.	Wer stehen bleibt und zuschaut, kann auch setzen.
+Chi si è divertito ti scrive e ti dà appuntamento. Puoi accettare, trattare o rifiutare.	Wer Spaß hatte, schreibt dir und macht einen Termin aus. Du kannst annehmen, verhandeln oder ablehnen.
+Chi siamo	Wer wir sind
+Chi ti fissa senza battere ciglio può essere un agente in borghese.	Wer dich ohne Blinzeln anstarrt, kann ein Zivilpolizist sein.
+Chi è stato?!	Wer war das?!
+Chiama l'autobus  ·  $5	Bus rufen  ·  $5
+Chiamo mio cugino!	Ich hole meinen Cousin!
+Chiedi di più	Mehr verlangen
+Chiedi uno sconto sulla rata	Bitte um Nachlass auf die Rate
+Chignon	Dutt
+Chiudi	Schließen
+Chiudo prima e porto i clienti da te. Un tavolo, bella gente.	Ich mach früher zu und bring dir die Kunden. Ein Tisch, schöne Leute.
+Chiuso	Geschlossen
+Ci ha provato. Il tavolo resta lì, se le tornano le dita.	Sie haben es versucht. Der Tisch bleibt stehen, falls Ihre Finger nachwachsen.
+Ci pensa su. Poi ti allunga novanta dollari: «Questa conversazione non c'è stata».	Er überlegt. Dann schiebt er dir neunzig Dollar zu: „Dieses Gespräch gab es nie.“
+Ci penso ancora	Ich überleg's mir
+Ci sarò.	Ich komme.
+Ci sei? Oggi si gioca.	Bist du da? Heute wird gespielt.
+Ci serve quello che c'è dietro la lavanderia: uno sgabuzzino con la porta sul retro. Ogni impero comincia da uno sgabuzzino.	Wir brauchen das, was hinter dem Waschsalon ist: eine Besenkammer mit Hintertür. Jedes Imperium beginnt in einer Besenkammer.
+Ci serve una lavanderia?	Wir brauchen einen Waschsalon?
+Ci siamo…	Gleich geht's los…
+Ci stanno	Platz für
+Ci vado	Ich geh hin
+Ci voleva	Wurde auch Zeit
+Ci voleva la ciliegina	Da fehlte noch die Kirsche
+Ciao! Addio al nubilato di mia cugina, siamo in giro e su di giri. Ci raggiungi coi bicchieri?	Hi! Junggesellinnenabschied meiner Cousine, wir sind unterwegs und gut drauf. Kommst du mit den Bechern?
+Ciao! Stasera si gioca?	Hi! Wird heute Abend gespielt?
+Ciao, abbiamo giocato prima. Bella mano. Magari ti scrivo.	Hi, wir haben vorhin gespielt. Gute Runde. Vielleicht schreib ich dir.
+Ciao, sono Nives. Facevo la croupier al Royal, finché il Barone ha deciso che sorridevo troppo ai clienti. Il retro è già tuo, ma è vuoto: le slot si comprano a parte, dal telefono alla voce Arredi o al magazzino all'ingrosso. Chi gioca non passa dalla lavanderia: entra dalla porta dietro.	Hi, ich bin Nives. Ich war Croupière im Royal, bis der Baron fand, ich lächle die Kunden zu viel an. Das Hinterzimmer gehört dir schon, ist aber leer: Automaten kauft man extra, am Telefon unter Einrichtung oder im Großhandel. Spieler gehen nicht durch den Waschsalon: sie kommen durch die Hintertür.
+Ciao, sono Olga, dal barbiere di Riva. Sala d'attesa piena e nessuno che ride. Vieni a farli giocare.	Hi, hier ist Olga vom Barbier in Riva. Wartezimmer voll und keiner lacht. Komm und lass sie spielen.
+Ciao, sono Piero dell'osteria. Siamo rimasti in pochi dopo cena e mio cognato fa lo sbruffone. Porta i bicchieri.	Hi, hier ist Piero von der Osteria. Nach dem Essen sind nur wenige geblieben und mein Schwager gibt an. Bring die Becher.
+Cinema Stella	Cinema Stella
+Cinque dollari, venticinque minuti	Fünf Dollar, fünfundzwanzig Minuten
+Cinque minuti ce li ho	Fünf Minuten hab ich
+Cinque scatti giusti su cinque e nessuno si accorge di niente. Ogni errore è una ronda in più.	Fünf von fünf und keiner merkt etwas. Jeder Fehler ist eine Streife mehr.
+Cinquecento dollari facili. Il giorno dopo l'ispettrice beve otto caffè e guarda solo te.	Fünfhundert leichte Dollar. Am nächsten Tag trinkt die Inspektorin acht Kaffee und schaut nur dich an.
+Cinquina	Fünf in Reihe
+Circolare. Anzi no: restare fuori.	Weitergehen. Nein, umgekehrt: draußen bleiben.
+Città	Stadt
+Città viva	Lebendige Stadt
+Ciuffo	Tolle
+Cleo	Cleo
+Clic	Klick
+Clic per tirare  ·  di nuovo il numero per rimetterlo via	Klick zum Werfen  ·  noch mal die Nummer zum Wegstecken
+Clic su Punto, Banco o pari: scegli chi vincerà	Klick auf Spieler, Bank oder Unentschieden: wähl, wer gewinnt
+Clic su un punto per segnarlo: la linea azzurra ti porta lì, anche sulla mappa piccola. Un altro clic la toglie.	Klick auf einen Punkt markiert ihn: die blaue Linie führt hin, auch auf der Minikarte. Noch ein Klick entfernt sie.
+Clic su un punto: il navigatore ti porta lì	Klick auf einen Punkt: der Navigator bringt dich hin
+Clic sul tappeto per puntare: numero, colore, fila	Klick auf den Filz zum Setzen: Zahl, Farbe, Reihe
+Clicca una cassa per scaricare	Klick auf eine Kiste zum Abladen
+Cliente molesto	Lästiger Kunde
+Clienti rubati	Gestohlene Kunden
+Cloth	Cloth
+Club Luna Rossa	Club Luna Rossa
+Coda	Zopf
+Codice	Code
+Codice per gli amici	Code für Freunde
+Col furgone compri al magazzino all'ingrosso, a meno, e sposti le macchine fra i locali.	Mit dem Lieferwagen kaufst du günstiger im Großhandel und verschiebst Automaten zwischen Läden.
+Collana di diamanti	Diamantkette
+Collegamento in corso. Ci vogliono pochi secondi.	Verbindung läuft. Dauert ein paar Sekunden.
+Collegamento…	Verbinde…
+Collegato all'host	Mit dem Gastgeber verbunden
+Collina dei signori	Herrenhügel
+Collo	Hals
+Colore degli accenti	Akzentfarbe
+Colore dei capelli	Haarfarbe
+Colore del banco	Tischfarbe
+Colore del cappello e degli accenti	Farbe von Hut und Akzenten
+Colore di barba e capelli	Farbe von Bart und Haaren
+Colori	Farben
+Colpi	Coups
+Colpi e refurtiva	Coups und Beute
+Colpi riusciti	Gelungene Coups
+Colpisci  ·  $3	Zuschlagen  ·  $3
+Colpisci sul bordo	Triff den Rand
+Colpo pulito	Sauberer Coup
+Colpo riuscito	Coup gelungen
+Comandi	Steuerung
+Come funziona	So funktioniert's
+Come hai fatto?	Wie hast du das gemacht?
+Come il vestito	Wie das Outfit
+Come la faceva lo zio, ma buona	Wie der Onkel sie machte, nur gut
+Come la faceva lo zio. Il sospetto cala	Wie der Onkel sie machte. Der Verdacht sinkt
+Come nuova. O quasi: come usata bene	Wie neu. Oder fast: wie gut gebraucht
+Come nuovo: 100 di vita	Wie neu: 100 Leben
+Come si chiama	Wie heißt es
+Come si gioca	So wird gespielt
+Come suo zio	Wie Ihr Onkel
+Come ti chiami	Wie heißt du
+Come un signore	Wie ein Herr
+Commesso	Verkäufer
+Commesso: apre il negozio davanti.   Manager: svuota le macchine e fa rendere il doppio.	Verkäufer: öffnet den Laden vorne.   Geschäftsführer: leert die Automaten und verdoppelt den Ertrag.
+Compare per oggi	Lockvogel für heute
+Comparsa	Statist
+Completa 15 corse	Schließe 15 Fahrten ab
+Completa 3 corse in taxi	Schließe 3 Taxifahrten ab
+Completa prima uno scambio	Mach erst einen Tausch fertig
+Completata	Abgeschlossen
+Completo	Anzug
+Compra e indossa	Kaufen und anziehen
+Compra il Fortuna Palace	Kauf das Fortuna Palace
+Compra il casinò su tre piani	Kauf das dreistöckige Casino
+Compra il club a Riva d'Oro	Kauf den Club in Riva d'Oro
+Compra il furgone e scarica 2 casse in un locale	Kauf den Lieferwagen und lade 2 Kisten in einem Laden ab
+Compra il letto: al tavolo nella grotta, o dal telefono in Arredi, Caverna	Kauf das Bett: am Tisch in der Höhle, oder am Telefon unter Einrichtung, Höhle
+Compra il motorino da Auto Sprint	Kauf den Roller bei Auto Sprint
+Compra il piede di porco ai pegni	Kauf das Brecheisen im Pfandhaus
+Compra l'officina a Riva d'Oro, retro compreso	Kauf die Werkstatt in Riva d'Oro, Hinterzimmer inklusive
+Compra la Sprint GT	Kauf den Sprint GT
+Compra la lavanderia, retro compreso	Kauf den Waschsalon, Hinterzimmer inklusive
+Compra la palestra a Borgo Grotta	Kauf das Boxstudio in Borgo Grotta
+Compra la pizzeria a Riva d'Oro	Kauf die Pizzeria in Riva d'Oro
+Compra la tua prima auto	Kauf dein erstes Auto
+Compra lo skateboard al banco dei pegni	Kauf das Skateboard im Pfandhaus
+Compra per {0}	Für {0} kaufen
+Compra un caffè al Luna e bevilo dalla barra	Kauf einen Kaffee im Luna und trink ihn über die Leiste
+Compra un gelato  ·  $2	Ein Eis kaufen  ·  $2
+Compra: {0}	Kaufen: {0}
+Con Spazio lo fai scegliere. Se sbaglia vinci quello che ha messo, se indovina lo paghi tu.	Mit der Leertaste lässt du wählen. Liegt er falsch, gewinnst du seinen Einsatz, rät er richtig, zahlst du.
+Con gli amici	Mit Freunden
+Con gli amici ognuno ha la sua tasca, e c'è un conto comune. Dalla tasca si pagano cibo, vestiti e mezzi, dal conto locali, macchine e stipendi.	Mit Freunden hat jeder seine Tasche, dazu gibt es ein Gemeinschaftskonto. Die Tasche zahlt Essen, Kleidung und Fahrzeuge; das Konto Läden, Automaten und Löhne.
+Con i vestiti lunghi si vede solo la punta: per ammirarle bene scegli un capo corto.	Bei langer Kleidung sieht man nur die Spitze: um sie zu bewundern, wähl etwas Kurzes.
+Con il commesso davanti il sospetto sale molto	Mit dem Verkäufer davor steigt der Verdacht stark
+Con lo stomaco pieno si pensa meglio	Mit vollem Magen denkt es sich besser
+Con me non funziona, baro!	Nicht mit mir, Betrüger!
+Con quelle mani? No	Mit diesen Händen? Nein
+Congeda	Entlassen
+Conosce ogni trucco: ne ha già smascherati altri due.	Er kennt jeden Trick: zwei weitere hat er schon entlarvt.
+Conosco il proprietario!	Ich kenne den Besitzer!
+Consegna e colore si scelgono dal telefono	Lieferung und Farbe wählst du am Telefon
+Consegna le fiches	Jetons übergeben
+Conta l'ultima cifra: 7 più 8 fa 15, cioè 5	Die letzte Ziffer zählt: 7 plus 8 ist 15, also 5
+Contanti e una sveglia. Il tipo doveva alzarsi presto.	Bargeld und ein Wecker. Der Typ musste früh raus.
+Contanti insufficienti	Nicht genug Bargeld
+Continua	Weiter
+Conto comune	Gemeinschaftskonto
+Conto comune della banda	Gemeinschaftskonto der Bande
+Conto comune {0}, poi la tua tasca {1}	Gemeinschaftskonto {0}, dann deine Tasche {1}
+Controlla 3 quartieri	Kontrolliere 3 Viertel
+Controlla tutti e sei i quartieri	Kontrolliere alle sechs Viertel
+Controlla tutti i quartieri	Kontrolliere alle Viertel
+Controllo per strada: una multa a testa. I soldi in banca non si toccano	Straßenkontrolle: eine Strafe pro Kopf. Geld auf der Bank bleibt unberührt
+Controllo…	Prüfe…
+Copia	Kopieren
+Copia il diario	Protokoll kopieren
+Copiato	Kopiert
+Coppola	Schiebermütze
+Cornetto caldo	Warmes Croissant
+Corno portafortuna	Glückshorn
+Corporatura	Statur
+Corri	Rennen
+Corri più veloce per due minuti. +15 vita	Zwei Minuten schneller laufen. +15 Leben
+Corsa in taxi	Taxifahrt
+Corsa pagata  ·  +${0}	Fahrt bezahlt  ·  +${0}
+Corti	Kurz
+Cosa rispondi?	Was antwortest du?
+Cosa serve	Was du brauchst
+Costa meno di un taxi e arriva dove vuole lei.	Billiger als ein Taxi, und es fährt, wohin es will.
+Così così	So lala
+Così impari!	Das wird dir eine Lehre sein!
+Così lei è il nipote. Suo zio si metteva in quell'angolo, con quei bicchieri. Bravo, anche. Non abbastanza. Sa quanto mi deve la sua famiglia?	Sie sind also der Neffe. Ihr Onkel stand in der Ecke dort, mit genau diesen Bechern. Gut war er ja. Nicht gut genug. Wissen Sie, wie viel mir Ihre Familie schuldet?
+Così! Ancora!	Genau! Noch mal!
+Cresta	Irokese
+Croccante fuori, dolce dentro. Come Zia Rosa, al contrario	Außen knusprig, innen süß. Wie Tante Rosa, nur umgekehrt
+Croupier	Croupier
+Croupier onorario	Ehrencroupier
+Croupier: tiene un tavolo.   Bodyguard: caccia gli ubriachi.   Palo: avvisa della polizia.	Croupier: führt einen Tisch.   Leibwächter: wirft Betrunkene raus.   Späher: warnt vor der Polizei.
+Ctrl	Strg
+Cuffie	Kopfhörer
+Cuoio	Leder
+Curioso	Neugierig
+D'accordo. Allora si gioca.	Einverstanden. Dann spielen wir.
+Da 17 il banco sta	Bei 17 bleibt die Bank
+Da Auto Sprint	Bei Auto Sprint
+Da aviatore	Fliegerbrille
+Da bere	Getränke
+Da cantiere	Bauhelm
+Da croupier: area verde più larga, per sempre	Als Croupier: größerer grüner Bereich, für immer
+Da cuoco	Kochmütze
+Da dietro	Von hinten
+Da fare	Zu erledigen
+Da lassù si vede tutto	Von da oben sieht man alles
+Da quando ci siete voi si dorme meglio.	Seit ihr da seid, schläft man besser.
+Da quassù si vede tutto: il Royal, la grotta e un furgone color crema che suona la stessa canzone tutto l'anno. Anche a gennaio. Nessuno si chiede mai perché.	Von hier oben sieht man alles: das Royal, die Höhle und einen cremefarbenen Wagen, der das ganze Jahr dasselbe Lied spielt. Sogar im Januar. Keiner fragt je, warum.
+Da qui si contano le stelle. E chi entra al Royal.	Von hier zählt man die Sterne. Und wer ins Royal geht.
+Da ritirare nei locali	In den Läden abzuholen
+Da ritirare nei locali: {0}	In den Läden abzuholen: {0}
+Da sole	Sonnenbrille
+Da soli i soldi sono uno solo: il numero in alto a sinistra.	Allein gibt es nur ein Geld: die Zahl oben links.
+Da soli, se vi allontanate dal computer, il gioco va in pausa da sé.	Allein pausiert das Spiel von selbst, wenn du vom Computer weggehst.
+Da solo	Allein
+Da una partita in squadra	In einem Spiel mit Freunden
+Da zero a {0} in {1}{2} {3}	Von null auf {0} in {1}{2} {3}
+Dadi d'oro	Goldene Würfel
+Dadi e palline	Würfel und Kugel
+Dado calamitato	Magnetwürfel
+Dagli i colori	Gib ihm die Farben
+Dagli i soldi	Gib ihm das Geld
+Dai la carta	Karte geben
+Dai le carte	Gib die Karten
+Dai le carte a {0} e i suoi	Karten für {0} und die anderen geben
+Dal fondo	Von ganz unten
+Dal giorno 3, ogni quattro giorni, dalle 18	Ab Tag 3, alle vier Tage, ab 18 Uhr
+Dal posto di guida  ·  V per uscire	Vom Fahrersitz  ·  V zum Verlassen
+Dal telefono: Locali, Personale	Am Telefon: Läden, Personal
+Dal telefono: Messaggi	Am Telefon: Nachrichten
+Dal vivo costa uguale.	Live kostet genauso viel.
+Dall'altra parte	Auf der anderen Seite
+Dall'altra parte ci sono i soldi. E chi li conta.	Auf der anderen Seite ist das Geld. Und wer es zählt.
+Dalle un colpo	Hau mal drauf
+Danni in sala	Schäden im Saal
+Danni {0}%	Schaden {0}%
+Danno le carte lentissime, guardandoti. È uno sciopero bellissimo.	Sie geben in Zeitlupe und schauen dich dabei an. Ein wunderschöner Streik.
+Dario	Dario
+Davanti chiuso: serve un commesso	Vorne zu: Verkäufer fehlt
+Davanti non c'è nessuno: assumi un commesso	Vorne ist niemand: stell einen Verkäufer ein
+Davanti si lavano i panni. Dietro si lava il resto.	Vorne wäscht man Wäsche. Hinten alles andere.
+Davanti si lavora pulito, dietro si gioca. Le macchine nei retri vanno svuotate, e ci vuole gente in gamba.	Vorne arbeiten wir sauber, hinten wird gespielt. Die Automaten hinten müssen geleert werden, und wir brauchen fähige Leute.
+Davanti è chiuso: manca il commesso	Vorne ist zu: der Verkäufer fehlt
+Davvero? Grazie!	Wirklich? Danke!
+Debito saldato	Schulden beglichen
+Decisioni difficili	Schwere Entscheidungen
+Del monitor	Wie Monitor
+Del registro dei debiti esistono due copie. Una la tiene il Barone sotto il cuscino. L'altra tiene in fresco la panna.	Vom Schuldbuch gibt es zwei Kopien. Eine hat der Baron unterm Kopfkissen. Die andere hält die Sahne kühl.
+Dente d'oro	Goldzahn
+Dentro muoviti piano: Ctrl per abbassarti. Il rumore fa arrivare la polizia.	Drinnen langsam bewegen: Strg zum Ducken. Lärm lockt die Polizei.
+Dentro, e nessuno ha sentito niente: fai con calma	Du bist drin, und keiner hat etwas gehört: lass dir Zeit
+Dentro, ma qualcosa si è sentito: occhio alle ronde	Du bist drin, aber man hat etwas gehört: achte auf Streifen
+Destinazione	Ziel
+Destinazione del cliente	Ziel des Kunden
+Destro proibito	Verbotene Rechte
+Dettagli	Details
+Di là? Curioso, vengo proprio di là. Grazie lo stesso!	Da lang? Komisch, da komm ich gerade her. Trotzdem danke!
+Di notte si nota meno	Nachts fällt es weniger auf
+Di notte, a negozio chiuso	Nachts, wenn der Laden zu ist
+Di nuovo in tre	Wieder zu dritt
+Di serie	Serie
+Dicono che nella grotta ci abiti qualcuno	In der Höhle soll jemand wohnen
+Dietro al banco	Hinter der Theke
+Dietro il ponte c'è posto per due tavoli	Hinter der Hebebühne ist Platz für zwei Tische
+Digli la verità: non sai niente	Sag ihm die Wahrheit: du weißt nichts
+Dimezza multe e sequestri	Halbiert Strafen und Beschlagnahmungen
+Dipinge la questura. Bruni, di profilo, che beve. È stupendo.	Er malt die Wache. Bruni im Profil, trinkend. Es ist großartig.
+Dirigi 25 mani da croupier	Gib 25 Runden als Croupier
+Dirigi 50 mani	Gib 50 Runden
+Dirigi tu	Du leitest
+Discreto	Diskret
+Disegno della stoffa	Stoffmuster
+Distrai chi gioca con {0}	Ablenken, wer mit {0} spielt
+Distratto	Abgelenkt
+Divani	Sofas
+Divano	Sofa
+Divano in velluto	Samtsofa
+Divertente. Ancora.	Amüsant. Noch mal.
+Dolcevita	Rollkragen
+Dolcezze	Süßes
+Dolcezze  ·  scegli	Süßes  ·  wählen
+Domani 	Morgen 
+Domani ne torna {0}	Zahlt morgen {0} zurück
+Domani passa l'ufficio igiene in lavanderia. Lo dico per dovere, e perché il caffè era buono.	Morgen kommt das Gesundheitsamt in den Waschsalon. Ich sage es aus Pflicht, und weil der Kaffee gut war.
+Domenica	Sonntag
+Don	Don
+Don Fausto	Don Fausto
+Dopo la chiusura porto i camerieri a giocare. Se lo meritano. Più o meno.	Nach Ladenschluss geh ich mit den Kellnern spielen. Sie haben es verdient. Mehr oder weniger.
+Dopo quattro ore di gioco senza fare niente i clienti calano, fino a un quinto. Basta una mano, una cassa svuotata o una consegna e tornano.	Nach vier Spielstunden ohne Aktion sinken die Kunden bis auf ein Fünftel. Eine Runde, eine geleerte Kasse oder eine Lieferung, und sie kommen wieder.
+Dormi 7 notti in grotta	Schlaf 7 Nächte in der Höhle
+Dormi fino alle 7	Bis 7 Uhr schlafen
+Dormi nella caverna	Schlaf in der Höhle
+Dove la porto?	Wohin soll's gehen?
+Dritto	Gerade
+Due	Zwei
+Due assi e quattro ruote	Zwei Bretter und vier Räder
+Due colpi già riusciti	Zwei gelungene Coups
+Due ruote	Zwei Räder
+E  un'altra partita, $1     Esc  basta così	E  noch ein Spiel, $1     Esc  genug
+E adesso dove vado? Avevo appena trovato l'ombra.	Und wo soll ich jetzt hin? Ich hatte gerade Schatten gefunden.
+E adesso lui dov'è?	Und wo ist er jetzt?
+E ce l'hai. È quello per terra. Si dorme meglio di quanto si guarda.	Hast du. Das Ding da am Boden. Man schläft besser, als es aussieht.
+E chiede una carta, Spazio si ferma	E nimmt eine Karte, Leertaste bleibt
+E i soldi?	Und das Geld?
+E lancia la pallina. Lo zero fa vincere il banco	E wirft die Kugel. Bei null gewinnt die Bank
+E o un passo per alzarti	E oder ein Schritt zum Aufstehen
+E per salire e scendere, Spazio per frenare. Se il mezzo è ammaccato, c'è chi lo ripara: cercalo sulla mappa.	E zum Ein- und Aussteigen, Leertaste zum Bremsen. Ist das Fahrzeug verbeult, repariert es jemand: such ihn auf der Karte.
+E questo cos'era?	Was war das denn?
+E salutami lo zio!	Und grüß deinen Onkel!
+E se mi beccano?	Und wenn sie mich erwischen?
+E va bene, ${0}.	Na gut, ${0}.
+E va bene, una sola	Na gut, nur eine
+E: accetta quello che mette sul tavolo	E: nimm an, was er auf den Tisch legt
+Ecco	Bitte
+Ecco i tuoi ${0}. Sono una persona seria.	Hier sind deine ${0}. Ich bin ein seriöser Mensch.
+Ecco qua. Domani.	Bitte sehr. Morgen.
+Eccolo qua. Vent'anni di ritardo, ma il caffè è ancora caldo. Più o meno.	Na, wen haben wir denn da. Zwanzig Jahre zu spät, aber der Kaffee ist noch warm. Mehr oder weniger.
+Eccolo! Tira fuori i bicchieri	Da ist er! Hol die Becher raus
+Educato. Mi piace. Per ora.	Höflich. Das gefällt mir. Vorerst.
+Educato. Suo zio non lo era mai.	Höflich. Ihr Onkel war das nie.
+Effetti	Effekte
+Ehi! Sto lavorando!	Hey! Ich arbeite hier!
+Ehi! Volevo una carta!	Hey! Ich wollte eine Karte!
+Ehi, la lavanderia! Mi è tornata una camicia più pulita di me.	Hey, der Waschsalon! Mein Hemd kam sauberer zurück, als ich es bin.
+Eleganza	Eleganza
+Elia	Elia
+Elimina partita	Spiel löschen
+Eliminare {0}?	{0} löschen?
+Elvio	Elvio
+Entra	Eintreten
+Entra con {0}	Mit {0} beitreten
+Entra da un amico	Freund beitreten
+Entra nella sua partita	Seinem Spiel beitreten
+Entri nella partita di un amico	Du trittst dem Spiel eines Freundes bei
+Era chiuso. Bella figura.	Es war zu. Wie peinlich.
+Era dell'ispettrice. Un test. Non l'avete passato.	Sie gehörte der Inspektorin. Ein Test. Ihr seid durchgefallen.
+Era fuori. No, dai, era dentro	Der war aus. Nein, warte, der war drin
+Era il {0}	Es war die {0}
+Era pari	Es war unentschieden
+Era un poliziotto in borghese. Il sospetto sale.	Das war ein Zivilpolizist. Der Verdacht steigt.
+Ero sicurissimo…	Ich war mir so sicher…
+Esc	Esc
+Esc  ·  salta	Esc  ·  überspringen
+Esci	Beenden
+Esci dal gioco	Spiel beenden
+Eseguilo sul verde	Im Grünen ausführen
+Esprimi un desiderio	Wünsch dir was
+F / SX	F / LMT
+F raddoppia: una carta sola, doppia posta	F verdoppelt: nur eine Karte, doppelter Einsatz
+Fa luce sul porto e, volendo, sugli affari.	Er beleuchtet den Hafen und, wenn du willst, die Geschäfte.
+Facce nuove alle {0}{1}	Neue Gesichter um {0} Uhr{1}
+Facevo il cliente che vince sempre. È recitazione, socio. Ho il ruolo ancora addosso.	Ich war der Kunde, der immer gewinnt. Schauspielerei, Partner. Die Rolle steckt mir noch in den Knochen.
+Facile, guarda e impara	Einfach, schau und lern
+Fai il bucato  ·  $4	Wäsche waschen  ·  $4
+Fai il croupier  ·  {0}	Croupier spielen  ·  {0}
+Fai il croupier per 5 mani	Sei 5 Runden lang Croupier
+Fai lavorare 8 persone al Palace	Lass 8 Leute im Palace arbeiten
+Fai riparare  ·  danni {0}%  ·  {1}	Reparieren lassen  ·  Schaden {0}%  ·  {1}
+Fai scegliere	Wählen lassen
+Fai scendere il sospetto sotto il 20%	Senke den Verdacht unter 20%
+Fallo giocare ancora	Lass ihn weiterspielen
+Falso allarme! Conta meglio.	Fehlalarm! Zähl besser.
+Falò in piazza	Freudenfeuer auf dem Platz
+Fantasia	Gemustert
+Farmacia  ·  banco	Apotheke  ·  Theke
+Fascia	Stirnband
+Fate il vostro gioco	Ihre Einsätze, bitte
+Fate largo!	Platz da!
+Fate largo, passa il banco!	Platz da, die Bank kommt!
+Fatti investire 3 volte	Werde 3-mal überfahren
+Fatti scoprire 5 volte	Werde 5-mal erwischt
+Fatti temere dalla città	Bring die Stadt dazu, dich zu fürchten
+Fatti voler bene dalla città	Bring die Stadt dazu, dich zu lieben
+Fatto	Erledigt
+Fatto: {0}	Erledigt: {0}
+Fatto: {0}  ·  +${1}{2}	Erledigt: {0}  ·  +${1}{2}
+Fedora	Fedora
+Fegato	Mumm
+Felpa	Sweatshirt
+Ferma 5 scippatori	Stoppe 5 Taschendiebe
+Ferma la lancetta nel verde. Cinque su cinque: nessuno sente niente. Ogni errore, una ronda in più	Stopp die Nadel im Grünen. Fünf von fünf: keiner hört etwas. Jeder Fehler bringt eine Streife mehr
+Fermata del bus	Bushaltestelle
+Fermatelo! C'è dentro la foto del gatto!	Haltet ihn! Da ist das Foto der Katze drin!
+Fermo così	Keine Bewegung
+Fermo lì. Fammi vedere le mani. Ecco: dita lunghe e coscienza corta. Sei di famiglia.	Halt. Zeig mir die Hände. Da: lange Finger, kurzes Gewissen. Du gehörst zur Familie.
+Ferri del mestiere	Handwerkszeug
+Festa	Fest
+Fiche	Jetons
+Figliolo, ho pregato per te. Ma ho anche preso nota.	Mein Sohn, ich habe für dich gebetet. Aber ich habe es mir auch notiert.
+Figure 10, asso 1 o 11	Bilder 10, Ass 1 oder 11
+Figure uguali pagano: più sono rare, più pagano	Gleiche Symbole zahlen: je seltener, desto mehr
+Finestra	Fenster
+Finisci 10 serate su invito	Beende 10 Abende auf Einladung
+Finita!	Vorbei!
+Fino a quattro, soldi personali e conto comune	Bis zu vier, eigenes Geld und Gemeinschaftskonto
+Fino alle 23 puoi fare la serata piena: dal carrello nel retro, {0}	Bis 23 Uhr kannst du ein volles Haus machen: am Wagen im Hinterzimmer, {0}
+Finora hai giocato onesto, e si vede dal portafoglio. Adesso la parte che a scuola non spiegano.	Bis jetzt hast du ehrlich gespielt, und das sieht man dem Geldbeutel an. Jetzt der Teil, den die Schule nicht lehrt.
+Fiore	Blume
+Fiori per l'ispettrice	Blumen für die Inspektorin
+Fisarmonica	Akkordeon
+Forno a legna, conto salato	Holzofen, gesalzene Rechnung
+Fortuna Palace	Fortuna Palace
+Fortuna del principiante	Anfängerglück
+Fortuna… ${0}!	Glück… ${0}!
+Forza	Aufbrechen
+Forza la serratura	Schloss aufbrechen
+Fra poco puoi distrarre di nuovo	Gleich kannst du wieder ablenken
+Fruga nel cestino	Im Mülleimer wühlen
+Fuga rocambolesca	Filmreife Flucht
+Full del cliente	Full House des Kunden
+Fuochi	Feuerwerk
+Fuori dalla porta	Vor die Tür
+Fuori di qui	Raus hier
+Fuori servizio, per una volta. Mio fratello deve novecento dollari a un tavolo che non è il suo. Per ora. Me lo troverebbe lei, prima che lo trovi io?	Ausnahmsweise nicht im Dienst. Mein Bruder schuldet neunhundert Dollar an einem Tisch, der nicht Ihrer ist. Noch nicht. Würden Sie ihn finden, bevor ich es tue?
+Fuori tempo	Falscher Moment
+Fuori è pieno di lattine che nessuno vuole. Raccoglile. Il primo dollaro è l'unico che ti ricorderai per sempre.	Draußen liegen lauter Dosen, die keiner will. Heb sie auf. Der erste Dollar ist der einzige, den du nie vergisst.
+Fuori! La sala applaude e lascia una mancia	Raus! Der Saal applaudiert und lässt Trinkgeld da
+Fuoristrada	Geländewagen
+Furgone	Lieferwagen
+Furgone al bordo della strada	Lieferwagen am Straßenrand
+Furgone lontano	Lieferwagen zu weit weg
+Furgone qui accanto	Lieferwagen gleich hier
+Galleggia. Naturalmente galleggia.	Er schwimmt. Natürlich schwimmt er.
+Gancio destro	Rechter Haken
+Gemelli da croupier	Croupier-Manschettenknöpfe
+Gentilissimo! Tenga, per il disturbo.	Sehr freundlich! Hier, für die Mühe.
+Gessato	Nadelstreifen
+Gestisci: {0}	Verwalten: {0}
+Gettoni del distributore	Münzen aus dem Automaten
+Gino	Gino
+Gino alza le spalle: «Peggio per te, erano bellissime».	Gino zuckt mit den Schultern: „Selber schuld, die waren wunderschön.“
+Gino il Lesto	Gino der Flinke
+Gino lavorava con lo zio. È nel vicolo, fuori dalla grotta	Gino hat mit dem Onkel gearbeitet. Er ist in der Gasse, vor der Höhle
+Gino. Detto il Lesto, perché quando arriva Bruni io non ci sono già più. Lavoravo con tuo zio.	Gino. Genannt der Flinke, denn wenn Bruni kommt, bin ich schon weg. Ich hab mit deinem Onkel gearbeitet.
+Gioca	Spielen
+Gioca a baccarat	Baccara spielen
+Gioca a ping pong	Tischtennis spielen
+Gioca a {0}  ·  $1	{0} spielen  ·  $1
+Gioca al cabinato  ·  $1	Arcade spielen  ·  $1
+Gioca alla roulette	Roulette spielen
+Gioca alla slot	Am Automaten spielen
+Gioca alle slot	An Automaten spielen
+Gioca con {0} e i suoi	Mit {0} und den anderen spielen
+Giochi	Spiele
+Giochi come {0}	Du spielst als {0}
+Gioielleria  ·  vetrina	Juwelier  ·  Vitrine
+Gioielli	Juwelier
+Giorno e notte	Tag und Nacht
+Giorno {0}	Tag {0}
+Giorno {0}  ·  {1}	Tag {0}  ·  {1}
+Giorno {0}  ·  {1}  ·  {2}	Tag {0}  ·  {1}  ·  {2}
+Giorno {0}  ·  {1}{2}	Tag {0}  ·  {1}{2}
+Giovedì	Donnerstag
+Gira l'urna  ·  $5	Trommel drehen  ·  $5
+Gira la fortuna	Das Glück dreht sich
+Gira la ruota della fortuna	Glücksrad drehen
+Gira le carte	Karten umdrehen
+Gira le salsicce e prendine una	Würste wenden und eine nehmen
+Gira piano	Langsam drehen
+Gira, fatti conoscere, di' di sì agli inviti. E la sera della festa vieni alla Rotonda: lì si gioca tutti, anche chi non ha da perdere.	Lauf herum, mach dich bekannt, sag Ja zu Einladungen. Und am Festabend komm zur Rotonda: da spielen alle, auch wer nichts zu verlieren hat.
+Giro di raccolta	Abholrunde
+Giureresti che ha fatto l'occhiolino	Du schwörst, er hat gezwinkert
+Giustiziere di quartiere	Rächer des Viertels
+Già trattato	Schon verhandelt
+Giù! Ctrl per accovacciarti	Runter! Strg zum Ducken
+Gli altri clienti hanno visto. La sala adesso si sente sicura.	Die anderen Kunden haben es gesehen. Der Saal fühlt sich jetzt sicher.
+Gli anni di Cristo	Die Jahre Christi
+Gli inviti	Die Einladungen
+Gli oggetti in basso	Die Gegenstände unten
+Gli oggetti in basso si usano col loro numero. Mangiare ridà vita	Die Gegenstände unten benutzt du mit ihrer Nummer. Essen gibt Leben zurück
+Gli uomini del Barone bloccano {0} per oggi	Die Männer des Barons blockieren {0} für heute
+Gol!	Tor!
+Gol! Sono {0}	Tor! Das sind {0}
+Gomme alla menta	Minzkaugummi
+Gomme alla menta  ·  $3	Minzkaugummi  ·  $3
+Gomme e caramelle	Kaugummi und Bonbons
+Gomme, freni e nessuna domanda	Reifen, Bremsen und keine Fragen
+Gonna	Rock
+Gonna e felpa	Rock und Sweatshirt
+Gorgiera	Halskrause
+Gran Corsa	Großes Rennen
+Grande	Groß
+Gratta e vinci	Rubbellos
+Grazie	Danke
+Grazie! La prossima è allegra. Quasi.	Danke! Das nächste ist fröhlich. Fast.
+Grembiule	Schürze
+Greta	Greta
+Grezzo	Roh
+Grida	Rufen
+Grida che i tuoi bicchieri sono truccati	Er brüllt, deine Becher seien getürkt
+Guantoni e tappeti	Handschuhe und Filz
+Guarda a destra, a sinistra e ancora a destra	Schau rechts, links und noch mal rechts
+Guarda bene dov'è la pallina	Schau genau, wo die Kugel ist
+Guarda che mani	Schau dir diese Hände an
+Guarda gli scaffali	Regale ansehen
+Guarda l'offerta	Angebot ansehen
+Guarda la parete dello zio	Die Wand des Onkels ansehen
+Guarda la tombola	Beim Bingo zusehen
+Guarda là!	Schau da!
+Guarda là! Il Barone in bicicletta!	Schau da! Der Baron auf dem Fahrrad!
+Guarda là, un gabbiano!	Schau da, eine Möwe!
+Guarda nel cannocchiale	Durchs Fernrohr schauen
+Guardala. Puzza di candeggina e di futuro.	Schau ihn dir an. Er riecht nach Bleiche und nach Zukunft.
+Guardati allo specchio	In den Spiegel schauen
+Guardia	Deckung
+Ha carattere, il nipote. Mi segno il numero.	Er hat Charakter, der Neffe. Ich notiere mir die Nummer.
+Ha cresciuto mezzo Borgo. L'altra metà la teme.	Sie hat halb Borgo großgezogen. Die andere Hälfte fürchtet sie.
+Ha detto grazie e ti ha chiamato per nome. Tu il nome non gliel'hai detto.	Sie hat sich bedankt und dich beim Namen genannt. Den hattest du ihr nicht gesagt.
+Ha detto solo «suo zio avrebbe fatto lo stesso». Poi ha chiuso la porta piano.	Er sagte nur: „Ihr Onkel hätte das auch getan.“ Dann schloss er leise die Tür.
+Ha finito le fiches: sono sul carrello	Keine Jetons mehr: sie liegen auf dem Wagen
+Ha già la testa altrove	Ist mit dem Kopf schon woanders
+Ha la gente, ha la vista, ha persino i miei croupier. Prenda anche i quartieri e la finiamo qui. Suo zio non ha mai capito che non era questione di fortuna: era questione di chi teneva le carte.	Sie haben die Leute, Sie haben die Aussicht, Sie haben sogar meine Croupiers. Nehmen Sie auch die Viertel, dann ist Schluss. Ihr Onkel hat nie verstanden, dass es nicht um Glück ging: es ging darum, wer die Karten hält.
+Ha sete	Hat Durst
+Ha sete: prendi da bere dal carrello	Hat Durst: nimm ein Getränk vom Wagen
+Ha vinto di un muso! Gino piange abbracciato a uno sconosciuto.	Um eine Nasenlänge! Gino weint in den Armen eines Fremden.
+Hai 	Du hast 
+Hai accarezzato la molla	Du hast die Feder gestreichelt
+Hai battuto il Barone al suo tavolo	Du hast den Baron an seinem Tisch geschlagen
+Hai perso {0} a {1}	Du hast {0} zu {1} verloren
+Hai vinto {0} a {1}	Du hast {0} zu {1} gewonnen
+Hai visto la nuova Sprint GT?	Schon den neuen Sprint GT gesehen?
+Hai votato. Quando avete scelto tutti si parte	Du hast gewählt. Wenn alle gewählt haben, geht es los
+Hanno chiesto di te. Porta i bicchieri.	Man hat nach dir gefragt. Bring die Becher.
+Hanno ordinato quaranta margherite per festeggiare. Torna quando vuoi!	Sie haben zur Feier vierzig Margheritas bestellt. Komm wieder, wann du willst!
+Hanno riaperto la lavanderia	Der Waschsalon hat wieder auf
+Ho chiesto in giro. La lavanderia sul Corso è in vendita: {0}. Non ridere, la vecchia vuole andare al mare.	Ich hab mich umgehört. Der Waschsalon am Corso steht zum Verkauf: {0}. Lach nicht, die Alte will ans Meer.
+Ho deciso io chi porta fuori il cane per due anni. Grazie!	Zwei Jahre lang entscheide ich, wer mit dem Hund rausgeht. Danke!
+Ho fatto due chiacchiere con la questura. Parlavamo di lei.	Ich habe mit der Wache geplaudert. Es ging um Sie.
+Ho finito i soldi della spesa. Mia moglie torna tra un'ora.	Das Haushaltsgeld ist weg. Meine Frau kommt in einer Stunde.
+Ho già detto di no	Ich hab schon Nein gesagt
+Ho il gas acceso	Ich hab das Gas angelassen
+Ho impegnato il telefono apposta. Chi lo riscatta è uno che vuole davvero rispondere. Se squilla e nessuno parla, sono io che controllo se mangi.	Das Telefon hab ich absichtlich versetzt. Wer es auslöst, will wirklich rangehen. Wenn es klingelt und keiner spricht, prüfe ich, ob du isst.
+Ho mandato un amico a tenerle compagnia. Ha una bella voce.	Ich habe Ihnen einen Freund zur Gesellschaft geschickt. Er hat eine schöne Stimme.
+Ho pagato. Contento?	Ich hab gezahlt. Zufrieden?
+Ho perso una lente a contatto! Fermi tutti!	Ich hab eine Kontaktlinse verloren! Keiner bewegt sich!
+Ho segnato il ritardo a registro.	Ich habe die Verspätung vermerkt.
+Ho un furgone di roba d'arredo. Provenienza: non chiedere. $300 e te lo scarico stanotte.	Ich hab einen Laster voll Möbel. Herkunft: frag nicht. $300 und ich lade heute Nacht ab.
+Ho vinto? Ho vinto!	Hab ich gewonnen? Ich hab gewonnen!
+I bicchieri sono truccati! Tutti!	Die Becher sind getürkt! Alle!
+I caciocavalli	Die Käse
+I clienti	Die Kunden
+I clienti del banchetto puntano il 10% in più	Kunden am Tischchen setzen 10% mehr
+I clienti di Alfio non tirano leve. Vogliono una sala privata, il baccarat e un bicchiere con lo stelo lungo.	Alfios Gäste ziehen keine Hebel. Sie wollen ein Privatzimmer, Baccara und ein Glas mit langem Stiel.
+I clienti non parlano d'altro. Hanno perfino smesso di lamentarsi del taglio.	Die Kunden reden von nichts anderem. Sie meckern nicht mal mehr über den Schnitt.
+I clienti stanno puntando	Die Kunden setzen
+I croupier vogliono una sedia. Una sola, da usare a turno. Dicono che è una questione di principio e di caviglie.	Die Croupiers wollen einen Stuhl. Nur einen, im Wechsel. Sie sagen, es geht ums Prinzip und um die Knöchel.
+I dadi fanno rumore, la roulette fa silenzio. Servono tutti e due: chi grida attira gente, chi trattiene il fiato la fa restare.	Würfel machen Lärm, Roulette macht Stille. Beides braucht man: wer schreit, zieht Leute an, wer den Atem anhält, lässt sie bleiben.
+I denari	Die Münzen
+I fagioli	Die Bohnen
+I fiori	Die Blumen
+I gettoni restano dentro la macchina finché qualcuno non apre lo sportellino. Fatti un giro a fine giornata, prendi tutto e versalo in banca. Un manager lo farebbe da solo, tutti i giorni.	Die Münzen bleiben im Automaten, bis jemand das Türchen öffnet. Dreh abends eine Runde, nimm alles und zahl es ein. Ein Geschäftsführer würde das allein machen, jeden Tag.
+I gettoni tornano. Tutti	Jetons kommen zurück. Alle
+I locali	Die Läden
+I marinai sono ripartiti leggeri. Di portafoglio.	Die Matrosen sind leicht abgereist. Im Geldbeutel.
+I marinai vogliono un tavolo vero. Non bevono, il che è peggio.	Die Matrosen wollen einen richtigen Tisch. Sie trinken nicht, was schlimmer ist.
+I numeri sono usciti	Die Zahlen sind gezogen
+I pegni ne pagano il {0}%	Das Pfandhaus zahlt {0}%
+I peli	Die Haare
+I piccioni mi giudicano	Die Tauben verurteilen mich
+I pidocchi	Die Läuse
+I pomodori vengono benissimo. Il resto è meglio non chiedere.	Die Tomaten werden prächtig. Nach dem Rest fragt man besser nicht.
+I premi di ieri	Die Auszeichnungen von gestern
+I primi stendardi sui lampioni, e un uomo del Barone in meno	Die ersten Banner an den Laternen, und ein Mann des Barons weniger
+I prossimi 3 clienti puntano di più. +8 vita	Die nächsten 3 Kunden setzen mehr. +8 Leben
+I prossimi due scambi non li segue nessuno	Den nächsten zwei Tauschen folgt keiner
+I prossimi puntano di più	Die nächsten setzen mehr
+I prossimi tre clienti puntano di più	Die nächsten drei Kunden setzen mehr
+I quartieri si conquistano uno alla volta, ma prima serve una reggia: il Fortuna Palace, in cima al viale di Borgo.	Viertel erobert man eins nach dem anderen, aber erst brauchst du einen Palast: das Fortuna Palace, oben an der Allee von Borgo.
+I soldi	Das Geld
+I soldi in tasca sono tuoi. Il conto comune è di tutti: si versa agli sportelli, e da lì si comprano locali e slot.	Das Geld in der Tasche gehört dir. Das Gemeinschaftskonto gehört allen: man zahlt an Automaten ein, und damit kauft man Läden und Automaten.
+I soldi restano nella slot: avvicinati e premi E. Se si riempie, si ferma	Das Geld bleibt im Automaten: geh hin und drück E. Ist er voll, bleibt er stehen
+I suoi clienti sono persone deliziose. Li ho invitati da me.	Ihre Kunden sind reizende Leute. Ich habe sie zu mir eingeladen.
+I tasti da 1 a 9 usano quello che hai: il cibo si mangia, lo skateboard si mette a terra.	Die Tasten 1 bis 9 benutzen, was du hast: Essen wird gegessen, das Skateboard kommt auf den Boden.
+I tavoli da gioco	Die Spieltische
+I topolini	Die Mäuschen
+I tuoi soldi	Dein Geld
+I tuoi soldi pagano le tue cose: cibo, vestiti, oggetti, mezzi. Il conto comune paga locali, slot, arredi, stipendi e furgone. Si versa e si preleva agli sportelli, segnati in verde sulla mappa. Quello che è qui non lo perdi se ti stendono.	Dein Geld zahlt deine Sachen: Essen, Kleidung, Gegenstände, Fahrzeuge. Das Gemeinschaftskonto zahlt Läden, Automaten, Einrichtung, Löhne und Lieferwagen. Ein- und auszahlen an den Automaten, grün auf der Karte. Was hier ist, verlierst du beim K. o. nicht.
+Ieri i locali hanno reso {0}	Gestern brachten die Läden {0}
+Il	Der
+Il 	Am 
+Il Barone	Der Baron
+Il Barone chi?	Welcher Baron?
+Il Barone ha fermato {0}. È segnato sulla mappa: se fai in tempo, senti anche tu	Der Baron hat {0} angehalten. Es ist auf der Karte markiert: beeil dich, dann hörst du mit
+Il Barone lo verrà a sapere. Cioè, glielo dico io.	Der Baron wird davon erfahren. Also, ich sag's ihm.
+Il Barone mi paga anche per questo	Der Baron bezahlt mich auch dafür
+Il Barone non ha più niente da chiedervi	Der Baron hat nichts mehr von euch zu fordern
+Il Barone non mi paga abbastanza!	Der Baron zahlt mir nicht genug!
+Il Barone paga meno. Buona serata!	Der Baron zahlt weniger. Schönen Abend!
+Il Barone posa le carte e sorride con una sola metà della bocca.	Der Baron legt die Karten hin und lächelt mit dem halben Mund.
+Il Barone posa le chiavi del Royal sul tavolo dello zio e, per la prima volta, perde sorridendo.	Der Baron legt die Schlüssel des Royal auf den Tisch des Onkels und verliert zum ersten Mal lächelnd.
+Il Barone sa come ti chiami. Io no, ma lui sì.	Der Baron weiß, wie du heißt. Ich nicht, aber er schon.
+Il Barone si muove	Der Baron macht einen Zug
+Il Barone si muove: {0}	Der Baron macht einen Zug: {0}
+Il Barone si tiene la posta. Il tavolo resta lì.	Der Baron behält den Einsatz. Der Tisch bleibt stehen.
+Il Barone vi aspetta	Der Baron wartet auf euch
+Il Barone vuole la sua rata, e non è uno che dimentica. Quindi si comincia oggi, e si comincia da terra.	Der Baron will seine Rate, und er vergisst nicht. Also fangen wir heute an, und zwar ganz unten.
+Il Barone vuole {0} il giorno {1}. Quel giorno Tano ti aspetta fuori dalla grotta. Se non ce la fai non perdi, ma la rata cresce	Der Baron will {0} am Tag {1}. An dem Tag wartet Tano vor der Höhle. Schaffst du es nicht, verlierst du nicht, aber die Rate wächst
+Il Barone, uscendo	Der Baron, im Hinausgehen
+Il Barone: {0}	Der Baron: {0}
+Il Lupo	Der Wolf
+Il Lupo ha bisogno di liquidità. Il Lupo non lo chiede due volte.	Der Wolf braucht Liquidität. Der Wolf fragt nicht zweimal.
+Il Lupo non aspetta.	Der Wolf wartet nicht.
+Il Lupo vuole un tavolo. Il Lupo gioca in silenzio.	Der Wolf will einen Tisch. Der Wolf spielt schweigend.
+Il Lupo è in letargo.	Der Wolf hält Winterschlaf.
+Il Palace	Das Palace
+Il Royal offre da bere e le tue sale rendono meno. Vinci 3 puntate al Royal per rovinargli la festa	Das Royal gibt Getränke aus und deine Säle bringen weniger ein. Gewinne 3 Einsätze im Royal, um ihm das Fest zu verderben
+Il Royal? Ci ho lasciato la tredicesima	Das Royal? Da liegt mein Weihnachtsgeld
+Il banco	Die Bank
+Il banco dei pegni è segnato sulla mappa	Das Pfandhaus ist auf der Karte markiert
+Il banco deve tirare	Die Bank muss ziehen
+Il banco ha già diciassette!	Die Bank hat schon siebzehn!
+Il banco ha {0}	Die Bank hat {0}
+Il banco incassa {0}	Die Bank kassiert {0}
+Il banco paga {0}	Die Bank zahlt {0}
+Il banco sei tu	Die Bank bist du
+Il banco sta	Die Bank bleibt
+Il banco sta a {0}	Die Bank bleibt bei {0}
+Il cacciatore	Der Jäger
+Il caffè	Der Kaffee
+Il caffè del Luna è peggiorato	Der Kaffee im Luna war mal besser
+Il camion era della questura. Ottimo, Gino.	Der Laster gehörte der Polizei. Toll, Gino.
+Il cane l'ho portato fuori io. Di nuovo.	Mit dem Hund war ich draußen. Schon wieder.
+Il canile ringrazia con una piccola mancia. Rosa ti tiene il muso.	Das Tierheim dankt mit einem kleinen Trinkgeld. Rosa schmollt.
+Il capitone	Der Aal
+Il capolinea è diventato un bar. Il caffè passa ogni dieci minuti.	Die Endstation ist jetzt eine Bar. Kaffee kommt alle zehn Minuten.
+Il cappello	Der Hut
+Il cappotto	Der Mantel
+Il cappotto mi sta benissimo. I soldi un po' meno.	Der Mantel steht mir super. Das Geld weniger.
+Il casco nuovo è già rotto. Pazienza?	Die neue Trockenhaube ist schon kaputt. Geduld?
+Il cerchio del domino	Der Dominokreis
+Il cliente di {0} si è voltato: bel lancio	Der Kunde von {0} hat sich umgedreht: schöner Wurf
+Il cliente ti aspetta	Der Kunde wartet
+Il cliente è sceso, senza salutare	Der Fahrgast ist grußlos ausgestiegen
+Il codice lo legge chi ospita premendo Esc.	Der Gastgeber liest den Code mit Esc.
+Il colpo	Der Schuss
+Il colpo della vita	Der große Coup
+Il coltello	Das Messer
+Il comitato del tetto vorrebbe un tavolo. Diremo che era una riunione.	Das Dachkomitee hätte gern einen Tisch. Wir sagen, es war eine Sitzung.
+Il commesso è lì davanti	Der Verkäufer steht direkt da
+Il conto comune	Das Gemeinschaftskonto
+Il croupier di prima era più bravo	Der letzte Croupier war besser
+Il cugino di Gino	Ginos Cousin
+Il cugino ha perso i soldi di qualcun altro. Sospiri di sollievo.	Der Cousin hat das Geld eines anderen verloren. Erleichtertes Seufzen.
+Il debito dello zio	Die Schulden des Onkels
+Il debito dello zio è saldato. Siete liberi.	Die Schulden des Onkels sind beglichen. Ihr seid frei.
+Il debito dorme meno di te.	Die Schulden schlafen weniger als du.
+Il didietro	Der Hintern
+Il faro	Der Leuchtturm
+Il filo rosso passa dal Royal e finisce a una festa. Manca una foto	Der rote Faden führt durchs Royal und endet bei einem Fest. Ein Foto fehlt
+Il finale di chi ha cercato bene	Das Ende für alle, die gut gesucht haben
+Il fisarmonicista	Der Akkordeonspieler
+Il fornaio	Der Bäcker
+Il freno è a posto	Die Bremse sitzt
+Il funzionario trova tutto pulitissimo, senza entrare.	Der Beamte findet alles blitzsauber, ohne reinzugehen.
+Il furgone	Der Lieferwagen
+Il furgone color crema	Der cremefarbene Wagen
+Il gelataio	Der Eismann
+Il giardino	Der Garten
+Il gioco è gioco	Spiel ist Spiel
+Il giorno della scadenza Tano aspetta fuori dalla grotta: vai da lui e premi E.	Am Fälligkeitstag wartet Tano vor der Höhle: geh zu ihm und drück E.
+Il giorno dopo c'è un cono sul tavolino della grotta. Al tuo gusto.	Am nächsten Tag steht ein Eis auf dem Tisch in der Höhle. Deine Sorte.
+Il giorno libero di Tano	Tanos freier Tag
+Il giorno passa quando siete tutti a letto	Der Tag vergeht, wenn alle im Bett sind
+Il giovedì, in palestra, il Barone mi prendeva a pugni. Pagavo io. Sapevo contare anche allora: ogni pugno costava meno di una rata.	Donnerstags im Boxstudio hat mich der Baron verdroschen. Bezahlt habe ich. Rechnen konnte ich schon damals: jeder Schlag kostete weniger als eine Rate.
+Il gobbo	Der Bucklige
+Il kit è nella borsa	Der Kasten ist in der Tasche
+Il labirinto	Das Labyrinth
+Il ladro	Der Dieb
+Il lamento	Die Klage
+Il maiale	Das Schwein
+Il maltempo	Das Unwetter
+Il manager ti accredita ogni giocata	Der Geschäftsführer schreibt dir jedes Spiel gut
+Il manager versa ogni giocata sul conto comune	Der Geschäftsführer zahlt jedes Spiel aufs Gemeinschaftskonto ein
+Il microfono è aperto: ti sente chi è vicino	Das Mikrofon ist offen: wer nah ist, hört dich
+Il mio omino	Meine Figur
+Il monaco	Der Mönch
+Il morto	Der Tote
+Il morto che parla	Der Tote, der spricht
+Il motore fuma: portala all'Officina di Riva d'Oro prima che ti lasci a piedi	Der Motor qualmt: bring ihn zur Werkstatt in Riva d'Oro, bevor du laufen musst
+Il nipote di quel gran perdente, in città? Che tenerezza. Venga al Royal, le offro da bere. Suo zio si sedeva sempre allo stesso tavolo. Glielo tengo caldo.	Der Neffe dieses großen Verlierers, in der Stadt? Wie rührend. Kommen Sie ins Royal, ich gebe einen aus. Ihr Onkel saß immer am selben Tisch. Ich halte ihn Ihnen warm.
+Il nodo	Der Knoten
+Il nome sull'insegna	Der Name auf dem Schild
+Il numero non risulta. Chi vuoi che sia	Die Nummer gibt es nicht. Wer soll das schon sein
+Il numero sette si è fermato a mangiare l'erba.	Nummer sieben blieb stehen, um Gras zu fressen.
+Il nuovo Barone	Der neue Baron
+Il pacco	Das Paket
+Il padre	Der Vater
+Il padrone di casa	Der Hausherr
+Il palazzo	Das Haus
+Il pane	Das Brot
+Il pazzo	Der Verrückte
+Il personale	Das Personal
+Il personale incrocia le braccia	Das Personal verschränkt die Arme
+Il peschereccio dello zio. L'ha perso a carte, ma non l'hanno mai spostato.	Der Kutter des Onkels. Er hat ihn beim Kartenspiel verloren, aber keiner hat ihn je weggebracht.
+Il pianto	Das Weinen
+Il pilota sta bene. È sceso, ha chiesto un panino e non è più tornato.	Dem Piloten geht's gut. Er stieg aus, bat um ein Sandwich und kam nie wieder.
+Il prato non lo ferma	Wiese hält ihn nicht auf
+Il primo dollaro	Der erste Dollar
+Il primo giorno si paga subito: hai {0}	Der erste Tag wird sofort bezahlt: du hast {0}
+Il primo locale	Der erste Laden
+Il primo tavolo	Der erste Tisch
+Il privé più chiacchierato della città	Das meistbesprochene Separee der Stadt
+Il punto esclamativo è la missione principale. Una lettera è chi ti aspetta: R per Rosa, G per Gino.	Das Ausrufezeichen ist die Hauptmission. Ein Buchstabe ist jemand, der wartet: R für Rosa, G für Gino.
+Il quartiere cambia	Das Viertel verändert sich
+Il quartiere è vostro. Lo dicono tutti, piano.	Das Viertel gehört euch. Alle sagen es, leise.
+Il ragazzo	Der Junge
+Il registro	Das Schuldbuch
+Il registro al fuoco e lui al suo vecchio tavolo, col grembiule da gelataio. La famiglia, finalmente, al completo.	Das Schuldbuch ins Feuer und er an seinem alten Tisch, in der Eismannschürze. Die Familie, endlich vollzählig.
+Il registro brucia per un'ora. Qualcuno porta le castagne. Il vecchio Barone guarda da lontano e, per la prima volta, perde sorridendo.	Das Schuldbuch brennt eine Stunde lang. Jemand bringt Maronen. Der alte Baron schaut von fern zu und verliert zum ersten Mal lächelnd.
+Il registro tienilo asciutto. E anche la grotta, se riesci.	Halt das Schuldbuch trocken. Und die Höhle auch, wenn du kannst.
+Il resto te lo insegnano gli altri. Male, ma te lo insegnano.	Den Rest bringen dir die anderen bei. Schlecht, aber sie bringen ihn dir bei.
+Il retro l'ho già misurato. Di notte. Non chiedere.	Das Hinterzimmer hab ich schon ausgemessen. Nachts. Frag nicht.
+Il retro è chiuso	Das Hinterzimmer ist zu
+Il retro è uno sgabuzzino: ci stanno solo le slot	Hinten ist eine Besenkammer: nur Automaten passen rein
+Il rivale	Der Rivale
+Il salotto buono. Era del Barone	Der gute Salon. Er gehörte dem Baron
+Il sangue	Das Blut
+Il signore sta	Der Herr bleibt
+Il soldato	Der Soldat
+Il sonno abbassa il sospetto il doppio	Schlafen senkt den Verdacht doppelt
+Il sospetto	Der Verdacht
+Il sospetto cala del 6%. +12 vita	Der Verdacht sinkt um 6%. +12 Leben
+Il sospetto cala un po' a ogni morso	Der Verdacht sinkt mit jedem Bissen etwas
+Il sospetto cala un po'. +18 vita	Der Verdacht sinkt etwas. +18 Leben
+Il sospetto cala. +10 vita	Der Verdacht sinkt. +10 Leben
+Il sospetto sale con la folla. I retri chiudono a mezzanotte.	Der Verdacht steigt mit dem Gedränge. Hinterzimmer schließen um Mitternacht.
+Il sospetto sale parecchio.	Der Verdacht steigt kräftig.
+Il sospetto scende del 30%	Der Verdacht sinkt um 30%
+Il tavolo è suo. Faccia il suo gioco.	Der Tisch gehört Ihnen. Machen Sie Ihr Spiel.
+Il telefono dello zio	Das Telefon des Onkels
+Il telefono di tuo zio è ancora al banco dei pegni. Venticinque dollari e torna in famiglia. Dentro ci sono i numeri di mezza città, e l'altra metà gli deve dei soldi.	Das Telefon deines Onkels ist noch im Pfandhaus. Fünfundzwanzig Dollar und es ist wieder in der Familie. Drin sind die Nummern der halben Stadt, und die andere Hälfte schuldet ihm Geld.
+Il tempo è fermo. Quando hai finito si comincia davvero	Die Zeit steht still. Wenn du fertig bist, geht es richtig los
+Il tenente	Der Leutnant
+Il tetto della parrocchia ringrazia. Io mi confesso domani.	Das Dach der Gemeinde dankt. Ich beichte morgen.
+Il tetto è costato di più. Il Signore restituisce, io ci sto lavorando.	Das Dach wurde teurer. Der Herr zahlt zurück, ich arbeite daran.
+Il totano nella chitarra	Der Tintenfisch in der Gitarre
+Il trucco	Der Trick
+Il tuo mezzo	Dein Fahrzeug
+Il tuo omino	Deine Figur
+Il vaso	Die Vase
+Il vaso da notte	Der Nachttopf
+Il vecchio	Der Alte
+Il vento. C'era vento	Der Wind. Da war Wind
+Il vino buono	Der gute Wein
+Impossibile!	Unmöglich!
+Impostazioni	Einstellungen
+Impulso annullato	Impuls abgebrochen
+Impulso già usato	Impuls schon benutzt
+Impulso riuscito	Impuls geglückt
+In cartellone dal 1971: «Lo zio che visse due volte».	Auf dem Spielplan seit 1971: „Der Onkel, der zweimal lebte“.
+In cima al viale	Oben an der Allee
+In città  	In der Stadt  
+In città non c'è più una porta che risponda al Barone	In der Stadt gibt es keine Tür mehr, die dem Baron gehorcht
+In compagnia	Mit Freunden
+In gioco {0}	Im Spiel {0}
+In giro ci sono quattordici luoghi curiosi e otto biglietti dello zio.	Es gibt vierzehn kuriose Orte und acht Zettel vom Onkel.
+In lavanderia l'operaio c'era già. Qui no: finché dietro al banco non c'è nessuno, la porta davanti resta chiusa e l'officina non incassa. Vale per tutti i locali che comprerai.	Im Waschsalon war der Angestellte schon da. Hier nicht: solange keiner hinter der Theke steht, bleibt die Tür vorne zu und die Werkstatt verdient nichts. Das gilt für alle Läden, die du kaufst.
+In palio adesso	Jetzt zu gewinnen
+In pausa da solo: non c'era nessuno al computer, e la città ha aspettato	Von selbst pausiert: niemand saß am Computer, und die Stadt hat gewartet
+In piedi si lavora meglio	Im Stehen arbeitet es sich besser
+In serata	Am Abend
+In squadra  {0}	Im Team  {0}
+In squadra {0}/4	In der Bande {0}/4
+In tasca	In der Tasche
+In tasca tua	In deiner Tasche
+In uso	In Benutzung
+In vendita: {0}	Zu verkaufen: {0}
+In voce	Auf Sendung
+Incantatore di folle	Menschenfänger
+Incassa $2.000 dai curiosi	Verdiene $2.000 an Zuschauern
+Incassa $60 dai curiosi	Verdiene $60 an Zuschauern
+Incassa un milione in totale	Verdiene insgesamt eine Million
+Incassi	Einnahmen
+Incasso all'ora	Einnahmen pro Stunde
+Incredibile: è tornato. E con i soldi.	Unglaublich: er kam zurück. Und mit dem Geld.
+Indica il numero uscito	Zeig auf die gefallene Zahl
+Indica {0}: guarda da quella parte	Zeig auf {0}: schau in diese Richtung
+Indietro	Zurück
+Indossa	Anziehen
+Ines	Ines
+Ingaggialo	Engagier ihn
+Ingrosso	Großhandel
+Inizia	Starten
+Insegnagli	Bring es ihm bei
+Insonnia	Schlaflos
+Interagisci	Interagieren
+Interessante	Interessant
+Intero	Vollbild
+Intoccabile	Unantastbar
+Investimenti subiti	Mal überfahren
+Inviato	Gesendet
+Invita	Einladen
+Invita su Steam	Über Steam einladen
+Invito accettato: raggiungi la partita del tuo amico	Einladung angenommen: auf ins Spiel deines Freundes
+Io c'ero! La pallina sparisce!	Ich war dabei! Die Kugel verschwindet!
+Io da qui non mi muovo!	Ich geh hier nicht weg!
+Io non ho visto niente. Mai.	Ich hab nichts gesehen. Nie.
+Io non ti conosco, ricordi?	Ich kenn dich nicht, schon vergessen?
+Io questo lo conosco	Den kenne ich
+Io ti denuncio	Ich zeig dich an
+Io vendo gelati. A novembre. Nessuno mi chiede niente: è perfetto.	Ich verkaufe Eis. Im November. Keiner fragt mich was: es ist perfekt.
+Io volevo solo un letto per stanotte.	Ich wollte nur ein Bett für heute Nacht.
+Ispettrice	Inspektorin
+Ispettrice Bruni	Inspektorin Bruni
+Ispezione sanitaria	Hygienekontrolle
+Kevin	Kevin
+Kit del banco	Becher-Set
+Kit di pronto soccorso	Erste-Hilfe-Kasten
+L'Italia	Italien
+L'aereo nel prato	Das Flugzeug auf der Wiese
+L'agente intasca ${0} e trova tutto in regola	Der Beamte steckt ${0} ein und findet alles in Ordnung
+L'allarme è partito: hai pochi secondi	Der Alarm ist los: dir bleiben wenige Sekunden
+L'allarme! Prendi quello che puoi e scappa	Der Alarm! Nimm, was du kannst, und hau ab
+L'altro ha preferito la doccia	Der andere wollte lieber duschen
+L'anello della vedova	Der Ring der Witwe
+L'articolo parla di un gatto. Meglio così.	Der Artikel handelt von einer Katze. Besser so.
+L'auto è al bordo della strada, segnata sulla mappa	Das Auto steht am Straßenrand, auf der Karte markiert
+L'autobus porta da Borgo Grotta a Riva d'Oro per $5. A piedi si passa dal ponte.	Der Bus fährt für $5 von Borgo Grotta nach Riva d'Oro. Zu Fuß geht es über die Brücke.
+L'esca	Der Köder
+L'hai mandato dalla parte sbagliata	Du hast ihn in die falsche Richtung geschickt
+L'ho visto, l'ho visto!	Ich hab's gesehen, ich hab's gesehen!
+L'impero	Das Imperium
+L'investimento è andato male. Wanda bara.	Die Investition ging schief. Wanda schummelt.
+L'ispettrice Bruni ha trovato dei fiori sulla scrivania	Inspektorin Bruni hat Blumen auf ihrem Schreibtisch gefunden
+L'occhio in alto a sinistra è il sospetto. Sale se ti scoprono e con la folla nei retri, scende dormendo o con un caffè. Sopra la metà può bussare la polizia	Das Gesicht oben links ist der Verdacht. Er steigt, wenn du erwischt wirst und bei Gedränge hinten, und sinkt beim Schlafen oder mit Kaffee. Über der Hälfte kann die Polizei klopfen
+L'omaccio	Der Grobian
+L'orchestra è in pausa dal 1974. Il jukebox no.	Das Orchester macht seit 1974 Pause. Die Jukebox nicht.
+L'ospedale	Das Krankenhaus
+L'osservatorio	Das Observatorium
+L'ubriaco	Der Betrunkene
+L'ubriaco ha sfasciato mezzo locale: danni per ${0}	Der Betrunkene hat den halben Laden zerlegt: ${0} Schaden
+L'uccellino	Das Vögelchen
+L'ultima mano	Die letzte Runde
+La Madonna	Die Madonna
+La Rosa in secca	Die gestrandete Rosa
+La Rotonda	La Rotonda
+La bambina	Das kleine Mädchen
+La banda	Die Bande
+La banda suona alla Rotonda, a Riva d'Oro: attraversa il ponte o prendi il bus	Die Band spielt an der Rotonda in Riva d'Oro: geh über die Brücke oder nimm den Bus
+La barca non galleggia più. Capisci che ho altri pensieri.	Das Boot schwimmt nicht mehr. Du verstehst, ich hab andere Sorgen.
+La barra in basso	Die Leiste unten
+La barra in basso è la vita: mangia o usa un kit. Se finisce, ti svegli nella grotta con meno contanti	Die Leiste unten ist dein Leben: iss oder nimm einen Kasten. Ist sie leer, wachst du in der Höhle mit weniger Bargeld auf
+La bella figliola	Das hübsche Mädchen
+La bocca	Der Mund
+La bocciofila	Die Boulebahn
+La borsa	Die Tasche
+La bottega	Der Laden
+La buccia è tua: clic per buttarla dove vuoi	Die Schale gehört dir: Klick, um sie hinzuwerfen, wo du willst
+La busta è finita nel trita-documenti. Che sbadata.	Der Umschlag landete im Schredder. Wie ungeschickt von mir.
+La caduta	Der Sturz
+La carne	Das Fleisch
+La casa ringrazia	Das Haus dankt
+La casa si rifarà	Das Haus holt es sich zurück
+La cassa del negozio	Die Ladenkasse
+La cassetta è ancora vuota: lascia giocare la gente	Das Geldfach ist noch leer: lass die Leute spielen
+La chiesa	Die Kirche
+La città	Die Stadt
+La città resta aperta. Buon divertimento.	Die Stadt bleibt offen. Viel Spaß.
+La città vi vuole bene	Die Stadt mag euch
+La città è vostra	Die Stadt gehört euch
+La città è vostra.	Die Stadt gehört euch.
+La città è vostra. Siete il banco.	Die Stadt gehört euch. Ihr seid die Bank.
+La cortesia è una bella maschera. La conosco bene.	Höflichkeit ist eine schöne Maske. Ich kenne sie gut.
+La disgrazia	Das Unglück
+La donna al balcone	Die Dame auf dem Balkon
+La facciata lavora già da sola	Der Laden vorne läuft schon von allein
+La festa	Das Fest
+La figliata	Der Wurf Kätzchen
+La finta	Die Finte
+La fontana	Der Brunnen
+La fontana restituisce: +$25	Der Brunnen gibt zurück: +$25
+La gatta	Die Katze
+La gente entra da qui per giocare. Vai a vedere	Hier kommen die Leute zum Spielen rein. Schau es dir an
+La gente parla	Die Leute reden
+La gente ti cerca	Man sucht dich
+La gente vi cerca	Die Leute suchen euch
+La gente viene dove vi si vede. Finché fate qualcosa, i locali lavorano a pieno.	Die Leute gehen dorthin, wo man euch sieht. Solange ihr etwas tut, laufen die Läden auf Hochtouren.
+La giacca buona	Die gute Jacke
+La giacca! Era nuova!	Meine Jacke! Die war neu!
+La grotta	Die Höhle
+La grotta gocciola ancora? Così, per dire.	Tropft die Höhle noch? Nur so.
+La invito a cena. Pesce, vino bianco e una sola domanda: suo zio le ha mai parlato di un registro? Si prenda il tempo che le serve per mentire bene.	Ich lade Sie zum Essen ein. Fisch, Weißwein und eine einzige Frage: hat Ihr Onkel je ein Schuldbuch erwähnt? Nehmen Sie sich Zeit, um gut zu lügen.
+La mamma	Die Mama
+La mano	Die Hand
+La mappa	Die Karte
+La mappa sei tu	Die Karte bist du
+La miglior croupier del Royal. Ex.	Die beste Croupière des Royal. Ex.
+La mongolfiera	Der Heißluftballon
+La mozzarella è arrivata. I contanti no.	Der Mozzarella ist da. Das Bargeld nicht.
+La musica	Die Musik
+La noia	Die Langeweile
+La nonna	Die Oma
+La palestra sul Corso dove tuo zio prendeva pugni il giovedì. Sotto il ring c'è una sala grande come una chiesa. Lui ci pregava spesso, a modo suo.	Das Boxstudio am Corso, wo dein Onkel donnerstags Schläge einsteckte. Unter dem Ring ist ein Saal, groß wie eine Kirche. Er hat dort oft gebetet, auf seine Art.
+La pallina	Die Kugel
+La pallina era nella manica!	Die Kugel war im Ärmel!
+La pallina non è mai stata il trucco. Il trucco è far guardare gli altri dove vuoi tu. Io, per esempio, sto facendo guardare tutti verso la stazione.	Die Kugel war nie der Trick. Der Trick ist, dass die anderen dahin schauen, wo du willst. Ich zum Beispiel lasse gerade alle zum Bahnhof schauen.
+La pallina è qui	Die Kugel ist hier
+La partita non risponde: chiedi se è ancora aperta	Das Spiel antwortet nicht: frag, ob es noch offen ist
+La paura	Die Angst
+La pizza si è raffreddata, e pure io.	Die Pizza ist kalt geworden, und ich auch.
+La polizia	Die Polizei
+La polizia chiede il 12% in meno, per sempre	Die Polizei verlangt 12% weniger, für immer
+La poltrona è comoda, il cappello un po' largo. In strada abbassano la voce quando passi. Il silenzio, scopri, ha un prezzo e adesso lo riscuoti tu.	Der Sessel ist bequem, der Hut etwas weit. Auf der Straße senkt man die Stimme, wenn du vorbeigehst. Schweigen, stellst du fest, hat einen Preis, und jetzt kassierst du ihn.
+La porta sul retro	Die Hintertür
+La prigione	Das Gefängnis
+La prima partita	Das erste Spiel
+La prima slot	Der erste Automat
+La prossima volta gioca pulito	Nächstes Mal spiel sauber
+La rata del Barone	Die Rate des Barons
+La refurtiva non è ancora denaro: portala al banco dei pegni	Beute ist noch kein Geld: bring sie ins Pfandhaus
+La refurtiva non è ancora denaro: portala al banco dei pegni.	Beute ist noch kein Geld: bring sie ins Pfandhaus.
+La risata	Das Lachen
+La roulette mi ha guardato male	Das Roulette hat mich schief angeschaut
+La ruota si ferma su ${0}	Das Rad bleibt bei ${0} stehen
+La sala si anima	Der Saal wird lebendig
+La sala è ancora vuota	Der Saal ist noch leer
+La sala è pronta	Der Saal ist bereit
+La sarta	Die Schneiderin
+La schiena…	Mein Rücken…
+La serata a lume di candela diventa leggenda. Ne chiedono un'altra.	Der Abend bei Kerzenschein wird zur Legende. Sie wollen noch einen.
+La serata era meno importante del vestito.	Der Abend war weniger wichtig als das Kleid.
+La serata piena	Das volle Haus
+La serata è già cominciata	Der Abend hat schon begonnen
+La serra di Ada	Adas Gewächshaus
+La serratura	Das Schloss
+La signora	Die Dame
+La signora Ada ha perso al tuo tavolo i soldi della bolletta. Piange in lavanderia.	Frau Ada hat an deinem Tisch das Geld für die Rechnung verloren. Sie weint im Waschsalon.
+La signora del terzo piano	Die Dame aus dem dritten Stock
+La soffiata	Der Tipp
+La sposa	Die Braut
+La squadra	Das Team
+La tavola imbandita	Der gedeckte Tisch
+La testa	Der Kopf
+La tombola	Das Bingo
+La tombola delle suore	Das Bingo der Nonnen
+La tredicesima porta fortuna.	Die dreizehnte bringt Glück.
+La tua cartella	Deine Karte
+La valigia	Der Koffer
+La vecchia	Die Alte
+La vecchia lavanderia sul Corso è in vendita. Davanti le vecchiette fanno il bucato, dietro… dietro c'è uno sgabuzzino. Tuo zio diceva che ogni impero comincia da uno sgabuzzino.	Der alte Waschsalon am Corso steht zum Verkauf. Vorne waschen alte Damen ihre Wäsche, hinten… hinten ist eine Besenkammer. Dein Onkel sagte, jedes Imperium beginnt in einer Besenkammer.
+La vedova Marchetti ha impegnato l'anello per pagare un debito al tuo banco. Al banco dei pegni lo danno per $90. Vale il triplo, se lo rivendi.	Witwe Marchetti hat ihren Ring versetzt, um Schulden bei dir zu bezahlen. Im Pfandhaus kostet er $90. Er ist das Dreifache wert, wenn du ihn verkaufst.
+La volante arriva fra {0} s	Der Streifenwagen kommt in {0} s
+La zuppa cotta	Die gekochte Suppe
+Ladro! L'ho visto coi miei occhi!	Dieb! Ich hab's mit eigenen Augen gesehen!
+Lampadari	Kronleuchter
+Lampadario	Kronleuchter
+Lampeggiante	Blaulicht
+Lampo	Lampo
+Lancia  ·  {0}	Werfen  ·  {0}
+Lancia i dadi	Würfeln
+Lancia una moneta  ·  $1	Münze werfen  ·  $1
+Lanterna	Laterne
+Lasci questa città ed entri nella sua. F9 accetta	Du verlässt diese Stadt und gehst in seine. F9 nimmt an
+Lascia	Loslassen
+Lascia il tavolo	Tisch verlassen
+Lascia il tavolo: servono $2	Tisch verlassen: du brauchst $2
+Lascia nel verde	Lass im Grünen los
+Lascia perdere	Lass es gut sein
+Lascia stare	Lass es
+Lascia stare. Siamo a posto così.	Lass. Wir sind quitt.
+Lascia una moneta  ·  $1	Münze dalassen  ·  $1
+Lascialo in pace	Lass ihn in Ruhe
+Lascialo vincere: tornerà col doppio	Lass ihn gewinnen: er kommt mit dem Doppelten wieder
+Lattine raccolte	Gesammelte Dosen
+Lavanderia	Waschsalon
+Lavorano seduti e sorridono. Nessuno li aveva mai visti sorridere: i clienti puntano di più, per nervosismo.	Sie arbeiten im Sitzen und lächeln. Keiner hatte sie je lächeln sehen: die Kunden setzen mehr, aus Nervosität.
+Lavoravi o facevi il palo?	Hast du gearbeitet oder Schmiere gestanden?
+Lavoretto annullato	Auftrag abgebrochen
+Lavori	Jobs
+Lavoro perfetto: nessuno sospetta niente. Prendi tutto con calma	Perfekte Arbeit: keiner ahnt etwas. Nimm alles in Ruhe
+Le anime	Die Seelen
+Le botte	Die Prügel
+Le casse viaggiano nel furgone, sei alla volta	Kisten fahren im Lieferwagen, je sechs auf einmal
+Le chiavi del Royal sono sul tavolo. Quello che scegli adesso, la città se lo ricorda.	Die Schlüssel des Royal liegen auf dem Tisch. Was du jetzt wählst, vergisst die Stadt nicht.
+Le dita fanno male, il cuore no	Die Finger tun weh, das Herz nicht
+Le do la mancia se arriviamo interi	Trinkgeld gibt's, wenn wir heil ankommen
+Le due rive	Die zwei Ufer
+Le due zitelle	Die zwei alten Jungfern
+Le faccio i complimenti. Non ci si abitui.	Mein Kompliment. Gewöhnen Sie sich nicht daran.
+Le foto erano nitidissime. Adesso ti seguono.	Die Fotos waren gestochen scharf. Jetzt beschatten sie dich.
+Le foto erano sfocate. Ti è andata bene.	Die Fotos waren unscharf. Glück gehabt.
+Le gambe delle donne	Die Damenbeine
+Le gambe vanno da sole per due minuti	Die Beine laufen zwei Minuten von allein
+Le gambe, le gambe!	Die Beine, die Beine!
+Le guardie	Die Wachen
+Le lattine non si raccolgono guardandomi.	Dosen heben sich nicht auf, indem man mich anschaut.
+Le luci si sono accese e tu non c'eri.	Die Lichter gingen an und du warst nicht da.
+Le mani, dopo, lavale	Danach Hände waschen
+Le maniere forti	Die harte Tour
+Le mie partite	Meine Spiele
+Le nacchere	Die Kastagnetten
+Le ragazze del burraco vogliono la rivincita. Sono del '48, hanno pazienza.	Die Mädels vom Canasta wollen Revanche. Jahrgang '48, die haben Geduld.
+Le sette in punto	Punkt sieben
+Le si è slacciata la scarpa	Ihr Schuh ist offen
+Le suore organizzano una tombola e mi chiedono in prestito il banco. Tutto per i bambini. Una di loro, ti avverto, conta le carte.	Die Nonnen veranstalten ein Bingo und wollen die Bank leihen. Alles für die Kinder. Eine von ihnen, ich warne dich, zählt Karten.
+Legenda	Legende
+Leggenda del vicolo	Legende der Gasse
+Leggera	Niedrig
+Leggi il biglietto	Zettel lesen
+Lei	Sie
+Lei comincia a costarmi. Io ai costi do un nome, e i nomi li ricordo. Quando avrà finito di giocare, mi trova al Royal. Al solito tavolo.	Sie fangen an, mich etwas zu kosten. Kosten gebe ich einen Namen, und Namen merke ich mir. Wenn Sie fertig gespielt haben, finden Sie mich im Royal. Am üblichen Tisch.
+Lei ha gli occhi di uno che conosco. Pistacchio?	Sie haben die Augen von jemandem, den ich kenne. Pistazie?
+Lei non sa chi sono io!	Sie wissen nicht, wer ich bin!
+Lei è quello che ha aiutato Ada! Tenga.	Sie haben Ada geholfen! Hier, bitte.
+Letto  ·  si dorme dalle 17	Bett  ·  geschlafen wird ab 17 Uhr
+Letto vero	Richtiges Bett
+Li hai tutti. Ultima riga: «davanti a un cono»	Du hast sie alle. Letzte Zeile: „bei einem Eis“
+Lia	Lia
+Limousine	Limousine
+Listino	Preisliste
+Livia	Livia
+Livrea	Livree
+Lo paghi tu, e cambia marciapiede	Du zahlst ihn, und er wechselt die Straßenseite
+Lo sapevo io!	Ich wusste es!
+Lo sapevo, era lì	Ich wusste es, da war sie
+Lo scemo	Der Dummkopf
+Lo scippatore è sparito nei vicoli	Der Taschendieb ist in den Gassen verschwunden
+Lo scriverò	Ich werde darüber schreiben
+Lo skatepark	Der Skatepark
+Lo so, lo so. Un'altra volta.	Ich weiß, ich weiß. Ein andermal.
+Lo so. Pagherò tutto.	Ich weiß. Ich zahle alles.
+Lo so. Poi verrò a riprendermi il resto.	Ich weiß. Und dann hole ich mir den Rest zurück.
+Lo stomaco pieno. +35 vita	Voller Magen. +35 Leben
+Lo strillone	Der Schreihals
+Lo stupore	Das Staunen
+Lo teniamo	Wir behalten ihn
+Lo vedono e lo usano tutti	Alle sehen und benutzen es
+Lo vende Auto Sprint	Gibt es bei Auto Sprint
+Lo zio Ottavio	Onkel Ottavio
+Lo zio ha lasciato un debito: si paga a rate.	Der Onkel hinterließ Schulden: sie werden in Raten bezahlt.
+Locali	Läden
+Locali e slot si pagano dal conto comune: versa qualcosa allo sportello	Läden und Automaten zahlt das Gemeinschaftskonto: zahl am Automaten etwas ein
+Lotto e tabacchi	Lotto und Tabak
+Luce festa	Festlicht
+Luce omino	Luce omino
+Lucida il nano	Den Zwerg polieren
+Lui	Er
+Luna Rossa	Luna Rossa
+Lunedì	Montag
+Lunghi	Lang
+Lungo, bollente, con dentro un consiglio	Lang, kochend heiß, mit einem Rat darin
+Lungolago	Seepromenade
+Ma aspetta che distolgano lo sguardo. Se ti vedono, il problema non è la mano persa: è che lo raccontano.	Aber warte, bis sie wegsehen. Wenn sie dich sehen, ist nicht die verlorene Runde das Problem: sie erzählen es weiter.
+Ma come fa?	Wie macht er das?
+Ma era lì! Era LÌ!	Aber sie war da! DA!
+Ma io stavo!	Aber ich wollte bleiben!
+Ma l'ispettrice Bruni dorme mai?	Schläft Inspektorin Bruni eigentlich nie?
+Ma quella è tua moglie?	Ist das nicht deine Frau?
+Ma è matto?!	Ist der verrückt?!
+Ma è un pomodoro!	Das ist ja eine Tomate!
+Macchine piene  ·  {0}	Automaten voll  ·  {0}
+Magazziniere	Lagerarbeiter
+Magazzino all'ingrosso	Großhandelslager
+Maglietta	T-Shirt
+Mai successo prima	Ist noch nie passiert
+Mamma che destro	Mamma mia, was für eine Rechte
+Manca qualcuno all'appello. I suoi biglietti sono ancora in giro per la città.	Jemand fehlt noch. Seine Zettel liegen noch in der Stadt verstreut.
+Mancano {0}. Passo domani, ma costa un quarto in più.	Es fehlen {0}. Ich komme morgen, aber dann kostet es ein Viertel mehr.
+Mancano {0}{1}	Es fehlen {0}{1}
+Mancia nascosta nel vaso	Trinkgeld in der Vase
+Mandalo a scuola	Schick ihn zur Schule
+Mangia, che sei uno stecco.	Iss, du bist ein Strich in der Landschaft.
+Mangiare e il kit di pronto soccorso ridanno vita. Da solo risali soltanto fino a metà.	Essen und Erste-Hilfe-Kästen geben Leben zurück. Von allein erholst du dich nur bis zur Hälfte.
+Mani	Hände
+Mani al tavolo	Hände auf den Tisch
+Mani bucate	Verschwender
+Mani di burro	Butterfinger
+Mani ferme: impulso più facile per 5 mani	Ruhige Hände: leichterer Impuls für 5 Runden
+Mani giocate	Gespielte Runden
+Mani giovani	Junge Hände
+Mani in affitto	Hände zu mieten
+Mani in vista	Hände zeigen
+Mani rimaste: {0}	Runden übrig: {0}
+Mani svelte	Flinke Finger
+Mani svelte, con il commesso davanti	Flinke Finger, vor dem Verkäufer
+Mani svelte, mentre il commesso guarda	Flinke Finger, während der Verkäufer schaut
+Mani veloci	Schnelle Hände
+Mani veloci, gambe di più.	Schnelle Hände, schnellere Beine.
+Mani vinte	Gewonnene Runden
+Mano	Hand
+Mano al Barone	Runde für den Baron
+Mano destra	Rechte Hand
+Mano di velluto	Samthand
+Mano lesta	Langfinger
+Mano sinistra	Linke Hand
+Mano tua	Runde für dich
+Mappa	Karte
+Mappa e autobus	Karte und Bus
+Mara	Mara
+Marinai, dadi e poche domande	Matrosen, Würfel und wenig Fragen
+Marinara	Matrose
+Marisa	Marisa
+Martedì	Dienstag
+Martello	Hammer
+Materiale mancante: {0}	Material fehlt: {0}
+Matrimonio a Riva d'Oro: in giro ci sono invitati col portafoglio gonfio	Hochzeit in Riva d'Oro: Gäste mit dicken Geldbeuteln sind unterwegs
+Mattiniero	Frühaufsteher
+Mazzo segnato	Gezinktes Deck
+Meccanico  ·  il mezzo è a posto	Mechaniker  ·  dein Fahrzeug ist in Ordnung
+Meccanico  ·  parcheggia il mezzo qui davanti	Mechaniker  ·  park dein Fahrzeug hier davor
+Meccanico  ·  porta qui il tuo mezzo	Mechaniker  ·  bring dein Fahrzeug her
+Megafono	Megafon
+Meglio di niente	Besser als nichts
+Meglio il bianco	Lieber Weiß
+Mela caramellata	Liebesapfel
+Menta forte: mani ferme per 5 mani	Starke Minze: ruhige Hände für 5 Runden
+Mentre giochi ai tre bicchieri	Während du mit den drei Bechern spielst
+Mentre mescoli premi Q. La pallina cambia bicchiere e non lo sa nemmeno lei.	Drück beim Mischen Q. Die Kugel wechselt den Becher, und nicht mal sie merkt es.
+Mercato vecchio	Alter Markt
+Merce per ${0}. Portala al banco dei pegni.	Ware für ${0}. Bring sie ins Pfandhaus.
+Mercoledì	Mittwoch
+Messaggi	Nachrichten
+Metodo. Tutto metodo.	Methode. Alles Methode.
+Metta su qualcosa di allegro	Machen Sie was Fröhliches an
+Metti 2 slot nel retro della lavanderia	Stell 2 Automaten ins Hinterzimmer des Waschsalons
+Metti dadi e roulette nella sala della palestra	Stell Würfel und Roulette in den Saal des Boxstudios
+Metti un disco  ·  $1	Platte auflegen  ·  $1
+Metti un tavolo da baccarat e il bar nel retro della pizzeria	Stell einen Baccaratisch und die Bar ins Hinterzimmer der Pizzeria
+Metti un tavolo da blackjack nel retro dell'officina	Stell einen Blackjacktisch ins Hinterzimmer der Werkstatt
+Metti via	Wegstecken
+Metto i miei agenti migliori davanti al suo tavolino. Se riesce a ingannare anche loro, le offro io il caffè. Il settimo della giornata.	Ich setze meine besten Leute vor Ihr Tischchen. Wenn Sie auch die täuschen, geht der Kaffee auf mich. Der siebte des Tages.
+Metà città	Die halbe Stadt
+Mezza città	Die halbe Stadt
+Mezzi e furgone	Fahrzeuge und Lieferwagen
+Mezzo ammaccato	Verbeultes Fahrzeug
+Mezzo personale	Eigenes Fahrzeug
+Mi chiamano il Lupo. Io e i miei cerchiamo un gioco serio. Porta i bicchieri. Vieni solo. O in compagnia, decidi tu.	Man nennt mich den Wolf. Meine Leute und ich suchen ein ernstes Spiel. Bring die Becher. Komm allein. Oder in Begleitung, wie du willst.
+Mi hai fatto fare una figura da phon.	Du hast mich wie einen nassen Pudel dastehen lassen.
+Mi hai preso per scemo?	Hältst du mich für blöd?
+Mi mancano due spiccioli per la quota del torneo. Ines non deve saperlo.	Mir fehlen ein paar Münzen für die Turniergebühr. Ines darf es nicht wissen.
+Mi manda {0}. Dice che con te ci si diverte.	{0} schickt mich. Mit dir hat man Spaß, heißt es.
+Mi piaci. Vivrai poco, ma mi piaci.	Du gefällst mir. Du lebst nicht lange, aber du gefällst mir.
+Mi presti qualcosa? C'è un cappotto che mi guarda.	Leihst du mir was? Da ist ein Mantel, der mich anschaut.
+Mi scaldavo	Ich hab mich nur aufgewärmt
+Mi scusi, sa guidare davvero?	Verzeihung, können Sie wirklich fahren?
+Mi serve una cifra per battere Wanda. È un investimento.	Ich brauche eine Summe, um Wanda zu schlagen. Eine Investition.
+Mi servono soldi per la barca. Galleggia, ma con poca convinzione.	Ich brauch Geld fürs Boot. Es schwimmt, aber ohne Überzeugung.
+Mi si è rotto il casco asciugacapelli. Mi anticipi qualcosa?	Meine Trockenhaube ist kaputt. Streckst du mir was vor?
+Mi stavo grattando il naso. La mano è mia.	Ich habe mich an der Nase gekratzt. Die Runde gehört mir.
+Mi tenga il posto.	Halten Sie mir den Platz frei.
+Mi è arrivata una busta con le sue foto al tavolino. Posso perderla. Le carte si perdono, in questo ufficio.	Ich habe einen Umschlag mit Fotos von Ihnen am Tischchen bekommen. Ich könnte ihn verlieren. Papiere gehen in diesem Büro verloren.
+Mia madre la lava a mano!	Meine Mutter wäscht das von Hand!
+Mia madre la saluta. E le manda questo.	Meine Mutter lässt grüßen. Und schickt Ihnen das.
+Mia madre mi ha avvertito	Meine Mutter hat mich gewarnt
+Mia moglie ha trovato i soldi. Anche i tuoi. Dammi qualche giorno.	Meine Frau hat das Geld gefunden. Deins auch. Gib mir ein paar Tage.
+Mia moglie mi uccide	Meine Frau bringt mich um
+Mia nonna picchiava meglio	Meine Oma schlug härter zu
+Mia sorella cerca lavoro. È brava coi numeri.	Meine Schwester sucht Arbeit. Sie kann gut mit Zahlen.
+Microfono non disponibile: {0}	Mikrofon nicht verfügbar: {0}
+Migliora la caverna	Höhle verbessern
+Milionario	Millionär
+Milo	Milo
+Minimarket	Minimarket
+Minimarket  ·  cassa	Minimarket  ·  Kasse
+Mio cognato non mi parla più. Serata perfetta.	Mein Schwager redet nicht mehr mit mir. Perfekter Abend.
+Mio cugino ha perso l'auto così	Mein Cousin hat so sein Auto verloren
+Mio cugino ha un sistema infallibile per la roulette. Gli servono $200. Raddoppia in un'ora, giura.	Mein Cousin hat ein todsicheres Roulettesystem. Er braucht $200. In einer Stunde verdoppelt er, schwört er.
+Mio figlio da grande vuole fare te.	Mein Sohn will später du werden.
+Missione	Mission
+Missione compiuta	Mission erfüllt
+Missioni	Missionen
+Mm.	Mm.
+Mmm. Panna vera.	Mmm. Echte Sahne.
+Modello mancante: {0}	Modell fehlt: {0}
+Molli al punto giusto per volare	Gerade weich genug zum Fliegen
+Molto grande	Sehr groß
+Monocolo	Monokel
+Monta	Aufstellen
+Monta la ruota della fortuna nel privé del club	Stell das Glücksrad ins Separee des Clubs
+Montati in sala	Im Saal aufgestellt
+Montatura	Fassung
+Morale dell'ufficio: alto. Bilancio dell'ufficio: non chieda.	Stimmung im Büro: hoch. Budget im Büro: fragen Sie nicht.
+Mosse del Barone sventate	Vereitelte Züge des Barons
+Mosse sventate: {0}	Vereitelte Züge: {0}
+Mossi	Wellig
+Mostra la pallina con calma. La calma costa cara.	Zeig die Kugel in Ruhe. Ruhe ist teuer.
+Motorino	Roller
+Motorino al bordo della strada	Roller am Straßenrand
+Mouse	Maus
+Mouse per muovere la racchetta, clic per colpire	Maus bewegt den Schläger, Klick schlägt
+Movimento di testa	Kopfbewegung
+Mullet	Mullet
+Multa	Strafe
+Muovi	Bewegen
+Muoviti	Beweg dich
+Musica	Musik
+Musica alta, vicini pazienti	Laute Musik, geduldige Nachbarn
+Nannina	Nannina
+Nascondi tutto  ·  {0}%	Alles verstecken  ·  {0}%
+Nascondi tutto alla polizia 3 volte	Verstecke 3-mal alles vor der Polizei
+Nascondi tutto durante una visita della polizia	Verstecke bei einem Polizeibesuch alles
+Natale	Weihnachten
+Ne hai già vinte {0}. Con le buone. Ammirevole. Adesso la parte che a scuola non spiegano.	Du hast schon {0} gewonnen. Auf die ehrliche Art. Bewundernswert. Jetzt der Teil, den die Schule nicht lehrt.
+Ne voleva un'altra	Er wollte noch eine
+Neanche morto	Nur über meine Leiche
+Negozio aperto	Laden offen
+Negozio chiuso	Laden geschlossen
+Nei locali più grandi	In größeren Läden
+Nel cestino: ${0}	Im Mülleimer: ${0}
+Nel fiume	In den Fluss
+Nel menu di pausa c'è il codice da dare a chi vuole entrare. Con Steam aperto si invita anche dal telefono, in Banda.	Im Pausenmenü steht der Code für alle, die beitreten wollen. Mit offenem Steam lädst du auch übers Telefon ein, unter Bande.
+Nel piatto {0}	Im Pott {0}
+Nel prezzo ci sono il locale e il retro, con la sua porta dietro.{0}{1}	Im Preis sind Laden und Hinterzimmer mit eigener Hintertür.{0}{1}
+Nel retro ci stanno	Ins Hinterzimmer passen
+Nella borsa	In der Tüte
+Nella borsa {0}	In der Tasche {0}
+Nemmeno un dollaro in tasca	Nicht mal ein Dollar in der Tasche
+Nessun amico in linea in questo momento.	Gerade sind keine Freunde online.
+Nessuna cassa in deposito	Keine Kisten im Lager
+Nessuna per ora. Le partite sulla stessa rete compaiono qui da sole.	Noch keine. Spiele im selben Netzwerk erscheinen hier von selbst.
+Nessuno al tavolo per {0}	Niemand am Tisch für {0}
+Nessuno ci ha dato le carte. {0}	Niemand hat uns Karten gegeben. {0}
+Nessuno ha sentito niente	Keiner hat etwas gehört
+Nessuno ha visto	Keiner hat es gesehen
+Nessuno, per ora: tocca a voi.	Noch niemand: ihr seid dran.
+Netturbino onorario	Ehrenstraßenkehrer
+Niente	Nichts
+Niente barba da sistemare qui: prova tagli e tinta.	Hier gibt es keinen Bart zu stutzen: probier Schnitte und Farbe.
+Niente da vedere	Hier gibt es nichts zu sehen
+Niente telefono, per ora: quello dello zio è al banco dei pegni	Vorerst kein Telefon: das des Onkels liegt im Pfandhaus
+Niente. Ma che emozione	Nichts. Aber wie aufregend
+Nipote di Ottavio? Hai le sue stesse mani.	Ottavios Neffe? Du hast genau seine Hände.
+Nipote! Un minuto del suo tempo.	Neffe! Eine Minute Ihrer Zeit.
+Nipote, se leggi questo la grotta gocciola ancora. Bene: vuol dire che nessuno l'ha comprata. Non cercarmi. O meglio, cercami male, così ci metti di più e intanto impari.	Neffe, wenn du das liest, tropft die Höhle noch. Gut: dann hat sie keiner gekauft. Such mich nicht. Oder besser, such schlecht, dann dauert es länger und du lernst dabei.
+Nives	Nives
+No grazie, ci sono già cascato	Nein danke, darauf bin ich schon reingefallen
+No, grazie	Nein, danke
+No, restiamo a ${0}.	Nein, es bleibt bei ${0}.
+No, tienila	Nein, behalten
+Non c'è più niente da prendere.	Hier gibt es nichts mehr zu holen.
+Non ci siamo mai visti. Ottimo lavoro.	Wir haben uns nie gesehen. Ausgezeichnete Arbeit.
+Non ci vedo più!	Ich seh nichts mehr!
+Non giocate! Venite al Royal!	Spielen Sie nicht! Kommen Sie ins Royal!
+Non hai niente da vendere	Du hast nichts zu verkaufen
+Non ho visto niente, voi neanche	Ich hab nichts gesehen, ihr auch nicht
+Non l'aveva chiesta	Die hatte er nicht verlangt
+Non me lo dimentico. Davvero.	Das vergesse ich nicht. Wirklich.
+Non mi guardi così. Tenga, tenga.	Schauen Sie mich nicht so an. Hier, nehmen Sie.
+Non oggi	Heute nicht
+Non perde un movimento	Verpasst keine Bewegung
+Non puoi stare a tutti i tavoli. Un croupier tiene un tavolo solo, un bodyguard mette fuori gli ubriachi al posto tuo. E un palo sente arrivare Bruni prima che bussi.	Du kannst nicht an jedem Tisch sein. Ein Croupier führt nur einen, ein Leibwächter wirft für dich Betrunkene raus. Und ein Späher hört Bruni kommen, bevor sie klopft.
+Non sbattete le palpebre	Nicht blinzeln
+Non sei ancora pronto per questo	Dafür bist du noch nicht bereit
+Non serve	Nicht nötig
+Non si mangia: si lancia. In faccia	Nicht zum Essen: zum Werfen. Ins Gesicht
+Non so di cosa parla	Ich weiß nicht, wovon Sie reden
+Non stava barando	Er hat nicht betrogen
+Non sul pavimento buono	Nicht auf dem guten Boden
+Non toccare nessuno	Berühr niemanden
+Non vedo niente!	Ich seh gar nichts!
+Non vi si vede in giro: clienti al {0}%. Fate qualcosa e tornano	Man sieht euch nicht mehr: Kunden bei {0}%. Tut etwas und sie kommen wieder
+Non è cattivo. È puntuale.	Er ist nicht böse. Er ist pünktlich.
+Non è finita! Cioè, sì, è finita	Das ist noch nicht vorbei! Also, doch, es ist vorbei
+Non è possibile	Das ist nicht möglich
+Non è vostro	Gehört euch nicht
+Nora	Nora
+Normale	Normal
+Notevole	Bemerkenswert
+Notte blu	Nachtblau
+Nove volte su dieci, chi sparisce sta a meno di un chilometro da casa. La decima ha perso le chiavi. Io le chiavi le ho ancora.	Neun von zehn Verschwundenen sind keinen Kilometer von zu Hause weg. Der zehnte hat die Schlüssel verloren. Ich habe meine noch.
+Nudo	Nackt
+Numero nascosto	Unterdrückte Nummer
+Nuova partita	Neues Spiel
+Nuovo record: {0}	Neuer Rekord: {0}
+Occhi addosso	Unter Beobachtung
+Occhiali	Brille
+Occhio	Achtung
+Occhio al Barone: prima offre, poi conta.	Vorsicht vor dem Baron: erst spendiert er, dann zählt er.
+Occhio al signore col cappello	Achtung vor dem Herrn mit Hut
+Officina	Werkstatt
+Offri $150 in beneficenza	Spende $150
+Offri un giro  ·  $15	Runde ausgeben  ·  $15
+Offrigli un caffè	Spendier ihm einen Kaffee
+Offrigli un lavoro migliore  ·  {0}	Biete ihm einen besseren Job  ·  {0}
+Offro da bere a tutti!	Runde auf mich!
+Oggetto in mano	Gegenstand in der Hand
+Oggi le slot cantano	Heute singen die Automaten
+Oggi non riscuoto. Si sposa mia figlia e il vestito da cerimonia non mi si chiude. Lei che ne capisce di apparenze, che faccio?	Heute kassiere ich nicht. Meine Tochter heiratet und mein Anzug geht nicht zu. Sie verstehen was vom Schein: was mach ich?
+Oggi scade la rata	Heute ist die Rate fällig
+Oggi si paga	Heute wird gezahlt
+Oggi si può comprare: {0}	Heute zu kaufen: {0}
+Oggi {0}   ·   Paghe {1}	Heute {0}   ·   Löhne {1}
+Ogni due giorni, finché il debito è saldato	Alle zwei Tage, bis die Schulden bezahlt sind
+Ogni giorno dalle 17 alle 23 puoi fare una serata piena. Vai al carrello e premi E: ti spiega tutto	Täglich von 17 bis 23 Uhr kannst du ein volles Haus machen. Geh zum Wagen und drück E: er erklärt alles
+Ogni giorno dalle 17 alle 23, una volta al giorno	Täglich von 17 bis 23 Uhr, einmal am Tag
+Ogni macchina tiene i suoi soldi: avvicinati e premi E per prenderli. Quando è piena si ferma.	Jeder Automat behält sein Geld: geh hin und drück E. Ist er voll, bleibt er stehen.
+Ogni negozio ha i suoi orari: se è chiuso lo leggi sulla porta.	Jeder Laden hat seine Zeiten: ist er zu, steht es an der Tür.
+Ogni tavolo ha il suo croupier	Jeder Tisch hat seinen Croupier
+Oh, così mi piaci. Niente curriculum, niente domande.	Ach, so gefällst du mir. Kein Lebenslauf, keine Fragen.
+Olga	Olga
+Oltre i 100. Si sente arrivare	Über 100. Man hört ihn kommen
+Oltre il borgo	Jenseits des Borgo
+Oltre la baia	Jenseits der Bucht
+Onda	Welle
+Onesto	Ehrlich
+Oooh!	Oooh!
+Ops	Ups
+Ora guida fino al punto di carico dietro a un tuo locale, premi E e scarica	Fahr jetzt zur Laderampe hinter einem deiner Läden, drück E und lade ab
+Ora puoi prendere i quartieri: telefono, Locali, Quartieri. Rendono ogni ora, ma alzano il sospetto	Jetzt kannst du die Viertel übernehmen: Telefon, Läden, Viertel. Sie bringen stündlich Geld, erhöhen aber den Verdacht
+Ordina dal listino: le casse arrivano qui, pronte da caricare	Bestell aus der Liste: die Kisten kommen hier an, bereit zum Laden
+Orecchini	Ohrringe
+Oro e avorio	Gold und Elfenbein
+Orologi. Centinaia di orologi.	Uhren. Hunderte Uhren.
+Orologio d'oro	Goldene Uhr
+Orologio vero, risata facile: portafoglio gonfio	Echte Uhr, lockeres Lachen: dicker Geldbeutel
+Oscar	Oscar
+Osservati	Beobachtet
+Osteria  ·  ordina	Osteria  ·  bestellen
+Ottavio	Ottavio
+Ottimo affare. La sera, al Luna, si alzano tutti quando ti siedi.	Gutes Geschäft. Abends im Luna stehen alle auf, wenn du dich setzt.
+Padroni di casa	Herren im Haus
+Paga	Zahlen
+Paga il conto comune: 	Das Gemeinschaftskonto zahlt: 
+Paga il funzionario	Bezahl den Beamten
+Paga il silenzio  ·  {0}	Schweigen kaufen  ·  {0}
+Paga la rata del Barone  ·  {0}	Die Rate des Barons zahlen  ·  {0}
+Paga le puntate vincenti	Zahl die Gewinner aus
+Paga saltata: domani si ferma	Lohn ausgefallen: hört morgen auf
+Paga {0}	{0} zahlen
+Paga, paga!	Zahl, zahl!
+Pagata {0}	{0} ausgezahlt
+Pagato	Bezahlt
+Paghe	Löhne
+Paghe  {0} al giorno	Löhne  {0} pro Tag
+Paglietta	Strohhut
+Palati fini	Feine Gaumen
+Pale	Pale
+Palestra	Boxstudio
+Palla	Ball
+Pallina fiacca	Lahme Kugel
+Pallina impazzita	Wilde Kugel
+Pallina vista {0} volte	Kugel {0}-mal entdeckt
+Palma	Palme
+Palma in vaso d'oro	Palme im Goldtopf
+Palme	Palmen
+Palme vere e una partita di bicchieri buoni. Affare fatto.	Echte Palmen und ein Posten guter Becher. Abgemacht.
+Palme, divani e lampade fanno guadagnare di più tutto il locale.	Palmen, Sofas und Lampen lassen den ganzen Laden mehr verdienen.
+Palo	Späher
+Pane e dolci	Brot und Gebäck
+Panino coi sapori  ·  $5	Brötchen mit allem  ·  $5
+Panino imbottito	Belegtes Brötchen
+Panino nella borsa	Brötchen in der Tasche
+Panino nella borsa, e odore di domenica	Brötchen in der Tasche, und der Duft von Sonntag
+Panna? La panna oggi no. Nella panna c'è… un problema.	Sahne? Heute keine Sahne. In der Sahne ist… ein Problem.
+Panni puliti	Saubere Wäsche
+Panno	Filz
+Pantaloni o gonna	Hose oder Rock
+Parafulmine	Blitzableiter
+Pari	Unentschieden
+Pari  ·  {0} a {1}	Gleichstand  ·  {0} zu {1}
+Pari. La puntata resta sua	Unentschieden. Ihr Einsatz bleibt
+Pari. Si rifà.	Unentschieden. Noch mal.
+Parla col Barone	Mit dem Baron sprechen
+Parla col gelataio vicino alla ruota panoramica	Sprich mit dem Eismann am Riesenrad
+Parla con chi è vicino	Mit Leuten in der Nähe sprechen
+Parla con {0}	Mit {0} sprechen
+Parti da zero. Diventi il banco.	Fang bei null an. Werde die Bank.
+Partita	Spiel
+Partita di {0}	Spiel von {0}
+Partita finita: {0}	Spiel vorbei: {0}
+Partita in corso: la prossima fra poco	Spiel läuft: das nächste gleich
+Partita non eliminata: {0}	Spiel nicht gelöscht: {0}
+Partite: {0}	Spiele: {0}
+Passa da Gino, nel vicolo: ha qualcosa da insegnarti	Schau bei Gino in der Gasse vorbei: er will dir etwas beibringen
+Passa oltre	Weitergehen
+Passa sugli arredi per sapere cosa rendono: si comprano a parte	Fahr über die Einrichtung, um zu sehen, was sie bringt: sie wird extra gekauft
+Passa sugli arredi per sapere quanto rendono	Fahr über die Einrichtung, um zu sehen, wie viel sie bringt
+Passante	Passant
+Passeggero	Fahrgast
+Passi fuori: giù la testa!	Schritte draußen: Kopf runter!
+Pattinaggio artistico	Eiskunstlauf
+Pausa	Pause
+Peccato. Alla prossima.	Schade. Nächstes Mal.
+Pelliccia	Pelz
+Penalità  −{0}	Strafe  −{0}
+Per ${0} si può fare.	Für ${0} geht das.
+Per aprire davanti serve un commesso	Um vorne zu öffnen, brauchst du einen Verkäufer
+Per due minuti e mezzo il locale si riempie. Sopra le macchine vedi cosa vuole ognuno: portaglielo prima che si stanchi.	Zweieinhalb Minuten lang füllt sich der Laden. Über den Automaten siehst du, was jeder will: bring es, bevor er müde wird.
+Per due minuti e mezzo porta a ognuno quello che vedi sopra la sua macchina: da bere o fiches, una cosa alla volta.	Zweieinhalb Minuten lang bringst du jedem, was über seinem Automaten steht: Getränk oder Jetons, immer nur eins.
+Per il Royal, da questa parte!	Zum Royal, hier entlang!
+Per la lavanderia  ·  {0} di {1}	Für den Waschsalon  ·  {0} von {1}
+Per oggi basta così	Für heute reicht es
+Per oggi basta così. Domani, forse, ricomincio.	Für heute reicht es. Morgen fange ich vielleicht wieder an.
+Per ora si campa coi tre bicchieri, in strada. Si mette da parte per la lavanderia del Corso.	Vorerst leben wir von den drei Bechern, auf der Straße. Wir sparen auf den Waschsalon am Corso.
+Per stasera le cartelle sono finite	Für heute sind die Karten aus
+Per vetrine che non si rompono	Für Vitrinen, die nicht brechen
+Perde	Verliert
+Perle	Perlen
+Perle per Zia Rosa	Perlen für Tante Rosa
+Personale	Personal
+Pescatore	Fischerhut
+Piano	Langsam
+Piano sulle buche, ho una torta	Langsam bei Schlaglöchern, ich hab eine Torte
+Piano, piano!	Langsam, langsam!
+Piatto del giorno	Tagesgericht
+Piccolo	Klein
+Piede di porco	Brecheisen
+Piena	Voll
+Piero	Piero
+Pietre alte tre metri. L'ultima è caduta, la partita no.	Drei Meter hohe Steine. Der letzte ist gefallen, die Partie nicht.
+Pietro	Pietro
+Pigro	Faul
+Ping pong	Tischtennis
+Ping pong  ·  sfida chi sta giocando	Tischtennis  ·  fordere heraus, wer gerade spielt
+Pino	Pino
+Piove, governo ladro	Es regnet. Schuld ist die Regierung
+Pistacchio	Pistazie
+Più avanti	Später
+Più ne servi di fila, più crescono le mance. Se ne perdi uno la serie riparte. È facoltativa.	Je mehr du in Folge bedienst, desto höher das Trinkgeld. Verlierst du einen, beginnt die Serie neu. Es ist freiwillig.
+Più piano!	Langsamer!
+Più quartieri, più attenzioni dal Barone. I bodyguard lo tengono a bada.	Mehr Viertel, mehr Aufmerksamkeit vom Baron. Leibwächter halten ihn fern.
+Più tardi	Später
+Più veloce che a piedi	Schneller als zu Fuß
+Più è ammaccato, peggio va. Portalo dal meccanico e premi E	Je verbeulter, desto schlechter fährt es. Bring es zum Mechaniker und drück E
+Pois	Punkte
+Poker serio, soldi dei genitori	Ernstes Poker, Geld der Eltern
+Polizia	Polizei
+Polizia alla porta	Polizei an der Tür
+Polizia!	Polizei!
+Pollo d'oro	Goldener Gimpel
+Polvere e ricordi	Staub und Erinnerungen
+Pomodori e torte si prendono in mano col numero e si tirano col clic. Dopo la banana resta la buccia: clic per buttarla.	Tomaten und Torten nimmst du mit ihrer Nummer und wirfst sie per Klick. Von der Banane bleibt die Schale: Klick zum Wegwerfen.
+Porta a termine la storia	Bring die Geschichte zu Ende
+Porta chiusa	Verschlossene Tür
+Porta il furgone al magazzino e carica le casse	Bring den Lieferwagen zum Lager und lade die Kisten
+Porta il mezzo ammaccato davanti all'officina, poi parla al banco degli attrezzi	Bring das verbeulte Fahrzeug vor die Werkstatt und sprich an der Werkbank
+Porta via i clienti davanti a {0}	Er lockt Kunden weg vor {0}
+Porta {0} non disponibile: {1}	Port {0} nicht verfügbar: {1}
+Portale a chi ha i soldi sopra la macchina, e premi E	Bring sie dem, der Geld über dem Automaten hat, und drück E
+Portalo al canile	Bring ihn ins Tierheim
+Portalo da Eleganza, offri tu	Bring ihn zu Eleganza, du zahlst
+Portalo qui vicino	Bring ihn näher her
+Porti una cosa alla volta. Se ne servi tanti di fila le mance crescono, se ne perdi uno la serie riparte.	Du trägst immer nur eins. Bedienst du viele in Folge, wächst das Trinkgeld, verlierst du einen, beginnt die Serie neu.
+Porto	Der Hafen
+Porto le amiche a giocare. Una ha appena divorziato, e ha vinto lei.	Ich bring meine Freundinnen mit. Eine ist frisch geschieden, und sie hat gewonnen.
+Posa {0}	{0} abstellen
+Possiede la città. Quasi tutta.	Ihm gehört die Stadt. Fast die ganze.
+Posta dello zio	Post vom Onkel
+Prego, passi pure. Anzi, prenda.	Bitte, gehen Sie vor. Oder nein, nehmen Sie.
+Prego, si accomodi	Bitte, treten Sie ein
+Prego, si accomodi. Quanto puntiamo?	Bitte, nehmen Sie Platz. Wie viel setzen wir?
+Preleva	Abheben
+Prelievo	Abhebung
+Premi	Preise
+Premi 1 durante la mano: per un attimo nessuno ti fissa le dita	Drück 1 in der Runde: kurz starrt dir keiner auf die Finger
+Premi 2: i prossimi due scambi sono impossibili da seguire	Drück 2: den nächsten zwei Tauschen kann keiner folgen
+Premi 3: lasci vincere questa mano, e alla prossima puntano il doppio	Drück 3: du lässt diese Runde gewinnen, und nächstes Mal setzen sie das Doppelte
+Premi Esc e apri Come si gioca: c'è una pagina per ogni cosa della città	Drück Esc und öffne So wird gespielt: es gibt eine Seite für alles in der Stadt
+Premi M. Con un clic segni dove vuoi andare, e la linea azzurra ti ci porta	Drück M. Mit einem Klick markierst du dein Ziel, und die blaue Linie bringt dich hin
+Premi Q per prepararti, poi F quando la barra è verde: la pallina cambia bicchiere.	Drück Q zur Vorbereitung, dann F, wenn der Balken grün ist: die Kugel wechselt den Becher.
+Premi T per aprire il telefono	Drück T für das Telefon
+Prendi da bere	Getränk nehmen
+Prendi da bere dal carrello	Nimm ein Getränk vom Wagen
+Prendi dal carrello, porta a chi alza la mano. Veloci e senza sbagliare: la serie moltiplica le mance	Nimm vom Wagen, bring es dem, der die Hand hebt. Schnell und fehlerfrei: die Serie vervielfacht das Trinkgeld
+Prendi il controllo di 3 quartieri	Übernimm 3 Viertel
+Prendi l'autobus  ·  $5	Bus nehmen  ·  $5
+Prendi le fiches	Jetons nehmen
+Prendi tutto	Nimm alles
+Prendi una cartella	Karte nehmen
+Prendi: {0}  ·  ${1}	Nehmen: {0}  ·  ${1}
+Prendile dal carrello	Nimm sie vom Wagen
+Prendilo!	Schnapp ihn!
+Prepara il trucco	Den Trick vorbereiten
+Preparati	Mach dich bereit
+Presentati all'ora giusta nel posto segnato e gioca una mano a testa col gruppo.	Sei pünktlich am markierten Ort und spiel mit jedem aus der Gruppe eine Runde.
+Preso. Fattelo portare dal telefono, app Garage	Erledigt. Lass es am Telefon liefern, App Garage
+Presta il banco	Verleih die Bank
+Presta {0}	{0} leihen
+Prestigiatore	Zauberkünstler
+Prestigio	Prestige
+Prestito	Kredit
+Prestito a {0}	Kredit an {0}
+Prestito restituito	Kredit zurückgezahlt
+Prestito riscosso	Kredit eingetrieben
+Prezzi da grossista, 25% in meno. Il trasporto è affar vostro	Großhandelspreise, 25% weniger. Der Transport ist eure Sache
+Prima compra un'auto	Kauf erst ein Auto
+Prima compra: {0}.	Kauf zuerst: {0}.
+Prima o terza persona	Erste oder dritte Person
+Prima persona	Erste Person
+Prima serve un locale. Il primo è la lavanderia: costa {0}, retro compreso, e si compra al banco dentro il negozio. All'inizio ci pensate voi: croupier, buttafuori, tutto.	Erst brauchst du einen Laden. Der erste ist der Waschsalon: er kostet {0}, Hinterzimmer inklusive, und wird an der Theke gekauft. Am Anfang macht ihr alles selbst: Croupier, Türsteher, alles.
+Prima si finisce la mano	Erst die Runde beenden
+Prima si sistema la sala	Erst den Saal in Ordnung bringen
+Procedi	Los
+Profumo di basilico	Duft nach Basilikum
+Pronte da caricare	Bereit zum Laden
+Pronto? Tu sei quello nuovo. Mettiti comodo, che la storia è lunga e io no.	Hallo? Du bist also der Neue. Mach's dir bequem, die Geschichte ist lang und ich nicht.
+Proponi 3 mani ai passanti: basta un cartone	Biete Passanten 3 Runden an: ein Karton genügt
+Proponi una mano	Eine Runde anbieten
+Prossima porta: {0}	Nächste Tür: {0}
+Prova  ·  {0} di 4	Probe  ·  {0} von 4
+Prova con calma: il tempo è fermo	Übe in Ruhe: die Zeit steht still
+Prova in due	Test zu zweit
+Prova la tua forza  ·  $3	Teste deine Kraft  ·  $3
+Prova qualcosa	Probier etwas an
+Provati qualcosa: ti vedi qui a sinistra	Probier etwas an: links siehst du dich
+Provo con calma	Ich probiere es in Ruhe
+Pugilato e buone maniere	Boxen und gute Manieren
+Pugile	Boxer
+Pugno, o tira quello che hai in mano	Schlagen, oder Ding werfen
+Pulcinella	Pulcinella
+Pulisci tutta la notte	Putz die ganze Nacht
+Punta $100	Setz $100
+Punta anche lei?	Setzen Sie auch?
+Punta {0}	{0} setzen
+Puntata	Einsatz
+Puntata fuori tempo	Zu spät gesetzt
+Puntata resa	Einsatz zurück
+Puntate fatte	Einsätze gemacht
+Punte	Stacheln
+Punto	Spieler
+Punto dei clienti	Punkt für die Kunden
+Punto di {0}	Punkt für {0}
+Punto suo	Punkt für ihn
+Punto tuo	Punkt für dich
+Punto, banco o pari?	Spieler, Bank oder Unentschieden?
+Puoi comprare la lavanderia: si fa al banco, dentro il negozio	Du kannst den Waschsalon kaufen: an der Theke, im Laden
+Q, poi F sul verde: sposti la pallina di nascosto. Se ti vede, paghi tutti	Q, dann F bei Grün: du verschiebst die Kugel heimlich. Sieht er dich, zahlst du alle aus
+Quadri	Karo
+Qualche sguardo	Ein paar Blicke
+Qualcosa si è sentito: poco rumore, e giù la testa quando passa la ronda	Man hat etwas gehört: leise sein, und Kopf runter, wenn die Streife kommt
+Qualcuno al banco	Jemand an der Theke
+Qualcuno che comandi	Jemand, der das Sagen hat
+Qualcuno che vi conosce	Jemand, der euch kennt
+Qualcuno ha chiuso un occhio.	Jemand hat ein Auge zugedrückt.
+Qualcuno ha visto la mano muoversi	Jemand hat die Hand gesehen
+Qualcuno non è stato pagato e si è fermato: salda gli arretrati in Personale	Jemand wurde nicht bezahlt und hat aufgehört: begleich die Rückstände unter Personal
+Quali soldi? Ti ha lasciato un debito, uno scatolone e me. Mettili tu in ordine di spavento.	Welches Geld? Er hat dir Schulden, einen Pappkarton und mich hinterlassen. Sortier das selbst nach Schrecken.
+Qualità	Qualität
+Quando avrai finito col Barone, ti insegno la stracciatella.	Wenn du mit dem Baron fertig bist, bring ich dir Stracciatella bei.
+Quando dirigi un tavolo l'area verde è più larga	Führst du einen Tisch, ist der grüne Bereich größer
+Quando gira quella ruota si gira tutta la sala. Il Barone la voleva per il Royal. Peccato.	Wenn sich dieses Rad dreht, dreht sich der ganze Saal um. Der Baron wollte es fürs Royal. Schade.
+Quando hai i soldi	Wenn du das Geld hast
+Quando il sospetto è alto	Wenn der Verdacht hoch ist
+Quartiere	Viertel
+Quartieri	Viertel
+Quasi pulito. Forse passerà una ronda: Ctrl per accovacciarti	Fast sauber. Vielleicht kommt eine Streife: Strg zum Ducken
+Quasi tutta	Fast die ganze
+Quasi. Riprova	Fast. Noch mal
+Quaterna	Vier in Reihe
+Quattro zampe	Vier Pfoten
+Quel furgone dei gelati passa sotto la grotta tutte le sere. A novembre. Vende tre coni in un mese e saluta sempre. Ti sembra normale?	Dieser Eiswagen fährt jeden Abend unter der Höhle vorbei. Im November. Er verkauft drei Eis im Monat und grüßt immer. Findest du das normal?
+Quel tizio con troppi anelli adesso ne ha tre di meno. Ti devo un ballo.	Der Typ mit zu vielen Ringen hat jetzt drei weniger. Ich schulde dir einen Tanz.
+Quella che guarda in terra	Die zu Boden schaut
+Quella notte al Royal non ho perso. Ho pagato, che è diverso. Ho comprato il tempo che ti serviva. Il resto te lo racconto davanti a un cono. Pistacchio, grazie.	In jener Nacht im Royal habe ich nicht verloren. Ich habe bezahlt, das ist etwas anderes. Ich habe die Zeit gekauft, die du brauchtest. Den Rest erzähle ich dir bei einem Eis. Pistazie, danke.
+Quella perde	Die verliert
+Quelle online le può riaprire chiunque di voi, anche senza chi le ha create.	Online-Spiele kann jeder von euch wieder öffnen, auch ohne den, der sie erstellt hat.
+Quello che i clienti perdono è tuo	Was die Kunden verlieren, gehört dir
+Quello che vincono lo paghi dalla tua tasca	Was sie gewinnen, zahlst du aus eigener Tasche
+Quello lì conta le carte. Male	Der da zählt Karten. Schlecht
+Quello non è il Barone?	Ist das nicht der Baron?
+Questa grotta era di tuo zio Ottavio. Con tre bicchieri si è comprato mezza città. In una notte sola, al Royal, l'ha ridata indietro.	Diese Höhle gehörte deinem Onkel Ottavio. Mit drei Bechern kaufte er die halbe Stadt. In einer einzigen Nacht, im Royal, gab er sie zurück.
+Questa la chiedeva sempre un signore coi baffi e tre bicchieri.	Das wollte immer ein Herr mit Schnurrbart und drei Bechern hören.
+Questa la insegnano a scuola	Den lernt man in der Schule
+Questa me la paghi!	Das wirst du mir büßen!
+Questa partita non si apre	Dieses Spiel lässt sich nicht öffnen
+Questa è sua	Das ist Ihres
+Qui arriveranno gli inviti. Chi si diverte coi tre bicchieri ti lascia il numero, e poi ti cerca lui.	Hier kommen die Einladungen an. Wer bei den drei Bechern Spaß hat, gibt dir die Nummer, und dann sucht er dich.
+Qui comanda il Barone. Per ora.	Hier bestimmt der Baron. Noch.
+Qui dentro? Solo polvere. Venga di là.	Hier drin? Nur Staub. Kommen Sie da rüber.
+Qui il sospetto si dimentica di te	Hier vergisst dich der Verdacht
+Qui non c'è posto per il cartone: spostati di qualche passo	Hier ist kein Platz für den Karton: geh ein paar Schritte weiter
+Qui si aspetta la marea, non te.	Hier wartet man auf die Flut, nicht auf dich.
+Quinta corsa, cavallo numero sette. Me l'ha detto il fantino. Quello di un altro cavallo, ma un fantino.	Fünftes Rennen, Pferd Nummer sieben. Hat mir der Jockey gesagt. Der von einem anderen Pferd, aber ein Jockey.
+RIVA D'ORO	RIVA D'ORO
+Raccogli 15 cose da terra	Heb 15 Sachen vom Boden auf
+Raccogli 5 lattine o sigarette in giro	Sammle 5 Dosen oder Zigaretten in der Stadt
+Raccogli 60 lattine	Sammle 60 Dosen
+Raccogli il pacchetto	Schachtel aufheben
+Raccogli la lattina	Dose aufheben
+Raccogli la lattina piegata	Verbogene Dose aufheben
+Raccogli la lattina schiacciata	Zerdrückte Dose aufheben
+Raccogli la sigaretta	Zigarette aufheben
+Raccogli quello che trovi per terra: premi E	Heb auf, was du am Boden findest: drück E
+Raccogli una lattina	Sammle eine Dose
+Racconta la favola	Erzähl das Märchen
+Racconta una bugia elegante	Erzähl eine elegante Lüge
+Racconterò tutto a Wanda. No, a Wanda no.	Ich erzähle alles Wanda. Nein, nicht Wanda.
+Raddoppia. Una sola carta	Verdoppelt. Nur eine Karte
+Raddoppio	Verdoppeln
+Raggiungi il cliente e fermati	Fahr zum Kunden und halte an
+Rasato	Rasiert
+Rastrella il resto	Den Rest einharken
+Rata del Barone	Rate des Barons
+Rata pagata. Al Barone restano {0}	Rate bezahlt. Dem Baron bleiben noch {0}
+Rata saltata: il Barone aspetta, ma oggi sono ${0}	Rate ausgefallen: der Baron wartet, aber heute sind es ${0}
+Razzo	Rakete
+Record {0}	Rekord {0}
+Refurtiva	Beute
+Refurtiva da {0} a {1}	Beute von {0} bis {1}
+Refurtiva sequestrata e multa	Beute beschlagnahmt, dazu eine Strafe
+Registratore di cassa	Registrierkasse
+Regola uno: guarda la pallina, mai la faccia. Regola due: chi ha fretta perde, quindi non averne. Regola tre: se uno ti fissa e non ride, offrigli un caffè e cambia strada.	Regel eins: schau auf die Kugel, nie ins Gesicht. Regel zwei: wer es eilig hat, verliert, also hab es nicht eilig. Regel drei: starrt dich einer an und lacht nicht, spendier ihm einen Kaffee und wechsle die Straße.
+Resa dei conti	Abrechnung
+Respira, che è gratis!	Atmen, ist gratis!
+Respiri. Anche la questura respira	Du atmest auf. Die Wache auch
+Restate aperti, e lei un po' più ricca	Ihr bleibt offen, und sie ist etwas reicher
+Restituisce alle {0}	Zahlt um {0} zurück
+Restituisci $40	Gib $40 zurück
+Retro chiuso per {0}{1}, nessuna multa	Hinterzimmer zu für {0}{1}, keine Strafe
+Ricci	Locken
+Riccone	Geldsack
+Ricercati	Gesucht
+Ricettato per ${0}{1}	Für ${0} verhökert{1}
+Ricontrollo i miei appunti	Ich prüfe meine Notizen
+Ridammi i soldi!	Gib mir mein Geld zurück!
+Riempi la borsa…	Füll die Tasche…
+Riempi ogni posto di un locale	Fülle jeden Platz in einem Laden
+Rien ne va plus	Rien ne va plus
+Rien ne va plus!	Rien ne va plus!
+Rifallo. Piano.	Noch mal. Langsam.
+Rimanda indietro la puntata	Einsatz zurückschicken
+Rimandata indietro	Zurückgeschickt
+Rimette 100 di vita. Ne tieni fino a tre	Gibt 100 Leben zurück. Bis zu drei dabei
+Rimetti il mio	Meins wieder anziehen
+Ring	Ring
+Ring  ·  rimettiti in sesto prima di salire	Ring  ·  erhol dich, bevor du reingehst
+Ripeti	Wiederholen
+Riportalo a casa	Bring ihn nach Hause
+Riprendi	Fortsetzen
+Riprendi la serata	Abend fortsetzen
+Riscatta il telefono dello zio al banco dei pegni	Lös das Telefon des Onkels im Pfandhaus aus
+Riscattalo al banco dei pegni	Lös es im Pfandhaus aus
+Riscattalo e restituiscilo	Lös ihn aus und gib ihn zurück
+Riscattalo e rivendilo	Lös ihn aus und verkauf ihn
+Riscuoti da {0}  ·  {1}	Bei {0} kassieren  ·  {1}
+Risoluzione	Auflösung
+Risponde chi si decide per primo, a nome di tutti	Wer sich zuerst entscheidet, antwortet für alle
+Rispondi a un invito in chat e finisci la serata	Beantworte eine Einladung im Chat und beende den Abend
+Risulta un disavanzo. La pratica è in lavorazione.	Es ergibt sich ein Fehlbetrag. Der Vorgang wird bearbeitet.
+Rita	Rita
+Ritira	Einsammeln
+Ritira {0} dalla cassa	{0} aus der Kasse nehmen
+Ritirato	Eingesammelt
+Riva d'Oro	Riva d'Oro
+Riva d'Oro, viale alto, a due passi dal Royal. Il Club Luna Rossa è in vendita perché il proprietario deve dei soldi al Barone. Prendiamoglielo sotto il naso.	Riva d'Oro, obere Allee, zwei Schritte vom Royal. Der Club Luna Rossa steht zum Verkauf, weil der Besitzer dem Baron Geld schuldet. Schnappen wir ihn ihm vor der Nase weg.
+Rivincita	Revanche
+Roba che scotta	Heiße Ware
+Roba da matti	Nicht zu fassen
+Robivecchi  ·  curiosa	Trödler  ·  stöbern
+Rocco	Rocco
+Rosa	Rosa
+Rosa estrae, tu copri i numeri. Chi fa il premio lo deve gridare, e in fretta	Rosa zieht, du deckst die Zahlen ab. Wer einen Preis hat, muss ihn rufen, und zwar schnell
+Rosa lo sapeva. Rosa sa sempre tutto.	Rosa wusste es. Rosa weiß immer alles.
+Rosso velluto	Samtrot
+Rotella per avvicinare. E per smettere	Mausrad zum Heranholen. Und zum Aufhören
+Rotella per ingrandire, trascina per spostarti	Mausrad zum Zoomen, ziehen zum Bewegen
+Rotore	Rotor
+Roulette	Roulette
+Roulette francese	Französisches Roulette
+Roulette francesi	Französische Roulettes
+Roulette: clic su un numero, un colore o una fila. Meno numeri copri, più paga.	Roulette: Klick auf eine Zahl, Farbe oder Reihe. Je weniger Zahlen du abdeckst, desto mehr gibt es.
+Rovista fra le cianfrusaglie	Im Trödel stöbern
+Ruba una salsiccia dalla griglia	Eine Wurst vom Grill klauen
+Rubrica piena, batteria eterna	Volles Adressbuch, ewiger Akku
+Rullo	Walze
+Rumore	Lärm
+Ruota	Ruota
+Ruota della fortuna	Glücksrad
+Ruote	Glücksräder
+Sabato	Samstag
+Sacco	Boxsack
+Sagoma	Silhouette
+Sai che ore sono? Neanch'io	Weißt du, wie spät es ist? Ich auch nicht
+Sala in delirio	Der Saal tobt
+Sala privata con bar: baccarat per palati fini	Privatzimmer mit Bar: Baccara für feine Gaumen
+Sale se ti scoprono, se rubi e quando nei retri dei tuoi locali c'è folla.	Er steigt, wenn du erwischt wirst, wenn du stiehlst und wenn deine Hinterzimmer voll sind.
+Sali in auto	Ins Auto steigen
+Sali sul furgone	In den Lieferwagen steigen
+Sali sul motorino	Auf den Roller steigen
+Sali sul ring	In den Ring steigen
+Sali sul ring  ·  sfida un pugile	In den Ring steigen  ·  fordere einen Boxer heraus
+Sali sulla ruota  ·  $3	Aufs Riesenrad  ·  $3
+Salta	Überspringen
+Salta, o termina il giro	Springen, Runde beenden
+Saluta tutti	Verabschiede alle
+Saluti Rosa. Cioè, la signora. Quella che non conosco.	Grüßen Sie Rosa. Also, die Dame. Die ich nicht kenne.
+Salva nome	Name speichern
+Salvataggio non riuscito: {0}	Speichern fehlgeschlagen: {0}
+Sant'Antonio	Der heilige Antonius
+Santo	Santo
+Sballato, mi dispiace	Überkauft, tut mir leid
+Sballato…	Überkauft…
+Sballo io. Pagate il signore	Ich habe überkauft. Zahlen Sie den Herrn aus
+Sbuffo	Sbuffo
+Scaffali vuoti. Riprova fra un giorno o due.	Leere Regale. Versuch es in ein, zwei Tagen.
+Scaffali vuoti: serve un altro giorno	Leere Regale: noch ein Tag
+Scaldati le mani al fuoco	Hände am Feuer wärmen
+Scambia la pallina	Kugel tauschen
+Scappa, scappa!	Lauf, lauf!
+Scarica 25 casse	Lade 25 Kisten ab
+Scarpe	Schuhe
+Scarpe firmate	Designerschuhe
+Scarpe lucide, sguardo fermo: è un agente	Blanke Schuhe, fester Blick: das ist ein Polizist
+Scatolame e bottiglie	Konserven und Flaschen
+Scatole ancora chiuse	Noch verschlossene Kartons
+Scegli	Wählen
+Scegli il nome del tuo casinò	Wähl den Namen deines Casinos
+Scegli un mezzo	Wähl ein Fahrzeug
+Scelgo questo	Ich wähle das
+Scende da solo col tempo, dormendo, con caffè o camomilla e coi fiori per l'ispettrice.	Er sinkt mit der Zeit, beim Schlafen, mit Kaffee oder Kamille und mit Blumen für die Inspektorin.
+Scendi	Aussteigen
+Schermo	Bildschirm
+Sciarpa	Schal
+Scippata	Bestohlene
+Scippatore	Taschendieb
+Scivola 5 volte	Rutsche 5-mal aus
+Scoperta {0} di {1}	Entdeckung {0} von {1}
+Scopri 3 luoghi curiosi in giro per la città	Entdecke 3 kuriose Orte in der Stadt
+Scopri 7 luoghi	Entdecke 7 Orte
+Scopri chi guida il furgone dei gelati	Finde heraus, wer den Eiswagen fährt
+Scopri tutti i 14 luoghi	Entdecke alle 14 Orte
+Scopri tutti i 14 luoghi della città	Entdecke alle 14 Orte der Stadt
+Scusi, dov'è {0}?	Entschuldigung, wo ist {0}?
+Scusi, e io?	Entschuldigung, und ich?
+Se arriva Bruni, ero qui per il panorama.	Falls Bruni kommt: ich war wegen der Aussicht hier.
+Se dai tu le carte il banco sei tu: incassi quello che perdono e paghi quello che vincono.	Gibst du die Karten, bist du die Bank: du kassierst, was sie verlieren, und zahlst, was sie gewinnen.
+Se la barra non è verde, il cliente sta guardando: aspetta.	Ist der Balken nicht grün, schaut der Kunde hin: warte.
+Se lo sapessi gli porterei i calzini. È sparito che pioveva. Tutti dicono scappato. Io dico nascosto bene.	Wenn ich das wüsste, würde ich ihm Socken bringen. Er verschwand im Regen. Alle sagen, geflohen. Ich sage, gut versteckt.
+Se n'è andato	Er ist weg
+Se n'è andato a suonare davanti al Royal. Ops.	Er spielt jetzt vor dem Royal. Ups.
+Se passa dal bar, offro io.	Wenn Sie in die Bar kommen, geht's auf mich.
+Se passa il Barone, io non ti ho visto.	Wenn der Baron vorbeikommt, hab ich dich nicht gesehen.
+Se salti una rata non perdi la partita, ma il giorno dopo costa un quarto in più.	Lässt du eine Rate aus, verlierst du nicht, aber am nächsten Tag kostet sie ein Viertel mehr.
+Se ti fai scoprire la serata finisce lì.	Wirst du erwischt, ist der Abend vorbei.
+Se ti scopre, paghi tutti e il sospetto sale. Qualcuno può anche alzare le mani.	Erwischt er dich, zahlst du alle aus und der Verdacht steigt. Mancher hebt auch die Fäuste.
+Se ti scoprono, il sospetto sale il 20% in meno	Wirst du erwischt, steigt der Verdacht 20% weniger
+Se ti stendono perdi una parte di quello che hai in tasca. Sul conto i soldi sono al sicuro.	Wenn sie dich umhauen, verlierst du einen Teil deines Bargelds. Auf dem Konto ist es sicher.
+Se va male: un giorno in più e multa	Geht es schief: ein Tag mehr und eine Strafe
+Se vai al tappeto ti svegli nella grotta con una parte dei contanti in meno. I soldi sul conto comune sono al sicuro.	Gehst du k. o., wachst du in der Höhle mit weniger Bargeld auf. Das Gemeinschaftskonto ist sicher.
+Se vede mia moglie, tiri dritto	Wenn Sie meine Frau sehen, fahren Sie weiter
+Se vedi un biglietto con la grafia storta, è di tuo zio. Portamelo.	Siehst du einen Zettel mit krummer Schrift, ist er von deinem Onkel. Bring ihn mir.
+Sedie per tutti	Stühle für alle
+Segna sulla mappa	Auf der Karte markieren
+Segnato sulla mappa	Auf der Karte markiert
+Segua quell'auto! No, scherzo. Forse.	Folgen Sie dem Wagen! Nein, Scherz. Vielleicht.
+Segue, ma si distrae	Folgt, lässt sich aber ablenken
+Segui i tasti in basso: ti dicono cosa fare a ogni giro	Folge den Tasten unten: sie sagen dir in jeder Runde, was zu tun ist
+Sei ammaccato	Du bist angeschlagen
+Sei caffè al giorno. Zero sorrisi.	Sechs Kaffee am Tag. Null Lächeln.
+Sei casse di slot e tavoli alla volta	Sechs Kisten Automaten und Tische auf einmal
+Sei già qui	Du bist schon hier
+Sei metri di nero. Quella del Barone è uguale	Sechs Meter Schwarz. Der des Barons ist genauso
+Sei quello della porta sul retro.	Du bist der mit der Hintertür.
+Sei sceso dal ring	Du hast den Ring verlassen
+Sei serate, sei stelle	Sechs Abende, sechs Sterne
+Seminali: allontanati dal negozio	Häng sie ab: weg vom Laden
+Sempre	Immer
+Sempre, appena avete un locale	Immer, sobald ihr einen Laden habt
+Sempre, con almeno $2 in tasca	Immer, mit mindestens $2 in der Tasche
+Sempre: è l'occhio in alto a sinistra	Immer: das Gesicht oben links
+Sensibilità del mouse	Mausempfindlichkeit
+Senza manager rendi metà, e le macchine le svuoti tu una per una	Ohne Geschäftsführer verdienst du die Hälfte und leerst jeden Automaten einzeln
+Senza qualcuno che apra, chiuda e conti i gettoni, metà dell'incasso evapora. Lui svuota le slot e versa tutto sul conto da solo. Un manager vuole la sua paga ogni giorno. Pagalo sempre: chi non viene pagato se ne va, e parla.	Ohne jemanden, der öffnet, schließt und Münzen zählt, verdunstet die Hälfte der Einnahmen. Er leert die Automaten und zahlt alles allein ein. Ein Geschäftsführer will jeden Tag seinen Lohn. Zahl immer: wer nicht bezahlt wird, geht, und redet.
+Senza tetto: ti vedono tutti, ed è questo il punto	Ohne Dach: alle sehen dich, und genau darum geht es
+Senza un commesso il negozio davanti resta chiuso: assumilo dal telefono	Ohne Verkäufer bleibt der Laden vorne zu: stell einen am Telefon ein
+Serata chiusa	Abend beendet
+Serata di {0}	Abend bei {0}
+Serata finita male	Abend schiefgelaufen
+Serata finita: {0}	Abend beendet: {0}
+Serata grande, ci serve il tuo tavolo.	Großer Abend, wir brauchen deinen Tisch.
+Serata piena	Volles Haus
+Serata piena  ·  cos'è e come si fa	Volles Haus  ·  was es ist und wie es geht
+Serata piena  ·  la prova	Volles Haus  ·  die Probe
+Serata piena  ·  {0}: il locale è vostro, reggetelo	Volles Haus  ·  {0}: der Laden gehört euch, haltet durch
+Serata piena in corso  ·  {0}  ·  {1}	Volles Haus läuft  ·  {0}  ·  {1}
+Serata piena, ogni giorno dalle 17 alle 23  ·  {0}{1}	Volles Haus, täglich 17 bis 23 Uhr  ·  {0}{1}
+Serata storta	Mieser Abend
+Serate su invito	Abende auf Einladung
+Serie da {0} colpi{1}	Serie von {0} Schlägen{1}
+Serie fortunata	Glückssträhne
+Serve $1	Du brauchst $1
+Serve il furgone	Du brauchst den Lieferwagen
+Serve il piede di porco, che si compra ai pegni. La finestra davanti alla porta dice cosa ti manca.	Du brauchst das Brecheisen aus dem Pfandhaus. Das Fenster an der Tür sagt dir, was fehlt.
+Serve la tua auto	Du brauchst dein Auto
+Serve un tuo locale con almeno due macchine nel retro. Si comincia dal carrello che trovi lì: premi E.	Du brauchst einen eigenen Laden mit mindestens zwei Automaten hinten. Los geht's am Wagen dort: drück E.
+Servi	Aufschlag
+Servi da bere	Getränk servieren
+Servirebbe un prestito per il tetto. Il Signore restituisce, io pure.	Ein Kredit fürs Dach wäre nötig. Der Herr zahlt zurück, und ich auch.
+Servito	Bedient
+Servizio	Service
+Servizio perfetto	Perfekter Service
+Servono $3	Du brauchst $3
+Servono $4	Du brauchst $4
+Servono ${0}	Du brauchst ${0}
+Servono ${0} in tasca	Du brauchst ${0} in der Tasche
+Servono almeno $2 per tenere banco	Du brauchst mindestens $2, um die Bank zu halten
+Servono almeno $2 per tenere banco: raccogli qualcosa in giro	Du brauchst mindestens $2 für die Bank: sammle etwas in der Stadt
+Servono almeno due macchine nel retro	Ihr braucht mindestens zwei Automaten hinten
+Servono contanti: raccogli lattine in giro, poi torna	Du brauchst Bargeld: sammle Dosen und komm wieder
+Servono due dollari	Du brauchst zwei Dollar
+Servono {0} in tasca	Du brauchst {0} in der Tasche
+Servono {0} per sedersi col Barone	Du brauchst {0}, um dich zum Baron zu setzen
+Sette fuori	Sieben, verloren
+Sfida al Barone	Den Baron herausfordern
+Sfida il Barone  ·  posta {0}	Den Baron herausfordern  ·  Einsatz {0}
+Sfidante	Herausforderer
+Sguardo fisso	Starrer Blick
+Shhh!	Psst!
+Shift	Umschalt
+Si accomodi. Primo a tre. E mi guardi le maniche, se ci riesce.	Nehmen Sie Platz. Wer zuerst drei hat. Und achten Sie auf meine Ärmel, wenn Sie können.
+Si bruciano i debiti di tutti, davanti a tutti. Il Royal resta aperto, ma si entra per giocare e non per obbligo.	Die Schulden aller werden verbrannt, vor aller Augen. Das Royal bleibt offen, aber man kommt zum Spielen und nicht aus Zwang.
+Si chiama Jolly. Mangia per tre, ma abbaia ai poliziotti.	Er heißt Joker. Er frisst für drei, aber er bellt Polizisten an.
+Si chiude: il commesso ti accompagna fuori	Feierabend: der Verkäufer bringt dich raus
+Si comincia	Es geht los
+Si comincia dalle 17 alle 23	Beginn zwischen 17 und 23 Uhr
+Si comprano al banco, dentro al negozio. Il retro è compreso ma vuoto.	Man kauft sie an der Theke im Laden. Das Hinterzimmer ist dabei, aber leer.
+Si dorme nella grotta dalle 17 in poi e ci si sveglia alle 7. Con gli amici il giorno passa quando siete tutti a letto.	Geschlafen wird in der Höhle ab 17 Uhr, aufgewacht um 7. Mit Freunden vergeht der Tag, wenn alle im Bett sind.
+Si fida di te	Vertraut dir
+Si gioca a soldi, ma nessuno lo ammette.	Man spielt um Geld, aber keiner gibt es zu.
+Si gioca contro {0}	Du spielst gegen {0}
+Si gratta subito. Massimo $200	Sofort rubbeln. Höchstens $200
+Si parte fra {0}	Los in {0}
+Si parte fra {0} secondi	Los in {0} Sekunden
+Si parte venti secondi dopo la prima cartella: chiama gli amici	Es beginnt zwanzig Sekunden nach der ersten Karte: ruf deine Freunde
+Si presentano	Bewerber
+Si specchiano anche nei tubi. Il funzionario è quasi deluso.	Sogar die Rohre spiegeln. Der Beamte ist fast enttäuscht.
+Si spengono le luci…	Die Lichter gehen aus…
+Si versa e si preleva agli sportelli, segnati sulla mappa.	Ein- und auszahlen kannst du an den Automaten auf der Karte.
+Si è fatta una certa. Alla prossima.	Es ist spät geworden. Nächstes Mal.
+Si è girato: adesso	Er schaut weg: jetzt
+Siamo in anticipo, ma scalpitiamo	Wir sind früh dran, aber ganz kribbelig
+Siediti	Hinsetzen
+Siediti al blackjack	An den Blackjacktisch setzen
+Siediti dal barbiere	Beim Barbier hinsetzen
+Siete il banco	Ihr seid die Bank
+Sigaro	Zigarre
+Sigillato	Versiegelt
+Sigillato fino al giorno {0}	Versiegelt bis Tag {0}
+Signori, le carte	Meine Herren, die Karten
+Silenzio in sala	Stille im Saal
+Sinistro colpisce, destro para, Ctrl schiva	Links schlägt, rechts blockt, Strg weicht aus
+Sinistro colpisce, destro para, Ctrl schiva.	Links schlägt, rechts blockt, Strg weicht aus.
+Sinistro per colpire, destro per la guardia, Ctrl per schivare	Links zum Schlagen, rechts für die Deckung, Strg zum Ausweichen
+Sinistro! L'altro sinistro!	Links! Das andere Links!
+Slot	Spielautomaten
+Slot e tavoli si comprano dal telefono: Locali, Arredi. I clienti entrano dalla porta sul retro.	Automaten und Tische kaufst du am Telefon: Läden, Einrichtung. Kunden kommen durch die Hintertür.
+Slot e tavoli si montano nei tuoi locali. Il primo è la lavanderia: il retro è compreso nel prezzo.	Automaten und Tische kommen in deine Läden. Der erste ist der Waschsalon: das Hinterzimmer ist im Preis inbegriffen.
+Slot inceppata	Automat klemmt
+Slot inceppata: E tre volte. Ubriaco: E tre volte, o tiragli qualcosa.	Automat klemmt: dreimal E. Betrunkener: dreimal E, oder wirf ihm was an den Kopf.
+Slot machine	Spielautomat
+Smanicato	Weste
+Smeraldo	Smaragd
+Smonta	Abbauen
+So che hai giocato con le ragazze di Wanda. Vieni dalle mie: siamo più brave e paghiamo meglio.	Ich weiß, dass du mit Wandas Mädels gespielt hast. Komm zu meinen: wir sind besser und zahlen mehr.
+So già come si fa	Ich weiß schon, wie es geht
+Socio	Partner
+Socio {0}	Partner {0}
+Socio, adesso si inverte la cosa: non sei più tu che cerchi loro. Chi si è divertito ti ha lasciato il numero. Apri i Messaggi, scegli un invito, contratta se ti va, e presentati coi bicchieri all'ora giusta. A un invito si punta più che per strada.	Partner, jetzt läuft es andersrum: nicht mehr du suchst sie. Wer Spaß hatte, hat dir die Nummer gegeben. Öffne Nachrichten, wähl eine Einladung, verhandle, wenn du magst, und sei pünktlich mit den Bechern da. Bei Einladungen wird höher gesetzt als auf der Straße.
+Socio, i clienti migliori non passano da qui: sono in giro. E la città è piena di posti che nessuno guarda più. Un aereo in un prato, un tram senza rotaie. Trovane tre, col cartone sottobraccio. Più ti vedono, più puntano.	Partner, die besten Kunden kommen nicht hier vorbei: sie sind unterwegs. Und die Stadt ist voller Orte, die keiner mehr anschaut. Ein Flugzeug auf einer Wiese, eine Straßenbahn ohne Schienen. Finde drei, den Karton unterm Arm. Je mehr sie dich sehen, desto mehr setzen sie.
+Socio, pagare la consegna è da signori. Con un furgone ritiri al magazzino di Riva d'Oro a prezzo da grossista e sposti le slot da un locale all'altro. Dietro ci stanno sei casse. E io, se serve.	Partner, Lieferung bezahlen ist was für feine Herren. Mit einem Lieferwagen holst du im Lager von Riva d'Oro zum Großhandelspreis ab und verschiebst Automaten zwischen Läden. Hinten passen sechs Kisten rein. Und ich, wenn's sein muss.
+Sole	Sole
+Solleva	Anheben
+Sollevalo	Anheben
+Solo a chi ha un'attività vera	Nur für echte Geschäftsleute
+Solo cartacce	Nur Altpapier
+Solo col dieci per cento	Nur mit zehn Prozent
+Solo io e lei, una mano, trecento dollari. Suo zio non ha mai saputo dirmi di no.	Nur Sie und ich, eine Runde, dreihundert Dollar. Ihr Onkel konnte mir nie Nein sagen.
+Sono Alfio, della pizzeria. Tavolata da venti, il forno è lento. Intrattienili tu coi bicchieri.	Hier ist Alfio von der Pizzeria. Tisch für zwanzig, der Ofen ist langsam. Unterhalte du sie mit den Bechern.
+Sono Don Fausto. Il coro ha finito le prove e ha voglia di svago. Un quarto d'ora di bicchieri, a fin di bene.	Hier ist Don Fausto. Der Chor ist mit der Probe fertig und will Spaß. Eine Viertelstunde Becher, für den guten Zweck.
+Sono l'ispettrice Bruni. In quel vicolo passa troppa gente contenta quando arriva e troppo poca quando se ne va. La tengo d'occhio. Si rilassi, beva un caffè. Io ne bevo sei.	Hier Inspektorin Bruni. In dieser Gasse kommen zu viele Leute fröhlich an und zu wenige gehen so. Ich behalte Sie im Auge. Entspannen Sie sich, trinken Sie einen Kaffee. Ich trinke sechs.
+Sono un amico di {0}. Bel posto, il tuo.	Ich bin ein Freund von {0}. Schöner Laden.
+Sopra	Oben
+Sopra il bancone nessuna domanda, sotto nessuna risposta	Über der Theke keine Fragen, darunter keine Antworten
+Sopra la metà la polizia può bussare a un tuo locale.	Über der Hälfte kann die Polizei an einem deiner Läden klopfen.
+Sorride. Paga il conto. Da quel giorno ti dà del lei con un'altra faccia.	Er lächelt. Zahlt die Rechnung. Seit dem Tag siezt er dich mit einem anderen Gesicht.
+Sorrisi	Lächeln
+Sospetto	Verdacht
+Sotto	Unten
+Sotto il 17 il banco tira	Unter 17 zieht die Bank
+Sotto il nano c'erano $7. E un biglietto: «bravo»	Unter dem Zwerg lagen $7. Und ein Zettel: „bravo“
+Sotto il ring si tirano dadi, non pugni	Unter dem Ring fliegen Würfel, keine Fäuste
+Sotto le dita	Unter den Fingern
+Sotto tiro	Im Visier
+Sotto un vecchio disco: ${0}	Unter einer alten Platte: ${0}
+Sottosopra	Kopfüber
+Sottovoce! Ti hanno sentito	Leise! Man hat dich gehört
+Spara	Schieß
+Sparisce da questo computer e non si può recuperare.{0}	Es verschwindet von diesem Computer und ist nicht wiederherstellbar.{0}
+Sparito a novecento metri da casa.	Neunhundert Meter von zu Hause verschwunden.
+Spazio	Leertaste
+Spazio: fallo scegliere. Se sbaglia, i soldi sono tuoi	Leertaste: lass ihn wählen. Liegt er falsch, gehört das Geld dir
+Spazzino gentiluomo	Straßenkehrer mit Stil
+Spedisci una cartolina  ·  $1	Postkarte schicken  ·  $1
+Spenna 10 ricconi	Nimm 10 Geldsäcke aus
+Spero che non serva.	Ich hoffe, das wird nicht nötig.
+Spesa notturna	Nachteinkauf
+Spiccioli	Kleingeld
+Spider	Spider
+Spiegando si impara. Lui, intanto, ti ha vuotato una tasca.	Durch Erklären lernt man. Währenddessen hat er dir eine Tasche geleert.
+Spilla del Banco	Brosche der Bank
+Spina nel fianco	Dorn im Auge
+Spingilo verso la porta	Schubs ihn zur Tür
+Sportello	Geldautomat
+Sportello  ·  conto comune	Geldautomat  ·  Gemeinschaftskonto
+Sportello  ·  versa o preleva	Geldautomat  ·  ein- oder auszahlen
+Sportello del conto comune	Automat des Gemeinschaftskontos
+Sposta 10 casse col furgone	Bewege 10 Kisten mit dem Lieferwagen
+Sposta l'amo	Beweg den Haken
+Sposta ›	Versetzen ›
+Sprint GT	Sprint GT
+Spritz del Luna	Luna-Spritz
+Sta	Bleiben
+Stai benissimo: tienilo per dopo	Dir geht's bestens: heb es dir auf
+Stanco di svuotare macchine? Telefono, Locali, Personale: un manager fa tutto da solo	Keine Lust mehr aufs Leeren? Telefon, Läden, Personal: ein Geschäftsführer macht alles allein
+Stasera al Royal offro io. A tutti. Anche ai suoi.	Heute Abend im Royal geht alles auf mich. Für alle. Auch für Ihre Leute.
+Stasera bistecca!	Heute Abend gibt's Steak!
+Stasera porto i suoceri a giocare. Tienici un tavolo, e fai perdere lui.	Heute Abend bring ich die Schwiegereltern mit. Halt uns einen Tisch frei, und lass ihn verlieren.
+Stasera si balla	Heute wird getanzt
+Stasera si balla alla Rotonda, a Riva d'Oro: banda e tombola dalle 18, fuochi alle 23	Heute Abend wird an der Rotonda in Riva d'Oro getanzt: Band und Bingo ab 18 Uhr, Feuerwerk um 23
+Stavolta non posso.	Diesmal kann ich nicht.
+Stavolta passo	Diesmal passe ich
+Stazione	Der Bahnhof
+Steam non attivo	Steam ist nicht aktiv
+Steam è chiuso: aprilo e il gioco lo riconosce da solo.	Steam ist zu: öffne es, das Spiel erkennt es von selbst.
+Stempiato	Geheimratsecken
+Stendi 5 clienti arrabbiati	Schlag 5 wütende Kunden k. o.
+Steso {0} volte	{0}-mal k. o.
+Stessa compagnia, tasche nuove.	Gleiche Truppe, neue Taschen.
+Stile	Stil
+Sto	Ich bleibe
+Sto al verde, amico	Ich bin blank, Freund
+Sto così	Passt so
+Stomaco di ferro	Eiserner Magen
+Stufa e luce	Ofen und Licht
+Su	Oben
+Su e giù, attento alle meduse	Rauf und runter, Vorsicht vor Quallen
+Sua madre ti porta una torta. È buonissima.	Seine Mutter bringt dir eine Torte. Sie ist köstlich.
+Sul conto comune servono ${0}: depositate a uno sportello	Auf dem Gemeinschaftskonto fehlen ${0}: zahlt an einem Automaten ein
+Sul viale alto di Riva d'Oro il vecchio Alfio vende la pizzeria. Chi ci va ha soldi, noia e fame. In quest'ordine.	An der oberen Allee von Riva d'Oro verkauft der alte Alfio die Pizzeria. Wer dort hingeht, hat Geld, Langeweile und Hunger. In dieser Reihenfolge.
+Sull'erba	Auf Gras
+Sulla cartella ci sono quindici numeri. Quando esce uno dei tuoi, cliccalo. Due sulla stessa riga fanno ambo, tre terno, quattro quaterna, cinque cinquina, tutti e quindici tombola. Il primo che lo grida si prende il premio.	Auf der Karte stehen fünfzehn Zahlen. Kommt eine von dir, klick sie an. Zwei, drei, vier oder fünf in einer Reihe geben Preise, alle fünfzehn sind Bingo. Wer zuerst ruft, bekommt den Preis.
+Suo zio non avrebbe osato. O non ci avrebbe pensato.	Ihr Onkel hätte sich das nicht getraut. Oder nicht daran gedacht.
+Suo zio sarebbe fiero. O invidioso.	Ihr Onkel wäre stolz. Oder neidisch.
+Suona fino all'alba. Il Corso non ha mai avuto quell'aria.	Er spielt bis zum Morgengrauen. So hat der Corso noch nie geklungen.
+Suonavo al Royal. Poi hanno messo le slot.	Ich habe im Royal gespielt. Dann kamen die Automaten.
+Suor Clementina ha sbancato tutti. I bambini hanno il tetto nuovo e lei un soprannome.	Schwester Clementina hat alle ausgenommen. Die Kinder haben ein neues Dach und sie einen Spitznamen.
+Svaligia il minimarket	Minimarket ausräumen
+Svaligia il minimarket dopo la chiusura	Räum den Minimarket nach Ladenschluss aus
+Svaligia il negozio	Laden ausräumen
+Svaligia la gioielleria	Räum den Juwelier aus
+Sventa 5 mosse del Barone	Vereitle 5 Züge des Barons
+Svuota la cassetta  ·  {0}{1}	Geldfach leeren  ·  {0}{1}
+Svuota le macchine	Leere die Automaten
+Svuota una slot	Leere einen Automaten
+Sì, elimina	Ja, löschen
+Tagli	Schnitte
+Tagliavetro	Glasschneider
+Taglio	Jeton
+Taglio o cappello	Schnitt oder Hut
+Tamburello	Pillbox
+Tano	Tano
+Tano il Puntuale	Tano der Pünktliche
+Tano piange in camerino. Per una settimana saluta tutti per strada, e la gente si spaventa di più.	Tano weint in der Umkleide. Eine Woche lang grüßt er alle auf der Straße, und die Leute erschrecken noch mehr.
+Tano è fuori dalla grotta: dagli i {0} della rata con E. Domani costerebbe un quarto in più	Tano steht vor der Höhle: gib ihm mit E die {0} der Rate. Morgen wäre es ein Viertel mehr
+Tano: la rata del Barone	Tano: die Rate des Barons
+Tanto vinco io	Ich gewinne sowieso
+Tappeto persiano	Perserteppich
+Tasto M	Taste M
+Tavoli	Tische
+Tavoli ribaltati, tovaglie stese: solo una normale {0}	Tische umgedreht, Decken drauf: einfach ganz normal: {0}
+Tavoli senza croupier: {0}	Tische ohne Croupier: {0}
+Tavolino {0}	Tischchen {0}
+Tavolo	Tisch
+Tavolo alle 	Tisch um 
+Tavolo baccarat	Baccaratisch
+Tavolo blackjack	Blackjacktisch
+Tavolo da poker	Pokertisch
+Tavolo dei dadi	Würfeltisch
+Tavolo per {0}  ·  {1}	Tisch für {0}  ·  {1}
+Te lo lasciano al bordo della strada più vicina. WASD per guidare, Spazio frena, E per scendere.	Es steht am nächsten Straßenrand. WASD zum Fahren, Leertaste bremst, E zum Aussteigen.
+Telefono	Telefon
+Telefono dello zio	Telefon des Onkels
+Telefono, Locali, Arredi: compra una slot. Finisce nel retro della lavanderia	Telefon, Läden, Einrichtung: kauf einen Automaten. Er kommt ins Hinterzimmer des Waschsalons
+Tenga pure il resto	Behalten Sie den Rest
+Teo	Teo
+Terno	Drei in Reihe
+Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città	Erdgeschoss: Automaten und Rad. Erster: Tische. Zweiter: Poker und Blick über die Stadt
+Terrazze, cocktail, baccarat	Terrassen, Cocktails, Baccara
+Terza persona	Dritte Person
+Terza persona  ·  V per tornare	Dritte Person  ·  V für zurück
+Tesoro, li ho persi contro Ines. Capisci la gravità.	Schätzchen, ich hab es an Ines verloren. Du verstehst den Ernst.
+Tesoro, sono Wanda, quella del burraco. Oggi le ragazze si annoiano. Vieni coi bicchieri, ma con garbo.	Schätzchen, hier ist Wanda vom Canasta. Heute langweilen sich die Mädels. Komm mit den Bechern, aber mit Manieren.
+Testa	Kopf
+Testo e finestre	Text und Fenster
+Ti abbiamo visto la mano. Tutti. Anche quello che dormiva.	Wir haben deine Hand gesehen. Alle. Auch der, der schlief.
+Ti alzi. Gli altri possono aspettare	Du stehst auf. Die anderen können warten
+Ti aspettano fino alle {0}: avvicinati e premi E	Sie warten bis {0}: geh hin und drück E
+Ti aspettano fuori	Man wartet draußen auf dich
+Ti chiede {0}	Bittet dich um {0}
+Ti conosce	Kennt dich
+Ti danno poco tempo e tre scelte, coi tasti 1, 2 e 3.	Du hast wenig Zeit und drei Möglichkeiten, mit den Tasten 1, 2 und 3.
+Ti deve {0}	Schuldet dir {0}
+Ti fermano prima che sia tardi. Bel match, però	Sie stoppen dich, bevor es zu spät ist. Aber schöner Kampf
+Ti ha visto la mano	Er hat deine Hand gesehen
+Ti ha visto! Via, via!	Er hat dich gesehen! Weg, weg!
+Ti ha visto…	Er hat dich gesehen…
+Ti hanno investito	Du wurdest überfahren
+Ti hanno scritto	Du hast Post
+Ti hanno visto cambiare la carta	Sie haben gesehen, wie du die Karte getauscht hast
+Ti hanno visto toccare la ruota	Sie haben gesehen, wie du das Rad berührt hast
+Ti ho visto giocare da lontano. Sembrava facile. Non lo era.	Ich hab dir von Weitem zugesehen. Es sah leicht aus. War es nicht.
+Ti ho visto lavorare, socio. Premi Q al momento giusto e la pallina cambia casa. Ma occhio a chi ti fissa le mani senza battere ciglio: quello non è un cliente.	Ich hab dich arbeiten sehen, Partner. Drück Q im richtigen Moment und die Kugel zieht um. Aber Vorsicht vor dem, der ohne Blinzeln auf deine Hände starrt: das ist kein Kunde.
+Ti ho visto raccogliere lattine. Rispetto.	Ich hab dich Dosen sammeln sehen. Respekt.
+Ti ho visto! La mano!	Ich hab dich gesehen! Die Hand!
+Ti invita coi bicchieri	Lädt dich mit den Bechern ein
+Ti mancano	Dir fehlen
+Ti restano	Dir bleiben
+Ti risvegli nella grotta, coi vestiti stesi	Du wachst in der Höhle auf, die Kleider hängen zum Trocknen
+Ti scusi, sorridi e stai buono un paio d'ore. La città ha la memoria corta. Bruni no, ma la città sì.	Du entschuldigst dich, lächelst und hältst ein paar Stunden still. Die Stadt hat ein kurzes Gedächtnis. Bruni nicht, aber die Stadt schon.
+Ti sei alzato: la posta resta al Barone	Du bist aufgestanden: der Einsatz bleibt beim Baron
+Ti serve un'auto: ordinala dal Garage	Du brauchst ein Auto: bestell es in der Garage
+Ti sta studiando	Mustert dich
+Ti svegli di soprassalto. Penalità: {0}	Du schreckst hoch. Strafe: {0}
+Ti tengono d'occhio	Man beobachtet dich
+Tieni il Royal, i debiti e la paura che si portano dietro. Domani Tano lavora per te. È quello che volevi, no?	Behalt das Royal, die Schulden und die Angst, die damit kommt. Morgen arbeitet Tano für dich. Das wolltest du doch, oder?
+Tieni premuto B per parlare: ti sente chi è vicino	Halte B zum Sprechen: wer nah ist, hört dich
+Tieni premuto B per parlare: ti sente chi è vicino. Se urli mentre un amico gioca, arriva gente.	Halte B zum Sprechen: wer nah ist, hört dich. Schreist du, während ein Freund spielt, kommen Leute.
+Tieni premuto e lancia	Halten und werfen
+Tieniti i soldi, tieniti tutto	Behalt das Geld, behalt alles
+Tinta	Farbe
+Tinta unita	Einfarbig
+Tinteggiatura	Anstrich
+Tira la leva	Hebel ziehen
+Tiro ai barattoli  ·  $4	Dosenwerfen  ·  $4
+Tito il ragioniere	Tito der Buchhalter
+Tocco finale	Letzter Schliff
+Tombola	Bingo
+Tombola  ·  una cartella {0}	Bingo  ·  eine Karte {0}
+Tombola! E chi lo tiene più, adesso.	Bingo! Den hält jetzt keiner mehr.
+Torcia	Taschenlampe
+Torna a dormire quando fa buio. Chi lavora stanco si fa beccare. Col sonno si calma anche la voce che gira su di te.	Komm schlafen, wenn es dunkel wird. Wer müde arbeitet, wird erwischt. Mit dem Schlaf beruhigt sich auch das Gerede über dich.
+Torna al menu	Zurück zum Menü
+Torna in città	Zurück in die Stadt
+Torna nella grotta e mettiti a letto	Geh zurück in die Höhle und leg dich ins Bett
+Torna nella grotta e mettiti a letto. La notte passa quando ci siete tutti	Geh zurück in die Höhle und leg dich ins Bett. Die Nacht vergeht, wenn alle da sind
+Torni quando ha di che giocare	Kommen Sie wieder, wenn Sie etwas zum Spielen haben
+Torniamo a trovarti. Tienici un tavolo.	Wir kommen dich wieder besuchen. Halt uns einen Tisch frei.
+Torta di panna	Sahnetorte
+Torte in faccia	Torten ins Gesicht
+Totale {0}	Summe {0}
+Touché. Mi costa più del previsto, lei.	Touché. Sie kosten mich mehr als geplant.
+Traguardi	Erfolge
+Traguardo	Erfolg
+Tram 5	Tram 5
+Tranquillo	Ruhig
+Trascina per girare il personaggio	Ziehen, um die Figur zu drehen
+Trascina per girarti	Ziehen, um dich zu drehen
+Trascina un bicchiere	Becher ziehen
+Trascina un bicchiere sopra un altro col tasto sinistro, per confonderlo.	Zieh mit der linken Taste einen Becher auf einen anderen, um ihn zu verwirren.
+Trascina un bicchiere su un altro	Zieh einen Becher auf einen anderen
+Trascina un bicchiere su un altro, per confonderlo	Zieh einen Becher auf einen anderen, um ihn zu verwirren
+Traslochi	Umzüge
+Trasloco	Umzug
+Tratta	Verhandeln
+Tre bicchieri	Drei Becher
+Tre bicchieri e una pallina: tuo zio ha cominciato così, su uno scatolone. Nel vicolo c'è Gino: lavorava con lui, fatti spiegare. Poi vai dalla gente e proponiti, qualcuno dirà di no. E ricorda: il banco sorride sempre.	Drei Becher und eine Kugel: so fing dein Onkel an, auf einem Karton. In der Gasse steht Gino: er hat mit ihm gearbeitet, lass es dir erklären. Dann geh zu den Leuten und biete dich an, mancher wird Nein sagen. Und denk dran: die Bank lächelt immer.
+Tre bicchieri, una pallina. La fai vedere, mescoli, e loro sono sicuri di sapere dov'è. La gente paga per essere sicura.	Drei Becher, eine Kugel. Du zeigst sie, mischst, und sie sind sicher, wo sie ist. Die Leute zahlen dafür, sicher zu sein.
+Tre bicchieri: impulso più facile, per sempre	Drei Becher: leichterer Impuls, für immer
+Tre clienti dello zio sono ancora dentro, pare.	Drei Kunden des Onkels sind anscheinend noch drin.
+Tre colpi col tasto E	Drei Schläge mit E
+Tre gusti, tre bicchieri. Quello giusto è sempre in mezzo. Quasi sempre.	Drei Sorten, drei Becher. Der richtige ist immer in der Mitte. Fast immer.
+Tre palle  ·  $4	Drei Bälle  ·  $4
+Tre palle. Mira ai barattoli	Drei Bälle. Ziel auf die Dosen
+Tre piani di luci	Drei Stockwerke voller Lichter
+Tre piani di luci. Il Barone li vede dalla finestra.	Drei Stockwerke voller Lichter. Der Baron sieht sie vom Fenster aus.
+Tre piani in cima al viale di Borgo Grotta, licenza vera. Lo costruivo per tenervi d'occhio, voi del borgo. Ma lei mi ha svuotato i tavoli e il cantiere costa. Centoventimila dollari e non se ne parla più. Suo zio sarebbe insopportabile.	Drei Stockwerke oben an der Allee von Borgo Grotta, echte Lizenz. Ich baute es, um euch aus dem Borgo im Auge zu behalten. Aber Sie haben meine Tische geleert und die Baustelle kostet. Hundertzwanzigtausend Dollar und kein Wort mehr. Ihr Onkel wäre unausstehlich.
+Tre piani, tutto alla luce del sole	Drei Stockwerke, alles ganz offen
+Tre pomodori passati	Drei überreife Tomaten
+Tre quartieri. Complimenti. Resta un tavolo solo, quello dove suo zio ha perso tutto. Cinquemila di posta, primo a tre mani. L'avverto: io baro. Se mi vede la mano nella manica, lo dica ad alta voce. Se si sbaglia, la mano è mia.	Drei Viertel. Gratuliere. Es bleibt ein einziger Tisch, der, an dem Ihr Onkel alles verlor. Fünftausend Einsatz, wer zuerst drei Runden hat. Ich warne Sie: ich betrüge. Sehen Sie meine Hand im Ärmel, sagen Sie es laut. Irren Sie sich, gehört die Runde mir.
+Tre ruote e un cassone di frutta. 50 km/h in discesa	Drei Räder und eine Ladefläche voll Obst. 50 km/h bergab
+Tre spinte col tasto E	Drei Schubser mit E
+Tre stelle in una serata piena	Drei Sterne bei vollem Haus
+Tre stelle su tre	Drei von drei Sternen
+Treccia	Flechtzopf
+Troppa fretta	Zu hastig
+Troppa gente	Zu viele Leute
+Troppo casino: qualcuno ha chiamato la polizia	Zu viel Krach: jemand hat die Polizei gerufen
+Troppo lento: la carta resta	Zu langsam: die Karte bleibt
+Troppo lento: la ruota è pulita	Zu langsam: das Rad ist sauber
+Troppo lontano	Zu weit weg
+Trova gli 8 biglietti dello zio, sparsi per la città	Finde die 8 Zettel des Onkels in der Stadt
+Trova tutti i suoi biglietti	Finde alle seine Zettel
+Trovata una fiche sotto il bancone: chiusi {0} giorni e multa di ${1}	Ein Jeton unter der Theke: {0} Tage zu und ${1} Strafe
+Trucchi scoperti	Aufgeflogene Tricks
+Trucco nuovo	Neuer Trick
+Trucco scoperto: pagate tutti	Trick aufgeflogen: zahlt alle aus
+Tu	Du
+Tu!	Du!
+Tuba	Zylinder
+Tullio	Tullio
+Tuo	Deins
+Tuo zio lo faceva anche per dividere il conto al ristorante.	Dein Onkel machte das sogar, um die Restaurantrechnung zu teilen.
+Tuo zio, il primo giorno, su questo marciapiede disse una cosa. Poi pestò una cacca, ma prima la disse.	Dein Onkel sagte am ersten Tag auf diesem Gehweg etwas. Dann trat er in einen Haufen, aber vorher sagte er es.
+Tuo zio, no, mio zio lo faceva?	Dein Onkel, nein, mein Onkel hat das gemacht?
+Turista	Tourist
+Turista per caso	Tourist wider Willen
+Tuta	Trainingsanzug
+Tutorial: no	Tutorial: nein
+Tutorial: sì	Tutorial: ja
+Tutti a casa	Alle nach Hause
+Tutti i tuoi incassi salgono del 5%	Alle deine Einnahmen steigen um 5%
+Tutti i tuoi incassi salgono dell'8%	Alle deine Einnahmen steigen um 8%
+Tutto	Alles
+Tutto esaurito	Ausverkauft
+Tutto il tavolo	Der ganze Tisch
+Tutto versato sul conto	Alles aufs Konto eingezahlt
+Uffa	Uff
+Ugo del porto	Ugo vom Hafen
+Ugo, porto di Riva. È attraccata una nave intera, con la paga in tasca. Vieni coi bicchieri prima che trovino il bar.	Ugo, Hafen von Riva. Ein ganzes Schiff hat angelegt, mit dem Sold in der Tasche. Komm mit den Bechern, bevor sie die Bar finden.
+Ultima cosa: metti da parte qualcosa. Al banco dei pegni c'è un telefono che ti riguarda.	Noch was: leg etwas zurück. Im Pfandhaus liegt ein Telefon, das dich angeht.
+Ultimi movimenti	Letzte Bewegungen
+Umida, sporca, vostra	Feucht, schmutzig, eure
+Un altro cliente	Anderer Kunde
+Un altro giro! Pago domani!	Noch eine Runde! Ich zahle morgen!
+Un altro ha finito le fiches. Sul carrello guarda le fiches e premi E	Noch einer ohne Jetons. Schau auf die Jetons am Wagen und drück E
+Un amico	Ein Freund
+Un attimo di pace	Ein Moment Ruhe
+Un avversario	Ein Gegner
+Un baro al tavolo sei	Ein Falschspieler an Tisch sechs
+Un caffè dalla moka di Rosa	Ein Kaffee aus Rosas Moka
+Un cane spelacchiato si è infilato nella grotta e dorme sulla mia coperta. Lo teniamo?	Ein räudiger Hund hat sich in die Höhle geschlichen und schläft auf meiner Decke. Behalten wir ihn?
+Un cartello del Barone in meno, tre stendardi vostri in più	Ein Schild des Barons weniger, drei Banner von euch mehr
+Un cliente molesto	Ein lästiger Kunde
+Un cliente ti aspetta: segui la freccia	Ein Kunde wartet: folge dem Pfeil
+Un colpo riuscito al minimarket	Ein gelungener Coup im Minimarket
+Un cono al freddo scalda. È fisica.	Ein Eis in der Kälte wärmt. Das ist Physik.
+Un consiglio da Gino	Ein Rat von Gino
+Un croupier	Ein Croupier
+Un croupier tiene il tavolo al posto tuo: gli incassi restano nel cassetto del tavolo	Ein Croupier führt den Tisch für dich: die Einnahmen bleiben in der Schublade
+Un disastro	Ein Desaster
+Un dubbio?	Noch Fragen?
+Un errore annotato in questa partita	Ein Fehler in diesem Spiel notiert
+Un filo col mondo	Ein Draht zur Welt
+Un finto cliente: puntate più alte del 50%	Ein falscher Kunde: 50% höhere Einsätze
+Un giro al giorno, offre la casa	Eine Drehung am Tag, aufs Haus
+Un giro intero. E per scendere prima	Eine ganze Runde. E zum früheren Aussteigen
+Un invito	Eine Einladung
+Un lancio acceca gli agenti, distrae i clienti e fa arrabbiare i passanti.	Ein Wurf blendet Polizisten, lenkt Kunden ab und ärgert Passanten.
+Un letto vero	Ein richtiges Bett
+Un manager	Ein Geschäftsführer
+Un mazzo per l'ispettrice  ·  $9	Ein Strauß für die Inspektorin  ·  $9
+Un muro nuovo	Eine neue Wand
+Un numero solo paga molto, rosso o nero paga quanto hai messo	Eine einzelne Zahl zahlt viel, Rot oder Schwarz zahlt deinen Einsatz
+Un palo li sente arrivare prima.	Ein Späher hört sie früher kommen.
+Un piccione! Enorme!	Eine Taube! Riesig!
+Un po' di silenzio	Ein bisschen Stille
+Un ponte, una galleria, una baia in mezzo	Eine Brücke, ein Tunnel, eine Bucht dazwischen
+Un posto così non si tiene in piedi in due. Croupier, manager, bodyguard: spostali dagli altri locali o assumine di nuovi. E dai un giorno libero a me.	So einen Laden hält man nicht zu zweit am Laufen. Croupiers, Geschäftsführer, Leibwächter: hol sie aus den anderen Läden oder stell neue ein. Und gib mir einen Tag frei.
+Un prestito piccolo. Vestito nuovo, serata importante.	Ein kleiner Kredit. Neues Kleid, wichtiger Abend.
+Un prezzo solo per tutti e tre i piani.	Ein Preis für alle drei Stockwerke.
+Un ragazzino guarda il tuo tavolino da tre giorni. Ha già capito metà dei trucchi. Vuole imparare.	Ein Junge beobachtet seit drei Tagen dein Tischchen. Die halben Tricks hat er schon kapiert. Er will lernen.
+Un ragazzo vuole dipingere la facciata della lavanderia. Gratis. Il soggetto sei tu, che dai le carte a un pesce.	Ein Junge will die Fassade des Waschsalons bemalen. Gratis. Das Motiv bist du, wie du einem Fisch Karten gibst.
+Un regalo: la città vi vuole bene e il sospetto cala molto	Ein Geschenk: die Stadt mag euch und der Verdacht sinkt stark
+Un retro aperto, per far sparire la merce	Ein offenes Hinterzimmer, um die Ware verschwinden zu lassen
+Un saldo solo, il tuo	Ein Guthaben, deins
+Un saldo solo, per tutto	Ein Guthaben für alles
+Un sassofonista suona davanti alla sala. La gente si ferma, poi entra. Chiede $60 a serata.	Ein Saxofonist spielt vor dem Saal. Die Leute bleiben stehen, dann kommen sie rein. Er will $60 pro Abend.
+Un sax all'angolo	Ein Saxofon an der Ecke
+Un secondo vero è un minuto in città	Eine echte Sekunde ist eine Minute in der Stadt
+Un socio	Ein Partner
+Un sorso, un respiro. Il sospetto cala	Ein Schluck, ein Atemzug. Der Verdacht sinkt
+Un suo uomo ti porta via la gente. Vai da lui e premi E: si può pagare, o litigare	Einer seiner Männer nimmt dir die Leute weg. Geh hin und drück E: zahlen oder prügeln
+Un tavolo per me e le mie. Lontano da quello di Wanda.	Ein Tisch für mich und meine. Weit weg von Wandas.
+Un tavolo senza croupier è chiuso. Fallo tu con E: vinci e perdi di tasca tua	Ein Tisch ohne Croupier ist zu. Mach es selbst mit E: du gewinnst und verlierst aus eigener Tasche
+Un tipo mi ha lasciato una valigia e non è più tornato. È pesante. Fa tic tac, ma piano.	Ein Typ hat mir einen Koffer dagelassen und kam nie zurück. Er ist schwer. Er tickt, aber leise.
+Un tizio con troppi anelli vuole giocare. Gli ho detto che conosco il posto giusto.	Ein Typ mit zu vielen Ringen will spielen. Ich sagte, ich kenne den richtigen Ort.
+Un tizio segna le carte da un'ora. È bravo, quasi elegante. Che faccio?	Ein Kerl markiert seit einer Stunde Karten. Er ist gut, fast elegant. Was soll ich tun?
+Un tocco di stile	Ein Hauch von Stil
+Un ubriaco dà fastidio: {0}. Vai e premi E per cacciarlo, prima che rompa qualcosa. Un bodyguard lo farebbe da solo	Ein Betrunkener stört: {0}. Geh hin und drück E, um ihn rauszuwerfen, bevor er etwas zerlegt. Ein Leibwächter macht das allein
+Un uomo del Barone dirotta i clienti davanti al locale. Mandalo via	Ein Mann des Barons lenkt Kunden vor deinem Laden ab. Schick ihn weg
+Un uomo del Barone grida che bari: meno gente ai bicchieri. Trovalo e fallo smettere	Ein Mann des Barons brüllt, dass du betrügst: weniger Leute an den Bechern. Finde ihn und bring ihn zum Schweigen
+Un uovo, e una gallina offesa	Ein Ei, und eine beleidigte Henne
+Un'altra mano	Noch eine Runde
+Un'altra volta, forse	Ein andermal vielleicht
+Un'altra!	Noch eine!
+Un'altra?	Noch eine?
+Un'intervista	Ein Interview
+Un'officina con quaranta clienti e nessuna macchina. Curioso. Quando il sospetto sale io busso: potrà pagare, chiudere qualche giorno o provare a nascondere tutto. Ci pensi prima.	Eine Werkstatt mit vierzig Kunden und keinem Auto. Seltsam. Wenn der Verdacht steigt, klopfe ich: Sie können zahlen, ein paar Tage schließen oder alles verstecken. Überlegen Sie es sich vorher.
+Una buona parola	Ein gutes Wort
+Una busta anonima	Ein anonymer Umschlag
+Una cartella è così	So sieht eine Karte aus
+Una cena	Ein Abendessen
+Una domanda personale	Eine persönliche Frage
+Una giornalista fa domande sul Corso. Se parla con lei, scriverà. Se non parla, scriverà lo stesso.	Eine Journalistin fragt nach dem Corso. Reden Sie mit ihr, schreibt sie. Reden Sie nicht, schreibt sie auch.
+Una grotta, tre bicchieri e nessuno che ci creda.	Eine Höhle, drei Becher und keiner, der daran glaubt.
+Una lavanderia con le slot nel retro. Originale. Ne ho viste aprire dodici. Ne ho viste chiudere dodici.	Ein Waschsalon mit Spielautomaten hinten. Originell. Zwölf habe ich öffnen sehen. Zwölf habe ich schließen sehen.
+Una lavanderia. Che tenerezza. Pulita, mi raccomando.	Ein Waschsalon. Wie rührend. Sauber, bitte sehr.
+Una macchina è piena	Ein Automat ist voll
+Una mela dal banco  ·  $4	Ein Apfel vom Stand  ·  $4
+Una notte asciutta	Eine trockene Nacht
+Una nuvola rosa. Il sospetto cala un po'	Eine rosa Wolke. Der Verdacht sinkt etwas
+Una partita privata	Eine private Partie
+Una piccola anticipazione di cassa, a titolo personale. Glielo metto per iscritto.	Ein kleiner Vorschuss, privat. Ich gebe es Ihnen schriftlich.
+Una sedia per lo zio	Ein Stuhl für den Onkel
+Una serata così la incornicio	So einen Abend rahme ich mir ein
+Una serata piena al giorno: domani si rifà	Ein volles Haus pro Tag: morgen wieder
+Una slot si è inceppata. Avvicinati e premi E tre volte	Ein Automat klemmt. Geh hin und drück dreimal E
+Una stella in ogni locale	Ein Stern in jedem Laden
+Una torta?! A me?!	Eine Torte?! Mir?!
+Una volta qui era tutta campagna	Früher war das hier alles Wiese
+Under	Under
+Università	Die Universität
+Uno	Eins
+Uno che ti aspetta	Jemand wartet auf dich
+Uno di noi	Einer von uns
+Uno ha sete. Vai al carrello, guarda i bicchieri e premi E	Jemand hat Durst. Geh zum Wagen, schau auf die Gläser und drück E
+Uno in piena	Ein Volltreffer
+Uno scivolone	Ein Ausrutscher
+Uomo del Barone	Mann des Barons
+Usa, mangia o bevi	Benutzen, essen oder trinken
+Usciti {0} su 90	{0} von 90 gezogen
+Utilitaria	Kleinwagen
+Va bene, ci arrangiamo.	Na gut, wir kommen klar.
+Va bene, va bene! Tenga la borsa!	Schon gut, schon gut! Nehmen Sie die Tasche!
+Va bene, va bene! Tieni. Non ci parliamo più.	Schon gut, schon gut! Hier. Wir reden nicht mehr miteinander.
+Va bene, va bene… hai vinto tu	Schon gut, schon gut… du hast gewonnen
+Va bene, vado!	Schon gut, ich geh ja!
+Vabbè, chiederò a un piccione	Na gut, ich frage eine Taube
+Vai a riscuotere	Kassieren gehen
+Vai dal primo che passa e proponiti. Io resto qui e faccio finta di non conoscerti.	Geh zum Nächsten, der vorbeikommt, und biete dich an. Ich bleib hier und tu so, als kenne ich dich nicht.
+Vale {0}, ne paga il {1}%	Wert {0}, gezahlt werden {1}%
+Vapore	Dampf
+Veloce	Schnell
+Velocità	Tempo
+Vendi la refurtiva	Beute verkaufen
+Vendita	Verkauf
+Venerdì	Freitag
+Vengono a fotografarlo da Riva d'Oro. Il pesce, dicono, sta vincendo.	Aus Riva d'Oro kommen sie, um es zu fotografieren. Der Fisch, sagen sie, gewinnt gerade.
+Vera	Vera
+Vernice	Lack
+Versa	Einzahlen
+Versamento	Einzahlung
+Vestiti	Kleidung
+Vestiti puliti, faccia pulita	Saubere Kleider, sauberes Gesicht
+Vestito	Kleid
+Vetrina dei gioielli	Schmuckvitrine
+Vetro sottile	Dünnes Glas
+Vetro spesso, allarme nuovo. Non è per voi. Non ancora.	Dickes Glas, neuer Alarm. Nichts für euch. Noch nicht.
+Vi hanno notati	Man hat euch bemerkt
+Vi hanno presi tutti. Refurtiva sequestrata e multa	Sie haben euch alle. Beute beschlagnahmt, dazu eine Strafe
+Vi hanno rivisto in giro: i clienti tornano	Man hat euch wieder gesehen: die Kunden kommen zurück
+Vi tengo il tavolo	Ich halte euch den Tisch frei
+Vi tengo il tavolo.	Ich halte euch den Tisch frei.
+Via alla pallina	Kugel los
+Vicino	Nachbar
+Vicino a te	In deiner Nähe
+Vince chi si avvicina di più a 9	Wer näher an 9 ist, gewinnt
+Vince il banco	Die Bank gewinnt
+Vince il punto	Der Spieler gewinnt
+Vince il {0}	{0} gewinnt
+Vince lei, {0}	Sie gewinnen, {0}
+Vince {0}	{0} gewinnt
+Vinci 10 mani di fila	Gewinne 10 Runden in Folge
+Vinci 150 mani	Gewinne 150 Runden
+Vinci 25 mani	Gewinne 25 Runden
+Vinci 25 puntate al Royal	Gewinne 25 Einsätze im Royal
+Vinci 3 mani di fila	Gewinne 3 Runden in Folge
+Vinci 4 mani in totale	Gewinne insgesamt 4 Runden
+Vinci 5 mani di fila	Gewinne 5 Runden in Folge
+Vinci una puntata al Royal	Gewinne einen Einsatz im Royal
+Vincita	Gewinn
+Viola reale	Königsviolett
+Viso	Gesicht
+Visto? Basta guardare	Siehst du? Man muss nur hinschauen
+Visto? Naturale!	Siehst du? Ein Naturtalent!
+Vita	Leben
+Vita e pugni	Leben und Fäuste
+Vittoria pulita: +$6	Sauberer Sieg: +$6
+Viva il Barone	Es lebe der Baron
+Voce: sempre aperta	Stimme: immer an
+Voce: spenta	Stimme: aus
+Voce: tasto B	Stimme: Taste B
+Voce{0}	Stimme{0}
+Vogliono la rivincita.	Sie wollen Revanche.
+Volante	Streifenwagen
+Volume generale	Gesamtlautstärke
+Vorremmo un tavolo tranquillo. Beviamo tisane e puntiamo forte.	Wir hätten gern einen ruhigen Tisch. Wir trinken Kräutertee und setzen hoch.
+Vostro	Eures
+Vuoi comprare? Con quali soldi, i tuoi?	Du willst kaufen? Mit welchem Geld, deinem?
+Vuoi entrare nel suo gruppo? Se apri la tua copia da solo, le due partite diventano diverse: poi vale quella in cui rientrate insieme.	Willst du seiner Gruppe beitreten? Öffnest du deine Kopie allein, entwickeln sich die Spiele auseinander: dann gilt das, in das ihr zusammen zurückkehrt.
+Vuole le mani: sinistro per colpire, destro per la guardia, Ctrl per schivare	Er will sich prügeln: links zum Schlagen, rechts für die Deckung, Strg zum Ausweichen
+Vuole un tavolo	Will einen Tisch
+Vuoto a rendere	Leergut
+Wanda	Wanda
+Wanda ha pianto. È stato bellissimo.	Wanda hat geweint. Es war wunderschön.
+Zaino	Rucksack
+Zia	Tante
+Zia Rosa	Tante Rosa
+Zia Rosa ne sarà felice	Tante Rosa wird sich freuen
+Zia Rosa non dice una parola: gli mette davanti un piatto. Lui rimescola i tre bicchieri, piano. La pallina, come sempre, è dove non guardavi.	Tante Rosa sagt kein Wort: sie stellt ihm einen Teller hin. Er mischt die drei Becher, langsam. Die Kugel ist, wie immer, dort, wo du nicht hinsahst.
+Zia Rosa non si commuove mai. Quasi mai.	Tante Rosa ist nie gerührt. Fast nie.
+Zio Ottavio	Onkel Ottavio
+Zio Ottavio si è giocato mezza città al Royal, poi è sparito. Il debito col Barone è rimasto a noi.	Onkel Ottavio hat die halbe Stadt im Royal verspielt, dann war er weg. Die Schulden beim Baron blieben an uns hängen.
+Zio, un altro cono  ·  $2	Onkel, noch ein Eis  ·  $2
+Zio?	Onkel?
+Zucchero a velo ovunque, pensieri zero	Überall Puderzucker, null Sorgen
+Zucchero filato	Zuckerwatte
+a metà	halb
+abbassano la voce	man senkt die Stimme
+al Caffè Luna	im Caffè Luna
+al minimarket	im Minimarket
+al porto, vicino all'officina	am Hafen, bei der Werkstatt
+all'ora	pro Stunde
+apre il locale davanti	öffnet den Laden vorne
+brave persone, dicono	gute Leute, heißt es
+bro mi presti qualcosa? tipo fino a domani. giuro sui bicipiti	bro leihst du mir was? so bis morgen. ich schwör auf meinen bizeps
+bro non si fa così	bro so geht das nicht
+bro portiamo la squadra a giocare. tienici il tavolo. tipo quello grosso	bro wir bringen das team mit. halt uns den tisch frei. so den großen
+bro sono kevin della palestra. siamo carichi e abbiamo i soldi della paghetta. vieni coi bicchieri	bro hier ist kevin vom gym. wir sind heiß und haben taschengeld. komm mit den bechern
+bro è un periodo	bro ist grad so ne phase
+bro. BRO. rifacciamolo	bro. BRO. noch mal
+butta fuori i molesti	wirft Störer raus
+cinque sulla riga: cinquina	fünf in der Reihe
+cliente adesso	Kunde gerade
+clienti adesso	Kunden gerade
+come su strada	wie auf der Straße
+da Auto Sprint	bei Auto Sprint
+da Eleganza	bei Eleganza
+da riparare	zu reparieren
+da ritirare	abzuholen
+da solo	allein
+dal barbiere, a Riva	beim Barbier, in Riva
+davanti all'osteria	vor der Osteria
+davanti alla lavanderia	vor dem Waschsalon
+di {0}  ·  {1} su 4	von {0}  ·  {1} von 4
+dove tutto comincia	wo alles beginnt
+es. K7QFM	z. B. K7QFM
+fino al giorno {0}	bis Tag {0}
+fino alle {0}	bis {0}
+fuori dal Luna Rossa	vor dem Luna Rossa
+fuori dalla palestra	vor dem Boxstudio
+hanno vinto ${0}	sie haben ${0} gewonnen
+i tuoi soldi	dein Geld
+il Casinò Royal	das Casinò Royal
+il Luna Rossa	das Luna Rossa
+il Palace	das Palace
+il bicchiere	das Glas
+il minimarket	der Minimarket
+il retro lavora	das Hinterzimmer läuft
+il retro è fermo	das Hinterzimmer steht still
+il sospetto cala prima	der Verdacht sinkt früher
+in farmacia, nel vicolo	in der Apotheke, in der Gasse
+in linea	online
+in pizzeria, a Riva	in der Pizzeria, in Riva
+in tasca tua	in deiner Tasche
+l'officina del porto	die Werkstatt am Hafen
+la grotta	die Höhle
+la lavanderia	der Waschsalon
+la palestra	das Boxstudio
+la pizzeria	die Pizzeria
+le fiches	die Jetons
+mani vinte	gewonnene Runden
+meglio non incrociarvi	besser, man begegnet euch nicht
+nessun tavolo pronto	kein Tisch bereit
+nessuna sorpresa	keine Überraschungen
+no {0} voti	en {0} Stimmen
+non hanno ancora deciso	haben sich noch nicht entschieden
+paga cibo, vestiti e mezzi	zahlt Essen, Kleidung und Fahrzeuge
+paga locali, slot e stipendi	zahlt Läden, Automaten und Löhne
+poco fa	gerade eben
+ritira il manager	der Geschäftsführer kassiert
+ruba dalla cassa	stiehlt aus der Kasse
+sente arrivare la polizia	hört die Polizei kommen
+serie persa	Serie verloren
+si prega di arrivare ricchi	bitte reich anreisen
+si può fare adesso: carrello nel retro	geht jetzt: Wagen im Hinterzimmer
+sotto il Palace	unter dem Palace
+sta giocando	spielt gerade
+sul conto comune	auf dem Gemeinschaftskonto
+sul tavolo	auf dem Tisch
+svuota le macchine da solo	leert die Automaten allein
+ti deve {0}	schuldet dir {0}
+ti mancano ${0}	dir fehlen ${0}
+tiene un tavolo	führt einen Tisch
+una volta	einmal
+uno di voi	einer von euch
+vi vogliono bene	man mag euch
+{0}  ·  ancora {1}	{0}  ·  noch {1}
+{0}  ·  carico e scarico	{0}  ·  Laderampe
+{0}  ·  chiuso	{0}  ·  geschlossen
+{0}  ·  giorno {1}{2}  ·  {3}	{0}  ·  Tag {1}{2}  ·  {3}
+{0}  ·  in vendita a {1}	{0}  ·  zu verkaufen für {1}
+{0}  ·  mance {1}	{0}  ·  Trinkgeld {1}
+{0}  ·  refurtiva per {1}  ·  portala ai pegni	{0}  ·  Beute für {1}  ·  bring sie ins Pfandhaus
+{0}  ·  sigilli fino al giorno {1}	{0}  ·  versiegelt bis Tag {1}
+{0}  ·  {1}  ·  ${2} da ritirare	{0}  ·  {1}  ·  ${2} abzuholen
+{0}  ·  {1} secondi	{0}  ·  {1} Sekunden
+{0} (tu)	{0} (du)
+{0} Mi presti ${1}? Domani te ne torno ${2}.	{0} Leihst du mir ${1}? Morgen kriegst du ${2} zurück.
+{0} Veniamo {1}, {2}. Abbiamo ${3} da giocarci.	{0} Wir kommen {1}, {2}. Wir haben ${3} zum Verspielen.
+{0} accompagna fuori un ubriaco: {1} tranquilla	{0} bringt einen Betrunkenen raus: {1} ruhig
+{0} al tavolo, {1} dalla folla	{0} am Tisch, {1} aus der Menge
+{0} all'ora	{0} pro Stunde
+{0} amici al tavolo	{0} Freunde am Tisch
+{0} avversari al tappeto	{0} Gegner k. o.
+{0} bersagli centrati	{0} Ziele getroffen
+{0} casse a bordo, {1} posti liberi	{0} Kisten an Bord, {1} Plätze frei
+{0} ci pensa, poi annuisce	{0} überlegt, dann nickt er
+{0} clienti serviti	{0} Kunden bedient
+{0} curiosi attorno	{0} Zuschauer drumherum
+{0} da solo, {1} online	{0} allein, {1} online
+{0} di fila	{0} in Folge
+{0} e compagnia: {1}	{0} und Anhang: {1}
+{0} e i suoi  ·  si comincia alle {1}	{0} und die anderen  ·  Beginn um {1}
+{0} errori annotati in questa partita	{0} Fehler in diesem Spiel notiert
+{0} giorni fa	vor {0} Tagen
+{0} gli ha risposto: «{1}»	{0} hat ihm geantwortet: „{1}“
+{0} grida come al mercato: arriva gente	{0} brüllt wie auf dem Markt: es kommen Leute
+{0} ha fatto sloggiare l'uomo del Barone	{0} hat den Mann des Barons verjagt
+{0} ha finito: salutalo	{0} ist fertig: verabschiede dich
+{0} ha indovinato: il banco paga {1}	{0} hat richtig geraten: die Bank zahlt {1}
+{0} ha lasciato la città	{0} hat die Stadt verlassen
+{0} ha pagato ${1}	{0} hat ${1} gezahlt
+{0} ha restituito ${1}	{0} hat ${1} zurückgezahlt
+{0} ha scelto che banco essere{1}	{0} hat gewählt, welche Bank es sein soll{1}
+{0} ha trovato chiuso	{0} stand vor verschlossener Tür
+{0} in piena faccia	{0} Volltreffer ins Gesicht
+{0} in tasca tua	{0} in deiner Tasche
+{0} indica il bicchiere {1}	{0} zeigt auf Becher {1}
+{0} l'ora	{0} pro Stunde
+{0} lattine raccolte	{0} Dosen gesammelt
+{0} lattine raccolte, {1} caffè, {2} figuracce	{0} Dosen gesammelt, {1} Kaffee, {2} Blamagen
+{0} li distrae: adesso!	{0} lenkt sie ab: jetzt!
+{0} macchine sono piene	{0} Automaten sind voll
+{0} mani coi bicchieri	{0} Becherrunden
+{0} mette sul tavolo {1}	{0} legt {1} auf den Tisch
+{0} nella borsa: premi {1}	{0} in der Tasche: drück {1}
+{0} non ha restituito i soldi	{0} hat das Geld nicht zurückgezahlt
+{0} per il nipote!	{0} für den Neffen!
+{0} quartieri su 6	{0} von 6 Vierteln
+{0} sale al livello {1}	{0} steigt auf Stufe {1}
+{0} scivoloni sulle bucce	{0} Ausrutscher auf Schalen
+{0} se n'è già andato: guarda chi c'è adesso	{0} ist schon weg: schau, wer jetzt da ist
+{0} serviti  ·  serie migliore {1}  ·  {2} di mance sul conto	{0} bedient  ·  beste Serie {1}  ·  {2} Trinkgeld aufs Konto
+{0} si è unito alla banda	{0} ist jetzt in der Bande
+{0} spuntini in un giorno	{0} Snacks an einem Tag
+{0} su 18{1}	{0} von 18{1}
+{0} su {1} a dormire	{0} von {1} schlafen
+{0} ti ha lasciato il numero	{0} hat dir die Nummer gegeben
+{0} ti ha scritto	{0} hat dir geschrieben
+{0} ti invita	{0} lädt dich ein
+{0} torna al lavoro	{0} arbeitet wieder
+{0} urla, sentite fino al Borgo	{0} Schreie, bis nach Borgo zu hören
+{0} {1}{2}, {3}. Siamo in {4}, ${5} a mano.	{0} {1}{2}, {3}. Wir sind {4}, ${5} pro Runde.
+{0} è già in questa partita	{0} ist schon in diesem Spiel
+{0} è vostro	{0} gehört euch
+{0}, giorno {1}	{0}, Tag {1}
+{0}, giorno {1}{2}	{0}, Tag {1}{2}
+{0}, grazie	{0}, danke
+{0}. Carta o sta?	{0}. Karte oder bleiben?
+{0}. Chi è nella tua stessa casa trova la partita da solo, sotto «Entra da un amico».	{0}. Wer im selben Haus ist, findet das Spiel von selbst unter „Freund beitreten“.
+{0}. Vince il banco	{0}. Die Bank gewinnt
+{0}: risolto  ·  +${1}	{0}: erledigt  ·  +${1}
+{0}: serve per i colpi. Guarda i dettagli sul telefono	{0}: für Coups nötig. Details am Telefon
+{0}: sigilli e incasso sequestrato per {1}{2}	{0}: versiegelt und Einnahmen beschlagnahmt für {1}{2}
+{0}: è tuo	{0}: gehört dir
+{0}{1}    {2} mani vinte   ·   {3} incassati	{0}{1}    {2} gewonnene Runden   ·   {3} eingenommen
+{0}{1} al Barone, Tano aspetta fuori dalla grotta{2}	{0}{1} für den Baron, Tano wartet vor der Höhle{2}
+{0}{1}{2} al lavoro	{0}{1}{2} bei der Arbeit
+{0}ª dozzina	{0}. Dutzend
+«Bravo. Adesso tocca a lei non dormire.»	„Bravo. Jetzt sind Sie dran mit dem Nichtschlafen.“
+«Bucato sporco»: il titolo non aiuta.	„Schmutzige Wäsche“: der Titel hilft nicht.
+«Buon sangue non mente», dice, e raccoglie le fiches.	„Blut lügt nicht“, sagt er und sammelt die Jetons ein.
+«Ce ne hai messo di tempo. Prendi: è l'altra copia. Ogni nome, ogni debito, compreso il tuo e il mio. Il Barone vive di questo libro. Quando avrai la città in mano decidi tu se tenerlo, bruciarlo o darmi una sedia. Adesso mangia, che si scioglie.»	„Du hast dir Zeit gelassen. Hier: das ist die andere Kopie. Jeder Name, jede Schuld, deine und meine auch. Der Baron lebt von diesem Buch. Wenn dir die Stadt gehört, entscheide: behalten, verbrennen oder mir einen Stuhl geben. Jetzt iss, es schmilzt.“
+«La lavanderia col cuore»: la fila arriva all'angolo.	„Der Waschsalon mit Herz“: die Schlange reicht um die Ecke.
+«Le credo», dice. E sembra quasi deluso. Ti fa trovare duecento dollari nel tovagliolo.	„Ich glaube Ihnen“, sagt sie. Und wirkt fast enttäuscht. Sie lässt zweihundert Dollar in der Serviette.
+«Non oggi», dice, e ti raddrizza il colletto. Con due mani. Lentamente.	„Nicht heute“, sagt er und richtet dir den Kragen. Mit beiden Händen. Langsam.
+«Pistacchio, grazie»	„Pistazie, danke“
+«Pistacchio. Ti avevo detto pistacchio.»	„Pistazie. Ich hab dir gesagt, Pistazie.“
+«Saggio. O pavido. Lo scopriremo.»	„Weise. Oder feige. Wir werden sehen.“
+«Salta o spostati». Un consiglio valido anche altrove.	„Spring oder geh aus dem Weg.“ Ein Rat, der auch anderswo gilt.
+«Suo zio mentiva guardando in alto. Lei guarda in basso. Buonanotte.»	„Ihr Onkel sah beim Lügen nach oben. Sie sehen nach unten. Gute Nacht.“
+«Te l'avevo detto che gocciolava.»	„Ich hab dir gesagt, dass es tropft.“
+«Ti ho visto!»	„Ich hab dich gesehen!“
+È a destra. No, a sinistra!	Sie ist rechts. Nein, links!
+È arrivato un pullman di turisti: per qualche ora più gente intorno ai bicchieri	Ein Touristenbus ist da: ein paar Stunden lang mehr Leute an den Bechern
+È arrivato. Il giorno dopo.	Er kam. Am nächsten Tag.
+È da buttare: va a passo d'uomo. L'Officina di Riva d'Oro la rimette a nuovo	Schrottreif: fährt im Schritttempo. Die Werkstatt in Riva d'Oro macht ihn wie neu
+È entrato un ubriaco. Spingilo verso la porta: E tre volte	Ein Betrunkener ist da. Schubs ihn zur Tür: dreimal E
+È facoltativa: se non ti va, il locale lavora come sempre.	Es ist freiwillig: wenn du nicht willst, läuft der Laden wie immer.
+È finita la mozzarella e il fornitore vuole contanti.	Der Mozzarella ist alle und der Lieferant will Bargeld.
+È già tutto tuo	Gehört alles schon dir
+È il mio compleanno?	Hab ich Geburtstag?
+È l'ultima, giuro.	Das ist die Letzte, ich schwör's.
+È mezzanotte: per passare al giorno {0} andate tutti a letto	Es ist Mitternacht: für Tag {0} müssen alle ins Bett
+È presto per dormire	Zum Schlafen ist es zu früh
+È presto per dormire.	Zum Schlafen ist es zu früh.
+È saltata la corrente in tutto il Corso. La gente è al buio con le fiches in mano.	Auf dem ganzen Corso ist der Strom weg. Die Leute stehen im Dunkeln mit Jetons in der Hand.
+È sempre quello in mezzo	Es ist immer der in der Mitte
+È senza fiches	Hat keine Jetons
+È sparito con l'incasso del tavolo. Elegante fino alla fine.	Er verschwand mit den Einnahmen des Tisches. Elegant bis zum Schluss.
+È sparito una notte. Ha lasciato tre bicchieri, una pallina e un debito.	Eines Nachts war er weg. Er ließ drei Becher, eine Kugel und Schulden zurück.
+È tornato senza soldi, senza scarpe e con un nuovo sistema.	Er kam ohne Geld, ohne Schuhe und mit einem neuen System zurück.
+È un po' che non vi si vede: i clienti calano. Basta una mano, una consegna, una cassa da svuotare	Man sieht euch schon länger nicht: die Kunden bleiben weg. Eine Runde, eine Lieferung oder eine Kasse zum Leeren reicht
+È un sacco di mani di bicchieri. Una alla volta sono poche, te lo giuro.	Das sind eine Menge Becherspiele. Eins nach dem anderen sind es wenige, ich schwör's.
+È un sacco di soldi.	Das ist eine Menge Geld.
+È vostra	Sie gehört euch
+… Ah. Sai aspettare. Questo non l'hai preso da me.	… Ah. Du kannst warten. Das hast du nicht von mir.
+… Allo zio. Dovunque stia facendo finta di niente.	… Auf den Onkel. Wo auch immer er gerade den Ahnungslosen spielt.
+… Copriti, che la sera scende l'umido.	… Zieh dich warm an, abends wird es feucht.
+… Hai mangiato?	… Hast du gegessen?
+…Ottimo occhio. La mano è sua.	…Gutes Auge. Die Runde gehört Ihnen.
+−25% al suo tavolo	−25% am eigenen Tisch
+Farmacia	Apotheke
+{0} di {1}	{0} von {1}
+Robivecchi	Trödler
+Il vicolo	Die Gasse
+minimo	minimal
+medio	mittel
+enorme	riesig
+partita	Spiel
+serie	Serie
+sospetto	Verdacht
+tuo	deins
+{0} apre le porte. Siete il banco, sul serio.	{0} öffnet die Türen. Ihr seid die Bank, wirklich.
+Uno scivolone sulle bucce	Ein Ausrutscher auf einer Schale
+Prova	Anprobieren
+Lancia una moneta	Münze werfen
+Svuota la cassetta	Geldfach leeren
+Ingombro	Größe
+Insegna	Schild
+Fiches	Jetons
+Croupier	Croupier
+sballa	überkauft
+rottame	Wrack
+ammaccata	verbeult
+ieri	gestern
+Lingua	Sprache
+{0}: è vostro, retro compreso. {1}	{0}: gehört euch, Hinterzimmer inklusive. {1}
+{0} riapre	{0} öffnet wieder
+ giorni	 Tage
+ giorno	 Tag
+(tu)	(du)
+cliente	Kunde
+clienti	Kunden
+uno	eins
+due	zwei
+tre	drei
+di fila	in Folge
+Vinci 3 mani	Gewinne 3 Runden
+ mani	 Runden
+ mano	 Runde
+{0} ha smesso di lavorare: paghi gli arretrati dal telefono, app Personale	{0} hat aufgehört zu arbeiten: zahl die Rückstände am Telefon, App Personal
+{0} hanno smesso di lavorare: paghi gli arretrati dal telefono, app Personale	{0} haben aufgehört zu arbeiten: zahl die Rückstände am Telefon, App Personal
+Paga saltata a {0}: oggi lavora lo stesso, domani no	{0} nicht bezahlt: heute wird trotzdem gearbeitet, morgen nicht
+Paga saltata a {0}: oggi lavorano lo stesso, domani no	{0} nicht bezahlt: heute wird trotzdem gearbeitet, morgen nicht
+ persone	 Leute
+quattro	vier
+cinque	fünf
+sei	sechs

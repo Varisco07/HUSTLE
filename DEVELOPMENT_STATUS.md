@@ -1,3 +1,14 @@
+# HUSTLE 0.41 | Sei lingue
+- Lingue | Aggiunti spagnolo, francese e portoghese (brasiliano) con scritte e 498 battute parlate ciascuno, e tedesco con le sole scritte: le voci in tedesco restano inglesi, il modello vocale non lo parla. Ogni tabella ha 2922 frasi, nessuna mancante.
+- Lingue | Al primo avvio la lingua del computer e' gia' selezionata. Logo con slogan, soldi e nomi dei tasti seguono la lingua.
+- Lingue | Le scritte tradotte troppo lunghe si stringono da sole dentro pulsanti, schede e telefono (Ui.Squeeze). L'italiano non cambia.
+- Corretto | Anche in inglese alcune frasi restavano a meta' in italiano (imprevisti, paghe saltate, missioni, azioni col prezzo): ora le frasi intere vincono sui modelli generici.
+- Corretto | Come si gioca: l'ultima voce dell'elenco finiva sulla cornice, in tutte le lingue.
+- Voci | Riconoscitore automatico: spagnolo 97%, portoghese 94%, francese 79%. In francese il modello ha una sola voce nativa, di donna: e' la lingua parlata piu' debole.
+- Prove fuori da Unity | 102 test, bot da soli in ogni lingua, partita a due francese/portoghese, collaudo in spagnolo: 0 errori.
+- **Da provare in Unity:** scelta fra sei lingue, voci a orecchio, finestre in tedesco.
+- **Prima di vendere:** far rileggere ogni lingua a una persona madrelingua.
+
 # HUSTLE 0.40 | Parla inglese
 - Lingue | Al primo avvio si sceglie la lingua; si cambia anche da Pausa, Impostazioni. Italiano e inglese completi: 2916 scritte tradotte a mano e 498 battute parlate per lingua.
 - Lingue | Il gioco resta scritto in italiano e si traduce un attimo prima di disegnare (Lingua.cs): in compagnia ognuno legge e sente la sua lingua nella stessa partita. Provato con chi ospita in italiano e l'ospite in inglese.

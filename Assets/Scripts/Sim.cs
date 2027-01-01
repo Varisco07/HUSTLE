@@ -319,7 +319,7 @@ public sealed partial class Sim {
    if(w.Idle)continue;int due=w.Wage+w.Settle;if(Bank<due)foreach(var v in Mine)if(Bank<due)Sweep(v,true);
    if(Bank>=due){Bank-=due;paidOut+=due;w.Owed=w.Late=0;}else{w.Owed+=w.Wage;w.Late++;unpaid.Add(w);}}
   if(paidOut>0){Bank+=paidOut;Post(-paidOut,"Paghe");}
-  foreach(var g in unpaid.GroupBy(w=>w.Late>1)){string who=g.Count()==1?g.First().Name:g.Count()+" persone";Say(g.Key?who+(g.Count()==1?" ha":" hanno")+" smesso di lavorare: paghi gli arretrati dal telefono, app Personale":"Paga saltata a "+who+": oggi "+(g.Count()==1?"lavora":"lavorano")+" lo stesso, domani no");}
+  foreach(var g in unpaid.GroupBy(w=>w.Late>1)){bool one=g.Count()==1;string who=one?g.First().Name:g.Count()+" persone";Say(g.Key?(one?who+" ha smesso di lavorare: paghi gli arretrati dal telefono, app Personale":who+" hanno smesso di lavorare: paghi gli arretrati dal telefono, app Personale"):one?"Paga saltata a "+who+": oggi lavora lo stesso, domani no":"Paga saltata a "+who+": oggi lavorano lo stesso, domani no");}
   foreach(var k in Sealed.Where(s=>s.Value<=Day).Select(s=>s.Key).ToList()){Sealed.Remove(k);Say(Venues.Find(k).Name+" riapre");}
   if(FestaDay(Day))Say("Stasera si balla alla Rotonda, a Riva d'Oro: banda e tombola dalle 18, fuochi alle 23");
   Tallied=LastIncome;LastIncome=0;Owned.Remove("compare");Applicants();boost=1;dawn.Clear();foreach(var p in Stat)dawn[p.Key]=p.Value;

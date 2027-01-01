@@ -141,7 +141,7 @@ public static class Screens {
  // ---------------------------------------------------------------- la prima cosa che si vede
  public static string Tongues(){
   if(!Ui.Cover("keyart",1,.05f))Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.03f,.04f,.45f),0);Ui.SideShade(0,0,Ui.W*.62f,Ui.H,.82f,false);Ui.FootShade(200,.55f);Title(70,64);string r="";float x=76,y=Mathf.Max(276,Ui.H*.33f);
-  for(int i=0;i<Lingua.All.Length;i++)if(Ui.Entry(x,y+i*66,420,Lingua.All[i].name,Lingua.All[i].id==Lingua.Id,42))r=Lingua.All[i].id;Ui.Text(x+2,Ui.H-56,"Lingua  ·  Language  ·  Idioma  ·  Langue",15,Ui.Soft,true);return r;
+  float step=Mathf.Min(66,(Ui.H-84-y)/Lingua.All.Length);for(int i=0;i<Lingua.All.Length;i++)if(Ui.Entry(x,y+i*step,420,Lingua.All[i].name,Lingua.All[i].id==Lingua.Id,42))r=Lingua.All[i].id;Ui.Text(x+2,Ui.H-56,"Lingua / Language / Idioma / Langue / Sprache",15,Ui.Soft,true);return r;
  }
  // ---------------------------------------------------------------- schermata iniziale
  static int door,listPage;static string newName="";static bool newOnline;static World marked;
