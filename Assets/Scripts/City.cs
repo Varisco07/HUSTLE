@@ -80,7 +80,7 @@ public class City:MonoBehaviour {
  static void Layer(GameObject o,int layer){foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;}
  /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
  const int Wide=4;
- static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace"||m=="Faro"||m=="Mongolfiera";
+ static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Raccordi"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace"||m=="Faro"||m=="Mongolfiera";
  static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"CinemaStella","Rotonda","BarcaSecca","Skatepark","Domino","Tram","Aereo","Osservatorio","Labirinto","Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
  public void Build(){

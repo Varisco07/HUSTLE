@@ -11,7 +11,7 @@ a = sys.argv[1:]; sys.argv = sys.argv[:1]
 bpy.ops.wm.open_mainfile(filepath=a[0])
 part, parts = (int(a[1]), int(a[2])) if len(a) > 2 else (0, 1)
 d = json.loads((pathlib.Path(__file__).resolve().parents[4] / 'Assets/Resources/City/Layout.json').read_text())
-SKIP = ('Meadow', 'StringLights', 'Ground', 'Country', 'Mountains', 'Forest', 'Tunnel', 'Bridge', 'Waterfall', 'Cave')
+SKIP = ('Meadow', 'StringLights', 'Ground', 'Country', 'Mountains', 'Forest', 'Tunnel', 'Bridge', 'Raccordi', 'Waterfall', 'Cave')
 mesh, tree = {}, {}
 
 

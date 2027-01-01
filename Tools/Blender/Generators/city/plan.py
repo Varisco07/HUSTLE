@@ -271,7 +271,7 @@ def compose(models):
     P = Plan(models)
     P.put('Ground', 0, 0, y=0)
     P.put('Country', 0, 0, y=0)
-    P.put('Bridge', 0, 0, y=0); P.put('Tunnel', 0, 0, y=0)
+    P.put('Bridge', 0, 0, y=0); P.put('Tunnel', 0, 0, y=0); P.put('Raccordi', 0, 0, y=0)
     P.put('Waterfall', 0, 0, y=0); P.put('Splash', terrain.FALL + .9 * m.sin(-56 * .32), -54.4, y=-1.5, up=0)
     P.put('Mountains', 0, 0, y=0)
     P.put('Forest', 0, 0, y=0)
@@ -994,7 +994,7 @@ def meadows(P):
     flat_, seen_ = [], {}
     for q in P.items:
         n = q['m']
-        if n in ('Ground', 'Country', 'Bridge', 'Tunnel', 'Mountains', 'Forest', 'Waterfall', 'Splash', 'Cave') or n.startswith(('House', 'Meadow', 'Tree', 'Pine', 'Cyp', 'Bush', 'Flower')) or n not in props.ALL:
+        if n in ('Ground', 'Country', 'Bridge', 'Raccordi', 'Tunnel', 'Mountains', 'Forest', 'Waterfall', 'Splash', 'Cave') or n.startswith(('House', 'Meadow', 'Tree', 'Pine', 'Cyp', 'Bush', 'Flower')) or n not in props.ALL:
             continue
         if n not in seen_:
             M_ = props.ALL[n](); pol = []

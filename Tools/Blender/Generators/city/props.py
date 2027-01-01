@@ -3081,6 +3081,37 @@ def NoteBuoy():
 
 
 # ---------------------------------------------------------------- 0.8: ponte, galleria, interni
+# raccordi delle ringhiere sull'acqua: (punti x, z, quota; cordolo; paletto all'inizio; paletto alla fine)
+RAIL_JOINS = (
+    (((74.60, 46.49, 2.45), (74.52, 47.5, 2.6), (74.62, 48.5, 2.74)), True, True, False),   # fino dentro la roccia della galleria
+    (((70.01, 15.13, .14), (70.40, 15.98, .14)), True, True, False),      # argine e ponte, lato sud
+    (((72.40, 28.02, .14), (72.25, 28.94, .17)), True, False, False),     # argine e ponte, lato nord
+    (((75.19, -7.28, .14), (74.62, -6.56, .2)), False, True, False),      # pontile di Borgo Grotta
+    (((74.62, -3.44, .2), (72.98, -3.96, .14)), False, False, False),
+    (((131.22, 9.04, .14), (131.28, 8.56, .2)), False, True, False),      # pontile del porto
+    (((131.28, 5.44, .2), (131.88, 5.11, .14)), False, False, False),
+    (((127.62, 47.5, .14), (127.73, 46.51, .14)), True, False, False),    # sotto il muro di Riva
+)
+
+
+@prop
+def Raccordi():
+    """Tratti di ringhiera che chiudono l'argine contro roccia, ponte e pontili. Coordinate del mondo."""
+    M = Mesh('Raccordi')
+    for pts, kerb, first, last in RAIL_JOINS:
+        for k, ((x0, z0, y0), (x1, z1, y1)) in enumerate(zip(pts, pts[1:])):
+            L = m.hypot(x1 - x0, z1 - z0); nx, nz = -(z1 - z0) / L * .3, (x1 - x0) / L * .3
+            if kerb:
+                M.add([(x + s * nx, y + t, z + s * nz) for x, z, y in ((x0, z0, y0), (x1, z1, y1)) for s in (-1, 1) for t in (-.25, .07)], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], 'StoneDark')
+            if k or first:
+                M.cyl((x0, y0, z0), (x0, y0 + 1, z0), .04, 'Iron', n=8); M.ball((x0, y0 + 1.03, z0), .065, 'Iron', 8, 6)
+            for h in (.5, .94):
+                M.cyl((x0, y0 + h, z0), (x1, y1 + h, z1), .028, 'Iron', n=7)
+            with M.at((x0 + x1) / 2, 0, (z0 + z1) / 2, m.degrees(m.atan2(x1 - x0, z1 - z0))):
+                M.solid((0, (y0 + y1) / 2 + 1, 0), (.24, 3, L + .1))
+    return M
+
+
 @prop
 def Bridge():
     """Ponte ad arco che sale verso Riva: x 70-140.3, asse z=22. Coordinate del mondo."""

@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 a = sys.argv[1:]; sys.argv = sys.argv[:1]; SALVA = 'salva' in a
 bpy.ops.wm.open_mainfile(filepath=a[0])
 d = json.loads((pathlib.Path(__file__).resolve().parents[4] / 'Assets/Resources/City/Layout.json').read_text())
-SKIP = ('Meadow', 'Ground', 'Country', 'Mountains', 'Forest', 'Tunnel', 'Bridge', 'Waterfall', 'Cave', 'Rug', 'Splash', 'StringLights', 'Clothesline', 'Ivy', 'Bougain')
+SKIP = ('Meadow', 'Ground', 'Country', 'Mountains', 'Forest', 'Tunnel', 'Bridge', 'Raccordi', 'Waterfall', 'Cave', 'Rug', 'Splash', 'StringLights', 'Clothesline', 'Ivy', 'Bougain')
 BANDS = ((.12, .5), (.7, 1.25), (1.6, 2.3)); cache = {}
 # pezzi che stanno nella scena Unity del vicolo (Assets/Art/Models), non in Layout.json
 VICOLO = [('Lamp', s * 3.54, z, 0) for s in (-1, 1) for z in (-10, 0, 10)] + [('Bin', 4.01, 5.05, -97), ('Bench', -3.86, 3, 90), ('Parcel', -3.83, -2.52, 90), ('Cover', -1.72, -2.9, 0), ('Cover', 1.72, 2.9, 0)]
