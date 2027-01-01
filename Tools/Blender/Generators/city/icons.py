@@ -555,6 +555,7 @@ def portraits(out, only=None):
     import math
     s = bpy.context.scene
     preview.clear()
+    surfaces.blender('Black')       # prima del guardaroba, che ne creerebbe uno vuoto con lo stesso nome
     ex = {o.name: o for o in folk.extras(lambda n: bpy.data.materials.get(n) or bpy.data.materials.new(n))}
     cast = json.loads((pathlib.Path(__file__).parent / 'ritratti.json').read_text())
     cast += moods(next(d for d in cast if d['n'] == 'guardia'))
@@ -563,6 +564,12 @@ def portraits(out, only=None):
             continue
         keep, hs = [], d['hs']
         kit = [k for k in d['kit'] if not k[1].startswith(('knee', 'foot', 'hip', 'body'))] + ([] if d['n'] == 'mood0' else [['Pupils', 'head', 1]]) + ([['Brow', 'head', 1], ['Brow', 'head', -1]] if d['brow'] else [])
+        if d['n'] == 'principale':      # le insegne stanno in fiches.py, non nel guardaroba
+            import fiches
+            for f in fiches.INSEGNE[:4]:
+                q = f().build(surfaces.blender); keep.append(q)
+                if f in fiches.INSEGNE[:2]:
+                    q.matrix_world = Matrix.Translation((0, 0, 1.24)) @ Matrix.Diagonal((hs[0], hs[2], hs[1], 1)) @ Matrix.Translation((0, 0, -1.24)) @ q.matrix_world
         for n, j, mir, *w in kit:
             q = ex[n].copy(); q.data = q.data.copy(); q.hide_render = False
             s.collection.objects.link(q)

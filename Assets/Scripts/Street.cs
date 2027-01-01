@@ -131,7 +131,7 @@ public partial class Street:MonoBehaviour {
   desks=count;mine=index;
  }
  Vector3 Seat(int i)=>Desk+new Vector3((slots[i]-1)*.28f,.781f,0);
- void Exit(){
+ public void Exit(){
   if(game.funds.Pot>0){delta=-game.Stake;SideDelta=side!=null?-side.Total:0;Commit(delta+SideDelta,false);Play(8);}
   if(town)town.crowd.Disperse();hype=0;
   StopAllCoroutines();game.Exit();flash=0;current=other=-1;progress=0;lifted=false;age=0;drag=-1;armed=-1;busy=false;

@@ -1,3 +1,16 @@
+# HUSTLE 0.45 | Il magazzino sul molo
+- Principale | Vende e basta. Nella stanza ci sono quattro uomini di guardia e le sue macchine accese, che non si toccano.
+- Magazzino | Le macchine comprate si montano solo nel vecchio magazzino in fondo al molo ($5.000, una volta). La polizia non ci entra. Chi aveva gia' macchine o scorte lo trova suo, gratis.
+- Persone | Non si attraversano piu': in strada, ai tre bicchieri e nelle sale. Non compaiono nello stesso punto.
+- Croupier | Vanno al posto a piedi aggirando i tavoli; le fiches si danno da ogni lato del tavolo. I primi due bodyguard stanno fuori, ai lati della porta del retro.
+- Citta' | Auto della concessionaria e dell'officina ridisposte e con collisioni, macchina del colore completa, tolte le finestre che affondavano nel marciapiede in salita.
+- Collaudo | `-hustleQA -hustleGente` fa il giro di stanze, sale e strada e misura le distanze fra le persone (Logs/collaudo/rapporto.txt).
+- Skill | 14 schede di lavoro in `.claude/skills`.
+- Prove | 117 test EditMode, 9 PlayMode, build Windows, giro in gioco su RTX 3060 a 1600x900: 0 errori, 0 persone una nell'altra, media 151 FPS, minimo 74.
+- Test corretti | CityWorks era rimasto indietro rispetto al gioco (porta chiusa del Palace, tasto dello skate, tavolini nel vicolo).
+- **Cache di Unity:** la cartella Library di questo PC sta dentro OneDrive e ha file guasti; qui due test PlayMode falliscono all'apertura dei prefab. I test PlayMode sono passati in una copia pulita. Rimedio: a Unity chiuso cancellare Library, che si ricrea da sola.
+- **Da provare a mano:** consegna delle fiches ai croupier, acquisto e trasporto delle macchine, gioco in due.
+
 # HUSTLE 0.44 | Ogni locale la sua squadra
 - Personale | Ogni locale ha la sua lista, con un candidato per ogni posto libero, e il tasto "Assumi tutti". Un tavolo resta sempre libero per voi.
 - Croupier | Rifatto in tutti i giochi: i clienti si siedono e puntano uno alla volta, si chiudono le puntate, si gira o si distribuisce, si fanno i conti. E va sempre avanti nel modo giusto, le tappe sono scritte in alto. Con Q si bara: colore alla roulette, mazzo preparato a blackjack.

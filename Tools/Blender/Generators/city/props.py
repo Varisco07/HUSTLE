@@ -2163,6 +2163,43 @@ def Cave():
     return M
 
 
+def upward(v, tris, soft=1):
+    """Quanto ogni vertice guarda in alto (0 parete, 1 piano), mediato coi vicini."""
+    V, T = np.array(v), np.array(tris); nn = np.abs(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])); size = np.linalg.norm(nn, axis=1); up = np.zeros(len(V)); tot = np.full(len(V), 1e-9)
+    for c in range(3):
+        np.add.at(up, T[:, c], nn[:, 1]); np.add.at(tot, T[:, c], size)
+    up /= tot
+    for _ in range(soft):
+        face = up[T].mean(1); acc, num = up.copy(), np.ones(len(V))
+        for c in range(3):
+            np.add.at(acc, T[:, c], face); np.add.at(num, T[:, c], 1)
+        up = acc / num
+    return up.tolist()
+
+
+def contour(v, tris, fields, key, level):
+    """Taglia i triangoli lungo la linea dove il campo vale level. I vertici nuovi sono condivisi e ricevono tutti i campi."""
+    f = fields[key]; cut, out = {}, []
+    def mid(a, b):
+        k = (a, b) if a < b else (b, a)
+        if k not in cut:
+            a, b = k; u = min(.93, max(.07, (level - f[a]) / (f[b] - f[a]))); cut[k] = len(v); v.append(tuple(p + (q - p) * u for p, q in zip(v[a], v[b])))
+            for n_, g in fields.items():
+                g.append(level if n_ == key else g[a] + (g[b] - g[a]) * u)
+        return cut[k]
+    for q in tris:
+        s = [f[i] > level + 1e-6 for i in q]; lo = [f[i] < level - 1e-6 for i in q]
+        if not any(s) or not any(lo):
+            out.append(q); continue
+        r = next((r for r in range(3) if s[r] != s[(r + 1) % 3] and s[r] != s[(r + 2) % 3]))
+        a, b, c = q[r], q[(r + 1) % 3], q[(r + 2) % 3]
+        on = [i for i in q if abs(f[i] - level) <= 1e-6]
+        if on:   # il taglio passa gia' per un vertice
+            o = on[0]; r = q.index(o); b, c = q[(r + 1) % 3], q[(r + 2) % 3]; p = mid(b, c); out += [(o, b, p), (o, p, c)]; continue
+        p, t = mid(a, b), mid(a, c); out += [(a, p, t), (p, b, c), (p, c, t)]
+    return out
+
+
 BOUND = (-66, -53, 348, 104)
 
 
@@ -2223,7 +2260,7 @@ def height(x, z, d):
         h += (bed - h) * k * k * (3 - 2 * k)
     # lo sperone della galleria continua nel monte: stessa cresta, spalle che si allargano salendo
     if 40 < x < 162 and z > 100:
-        a, b = terrain.SPUR; side = max(0, a - x, x - b); w = 5 + d * 2.1; k = max(0, 1 - side / w); k = k * k * (3 - 2 * k)
+        a, b = terrain.SPUR; side = max(0, a - x, x - b); w = 9 + d * 2.1; k = max(0, 1 - side / w); k = k * k * (3 - 2 * k)
         if k:
             top = terrain.spur(min(b - .01, max(a + .01, x)), z) + (-1.4 if d < 2 else -.5 if d < 4 else .5)
             h += max(0, top - h) * k
@@ -2239,7 +2276,7 @@ def rough(x, z, d):
 @prop
 def Mountains():
     M = Mesh('Mountains')
-    ds = [-1, .6, 2.5, 5, 8, 10, 12.4, 14.6, 17, 20, 23, 26.5, 30, 34, 38, 42.5, 45, 51, 57, 68, 76, 80, 94, 110, 130]
+    ds = [-1, .6, 1.5, 2.5, 3.7, 5, 6.5, 8, 10, 12.4, 14.6, 17, 20, 23, 26.5, 30, 34, 38, 42.5, 45, 51, 57, 68, 76, 80, 94, 110, 130]
     n = 700
     g = []
     for d in ds:
@@ -2251,34 +2288,32 @@ def Mountains():
             row.append((x, height(x, z, d), z))
         g.append(row)
     k = n
-    v = [p for r in g for p in r]; quads, kinds = [], []
-    # quanto e' ripido, mediato coi vicini: le macchie di roccia hanno bordi continui e non a scacchi
-    ups = np.zeros((len(ds) - 1, n)); W_ = np.array(v)
-    for j in range(len(ds) - 1):
-        a, b, c, e = W_[j * k:(j + 1) * k], W_[(j + 1) * k:(j + 2) * k], np.roll(W_[(j + 1) * k:(j + 2) * k], -1, 0), np.roll(W_[j * k:(j + 1) * k], -1, 0)
-        nn = np.cross(c - a, e - b); ups[j] = np.abs(nn[:, 1]) / np.maximum(1e-6, np.linalg.norm(nn, axis=1))
-    for _ in range(2):
-        ups = (ups * 2 + np.roll(ups, 1, 1) + np.roll(ups, -1, 1) + np.vstack([ups[:1], ups[:-1]]) + np.vstack([ups[1:], ups[-1:]])) / 6
+    v = [p for r in g for p in r]; tris = []
     for j in range(len(ds) - 1):
         for i in range(n):
-            q = (j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k)
-            a, b, c, e = (np.array(v[t]) for t in q)
-            nn = np.cross(c - a, e - b)
-            up = ups[j, i]
-            y = (a[1] + c[1]) / 2
-            w = noise.noise(Vector((a[0] * .06, a[2] * .06, 3)))
-            gorge = abs(a[0] - terrain.FALL) < 5.5 + 3 * w and a[2] < -54 or a[2] < -50 and abs(a[0] - terrain.FALL + 2) < 34 and y < 3.4 + 2 * w   # greto e scogliera sull'acqua
-            mt = 'Rock' if gorge else 'Snow' if y > 50 + 12 * w and up > .3 else 'Alpine' if up > (.5 if ds[j] < 8 else .62) + .12 * w and y < 40 else 'Rock'
-            if mt == 'Alpine':
-                mt = terrain.meadow_mat(max(ds[j] / 22, (a[0] - terrain.EAST) / 30), a[0], a[2])   # stessa sfumatura della collina: dove si toccano la tinta e' la stessa
-            quads.append(q); kinds.append(mt)
+            a, b, c, e = j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k
+            tris += [(a, b, c), (a, c, e)] if (i + j) % 2 else [(a, b, e), (b, c, e)]
+    ups = upward(v, tris, 2); wn = [noise.noise(Vector((p[0] * .06, p[2] * .06, 3))) for p in v]; D = [ds[i // k] for i in range(len(v))]
+    F_ = dict(d=list(D), w=wn,
+              green=[min(u - .5 - .12 * min(1, max(0, (d - 5) / 5)) - .12 * w, (40 - p[1]) / 30) for u, d, w, p in zip(ups, D, wn, v)],
+              snow=[min((p[1] - 50 - 12 * w) / 30, u - .3) for u, w, p in zip(ups, wn, v)],
+              lawn=[terrain.meadow_t(max(d / 22, (p[0] - terrain.EAST) / 30), p[0], p[2]) for d, p in zip(D, v)])   # stessa sfumatura della collina: dove si toccano la tinta e' la stessa
+    # i confini fra roccia, erba e neve seguono la linea di livello, non i lati delle facce
+    for key, at in (('snow', 0), ('green', 0), *(('lawn', q) for q in (.1, .3, .5, .7, .9))):
+        tris = contour(v, tris, F_, key, at)
+    kinds = []
+    for q in tris:
+        mid = lambda key: sum(F_[key][i] for i in q) / 3
+        x, y, z = (sum(v[i][c] for i in q) / 3 for c in range(3)); w = mid('w'); t = mid('lawn')
+        gorge = abs(x - terrain.FALL) < 5.5 + 3 * w and z < -54 or z < -50 and abs(x - terrain.FALL + 2) < 34 and y < 3.4 + 2 * w   # greto e scogliera sull'acqua
+        kinds.append('Rock' if gorge else 'Snow' if mid('snow') > 0 else 'Rock' if mid('green') <= 0 else 'Grass' if t < .1 else 'Alpine' if t >= .9 else f'Prato{min(3, int((t - .1) * 5))}')
     # una mesh sola: roccia, erba e neve condividono i vertici, quindi niente spigoli finti fra una e l'altra
-    M.add(v, quads, 'Rock', True, orient=False)
+    M.add(v, tris, 'Rock', True, orient=False)
     for i, mt in enumerate(kinds):
         M.mat[i] = M.slot(mt)
     # vicino alla cascata le pareti si ripiegano: si disegnano anche da dietro
-    back = [(q[::-1], mt) for q, mt in zip(quads, kinds) if q[0] < 5 * k and all(v[i][2] < -40 and 66 < v[i][0] < 112 for i in q)]
-    for mt in {b for _, b in back}:
+    back = [(q[::-1], mt) for q, mt in zip(tris, kinds) if min(F_['d'][i] for i in q) < 10 and all(v[i][2] < -40 and 66 < v[i][0] < 112 for i in q)]
+    for mt in sorted({b for _, b in back}):
         g = [q for q, b in back if b == mt]; used = sorted({i for q in g for i in q}); ix = {i: t for t, i in enumerate(used)}
         M.add([v[i] for i in used], [tuple(ix[i] for i in q) for q in g], mt, True, orient=False)
     return M
@@ -3046,6 +3081,62 @@ def NoteBuoy():
 
 
 # ---------------------------------------------------------------- 0.8: ponte, galleria, interni
+# raccordi delle ringhiere sull'acqua: (punti x, z, quota; cordolo; paletto all'inizio; paletto alla fine)
+RAIL_JOINS = (
+    (((74.60, 46.49, 2.45), (74.52, 47.5, 2.6), (74.62, 48.5, 2.74)), True, True, False),   # fino dentro la roccia della galleria
+    (((70.01, 15.13, .14), (70.40, 15.98, .14)), True, True, False),      # argine e ponte, lato sud
+    (((72.40, 28.02, .14), (72.25, 28.94, .17)), True, False, False),     # argine e ponte, lato nord
+    (((75.19, -7.28, .14), (74.62, -6.56, .2)), False, True, False),      # pontile di Borgo Grotta
+    (((74.62, -3.44, .2), (72.98, -3.96, .14)), False, False, False),
+    (((131.22, 9.04, .14), (131.28, 8.56, .2)), False, True, False),      # pontile del porto
+    (((131.28, 5.44, .2), (131.88, 5.11, .14)), False, False, False),
+    (((127.62, 47.5, .14), (127.73, 46.51, .14)), True, False, False),    # sotto il muro di Riva
+)
+
+
+@prop
+def Raccordi():
+    """Tratti di ringhiera che chiudono l'argine contro roccia, ponte e pontili. Coordinate del mondo."""
+    M = Mesh('Raccordi')
+    for pts, kerb, first, last in RAIL_JOINS:
+        for k, ((x0, z0, y0), (x1, z1, y1)) in enumerate(zip(pts, pts[1:])):
+            L = m.hypot(x1 - x0, z1 - z0); nx, nz = -(z1 - z0) / L * .3, (x1 - x0) / L * .3
+            if kerb:
+                M.add([(x + s * nx, y + t, z + s * nz) for x, z, y in ((x0, z0, y0), (x1, z1, y1)) for s in (-1, 1) for t in (-.25, .07)], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], 'StoneDark')
+            if k or first:
+                M.cyl((x0, y0, z0), (x0, y0 + 1, z0), .04, 'Iron', n=8); M.ball((x0, y0 + 1.03, z0), .065, 'Iron', 8, 6)
+            for h in (.5, .94):
+                M.cyl((x0, y0 + h, z0), (x1, y1 + h, z1), .028, 'Iron', n=7)
+            with M.at((x0 + x1) / 2, 0, (z0 + z1) / 2, m.degrees(m.atan2(x1 - x0, z1 - z0))):
+                M.solid((0, (y0 + y1) / 2 + 1, 0), (.24, 3, L + .1))
+    return M
+
+
+def scala_retro(name, d, drop, n, seed, tread=.29):
+    """Scala di pietra grezza dalla porta sul retro al prato. Origine della casa, solo da vedere: nessun ingombro."""
+    M = Mesh(name); r = random.Random(seed); rise = drop / n
+    with M.at(0, 0, d, 180):
+        # pianerottolo di due lastroni, poi blocchi uno per gradino: affondano nel terreno, che e' in pendenza
+        for s in (-1, 1):
+            M.box((s * .47, .13 - (drop + .6) / 2, -.46), (.93, drop + .6, .92), 'Stone' if s < 0 else 'StoneDark', .035)
+        M.box((0, .135, -.47), (1.98, .09, 1.0), 'Stone', .03)
+        for i in range(1, n):
+            y = .18 - i * rise; z = -.97 - (i - .5) * tread; w = 1.9 + .07 * i + r.uniform(-.04, .04); a = r.uniform(-.28, .28)
+            for x0, x1 in ((-w / 2, a - .008), (a + .008, w / 2)):
+                M.box(((x0 + x1) / 2, y - .5 + r.uniform(-.008, .008), z), (x1 - x0, 1.0, tread + .05 + r.uniform(0, .03)), r.choice(('Stone', 'StoneDark', 'Stone')), .035)
+    return M
+
+
+@prop
+def ScalaRetroA():
+    return scala_retro('ScalaRetroA', 11, 1.34, 6, 3)
+
+
+@prop
+def ScalaRetroB():
+    return scala_retro('ScalaRetroB', 10, 1.1, 5, 8, .24)
+
+
 @prop
 def Bridge():
     """Ponte ad arco che sale verso Riva: x 70-140.3, asse z=22. Coordinate del mondo."""
@@ -3066,10 +3157,11 @@ def Bridge():
             M.sheet(g, 'Curb', True); M.sheet(g, 'Curb', True, flip=True)
         M.skin = False
         z = 22 + s * 5.95
-        for x in np.arange(70.4, 140.2, 2):
+        first = 72.4 if s > 0 else 70.4   # il primo paletto e' quello a cui si attacca l'argine: niente corrimano che sporge
+        for x in np.arange(first, 140.2, 2):
             M.box((x, h(x) + .66, z), (.12, 1.05, .12), 'Stone', .02)
         for y, r in ((1.18, .07), (.75, .03), (.45, .03)):
-            M.tube([(x, h(x) + y, z) for x in xs[::2]] + [(xs[-1], h(xs[-1]) + y, z)], r, 'Iron' if r < .05 else 'Stone', 8)
+            M.tube([(x, h(x) + y, z) for x in [first] + [q for q in xs[::2] if q > first + .3]] + [(xs[-1], h(xs[-1]) + y, z)], r, 'Iron' if r < .05 else 'Stone', 8)
         # arco d'acciaio sopra l'impalcato: doppio corrente e pendini
         for up, w in ((8.4, .24), (6.9, .13)):
             M.tube([(74 + 54 * i / 28, h(74 + 54 * i / 28) + up * m.sin(m.pi * i / 28), 22 + s * 6.35) for i in range(29)], w, 'Red', 12)
@@ -3080,7 +3172,8 @@ def Bridge():
             if i % 2 == 0:
                 M.cyl((x, h(x), 22 + s * 6.35), (x, h(x) + 6.9 * y, 22 + s * 6.35), .05, 'Red', n=8)
         for x in np.arange(72, 140, 4):
-            M.solid((x, h(x) + .7, z), (4.05, 1.6, .3))
+            c, l = (73.163, 1.725) if s > 0 and x == 72 else (x, 4.05)
+            M.solid((c, h(x) + .7, z), (l, 1.6, .3))
     for i in (7, 10, 14, 18, 21):
         x = 74 + 54 * i / 28
         y = h(x) + 8.4 * m.sin(m.pi * i / 28)
@@ -3115,6 +3208,7 @@ CAVE = (101, 5.0, 4.6)          # asse, mezza larghezza, altezza dell'arco sull'
 def mountain(M, top, f):
     """Tutto lo sperone in un volume unico: cenge morbide, rientranze, grotta e galleria scavate nella stessa roccia."""
     cx, hw, hh = CAVE
+    SW, SE = (sorted(q, key=lambda p: p[1]) for q in (terrain.SHORE_W, terrain.SHORE_E)); SW, SE = list(zip(*SW)), list(zip(*SE))
     n3 = lambda x, y, z: noise.noise(Vector((x, y, z)))
     fade = lambda x: min(1, max(0, min(x - 74.3, 127.6 - x)) / 9) ** .7
     soft_ = lambda e0, e1, v: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, (v - e0) / (e1 - e0))))
@@ -3122,6 +3216,8 @@ def mountain(M, top, f):
     def height_(x, z):
         if z >= 47.4:
             return top(x, z)
+        # ai due lati la scogliera scende in acqua prima della passeggiata: niente roccia sopra il lastricato
+        near = soft_(0, 4, 47.4 - z); w0 = soft_(.9, 12 + 2 * n3(z * .2, 5, 5), min(x - float(np.interp(z, SW[1], SW[0])), float(np.interp(z, SE[1], SE[0])) - x)); keep = 1 - near * (1 - w0)
         s = z - (47.4 - 10.6 * fade(x) + 2.6 * n3(x * .075, 3, 1) * fade(x) + .9 * n3(x * .28, 7, 2) * fade(x))
         if s < 0:
             return -3.2
@@ -3131,7 +3227,7 @@ def mountain(M, top, f):
             at = at + 1.7 * n3(x * .09, k * 5.3, 4) + .5 * n3(x * .4, k * 2.1, 8)
             y += h * (1 + .35 * n3(x * .12, k * 3.7, 6)) * soft_(at, at + w, s) + .06 * max(0, s - at - w)
         lim = top(x, 47.4)
-        return min(y, lim) if s < 9 else y + (lim - y) * soft_(47.4 - 2.2, 47.4, z)
+        return -3.2 + ((min(y, lim) if s < 9 else y + (lim - y) * soft_(47.4 - 2.2, 47.4, z)) + 3.2) * keep
     xs = list(np.arange(74.3, 127.61, .533))
     zs = list(np.arange(34.6, 50, .36)) + list(np.arange(50.2, 108.1, .9))
     nx, nz = len(xs), len(zs)
@@ -3200,8 +3296,8 @@ def mountain(M, top, f):
         x, y, z = -bx, bz, -by
         w = 1.1 * n3(x * .16, y * .2, z * .16) + .5 * n3(x * .42, y * .62, z * .42) + .16 * n3(x * 1.2, y * 1.7, z * 1.2)
         side = min(x - 74.3, 127.6 - x)
-        if side < 1.4:
-            w = -abs(w) * .5
+        # al bordo la roccia rientra sotto il mantello della bocca, poi le rughe crescono piano: di colpo farebbero uno scalino
+        k = soft_(1.2, 6.5, side); w = w * k - abs(w) * .5 * (1 - k)
         if m.hypot((z - 66) / 8.2, (y - 5.5) / 7) < 1:
             w *= .1
         C0[i] += N0[i] * w * .8
@@ -3211,20 +3307,26 @@ def mountain(M, top, f):
     bpy.context.scene.collection.objects.link(red)
     c = red.modifiers.new('d', 'DECIMATE')
     dg = bpy.context.evaluated_depsgraph_get()
-    c.ratio = min(1, 36000 / max(1, len(me.polygons) * 2))
+    c.ratio = min(1, 48000 / max(1, len(me.polygons) * 2))
     dg.update()
     fin = bpy.data.meshes.new_from_object(red.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     V = [(-q.co.x, q.co.z, -q.co.y) for q in fin.vertices]
     group = {'Rock': [], 'RockDark': [], 'Alpine': []}
     ledge = []
-    for q in fin.polygons:
-        c = np.mean([V[i] for i in q.vertices], 0)
+    fin.calc_loop_triangles(); tris = [tuple(q.vertices) for q in fin.loop_triangles]
+    def meadow(p, u):
+        x, y, z = p
+        if 40.5 < z < 60 and abs(x - cx) < hw + 1.5 and y < 4:
+            return -1
+        return min(u - .7 - .16 * n3(x * .09, z * .09, 7) - .08 * n3(x * .4, z * .4, 3), (y - 2.4) / 6, (m.hypot((z - 66) / 9, (y - 5) / 7.5) - 1) if min(x - 74.3, 127.6 - x) < 6 else 1)
+    F_ = dict(g=[meadow(p, u) for p, u in zip(V, upward(V, tris, 2))])
+    tris = contour(V, tris, F_, 'g', 0)   # bordo dell'erba lungo una linea continua
+    for q in tris:
+        c = np.mean([V[i] for i in q], 0)
         if c[1] < -2.9:
             continue
-        up = q.normal.z
         inside = c[2] > 40.5 and abs(c[0] - cx) < hw + 1.5 and c[1] < 4 and c[2] < 60
-        mt = 'Alpine' if up > .8 and c[1] > 2.4 and not inside and not (58 < c[2] < 74 and c[1] < 11) else 'RockDark' if c[1] < -1.45 or inside else 'Rock'
-        group[mt].append(tuple(q.vertices))
+        group['Alpine' if sum(F_['g'][i] for i in q) > 0 else 'RockDark' if c[1] < -1.45 or inside else 'Rock'].append(q)
     # il prato resta solo dove forma un ripiano vero; le schegge tornano roccia
     link = {}
     for k, F in enumerate(group['Alpine']):
@@ -3249,12 +3351,12 @@ def mountain(M, top, f):
     ks = set(keep_)
     group['Rock'] += [F for k, F in enumerate(group['Alpine']) if k not in ks]
     group['Alpine'] = [group['Alpine'][k] for k in keep_]
-    for mt, F in group.items():
-        used = sorted({i for q in F for i in q})
-        ix = {i: k for k, i in enumerate(used)}
-        # trama continua attorno agli spigoli: niente cuciture sulle pareti
-        flat = lambda p: (p[0], p[2]) if mt == 'Alpine' else ((p[0] - p[2]) if p[0] < cx else (p[0] + p[2] - 90), p[1])
-        M.add([V[i] for i in used], [tuple(ix[i] for i in q) for q in F], mt, True, orient=False, uvs=[[flat(V[i]) for i in q] for q in F])
+    # un solo mantello: erba e roccia condividono i vertici, la trama gira attorno agli spigoli senza cuciture
+    flat = lambda p, mt: (p[0], p[2]) if mt == 'Alpine' else ((p[0] - p[2]) if p[0] < cx else (p[0] + p[2] - 90), p[1])
+    F = [(q, mt) for mt in group for q in group[mt]]; used = sorted({i for q, _ in F for i in q}); ix = {i: k for k, i in enumerate(used)}; first = len(M.mat)
+    M.add([V[i] for i in used], [tuple(ix[i] for i in q) for q, _ in F], 'Rock', True, orient=False, uvs=[[flat(V[i], mt) for i in q] for q, mt in F])
+    for k, (_, mt) in enumerate(F):
+        M.mat[first + k] = M.slot(mt)
     bpy.data.objects.remove(body); bpy.data.objects.remove(red)
     return ledge
 
@@ -3317,10 +3419,15 @@ SIGN_Z = 36.3
 MOUTH = {1: (127.6, 7.2), -1: (74.3, 5.8)}
 
 
+def alley(side, z):
+    """1 dove passa il vialetto fra le case e la galleria: li' la roccia si ferma al bordo del lastricato."""
+    return 1 - terrain.ease((z - 59) / 2) if side < 0 else 0
+
+
 def lean(side, z):
     """Sporgenza del piede della roccia davanti alla parete, a quella z."""
     d = abs(z - 66); k = terrain.ease((d - 9.6) / 7); e = min(1, max(0, (z - 48.6) / 3.5)); n = noise.noise(Vector((z * .17, side * 3.1, 2))) + .5 * noise.noise(Vector((z * .43, side * 5.3, 7)))
-    return (.5 + (MOUTH[side][1] - .5) * k * (.74 + .5 * n)) * e + .12
+    return (.5 + (MOUTH[side][1] - .5) * k * (.74 + .5 * n) + 3 * terrain.ease((z - 92) / 12)) * e * (1 - alley(side, z)) + .12
 
 
 def bocca(M, f, side):
@@ -3332,16 +3439,18 @@ def bocca(M, f, side):
         u, v = (z - 66) / 7.5, max(0, y - f(x0) - 2.1) / 5.9 if y > f(x0) + 2.1 else 0
         return (m.hypot(u, v) - 1) * 6.4 if y > f(x0) + 2.1 else (abs(u) - 1) * 7.5
     def point(z, t):
-        H = top(z); y = ground_ + (H - ground_) * t; L = lean(side, z); drop = (1 - t) ** 2.1
+        H = top(z); way = alley(side, z); foot = ground_ - 1.5 * way; y = foot + (H - foot) * t; L = lean(side, z); drop = (1 - t) ** 2.1
         crest = 1 - abs(noise.noise(Vector((z * .27, y * .2, side * 9)))) * 2; bump = 1.5 * max(-.2, crest) ** 2 * .9 - .5 + .5 * noise.noise(Vector((z * .8, y * .8, side * 4))) + .22 * noise.noise(Vector((z * 2.1, y * 2.3, side * 6)))
         ledge_ = .5 * max(0, m.sin(y * 1.25 + 2.2 * noise.noise(Vector((z * .12, 3, side))))) ** 3
         out = .16 + L * drop + max(0, .55 + bump + ledge_) * min(1, L / 1.6 + .35) * (1 - .55 * t)
+        out += (.08 + .4 * min(1, max(0, y - foot - 1.5) / 2.5) * min(1, max(0, .5 + bump)) - out) * way
         e = free(y, z); k = min(1, max(0, (e - .1) / 2.4)); out = .1 + (out - .1) * k * k * (3 - 2 * k)
         return (x0 + side * out - (side * 1.7 if t >= 1 else 0), y, z), e
     grid, far = [], []
     for z in zs:
-        row = [point(z, j / (n - 1)) for j in range(n)]; grid.append([q for q, _ in row]); far.append([e for _, e in row])
-    nz = len(zs); v = [q for row in grid for q in row]; first = len(M.mat); fs = []; keep = []
+        row = [point(z, j / (n - 1)) for j in range(n)]; row.append(((x0 - side * 4.2, terrain.spur(x0 - side * 4.2, z) - 1.3, z), row[-1][1]))   # oltre il ciglio il mantello si infila nella collina: nessun bordo tagliato in vista
+        grid.append([q for q, _ in row]); far.append([e for _, e in row])
+    n += 1; nz = len(zs); v = [q for row in grid for q in row]; first = len(M.mat); fs = []
     for i in range(nz - 1):
         for j in range(n - 1):
             a, b, c, d = i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j
@@ -3350,15 +3459,19 @@ def bocca(M, f, side):
             # triangoli con la diagonale alternata: le chiazze d'erba non vengono a quadretti
             tri = ((a, d, c), (a, c, b)) if (i + j) % 2 else ((a, d, b), (d, c, b))
             for q in tri:
-                fs.append(q if side > 0 else q[::-1]); keep.append(q)
+                fs.append(q if side > 0 else q[::-1])
+    ups = upward(v, fs, 1); wide = [noise.noise(Vector((p[2] * .22, p[1] * .3, 3))) for p in v]; gap = [e for row in far for e in row]   # chiazze larghe, non briciole
+    F_ = dict(lawn=[min((1.3 + b - p[1] + ground_) / 3, u - .3, lean(side, p[2]) - 1.4) for p, u, b in zip(v, ups, wide)], high=[min(u + .3 * b - .62, e - .9) for u, b, e in zip(ups, wide, gap)])
+    for key in ('lawn', 'high'):
+        fs = contour(v, fs, F_, key, 0)
     M.skin = True; M.add(v, fs, 'Rock', True, orient=False); M.skin = False
-    for q, t in enumerate(keep):
-        A, B, C = (Vector(v[a]) for a in t); nn = (B - A).cross(C - A); up = abs(nn.y) / (nn.length or 1); c = (A + B + C) / 3; y = c.y - ground_; i = min(nz - 1, t[0] // n)
-        broad = noise.noise(Vector((c.z * .22, c.y * .3, 3)))   # chiazze larghe, non briciole
-        M.mat[first + q] = M.slot('Grass' if y < 1.3 + broad and up > .3 and lean(side, c.z) > 1.4 else 'Alpine' if up + .3 * broad > .62 and far[i][t[0] % n] > .9 else 'Rock')
+    for q, t in enumerate(fs):
+        M.mat[first + q] = M.slot('Grass' if sum(F_['lawn'][i] for i in t) > 0 else 'Alpine' if sum(F_['high'][i] for i in t) > 0 else 'Rock')
     done = []
     for _ in range(600):   # vita sulle cenge, piu' fitta in alto
         i, j = r.randrange(2, nz - 2), r.randrange(1, n - 2); A, B, C = (Vector(grid[a][b]) for a, b in ((i, j), (i, j + 1), (i + 1, j))); nn = (B - A).cross(C - A); up = abs(nn.y) / (nn.length or 1)
+        if alley(side, A.z) > 0 and A.y - ground_ < 3.5:
+            continue
         if far[i][j] < 1.0 or any((A - q).length < 1.9 for q in done) or up < .42 and j < n - 4:
             continue
         done.append(A); w = r.random(); s = r.uniform(.35, .85)
@@ -3378,7 +3491,7 @@ def bocca(M, f, side):
                 a = pts[min(6, int(q * 6 / 12))]; M.ball((a[0] + side * .07, a[1] + r.uniform(-.2, .2), a[2] + r.uniform(-.2, .2)), (.07, .13, .15), 'Vine' if q % 3 else 'VineDark', 8, 5, .2, q)
         for k in range(6):
             z = 66 + s * r.uniform(10.5, 24); L = lean(side, z); h = r.uniform(.3, .85)
-            if 49 < z < 106:
+            if 49 < z < 106 and not alley(side, z):
                 M.ball((x0 + side * (L + .3), ground_ + .25 + h * .3, z), (h * 1.1, h * .8, h * 1.25), 'Rock', 14, 9, .22, k + 20 * s)
 
 

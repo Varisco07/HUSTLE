@@ -84,12 +84,14 @@ public class StreetTest {
   foreach(var i in t.city.plan.items)Assert.NotNull(Resources.Load<GameObject>("City/Models/"+i.m),i.m);
   // dal vicolo al Royal a piedi, senza ostacoli invisibili
   Time.timeScale=6;
-  foreach(var p in new[]{new Vector3(2.55f,0,11),new Vector3(2.6f,0,15.9f),new Vector3(6.1f,0,28.1f),new Vector3(6.1f,0,59.4f),new Vector3(6.1f,0,72.1f),new Vector3(0,0,74.4f),new Vector3(0,0,79)}){
+  foreach(var p in new[]{new Vector3(2.55f,0,11),new Vector3(2.6f,0,15.9f),new Vector3(6.1f,0,28.1f),new Vector3(6.1f,0,59.4f),new Vector3(6.1f,0,72.1f),new Vector3(0,0,74.4f)}){
    if(p.z<12)s.player.Teleport(new Vector3(2.55f,.2f,4),0);
    float limit=Time.time+40;Vector3 d;
    while(Time.time<limit){d=p-s.player.transform.position;d.y=0;if(d.sqrMagnitude<.5f)break;s.player.transform.rotation=Quaternion.LookRotation(d);c.move=Vector2.up;yield return null;}
    d=p-s.player.transform.position;d.y=0;Assert.Less(d.magnitude,1.2f,"bloccato verso "+p+" da "+s.player.transform.position);
   }
+  // il Palace resta chiuso finché non è vostro: si arriva alla porta e lì ci si ferma
+  Assert.False(t.sim.ShopOpen("palace"));s.player.transform.rotation=Quaternion.identity;c.move=Vector2.up;yield return new WaitForSeconds(8);Assert.That(s.player.transform.position.z,Is.InRange(75.5f,77.2f),"porta del Palace");
   c=default;Time.timeScale=1;
   // auto e passanti si muovono davvero
   var cars=t.traffic.cars.ConvertAll(k=>k.root.position);var walk=t.crowd.people.ConvertAll(k=>k.t.position);yield return new WaitForSeconds(3);
@@ -107,7 +109,7 @@ public class StreetTest {
   t.crowd.Gather(Vector3.zero,6);yield return new WaitForSeconds(22);Assert.Greater(t.crowd.Watching,2);t.crowd.Disperse();
   t.Send("win 900000");t.Send("bank in 9000000");foreach(var v in Venues.All){Assert.True(t.Send("venue "+v.Id),v.Id);foreach(var g in v.Room.Keys)Assert.True(t.Send("fit "+v.Id+" "+g),v.Id+" "+g);int shown=0;foreach(var g in v.Room.Keys)foreach(var m in t.city.Placed(v.Id,g))shown++;Assert.AreEqual(v.Room.Count,shown,v.Id);}
   // skateboard e auto: si sale, si avanza, si scende
-  t.Send("buy skate");s.player.Teleport(new Vector3(0,.2f,-20),180);yield return null;c=new Controls{slot=t.sim.Belt.IndexOf("skate")+1};yield return null;c=new Controls{move=Vector2.up};yield return new WaitForSeconds(1.5f);Assert.Greater((s.player.transform.position-new Vector3(0,0,-20)).magnitude,2);c=new Controls{slot=3};yield return null;c=default;yield return null;Assert.False(s.player.driving);
+  t.Send("buy skate");s.player.Teleport(new Vector3(0,.2f,-20),180);yield return null;c=new Controls{slot=t.sim.Belt.IndexOf("skate")+1};yield return null;c=new Controls{move=Vector2.up};yield return new WaitForSeconds(1.5f);Assert.Greater((s.player.transform.position-new Vector3(0,0,-20)).magnitude,2);c=new Controls{slot=t.sim.Belt.IndexOf("skate")+1};yield return null;c=default;yield return null;Assert.False(s.player.driving);
   // ogni cittadina ha terreno, porta aperta e clientela propria
   foreach(var id in new[]{"garage","pizzeria","club","palace"}){
    var p=System.Array.Find(t.city.plan.places,q=>q.id==id);var way=Quaternion.Euler(0,p.r,0);s.player.Teleport(new Vector3(p.x,City.Ground(p.x,p.z)+.4f,p.z)+way*Vector3.back*3,p.r);yield return new WaitForSeconds(2.5f);Assert.Greater(s.player.transform.position.y,City.Ground(p.x,p.z)-.4f,id);
@@ -132,7 +134,7 @@ public class StreetTest {
   // terza persona visibile, cibo in mano, seduta, tavolini della banda
   s.player.Teleport(new Vector3(0,.3f,-20),0);yield return new WaitForSeconds(.4f);c=new Controls{view=true};yield return null;c=default;yield return new WaitForSeconds(.3f);var me=GameObject.Find("Il mio omino");Assert.NotNull(me);Assert.True(me.transform.GetChild(0).gameObject.activeSelf,"omino nascosto");c=new Controls{view=true};yield return null;c=default;yield return null;
   t.Send("win 100");t.Send("buy panino");int slot=t.sim.Belt.IndexOf("panino")+1;Assert.Greater(slot,0);c=new Controls{slot=slot};yield return null;c=default;yield return new WaitForSeconds(3.4f);Assert.AreEqual(0,t.sim.Held("panino"),"panino");
-  s.Lay(3,1);Assert.NotNull(GameObject.Find("Tavolino 2"));Assert.NotNull(GameObject.Find("Tavolino 3"));Assert.AreEqual(7.3f,s.Desk.z,.01f);s.Lay(1,0);yield return null;Assert.AreEqual(0,s.Desk.z,.01f);
+  Street.Fixed=true;s.Lay(3,1);Assert.NotNull(GameObject.Find("Tavolino 2"));Assert.NotNull(GameObject.Find("Tavolino 3"));Assert.AreEqual(7.3f,s.Desk.z,.01f);s.Lay(1,0);yield return null;Assert.AreEqual(0,s.Desk.z,.01f);Street.Fixed=false;
   // il ponte si attraversa a piedi, senza cadere in acqua
   s.player.Teleport(new Vector3(66,.4f,27.3f),90);Time.timeScale=4;c.move=Vector2.up;c.sprint=true;float top=0,end=Time.time+20;while(Time.time<end&&s.player.transform.position.x<136){s.player.transform.rotation=Quaternion.Euler(0,90,0);top=Mathf.Max(top,s.player.transform.position.y);yield return null;}c=default;Time.timeScale=1;Assert.Greater(s.player.transform.position.x,134,"ponte");Assert.Greater(top,4.5f,"il ponte sale alla città alta");
   // ogni bottega apre la sua pagina e gli abiti si provano addosso

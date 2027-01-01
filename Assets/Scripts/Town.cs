@@ -127,12 +127,12 @@ public partial class Town:MonoBehaviour {
   if(input.map&&panel==null&&!player.seated){map=true;player.busy=true;return;}
   if(driving){Drive(input,dt);return;}
   if(panel!=null){if(input.escape){Close();}else PanelTick(dt);return;}
-  if(player.seated||player.busy||player.Down){near=null;canAt=null;return;}if(!Tossing(input,dt))Boxing(input,dt);
+  if(player.seated||player.busy||player.Down){near=null;canAt=null;return;}if(PlaceTick(input,dt))return;if(!Tossing(input,dt))Boxing(input,dt);
   if(input.phone&&!sim.HasPhone)Tell("Niente telefono, per ora: quello dello zio è al banco dei pegni");
   else if(input.phone){phone.Skin=Look.Tone(Look.Skins[look.skin]);phone.Sleeve=Look.Tone(Look.Tops[look.top]);phone.Toggle();player.busy=true;return;}
   if(input.view){Third=!Third;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;Tell(Third?"Terza persona  ·  V per tornare":"Prima persona");}
   if(input.slot>0&&sim.Raid==null)Belt(input.slot-1);
-  Seek();Reach(player.transform.position,player.eye.transform);
+  Seek();Reach(player.transform.position,player.eye.transform);if(input.fire&&liftCmd!=null){Lift1();return;}
   if(!input.use||street.NearTable)return;
   if(canAt){canAt.gameObject.SetActive(false);Sound.Play("moneta",.7f);Send("can "+City.Worth(canAt.name));canAt=null;return;}
   if(ride!=null&&Vector3.Distance(ride.root.position,player.transform.position)<3&&(near==null||near.kind!="fix")){Enter();return;}
@@ -153,7 +153,7 @@ public partial class Town:MonoBehaviour {
  /// <summary>Musica e ambienti secondo il luogo e l'ora.</summary>
  void Mood(float dt){
   finaleAge+=dt;
-  var p=Here;bool cave=p.z<-40&&Mathf.Abs(p.x)<6||InLab,royal=p.z>80&&p.z<101&&Mathf.Abs(p.x)<17;hallNow=Inside(p);bool hall=hallNow!=null&&sim.Has(hallNow.Id),roof=cave||royal||hallNow!=null||p.x>-36&&p.x<36&&Mathf.Abs(p.x)>5&&p.z>4&&p.z<13.7f;
+  var p=Here;bool cave=p.z<-40&&Mathf.Abs(p.x)<6||InLab,royal=p.z>80&&p.z<101&&Mathf.Abs(p.x)<17;hallNow=Inside(p);bool hall=hallNow!=null&&sim.Has(hallNow.Id),roof=cave||royal||Under(p)||hallNow!=null||p.x>-36&&p.x<36&&Mathf.Abs(p.x)>5&&p.z>4&&p.z<13.7f;
   Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":plate1?"tema":cave?"grotta":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
   Sound.Loop("citta",cave?.02f:roof?.06f:.16f);Sound.Loop("grilli",sim.Night&&!roof?.3f:0);Sound.Loop("goccia",cave?.55f:0);Sound.Loop("sala",royal?.6f:hall&&sim.Guests(hallNow)>0?.5f:0);Sound.Loop("folla",Mathf.Clamp01(crowd.Watching/9f)*.55f);
   aria.Blow(sim,roof||Sheltered(p),dt);Around(dt,p,roof);
@@ -193,7 +193,7 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   var own=sim.Belt;if(i<0||i>=own.Count)return;string id=own[i];belt=i;beltAge=0;if(Sim.Toss.ContainsKey(id)){Arm(id);return;}Stow();if(Sim.Food.Contains(id)){Eat(id);return;}
   switch(id){
    case "cups":Present(id);Tell("Avvicinati a un passante e proponi una mano: il cartone fa da banco");break;case "kit":Medikit();break;
-   case "loot":Present(id);target="pawn";Tell("Il banco dei pegni è segnato sulla mappa");break;case "skate":Board();break;case "key":if(sim.HasPhone){phone.Toggle();phone.App=3;player.busy=true;}break;case "fiches":Present(id);Tell("Nella valigetta: "+sim.Carried+" fiches. Vai da un croupier e premi E");break;case "scarti":Present(id);Tell("Si buttano nel cassone verde, sul molo");break;default:Present(id);Tell(Screens.ItemName(id)+": serve per i colpi. Guarda i dettagli sul telefono");break;
+   case "loot":Present(id);target="pawn";Tell("Il banco dei pegni è segnato sulla mappa");break;case "skate":Board();break;case "stampante":case "coloratrice":case "scaffale":Unwrap(id);break;case "bobina":Tell("Va nella stampante: avvicinati e premi E");break;case "key":if(sim.HasPhone){phone.Toggle();phone.App=3;player.busy=true;}break;case "fiches":Present(id);Tell("Nella valigetta: "+sim.Carried+" fiches. Vai da un croupier e premi E");break;case "scarti":Present(id);Tell("Si buttano nel cassone verde, sul molo");break;default:Present(id);Tell(Screens.ItemName(id)+": serve per i colpi. Guarda i dettagli sul telefono");break;
   }
  }
  void Struck(Vector3 way,float speed){
@@ -216,15 +216,16 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   // azioni che nascono dallo stato: ubriachi e tavoli senza croupier
   hot=null;hotText=null;if(LabSeek(p,eye))return;
   if(sim.Brawl!=""&&(floor.Drunk-p).sqrMagnitude<9&&Inside(p)?.Id==sim.Brawl){hotText="Butta fuori il cliente molesto";hot=()=>{Send("bounce "+sim.Brawl);Sound.Play("urto",.7f);Sound.Play("esulta",.6f);floor.Refresh();};}
-  else if(hallNow!=null&&sim.BackOpen(hallNow)&&sim.Raid==null){int nth=-1;foreach(var (kind,at,staffed) in floor.tables){nth++;var d=at.position-p;d.y=0;if(d.sqrMagnitude>7||Mathf.Abs(at.position.y-p.y)>2)continue;if(staffed){if(d.sqrMagnitude<4.6f&&FeedSeek(nth,at,p))break;continue;}string k=kind;var q=at;hotText=Booked!=null?"Dai le carte a "+People.Who(Booked.Who).Name+" e i suoi":"Fai il croupier  ·  "+Venues.Goods[kind].Name;hot=()=>Deal(k,q);break;}}
+  else if(hallNow!=null&&sim.BackOpen(hallNow)&&sim.Raid==null){foreach(var (nth,at,staffed,kind) in TablesBy(p,eye)){if(staffed){if(FeedSeek(nth,at,p))break;continue;}string k=kind;var q=at;hotText=Booked!=null?"Dai le carte a "+People.Who(Booked.Who).Name+" e i suoi":"Fai il croupier  ·  "+Venues.Goods[kind].Name;hot=()=>Deal(k,q);break;}
+   if(hotText==null&&sim.Carried>0&&close1.Count>0&&close1[0].staffed){int full=sim.Chips(hallNow,sim.Desks(hallNow).ElementAtOrDefault(close1[0].nth).unit);hotText="Il tavolo è già pieno  ·  ne ha "+full;hot=()=>Tell("A un tavolo ne stanno "+Sim.Tray);}}
   if(Raiding){near=null;Loot(p,eye);return;}Dun(p);
   float close=2.6f;foreach(var c in city.cans)if(c.gameObject.activeSelf&&(c.position-p).sqrMagnitude<close){close=(c.position-p).sqrMagnitude;canAt=c;}
-  Audience1(p,eye);Company(p,eye);Bouncer(p,eye);Decoy(p,Time.deltaTime);Meddle(p,eye);Cone(p,eye);Hawk(p,eye);Greet1(p,eye);Feast1(p,eye);Waiting(p,eye);QuaySeek(p,eye);
+  Audience1(p,eye);Company(p,eye);Bouncer(p,eye);Decoy(p,Time.deltaTime);Meddle(p,eye);Cone(p,eye);Hawk(p,eye);Greet1(p,eye);Feast1(p,eye);Waiting(p,eye);QuaySeek(p,eye);Reopen1();
  }
  /// <summary>Punti che adesso non servono: non devono rubare il tasto E a quello che c'è vicino.</summary>
  bool Dormant(Layout.Act a)=>a.kind switch{"atm"=>!sim.Shared,"dock"=>!sim.Has(a.place)||!sim.Has("Van")&&sim.Crates(a.place)==0,"bed"=>Lone(a),_=>false};
  string Prompt(){
-  if(Perched||nap>=0||fair!=null||ponging||arcade)return null;
+  if(Perched||nap>=0||fair!=null||ponging||arcade)return null;if(placing!=null)return placeOk?"Posa qui  ·  "+Screens.ItemName(placing):"Qui non ci sta";
   if(canAt)return (canAt.name switch{"CanBent"=>"Raccogli la lattina piegata","CanFlat"=>"Raccogli la lattina schiacciata","Cicca"=>"Raccogli la sigaretta","Pacchetto"=>"Raccogli il pacchetto",_=>"Raccogli la lattina"})+"  ·  $"+City.Worth(canAt.name);
   if(ride!=null&&Vector3.Distance(ride.root.position,player.transform.position)<3&&(near==null||near.kind!="fix"))return ride.model=="Scooter"?"Sali sul motorino":ride.model=="Van"?"Sali sul furgone":"Sali in auto";if(hotText!=null)return hotText;
   if(near==null){var shut=ClosedDoor();if(shut!=null&&Offers(shut))return null;return ThingText();}if(near.place==target)target=null;

@@ -90,7 +90,7 @@ public partial class Town {
  // ---------------------------------------------------------------- terza persona
  Puppet self;public bool Third{get;private set;}float orbit;Vector3 lastSelf;
  /// <summary>Il proprio omino: visibile in terza persona e quando ci si prova un vestito.</summary>
- void LateUpdate(){Shot();FistView(Time.deltaTime);Puppet.Lens=Lobbying?Vector3.down*999:player.eye.transform.position;Puppet.Bubble=game!=null&&game!="deal"?.95f:.14f;}
+ void LateUpdate(){Apart(Time.deltaTime);Shot();FistView(Time.deltaTime);Puppet.Lens=Lobbying?Vector3.down*999:player.eye.transform.position;Puppet.Bubble=game!=null&&game!="deal"?.95f:.14f;}
  void Shot(){
   if(!player||Lobbying)return;float dt=Time.deltaTime;if(PongView()||FairView()||GameView()||NapView()||PerchView())return;bool fit=Fitting,show=fit||Third&&!driving&&!player.seated&&!player.Down;
   if(boostLeft>0)boostLeft-=dt;player.pace=boostLeft>0?1.3f:1;

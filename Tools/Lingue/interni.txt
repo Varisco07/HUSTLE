@@ -440,3 +440,56 @@ Vito
 Wanda
 Zaira
 Zelda
+Barrel
+Crates
+Stanza del Principale
+Uomo del Principale
+lab depot
+lab place colour
+lab place printer
+ (passaggio forzato)
+AUTO SENZA OSTACOLO: {0}
+Croupier {0}: {1} in servizio, {2} al loro posto, {3} a portata di valigetta
+IL CARTONE NON SI APRE
+IL MAGAZZINO NON SI COMPRA
+MACCHINA MONTATA SENZA MAGAZZINO
+Magazzino: macchine {0}, fiches {1}
+Principale: stanza {0}, guardie {1}, macchine sue {2}
+Sala {0}: {1}
+Strada: {0}
+Tre bicchieri: curiosi {0}, {1}
+dev fiches
+distanza minima {0} m, fotogrammi con corpi uno nell'altro {1} su {2}{3}
+lab load 0
+lab reel 8
+lab take 0
+lab used 500
+ANTEPRIMA ASSENTE: {0}
+ANTEPRIMA SENZA MACCHINA
+Bodyguard del Palace: {0}
+Dentro il magazzino
+IL PORTONE NON FA PASSARE
+Magazzino: macchine {0}, scaffali {1}, fiches {2}
+NON RISULTA DENTRO IL MAGAZZINO
+NON SI POSA: {0}
+OPERAIO NON ASSUNTO {0}
+Operai: {0} nel magazzino
+Piazzola
+QUI NON CI STAVA: {0}
+lab lift colour
+lab lift printer {0}
+lab lift shelf {0}
+lab place {0} {1} {2} {3}
+lab rackbuy
+crew palace
+open laundry 0
+Dopo E: aperta {0}, clienti {1}
+Porta chiusa da noi: scritta «{0}», clienti {1}
+Raccordi
+Piccioni dentro un edificio: {0}
+Bush
+Clothesline
+Ivy
+Scala
+gabbiano {0} centro {1} raggio {2} quota {3}
+piccione {0} casa {1} aria {2}
