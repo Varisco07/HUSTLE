@@ -30,7 +30,7 @@ public static class Guida {
  static int open;
  public static void Show(string title){int i=System.Array.FindIndex(All,t=>t.Title==title);if(i>=0)open=i;}
  public static void Draw(float x,float y,float w,float h){
-  const float side=232;for(int i=0;i<All.Length;i++){float q=y+i*31;bool on=i==open,over=Ui.Hover(x-10,q,side,30);if(on||over)Ui.Panel(x-10,q,side,30,on?Ui.Gold:new Color(1,.95f,.86f,.1f),9);Ui.Text(x+2,q+1,All[i].Title,16,on?Ui.Night:Ui.Ivory,true,TextAnchor.MiddleLeft,side,false);if(!on&&Ui.Tap(x-10,q,side,30)){open=i;Sound.Play("tasto",.3f);}}
+  const float side=232;float row=Mathf.Min(31,h/All.Length);for(int i=0;i<All.Length;i++){float q=y+i*row;bool on=i==open,over=Ui.Hover(x-10,q,side,row-1);if(on||over)Ui.Panel(x-10,q,side,row-1,on?Ui.Gold:new Color(1,.95f,.86f,.1f),9);Ui.Text(x+2,q+(row-29)/2,All[i].Title,16,on?Ui.Night:Ui.Ivory,true,TextAnchor.MiddleLeft,side,false);if(!on&&Ui.Tap(x-10,q,side,row-1)){open=i;Sound.Play("tasto",.3f);}}
   var t=All[open];float a=x+side+26,k=w-side-26;Ui.Panel(x+side+4,y,1.5f,h,new Color(1,.95f,.86f,.14f),0);Ui.Picture(a,y-2,92,70,t.Icon);Ui.Text(a+104,y+2,t.Title,28,Ui.Gold,true,TextAnchor.MiddleLeft,k-104);Ui.Text(a+104,y+38,t.When,15,Ui.Mint,true,TextAnchor.MiddleLeft,k-104);
   float r=y+90;foreach(var s in t.Lines){Ui.Diamond(a+6,r+13,4,Ui.Orange);r+=Ui.Block(a+24,r,s,18,Ui.Ivory,k-24)+16;}
  }

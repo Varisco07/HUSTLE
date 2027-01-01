@@ -115,3 +115,8 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 - Voci parlate (City/Voci/<lingua>): generate con Tools/Voci/voci.py usando Kokoro-82M, pesi Apache 2.0 (hexgrad/Kokoro-82M). Le frasi si raccolgono dal codice con frasi.py. Steam chiede di dichiarare i contenuti generati con l'IA: voci e immagini vanno dichiarate nella scheda del negozio.
 - Musica (musica_*, giro_festa, giro_fisarmonica): tema originale scritto in Tools/Audio/orchestra.py, suonato con FluidR3 GM di Frank Wen, licenza MIT. Il nome va nei riconoscimenti.
 - Scartata la voce Piper "Paola": deriva da registrazioni senza uso commerciale chiaro.
+
+## 0.41 | Lingue
+- Voci es, fr, pt (City/Voci/<lingua>, 498 battute ciascuna): Kokoro-82M, Apache 2.0, come le precedenti. In francese il modello ha una sola voce, di donna: gli uomini sono una miscela abbassata di altezza.
+- Tabelle Resources/Lingue/es, fr, pt, de: traduzioni scritte con l'IA, da far rileggere a una persona madrelingua prima della vendita. Anche questo va dichiarato su Steam.
+- Logo con slogan per ogni lingua: Tools/Lingue/logo.py.

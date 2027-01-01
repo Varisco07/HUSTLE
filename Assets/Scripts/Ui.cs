@@ -69,8 +69,17 @@ public static class Ui {
   int step=Mathf.RoundToInt(Mathf.Clamp01(open)*20);float cut=Mathf.Lerp(.78f,.05f,step/20f);if(lids[step]==null)lids[step]=Make(112,92,(u,v)=>{float a=Mathf.Max(0,Mathf.Abs(u-.5f)*112-10),b=(v-.5f)*92,r=46-Mathf.Sqrt(a*a+b*b);float bend=cut+.05f*Mathf.Sin(u*Mathf.PI)-.02f;return Mathf.Min(r,(v-(1-bend))*92);});
   Tinted(new Rect(x-.5f,y-.5f,d+1,h+1),lids[step],lid);if(open>.03f){float e=h*cut,half=Mathf.Sqrt(Mathf.Max(0,e*(h-e)))+(d-h)/2;Panel(x+d/2-half,y+e+h*.01f,half*2,2.6f,Night,1.3f);}
  }
+ /// <summary>Bordo destro del foglio su cui si scrive: le righe tradotte non lo superano.</summary>
+ public static float Limit=9999;static readonly System.Collections.Generic.Dictionary<(string,int,int),int> squeezed=new System.Collections.Generic.Dictionary<(string,int,int),int>();
+ /// <summary>Una traduzione più lunga dell'originale si stringe quanto basta, mai sotto i due terzi.</summary>
+ static int Squeeze(string value,float room){
+  int z=type.fontSize;var key=(value,z,(int)room*2+(type.font==Pick(13,true)?1:0));if(squeezed.TryGetValue(key,out int got))return got;if(squeezed.Count>2000)squeezed.Clear();
+  float w=type.CalcSize(new GUIContent(value)).x;got=w<=room?z:Mathf.Max(Mathf.CeilToInt(z*.66f),Mathf.FloorToInt(z*room/w));squeezed[key]=got;return got;
+ }
  public static void Text(float x,float y,string value,int size,Color color,bool strong=false,TextAnchor anchor=TextAnchor.MiddleLeft,float width=420,bool shade=true){
-  value=Lingua.T(value);bool poster=strong&&size>=24&&Loud;if(poster)value=value.ToUpperInvariant();float drop=poster?Mathf.Max(2,size*.06f):1.5f;type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=anchor;var rect=new Rect(x+(poster?drop*.7f:0),y+drop,width,size+10);
+  value=Lingua.T(value);bool poster=strong&&size>=24&&Loud;if(poster)value=value.ToUpperInvariant();float drop=poster?Mathf.Max(2,size*.06f):1.5f;type.wordWrap=false;type.fontSize=Fit(size,strong);type.font=Pick(size,strong);type.alignment=anchor;
+  if(Lingua.Id!="it"){bool left=anchor==TextAnchor.MiddleLeft;float room=left?Mathf.Min(width==420?9999:width,Limit-x):width-6;if(room>20&&room<2000)type.fontSize=Squeeze(value,room);}
+  var rect=new Rect(x+(poster?drop*.7f:0),y+drop,width,size+10);
   if(shade){type.normal.textColor=new Color(.07f,.035f,.045f,(poster?.95f:.82f)*color.a);GUI.Label(rect,value,type);}
   // in spazio lineare il colore del testo viene decodificato due volte: gamma lo riporta al valore scelto
   rect.x=x;rect.y=y;type.normal.textColor=color.gamma;GUI.Label(rect,value,type);

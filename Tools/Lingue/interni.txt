@@ -137,7 +137,7 @@ Lens
 Lid
 Lid{0}
 Lighthouse
-Lingua  ·  Language  ·  Idioma  ·  Langue
+Lingua / Language / Idioma / Langue / Sprache
 Lingue/{0}
 Livery
 Locandina
@@ -314,3 +314,7 @@ use sit
 use spar
 win 100
 win 500
+Español
+Français
+Português
+Deutsch
