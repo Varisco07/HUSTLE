@@ -66,7 +66,7 @@ public partial class Town {
  bool Offers(Layout.Place p){var v=Venues.Find(p.id);return v!=null?!sim.Has(p.id)&&(v.Palace||!sim.ShopOpen(p.id)):sim.Robbable(p.id);}
  void Door(Layout.Place p,bool free){
   var v=Venues.Find(p.id);bool sale=v!=null&&!sim.Has(p.id),force=v==null&&sim.Robbable(p.id);int until=v!=null?sim.Reopens(v):0;if(sale&&!v.Palace&&sim.ShopOpen(p.id))return;
-  string s=sale?v.Name+"  ·  in vendita":until>0?v.Name+"  ·  sigilli fino al giorno "+until:p.title+"  ·  chiuso";float w=Ui.Measure(s,24,true)+40;Ui.Veil(Ui.W/2-380,Ui.H*.52f-90,760,240,.7f);Ui.Text(Ui.W/2-w/2,Ui.H*.52f,s,24,Ui.Gold,true,TextAnchor.MiddleCenter,w);
+  string s=sale?v.Name+"  ·  in vendita a "+Ui.Money(v.Price):until>0?v.Name+"  ·  sigilli fino al giorno "+until:p.title+"  ·  chiuso";float w=Ui.Measure(s,24,true)+40;Ui.Veil(Ui.W/2-380,Ui.H*.52f-90,760,240,.7f);Ui.Text(Ui.W/2-w/2,Ui.H*.52f,s,24,Ui.Gold,true,TextAnchor.MiddleCenter,w);
   if(sale)Ui.Text(Ui.W/2-300,Ui.H*.52f+36,v.Cover,15,Ui.Soft,false,TextAnchor.MiddleCenter,600);
   if(!sale&&!force)return;if(!free)return;Screens.Prompt("E",sale?"Guarda l'offerta":"Forza la serratura");
   if(Event.current.type==EventType.Repaint&&player.Read().use){if(!sale&&sim.CanRob(p.id)&&!sim.ShopOpen(p.id))StartLock(p.id);else Show(sale?"venue:"+p.id:"rob:"+p.id);}
@@ -95,19 +95,7 @@ public partial class Town {
  /// <summary>Collegati a un amico e stato ricevuto: si entra subito.</summary>
  public void Welcome(){LoadHealth(false);Launch();Save();}
 /// <summary>Invito ricevuto: si accetta da qualunque schermata.</summary>
- void Invited(){
-  if(coop.steam==null||!coop.steam.On||coop.steam.Invites.Count==0)return;var q=coop.steam.Invites[coop.steam.Invites.Count-1];const float w=430;float x=Ui.W/2-w/2,y=24;Ui.Sheet(x,y,w,112,22);Ui.Panel(x+18,y+20,52,52,new Color32(170,92,230,255),18);Ui.Picture(x+27,y+29,34,34,"m_socio");Ui.Text(x+86,y+14,q.from+" ti invita",22,Ui.Ivory,true);Ui.Text(x+86,y+44,Lobbying?"Entra nella sua partita":"Lascia questa città ed entra nella sua. F9 accetta",14,Ui.Soft,true);
-  if(Lobbying||Cursor.visible){if(Ui.Button(x+86,y+70,120,32,"Entra",true,Ui.Mint,15))coop.steam.Join(q.lobby);if(Ui.Button(x+216,y+70,120,32,"Più tardi",true,null,15))coop.steam.Invites.Clear();}
-  if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.F9){coop.steam.Join(q.lobby);Event.current.Use();}
- }
- readonly HashSet<ulong> invited=new HashSet<ulong>();int friendPage;
  /// <summary>Amici Steam in linea, con invito diretto.</summary>
- void Invites(float x,float y,float w,float h){
-  Ui.Sheet(x,y,w,h,26);Ui.Text(x+28,y+22,"Invita su Steam",24,Ui.Ivory,true);if(coop.steam==null||!coop.steam.On){Ui.Block(x+28,y+72,(coop.steam?.Problem??"Steam non attivo")+". Senza Steam si può entrare con l'indirizzo, sulla stessa rete.",16,Ui.Soft,w-56);return;}
-  var l=coop.steam.Friends();int per=(int)((h-130)/50),pages=Mathf.Max(1,(l.Count+per-1)/per);friendPage=Mathf.Clamp(friendPage,0,pages-1);if(l.Count==0)Ui.Block(x+28,y+72,"Nessun amico in linea in questo momento.",16,Ui.Soft,w-56);
-  for(int i=0;i<per&&friendPage*per+i<l.Count;i++){var f=l[friendPage*per+i];float q=y+68+i*50;Ui.Panel(x+20,q,w-40,44,new Color(1,1,1,.05f),13);Ui.Panel(x+34,q+17,10,10,f.Playing?Ui.Mint:Ui.Soft,5);string n=f.Name.Length>20?f.Name.Substring(0,19)+"…":f.Name;Ui.Text(x+56,q+8,n,16,Ui.Ivory,true);bool sent=invited.Contains(f.Id);if(f.Lobby!=0&&!coop.Hosting){if(Ui.Button(x+w-122,q+5,94,34,"Entra",true,Ui.Mint,14))coop.steam.Join(f.Lobby);}else if(Ui.Button(x+w-122,q+5,94,34,sent?"Inviato":"Invita",!sent,Ui.Gold,14)&&coop.steam.Invite(f.Id))invited.Add(f.Id);}
-  if(pages>1){if(Ui.Button(x+20,y+h-52,54,36,"‹",friendPage>0))friendPage--;if(Ui.Button(x+w-74,y+h-52,54,36,"›",friendPage<pages-1))friendPage++;}
- }
  GUIStyle fieldStyle;
  string Field(Rect r,string value,int max){
   fieldStyle??=new GUIStyle(GUI.skin.label){font=Resources.Load<Font>("VoceForte"),fontSize=18,alignment=TextAnchor.MiddleLeft};fieldStyle.normal.textColor=fieldStyle.focused.textColor=fieldStyle.hover.textColor=Ui.Ivory;
@@ -116,20 +104,6 @@ public partial class Town {
  }
 
  // ---------------------------------------------------------------- pannelli
- float px,py,pw;
- void Window(string title,string sub,float w,float h){
-  // con il testo grande la finestra può non starci: si rimpicciolisce attorno al centro
-  Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.035f,.04f,.5f),0);float fit=Mathf.Min(1,Mathf.Min((Ui.H-28)/h,(Ui.W-28)/w));if(fit<1)GUI.matrix=GUI.matrix*Matrix4x4.TRS(new Vector3(Ui.W/2*(1-fit),Ui.H/2*(1-fit),0),Quaternion.identity,new Vector3(fit,fit,1));pw=w;px=(Ui.W-w)/2;py=(Ui.H-h)/2;
-  // la finestra arriva con un piccolo slancio invece di comparire di colpo
-  float pop=1-Mathf.Pow(1-Mathf.Clamp01(panelAge*5.5f),3);if(pop<1){float z=Mathf.Lerp(.94f,1,pop);GUI.matrix=GUI.matrix*Matrix4x4.TRS(new Vector3(Ui.W/2*(1-z),Ui.H/2*(1-z)+26*(1-pop),0),Quaternion.identity,new Vector3(z,z,1));}
-  Ui.Sheet(px,py,w,h,28);Ui.Text(px+34,py+22,title,28,Ui.Ivory,true,TextAnchor.MiddleLeft,w);Ui.Text(px+34,py+60,sub,16,Ui.Soft,false,TextAnchor.MiddleLeft,w);
-  if(Ui.Button(px+w-104,py+26,72,36,"Esc",true,null,14))Close();py+=112;
- }
- bool Offer(string title,string detail,int price,bool done,bool can=true,string icon=null,bool common=false){
-  bool over=Ui.Hover(px+30,py,pw-60,72);Ui.Panel(px+30,py,pw-60,72,new Color(1,.93f,.8f,over?.13f:.06f),14);if(over)Ui.Panel(px+30,py+14,4,44,Ui.Gold,2);float x=px+50;if(icon!=null){Ui.Picture(px+40,py+6,70,60,icon);x=px+124;}
-  Ui.Text(x,py+9,title,19,Ui.Ivory,true,TextAnchor.MiddleLeft,pw);Ui.Text(x,py+39,detail,15,Ui.Soft,false,TextAnchor.MiddleLeft,pw);
-  bool hit=false;if(done)Ui.Text(px+pw-190,py+20,"Vostro",18,Ui.Mint,true,TextAnchor.MiddleCenter,140);else hit=Ui.Button(px+pw-186,py+15,136,42,price>0?Ui.Money(price):"Scegli",can&&(common?sim.Bank:sim.Cash)>=price,Ui.Gold);py+=82;return hit;
- }
  void Page(){
   if(panel.StartsWith("rob:")){Robbery(panel.Substring(4));return;}
   if(panel.StartsWith("shop:")){string s=panel.Substring(5);if(Shelves.Shops.ContainsKey(s)){ShopPage(s);return;}Window("Gioielli","Aperto fino alle 20",700,300);
@@ -140,14 +114,6 @@ public partial class Town {
   switch(panel){
    case "desk":CavePage();break;case "pawn":PawnPage();break;case "cars":CarsPage();break;case "barone":BaronPage();break;case "sgherro":ThugPage();break;case "tombola":TombolaPage();break;
   }
- }
- void Robbery(string shop){
-  bool shut=!sim.ShopOpen(shop);var needs=sim.Needs(shop);Window(shut?"La serratura":"Mani svelte",shut?"Di notte si nota meno":"Il commesso è lì davanti",620,250+needs.Count*34);
-  if(!sim.Restocked(shop)){Ui.Text(px+36,py,"Scaffali vuoti: riprova fra un giorno o due",18,Ui.Amber,true);return;}
-  foreach(var (text,met) in needs){Ui.Panel(px+38,py+10,12,12,met?Ui.Mint:Ui.Loss,6);Ui.Text(px+64,py+1,text,18,met?Ui.Ivory:Ui.Soft,true);py+=34;}
-  if(!sim.CanRob(shop)){Ui.Text(px+36,py+14,"Non sei ancora pronto per questo",18,Ui.Amber,true);return;}
-  if(stage==0){Ui.Text(px+36,py+6,shut?"Il sospetto salirà di circa il 20%":"Il sospetto salirà di circa il 36%",17,Ui.Soft);if(Ui.Primary(px+36,py+46,240,50,"Procedi")){stage=1;panelAge=0;Sound.Play("grimaldello",.8f);}}
-  else{Ui.Picture(px+36,py-4,90,74,"loot");Ui.Text(px+144,py+2,"Riempi la borsa…",19,Ui.Ivory,true);Ui.Bar(px+144,py+42,pw-184,10,panelAge/4.2f,Ui.Gold);}
  }
 }
 }
