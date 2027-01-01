@@ -74,20 +74,24 @@ public sealed class Chart {
   Ui.Wash(0,0,Ui.W,Ui.H,.06f);Ui.Panel(vx-8,vy-8,vw+16,vh+16,Ui.Night,18);Ui.Panel(vx-6,vy-6,vw+12,vh+12,new Color32(214,190,146,255),16);Ui.Panel(vx-2,vy-2,vw+4,vh+4,new Color32(79,107,83,255),8);
   GUI.BeginGroup(new Rect(vx,vy,vw,vh));GUI.DrawTexture(new Rect(X(X0),Y(Z1),Wide*k,High*k),full);
   Lake(X(101),Y(4),k);
-  if(nav!=null&&nav.Path.Count>1)for(int pass=0;pass<2;pass++){var a=at;foreach(var b in nav.Path){Line(X(a.x),Y(a.z),X(b.x),Y(b.z),pass==0?10:6,pass==0?(Color)Ui.Night:(Color)new Color32(70,206,232,255));a=b;}}
+  if(nav!=null&&nav.Path.Count>1)for(int pass=0;pass<2;pass++){ // dentro un gruppo la rotazione esce storta: la strada è una fila fitta di tondini
+   var a=new Vector2(X(at.x),Y(at.z));float w=pass==0?10:6;var c=pass==0?(Color)Ui.Night:(Color)new Color32(70,206,232,255);
+   foreach(var q in nav.Path){var b=new Vector2(X(q.x),Y(q.z));int n=Mathf.Max(1,Mathf.CeilToInt((b-a).magnitude/2.6f));for(int i=1;i<=n;i++){var o=Vector2.Lerp(a,b,i/(float)n);if(o.x>-9&&o.y>-9&&o.x<vw+9&&o.y<vh+9)Ui.Panel(o.x-w/2,o.y-w/2,w,w,c,w/2);}a=b;}}
   for(int i=0;i<towns.Length;i++){var t=towns[i];bool seen=(visited&1<<i)!=0;string s=seen?t.name:"? ? ?";int size=(int)Mathf.Clamp(8.5f*k,17,44);float tw=Ui.Measure(s,size,true)+36,th=size*1.55f;float tx=X(t.x)-tw/2,ty=Y(t.z)-th/2;Ui.Panel(tx,ty+3,tw,th,new Color(0,0,0,.3f),th/2);Ui.Panel(tx,ty,tw,th,seen?(Color)t.c:new Color32(90,92,96,255),th/2);Ui.Panel(tx+3,ty+3,tw-6,th*.4f,new Color(1,1,1,.12f),th*.2f);Ui.Text(tx,ty+(th-size-10)/2,s,size,Ui.Ivory,true,TextAnchor.MiddleCenter,tw,false);}
   if(way.HasValue){Badge(X(way.Value.x),Y(way.Value.z),new Pin{color=new Color32(96,214,232,255),icon="",big=true},26);}
   Pin? tip=null;foreach(var p in pins)if(!p.big)Dot(p);foreach(var p in pins)if(p.big)Dot(p);
   void Dot(Pin p){float px=X(p.at.x),py=Y(p.at.z);if(px<-20||py<-20||px>vw+20||py>vh+20)return;if(!p.big&&p.rank==0&&zoom<1.7f)return;float d=p.big?28:p.icon!=null||p.letter!=null?Mathf.Clamp(26+zoom*5,28,46):14;Badge(px,py,p,d);bool over=Ui.Hover(px-d/2,py-d/2,d,d);if(over)tip=p;else if(zoom>2.1f&&!string.IsNullOrEmpty(p.label))Label(px,py+d/2+2,p.label);}
-  Arrow(X(at.x),Y(at.z),yaw,1.35f);if(tip.HasValue)Label(X(tip.Value.at.x),Y(tip.Value.at.z)+22,tip.Value.label);
+  if(tip.HasValue)Label(X(tip.Value.at.x),Y(tip.Value.at.z)+22,tip.Value.label);
   // scala e rosa dei venti
-  Ui.Panel(20,vh-32,100*k+4,6,Ui.Night,3);Ui.Panel(22,vh-31,50*k,4,Ui.Ivory,2);Ui.Text(20,vh-62,"100 m",13,Ui.Ivory,true);Ui.Panel(vw-66,20,46,46,Ui.Night,23);Ui.Diamond(vw-43,34,7,Ui.Loss);Ui.Diamond(vw-43,52,7,Ui.Ivory);Ui.Text(vw-66,68,"N",14,Ui.Ivory,true,TextAnchor.MiddleCenter,46);
+  Ui.Panel(20,vh-32,100*k+4,6,Ui.Night,3);Ui.Panel(22,vh-31,50*k,4,Ui.Ivory,2);Ui.Text(20,vh-62,"100 m",13,Ui.Ivory,true);Ui.Panel(vw-66,20,46,46,Ui.Night,23);Ui.Text(vw-66,68,"N",14,Ui.Ivory,true,TextAnchor.MiddleCenter,46);
   var mouse=ev.mousePosition;bool inside=mouse.x>=0&&mouse.y>=0&&mouse.x<vw&&mouse.y<vh;
   if(inside&&ev.type==EventType.ScrollWheel){float old=k;zoom=Mathf.Clamp(zoom*(ev.delta.y<0?1.2f:1/1.2f),1,5);float nk=fit*zoom;mid.x+=(mouse.x-vw/2)*(1/old-1/nk);mid.y-=(mouse.y-vh/2)*(1/old-1/nk);ev.Use();}
   else if(inside&&ev.type==EventType.MouseDown){drag=true;moved=false;grab=mouse;ev.Use();}
   else if(drag&&ev.type==EventType.MouseDrag){var d=mouse-grab;if(moved||d.sqrMagnitude>25){moved=true;mid.x-=d.x/k;mid.y+=d.y/k;grab=mouse;}ev.Use();}
   else if(drag&&ev.type==EventType.MouseUp){drag=false;if(!moved&&inside){chosen=new Vector3(mid.x+(mouse.x-vw/2)/k,0,mid.y-(mouse.y-vh/2)/k);if(tip.HasValue)chosen=tip.Value.at;picked=true;}ev.Use();}
   GUI.EndGroup();
+  // ciò che ruota si disegna fuori dal gruppo, o Unity lo sposta
+  Ui.Diamond(vx+vw-43,vy+34,7,Ui.Loss);Ui.Diamond(vx+vw-43,vy+52,7,Ui.Ivory);{float ax=X(at.x),ay=Y(at.z);if(ax>8&&ay>8&&ax<vw-8&&ay<vh-8)Arrow(vx+ax,vy+ay,yaw,1.35f);}
   float lx=Ui.W-side+4,ly=30;Ui.Loud=true;Ui.Text(lx,ly,"Le due rive",34,Ui.Ivory,true);Ui.Loud=false;Ui.Text(lx,ly+44,"Un ponte, una galleria, una baia in mezzo",15,Ui.Soft);Ui.Stripes(lx,ly+70,side-60,3);ly+=88;Ui.Over(lx,ly,"Missioni");ly+=26;
   foreach(var q in quests){float qh=Ui.Block(-9999,-9999,q.text,14,Color.clear,side-74);bool over=q.at.HasValue&&Ui.Hover(lx-6,ly-3,side-34,qh+34);if(over)Ui.Panel(lx-6,ly-3,side-34,qh+34,new Color(1,1,1,.07f),10);Badge(lx+10,ly+12,new Pin{color=q.color,letter=q.letter,icon=q.letter==null?"m_esclama":null},20);Ui.Text(lx+30,ly-1,q.title,16,q.color,true);Ui.Text(lx,ly,q.prize,13,Ui.Mint,true,TextAnchor.MiddleRight,side-46);Ui.Block(lx+30,ly+23,q.text+(q.state!=""?"  "+q.state:""),14,Ui.Ivory,side-74);if(q.at.HasValue&&Ui.Tap(lx-6,ly-3,side-34,qh+34)){chosen=q.at.Value;picked=true;}ly+=qh+38;}
   ly+=6;

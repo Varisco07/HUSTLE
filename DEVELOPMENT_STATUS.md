@@ -1,3 +1,15 @@
+# HUSTLE 0.38.1 | Cosa ha visto il collaudo
+- Collaudo | Primo giro completo in Unity (0.37.1, RTX 2060, 1600x900): media 149 fps, minimo 97 (retro della pizzeria), materiali a posto, un errore, 95 foto guardate una per una.
+- Corretto | Errore "invalid matrix": le macchie di panna partivano da grandezza zero.
+- Corretto | Mappa grande: dentro un gruppo Unity sposta cio' che ruota. Bussola, freccia del giocatore e linea del navigatore ora si disegnano senza rotazione o fuori dal gruppo.
+- Corretto | Nel vicolo restavano alberi, staccionata e sei lampioni del prototipo. Alberi e staccionata tolti; i due lampioni davanti a Osteria e Robivecchi spostati fra le porte; tutti spenti di giorno.
+- Corretto | Luci delle stanze a mezzo metro dal soffitto: lo bruciavano. Scese di 80 cm.
+- Corretto | Insegne di Lavanderia e Pizzeria illeggibili (chiaro su chiaro): fondo nero come le altre.
+- Corretto | Finestra del Fortuna Palace: la terza fila di arredi finiva sotto i riquadri.
+- Cambiato | Di giorno facciate in ombra piu' chiare, finestre e lampioni quasi spenti; ombra delle scritte piu' forte.
+- Collaudo | Il giro fotografa anche grotta, vicolo, ponte, galleria, collina, rotonda, baia, giardini, skatepark e navigatore.
+- **Da provare in Unity:** luci interne, giorno e mappa, con un nuovo COLLAUDO.bat.
+
 # HUSTLE 0.38 | Navigatore e primi guai veri
 - Corretto | Dopo la prima notte i premi e il racconto di Zia Rosa partivano insieme: testo vuoto, comandi fermi, missione, sospetto e tasti nascosti. Ora prima i premi, poi il racconto.
 - Corretto | "Un'altra mano" tre volte su dieci faceva alzare dal tavolo. Ora il cliente puo' andarsene solo dalla terza mano, e il tasto lo dice prima: "ha finito: salutalo".

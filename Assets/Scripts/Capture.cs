@@ -40,13 +40,16 @@ public partial class Town {
   // strade: ogni negozio visto dal marciapiede di fronte
   sim.Tick(11*60-sim.Minute);foreach(var p in city.plan.places){if(p.w<=0)continue;var door=new Vector3(p.x,p.y,p.z);Aim(door+Quaternion.Euler(0,p.r,0)*new Vector3(1.5f,0,-7),door);yield return c.Shot("strada-"+p.id);}
   c.Note("Strade viste: "+city.plan.places.Count(p=>p.w>0));
+  // i luoghi che nessuna porta fa vedere
+  foreach(var (name,from,at) in new[]{("grotta",new Vector3(0,0,-38),new Vector3(-1,0,-44)),("vicolo",new Vector3(0,0,-16),new Vector3(0,0,10)),("ponte",new Vector3(66,0,22),new Vector3(110,0,22)),("galleria-ovest",new Vector3(52,0,66),new Vector3(80,0,66)),("galleria-est",new Vector3(160,0,66),new Vector3(130,0,66)),("collina-strada",new Vector3(270,0,12),new Vector3(300,0,10)),("collina-cima",new Vector3(306,0,20),new Vector3(200,0,20)),("rotonda",new Vector3(195,0,30),new Vector3(203,0,46)),("baia",new Vector3(139,0,-6),new Vector3(110,0,-10)),("giardini",new Vector3(-55,0,77),new Vector3(-40,0,60))}){Aim(from,at);yield return rest;yield return c.Shot("luogo-"+name);}
+  var park=city.plan.items.FirstOrDefault(q=>q.m=="Skatepark");if(park!=null){Aim(new Vector3(park.x-9,0,park.z-9),new Vector3(park.x,0,park.z));yield return rest;yield return c.Shot("luogo-skatepark");}
   // interni e finestre
   for(int i=0;i<12;i++)Rich();Send("buy phone");foreach(var p in city.plan.places){if(p.w<=0)continue;var q=new Vector3(p.x,p.y,p.z);var turn=Quaternion.Euler(0,p.r,0);Aim(q+turn*new Vector3(0,0,1.6f),q+turn*new Vector3(0,0,6));yield return c.Shot("dentro-"+p.id);}
   foreach(var v in Venues.All){Send("venue "+v.Id);foreach(var q in v.Room)for(int i=0;i<q.Value;i++)Send("fit "+v.Id+" "+q.Key);Send("hire 0 "+v.Id+" 0");}
   foreach(var s in Shelves.Shops.Keys.Select(k=>"shop:"+k).Concat(new[]{"pawn","cars","desk","atm","venue:laundry","venue:palace","dock:depot","dock:garage","bus:borgo","rob:jewel"})){Show(s);yield return c.Shot("finestra-"+s.Replace(':','-'));if(panel!=null)Close();}
   foreach(var s in new[]{"fashion","barber"}){Fit(s);yield return rest;yield return c.Shot("camerino-"+s);if(panel!=null)Close();}
-  map=player.busy=true;yield return c.Shot("mappa");map=player.busy=false;
-  if(sim.HasPhone){phone.Toggle();player.busy=true;for(int i=0;i<Phone.Apps;i++){phone.App=i;yield return c.Shot("telefono-"+i);}if(phone.Open)phone.Toggle();player.busy=false;}
+  Aim(new Vector3(0,0,-14),new Vector3(0,0,20));way=new Vector3(312,0,26);yield return c.Shot("navigatore");map=player.busy=true;yield return c.Shot("mappa");map=player.busy=false;way=null;
+  if(sim.HasPhone){phone.Skin=Look.Tone(Look.Skins[look.skin]);phone.Sleeve=Look.Tone(Look.Tops[look.top]);phone.Toggle();player.busy=true;for(int i=0;i<Phone.Apps;i++){phone.App=i;yield return c.Shot("telefono-"+i);}if(phone.Open)phone.Toggle();player.busy=false;}
   // retri arredati, tavoli e slot
   foreach(var v in Venues.All){var m=city.Fitted(v.Id).FirstOrDefault().at;if(!m){c.Note("Nessun arredo montato: "+v.Name);continue;}Aim(m.position-m.forward*2.6f,m.position);yield return rest;yield return c.Shot("retro-"+v.Id);}
   foreach(var k in new[]{"slot","blackjack","roulette","baccarat"}){foreach(var a in city.plan.acts)if(a.kind==k){Aim(a.Pos-Vector3.forward,a.Pos);yield return rest;Use(a);break;}yield return rest;if(game==null){c.Note("Il tavolo non si apre: "+k);continue;}yield return c.Shot("gioco-"+k);input.use=true;yield return null;input=default;yield return new WaitForSecondsRealtime(4);yield return c.Shot("gioco-"+k+"-dopo");for(int i=0;i<20&&game!=null;i++){LeaveTable();if(game!=null){input.jump=true;yield return null;input=default;yield return rest;}}}
