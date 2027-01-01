@@ -1195,11 +1195,12 @@ def PhoneBox():
             M.box((a * .44, 1.2, b * .44), (.1, 2.2, .1), 'Red', .02)
     for yaw in (0, 90, 180, 270):
         with M.at(yaw=yaw):
-            M.box((0, 1.25, -.43), (.78, 2, .02), 'Glass')
+            # vetro arretrato e listelli pieni, che finiscono dentro i montanti: niente bordi che sfarfallano
+            M.box((0, 1.2, -.39), (.8, 2.2, .02), 'Glass')
             for i in range(6):
-                M.box((0, .4 + i * .34, -.445), (.8, .03, .03), 'Red')
+                M.box((0, .4 + i * .34, -.43), (.79, .05, .06), 'Red')
             for i in (-1, 1):
-                M.box((i * .14, 1.25, -.445), (.03, 2, .03), 'Red')
+                M.box((i * .14, 1.2, -.428), (.045, 2.2, .05), 'Red')
             M.text('TELEFONO', (0, 2.44, -.51), .13, 'Cream', .015)
     M.solid((0, 1.3, 0), (1, 2.6, 1))
     return M

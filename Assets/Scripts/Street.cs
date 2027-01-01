@@ -86,6 +86,8 @@ public partial class Street:MonoBehaviour {
  }
  /// <summary>Il saldo comune cambia una sola volta per mano, a piatto chiuso.</summary>
  public Punters side;public int SideDelta{get;private set;}public int Offer{get;private set;}
+ /// <summary>Questo cliente ha finito: lo si sa prima di premere E, e mai prima della terza mano.</summary>
+ public bool Parting{get;private set;}
  bool rage;int hype;float lean;bool waved;
  int Fame=>town?Mathf.Min(8,town.sim.Done("won")/3):0;
  void Commit(int value,bool caught){
@@ -93,7 +95,7 @@ public partial class Street:MonoBehaviour {
  }
  void Result(){
   bool lost=game.Caught||game.Die==game.Pick;
-  delta=lost?-game.Stake:game.Stake;SideDelta=side!=null?side.Settle(game.Die,game.Pick,game.Caught):0;Commit(delta+SideDelta,game.Caught);if(town){int won=delta+SideDelta;town.crowd.React(won<0);if(won>0)town.life.Burst(Desk+new Vector3(-.3f,.9f,.1f),Mathf.Clamp(6+won/8,8,40),Mathf.Clamp(won/20,1,14));Sound.Play(won<0?"esulta":"delusione",.55f);}hype++;
+  delta=lost?-game.Stake:game.Stake;SideDelta=side!=null?side.Settle(game.Die,game.Pick,game.Caught):0;Commit(delta+SideDelta,game.Caught);Parting=Pitched&&Gig==0&&hype>=2&&draw.NextDouble()<.3;if(town){int won=delta+SideDelta;town.crowd.React(won<0);if(won>0)town.life.Burst(Desk+new Vector3(-.3f,.9f,.1f),Mathf.Clamp(6+won/8,8,40),Mathf.Clamp(won/20,1,14));Sound.Play(won<0?"esulta":"delusione",.55f);}hype++;
   React(lost);lastStake=game.Stake;rage=town&&Gig==0&&game.Caught&&client!=Client.InBorghese&&draw.Next(100)<(town.sim.Done("box")==0?80:55);
   Play(lost?8:3);if(!lost)Sound.Play("vittoria",.7f);
  }
@@ -193,7 +195,7 @@ public partial class Street:MonoBehaviour {
   if(p==Phase.ReactToResult){
    int i=game.Die;cups[i].position=Vector3.MoveTowards(cups[i].position,Seat(i)+Vector3.up*.195f+Vector3.forward*.065f,dt*(.25f+1.6f*Mathf.Sin(Mathf.Clamp01(age*1.7f)*Mathf.PI)));
    if(rage&&age>1.5f){rage=false;var foe=mark;var where=milo.position;bool street1=Pitched;var who=worn;Exit();if(!street1){milo.position=Desk+new Vector3(2.4f,0,10);where=Desk+new Vector3(.9f,0,1.5f);}town.Offend(who,where,street1?foe:null);return;}
-   if(age>.6f&&input.use&&!rage){if(Gig>0){if(gigLeft<=0||town.sim.Cash<2){Exit();return;}GigTurn++;guise=gigLooks[GigTurn%gigLooks.Count];Again();Dress((Outfit)(((int)outfit+1)%4));milo.position=Desk+new Vector3(GigTurn%2==0?1.5f:-1.5f,0,1.7f);return;}if(Pitched&&draw.NextDouble()<.3){town.Tell("Il cliente ringrazia e se ne va: trovane un altro");Exit();}else if(town&&town.sim.Cash>=2)Again();else Exit();}
+   if(age>.6f&&input.use&&!rage){if(Gig>0){if(gigLeft<=0||town.sim.Cash<2){Exit();return;}GigTurn++;guise=gigLooks[GigTurn%gigLooks.Count];Again();Dress((Outfit)(((int)outfit+1)%4));milo.position=Desk+new Vector3(GigTurn%2==0?1.5f:-1.5f,0,1.7f);return;}if(Parting)Exit();else if(town&&town.sim.Cash>=2)Again();else Exit();}
   }
   if(p!=Phase.FollowCups)return;
   if(age<1.1f){
