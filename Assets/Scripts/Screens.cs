@@ -29,9 +29,9 @@ public static class Screens {
  public static readonly Color[] Tones={new Color32(72,196,186,255),new Color32(236,120,150,255),new Color32(150,196,84,255)};
  /// <summary>La striscia degli avvisi: sempre questa, sempre lì. Con titolo, con faccia o solo una riga.</summary>
  public static void Strip(string over,string big,string small,float age,float life,Color tone,string icon,string who,bool phone,float y){
-  float k=1-Mathf.Pow(1-Mathf.Clamp01(age*5),3),a=k*Mathf.Clamp01((life-age)*4);if(a<=0)return;bool title=!string.IsNullOrEmpty(big),sub=!string.IsNullOrEmpty(small),head=!string.IsNullOrEmpty(over);float left=who!=null?66:icon!=null?58:22,body=sub?Mathf.Min(480,Ui.Measure(small,16,!title)):0,w=Mathf.Max(body,Mathf.Max(title?Ui.Measure(big,20,true):0,head?Ui.Measure(over,13,true):0))+left+24+(phone?34:0);
-  float tall=sub?Ui.Block(-9999,-9999,small,16,Color.clear,481,!title):0,h=18+(head?19:0)+(title?28:0)+tall,x=Ui.W/2-w/2;if(who!=null)h=Mathf.Max(h,68);y-=14*(1-k);Ui.Panel(x,y+3,w,h,new Color(0,0,0,.25f*a),16);Ui.Panel(x,y,w,h,new Color(.106f,.082f,.09f,.95f*a),16);if(title)Ui.Panel(x+10,y+14,3,h-28,Ui.A(tone,a),1.5f);
-  if(who!=null){var old=GUI.color;GUI.color=new Color(1,1,1,a*old.a);Avatar(x+20,y+h/2-18,36,who);GUI.color=old;}else if(icon!=null)Ui.Picture(x+20,y+h/2-16,32,32,icon,a);
+  float k=1-Mathf.Pow(1-Mathf.Clamp01(age*5),3),a=k*Mathf.Clamp01((life-age)*4);if(a<=0)return;bool title=!string.IsNullOrEmpty(big),sub=!string.IsNullOrEmpty(small),head=!string.IsNullOrEmpty(over);float left=who!=null?68:icon!=null?66:22,body=sub?Mathf.Min(480,Ui.Measure(small,16,!title)):0,w=Mathf.Max(body,Mathf.Max(title?Ui.Measure(big,20,true):0,head?Ui.Measure(over,13,true):0))+left+24+(phone?34:0);
+  float tall=sub?Ui.Block(-9999,-9999,small,16,Color.clear,481,!title):0,h=18+(head?19:0)+(title?28:0)+tall,x=Ui.W/2-w/2;if(who!=null)h=Mathf.Max(h,68);y-=14*(1-k);Ui.Panel(x,y+3,w,h,new Color(0,0,0,.25f*a),16);Ui.Panel(x,y,w,h,new Color(.106f,.082f,.09f,.95f*a),16);Ui.Frame(x,y,w,h,Ui.A(Ui.Ivory,.13f*a),16,1);if(title&&icon==null&&who==null)Ui.Panel(x+10,y+14,3,h-28,Ui.A(tone,a),1.5f);Ui.Panel(x+16,y+h-3.5f,(w-32)*Mathf.Clamp01(1-age/life),2,Ui.A(tone,.7f*a),1);
+  if(who!=null){var old=GUI.color;GUI.color=new Color(1,1,1,a*old.a);Avatar(x+20,y+h/2-18,36,who);GUI.color=old;}else if(icon!=null){Ui.Panel(x+12,y+h/2-21,42,42,Ui.A(tone,.2f*a),21);Ui.Picture(x+16,y+h/2-17,34,34,icon,a);}
   float q=y+8;if(head){Ui.Text(x+left,q-2,over,13,Ui.A(tone,a),true,TextAnchor.MiddleLeft,w,false);q+=19;}if(title){Ui.Text(x+left,q-1,big,20,Ui.A(Ui.Ivory,a),true,TextAnchor.MiddleLeft,w,false);q+=28;}if(sub)Ui.Block(x+left,q,small,16,Ui.A(title?Ui.Soft:Ui.Ivory,a),481,!title);if(phone)Ui.Cap(x+w-38,y+h/2-14,"T",22);
  }
  public static void Errand(string text,float part){var c=(Color)new Color32(96,214,232,255);Ui.Diamond(36,206,5,c);Ui.Text(52,190,text,18,c,true);if(part<1)Ui.Bar(52,222,190,6,part,part<.25f?Ui.Loss:c);}
@@ -70,7 +70,14 @@ public static class Screens {
   }
   if(selected>=0&&selected<n&&age<2.4f)Ui.Stamp(Ui.W/2-300,y-62,ItemName(own[selected]),26,Ui.A(Ui.Ivory,Mathf.Clamp01((2.4f-age)*3)),TextAnchor.MiddleCenter,600);
  }
- public static void Prompt(string key,string text,float lift=0){float w=Ui.Measure(text,18,true)+Mathf.Max(26,16+key.Length*9)+42,y=Ui.H-190-lift,x=Ui.W/2-w/2;Ui.Panel(x,y,w,44,new Color(.106f,.082f,.09f,.9f),14);Ui.Cap(x+12,y+8,key);Ui.Text(x+Mathf.Max(26,16+key.Length*9)+23,y+8,text,18,Ui.Ivory,true);}
+ static string asked;static float askedAt,askedLast;
+ /// <summary>Cosa si può fare qui: sale appena quando compare, e il prezzo si stacca dal resto.</summary>
+ public static void Prompt(string key,string text,float lift=0){
+  if(text!=asked||Time.unscaledTime-askedLast>.25f){asked=text;askedAt=Time.unscaledTime;}askedLast=Time.unscaledTime;float k=1-Mathf.Pow(1-Mathf.Clamp01((Time.unscaledTime-askedAt)*7),3);
+  string cost=null;int cut=text.LastIndexOf("  ·  $");if(cut>0){cost=text.Substring(cut+5);text=text.Substring(0,cut);}float cap=Mathf.Max(26,16+key.Length*9),tw=Ui.Measure(text,18,true),cw=cost==null?0:Ui.Measure(cost,17,true)+30,w=tw+cap+42+cw,y=Ui.H-190-lift+8*(1-k),x=Ui.W/2-w/2;
+  Ui.Panel(x,y+2,w,46,new Color(0,0,0,.25f*k),14);Ui.Panel(x,y,w,44,new Color(.106f,.082f,.09f,.92f*k),14);Ui.Frame(x,y,w,44,Ui.A(Ui.Ivory,.14f*k),14,1);Ui.Cap(x+12,y+8,key);Ui.Text(x+cap+23,y+8,text,18,Ui.A(Ui.Ivory,k),true);
+  if(cost!=null){Ui.Panel(x+w-cw-2,y+8,cw-10,28,Ui.A(Ui.Gold,.16f*k),9);Ui.Text(x+w-cw-2,y+8,cost,17,Ui.A(Ui.Gold,k),true,TextAnchor.MiddleCenter,cw-10);}
+ }
  public static readonly Dictionary<string,Color> Faces=new Dictionary<string,Color>{{Tale.Rosa,new Color32(200,104,112,255)},{Tale.Bruni,new Color32(86,122,150,255)},{Tale.Baron,new Color32(124,62,84,255)},{Tale.Gino,new Color32(206,138,52,255)},{Tale.Nives,new Color32(52,152,142,255)},{Tale.Tano,new Color32(120,52,46,255)},{Tale.Uncle,new Color32(74,122,96,255)}};
  public static void Avatar(float x,float y,float d,string who,string role=null){
   Ui.Panel(x-3,y+1,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x-3,y-3,d+6,d+6,Ui.Night,d/2+3);Ui.Panel(x,y,d,d,Faces.TryGetValue(who,out var c)?c:role!=null?(Color)new Color32(74,88,124,255):Ui.Gold,d/2);string key="face_"+(who==Tale.Rosa?"rosa":who==Tale.Bruni?"bruni":who==Tale.Baron?"barone":who==Tale.Gino?"gino":who==Tale.Nives?"nives":who==Tale.Tano?"tano":who==Tale.Uncle?"ottavio":role!=null?role.ToLowerInvariant():"rosa");

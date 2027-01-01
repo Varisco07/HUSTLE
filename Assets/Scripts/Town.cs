@@ -140,7 +140,7 @@ public partial class Town:MonoBehaviour {
    if(sim.Trouble!=troubleSeen){troubleSeen=sim.Trouble;if(troubleSeen!=""){phone.Unread++;if(sim.Pending!=null)Call(sim.Pending.Who,sim.Pending.Title+". "+sim.Pending.Text);}}
    if(!coop.Guest&&sim.Current!=null&&sim.Current.Met(sim))Send("claim");if(!coop.Guest)foreach(var (i,q) in sim.Extra())if(q.Met(sim)&&Send("side "+i)){Sound.Play("missione",.6f);break;}}
   if(sim.Story==storySeen)return;
-  if(sim.Story>storySeen&&storySeen<Tale.Missions.Length){var m=Tale.Missions[storySeen];News("Missione compiuta",m.Title,m.Reward>0?"+"+Ui.Money(m.Reward):null,Ui.Mint);Sound.Play("missione",.8f);Save();}
+  if(sim.Story>storySeen&&storySeen<Tale.Missions.Length){var m=Tale.Missions[storySeen];News("Missione compiuta",m.Title,m.Reward>0?"+"+Ui.Money(m.Reward):null,Ui.Mint,"trophy");Sound.Play("missione",.8f);Save();}
   storySeen=sim.Story;letter=sim.Current;if(letter!=null){phone.Unread++;Call(letter.Who,letter.Text);}
  }
  Venue hallNow;public Venue HallNow=>hallNow;Vector3? way;System.Action hot;string hotText;

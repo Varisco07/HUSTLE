@@ -1,3 +1,15 @@
+# HUSTLE 0.34 | Finestre con anteprima
+- Finestre.cs | Tutte le finestre in un solo file, con una regola: a sinistra si sceglie, a destra si vede cosa. In testa sempre quanto hai in tasca (o sul conto).
+- Negozi, pegni, grotta, auto | Griglia pulita e anteprima grande di cio' che si guarda: effetto, vita prima e dopo, quante in borsa, quanto resta. Per i mezzi velocita' vera (Town.Pace), erba, ingombro.
+- Locali | Foto della facciata, arredi con quanti ne mancano, quattro numeri (aperto, clienti, all'ora, da ritirare).
+- Magazzino e carico | Il furgone coi suoi sei posti, schede con immagine e nome.
+- Sportello | Passando su un importo si vedono i due saldi dopo l'operazione.
+- Autobus e colpi | Foto dei posti; per i colpi cosa serve, sospetto prima e dopo, refurtiva possibile.
+- Barone, suoi uomini, retata | Risposte coi numeri da tastiera. Inviti Steam con iniziale e stato. Tombola con cartella d'esempio.
+- Avvisi e scritta E | Icona in un tondo, filo che mostra il tempo, prezzo staccato dal testo.
+- Foto | Undici foto_*.jpg rese dalla citta' (Tools/Blender/Locandina/facciate.py).
+- **Da provare in Unity:** anteprima col cursore vero, finestra del magazzino col testo grande, tasti 1 e 2 col Barone.
+
 # HUSTLE 0.33 | Interni: la grotta dello zio, manifesti, tappeti
 - Pavimenti | Al club e in pizzeria il prato copriva il pavimento (terrain.HALLS lo ritaglia); all'autosalone spuntava il lastricato.
 - Stampe | Sedici manifesti della citta' (cinema Stella, pugilato, Riva d'Oro, Royal, festa, tombola, caffe' Tosto...) al posto dei due quadri uguali ovunque: 24 cornici nei locali, scelte per ogni negozio.

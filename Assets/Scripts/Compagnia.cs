@@ -74,15 +74,6 @@ public partial class Town {
   }
  }
  // ---------------------------------------------------------------- lo sportello
- void Counter(){
-  Window("Sportello","Conto comune della banda",760,560);float half=(pw-82)/2;
-  void Box(float x,string label,int sum,Color c){Ui.Panel(x,py,half,92,new Color(1,.93f,.8f,.07f),16);Ui.Text(x+20,py+10,label,15,Ui.Soft,true);Ui.Text(x+20,py+32,Ui.Money(sum),36,c,true);}
-  Box(px+36,"In tasca tua",sim.Cash,Ui.Gold);Box(px+46+half,"Conto comune",sim.Bank,Ui.Mint);py+=112;int[] cut={20,100,1000};
-  void Row(string label,string way,int have,Color tone){Ui.Text(px+36,py+9,label,18,Ui.Ivory,true);for(int i=0;i<4;i++){int n=i<3?cut[i]:have;if(Ui.Button(px+156+i*142,py,132,42,i<3?Ui.Money(n):"Tutto",have>=n&&n>0,tone,16)&&Send("bank "+way+" "+n))Sound.Play("cassa",.7f);}py+=54;}
-  Row("Versa","in",sim.Cash,Ui.Mint);Row("Preleva","out",sim.Bank,null1);py+=8;
-  Ui.Block(px+36,py,"I soldi in tasca sono solo tuoi e pagano le tue cose: cibo, vestiti, oggetti, mezzi. Se ti stendono, ne perdi una parte.\nIl conto comune è di tutta la banda e paga locali, slot, arredi, stipendi e furgone. Qui i soldi sono al sicuro. Il saldo si guarda quando vuoi dal telefono, app Banca.",16,Ui.Soft,pw-72);py+=128;
-  for(int i=0;i<sim.Moves.Count&&i<3;i++){var m=sim.Moves[i];Ui.Text(px+36,py+i*26,"Giorno "+m.day+"  ·  "+m.why+(m.who!=""?"  ·  "+m.who:""),15,Ui.Ivory);Ui.Text(px+36,py+i*26,(m.sum>0?"+":"−")+Ui.Money(Mathf.Abs(m.sum)),15,m.sum>0?Ui.Mint:Ui.Loss,true,TextAnchor.MiddleRight,pw-72);}
- }
  static readonly Color null1=new Color32(206,190,160,255);
 }
 }

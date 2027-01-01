@@ -80,11 +80,14 @@ public partial class Town {
   for(int i=0;i<table1.Count;i++)if(table1[i])table1[i].pose=g.Won.Contains("@"+i)&&g.Next>4&&g.Won[4]=="@"+i?Motion.Pose.Cheer:Motion.Pose.Host;
  }
  void TombolaPage(){
-  var g=sim.Game;bool mine=sim.AtTombola;int n=g?.Drawn(sim.Now)??0;Window("La tombola","Rosa estrae, tu copri i numeri. Chi fa il premio lo deve gridare, e in fretta",980,612);float x=px+34,y=py;
+  var g=sim.Game;bool mine=sim.AtTombola;int n=g?.Drawn(sim.Now)??0;Window("La tombola","Rosa estrae, tu copri i numeri. Chi fa il premio lo deve gridare, e in fretta",980,612,1);float x=px+34,y=py;
   if(g==null||!mine){
    var t1="Sulla cartella ci sono quindici numeri. Quando esce uno dei tuoi, cliccalo. Due sulla stessa riga fanno ambo, tre terno, quattro quaterna, cinque cinquina, tutti e quindici tombola. Il primo che lo grida si prende il premio.";
    Ui.Block(x,y+4,t1,18,Ui.Soft,560);float q=y+132;int st=g?.Stake??sim.CardPrice;Ui.Text(x,q,"Cartella "+Ui.Money(st),26,Ui.Gold,true);Ui.Text(x,q+42,g!=null&&g.Begun(sim.Now)?"Partita in corso: la prossima fra poco":g!=null?"Si parte fra "+Mathf.CeilToInt(g.Start-sim.Now)+" secondi":sim.CardsOpen?"Si parte venti secondi dopo la prima cartella: chiama gli amici":"Per stasera le cartelle sono finite",17,Ui.Ivory,true);
-   if(Ui.Primary(x,q+88,300,56,"Prendi una cartella",sim.CardsOpen&&sim.Cash>=st,20)&&Send("tombola buy"))Sound.Play("carta",.8f);Prizes1(px+pw-330,y,g,st);return;
+   if(Ui.Primary(x,q+88,300,56,"Prendi una cartella",sim.CardsOpen&&sim.Cash>=st,20)&&Send("tombola buy"))Sound.Play("carta",.8f);Prizes1(px+pw-330,y,g,st);
+   // com'è fatta una cartella, per chi non l'ha mai vista
+   if(!mine&&g==null){var show=new Tombola{Seed=sim.Day*7+1}.Card("prova");float gy=q+196;const float e=42;Ui.Over(x,gy-26,"Una cartella è così",Ui.Gold);Ui.Panel(x-4,gy-4,e*9+8,e*3+8,Ui.Blood,9);Ui.Panel(x-1,gy-1,e*9+2,e*3+2,Ui.Ivory,6);for(int r=0;r<3;r++)for(int k=0;k<9;k++){int v=show[r,k];Ui.Panel(x+k*e+1.5f,gy+r*e+1.5f,e-3,e-3,v==0?new Color32(214,190,146,255):new Color32(255,248,230,255),5);if(v>0)Ui.Text(x+k*e,gy+r*e+6,v.ToString(),18,new Color32(58,34,30,255),true,TextAnchor.MiddleCenter,e,false);if(r==1&&v>0)Ui.Panel(x+k*e+11,gy+r*e+10,20,22,Ui.A(new Color32(120,34,36,255),.8f),10);}Ui.Text(x+e*9+18,gy+e+8,"cinque sulla riga: cinquina",14,Ui.Soft,true);}
+   return;
   }
   // l'ultimo numero grande, i cinque prima piccoli
   bool begun=n>0;int last=begun?g.Order[n-1]:0;Ui.Panel(x,y,150,150,Ui.Night,75);Ui.Panel(x+5,y+5,140,140,Ui.Ivory,70);Ui.Text(x,y+34,begun?last.ToString():"…",70,Ui.Blood,true,TextAnchor.MiddleCenter,150,false);

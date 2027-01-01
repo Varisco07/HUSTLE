@@ -62,11 +62,6 @@ public partial class Town {
  void Audience1(Vector3 p,Transform eye){
   if(hot!=null||limo==null||!limo.boss||sim.Done("baron"+limo.stage)>0)return;var d=limo.boss.transform.position-p;d.y=0;if(d.sqrMagnitude>10||Vector3.Dot(eye.forward,d.normalized)<.4f)return;near=null;hotText="Parla col Barone";hot=()=>Show("barone");
  }
- void BaronPage(){
-  if(limo==null){Close();return;}var s=scenes[limo.stage];int stage1=limo.stage;const float w=760;float h=330;px=(Ui.W-w)/2;py=Ui.H-h-56;pw=w;Ui.Sheet(px,py,w,h);Screens.Avatar(px+30,py+30,116,Tale.Baron);Ui.Text(px+176,py+26,Tale.Baron,26,Ui.Ivory,true);Ui.Block(px+176,py+66,s.says,19,Ui.Ivory,w-212);
-  void Say1(int i,string text){if(!Ui.Button(px+30,py+204+i*54,w-60,46,text,true,i==0?(Color?)null:Ui.Gold,18))return;Send("baron "+stage1+" "+i);if(limo.boss)crowd.Say(limo.boss.transform,i==0?"Educato. Mi piace. Per ora.":"Ah. Allora c'è speranza di divertirsi.");Close();}
-  Say1(0,s.soft);Say1(1,s.hard);
- }
  // ---------------------------------------------------------------- i suoi uomini in strada
  Puppet thug;Foe brawler;string thugFor="";float thugIn;static readonly string[] shouts={"I bicchieri sono truccati! Tutti!","Io c'ero! La pallina sparisce!","Non giocate! Venite al Royal!"},lures={"Al Royal si beve gratis, signori!","Qui dentro? Solo polvere. Venga di là.","Per il Royal, da questa parte!"};
  Vector3 ThugAt(){if(sim.Plot=="esca"){var p=Spot(sim.PlotAt);var q=new Vector3(p.x,p.y,p.z)+Quaternion.Euler(0,p.r,0)*new Vector3(2.4f,0,-2.6f);q.y=City.Near(q);return q;}return crowd.Corner(-14,16);}
@@ -79,11 +74,6 @@ public partial class Town {
  }
  int Payoff=>15+sim.Mine.Count()*45;
  void Bouncer(Vector3 p,Transform eye){if(hot!=null||!thug)return;var d=thug.transform.position-p;d.y=0;if(d.sqrMagnitude>8||Vector3.Dot(eye.forward,d.normalized)<.4f)return;near=null;hotText="Affronta l'uomo del Barone";hot=()=>Show("sgherro");}
- void ThugPage(){
-  if(!thug){Close();return;}Window("Uomo del Barone",sim.Plot=="esca"?"Porta via i clienti davanti a "+Venues.Find(sim.PlotAt).Name:"Grida che i tuoi bicchieri sono truccati",620,290);
-  if(Offer("Un lavoro migliore","Lo paghi tu, e cambia marciapiede",Payoff,false)&&Send("pay "+Payoff)){Send("foil "+sim.Plot);Sound.Play("cassa",.7f);if(thug)crowd.Say(thug.transform,"Il Barone paga meno. Buona serata!");Close();return;}
-  if(Offer("Le maniere forti","Sinistro per colpire, destro per la guardia, Ctrl per schivare",0,false)){var at=thug.transform.position;var l=thug.look;Destroy(thug.gameObject);thug=null;Close();brawler=Challenge(l,at,null,"");crowd.Say(brawler.body.transform,"Il Barone mi paga anche per questo");}
- }
  // ---------------------------------------------------------------- barare in due
  float decoyIn;static readonly (string shout,string sound)[] decoys={("Un piccione! Enorme!","esulta"),("Al fuoco! Ah no, è il forno","delusione"),("Ma quella è tua moglie?","tocco"),("Ho perso una lente a contatto! Fermi tutti!","urto"),("Guarda là! Il Barone in bicicletta!","clacson")};
  /// <summary>Accanto a un amico che sta giocando: una sceneggiata, e chi ha davanti smette di guardare le mani.</summary>
