@@ -23,7 +23,7 @@ public partial class Town {
  Vector3 Chair=>game=="slot"?new Vector3(0,0,-.95f):game=="roulette"?new Vector3(.5f,0,-1.05f):game=="deal"?Floor.Dealer(dealKind)+Vector3.forward*.1f:new Vector3(0,0,-1.42f);
  bool LeaveTable(){
   if(turnOf!=0&&turnOf!=9&&!(game=="deal"&&turnOf==2&&!felt.Busy)&&!(duello&&!felt.Busy&&sleeve<0)){Tell("Prima si finisce la mano");return false;}
-  felt?.Clear();felt=null;if(dealer){dealer.move.hold[0]=dealer.move.hold[1]=0;}dealer=null;paws?.Show(false);if(ghost)Destroy(ghost.gameObject);ghost=null;
+  felt?.Clear();felt=null;if(dealer){dealer.move.hold[0]=dealer.move.hold[1]=0;}dealer=null;paws?.Show(false);if(ghost)Destroy(ghost.gameObject);ghost=null;hover=null;
   var out1=game=="deal"?Chair+Vector3.forward*.25f:game=="slot"?new Vector3(0,0,-1.1f):Chair+Vector3.back*.55f;var p=W(out1)+Vector3.up*.05f;float yaw=player.transform.eulerAngles.y;bool boss=game=="deal";Forfeit();game=null;if(boss){Dealing=null;floor.Refresh();}
   player.busy=player.gazing=false;player.Teleport(p,yaw);player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);return true;
  }
@@ -191,7 +191,7 @@ public partial class Town {
   DuelHud();if(turnOf==0&&!duello&&game!="roulette"&&game!="baccarat"||game=="slot")Tag(game=="slot"?new Vector3(0,1.1f,-.32f):BetSpot+new Vector3(0,.0f,-.1f),Ui.Money(bet),Ui.Gold,game=="slot"?26:22);
   if(game=="blackjack"&&hand!=null){if(!felt.Busy||turnOf>2)Tag(new Vector3(-.25f,.95f,-.575f),Blackjack.Total(hand.Player).ToString(),Ui.Ivory);bool open=turnOf>=3&&!felt.Busy;if(open||turnOf==2)Tag(new Vector3(-.28f,.95f,-.13f),open?Blackjack.Total(hand.Dealer).ToString():Blackjack.Total(new List<int>{hand.Dealer[0]}).ToString(),Ui.Soft);}
   if(game=="baccarat"&&deal!=null&&!felt.Busy){Tag(new Vector3(-.46f,.95f,-.06f),Baccarat.Total(deal.Punto).ToString(),Ui.Ivory);Tag(new Vector3(.4f,.95f,-.06f),Baccarat.Total(deal.Banco).ToString(),Ui.Ivory);}
-  if(game=="roulette"){for(int i=0;i<history.Count;i++){float x=Ui.W-70,y=150+i*44;int n=history[i];Ui.Panel(x,y,36,36,Ui.A(n==0?(Color)new Color32(28,120,72,255):Games.Red(n)?(Color)new Color32(190,34,38,255):(Color)new Color32(26,24,30,255),1-i*.09f),18);Ui.Text(x,y+5,n.ToString(),17,Ui.A(Color.white,1-i*.09f),true,TextAnchor.MiddleCenter,36,false);}if(turnOf==0&&hover!=null)Tag(ghost.localPosition+Vector3.up*.09f,Name(hover)+(bets.TryGetValue(hover,out int had)?"  "+Ui.Money(had):""),Ui.Gold,18);}
+  if(game=="roulette"){for(int i=0;i<history.Count;i++){float x=Ui.W-70,y=150+i*44;int n=history[i];Ui.Panel(x,y,36,36,Ui.A(n==0?(Color)new Color32(28,120,72,255):Games.Red(n)?(Color)new Color32(190,34,38,255):(Color)new Color32(26,24,30,255),1-i*.09f),18);Ui.Text(x,y+5,n.ToString(),17,Ui.A(Color.white,1-i*.09f),true,TextAnchor.MiddleCenter,36,false);}if(turnOf==0&&hover!=null&&ghost)Tag(ghost.localPosition+Vector3.up*.09f,Name(hover)+(bets.TryGetValue(hover,out int had)?"  "+Ui.Money(had):""),Ui.Gold,18);}
   switch(game){
    case "slot":if(turnOf==0)Hints(("A D","Puntata"),("E","Tira la leva"),("Esc","Lascia"));break;
    case "blackjack":if(turnOf==0&&duello)Hints(("E","Carte"),("Esc","Arrenditi"));else if(turnOf==0)Hints(("A D","Puntata"),("E","Gioca"),("Esc","Alzati"));else if(turnOf==2&&!felt.Busy){if(!duello&&hand.Player.Count==2&&sim.Cash>=bet)Hints(("E","Carta"),("Spazio","Sto"),("F","Raddoppio"));else Hints(("E","Carta"),("Spazio","Sto"));}break;

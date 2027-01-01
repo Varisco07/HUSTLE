@@ -10,7 +10,7 @@ public class Floor:MonoBehaviour {
  readonly List<Bid> bids=new List<Bid>();readonly List<Actor> leaving=new List<Actor>();string hall="";float hallAge;readonly System.Random luck=new System.Random();
  readonly Dictionary<string,Actor> cast=new Dictionary<string,Actor>();readonly List<string> stale=new List<string>();
  Town town;City city;float tick;string near="";
- public Vector3 Drunk{get;private set;}
+ public Vector3 Drunk{get;private set;}public Transform Sot{get;private set;}
  /// <summary>Tavoli del locale vicino con il posto del croupier e se qualcuno li dirige già.</summary>
  public readonly List<(string kind,Transform at,bool staffed)> tables=new List<(string,Transform,bool)>();
  /// <summary>Croupier in servizio, per tavolo.</summary>
@@ -114,7 +114,7 @@ public class Floor:MonoBehaviour {
     else if(w.Role=="Manager"){Put(id+"/m"+w.Name,v.Palace?L(-12.2f+g,4.6f):L(back.door-2.8f,back.z-1.1f),at.r+180,Motion.Pose.Stand,()=>Person(w));g++;}
     else if(w.Role=="Palo"){Put(id+"/p"+w.Name,L(-back.w/2+.8f+q*1.1f,-1.1f),at.r+180,Motion.Pose.Cross,()=>Person(w));q++;}
    }
-   if(sim.Brawl==id){Drunk=v.Palace?L(3,8):L(back.door-2.4f,back.z+2.2f);string key=id+"/ubriaco"+sim.Day;Put(key,Drunk,at.r+Time.time*40%360,Motion.Pose.Cheer,()=>Look.Any(new System.Random(Seed(key)),0));if(cast.TryGetValue(key,out var a)&&Random.value<.35f)town.crowd.Say(a.body.transform,new[]{"Io da qui non mi muovo!","Lei non sa chi sono io!","Un altro giro! Pago domani!","La roulette mi ha guardato male"}[Random.Range(0,4)]);}
+   var loud=sim.Party!=null&&sim.Party.Venue==id?sim.Party.Asks.Find(a=>a.Kind==Need.Drunk):null;Sot=null;if(sim.Brawl==id||loud!=null){Drunk=v.Palace?L(3,8):L(back.door-2.4f,back.z+2.2f);string key=id+"/ubriaco"+sim.Day+(loud!=null?"s"+loud.Id:"");Put(key,Drunk,at.r+Time.time*40%360,Motion.Pose.Cheer,()=>Look.Any(new System.Random(Seed(key)),0));if(cast.TryGetValue(key,out var a))Sot=a.body.transform;if(a!=null&&Random.value<.35f)town.crowd.Say(a.body.transform,new[]{"Io da qui non mi muovo!","Lei non sa chi sono io!","Un altro giro! Pago domani!","La roulette mi ha guardato male"}[Random.Range(0,4)]);}
   }
   // al Royal lavora gente vera: un croupier per tavolo e qualche cliente, un posto resta sempre libero
   if((me-new Vector3(194,me.y,90)).sqrMagnitude<38*38){int n=0;foreach(var (model,m) in city.tables){

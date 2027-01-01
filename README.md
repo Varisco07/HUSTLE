@@ -1,4 +1,4 @@
-# HUSTLE 0.34
+# HUSTLE 0.35
 Per provare l'ultima versione su Windows: chiudi Unity e fai doppio clic su PROVA_HUSTLE.bat. Scarica le modifiche, crea Builds/v0.4/HUSTLE v0.4.exe e lo avvia. Richiede Unity 6000.6.12f1 e Git.
 
 Aprire in Unity 6000.6.12f1, scena Assets/Scenes/Prototype_Street.unity, Play. La prima apertura importa circa 110 modelli.
@@ -6,6 +6,7 @@ Aprire in Unity 6000.6.12f1, scena Assets/Scenes/Prototype_Street.unity, Play. L
 T apre il telefono, M la mappa, 1-7 usano gli oggetti in basso (3 è lo skateboard). Il telefono si riscatta al banco dei pegni. Al banco A e D trattano la puntata, S chiama un altro cliente.
 
 Si parte da $0: raccogli lattine, apri il banco nel vicolo (E), poi la scalata: lavanderia, officina, pizzeria, palestra, club e il Fortuna Palace. WASD, mouse, Shift, Ctrl, Spazio, E interagisce, Esc chiude o mette in pausa. Bicchieri: trascina, Q e F per l'impulso, Spazio termina. Carte: clic su due carte, Q e F per il trucco. Auto: WASD, Spazio frena, E scende. Dormi nella caverna dalle 17.
+COLLAUDO.bat fa girare il gioco da solo per circa quattro minuti e scrive foto e rapporto in Logs/collaudo. Con gli amici: B per parlare a chi e' vicino, clic per tirare quello che si ha in mano.
 Insieme: uno sceglie Ospita, gli altri scrivono il suo indirizzo locale. Windows può chiedere il permesso per la porta TCP 27815.
 
 Rigenerare la città: `python Tools/Blender/Generators/city04.py` con bpy 5.3.1, poi `python Tools/Blender/Generators/city/check.py`. Non modificare a mano i file in Assets/Resources/City. Le sezioni seguenti descrivono la 0.3; il tutorial con T non esiste più.

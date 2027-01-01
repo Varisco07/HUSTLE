@@ -9,6 +9,7 @@ public sealed class Phone {
  public bool Open{get;private set;}
  /// <summary>Consegna dell'auto scelta, richiesta della mappa, colore della vernice.</summary>
  public Action<string,int> Car;public Action Map;public Action<int> Work;public Func<bool> Busy;public Func<List<string>> Crew;public Action<float,float,float,float> Invite;public int Unread;
+ public static int Apps=>apps.Length;
  static readonly (string name,string icon,Color color)[] apps={
   ("Messaggi",null,new Color32(82,150,104,255)),("Locali","SlotMachine",new Color32(180,122,56,255)),("Banca",null,new Color32(38,118,92,255)),("Garage","CarSport",new Color32(168,70,60,255)),("Lavori","crowbar",new Color32(84,74,104,255)),("Banda",null,new Color32(140,84,142,255))};
  public static readonly (string id,string name,string text)[] Rides={("Scooter","Motorino","54 km/h, si infila ovunque"),("Apetta","Apetta","Tre ruote e un cassone di frutta. 50 km/h in discesa"),("CarCity","Utilitaria","68 km/h, parte sempre"),("Van","Furgone","Sei casse di slot e tavoli alla volta"),("CarClassic","Fuoristrada","Il prato non lo ferma"),("CarSpider","Spider","Senza tetto: ti vedono tutti, ed è questo il punto"),("CarSport","Sprint GT","Oltre i 100. Si sente arrivare"),("CarLimo","Limousine","Sei metri di nero. Quella del Barone è uguale")};

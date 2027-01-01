@@ -9,6 +9,8 @@ public class Puppet:MonoBehaviour {
  static readonly Dictionary<string,Material> paints=new Dictionary<string,Material>();
  public Look look;
  public string uniform="";
+ /// <summary>Quanto è aperta la bocca mentre un amico parla davvero.</summary>
+ public float talk;public Transform Face=>head;
  Transform body,spine,head,mouth,lids;
  readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],brows=new Transform[2];
  float blink;readonly Transform[] feet=new Transform[2];
@@ -143,7 +145,7 @@ public class Puppet:MonoBehaviour {
   if(held&&!phoning)held.transform.rotation=Quaternion.Slerp(Quaternion.Euler(0,transform.eulerAngles.y,0),transform.rotation*Quaternion.Euler(-38,0,0),eating);
   blink-=dt;if(blink<-.11f)blink=UnityEngine.Random.Range(1.6f,5);
   if(lids&&lids.gameObject.activeSelf!=(blink<0||pose==Motion.Pose.Lie))lids.gameObject.SetActive(blink<0||pose==Motion.Pose.Lie);
-  mouth.localScale=pose==Motion.Pose.Cheer?new Vector3(1.2f,3.2f,1):Vector3.one;
+  mouth.localScale=pose==Motion.Pose.Cheer?new Vector3(1.2f,3.2f,1):talk>.02f?new Vector3(1+.1f*talk,1+2.6f*talk*(.55f+.45f*Mathf.Sin(Time.time*23)),1):Vector3.one;
  }
 }
 }

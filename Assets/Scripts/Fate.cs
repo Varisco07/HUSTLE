@@ -67,6 +67,7 @@ public static class Fate {
   new Trophy{Name="Incantatore di folle",Text="Incassa $2.000 dai curiosi",Won=s=>s.Done("side")>=2000},new Trophy{Name="Pollo d'oro",Text="Spenna 10 ricconi",Won=s=>s.Done("rich")>=10},
   new Trophy{Name="Fegato",Text="Batti un agente in borghese",Won=s=>s.Done("cop")>0},new Trophy{Name="Beccato",Text="Fatti scoprire 5 volte",Won=s=>s.Done("caught")>=5},
   new Trophy{Name="Mattiniero",Text="Dormi 7 notti in grotta",Won=s=>s.Done("slept")>=7},new Trophy{Name="Insonnia",Text="Bevi 20 caffè",Won=s=>s.Done("coffee")>=20},
+  new Trophy{Name="Sala in delirio",Text="Tre stelle in una serata piena",Won=s=>Venues.All.Any(v=>s.StarsOf(v.Id)>=3)},new Trophy{Name="Sei serate, sei stelle",Text="Una stella in ogni locale",Won=s=>Venues.All.All(v=>s.StarsOf(v.Id)>=1)},new Trophy{Name="Torte in faccia",Text="Centra 25 bersagli",Won=s=>s.Done("g_hit")>=25},new Trophy{Name="Buccia di banana",Text="Scivola 5 volte",Won=s=>s.Done("g_slip")>=5},
   new Trophy{Name="Dove la porto?",Text="Completa 15 corse",Won=s=>s.Done("taxi")>=15},
   new Trophy{Name="Il colpo della vita",Text="Svaligia la gioielleria",Won=s=>s.Done("jewel")>0},new Trophy{Name="Attraversamento pericoloso",Text="Fatti investire 3 volte",Won=s=>s.Done("hurt")>=3},
   new Trophy{Name="Padroni di casa",Text="Apri il primo retro",Won=s=>s.Hall},new Trophy{Name="Il Palace",Text="Compra il casinò su tre piani",Won=s=>s.Has("palace")},

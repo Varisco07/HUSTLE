@@ -165,7 +165,7 @@ public class Crowd:MonoBehaviour {
  /// <summary>Una battuta dal gruppo attorno al tavolo.</summary>
  public void Chatter(int kind){var here=people.FindAll(w=>w.here&&w.owner==Self);if(here.Count==0)return;var set=kind==0?arrive:kind==1?follow:kind==2?bankWins:bankPays;Speak(here[random.Next(here.Count)],set[random.Next(set.Length)]);}
  void Gossip(float dt,Vector3 eye){
-  for(int i=lines.Count-1;i>=0;i--){lines[i].age+=dt;if(lines[i].age>lines[i].life||!lines[i].who.gameObject.activeInHierarchy)lines.RemoveAt(i);}
+  for(int i=lines.Count-1;i>=0;i--){lines[i].age+=dt;if(!lines[i].who||lines[i].age>lines[i].life||!lines[i].who.gameObject.activeInHierarchy)lines.RemoveAt(i);}
   if((gossip-=dt)>0)return;gossip=Watching>0?1.9f+(float)random.NextDouble()*2:4+(float)random.NextDouble()*6;
   if(Watching>0){Chatter(Mooded(Self)>0?(moods[Self].joy?3:2):random.Next(4)==0?0:1);return;}
   Walker near1=null;float best=64;foreach(var w in people){if(w.clerk||w.inside||!w.t.gameObject.activeSelf)continue;float d=(w.t.position-eye).sqrMagnitude;if(d<best&&d>4){best=d;near1=w;}}

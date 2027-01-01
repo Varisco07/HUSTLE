@@ -1,3 +1,13 @@
+# HUSTLE 0.35 | Serata piena, lanci, voce e collaudo
+- Corretti | Dopo una rissa o la scomparsa di chi stava parlando tutta la folla si fermava (Crowd.Gossip). Chi usciva dalla partita restava come fantasma agli altri ospiti, e dopo tre i nuovi non si vedevano. Errori alzandosi dalla roulette e al letto. Suono mancante "goccia". Riga di rete portata a 64 KB.
+- Serata piena | Serata.cs, Pienone.cs: 150 secondi nel proprio locale, carrello, quattro richieste, serie, stelle, mance. Una al giorno dalle 17 alle 23.
+- Lanci | Lanci.cs: pomodori, torte, bucce di banana; macchie in faccia e sullo schermo, scivoloni, agenti accecati, clienti distratti.
+- Voce | Voce.cs, Adpcm.cs: prossimita' col tasto B o sempre aperta, niente salvato. Chi urla fa arrivare pubblico o insospettisce.
+- Premi del mattino | Fino a quattro, piu' quanto manca al prossimo locale. Quattro traguardi nuovi.
+- Solidita' | Un pezzo della giornata che sbaglia non ferma gli altri (Diario.cs). Gli errori si copiano da Pausa, Comandi. COLLAUDO.bat prova il gioco da solo e scrive Logs/collaudo/rapporto.txt.
+- Verificato | 97 test, 1,5 milioni di azioni a caso, gioco intero eseguito in Tools/Motore da solo e in tre via rete: nessuna eccezione. Senza grafica, suoni e collisioni vere.
+- **Da provare in Unity:** COLLAUDO.bat, microfono vero, lanci contro muri e vetrine, due account Steam.
+
 # HUSTLE 0.34 | Finestre con anteprima
 - Finestre.cs | Tutte le finestre in un solo file, con una regola: a sinistra si sceglie, a destra si vede cosa. In testa sempre quanto hai in tasca (o sul conto).
 - Negozi, pegni, grotta, auto | Griglia pulita e anteprima grande di cio' che si guarda: effetto, vita prima e dopo, quante in borsa, quanto resta. Per i mezzi velocita' vera (Town.Pace), erba, ingombro.

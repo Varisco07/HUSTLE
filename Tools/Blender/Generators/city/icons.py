@@ -416,8 +416,118 @@ def tazza():
     return M
 
 
+def pomodoro():
+    """Pomodoro passato: una ammaccatura e la calotta verde a stella."""
+    M = Mesh('pomodoro'); r = random.Random(4); n = 40; prof = [(.02, .03), (.3, .0), (.62, .16), (.84, .46), (.86, .78), (.68, 1.04), (.36, 1.14), (.12, 1.06), (.02, 1.02)]
+    M.loft([[(q * (1 + .045 * abs(m.cos(2.5 * a))) * m.cos(a), y - .05 * (m.cos(a - 1) > .8), q * (1 + .045 * abs(m.cos(2.5 * a))) * m.sin(a)) for a in [k * TAU / n for k in range(n)]] for q, y in prof], 'Tomato')
+    for i in range(5):
+        a = i * TAU / 5 + .3; c, s = m.cos(a), m.sin(a); M.tube([(.03 * c, 1.1, .03 * s), (.24 * c, 1.17, .24 * s), (.46 * c, 1.1, .46 * s), (.6 * c, 1.15, .6 * s)], .05, 'Leaf1', 7)
+    M.cyl((0, 1.06, 0), (.07, 1.36, .03), .055, 'Stem', .07, 9); M.ball((.66, .62, -.48), (.17, .2, .16), 'Rosso', 14, 9)
+    return M
+
+
+def torta():
+    """Torta di panna nel piattino di stagnola, fatta per la faccia di qualcuno."""
+    M = Mesh('torta'); M.lathe((0, 0, 0), [(.02, .0), (.66, .0), (.96, .3), (1.04, .31), (1.02, .345), (.9, .32), (.62, .06)], 'Steel', 40)
+    M.lathe((0, 0, 0), [(.9, .26), (.97, .33), (.9, .42), (.02, .46)], 'Crust', 40)
+    for k in range(11):
+        a = k * TAU / 11; c, s = m.cos(a), m.sin(a); M.ball((.72 * c, .5, .72 * s), (.23, .17, .23), 'White', 14, 9); M.ball((.72 * c, .64, .72 * s), (.12, .13, .12), 'White', 11, 7)
+    M.ball((0, .5, 0), (.6, .26, .6), 'White', 26, 14)
+    for k in range(6):
+        a = k * TAU / 6 + .4; M.ball((.34 * m.cos(a), .74, .34 * m.sin(a)), (.19, .13, .19), 'White', 12, 8)
+    M.ball((0, .86, 0), (.2, .17, .2), 'White', 14, 9); M.ball((0, 1.07, 0), .16, 'Apple', 18, 12); M.tube([(0, 1.2, 0), (.03, 1.36, .02), (.13, 1.5, .03)], .016, 'Leaf1', 6)
+    return M
+
+
+def _arco(t, w, k=0):
+    """Sezione della banana: cinque spigoli morbidi lungo un arco."""
+    a = -1.02 + 2.04 * t; cx, cy = 1.15 * m.sin(a), 1.25 - 1.15 * m.cos(a)
+    out = []
+    for i in range(15):
+        b = i * TAU / 15; q = w * (1 + .07 * m.cos(5 * b)); u = q * m.cos(b); out.append((cx + u * m.sin(a) * -1, cy + u * m.cos(a), q * m.sin(b)))
+    return out
+
+
+def banana():
+    M = Mesh('banana'); n = 15
+    M.loft([_arco(i / n, .2 * m.sin(m.pi * (.1 + .8 * i / n)) ** .55 * (.55 if i in (0, n) else 1)) for i in range(n + 1)], 'Lemon')
+    a = -1.02; p = (1.15 * m.sin(a), 1.25 - 1.15 * m.cos(a), 0); M.cyl((p[0] + .02, p[1] - .02, 0), (p[0] - .09, p[1] + .25, 0), .085, 'Ocra', .065, 10); M.cyl((p[0] - .09, p[1] + .25, 0), (p[0] - .1, p[1] + .29, 0), .07, 'Caffe', n=10)
+    a = 1.02; p = (1.15 * m.sin(a), 1.25 - 1.15 * m.cos(a), 0); M.ball((p[0] + .02, p[1] + .03, 0), (.07, .08, .07), 'Caffe', 10, 7)
+    for t_, b in ((.34, .6), (.52, -.5), (.66, .3)):
+        a = -1.02 + 2.04 * t_; M.ball((1.15 * m.sin(a) + .02, 1.25 - 1.15 * m.cos(a) + .05, -.19), (.05, .035, .012), 'Caffe', 8, 5)
+    return M
+
+
+def buccia():
+    """La buccia per terra: quattro falde e il picciolo in su. Si scivola."""
+    M = Mesh('buccia')
+    for i in range(4):
+        a = i * TAU / 4 + .35 + .12 * (i % 2); c, s = m.cos(a), m.sin(a); L = .95 + .16 * (i % 3); rows = []
+        for j in range(8):
+            t = j / 7; d = .1 + L * t; y = .46 * (1 - t) ** 2.2 + .035 + .05 * m.sin(t * 5); w = .2 * m.sin(m.pi * (.22 + .74 * t)) ** .7
+            rows.append([(d * c - u * w * s, y - .05 * u * u, d * s + u * w * c) for u in (-1, -.5, 0, .5, 1)])
+        M.sheet(rows, 'Lemon', True, True); M.sheet([[(x, y - .03, z) for x, y, z in q] for q in rows], 'Crema', True)
+    M.cyl((0, .36, 0), (.05, .74, .02), .1, 'Ocra', .07, 9); M.cyl((.05, .74, .02), (.055, .79, .02), .075, 'Caffe', n=9)
+    return M
+
+
+def _schizzo(name, mt, mt2, seed):
+    """Macchia spiaccicata: corpo tondo, lingue che finiscono a goccia, schizzi staccati."""
+    M = Mesh(name); r = random.Random(seed); arms = [(i * TAU / 9 + r.uniform(-.2, .2), r.uniform(.12, .5), r.uniform(.1, .17)) for i in range(9)]
+
+    def blob(k, h0, h1, c, n=140):
+        def at(f, h):
+            out = []
+            for i in range(n):
+                a = i * TAU / n; q = .56
+                for b, l, w in arms:
+                    d = (a - b + m.pi) % TAU - m.pi; q += l * m.exp(-(d / w) ** 2)
+                out.append((q * k * f * m.cos(a), h, q * k * f * m.sin(a)))
+            return out
+        M.loft([at(1, h0), at(.97, (h0 + h1) / 2), at(.88, h1), at(.6, h1 + .012)], c)
+    blob(1, 0, .06, mt); blob(.66, .06, .1, mt2); M.ball((.02, .1, -.03), (.26, .07, .24), mt, 18, 10)
+    for b, l, w in arms:
+        if l > .22:
+            M.ball(((.56 + l) * .93 * m.cos(b), .045, (.56 + l) * .93 * m.sin(b)), (.1, .05, .1), mt, 14, 8)
+        if r.random() < .75:
+            d = .62 + l + r.uniform(.14, .34); q = r.uniform(.04, .085); M.ball((d * m.cos(b + .05), .025, d * m.sin(b + .05)), (q, .035, q), mt, 12, 7)
+    for i in range(7):   # semi del pomodoro, fiocchi di panna
+        a, d = r.uniform(0, TAU), r.uniform(.12, .42); M.ball((d * m.cos(a), .125, d * m.sin(a)), (.035, .02, .024), 'Crema' if mt == 'Tomato' else 'White', 9, 6)
+    return M
+
+
+def spruzzo():
+    return _schizzo('spruzzo', 'Tomato', 'Apple', 3)
+
+
+def panna():
+    return _schizzo('panna', 'White', 'White', 8)
+
+
+def carrello():
+    """Carrello di sala: bicchieri a sinistra, pile di fiches a destra. Misure in metri."""
+    M = Mesh('carrello')
+    for x in (-.56, .56):
+        for z in (-.24, .24):
+            M.cyl((x, .1, z), (x, .9, z), .018, 'Ottone', n=12); M.ball((x, .92, z), .03, 'Ottone', 12, 8); M.cyl((x - .014, .05, z), (x + .014, .05, z), .05, 'Black', n=16)
+    for y in (.3, .82):
+        M.box((0, y, 0), (1.2, .035, .56), 'Noce', .012); M.tube([(-.58, y + .07, -.26), (.58, y + .07, -.26), (.58, y + .07, .26), (-.58, y + .07, .26), (-.58, y + .07, -.26)], .009, 'Ottone', 6)
+    M.tube([(.56, .88, -.24), (.74, .93, -.2), (.74, .93, .2), (.56, .88, .24)], .016, 'Ottone', 8)
+    for i in range(4):
+        for j in range(3):
+            x, z = -.5 + i * .125, -.16 + j * .16; M.lathe((x, .84, z), [(.03, 0), (.034, .01), (.008, .02), (.008, .07), (.04, .11), (.046, .17), (.042, .17), (.034, .115), (.0, .1)], 'VetroChiaro', 14); M.cyl((x, .935, z), (x, .965, z), .034, ['Corallo', 'Ambra', 'VetroVerde'][(i + j) % 3], .041, 12)
+    for i, (c, h) in enumerate((('Rosso', 9), ('Petrolio', 7), ('Ocra', 11), ('Black', 6), ('Petrolio', 10), ('Rosso', 5))):
+        x, z = .14 + i % 3 * .15, -.1 + i // 3 * .2
+        for k in range(h):
+            M.cyl((x + .002 * (k % 3), .84 + k * .0125, z), (x + .002 * (k % 3), .851 + k * .0125, z), .05, c if k % 4 else 'Crema', n=20)
+    for i, c in enumerate(('VetroBottiglia', 'VetroBruno', 'VetroVino', 'VetroPetrolio')):
+        M.lathe((-.42 + i * .17, .32, .02), [(.0, 0), (.05, 0), (.052, .17), (.02, .23), (.018, .3), (.024, .31), (.0, .315)], c, 16)
+    M.box((.38, .41, 0), (.3, .18, .34), 'Vino', .02); M.box((.38, .5, 0), (.31, .02, .35), 'Ottone', .008)
+    return M
+
+
 # tutto cio' che si compra e si tiene: nome dell'oggetto nel gioco -> modello
-FOOD = dict(giornale='news', gratta='gratta', fiori='fiori', kit='kit', deck='mazzo', magnet='magnet', horn='horn', orologio='orologio', anello='anello', gemelli='gemelli', collana='collana', dente='dente', spilla='spilla', crowbar='crowbar', cutter='cutter', loot='loot', key='key', cups='cups', filato='filato', mela='mela', coffee='coffee', cornetto='cornetto_', spritz='spritz', energy='energy', panino='panino', gomme='gomme', camomilla='tazza', telefono='telefono')
+FOOD = dict(giornale='news', gratta='gratta', fiori='fiori', kit='kit', deck='mazzo', magnet='magnet', horn='horn', orologio='orologio', anello='anello', gemelli='gemelli', collana='collana', dente='dente', spilla='spilla', crowbar='crowbar', cutter='cutter', loot='loot', key='key', cups='cups', filato='filato', mela='mela', coffee='coffee', cornetto='cornetto_', spritz='spritz', energy='energy', panino='panino', gomme='gomme', camomilla='tazza', telefono='telefono', pomodoro='pomodoro', torta='torta', banana='banana', buccia='buccia', spruzzo='spruzzo', panna='panna', carrello='carrello')
 
 
 def telefono():
@@ -490,7 +600,7 @@ def render(out):
     grip(out)
     out.mkdir(parents=True, exist_ok=True)
     s = bpy.context.scene
-    for f, yaw in ((filato, 0), (mela, 0), (cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10), (telefono, -18), (cornetto, 0), (spritz, 0), (energy, 0), (panino, 24), (gomme, 14), (gratta, 8), (fiori, 0), (kit, 20), (camomilla, 12), (mazzo, 0), (magnet, 12), (horn, 0), (pasta, 0), (orologio, 14), (anello, 24), (gemelli, 14), (collana, 0), (dente, 16), (spilla, 0)):
+    for f, yaw in ((pomodoro, 0), (torta, 0), (banana, 0), (filato, 0), (mela, 0), (cups, 0), (coffee, 0), (crowbar, 0), (cutter, 0), (loot, 0), (key, -14), (cash, 22), (trophy, 0), (news, 0), (crown, 10), (telefono, -18), (cornetto, 0), (spritz, 0), (energy, 0), (panino, 24), (gomme, 14), (gratta, 8), (fiori, 0), (kit, 20), (camomilla, 12), (mazzo, 0), (magnet, 12), (horn, 0), (pasta, 0), (orologio, 14), (anello, 24), (gemelli, 14), (collana, 0), (dente, 16), (spilla, 0)):
         preview.clear()
         M = f()
         o = M.build(surfaces.blender)

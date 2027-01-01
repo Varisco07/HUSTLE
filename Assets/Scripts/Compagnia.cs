@@ -45,7 +45,7 @@ public partial class Town {
  }
  void Seized(){int cash=sim.Cash;Floored("Beccati",coop.Online?"Vi hanno presi tutti. Refurtiva sequestrata e multa":"Refurtiva sequestrata e multa");arrested=true;lostCash=Mathf.Min(cash,30+(int)(cash*.12f));Clear();}
  // ---------------------------------------------------------------- letti: uno a testa
- static int BedOf(Layout.Act a){int i=a.place.IndexOf(':');return i<0?0:int.Parse(a.place.Substring(i+1));}
+ static int BedOf(Layout.Act a){if(string.IsNullOrEmpty(a.place))return 0;int i=a.place.IndexOf(':');return i<0?0:int.Parse(a.place.Substring(i+1));}
  /// <summary>Letto che non c'è: compare solo quando in partita c'è qualcuno a cui serve.</summary>
  bool Lone(Layout.Act a)=>BedOf(a)>=sim.Crowded;
  int bunk;string BedKind=>(sim.Has("bed1")?"bed1":"bed0")+(bunk>0?":"+bunk:"");

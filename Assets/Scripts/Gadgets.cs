@@ -35,7 +35,7 @@ public partial class Town {
   if(!Send("use "+t.use))return;useAge=0;useText=t.use;
   switch(t.use){
    case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
-   case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "moka":Cure("moka");Sound.Play("goccia",.5f);life.Puff(t.at+Vector3.up*1.05f,3,.05f,.12f);break;case "sip":Cure("sip");Sound.Play("goccia",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
+   case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "moka":Cure("moka");Sound.Play("soffio",.5f);life.Puff(t.at+Vector3.up*1.05f,3,.05f,.12f);break;case "sip":Cure("sip");Sound.Play("soffio",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
  }
  float party;bool scope;float zoom=16;
  // ---------------------------------------------------------------- appoggiati a qualcosa: panchina, divano, cabina
@@ -132,7 +132,7 @@ public partial class Town {
   bool pair=HandPair.Ways[snack].two;var rest=new Vector3(pair?0:.24f,-.52f,.46f);var hold=Vector3.Lerp(rest,new Vector3(pair?0:.12f,-.16f,.48f),up);hold=Vector3.Lerp(hold,new Vector3(pair?0:snack=="camomilla"?.1f:.025f,-.055f-Lift(snack),.31f),near1);
   rig.gameObject.SetActive(!Third);float tip=(sip?-44:-14)*near1;palm.Tip=tip;if(snackView){snackView.localPosition=hold;snackView.localRotation=Quaternion.Euler(tip,0,0);if(!sip)snackView.localScale=Vector3.one*Mathf.Lerp(1,.5f,Mathf.Floor(beat+.5f)/3);}
   Carry(snack,hold,Quaternion.Euler(tip,0,0),dt);if(self)self.eating=Mathf.Max(up*.35f,near1);
-  if(t<1)return;string id=snack;snack=null;Release();Send("eat "+id);Cure(id);if(id=="energy")boostLeft=120;
+  if(t<1)return;string id=snack;snack=null;Release();Send("eat "+id);if(id=="banana")Arm("buccia");Cure(id);if(id=="energy")boostLeft=120;
  }
  // ---------------------------------------------------------------- acqua
  void Drowned(){Stand();if(driving)Leave();player.Teleport(new Vector3(0,.3f,-46),0);News("Ops","Bagno fuori stagione","Ti risvegli nella grotta, coi vestiti stesi",Ui.Amber);soaked=1.6f;Sound.Play("striscio",.9f);}

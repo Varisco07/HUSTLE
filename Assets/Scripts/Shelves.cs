@@ -16,9 +16,10 @@ public static class Shelves {
   P("orologio","Orologio d'oro","I clienti del banchetto puntano il 10% in più",900,"orologio",true),P("gemelli","Gemelli da croupier","Quando dirigi un tavolo l'area verde è più larga",700,"gemelli",true),P("dente","Dente d'oro","Se ti scoprono, il sospetto sale il 20% in meno",480,"dente",true),
   P("anello","Anello col sigillo","Tutti i tuoi incassi salgono del 5%",1900,"anello",true),P("collana","Perle per Zia Rosa","Un regalo: la città vi vuole bene e il sospetto cala molto",650,"collana",true),P("spilla","Spilla del Banco","Tutti i tuoi incassi salgono dell'8%",6500,"spilla",true),
   P("filato","Zucchero filato","Una nuvola rosa. Il sospetto cala un po'",4,"filato"),P("mela","Mela caramellata","Il sospetto cala un po' a ogni morso",5,"mela"),
+  P("banana","Banana matura","+16 vita. E la buccia resta a voi",2,"banana"),P("torta","Torta di panna","Non si mangia: si lancia. In faccia",9,"torta"),P("pomodoro","Tre pomodori passati","Molli al punto giusto per volare",2,"pomodoro"),
   P("pasta","Piatto del giorno","Come la faceva lo zio. Il sospetto cala",11,"pasta")};
  public static readonly Dictionary<string,string[]> Shops=new Dictionary<string,string[]>{
-  {"market",new[]{"coffee","energy","panino","gomme","kit"}},{"fiera",new[]{"filato","mela","energy"}},{"cafe",new[]{"coffee","cornetto","spritz","camomilla"}},{"osteria",new[]{"pasta","panino","spritz","coffee"}},
+  {"market",new[]{"coffee","energy","panino","gomme","kit","banana","pomodoro"}},{"fiera",new[]{"filato","mela","energy","torta"}},{"cafe",new[]{"coffee","cornetto","spritz","camomilla","torta"}},{"osteria",new[]{"pasta","panino","spritz","coffee"}},
   {"lotto",new[]{"gratta","gomme","horn"}},{"jewel",new[]{"orologio","gemelli","dente","collana","anello","spilla"}},{"robi",new[]{"deck","magnet","horn"}},{"farmacia",new[]{"camomilla","kit","gomme","energy"}}};
  public static Product Find(string id)=>All.FirstOrDefault(p=>p.Id==id);
  // --- aspetto: s stile, h testa, x accessorio, f barba, c scarpe, t colore sopra, p colore sotto, d tinta

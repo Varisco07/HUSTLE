@@ -26,7 +26,7 @@ public class HandPair {
   {"coffee",new Way(.075f,0,.74f,0,0,0,0,Grip.Hold)},{"energy",new Way(.074f,0,.8f,0,0,20,0,Grip.Hold)},
   {"spritz",new Way(.1f,0,.55f,0,0,0,0,Grip.Stem)},{"camomilla",new Way(.09f,.85f,.4f,0,0,0,0,Grip.Fist)},
   {"panino",new Way(.085f,.72f,.5f,0,0,0,0,Grip.Bite,true)},{"cornetto",new Way(.085f,.52f,.56f,.2f,0,0,58,Grip.Snack)},{"gomme",new Way(.06f,.3f,.35f,.45f,0,0,0,Grip.Show)},
-  {"filato",new Way(.13f,0,.36f,0,0,0,0,Grip.Stem)},{"mela",new Way(.105f,0,.42f,0,0,0,0,Grip.Stem)},{"fiori",new Way(.17f,0,.3f,0,0,0,0,Grip.Fist)},
+  {"filato",new Way(.13f,0,.36f,0,0,0,0,Grip.Stem)},{"mela",new Way(.105f,0,.42f,0,0,0,0,Grip.Stem)},{"pomodoro",new Way(.068f,0,.2f,.12f,0,0,0,Grip.Hold)},{"torta",new Way(.115f,.84f,.2f,0,0,0,0,Grip.Bite,true)},{"banana",new Way(.085f,0,.1f,0,0,0,78,Grip.Snack)},{"buccia",new Way(.13f,0,.62f,0,0,0,0,Grip.Stem)},{"fiori",new Way(.17f,0,.3f,0,0,0,0,Grip.Fist)},
   {"giornale",new Way(.2f,.6f,-.13f,-.86f,-78,0,0,Grip.Sheet,true)},{"gratta",new Way(.085f,.5f,.3f,.3f,0,0,0,Grip.Show)},{"deck",new Way(.085f,.1f,.3f,.3f,0,0,0,Grip.Show)},
   {"kit",new Way(.16f,0,1.38f,0,0,0,0,Grip.Case)},{"loot",new Way(.16f,0,1.42f,0,0,0,0,Grip.Fist)},{"cups",new Way(.1f,0,1.2f,0,0,0,0,Grip.Cup)},
   {"magnet",new Way(.085f,.3f,.35f,0,0,0,0,Grip.Show)},{"horn",new Way(.085f,0,1.9f,0,0,0,0,Grip.Show)},{"orologio",new Way(.08f,0,.25f,0,0,0,0,Grip.Show)},{"anello",new Way(.055f,0,.12f,0,0,0,0,Grip.Show)},{"gemelli",new Way(.07f,-.35f,.35f,0,0,0,0,Grip.Show)},
