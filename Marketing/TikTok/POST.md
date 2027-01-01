@@ -161,3 +161,11 @@ started with 3 cups. do NOT look behind me 🥤🚔 #hustlegame #indiegame #coop
 
 **Pinned comment**
 what would you buy first: laundromat or limo?
+
+# Post 14 (HUSTLE_map_EN.mp4, 33 secondi, con il tema del gioco)
+
+**Caption**
+one drone, one take, the whole map 🚁 where would you hide the casino? #hustlegame #indiegame #gamedev #openworld
+
+**Pinned comment**
+comment the second you'd stop and explore 👇

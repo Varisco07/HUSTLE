@@ -98,7 +98,7 @@ Steam la chiede nel questionario e la mostra sulla pagina. Bozza onesta, in ingl
 ## Da decidere o verificare prima di pubblicare
 
 1. **Il nome.** Su Steam ci sono già The Hustle, Hustle Game, Hustle (VR) e Your Only Move Is HUSTLE. Un sottotitolo ti rende trovabile.
-2. **La lingua.** Testi e voci del gioco oggi sono solo in italiano: spunta solo Italiano finché l'inglese non c'è.
+2. **Le lingue.** Dalla 0.41 il gioco ha sei lingue: italiano, inglese, spagnolo, francese, portoghese e tedesco. Spunta "Interfaccia" e "Sottotitoli" per tutte; "Audio completo" per tutte tranne il tedesco, che usa le voci inglesi.
 3. **Requisiti.** Misurato solo su RTX 2060 (1600x900, media 149 fps, minimo 97, versione 0.37.1). Serve una prova su un PC più debole.
 4. **Screenshot.** Almeno 5, 1920x1080, presi dal gioco vero. Niente render.
 5. **steam_appid.txt** contiene 480, il numero di prova di Valve: va cambiato con il tuo.
