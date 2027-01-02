@@ -7,8 +7,8 @@ public partial class Town {
  float arrival=-1;bool arrivalNew;float[] keptCull;
  public bool Arriving=>arrival>=0;
  static readonly Vector3 FlyA=new Vector3(6,15,13),FlyB=new Vector3(-26,46,-44),FlyC=new Vector3(-62,88,-112),LookA=new Vector3(18,5,44),LookB=new Vector3(66,4,34),Mouth=new Vector3(0,2.1f,-38.6f);
- void FlyIn(){
-  if(SkipLobby||Capture.Enabled)return;arrival=0;arrivalNew=introAge>=0;introAge=-1;player.busy=player.gazing=true;
+ void FlyIn(bool test=false){
+  if(!test&&(SkipLobby||Capture.Enabled))return;arrival=0;arrivalNew=introAge>=0;introAge=-1;player.busy=player.gazing=true;
   keptCull=player.eye.layerCullDistances;var far=(float[])keptCull.Clone();far[1]=230;player.eye.layerCullDistances=far;Sound.Play("livello",.35f);
  }
  static float Ease(float t){t=Mathf.Clamp01(t);return t*t*t*(t*(t*6-15)+10);}

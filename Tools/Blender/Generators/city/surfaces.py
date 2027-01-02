@@ -185,6 +185,23 @@ def linear(h):
     return [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)]
 
 
+# tavolozza dei fiori: un quadretto per colore, il materiale Fiori li contiene tutti
+mat('Fiori', 'FFFFFF', 'Fiori', 1, .22)
+TAVOLOZZA = ('Greens', 'Vine', 'VineDark', 'Leaf2', 'Pine', 'Soil', 'Ocra', 'Vino', 'Rose', 'Red', 'Pink', 'White', 'Lilac', 'Purple', 'CarC', 'CarH', 'FabricBlue', 'Yellow', 'Crema')
+
+
+def cella(n):
+    k = TAVOLOZZA.index(n); return ((k % 8 + .5) / 8, 1 - (k // 8 + .5) / 8)
+
+
+def tavolozza():
+    a = np.zeros((128, 128, 3), 'uint8')
+    for k, n in enumerate(TAVOLOZZA):
+        h = MATS[n][0]; s = .8 if MATS[n][1] else 1   # quelli con la trama sono un po' piu' scuri della tinta
+        a[k // 8 * 16:k // 8 * 16 + 16, k % 8 * 16:k % 8 * 16 + 16] = [int(int(h[i:i + 2], 16) * s) for i in (0, 2, 4)]
+    return a
+
+
 def textures():
     (OUT / 'Tex').mkdir(parents=True, exist_ok=True)
     meta = (P / 'Assets/TutorialInfo/Icons/URP.png.meta').read_text()
@@ -209,11 +226,12 @@ def textures():
             if suffix:
                 t = t.replace('sRGBTexture: 1', 'sRGBTexture: 0')
             path.with_name(path.name + '.meta').write_text(t)
+    path = OUT / 'Tex/Fiori.png'; Image.fromarray(tavolozza()).save(path, optimize=True); path.with_name('Fiori.png.meta').write_text(re.sub(r'guid: \w+', 'guid: ' + guid('Tex/Fiori.png'), meta).replace('alphaIsTransparency: 1', 'alphaIsTransparency: 0').replace('textureType: 2', 'textureType: 0').replace('textureCompression: 1', 'textureCompression: 0'))
     # tavola delle etichette: niente ripetizione, niente rilievo
     import etichette
     for two in (False, True, None, 3, *etichette.LINGUE):   # la terza tavola esce in ogni lingua: il gioco carica quella scelta
         path = OUT / ('Tex/Manifesti.png' if two is None else 'Tex/Etichette3.png' if two == 3 else f'Tex/Etichette3_{two}.png' if isinstance(two, str) else 'Tex/Etichette2.png' if two else 'Tex/Etichette.png'); (etichette.scan('manifesti').resize((1536, 2048), etichette.Image.LANCZOS) if two is None else etichette.texture(4096, 3, two if isinstance(two, str) else '').quantize(256, dither=etichette.Image.Dither.NONE) if two == 3 or isinstance(two, str) else etichette.texture(4096 if two else 2048, two)).save(path, optimize=two is not True)
-        t = re.sub(r'guid: \w+', 'guid: ' + guid('Tex/' + path.name), meta).replace('enableMipMap: 0', 'enableMipMap: 1').replace('filterMode: 0', 'filterMode: 2').replace('aniso: 1', 'aniso: 8').replace('alphaIsTransparency: 1', 'alphaIsTransparency: 0').replace('textureType: 2', 'textureType: 0').replace('maxTextureSize: 2048', 'maxTextureSize: 4096')
+        t = re.sub(r'guid: \w+', 'guid: ' + guid('Tex/' + path.name), meta).replace('enableMipMap: 0', 'enableMipMap: 1').replace('filterMode: 0', 'filterMode: 2').replace('aniso: 1', 'aniso: 8').replace('alphaIsTransparency: 1', 'alphaIsTransparency: 0').replace('textureType: 2', 'textureType: 0').replace('maxTextureSize: 2048', 'maxTextureSize: 4096').replace('textureCompression: 0', 'textureCompression: 2')
         path.with_name(path.name + '.meta').write_text(t)
 
 

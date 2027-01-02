@@ -505,3 +505,5 @@ MongolfieraPali
 Cubista
 Cubista2
 Lashes
+Quadro
+Tappeto

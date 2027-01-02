@@ -41,7 +41,7 @@ public partial class Town:MonoBehaviour {
   coop=gameObject.AddComponent<Coop>();coop.Begin(this);voce=gameObject.AddComponent<Voce>();voce.Begin(this);Diario.Where=Place1;
   chores=new System.Action<float>[]{Together,Tidings,Pins,Errand,_=>Collector(),Trail,Explore,Happen,Foes,Mood,Routes,_=>Cargo(),Sparring,Smoke,Kickabout,Evenings,Baron,Thugs,Heralds,_=>Lessons2(),Lessons,Acts,Piazza,Quartiere,Lanci,Pienone,Balloon};tripsOf=new int[chores.Length];crowd.Eyes=l=>coop.Positions(l);
   var cam=player.eye;cam.farClipPlane=700;cam.nearClipPlane=.05f;
-  var cull=new float[32];cull[1]=95;cam.layerCullDistances=cull;cam.layerCullSpherical=true;
+  var cull=new float[32];cull[1]=95;cull[City.Indoor]=City.HallFar;cam.layerCullDistances=cull;cam.layerCullSpherical=true;
   chart=new Chart();var disc=Resources.Load<Shader>("MapDisc");if(disc&&disc.isSupported)chart.Lens=new Material(disc);floor=gameObject.AddComponent<Floor>();floor.Begin(this);phone.Car=(id,paint)=>{Order(id,paint);phone.Toggle();player.busy=false;};phone.Map=()=>{phone.Toggle();player.busy=false;map=true;};phone.Work=k=>{StartJob(Job.Taxi);phone.Toggle();player.busy=false;};phone.Meet=o=>{way=o.Kind=="tavolo"?new Vector3(Spot(sim.TableAt?.Id??"laundry").x,0,Spot(sim.TableAt?.Id??"laundry").z):SpotOf(o.Who);pinIn=0;Tell("Segnato sulla mappa");};phone.Busy=()=>job!=Job.None;phone.Crew=()=>new List<string>(coop.Names());phone.Invite=(a,b,c1,d)=>{if(coop.Guest)return;if(!coop.Hosting){if(Ui.Button(a+6,b+180,c1-12,46,"Apri la partita agli amici",true,Ui.Mint,16))coop.Host();}else Invites(a,b,c1,d);};
   city.Furnish(sim);
   if(SkipLobby||Capture.Enabled){if(Capture.Enabled){sim.Execute("win 500");}sim.Execute("win 100");street.NewHand();}

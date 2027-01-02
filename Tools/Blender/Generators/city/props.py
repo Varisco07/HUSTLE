@@ -4951,3 +4951,4 @@ import festa  # noqa: E402  luminarie, banda, tombola, stendardi, cartelli del B
 import interni  # noqa: E402  stampe, tappeti, parete dello zio
 import giardini  # noqa: E402  barbecue, tavoli, amache e siepi dietro le case
 import moderni  # noqa: E402  oggetti moderni rifatti dai disegni: sostituiscono quelli vecchi con lo stesso nome
+import giardino  # noqa: E402  cespugli, aiuole e osservatorio nuovi: prendono il posto di quelli vecchi

@@ -82,6 +82,10 @@ public class City:MonoBehaviour {
  static void Layer(GameObject o,int layer){foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;}
  /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
  const int Wide=4;
+ /// <summary>Arredi che stanno solo dentro i negozi: dalla strada, oltre HallFar metri, dietro un vetro non si distinguono e non si disegnano.</summary>
+ public const int Indoor=6;public const float HallFar=48;
+ static readonly HashSet<string> indoors=new HashSet<string>("Counter,Shelf,Fridge,Safe,ClothesRack,Mannequin,Washer,CabinatoRazzo,CabinatoCorsa,CabinatoPesca,LaundryBench,BoxingRing,Dumbbells,Showcase,DanceFloor,DjBooth,PizzaOven,PizzaTable,WallShelf,BreadShelf,GumStand,BoxStack,WineRack,OldStuff,Jukebox,MirrorStand,ShoeWall,DisplayTable,LottoWheel,MedShelf,BarberMirror,BarberChair,Orologio,Vasca,Asciugatrice,Detersivo,CarrelloBucato,PunchBag,SaccoTelaio,Panca,Guantoni,CarrelloAttrezzi,Compressore,WallClock,CoatStand".Split(','));
+ static bool Kept(string m)=>indoors.Contains(m)||m.StartsWith("Quadro")||m.StartsWith("Tappeto");
  static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Raccordi"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace"||m=="Faro"||m=="Mongolfiera";
  static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"CinemaStella","Rotonda","BarcaSecca","Skatepark","Domino","Tram","Aereo","Osservatorio","Labirinto","Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
@@ -92,7 +96,7 @@ public class City:MonoBehaviour {
    // le auto in mostra e quella sul ponte hanno anche le ruote
    GameObject o;if(Traffic.Known(i.m)){var car=Traffic.Dress(this,i.m,world,i.tint).root;car.localPosition=new Vector3(i.x,i.y,i.z);car.localRotation=Quaternion.Euler(0,i.r,0);car.localScale=Vector3.one*i.s;o=car.gameObject;}else o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
    if(i.m=="Splash")splash=o.transform;if(i.m=="PunchBag")bags.Add(o.transform);if(i.m=="Mongolfiera")balloon=o.transform;if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
-   if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
+   if(!Always(i.m))Layer(o,Large(i.m)?Wide:Kept(i.m)?Indoor:Small);
    if(i.m.StartsWith("Meadow")){Layer(o,Small);foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
    if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
@@ -136,7 +140,7 @@ public class City:MonoBehaviour {
    }
    if(m.kind=="vip"){var loose=o.GetComponentInChildren<BoxCollider>();if(loose)Destroy(loose.gameObject);for(int i=-1;i<2;i+=2)Box(o.transform,new Vector3(i*.95f,.3f,-.75f),new Vector3(1,.6f,1));Box(o.transform,new Vector3(0,.3f,.95f),new Vector3(.7f,.6f,.7f));}
    if(m.model=="Aquarium"||m.model=="SalaAcquario")o.AddComponent<Acquario>().Fill(this,m.model!="Aquarium");
-   Layer(o,Small);o.SetActive(false);mounts.Add((m,o));
+   Layer(o,m.place=="palace"?Small:Indoor);o.SetActive(false);mounts.Add((m,o));
   }
   Letters("FORTUNA");
   foreach(var c in plan.cans){var o=Spawn(string.IsNullOrEmpty(c.m)?"Can":c.m,transform,c.Pos,c.x*31,c.m=="Cicca"?1.7f:1.5f);Layer(o,Small);cans.Add(o.transform);}
