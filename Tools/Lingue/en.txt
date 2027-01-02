@@ -3310,3 +3310,35 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È vostro. Il portone si apre da solo quando arrivate	It's yours. The gate opens by itself when you arrive
 Altri oggetti	More items
 È già occupato	This seat is taken
+Asciuga i panni  ·  $2	Dry the clothes  ·  $2
+Caldi, morbidi, e senza prove	Warm, soft and free of evidence
+Una bustina di detersivo  ·  $1	A sachet of detergent  ·  $1
+Sa di limone. Le mani, almeno, sono pulite	Smells of lemon. At least your hands are clean
+Fruga nelle tasche dei panni	Search the laundry pockets
+Solo un bottone	Just a button
+In una tasca: ${0}	In a pocket: ${0}
+Prova il compressore	Try the compressor
+Pssst. Pressione giusta	Pssst. Just the right pressure
+Allenati alla panca	Work out on the bench
+Dieci alzate: la testa si svuota, il sospetto cala	Ten reps: your head clears, suspicion drops
+Vola in mongolfiera  ·  $10	Fly the hot-air balloon  ·  $10
+Da lassù i debiti sembrano piccoli	From up there, debts look small
+È in volo: torna fra poco	It's in the air: back soon
+Si sale. E per scendere subito	Up we go. E to get off now
+Area VIP	VIP area
+Cubisti, luci e divani: +15% agli incassi	Podium dancers, lights and sofas: +15% takings
+Su le mani!	Hands up!
+Stasera il banco trema!	Tonight the house is shaking!
+Chi ha ancora fiches balla!	Still got chips? Then dance!
+Un giro ai tavoli e poi tutti qui!	One round at the tables, then back here!
+La roulette vi aspetta, noi pure!	Roulette is waiting, and so are we!
+Questo è il posto migliore della città!	This is the best place in town!
+Dietro il banco c'è posto per due tavoli	Behind the counter there's room for two tables
+L'area VIP	The VIP area
+Dal telefono: Arredi, Club Luna Rossa	From the phone: Furniture, Club Luna Rossa
+Si compra una volta sola, quando il nightclub è vostro. Sta nella sala davanti, accanto al bar.	You buy it once, when the nightclub is yours. It's in the front room, next to the bar.
+Due cubisti ballano sui podi, la gente si ammassa sotto e poi torna ai tavoli: +15% agli incassi del locale.	Two dancers on the podiums draw a crowd, and the crowd goes back to the tables: +15% venue takings.
+Gite	Outings
+La ruota a Riva d'Oro, la mongolfiera nella valle	The wheel in Riva d'Oro, the balloon in the valley
+Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Walk up and press E. The wheel does one full turn, the balloon flies over the whole city and returns to its meadow.
+Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Look around with the mouse. Press E to get off whenever you like, and suspicion drops a little.

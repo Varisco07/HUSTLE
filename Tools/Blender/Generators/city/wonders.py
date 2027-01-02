@@ -151,9 +151,19 @@ def Mongolfiera():
         for z in (-.66, .66):
             M.tube([(x, 1.15, z), (x * .82, 3.2, z * .82)], .02, 'Rust', 5); M.ball((x * 1.25, .55, z * 1.25), (.13, .2, .13), 'Hay', 10, 8)
     M.cyl((0, 2.1, 0), (0, 2.5, 0), .12, 'Steel', n=14)
-    for a in (.6, 2.7, 4.7):
-        M.tube([(1.2 * m.cos(a), 3.9, 1.2 * m.sin(a)), (3.6 * m.cos(a), .05, 3.6 * m.sin(a))], .018, 'Hay', 4); M.cyl((3.6 * m.cos(a), 0, 3.6 * m.sin(a)), (3.6 * m.cos(a), .35, 3.6 * m.sin(a)), .05, 'Iron', n=8)
+    M.lathe((0, 2.5, 0), [(.07, 0), (.13, .1), (.08, .28), (.005, .5)], 'NeonGold', 12); M.lathe((0, 2.5, 0), [(.04, .02), (.07, .1), (.005, .3)], 'Bulb', 10)
     M.solid((0, .7, 0), (1.7, 1.4, 1.7))
+    return M
+
+
+@prop
+def MongolfieraPali():
+    """Quello che resta a terra quando la mongolfiera vola: tre paletti con la cima arrotolata e la piazzola."""
+    M = Mesh('MongolfieraPali')
+    for a in (.6, 2.7, 4.7):
+        x, z = 3.2 * m.cos(a), 3.2 * m.sin(a); M.cyl((x, 0, z), (x, .5, z), .05, 'Iron', n=8)
+        for k in range(3):
+            M.tube([((.2 - .03 * k) * m.cos(t) + x, .03 + k * .035, (.2 - .03 * k) * m.sin(t) + z) for t in np.linspace(0, TAU, 15)], .018, 'Hay', 5)
     return M
 
 

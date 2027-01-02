@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 25cc2b00c88da2b2ec750f83eabbf6b0
+guid: 4bf77db57f3d2455058bb73ea55e35d3
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -114,4 +114,4 @@ ModelImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-  script: {fileID: 21018, guid: 25cc2b00c88da2b2ec750f83eabbf6b0, type: 0}
+  script: {fileID: 21018, guid: 4bf77db57f3d2455058bb73ea55e35d3, type: 0}

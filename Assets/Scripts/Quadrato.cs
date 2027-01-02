@@ -47,7 +47,7 @@ public partial class Town {
  void Bags(float dt){
   if(bags==null){bags=new List<Bag>();foreach(var t in city.bags)bags.Add(new Bag{t=t,home=t.position,turn=t.rotation});}
   bagAge+=dt;if(bagAge>4&&bagHits>0){if(bagHits>=5)Tell("Serie da "+bagHits+" colpi"+(bagHits>=20?": domani le senti tutte":""));bagHits=0;}
-  foreach(var b in bags){if(b.lean.sqrMagnitude<1e-6f&&b.rate.sqrMagnitude<1e-6f)continue;b.rate+=(-b.lean*11-b.rate*.9f)*dt;b.lean+=b.rate*dt;var q=Quaternion.Euler(b.lean.y*Mathf.Rad2Deg,0,-b.lean.x*Mathf.Rad2Deg);var top=b.home+Vector3.up*3.62f*b.t.localScale.y;b.t.SetPositionAndRotation(top+q*(b.home-top),q*b.turn);}
+  foreach(var b in bags){if(b.lean.sqrMagnitude<1e-6f&&b.rate.sqrMagnitude<1e-6f)continue;b.rate+=(-b.lean*11-b.rate*.9f)*dt;b.lean+=b.rate*dt;var q=Quaternion.Euler(b.lean.y*Mathf.Rad2Deg,0,-b.lean.x*Mathf.Rad2Deg);var top=b.home+Vector3.up*2.62f*b.t.localScale.y;b.t.SetPositionAndRotation(top+q*(b.home-top),q*b.turn);}
  }
  /// <summary>Un pugno al sacco: dondola dal lato giusto, fa rumore di cuoio e conta la serie.</summary>
  bool Thump(Vector3 from,Vector3 view){

@@ -130,7 +130,7 @@ def crown():
     return M
 
 
-THINGS = ['SlotMachine', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport', 'CarSpider', 'CarLimo', 'Apetta']
+THINGS = ['SlotMachine', 'AreaVip', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport', 'CarSpider', 'CarLimo', 'Apetta']
 
 
 def cornetto():
@@ -540,6 +540,11 @@ def telefono():
     return M
 
 
+import moderni  # noqa: E402
+for _n, _f in dict(coffee=moderni.caffe, energy=moderni.lattina, gomme=moderni.menta, loot=moderni.borsa, kit=moderni.cassetta, crowbar=moderni.piede, key=moderni.chiavi, telefono=moderni.telefonino, tazza=moderni.tazzina, camomilla=moderni.tazzina, panino=moderni.paninetto, cutter=moderni.taglia).items():
+    _f.__name__ = _n; globals()[_n] = _f      # il file dell'icona prende il nome da qui
+
+
 def moods(d):
     """La guardia secondo il sospetto: dorme, sbircia, guarda, fissa, vi ha visti."""
     base = [k for k in d['kit'] if k[0][:3] != 'Lid' and k[0] != 'Cheeks']
@@ -594,7 +599,7 @@ def portraits(out, only=None):
 
 def thing(name):
     import props
-    return props.ALL[name]()
+    return props.ALL[name](False) if name == 'Stove' else props.ALL[name]()      # la stufa senza la lampada appesa, se no si vede piccola
 
 
 def render(out):

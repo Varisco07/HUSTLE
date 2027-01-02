@@ -26,14 +26,15 @@ public static class Venues {
   new Good{Id="chandelier",Name="Lampadario",Icon="Chandelier",Text="+6% agli incassi",Price=600,Charm=.06f},
   new Good{Id="jukebox",Name="Jukebox",Icon="Jukebox",Text="+7% agli incassi",Price=450,Charm=.07f},
   new Good{Id="aquarium",Name="Acquario",Icon="Aquarium",Text="+8% agli incassi",Price=700,Charm=.08f},
+  new Good{Id="vip",Name="Area VIP",Icon="AreaVip",Text="Cubisti, luci e divani: +15% agli incassi",Price=6500,Charm=.15f},
   new Good{Id="statue",Name="Dadi d'oro",Icon="Statue",Text="+12%, e nessuno si dimentica di voi",Price=2200,Charm=.12f}}.ToDictionary(g=>g.Id);
  static Dictionary<string,int> R(params object[] a){var d=new Dictionary<string,int>();for(int i=0;i<a.Length;i+=2)d[(string)a[i]]=(int)a[i+1];return d;}
  public static readonly Venue[] All={
   new Venue{Id="laundry",Name="Lavanderia",Cover="Bucato a gettoni",Pitch="Il retro è uno sgabuzzino: ci stanno solo le slot",Price=1400,Front=30,From=7,To=21,Themes=2,Days=1,Room=R("slot",6,"palm",2)},
-  new Venue{Id="garage",Name="Officina",Cover="Gomme, freni e nessuna domanda",Pitch="Dietro il ponte c'è posto per due tavoli",Price=6000,Front=90,Themes=3,Days=1,Room=R("slot",6,"blackjack",2,"bar",1,"sofa",1,"jukebox",1,"palm",2)},
+  new Venue{Id="garage",Name="Officina",Cover="Gomme, freni e nessuna domanda",Pitch="Dietro il banco c'è posto per due tavoli",Price=6000,Front=90,Themes=3,Days=1,Room=R("slot",6,"blackjack",2,"bar",1,"sofa",1,"jukebox",1,"palm",2)},
   new Venue{Id="pizzeria",Name="Pizzeria",Cover="Forno a legna, conto salato",Pitch="Sala privata con bar: baccarat per palati fini",Price=18000,Front=180,From=11,To=24,Themes=4,Days=2,Room=R("slot",5,"blackjack",2,"baccarat",2,"bar",1,"sofa",1,"palm",3)},
   new Venue{Id="gym",Name="Palestra",Cover="Pugilato e buone maniere",Pitch="Sotto il ring si tirano dadi, non pugni",Price=32000,Front=320,From=7,To=23,Themes=5,Days=2,Room=R("slot",6,"blackjack",2,"dice",2,"roulette",1,"bar",1,"sofa",2,"chandelier",2,"jukebox",1,"palm",2,"aquarium",1)},
-  new Venue{Id="club",Name="Club Luna Rossa",Cover="Musica alta, vicini pazienti",Pitch="Il privé più chiacchierato della città",Price=62000,Front=580,From=18,To=24,Themes=6,Days=3,Room=R("slot",8,"blackjack",1,"baccarat",2,"dice",1,"roulette",2,"wheel",1,"bar",1,"sofa",2,"chandelier",3,"jukebox",1,"palm",3,"aquarium",1)},
+  new Venue{Id="club",Name="Club Luna Rossa",Cover="Musica alta, vicini pazienti",Pitch="Il privé più chiacchierato della città",Price=62000,Front=580,From=18,To=24,Themes=6,Days=3,Room=R("vip",1,"slot",8,"blackjack",1,"baccarat",2,"dice",1,"roulette",2,"wheel",1,"bar",1,"sofa",2,"chandelier",3,"jukebox",1,"palm",3,"aquarium",1)},
   new Venue{Id="palace",Name="Fortuna Palace",Cover="Tre piani, tutto alla luce del sole",Pitch="Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città",Price=120000,Front=0,From=0,To=24,Themes=6,Days=3,Room=R("slot",24,"wheel",2,"blackjack",5,"baccarat",3,"roulette",4,"dice",2,"poker",3,"bar",3,"sofa",6,"chandelier",4,"palm",8,"jukebox",2,"aquarium",3,"statue",1)}};
  public static Venue Find(string id)=>All.FirstOrDefault(v=>v.Id==id);
  public static readonly string[] ThemeNames={"Grezzo","Smeraldo","Notte blu","Viola reale","Rosso velluto","Oro e avorio"};

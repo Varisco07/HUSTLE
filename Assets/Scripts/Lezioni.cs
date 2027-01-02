@@ -63,7 +63,7 @@ public partial class Town {
  string Book=>"lezioni_"+(world?.Id??"prova");
  void Lessons(float dt){
   if(SkipLobby||Capture.Enabled)return;if(lessons==null)Teach();if(learnedIn!=Book){learnedIn=Book;learned.Clear();foreach(var s in PlayerPrefs.GetString(Book,"").Split(','))if(s!="")learned.Add(s);lesson=null;}
-  if(!player.seated&&!player.busy&&!player.paused&&game==null||lessonAge<1)lessonAge+=dt;praise+=dt;lessonAt=null;if(!Tutorial||introAge>=0){lesson=null;return;}
+  if(!player.seated&&!player.busy&&!player.paused&&game==null||lessonAge<1)lessonAge+=dt;praise+=dt;lessonAt=null;if(!Tutorial||introAge>=0||arrival>=0){lesson=null;return;}
   if((lessonIn-=dt)<0){lessonIn=.3f;
    // chi ha già fatto una cosa per conto suo non deve sentirsela spiegare
    foreach(var l in lessons)if(!learned.Contains(l.Id)&&l.Done()&&(l==lesson||l.Id!="commesso"&&l.Id!="arretrati"&&l.Id!="retro"&&l.Id!="cassa"&&l.Id!="lattine"&&l.Id!="mossa"&&l.Id!="serata"&&l.Id!="festa")){learned.Add(l.Id);PlayerPrefs.SetString(Book,string.Join(",",learned));if(l==lesson){praised=l.Title;praise=0;Sound.Play("missione",.45f);lesson=null;}}

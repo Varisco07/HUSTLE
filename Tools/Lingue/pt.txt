@@ -3310,3 +3310,35 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È vostro. Il portone si apre da solo quando arrivate	É vosso. O portão abre-se sozinho quando chegam
 Altri oggetti	Mais objetos
 È già occupato	Já está ocupado
+Asciuga i panni  ·  $2	Seca as roupas  ·  $2
+Caldi, morbidi, e senza prove	Quentinhas, macias e sem provas
+Una bustina di detersivo  ·  $1	Um sachê de detergente  ·  $1
+Sa di limone. Le mani, almeno, sono pulite	Cheira a limão. Pelo menos as mãos estão limpas
+Fruga nelle tasche dei panni	Vasculhe os bolsos das roupas
+Solo un bottone	Só um botão
+In una tasca: ${0}	Num bolso: ${0}
+Prova il compressore	Experimente o compressor
+Pssst. Pressione giusta	Pssst. Pressão certa
+Allenati alla panca	Treine no banco
+Dieci alzate: la testa si svuota, il sospetto cala	Dez repetições: a cabeça esvazia, a suspeita cai
+Vola in mongolfiera  ·  $10	Voe de balão  ·  $10
+Da lassù i debiti sembrano piccoli	Lá de cima as dívidas parecem pequenas
+È in volo: torna fra poco	Está voando: volta já
+Si sale. E per scendere subito	Subindo. E para descer já
+Area VIP	Área VIP
+Cubisti, luci e divani: +15% agli incassi	Dançarinos, luzes e sofás: +15% na receita
+Su le mani!	Mãos pra cima!
+Stasera il banco trema!	Hoje a banca treme!
+Chi ha ancora fiches balla!	Quem ainda tem fichas, dança!
+Un giro ai tavoli e poi tutti qui!	Uma rodada nas mesas e todos aqui!
+La roulette vi aspetta, noi pure!	A roleta espera vocês, nós também!
+Questo è il posto migliore della città!	Este é o melhor lugar da cidade!
+Dietro il banco c'è posto per due tavoli	Atrás do balcão cabem duas mesas
+L'area VIP	A área VIP
+Dal telefono: Arredi, Club Luna Rossa	Pelo telefone: Móveis, Club Luna Rossa
+Si compra una volta sola, quando il nightclub è vostro. Sta nella sala davanti, accanto al bar.	Compra-se uma vez só, quando o clube é de vocês. Fica na sala da frente, ao lado do bar.
+Due cubisti ballano sui podi, la gente si ammassa sotto e poi torna ai tavoli: +15% agli incassi del locale.	Dois dançarinos nos pódios juntam gente, que depois volta às mesas: +15% na receita do local.
+Gite	Passeios
+La ruota a Riva d'Oro, la mongolfiera nella valle	A roda em Riva d'Oro, o balão no vale
+Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Chegue perto e aperte E. A roda dá uma volta inteira, o balão passa sobre a cidade toda e volta ao seu gramado.
+Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Olhe em volta com o mouse. Com E você desce quando quiser, e a suspeita cai um pouco.

@@ -28,7 +28,7 @@ public partial class Town {
   // con due luoghi vicini vale quello che si ha davvero davanti, uno alla volta
   if(best!=null&&reel.Count==0){var f=best;var t=Tale.Finds[f.id];if(!Send("find "+f.id))return;Card(new Frame{kind=4,who=f.id,big=t.name,small=t.line,stars=Mathf.Max(1,sim.Done("find"))});Sound.Play("livello",.8f);Sound.Play("timbro",.6f);pinIn=0;return;}
  }
- bool Street0=>game==null&&fair==null&&!driving&&!player.seated&&!player.busy&&!Raiding&&nap<0&&panel==null&&introAge<0&&sim.Raid==null&&cops.Count==0;
+ bool Street0=>game==null&&fair==null&&!driving&&!player.seated&&!player.busy&&!Raiding&&nap<0&&panel==null&&introAge<0&&arrival<0&&sim.Raid==null&&cops.Count==0;
  void Clear1(){if(figure)Destroy(figure.gameObject);if(victim)Destroy(victim.gameObject);figure=victim=null;chance=Chance.None;chanceIn=70+(float)dice.NextDouble()*70;}
  Puppet Cast1(string label,Look l,Vector3 at){var p=new GameObject(label).AddComponent<Puppet>();p.transform.SetParent(transform,false);p.transform.position=at;p.Build(l);return p;}
  void Happen(float dt){

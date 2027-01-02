@@ -37,7 +37,7 @@ public class MartelloTest {
  }
  [Test] public void RandomGangNeverBreaksTheRules(){
   // MARTELLO=semi,passi da riga di comando per una prova lunga
-  var e=(Environment.GetEnvironmentVariable("MARTELLO")??"24,1500,0").Split(',').Select(int.Parse).ToArray();for(int k=e[2];k<e[2]+e[0];k++)Run(k,e[1]);
+  var e=(Environment.GetEnvironmentVariable("MARTELLO")??"36,1500,0").Split(',').Select(int.Parse).ToArray();for(int k=e[2];k<e[2]+e[0];k++)Run(k,e[1]);
   foreach(var q in new[]{"venue","fit","hire","load","unload","raid","chat","gig","tombola","breach","flee","duel","sleep","turf","rush","toss","gag"})Assert.True(took.TryGetValue(q,out int n)&&n>0,"mai riuscito: "+q);Assert.Less(longest,Wire.Limit-200,"lo stato non entra più in una riga di rete");if(e[0]>24)Console.WriteLine("salvataggio più lungo "+longest);if(e[0]>24)Console.WriteLine(string.Join(" ",took.OrderBy(q=>q.Value).Select(q=>q.Key+":"+q.Value)));}
  static int longest;static readonly Dictionary<string,int> took=new Dictionary<string,int>();
  /// <summary>Messaggi rovinati o scritti apposta per far danni: non devono mai lanciare errori né regalare soldi.</summary>

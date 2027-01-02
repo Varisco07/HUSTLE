@@ -15,23 +15,28 @@ public static class Outfit {
  public static int Neck(Look l)=>l.hair==15?0:l.neck>0?l.neck:collar[l.style];
  /// <summary>Un cappello copre la fronte: niente sopracciglia, come chi è rasato.</summary>
  public static bool Brows(Look l)=>!(l.hair is 0 or 1 or 6 or 7 or 10 or 11 or 12 or 14 or 15 or 16 or 25 or 26 or 27 or 28 or 29 or 30);
+ /// <summary>A lei niente mascelloni: il viso resta a uovo.</summary>
+ public static int Skull(Look l)=>l.sex==1&&(l.skull==2||l.skull==3)?0:l.skull;
  public static Vector3 Head(int skull)=>skull==1?new Vector3(.88f,1.13f,.92f):skull==3?new Vector3(1.16f,.95f,1.08f):Vector3.one;
  public static int Jaw(int skull)=>skull==2||skull==3?1:skull==4?2:0;
+ /// <summary>A lei solo i nasi piccoli: per ogni naso, il suo.</summary>
+ static readonly int[] small={3,0,6,3,6,0,3};
  public static List<Bit> Kit(Look l){
   var k=new List<Bit>(34);void S(string n)=>k.Add(new Bit(n,"spine"));void H(string n)=>k.Add(new Bit(n,"head"));
   foreach(var n in wear[l.style]){bool tail=n.StartsWith("Tail")||n=="Skirt"||n=="DressSkirt";k.Add(new Bit(n,tail?"body":"spine",1,tail?1:0));}
-  int neck=Neck(l);if(l.hair!=15)S("Throat");if(collars[neck]!="")k.Add(new Bit(collars[neck],"spine",1,0,neck==2||neck==10?1:l.skull==3?1.24f:l.skull==2?1.2f:1));
+  int neck=Neck(l);if(l.hair!=15)S("Throat");if(collars[neck]!="")k.Add(new Bit(collars[neck],"spine",1,0,neck==2||neck==10||l.sex==1?1:l.skull==3?1.24f:l.skull==2?1.2f:1));
   if(l.girth>=6&&!(l.style is 7 or Look.Long or 11 or 9))S("Belly");
   if(l.style==8)for(int i=0;i<2;i++){k.Add(new Bit("Stripe","arm"+i,i*2-1));k.Add(new Bit("ForeStripe","elbow"+i,i*2-1));}
   switch(l.extra){case 1:H("Glasses");break;case 2:H("Shades");break;case 3:S("Bag");break;case 4:S("Chain");break;case 5:H("Cigar");break;case 6:H("Aviator");break;case 7:H("Square");break;case 8:S("Pearls");break;case 9:H("Earrings");break;case 10:S("Backpack");break;case 11:H("Monocle");break;case 12:S("Flower");break;}
   if(l.badge>0)S(Badges[l.badge]=="Medal"?"Chain":Badges[l.badge]);
-  H("Head"+Jaw(l.skull)+l.nose);if(Caps[l.hair]!="")H(Caps[l.hair]);if(l.hair==13)H("Crop");
+  H("Head"+Jaw(Skull(l))+(l.sex==1?small[l.nose]:l.nose));if(Caps[l.hair]!="")H(Caps[l.hair]);if(l.hair==13)H("Crop");
   if(l.sex==0&&l.face>0&&l.hair!=15&&!(l.face==2&&(neck is 4 or 5 or 6 or 7 or 8 or 9)))H(l.face==1?"Moustache":l.face==2?"Beard":l.face==3?"Walrus":"Pencil");
-  if(l.sex==1&&(l.skin+l.top)%2==0)H("Cheeks");
+  if(l.sex==1){H("Lashes");if((l.skin+l.top)%2==0)H("Cheeks");}
   int other=l.nose>0&&(l.top+l.shade+l.skin)%4==0?(l.lid+2)%5:l.lid;k.Add(new Bit("Lid"+l.lid,"head"));k.Add(new Bit("Lid"+other,"head",-1));
   bool legs=Legs(l.style),bare=Bare(l.style);string upper=l.style==10?"UpperSkin":bare?"UpperShort":l.style==12?"UpperUnder":"Upper",fore=bare?"ForeBare":l.style==12?"ForeUnder":l.style==2?"ForeSuit":l.style is 7 or Look.Long or Look.Livery?"ForeCuff":"Fore";
+  float slim=l.sex==1?.86f:1;
   for(int i=0;i<2;i++){float s=i*2-1;
-   k.Add(new Bit(upper,"arm"+i,s));k.Add(new Bit(fore,"elbow"+i,s));k.Add(new Bit(legs?"ThighSkin":l.style is 7 or Look.Long?"ThighSlim":"Thigh","hip"+i,s));k.Add(new Bit(legs?"ShinSkin":"Shin","knee"+i,s));k.Add(new Bit("Foot","foot"+i,s));
+   k.Add(new Bit(upper,"arm"+i,s,0,slim));k.Add(new Bit(fore,"elbow"+i,s,0,slim));k.Add(new Bit(legs?"ThighSkin":l.style is 7 or Look.Long?"ThighSlim":"Thigh","hip"+i,s,0,slim));k.Add(new Bit(legs?"ShinSkin":"Shin","knee"+i,s,0,slim));k.Add(new Bit("Foot","foot"+i,s,0,slim));
    if(l.style is 7 or Look.Long or Look.Dress)k.Add(new Bit("Lap","hip"+i,s,2));if(l.style is 4 or 5)k.Add(new Bit("LapSkirt","hip"+i,s,2));
    if(l.style>=Look.Police)k.Add(new Bit("Patch","arm"+i,s));
   }

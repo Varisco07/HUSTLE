@@ -32,6 +32,7 @@ public partial class Town {
    case "t":if(a.Length>7&&(Sim.Toss.ContainsKey(a[1])||a[1]=="buccia")){Hurl(a[1],new Vector3(N(2),N(3),N(4)),Vector3.ClampMagnitude(new Vector3(N(5),N(6),N(7)),30),from);Sound.At("soffio",new Vector3(N(2),N(3),N(4)),Here,.5f,18);}break;
    case "b":if(a.Length>4)Lay1((int)N(4),new Vector3(N(1),N(2),N(3)));break;
    case "r":if(a.Length>1)Lift1((int)N(1));break;
+   case "m":Cast0();break;
    case "n":HeardBaron(a);break;
    case "s":Shout1(new Vector3(N(1),N(2),N(3)),coop.NameOf(from));break;
   }

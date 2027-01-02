@@ -85,3 +85,10 @@ Dietro le case niente campi ne' capannoni: giardinetti di cinque tipi (griglia, 
 - Barista: il bancone rende $42 l'ora con lui, $10 senza.
 - Fare il croupier: tre clienti entrano, si siedono, puntano uno alla volta (mai fiches senza un cliente). E fa sempre la cosa giusta. Con Q, prima di cominciare, si bara: colore alla roulette, mazzo preparato a blackjack, mano accompagnata negli altri giochi. Mance: un decimo del piatto.
 - Sale: arredi fissi compresi nel locale (Sala* in Tools/Blender/Generators/city/arredi.py), posti in vendita aumentati. Distanze e passaggi si verificano con uno script prima di pubblicare.
+
+## Aggiunte 0.53
+- Entrata in partita: volo che si allontana sulla citta', titolo HUSTLE, tuffo verso la grotta e dentro gli occhi. Un tasto lo salta. Da soli l'orologio aspetta.
+- Mongolfiera $10 (78 secondi sopra la citta'), ruota $3, fiera di nuovo usabile.
+- Club: area VIP $6.500, +15% agli incassi, cubisti in costume di scena e pubblico.
+- Lavanderia, palestra e officina: asciugatrici, detersivo, carrelli, panca, compressore, tutti usabili.
+- Insegne ed etichette degli oggetti moderni nella lingua scelta; i nomi di marca restano uguali.

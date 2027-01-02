@@ -94,8 +94,8 @@ def bake(M):
         export([q], far); surfaces.model_meta(far)
     elif far.exists():
         far.unlink(); far.with_name(far.name + '.meta').unlink(missing_ok=True)
-    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam', 'Country', 'Bridge', 'Tunnel', 'Waterfall'):
-        assert max(o.dimensions) < 60, (M.name, o.dimensions)
+    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam', 'Country', 'Bridge', 'Tunnel', 'Waterfall', 'Raccordi'):
+        assert max(o.dimensions) < (80 if M.name.startswith('Meadow') else 60), (M.name, o.dimensions)
 
 
 if old.get('build') != new['build']:

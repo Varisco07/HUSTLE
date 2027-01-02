@@ -50,12 +50,12 @@ namespace Hustle {
  public static Look Any(System.Random r,int sex){
   bool girl=sex==1;int age=r.Next(10); // 0-1 anziani, 2-3 ragazzi, il resto adulti
   var l=new Look{sex=sex,skin=r.Next(Skins.Length),shade=r.Next(9)==0?Of(r,7,8):Of(r,0,0,1,1,2,4,5,6),top=r.Next(Tops.Length),pants=r.Next(Bottoms.Length),shoe=Of(r,0,0,1,2,2,2,3,4,6),
-   hair=girl?Of(r,3,4,5,9,18,18,19,19,20,21,22,25,28,0,29):Of(r,0,1,2,2,5,5,6,7,8,11,14,17,20,22,23,26,29),style=girl?Of(r,0,1,4,4,5,6,7,7,8,14,14,14,13):Of(r,0,1,2,6,6,7,7,7,8,9,13,10),
+   hair=girl?Of(r,3,3,4,5,9,9,18,18,19,19,20,21,21,3,19):Of(r,0,1,2,2,5,5,6,7,8,11,14,17,20,22,23,26,29),style=girl?Of(r,0,1,4,4,5,6,7,7,8,14,14,14,13):Of(r,0,1,2,6,6,7,7,7,8,9,13,10),
    extra=r.Next(9) switch{0=>1,1=>2,2=>3,3=>7,4=>girl?9:5,5=>girl?8:4,6=>6,_=>0},face=girl?0:Of(r,0,0,0,1,2,3,4),
    nose=r.Next(7),skull=r.Next(5),lid=Of(r,0,0,1,2,3,3,4),size=girl?Of(r,0,1,2,3,3,4,5):Of(r,0,2,3,4,5,6,7),girth=girl?Of(r,0,1,2,3,3,4,5):Of(r,0,1,3,4,5,6,7),
    neck=Of(r,0,0,0,0,3,4,6,6,8,girl?7:5),tone=r.Next(3)==0?0:1+r.Next(Tops.Length),cloth=Of(r,0,0,0,0,1,2,2,3,4),walk=Of(r,1,3,5,6,7,0,8,3),tool=Of(r,0,0,0,0,0,1,2,5)};
   if(age<2){l.shade=3;l.walk=2;l.lid=Of(r,0,4);l.size=Of(r,1,2,3);l.style=girl?Of(r,7,14):7;l.neck=Of(r,6,0,7);l.hair=girl?Of(r,4,5,18):Of(r,11,17,7,6);l.tool=Of(r,3,3,4,2);l.cloth=Of(r,0,0,2);l.extra=Of(r,0,1,girl?8:7);if(!girl)l.face=Of(r,0,3,1,2);}
-  else if(age<4){l.size=Of(r,1,2);l.girth=Of(r,1,2,3);l.walk=Of(r,3,1,8);l.style=girl?Of(r,0,5,1,8):Of(r,0,0,1,8,9);l.hair=girl?Of(r,9,18,24,5,28):Of(r,1,15,24,5,8,13);l.lid=Of(r,1,1,2);l.extra=Of(r,0,10,10,4,0);l.face=0;l.shoe=Of(r,0,3,4);l.tool=0;l.neck=0;}
+  else if(age<4){l.size=Of(r,1,2);l.girth=Of(r,1,2,3);l.walk=Of(r,3,1,8);l.style=girl?Of(r,0,5,1,8):Of(r,0,0,1,8,9);l.hair=girl?Of(r,9,18,21,5,3):Of(r,1,15,24,5,8,13);l.lid=Of(r,1,1,2);l.extra=Of(r,0,10,10,4,0);l.face=0;l.shoe=Of(r,0,3,4);l.tool=0;l.neck=0;}
   if(l.style==2){l.shoe=2;l.neck=0;l.cloth=Of(r,0,0,1,2);l.pants=l.top==0?0:l.top==9?6:l.top==6?3:0;l.tool=Of(r,0,1,1,4);l.walk=Of(r,4,6,1);if(l.hair is 1 or 0 or 14 or 8 or 29)l.hair=Of(r,2,7,17,22,26);}
   if(l.style==8){int k=l.top switch{0=>0,1=>4,7=>9,9=>6,8=>7,11=>5,6=>3,_=>-1};if(k<0){l.top=7;k=9;}l.pants=k;l.cloth=0;l.neck=0;l.tone=0;}
   if(l.girth>=6)l.walk=5;if(l.hair==15||l.style is 1 or 10 or 13&&l.neck is 3 or 7)l.neck=0;if(l.extra==5&&l.neck is 6 or 7)l.extra=0;if(l.girth is 1 or 2&&l.size>=6)l.skull=1;
@@ -101,6 +101,8 @@ namespace Hustle {
    case "Fattorino":l.style=0;l.top=10;l.pants=5;l.shoe=4;l.hair=girl?9:15;l.face=0;l.girth=2;l.walk=3;break;
    case "Polizia":l.style=r.Next(3)==0?Traffic:Police;l.top=9;l.pants=6;l.shoe=2;l.hair=Badge;l.face=girl?0:Of(r,0,3,3,1);l.neck=5;l.girth=girl?Of(r,0,3):Of(r,0,5,6,7);break;
    case "Cameriera":l=new Look{sex=1,skin=3,hair=Maid,shade=5,top=8,style=14,neck=9,tone=2,shoe=2,lid=2,walk=4,nose=3,extra=9};break;
+   case "Cubista":l=new Look{sex=1,skin=Of(r,0,2,3,5),hair=Of(r,9,19,3),shade=Of(r,0,5,6),top=10,style=14,neck=5,tone=11,shoe=5,lid=2,walk=7,nose=3,extra=9,size=4,girth=3};break;
+   case "Cubista2":l=new Look{sex=0,skin=Of(r,1,3,7),hair=22,shade=0,top=10,style=12,pants=0,shoe=2,lid=2,walk=7,nose=3,size=5,girth=3,extra=2};break;
    case "Rosa":l=new Look{sex=1,skin=4,hair=4,shade=3,top=4,cloth=2,style=7,neck=6,tone=9,extra=1,shoe=3,skull=3,lid=2,size=1,girth=5,walk=2};break;
    case "Gino":l=new Look{skin=0,hair=11,shade=1,top=11,cloth=1,tone=11,pants=5,style=2,neck=3,extra=5,face=4,shoe=0,nose=4,skull=1,lid=3,size=5,girth=1,walk=8};break;
    case "Bruni":l=new Look{sex=1,skin=3,hair=18,shade=4,top=5,style=7,neck=3,extra=1,shoe=2,nose=2,skull=1,lid=3,size=4,girth=2,walk=4};break;
