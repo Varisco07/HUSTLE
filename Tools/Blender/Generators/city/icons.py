@@ -130,7 +130,7 @@ def crown():
     return M
 
 
-THINGS = ['SlotMachine', 'AreaVip', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport', 'CarSpider', 'CarLimo', 'Apetta']
+THINGS = ['SlotMachine', 'BancoValigette', 'ValigettaVuota', 'AreaVip', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport', 'CarSpider', 'CarLimo', 'Apetta']
 
 
 def cornetto():
@@ -342,13 +342,13 @@ def grip(out):
     def back(G):
         G.ball((3.9, 1.5, .75), (1.25, 1.75, .5), 'Skin', 26, 16); G.ball((4.75, 1.1, .4), (.75, 1.25, .55), 'Skin', 24, 14)
         limb(G, [(4.7, .5, .7), (5.5, -1.0, .9), (6.4, -2.6, 1.1)], [.95, .8, .85])
-        for i in range(3):
-            limb(G, [(3.2, 1.7 + i * .95, .8), (1.6, 2.0 + i * 1.02, .85), (.2, 2.1 + i * 1.08, .62)], [.56, .54, .5])
+        for i in range(4):
+            limb(G, [(3.2, 1.35 + i * .8, .8), (1.6, 1.55 + i * .84, .85), (.2, 1.62 + i * .87, .62)], [.47, .46, .43] if i else [.42, .41, .38])
 
     def front(G):
-        for i in range(3):
-            y = 2.1 + i * 1.08
-            limb(G, [(-.1, y, .6), (-.52, y + .03, .3), (-.52, y + .05, -.05), (-.24, y + .06, -.26)], [.46, .45, .42, .36])
+        for i in range(4):
+            y = 1.62 + i * .87; k = .86 if i == 0 else 1; out = (-.4, -.52, -.55, -.48)[i]
+            limb(G, [(-.1, y, .6), (out, y + .03, .3), (out, y + .05, -.05), (out + .3, y + .06, -.26)], [.41 * k, .4 * k, .375 * k, .32 * k])
         limb(G, [(5.15, 1.3, .3), (5.0, 2.2, -.05), (4.8, 3.0, -.2), (4.62, 3.7, -.2)], [.72, .6, .5, .41])
     s = bpy.context.scene
     for name, build in (('mano_dietro', back), ('mano_davanti', front), ('mano_manica', None)):

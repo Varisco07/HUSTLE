@@ -41,6 +41,8 @@ public class Floor:MonoBehaviour {
   if(a.path.Count>0){a.body.transform.position=a.path[0]+m.right*(g-1)*.6f;a.body.pose=Motion.Pose.Stand;}
  }
  /// <summary>Un cliente del retro: arriva dalla porta dietro a piedi, gioca, e quando ha finito esce da dove è entrato.</summary>
+ /// <summary>Dove c'è un croupier con le fiches si gioca sempre, a qualunque ora: almeno metà dei posti, la sera quasi tutti.</summary>
+ public static int Players(int seats,float minute)=>Mathf.Clamp(Mathf.RoundToInt(seats*(minute>=18*60||minute<3*60?.9f:minute<9*60?.5f:.7f)),2,seats);
  void Gambler(string key,Vector3 at,float yaw,Motion.Pose pose,string game,Transform machine){
   bool fresh=!cast.ContainsKey(key);Put(key,at,yaw,pose,()=>Look.Any(new System.Random(Seed(key))));var a=cast[key];a.game=game;a.at=machine;if(pose==Motion.Pose.Stool)a.body.move.ledge=Ledge(game=="riposo"?"alto":game);if(!fresh)return;a.bid=2+(float)luck.NextDouble()*5;
   if(hallAge<2.5f||rear==null)return;Way(at,a.path);if(a.path.Count==0)return;Enter(a);a.body.pose=Motion.Pose.Stand;
@@ -191,15 +193,15 @@ public class Floor:MonoBehaviour {
   if(at!=null){
    var v=Venues.Find(at.id);int Turn(int n,int i)=>(int)((sim.Day*1440+sim.Minute+n*37+i*53)/95);var turn=Quaternion.Euler(0,at.r,0);var origin=new Vector3(at.x,City.Ground(at.x,at.z),at.z);string id=v.Id;
    Vector3 L(float x,float z,float y=0)=>origin+turn*new Vector3(x,y,z);
-   posted.Clear();int guests=sim.Raid!=null&&sim.Raid.Venue==id?0:sim.Guests(v),used=0;var desks=sim.Desks(v).ToList();
+   bool open2=sim.BackOpen(v)&&(sim.Raid==null||sim.Raid.Venue!=id);posted.Clear();int guests=sim.Raid!=null&&sim.Raid.Venue==id?0:sim.Guests(v),used=0;var desks=sim.Desks(v).ToList();
    foreach(var kind in order)foreach(var m in city.Placed(id,kind)){
     bool staffed=used<desks.Count&&desks[used].dealer!=null,dry=staffed&&sim.Chips(v,desks[used].unit)<1,mine=town.Dealing==m;tables.Add((kind,m,staffed));
-    if(staffed){var w=desks[used].dealer;/* la chiave è la persona, non il tavolo: chi cambia posto ci va a piedi invece di sparire */string post1=id+"/c"+w.Name;while(!posted.Add(post1))post1+="+";if(sim.BackOpen(v)||v.Palace)Put(post1,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,dry?Motion.Pose.Cross:Motion.Pose.Deal,()=>Person(w),true);if(cast.TryGetValue(post1,out var hand))Hands[m]=hand.body.transform;}
+    if(staffed){var w=desks[used].dealer;/* la chiave è la persona, non il tavolo: chi cambia posto ci va a piedi invece di sparire */string post1=id+"/c"+w.Name;while(!posted.Add(post1))post1+="+";if(sim.BackOpen(v))Put(post1,m.TransformPoint(Dealer(kind)),m.eulerAngles.y+180,dry?Motion.Pose.Cross:Motion.Pose.Deal,()=>Person(w),true);if(cast.TryGetValue(post1,out var hand))Hands[m]=hand.body.transform;}
     if(mine){for(int i=0;i<3;i++)MyGuest(i,kind,m);}
-    else if(staffed&&!dry){int seats=Venues.Goods[kind].Seats;for(int i=0;i<seats&&guests>0;i++){if((i*7+used*3)%5==4)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+used+"/"+i+"/"+Turn(used,i),p,m.eulerAngles.y+y,Motion.Pose.Stool,kind,m);}}
+    else if(staffed&&open2){int seats=Venues.Goods[kind].Seats,want=dry?1:Players(seats,sim.Minute);for(int i=0;i<seats&&want>0;i++){if((i*7+used*3)%5==4&&seats-i>want)continue;guests--;want--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+used+"/"+i+"/"+Turn(used,i),p,m.eulerAngles.y+y,Motion.Pose.Stool,kind,m);}}
     used++;
    }
-   foreach(var kind in new[]{"wheel","slot"}){int n=0;foreach(var m in city.Placed(id,kind)){for(int i=0;i<Venues.Goods[kind].Seats&&guests>0;i++){if((n*3+i+sim.Day)%4==3)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+n+"/"+i+"/"+Turn(n,i),p,m.eulerAngles.y+y,kind=="wheel"?Motion.Pose.Bar:Motion.Pose.Use,kind,m);}n++;}}
+   foreach(var kind in new[]{"wheel","slot"}){int n=0;foreach(var m in city.Placed(id,kind)){for(int i=0;i<Venues.Goods[kind].Seats&&(guests>0||open2&&n%3==0);i++){if((n*3+i+sim.Day)%4==3)continue;guests--;var p=m.TransformPoint(Seat(kind,i,out float y));Gambler(id+"/"+kind+n+"/"+i+"/"+Turn(n,i),p,m.eulerAngles.y+y,kind=="wheel"?Motion.Pose.Bar:Motion.Pose.Use,kind,m);}n++;}}
    // al bancone: il barista versa, i clienti bevono e pagano
    var baristas=sim.Staff.Where(w=>w.Place==id&&w.Role=="Barista"&&!w.Idle).ToList();int bn=0;bool open1=sim.BackOpen(v)||v.Palace;foreach(var m in city.Placed(id,"bar")){var tender=bn<baristas.Count?baristas[bn]:null;
     if(tender!=null&&open1){string key=id+"/bar"+tender.Name;Put(key,m.TransformPoint(new Vector3(.35f*Mathf.Sin(Time.time*.13f+bn),0,.82f)),m.eulerAngles.y+180,(int)(Time.time/5+bn)%3==0?Motion.Pose.Host:Motion.Pose.Use,()=>Person(tender));if((pourIn-=.8f)<0){pourIn=14+Random.value*14;town.crowd.Say(cast[key].body.transform,pourLines[Random.Range(0,pourLines.Length)]);}}

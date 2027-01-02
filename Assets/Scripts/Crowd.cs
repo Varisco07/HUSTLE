@@ -195,6 +195,10 @@ public class Crowd:MonoBehaviour {
  /// <summary>Via dal locale: verso il marciapiede più vicino, o una meta nuova se si è già fuori.</summary>
  void Way(Walker w){w.path.Clear();w.step=0;if(shopAt[w.at]==null){Plan(w);return;}int best=-1;float score=1e9f;foreach(int n in nodesIn[zone[w.at]]){float d=(nodes[n]-w.t.position).sqrMagnitude;if(d<score){score=d;best=n;}}if(best>=0)Route(w.at,best,w.path);}
  // Dijkstra su poche centinaia di nodi, chiamato solo al cambio di meta
+ /// <summary>Quanto ci si può scostare a destra e a sinistra su ogni tratto senza finire dentro un muro.</summary>
+ readonly Dictionary<(int,int),(float left,float right)> room=new Dictionary<(int,int),(float,float)>();
+ float Room(int a,int b,float side){if(!room.TryGetValue((a,b),out var r)){r=(Lane(nodes[a],nodes[b],-1),Lane(nodes[a],nodes[b],1));room[(a,b)]=r;}return Mathf.Clamp(side,-r.left,r.right);}
+ float Lane(Vector3 a,Vector3 b,int s){var d=b-a;d.y=0;var right=Vector3.Cross(Vector3.up,d.normalized);for(float w=.55f;w>.05f;w-=.11f)if(City.Clear(a+right*s*w,b+right*s*w,.24f))return w;return 0;}
  float[] cost;int[] from;readonly List<int> open=new List<int>();
  void Route(int a,int b,List<int> path){
   path.Clear();cost??=new float[nodes.Length];from??=new int[nodes.Length];
@@ -263,7 +267,7 @@ public class Crowd:MonoBehaviour {
    float len=along.magnitude;along=len>.01f?along/len:Vector3.forward;
    // scarto laterale solo sui tratti larghi, si annulla presso porte e arredi
    float wide=near[w.at].Count>1&&near[next].Count>1&&len>3?1:0;
-   var target=b+Vector3.Cross(Vector3.up,along)*w.side*wide;target.y=pos.y;
+   var target=b+Vector3.Cross(Vector3.up,along)*(wide>0&&w.stuck<1.5f?Room(w.at,next,w.side):0);target.y=pos.y;
    var step=target-pos;step.y=0;
    bool blocked=false;foreach(var c in tables.Values)blocked|=Mathf.Abs(target.x-c.x)<PassX+.3f&&target.z-c.z>-TableZ-.3f&&target.z-c.z<PassFar+.3f;
    if(step.magnitude<(blocked?2.2f:wide>0?.4f:.24f)){w.at=next;w.step++;w.stuck=0;w.loose=false;continue;}
@@ -275,7 +279,7 @@ public class Crowd:MonoBehaviour {
    // si scansano fra loro: chi viene incontro passa a destra, chi segue rallenta
    bool close1=false;foreach(var o in people){if(o==w||o.inside||!o.t.gameObject.activeSelf)continue;var g=o.t.position-pos;g.y=0;float q=g.sqrMagnitude;if(q>1.1f||q<.0001f)continue;float ahead1=Vector3.Dot(g,dir);if(ahead1>0){var right=Vector3.Cross(Vector3.up,dir);if(w.dodge==0)w.dodge=Vector3.Dot(g,right)>.05f?-1:1;close1=true;dir=(dir+right*w.dodge*(1.15f-Mathf.Sqrt(q))*1.2f).normalized;if(q<.3f&&o.body.speed>.1f&&Vector3.Dot(o.t.forward,dir)>.3f)speed*=.35f;}if(q<.2f)pos-=g.normalized*Mathf.Min(.5f*dt,.45f-Mathf.Sqrt(q));}
    if(!close1)w.dodge=0; // il lato scelto per scansarsi non cambia a metà
-   dir=Around(ref pos,dir,w.watch<0);if(w.loose&&w.stuck<4){var moved=City.Slide(pos,pos+dir*speed*dt);if((moved-pos).sqrMagnitude<speed*speed*dt*dt*.1f)w.stuck+=dt;pos=moved;}else pos+=dir*speed*dt;pos.y=Mathf.MoveTowards(pos.y,City.Near(pos),dt*1.6f);
+   dir=Around(ref pos,dir,w.watch<0);if(!far&&w.stuck<5){var from1=w.t.position;var moved=City.Slide(from1,pos+dir*speed*dt);moved.y=pos.y;if((moved-from1).sqrMagnitude<speed*speed*dt*dt*.1f)w.stuck+=dt;pos=moved;}else pos+=dir*speed*dt;pos.y=Mathf.MoveTowards(pos.y,City.Near(pos),dt*1.6f);
    w.t.position=pos;w.t.rotation=Quaternion.Slerp(w.t.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-8*dt));
    w.body.speed=speed;
    if(w.body.enabled==far)w.body.enabled=!far;

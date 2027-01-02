@@ -37,7 +37,7 @@ public partial class Town {
   if(t.use=="balloon"&&Sailing){Tell("È in volo: torna fra poco");return;}
   if(!Send("use "+t.use))return;useAge=0;useText=t.use;
   switch(t.use){
-   case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "balloon":Launch1();break;case "dry":Sound.Play("moneta",.6f);break;case "air":Sound.Play("soffio",.9f);life.Puff(t.at+Vector3.up*.5f,5,.1f,.5f);break;case "press":StartCoroutine(Lift10());break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
+   case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "balloon":Launch1();break;case "dry":Sound.Play("moneta",.6f);break;case "air":Sound.Play("soffio",.9f);life.Puff(t.at+Vector3.up*.5f,5,.1f,.5f);break;case "press":StartCoroutine(Lift10());break;case "stretch":Sound.Play("soffio",.5f);player.Jolt(.3f);break;case "weigh":Sound.Play("moneta",.7f);Sound.Play("tocco",.5f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
    case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "moka":Cure("moka");Sound.Play("soffio",.5f);life.Puff(t.at+Vector3.up*1.05f,3,.05f,.12f);break;case "sip":Cure("sip");Sound.Play("soffio",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
  }
  /// <summary>Dieci alzate: a ogni spinta un colpo di reni e il tonfo dei pesi.</summary>

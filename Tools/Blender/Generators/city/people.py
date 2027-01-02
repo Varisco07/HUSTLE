@@ -8,10 +8,11 @@ from kit import Mesh, to_blender, rounded, TAU
 
 # dito: base, direzione (gradi dal +z verso +x), falangi, raggi
 FINGERS = {
-    # manone alla Tutto Cappotto: tre dita grosse e il pollice
-    'index': ((-.0335, .001, .086), -5, (.040, .025, .021), (.0142, .0134, .0122)),
-    'middle': ((-.0005, .003, .090), 0, (.043, .027, .022), (.0146, .0138, .0126)),
-    'ring': ((.0325, .001, .083), 6, (.038, .024, .020), (.0138, .013, .0118)),
+    # manone alla Tutto Cappotto: quattro dita tonde e il pollice
+    'index': ((-.0372, .001, .084), -6, (.038, .024, .0205), (.0127, .0119, .0109)),
+    'middle': ((-.0122, .003, .090), -1.5, (.042, .0265, .0215), (.0131, .0123, .0112)),
+    'ring': ((.0128, .002, .087), 3, (.039, .025, .0205), (.0127, .0119, .0108)),
+    'little': ((.0368, -.001, .078), 7, (.031, .0195, .0175), (.0114, .0106, .0097)),
     'thumb': ((-.029, -.006, .020), -48, (.040, .031, .024), (.0168, .0152, .0136)),
 }
 
@@ -142,8 +143,8 @@ def pose(v, owner, angles):
 
 
 POSES = {
-    'Rest': dict(index=(16, 20, 12, 0), middle=(20, 24, 14, 0), ring=(25, 27, 16, 0), little=(29, 28, 16, 2), thumb=(8, 10, 10, 10)),
-    'Grip': dict(index=(38, 34, 20, -13), middle=(44, 36, 20, -3), ring=(43, 36, 22, 7), little=(38, 36, 22, 18), thumb=(34, 20, 16, 6)),
+    'Rest': dict(index=(16, 20, 12, 0), middle=(20, 24, 14, 0), ring=(25, 27, 16, 0), little=(27, 28, 17, -2), thumb=(8, 10, 10, 10)),
+    'Grip': dict(index=(38, 34, 20, -13), middle=(44, 36, 20, -3), ring=(43, 36, 22, 2), little=(41, 36, 22, 4), thumb=(34, 20, 16, 6)),
     # impugnatura vera attorno a una lattina: dita avvolte, pollice opposto
     'Hold': dict(index=(44, 56, 34, -5), middle=(48, 58, 36, -1), ring=(50, 58, 36, 3), little=(50, 56, 36, 8), thumb=(52, 26, 24, -4)),
     # pugno chiuso attorno a un manico sottile
@@ -152,6 +153,7 @@ POSES = {
     'Lateral': dict(index=(46, 70, 40, 0), middle=(62, 80, 46, 0), ring=(66, 82, 48, 1), little=(68, 82, 48, 3), thumb=(20, 22, 26, 12)),
     'Wide': dict(index=(26, 36, 24, -7), middle=(30, 38, 26, -2), ring=(32, 38, 26, 4), little=(32, 36, 26, 11), thumb=(34, 16, 12, 2)),
     'Point': dict(index=(6, 6, 4, 0), middle=(66, 82, 44, 0), ring=(70, 84, 46, 0), little=(70, 82, 46, 0), thumb=(38, 30, 26, 12)),
+    'Open': dict(index=(3, 4, 2, -7), middle=(2, 3, 2, -2), ring=(3, 4, 2, 4), little=(5, 5, 3, 11), thumb=(-4, 4, 2, 2)),
     'Pinch': dict(index=(46, 48, 24, 4), middle=(38, 46, 24, 0), ring=(30, 34, 20, 0), little=(24, 28, 16, 2), thumb=(34, 24, 20, 14)),
 }
 
@@ -189,6 +191,21 @@ def raw_hand(path):
             f.write(np.array(pose(M.v, owner, POSES[k]), '<f4').tobytes())
         for s in ('Skin', 'Nail'):
             f.write(np.array(tri[s], '<i4').tobytes())
+
+
+def folk_hand(path):
+    """La stessa mano per tutta la gente, leggera e piu' tozza, gia' nelle misure del braccio steso: polso a .665, pollice avanti (+z), palmo verso il corpo (-x)."""
+    import struct
+    M, owner = hand_mesh('Hand', 1600, fat=1.16); keep = M.slots.index('Skin'); tri = [t for f, k in zip(M.f, M.mat) if k == keep for t in [(f[0], f[i], f[i + 1]) for i in range(1, len(f) - 1)]]; used = sorted({i for t in tri for i in t}); ix = {v: k for k, v in enumerate(used)}
+    keys = ['Rest', 'Grip', 'Point', 'Pinch', 'Hold', 'Fist', 'Lateral', 'Wide', 'Open']; S = 1.46; V = [np.array(pose(M.v, owner, POSES[k]), float)[used] for k in keys]; V = [np.stack([v[:, 1] * S * .96, .665 - v[:, 2] * S, -v[:, 0] * S], 1) for v in V]; tri = [tuple(ix[i] for i in t) for t in tri]
+    a, b, c = (V[0][[t[i] for t in tri]] - V[0].mean(0) for i in range(3))
+    if np.sum(a * np.cross(b, c)) < 0:
+        tri = [t[::-1] for t in tri]
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<iiii', len(used), len(keys), len(tri) * 3, 0))
+        for v in V:
+            f.write(v.astype('<f4').tobytes())
+        f.write(np.array(tri, '<i4').tobytes())
 
 
 def forearm(mats):

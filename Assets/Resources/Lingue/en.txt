@@ -3346,3 +3346,96 @@ Luna Rossa, fatevi sentire!	Luna Rossa, make some noise!
 Questo pezzo è per chi ha perso tutto!	This one's for everyone who lost it all!
 Mani in alto, portafogli in basso!	Hands up, wallets down!
 Chi resta seduto paga doppio!	Anyone still sitting pays double!
+1-9 usa un oggetto  ·  Esc pausa	1-9 use an item  ·  Esc pause
+{0}  ·  magazzino	{0}  ·  warehouse
+Abbassati, e torna indietro	Crouch, and go back
+Adesso lo trovano anche gli operai	Now the workers can find it too
+Al banco riempie le valigette e le rimette sullo scaffale	Fills the cases at the bench and puts them back on the shelf
+Al confezionatore serve il banco delle valigette: lo vende Chipnos.	The packer needs the case bench: Chipnos sells it.
+Al vecchio magazzino ce ne sono {0}: riempi le valigette allo scaffale	There are {0} in the old warehouse: fill the cases at the shelf
+Banco delle valigette	Case bench
+Banco delle valigette  ·  nessuna fiche	Case bench  ·  no chips
+Basta per {0} fiches. Va lasciata su uno scaffale: da lì la prende chi stampa. Sugli scaffali: {1}	Enough for {0} chips. Leave it on a shelf: that's where the printer hand takes it. On the shelves: {1}
+Chiusa, lucida, pronta	Shut, shiny, ready
+Ci stanno {0} fiches. Resta al tavolo con le fiches, quindi ne servono sempre. Sugli scaffali: {1}	Holds {0} chips. It stays at the table with them, so you always need more. On the shelves: {1}
+Cinquecento giuste. Contate due volte	Five hundred exactly. Counted twice
+Coloratore	Painter
+Con te  ·  fiches {0}, valigette {1}	With you  ·  chips {0}, cases {1}
+Confezionatore	Packer
+Croce	D-pad
+Dentro ci stanno sei stampanti, quattro macchine del colore, otto scaffali e il banco delle valigette. Decidete voi dove mettere ogni cosa.	It holds six printers, four colour machines, eight shelves and the case bench. You decide where everything goes.
+Destra	Right
+Dodici posti a scaffale, non uno di più	Twelve spots per shelf, not one more
+Dodici posti per filo, fiches e valigette. Senza scaffali gli operai non trovano niente	Twelve spots for wire, chips and cases. Without shelves the workers can't find anything
+Dà alle fiches grezze i colori del vostro casinò. Una basta per due stampanti	Gives raw chips your casino's colours. One is enough for two printers
+Esegui il trucco	Do the trick
+Fai stretching	Stretch
+Frecce	Arrows
+Già montato	Already set up
+Gli scaffali sono pieni: qui non so più dove metterle	The shelves are full: I don't know where to put them
+Guardia, freno	Guard, brake
+Guardia, o solleva	Guard, or lift
+Hai già sei valigette piene	You already have six full cases
+Ho le mani di tutti i colori	My hands are every colour
+Il filo lasciatemelo sullo scaffale	Leave the wire on the shelf for me
+Il filo è finito: me ne lasciate sullo scaffale?	I'm out of wire: can you leave some on the shelf?
+Invio	Enter
+La bilancia ti guarda e tace	The scale looks at you and says nothing
+La scorta per chi ha più di una stampante	The supply for those with more than one printer
+Lascia sullo scaffale  ·  bobine {0}	Leave on the shelf  ·  spools {0}
+Lascia sullo scaffale  ·  valigette vuote {0}	Leave on the shelf  ·  empty cases {0}
+Lascia sullo scaffale  ·  bobine {0}, valigette vuote {1}	Leave on the shelf  ·  spools {0}, empty cases {1}
+Lasciala su uno scaffale del magazzino, o mettila nella stampante: premi E	Leave it on a warehouse shelf, or load it in the printer: press E
+Lasciala su uno scaffale del magazzino, o riempila lì: premi E	Leave it on a warehouse shelf, or fill it there: press E
+Lasciate filo e valigette vuote sugli scaffali: gli operai li prendono da lì.	Leave wire and empty cases on the shelves: that's where the workers take them.
+Le valigette vuote le vende Chipnos	Chipnos sells the empty cases
+Levetta	Stick
+Mancano valigette vuote	No empty cases
+Mezz'ora ad asciugare, non un minuto di meno	Half an hour to dry, not a minute less
+Mi servono valigette vuote: le vende Chipnos	I need empty cases: Chipnos sells them
+Montato. Ci vanno filo, fiches e valigette	Set up. It takes wire, chips and cases
+Montato. Qui si riempiono le valigette	Set up. This is where cases get filled
+Muoviti, e sposta la freccia nei menu	Move, and move the pointer in menus
+Ogni cosa al suo posto	Everything in its place
+Operai	Workers
+Otto bobine	Eight spools
+Otto su otto	Eight out of eight
+Otto valigette	Eight cases
+Per chi consegna sul serio	For serious deliveries
+Pesati  ·  $1	Weigh yourself  ·  $1
+Porta le valigette piene ai tavoli che stanno finendo le fiches	Takes full cases to the tables running low on chips
+Portala ai croupier: avvicinati al tavolo e premi E	Take it to the croupiers: walk up to the table and press E
+Premi…	Press…
+Prende il filo dallo scaffale, lo mette nelle stampanti e butta gli scarti	Takes wire from the shelf, loads the printers and dumps the scraps
+Prende le fiches asciutte e le mette sugli scaffali	Takes the dry chips and puts them on the shelves
+Prendi le valigette piene  ·  {0}	Take the full cases  ·  {0}
+Prima servono fiches colorate sullo scaffale	First you need coloured chips on the shelf
+Prima svuotalo: la roba non sta sugli altri	Empty it first: the others have no room
+Pugno, o tira	Punch, or throw
+Pugno, tira, acceleratore	Punch, throw, accelerate
+Qualcosa ha scricchiolato. Forse il pavimento	Something creaked. Maybe the floor
+Qui il confezionatore riempie le valigette e le rimette sullo scaffale	Here the packer fills the cases and puts them back on the shelf
+Qui vanno il filo, le fiches e le valigette	Wire, chips and cases go here
+Riempi una valigetta  ·  {0} fiches	Fill a case  ·  {0} chips
+Rimetti le valigette sullo scaffale  ·  {0}	Put the cases back on the shelf  ·  {0}
+Salta, e clic nei menu	Jump, and click in menus
+Scaffale  ·  {0} posti su {1}	Shelf  ·  {0} spots of {1}
+Scegli e usa un oggetto: lati e giù	Pick and use an item: sides and down
+Se lo scaffale è pieno, io mi fermo	If the shelf is full, I stop
+Sei su sei	Six out of six
+Senza valigette vuote non imbusto niente	No empty cases, no packing
+Sinistra	Left
+Sullo scaffale. Da lì riempi le valigette	On the shelf. Fill the cases from there
+Tastiera e mouse	Keyboard and mouse
+Tavoli fermi: {0}. Porta le fiches ai croupier	Tables stopped: {0}. Bring chips to the croupiers
+Toglie le fiches grezze dalle stampanti e le mette a colorare	Takes raw chips from the printers and puts them in to colour
+Torna ai tasti di serie	Reset keys
+Un tavolo è fermo: porta le fiches al croupier	A table has stopped: bring chips to the croupier
+Valigetta vuota	Empty case
+valigette piene	full cases
+valigette vuote	empty cases
+Nel magazzino posa le macchine e gli scaffali. Il filo si lascia su uno scaffale, poi: stampa, fai colorare, rimetti sullo scaffale, riempi le valigette. Le valigette vuote si comprano da Chipnos e restano ai tavoli.	In the warehouse, place the machines and shelves. Leave the wire on a shelf, then: print, colour, put back on the shelf, fill the cases. Buy empty cases from Chipnos; they stay at the tables.
+Con la palestra presta cinque operai. Ognuno fa un pezzo: chi stampa, chi colora, chi riempie gli scaffali, chi le valigette, chi consegna. Prendono tutto dagli scaffali: lasciateci filo e valigette vuote.	With the gym he lends you five workers. Each does one part: printing, colouring, filling shelves, filling cases, delivering. They take everything from the shelves: leave wire and empty cases there.
+Prendi le valigette dallo scaffale, fino a sei, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Take the cases from the shelf, up to six, go to the table and press E: a table holds 500. On the phone, Chips app, you see how many are left and can buy used ones, but they cost.
+{0}  ·  {1} al giorno	{0}  ·  {1} a day
+Valigette vuote	Empty cases

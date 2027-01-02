@@ -15,8 +15,8 @@ public partial class Town {
  static Vector3 Spot1(Bay b)=>new Vector3(b.X,.015f,b.Z);
  static bool Under(Vector3 p){var q=Local1(p);return Mathf.Abs(q.x)<6.9f&&q.z>.1f&&q.z<9.9f&&q.y>-1&&q.y<6;}
  public bool InDepot=>Under(Here);
- sealed class Hand1 {public Puppet body;public readonly List<Vector3> path=new List<Vector3>();public float wait,yaw,gone;public int step;public bool striking;}
- Transform depot1,heap,rawPile,outPile,leafA,leafB;GameObject mixer1;float gateOpen,laneIn;readonly List<Machine> machines=new List<Machine>();readonly List<Transform> racks=new List<Transform>();readonly List<GameObject> blocks=new List<GameObject>();readonly Hand1[] hands1={new Hand1(),new Hand1()};
+ sealed class Hand1 {public Transform load;public int item;public Puppet body;public readonly List<Vector3> path=new List<Vector3>();public float wait,yaw,gone;public int step;public bool striking;}
+ Transform depot1,heap,leafA,leafB,bench1;readonly List<(GameObject root,Transform raw,Transform done)> mixers1=new List<(GameObject,Transform,Transform)>();float gateOpen,laneIn;readonly List<Machine> machines=new List<Machine>();readonly List<Transform> racks=new List<Transform>();readonly List<GameObject[]> blocks=new List<GameObject[]>();readonly Hand1[] hands1={new Hand1(),new Hand1(),new Hand1(),new Hand1(),new Hand1()};
  void BuildDepot(){
   if(depot1)return;depot1=new GameObject("Dentro il magazzino").transform;depot1.SetParent(transform,false);depot1.SetPositionAndRotation(DepotAt,DepotTurn);
   foreach(float x in new[]{-2.9f,2.9f})foreach(float z in new[]{2.8f,7.2f})Lamp1(depot1,x,z,3.5f,9.5f);
@@ -27,11 +27,13 @@ public partial class Town {
  void FillDepot(){
   var w=sim.Works;while(machines.Count>w.Bays.Count){Destroy(machines[machines.Count-1].root.gameObject);machines.RemoveAt(machines.Count-1);}
   while(machines.Count<w.Bays.Count)machines.Add(Printer1(depot1,Spot1(w.Bays[machines.Count]),machines.Count*1.7f,w.Bays[machines.Count].Turn));for(int i=0;i<machines.Count;i++)Seat1(machines[i].root,w.Bays[i]);
-  if(w.Colour&&!mixer1)mixer1=Painter1(depot1,Spot1(w.Tone),w.Tone.Turn,out rawPile,out outPile);if(mixer1){Show1(mixer1,w.Colour);if(w.Colour)Seat1(mixer1.transform,w.Tone);}
+  while(mixers1.Count>w.Pots.Count){Destroy(mixers1[mixers1.Count-1].root);mixers1.RemoveAt(mixers1.Count-1);}
+  while(mixers1.Count<w.Pots.Count){var q=w.Pots[mixers1.Count].At;var o=Painter1(depot1,Spot1(q),q.Turn,out var a,out var b);mixers1.Add((o,a,b));}
+  for(int i=0;i<mixers1.Count;i++){Seat1(mixers1[i].root.transform,w.Pots[i].At);Show1(mixers1[i].raw.gameObject,w.Pots[i].Mix>0);Show1(mixers1[i].done.gameObject,w.Pots[i].Done>0);}
+  if(w.Bench is Bay t1){if(!bench1){bench1=city.Spawn("BancoValigette",depot1,Spot1(t1),t1.Turn).transform;var b=bench1.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,.5f,0);b.size=new Vector3(1.9f,1,.84f);}Seat1(bench1,t1);}else if(bench1){Destroy(bench1.gameObject);bench1=null;}
   while(racks.Count>w.Shelves.Count){Destroy(racks[racks.Count-1].gameObject);racks.RemoveAt(racks.Count-1);blocks.RemoveRange(racks.Count*12,12);}
   while(racks.Count<w.Shelves.Count)racks.Add(Rack1(depot1,Spot1(w.Shelves[racks.Count]),w.Shelves[racks.Count].Turn,blocks));for(int i=0;i<racks.Count;i++)Seat1(racks[i],w.Shelves[i]);
-  for(int i=0;i<blocks.Count;i++)Show1(blocks[i],w.Stock>i*Lab.Batch);Show1(heap.gameObject,w.Bin>0);heap.localPosition=Waste+Vector3.up*(.16f+.17f*w.Bin);
-  if(mixer1&&w.Colour){Show1(rawPile.gameObject,w.Mix>0);Show1(outPile.gameObject,w.Done>0);}
+  for(int i=0;i<blocks.Count;i++){int what=w.What(i);for(int k=0;k<4;k++)Show1(blocks[i][k],what==k+1);}Show1(heap.gameObject,w.Bin>0);heap.localPosition=Waste+Vector3.up*(.16f+.17f*w.Bin);
  }
  // ---------------------------------------------------------------- portone
  void GateTick(float dt){
@@ -44,37 +46,60 @@ public partial class Town {
  void DepotTick(float dt){
   GateTick(dt);if(!depot1||!depot1.gameObject.activeSelf)return;var w=sim.Works;
   for(int i=0;i<machines.Count&&i<w.Jobs.Count;i++){var m=machines[i];float job=w.Jobs[i];bool runs=job>0;Press1(m,job<0?1:runs?1-job/Lab.Print:0,runs,dt,.07f);if(m.was&&job==-1)Sound.At("livello",m.root.position,Here,.4f,14);m.was=runs;}
-  if(mixer1&&w.Colour&&w.Mix>0){mixer1.transform.localPosition=Spot1(w.Tone)+new Vector3(0,Mathf.Abs(.004f*Mathf.Sin(Time.time*31)),0);if((printerIn-=dt)<0){printerIn=.9f;Sound.At("striscio",mixer1.transform.position,Here,.1f,9);}}
-  for(int i=0;i<2;i++)Work1(i,dt);
+  for(int i=0;i<mixers1.Count&&i<w.Pots.Count;i++)if(w.Pots[i].Mix>0){mixers1[i].root.transform.localPosition=Spot1(w.Pots[i].At)+new Vector3(0,Mathf.Abs(.004f*Mathf.Sin(Time.time*31+i)),0);if((printerIn-=dt)<0){printerIn=.9f;Sound.At("striscio",mixers1[i].root.transform.position,Here,.1f,9);}}
+  for(int i=0;i<hands1.Length;i++)Work1(i,dt);
  }
  // ---------------------------------------------------------------- gli operai
- static readonly string[] busy1={"La bobina va cambiata prima che finisca","Se vibra è normale. Se smette, no","Le fiches rosse escono meglio","Non toccare il piano, scotta"},away2={"Un giro e torno","Ai tavoli ci penso io","Palestra, poi officina. Strada breve"},noPay={"Prima i soldi, poi le fiches","Senza paga non muovo un dito"};
- /// <summary>Ulisse gira fra le macchine, Zeno fa la spola fra scaffale e locali. Senza paga stanno a braccia conserte.</summary>
+ static readonly string[][] chat2={new[]{"La bobina va cambiata prima che finisca","Se vibra è normale. Se smette, no","Il filo lasciatemelo sullo scaffale"},new[]{"Un giro e torno","Ai tavoli ci penso io","Palestra, poi officina. Strada breve"},new[]{"Le fiches rosse escono meglio","Mezz'ora ad asciugare, non un minuto di meno","Ho le mani di tutti i colori"},new[]{"Ogni cosa al suo posto","Se lo scaffale è pieno, io mi fermo","Dodici posti a scaffale, non uno di più"},new[]{"Cinquecento giuste. Contate due volte","Chiusa, lucida, pronta","Senza valigette vuote non imbusto niente"}};
+ static readonly string[] noPay={"Prima i soldi, poi le fiches","Senza paga non muovo un dito"};
+ static readonly string[] loads={"","Bobina","FichesGrezze","FichesPronte","ValigettaPiena"};
+ /// <summary>Cosa porta in braccio: niente, filo, fiches grezze, fiches pronte, valigetta.</summary>
+ void Carry1(Hand1 h,int item){
+  if(h.item==item&&(item==0||h.load))return;h.item=item;if(h.load)Destroy(h.load.gameObject);h.load=null;if(item>0){h.load=city.Spawn(loads[item],h.body.transform,new Vector3(0,item==1?1.02f:.94f,item==1?.36f:.38f),item==1?90:0,item==4?.9f:item==1?.9f:.62f).transform;foreach(var r in h.load.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
+  var m=h.body.move;for(int s=0;s<2;s++){m.hold[s]=item>0?1:0;m.grab[s]=new Vector3((s*2-1)*(item==1?.13f:.2f),1.0f,.36f);}
+ }
+ /// <summary>Ognuno fa avanti e indietro fra il posto dove prende e quello dove lascia. Zeno esce e torna. Senza paga stanno a braccia conserte.</summary>
  void Work1(int i,float dt){
-  var h=hands1[i];var man=sim.Hand(Sim.Yard[i].role);if(man==null){if(h.body)Destroy(h.body.gameObject);h.body=null;h.path.Clear();h.gone=0;return;}
-  float side=i==0?-1:1;if(!h.body){h.body=new GameObject(man.Name).AddComponent<Puppet>();h.body.transform.SetParent(depot1,false);h.body.transform.localPosition=new Vector3(side*.6f,.015f,-3);h.body.transform.localRotation=Quaternion.identity;h.body.Build(Floor.Person(man));h.path.Clear();h.path.Add(new Vector3(side*.6f,.015f,.8f));h.step=i;h.wait=.5f;h.gone=0;h.striking=false;}
-  var t=h.body.transform;if(h.gone>0){if((h.gone-=dt)>0)return;Show1(h.body.gameObject,true);h.path.Clear();h.path.Add(new Vector3(side*.6f,.015f,.8f));}
-  if(man.Idle!=h.striking){h.striking=man.Idle;h.path.Clear();h.wait=0;}
+  var h=hands1[i];var man=sim.Hand(Sim.Yard[i].role);if(man==null){if(h.body)Destroy(h.body.gameObject);h.body=null;h.load=null;h.item=0;h.path.Clear();h.gone=0;return;}
+  float lane=-.9f+i*.45f;if(!h.body){h.body=new GameObject(man.Name).AddComponent<Puppet>();h.body.transform.SetParent(depot1,false);h.body.transform.localPosition=new Vector3(lane,.015f,-3-i*.6f);h.body.transform.localRotation=Quaternion.identity;h.body.Build(Floor.Person(man));h.path.Clear();h.path.Add(new Vector3(lane,.015f,.8f));h.step=0;h.wait=.5f+i*.4f;h.gone=0;h.striking=false;h.item=0;h.load=null;}
+  var t=h.body.transform;if(h.gone>0){if((h.gone-=dt)>0)return;Show1(h.body.gameObject,true);h.path.Clear();h.path.Add(new Vector3(lane,.015f,.8f));}
+  if(man.Idle!=h.striking){h.striking=man.Idle;h.path.Clear();h.wait=0;if(h.striking)Carry1(h,0);}
   if(h.path.Count>0){
    var d=h.path[0]-t.localPosition;d.y=0;float far=d.magnitude;if(far<.05f){h.path.RemoveAt(0);return;}var dir=d/far;
-   // davanti a qualcuno ci si ferma
-   var me=Local1(Here)-t.localPosition;me.y=0;if(me.magnitude<.75f&&Vector3.Dot(me.normalized,dir)>.3f){h.body.speed=0;h.body.pose=Motion.Pose.Stand;return;}
-   h.body.pose=Motion.Pose.Stand;h.body.speed=1.35f;t.localPosition=Vector3.MoveTowards(t.localPosition,h.path[0],dt*1.35f);t.localRotation=Quaternion.Slerp(t.localRotation,Quaternion.LookRotation(dir),dt*8);return;}
+   // davanti a qualcuno ci si ferma; fra colleghi passa il primo
+   var me=Local1(Here)-t.localPosition;me.y=0;bool held=me.magnitude<.75f&&Vector3.Dot(me.normalized,dir)>.3f;for(int k=0;k<i&&!held;k++){var o=hands1[k];if(!o.body||o.gone>0)continue;var q=o.body.transform.localPosition-t.localPosition;q.y=0;held=q.magnitude<.62f&&Vector3.Dot(q.normalized,dir)>.35f&&(jam1[i]+=dt)<2.5f;}if(!held)jam1[i]=Mathf.Max(0,jam1[i]-dt*.7f);
+   h.body.pose=Motion.Pose.Stand;if(held){h.body.speed=0;return;}
+   h.body.speed=1.35f;t.localPosition=Vector3.MoveTowards(t.localPosition,h.path[0],dt*1.35f);t.localRotation=Quaternion.Slerp(t.localRotation,Quaternion.LookRotation(dir),dt*8);return;}
   h.body.speed=0;
-  if(t.localPosition.z<-2.5f){h.gone=10+Random.value*10;Show1(h.body.gameObject,false);h.step=0;h.wait=0;return;}
-  t.localRotation=Quaternion.Slerp(t.localRotation,Quaternion.Euler(0,h.yaw,0),dt*6);h.body.pose=h.striking?Motion.Pose.Cross:h.step==9?Motion.Pose.Stand:Motion.Pose.Use;if((h.wait-=dt)>0)return;
-  if((laneIn-=dt)>0)return;laneIn=.15f;var w=sim.Works;h.wait=3.5f+Random.value*3.5f;
+  if(t.localPosition.z<-2.5f){h.gone=10+Random.value*10;Carry1(h,0);Show1(h.body.gameObject,false);h.step=0;h.wait=0;return;}
+  t.localRotation=Quaternion.Slerp(t.localRotation,Quaternion.Euler(0,h.yaw,0),dt*6);h.body.pose=h.striking?Motion.Pose.Cross:h.step==9||h.item>0?Motion.Pose.Stand:Motion.Pose.Use;if((h.wait-=dt)>0)return;
+  if((laneIn-=dt)>0)return;laneIn=.15f;var w=sim.Works;h.wait=2.2f+Random.value*2;
   void Go((float x,float z) at,float yaw){h.yaw=yaw;h.path.Clear();foreach(var (x,z) in w.Route((t.localPosition.x,t.localPosition.z),at))h.path.Add(new Vector3(x,.015f,z));}
-  if(h.striking){Go((side*2.7f,2.9f),180);h.wait=30;return;}
-  if(i==1){ // Zeno: prende dallo scaffale, esce, torna
-   if(h.step==0&&w.Shelves.Count>0){var b=w.Shelves[Random.Range(0,w.Shelves.Count)];Go(Lab.Before("shelf",b),b.Turn);h.step=1;}
-   else if(h.step==1&&w.Stock>0){Go((.5f,.8f),180);h.path.Add(new Vector3(.5f,.015f,-3.2f));h.step=0;h.wait=0;}
-   else{Go((2.6f,3.2f),200);h.step=w.Stock>0?0:9;if(h.step==9)h.wait=12;if(h.step==9&&w.Stock>0)h.step=0;}return;}
-  int ready=w.Jobs.IndexOf(-1);int n=w.Bays.Count+(w.Colour?1:0)+w.Shelves.Count;if(n==0){Go((-2.6f,3.2f),160);h.step=9;h.wait=10;return;}h.step=0;
-  int pick=ready>=0?ready:w.Done>0&&w.Colour?w.Bays.Count:Random.Range(0,n);string kind=pick<w.Bays.Count?"printer":pick==w.Bays.Count&&w.Colour?"colour":"shelf";var bay=kind=="printer"?w.Bays[pick]:kind=="colour"?w.Tone:w.Shelves[Mathf.Min(w.Shelves.Count-1,pick-w.Bays.Count-(w.Colour?1:0))];Go(Lab.Before(kind,bay),bay.Turn);
+  void To(string kind,Bay b)=>Go(Lab.Before(kind,b),b.Turn);
+  void Rest(){Carry1(h,0);h.step=9;h.wait=6;Go((-2.4f+i*1.2f,3.1f),180);}
+  if(h.striking){Go((-2.4f+i*1.2f,2.9f),180);h.wait=30;return;}if(h.step==9)h.step=0;
+  bool rack=w.Shelves.Count>0;Bay Shelf1()=>w.Shelves[Random.Range(0,w.Shelves.Count)];Bay Press2(int want){int n=w.Jobs.IndexOf(want);return w.Bays[n>=0?n:Random.Range(0,w.Bays.Count)];}
+  switch(i){
+   case 0: // Ulisse: filo dallo scaffale alla stampante
+    if(!rack||w.Bays.Count==0||h.step==0&&w.Spools<1&&!w.Jobs.Any(j=>j>0)){Rest();return;}
+    if(h.step==0){To("shelf",Shelf1());h.step=1;}else if(h.step==1){if(w.Spools>0)Carry1(h,1);To("printer",Press2(0));h.step=2;}else{Carry1(h,0);h.step=0;}return;
+   case 2: // Mirko: fiches grezze dalla stampante al colore
+    if(w.Bays.Count==0||!w.Colour||h.step==0&&w.Raw+w.Mix<1){Rest();return;}
+    if(h.step==0){To("printer",Press2(-1));h.step=1;}else if(h.step==1){Carry1(h,2);To("colour",w.Pots[Random.Range(0,w.Pots.Count)].At);h.step=2;}else{Carry1(h,0);h.step=0;}return;
+   case 3: // Ada: fiches asciutte sullo scaffale
+    if(!w.Colour||!rack||h.step==0&&w.Done+w.Mix<1){Rest();return;}
+    if(h.step==0){var q=w.Pots.Find(p=>p.Done>0)??w.Pots[Random.Range(0,w.Pots.Count)];To("colour",q.At);h.step=1;}else if(h.step==1){Carry1(h,3);To("shelf",Shelf1());h.step=2;}else{Carry1(h,0);h.step=0;}return;
+   case 4: // Pino: dallo scaffale al banco, imbusta, e la valigetta torna sullo scaffale
+    if(!rack||!(w.Bench is Bay desk)||h.step==0&&(w.Stock<1||w.Empties+w.Packs<1)){Rest();return;}
+    if(h.step==0){To("shelf",Shelf1());h.step=1;}else if(h.step==1){Carry1(h,3);To("bench",desk);h.step=2;}else if(h.step==2){Carry1(h,0);h.step=3;h.wait=5;}else if(h.step==3){Carry1(h,4);To("shelf",Shelf1());h.step=4;}else{Carry1(h,0);h.step=0;}return;
+   default: // Zeno: valigette ai tavoli
+    if(!rack||h.step==0&&w.Packs+w.Stock<1){Rest();return;}
+    if(h.step==0){To("shelf",Shelf1());h.step=1;}else{Carry1(h,w.Packs>0?4:3);Go((.5f,.8f),180);h.path.Add(new Vector3(.5f,.015f,-3.2f));h.step=0;h.wait=0;}return;
+  }
  }
+ readonly float[] jam1=new float[5];
  // ---------------------------------------------------------------- posare le macchine
- static readonly Dictionary<string,(string kind,string model)> movable=new Dictionary<string,(string,string)>{{"stampante",("printer","Stampante")},{"coloratrice",("colour","Coloratrice")},{"scaffale",("shelf","ScaffaleFiches")}};
+ static readonly Dictionary<string,(string kind,string model)> movable=new Dictionary<string,(string,string)>{{"stampante",("printer","Stampante")},{"coloratrice",("colour","Coloratrice")},{"scaffale",("shelf","ScaffaleFiches")},{"banchetto",("bench","BancoValigette")}};
  string placing;Transform shape1,pad;readonly List<(Renderer r,Material[] own)> shell1=new List<(Renderer,Material[])>();Material[] padInk;int spin;float placeAge;bool placeOk,placeRed;Bay placeAt;string liftCmd,liftItem;
  public bool Placing=>placing!=null;
  /// <summary>Dalla barra: dentro il magazzino si sceglie il punto, fuori si dice dove andare.</summary>
@@ -102,14 +127,14 @@ public partial class Town {
   shape1.localPosition=Vector3.Lerp(shape1.localPosition,Spot1(placeAt),placeAge<.1f?1:1-Mathf.Exp(-22*dt));shape1.localRotation=Quaternion.Slerp(shape1.localRotation,Quaternion.Euler(0,placeAt.Turn,0),placeAge<.1f?1:1-Mathf.Exp(-18*dt));
   if(placeRed==placeOk){placeRed=!placeOk;var red=city.Mat("NeonRed");foreach(var (q,own) in shell1)q.sharedMaterials=placeRed?own.Select(_=>red).ToArray():own;pad.GetComponent<Renderer>().sharedMaterial=city.Mat(placeRed?"NeonRed":"NeonGreen");}
   if(input.use||input.press){if(!placeOk){Tell("Qui non ci sta: spostala un po'");Sound.Play("delusione",.3f);return true;}
-   if(Send("lab place "+kind+" "+cx+" "+cz+" "+placeAt.Turn)){Sound.Play("missione",.6f);life.Puff(D1(Spot1(placeAt))+Vector3.up*.2f,8,.14f,.9f);Tell(kind=="shelf"?"Montato. Ci stanno "+Lab.Board+" fiches":kind=="colour"?"Montata. Aspetta solo le fiches grezze":sim.Works.Spools>0?"Montata. Carica una bobina":"Montata. Il filo lo vende Chipnos");labIn=0;PutAway();}}
+   if(Send("lab place "+kind+" "+cx+" "+cz+" "+placeAt.Turn)){Sound.Play("missione",.6f);life.Puff(D1(Spot1(placeAt))+Vector3.up*.2f,8,.14f,.9f);Tell(kind=="shelf"?"Montato. Ci vanno filo, fiches e valigette":kind=="bench"?"Montato. Qui si riempiono le valigette":kind=="colour"?"Montata. Aspetta solo le fiches grezze":sim.Works.Spools+sim.Reels>0?"Montata. Carica una bobina":"Montata. Il filo lo vende Chipnos");labIn=0;PutAway();}}
   return true;
  }
  void PlaceHud(){
   if(placing!=null){Ui.Key(Ui.W/2-170,Ui.H-236,"Q","Gira");Ui.Key(Ui.W/2+20,Ui.H-236,"DX","Rimetti via");}else if(liftCmd!=null&&hotText!=null)Ui.Key(Ui.W/2-40,Ui.H-236,"F","Sposta");
  }
  /// <summary>F: si riprende in mano una macchina ferma per metterla altrove.</summary>
- void Lift1(){string id=liftItem;if(!Send(liftCmd)){Tell(id=="scaffale"?"Prima svuotalo: le fiches non stanno sugli altri":"Prima deve finire, e restare vuota");return;}labIn=0;liftCmd=null;Hold1(id);}
+ void Lift1(){string id=liftItem;if(!Send(liftCmd)){Tell(id=="scaffale"?"Prima svuotalo: la roba non sta sugli altri":"Prima deve finire, e restare vuota");return;}labIn=0;liftCmd=null;Hold1(id);}
  // ---------------------------------------------------------------- tasto E, dentro il magazzino
  void DepotSeek(Vector3 p,Vector3 flat){
   var w=sim.Works;float best=9;liftCmd=null;
@@ -118,21 +143,26 @@ public partial class Town {
   for(int i=0;i<w.Jobs.Count;i++){int k=i;float j=w.Jobs[i];var at=Spot1(w.Bays[i]);
    if(j==-1)Try(at,1.9f,"Ritira le fiches grezze  ·  "+Lab.Batch,()=>{Do1("lab take "+k,"carta","Grezze. Ora vanno nella macchina del colore");life.Puff(D1(at)+Vector3.up*1.1f,6,.08f,.5f);});
    else if(j>0)Try(at,1.9f,"Stampa in corso  ·  "+Mathf.CeilToInt(j)+" minuti",()=>Tell("Ci mette un'ora di gioco, cioè un minuto vero"));
-   else Try(at,1.9f,w.Bin>=Lab.Bins?"Bidone degli scarti pieno":w.Spools>0?"Carica una bobina e stampa":"Manca il filo",()=>{if(w.Bin>=Lab.Bins)Tell("Svuota il bidone, poi butta il sacco nel cassone sul molo");else if(w.Spools<1)Tell("Il filo lo vende Chipnos");else Do1("lab load "+k,"timbro");},"lab lift printer "+k,"stampante");}
-  if(w.Colour){var at=Spot1(w.Tone);
-   if(w.Done>0)Try(at,2.2f,"Metti sullo scaffale  ·  "+w.Done+" fiches",()=>{if(w.Room<=w.Stock)Tell(w.Shelves.Count==0?"Serve uno scaffale: lo vende Chipnos":"Scaffali pieni: svuotali, o comprane un altro");else Do1("lab rack","moneta","Sullo scaffale. Da lì riempi la valigetta");});
-   else if(w.Mix>0)Try(at,2.2f,"Si asciugano  ·  "+Mathf.CeilToInt(w.Dry)+" minuti",()=>Tell("Mezz'ora di gioco, mezzo minuto vero"));
-   else Try(at,2.2f,w.Raw>0?"Colora  ·  "+Mathf.Min(w.Raw,Lab.Hopper)+" fiches grezze":"Macchina del colore  ·  vuota",()=>{if(w.Raw>0)Do1("lab mix","timbro");else Tell("Servono fiches grezze: escono dalla stampante");},"lab lift colour","coloratrice");}
+   else Try(at,1.9f,w.Bin>=Lab.Bins?"Bidone degli scarti pieno":w.Spools+sim.Reels>0?"Carica una bobina e stampa":"Manca il filo",()=>{if(w.Bin>=Lab.Bins)Tell("Svuota il bidone, poi butta il sacco nel cassone sul molo");else if(w.Spools+sim.Reels<1)Tell("Il filo lo vende Chipnos");else Do1("lab load "+k,"timbro");},"lab lift printer "+k,"stampante");}
+  for(int i=0;i<w.Pots.Count;i++){int k=i;var q=w.Pots[i];var at=Spot1(q.At);
+   if(q.Done>0)Try(at,2.2f,"Metti sullo scaffale  ·  "+q.Done+" fiches",()=>{if(w.Room<=w.Stock)Tell(w.Shelves.Count==0?"Serve uno scaffale: lo vende Chipnos":"Scaffali pieni: svuotali, o comprane un altro");else Do1("lab rack "+k,"moneta","Sullo scaffale. Da lì riempi le valigette");});
+   else if(q.Mix>0)Try(at,2.2f,"Si asciugano  ·  "+Mathf.CeilToInt(q.Dry)+" minuti",()=>Tell("Mezz'ora di gioco, mezzo minuto vero"));
+   else Try(at,2.2f,w.Raw>0?"Colora  ·  "+Mathf.Min(w.Raw,Lab.Hopper)+" fiches grezze":"Macchina del colore  ·  vuota",()=>{if(w.Raw>0)Do1("lab mix "+k,"timbro");else Tell("Servono fiches grezze: escono dalla stampante");},"lab lift colour "+k,"coloratrice");}
+  if(w.Bench is Bay desk1)Try(Spot1(desk1),2,w.Stock<1?"Banco delle valigette  ·  nessuna fiche":w.Empties+sim.Bare<1?"Mancano valigette vuote":"Riempi una valigetta  ·  "+Mathf.Min(w.Stock,Lab.Box)+" fiches",()=>{if(w.Stock<1)Tell("Prima servono fiches colorate sullo scaffale");else if(w.Empties+sim.Bare<1)Tell("Le valigette vuote le vende Chipnos");else if(sim.Carried>=Sim.Case)Tell("Hai già sei valigette piene");else Do1("lab pack","moneta");},"lab lift bench 0","banchetto");
+  int room2=(Sim.Case-sim.Carried)/Lab.Box;
   for(int i=0;i<w.Shelves.Count;i++){var at=Spot1(w.Shelves[i]);string lift="lab lift shelf "+i;
-   if(w.Stock>0&&sim.Carried<Sim.Case)Try(at,2,"Riempi la valigetta  ·  "+Mathf.Min(w.Stock,Sim.Case-sim.Carried)+" fiches",()=>Do1("lab pack","moneta","Portale ai croupier: avvicinati al tavolo e premi E"),lift,"scaffale");
-   else if(sim.Carried>0)Try(at,2,"Rimetti le fiches sullo scaffale",()=>{if(w.Room<=w.Stock)Tell("Scaffali pieni: svuotali, o comprane un altro");else Do1("lab store","carta");},lift,"scaffale");
-   else Try(at,2,"Scaffale vuoto",()=>Tell("Qui vanno le fiches colorate"),lift,"scaffale");}
+   // prima si posa quello che si ha in mano, poi si prende
+   if(sim.Reels+sim.Bare>0&&w.Taken<w.Slots)Try(at,2,sim.Bare<1?"Lascia sullo scaffale  ·  bobine "+sim.Reels:sim.Reels<1?"Lascia sullo scaffale  ·  valigette vuote "+sim.Bare:"Lascia sullo scaffale  ·  bobine "+sim.Reels+", valigette vuote "+sim.Bare,()=>Do1("lab drop","carta","Adesso lo trovano anche gli operai"),lift,"scaffale");
+   else if(w.Packs>0&&room2>0)Try(at,2,"Prendi le valigette piene  ·  "+Mathf.Min(w.Packs,room2),()=>Do1("lab grab","moneta","Portale ai croupier: avvicinati al tavolo e premi E"),lift,"scaffale");
+   else if(w.Stock>0&&sim.Carried<Sim.Case&&w.Empties+sim.Bare>0)Try(at,2,"Riempi una valigetta  ·  "+Mathf.Min(w.Stock,Mathf.Min(Lab.Box,Sim.Case-sim.Carried))+" fiches",()=>Do1("lab pack","moneta","Portala ai croupier: avvicinati al tavolo e premi E"),lift,"scaffale");
+   else if(sim.Carried>0)Try(at,2,"Rimetti le valigette sullo scaffale  ·  "+sim.Loaded,()=>{if(w.Taken>=w.Slots)Tell("Scaffali pieni: svuotali, o comprane un altro");else Do1("lab store","carta");},lift,"scaffale");
+   else Try(at,2,w.Stock>0?"Mancano valigette vuote":w.Taken>0?"Scaffale  ·  "+w.Taken+" posti su "+w.Slots:"Scaffale vuoto",()=>Tell(w.Stock>0?"Le valigette vuote le vende Chipnos":"Qui vanno il filo, le fiches e le valigette"),lift,"scaffale");}
   if(w.Bin>0)Try(Waste,1.8f,sim.Sacks>=Lab.Sacks?"Hai già quattro sacchi":"Svuota il bidone",()=>{if(sim.Sacks>=Lab.Sacks)Tell("Prima buttali nel cassone qui fuori");else Do1("lab bin","striscio","Un sacco di scarti: buttalo nel cassone sul molo");});
-  for(int i=0;i<2;i++){var h=hands1[i];var man=sim.Hand(Sim.Yard[i].role);if(man==null||!h.body||h.gone>0)continue;int n=i;
+  for(int i=0;i<hands1.Length;i++){var h=hands1[i];var man=sim.Hand(Sim.Yard[i].role);if(man==null||!h.body||h.gone>0)continue;int n=i;
    if(man.Owed>0)Try(h.body.transform.localPosition,1.7f,"Paga "+man.Name+"  ·  "+Ui.Money(man.Settle),()=>{if(!sim.CanPay(man.Settle))Tell("Non bastano i soldi");else Do1("settle "+sim.Staff.IndexOf(man),"cassa");});
-   else Try(h.body.transform.localPosition,1.2f,"Parla con "+man.Name,()=>{var lines=man.Idle?noPay:n==0?busy1:away2;crowd.Say(h.body.transform,lines[knocks++%lines.Length]);});}
+   else Try(h.body.transform.localPosition,1.2f,"Parla con "+man.Name,()=>{var lines=man.Idle?noPay:chat2[n];crowd.Say(h.body.transform,lines[knocks++%lines.Length]);});}
  }
- void DepotReset(){PutAway();if(depot1)Destroy(depot1.gameObject);depot1=null;mixer1=null;machines.Clear();blocks.Clear();racks.Clear();foreach(var h in hands1){h.body=null;h.path.Clear();h.gone=0;}}
+ void DepotReset(){PutAway();if(depot1)Destroy(depot1.gameObject);depot1=null;bench1=null;mixers1.Clear();machines.Clear();blocks.Clear();racks.Clear();foreach(var h in hands1){h.body=null;h.load=null;h.item=0;h.path.Clear();h.gone=0;}}
  // ---------------------------------------------------------------- sale chiuse
  string shutSeen;
  /// <summary>Alla porta sul retro o dentro la sala chiusa da voi: E e si riapre, senza cercare il telefono.</summary>

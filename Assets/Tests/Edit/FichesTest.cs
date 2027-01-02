@@ -25,11 +25,25 @@ public class FichesTest {
   var s=Hall();Assert.That(new Sim(1).Execute("lab printer"),Is.False);Assert.That(s.Execute("lab load 0"),Is.False);Fit(s);Assert.That(s.Execute("lab load 0"),Is.False);Assert.That(s.Execute("lab reel 8"));
   for(int i=0;i<Lab.Bins;i++){Assert.That(s.Execute("lab load 0"));Assert.That(s.Execute("lab take 0"),Is.False);s.Tick(Lab.Print+1);Assert.That(s.Execute("lab take 0"));}
   Assert.That(s.Execute("lab load 0"),Is.False,"bidone pieno");Assert.That(s.Execute("lab bin"));Assert.That(s.Execute("lab load 0"));Assert.That(s.Execute("lab dump"));Assert.That(s.Execute("lab dump"),Is.False);
-  Assert.That(s.Execute("lab mix"));Assert.That(s.Execute("lab rack"),Is.False);s.Tick(Lab.Paint+1);Assert.That(s.Execute("lab rack"));Assert.That(s.Works.Stock,Is.EqualTo(Lab.Hopper));Assert.That(s.Execute("lab pack"));Assert.That(s.Carried,Is.EqualTo(500));
+  Assert.That(s.Execute("lab mix"));Assert.That(s.Execute("lab rack"),Is.False);s.Tick(Lab.Paint+1);Assert.That(s.Execute("lab rack"));Assert.That(s.Works.Stock,Is.EqualTo(Lab.Hopper));Assert.That(s.Execute("lab pack"));Assert.That(s.Carried,Is.EqualTo(500));Assert.That(s.Bare,Is.EqualTo(1),"una valigetta se ne va");
  }
  [Test] public void WorkersComeWithTheGymAndKeepTablesFull(){
-  var s=Hall();Fit(s);Assert.That(s.Execute("lab hire 0"),Is.False);for(int i=0;i<4;i++)s.Execute("win 30000");s.Execute("venue pizzeria");s.Execute("venue gym");Assert.That(s.Execute("lab hire 0"));Assert.That(s.Execute("lab hire 1"));Assert.That(s.Execute("lab hire 1"),Is.False);
-  for(int i=0;i<96;i++){s.Tick(60);if(i>10)Assert.That(s.Chips(G,"blackjack0"),Is.GreaterThan(50));}Assert.That(s.Works.Stock,Is.LessThanOrEqualTo(Lab.Shelf));
+  var s=Hall();Fit(s);Assert.That(s.Execute("lab hire 0"),Is.False);for(int i=0;i<4;i++)s.Execute("win 30000");s.Execute("venue pizzeria");s.Execute("venue gym");Assert.That(s.Execute("lab hire 0"));Assert.That(s.Execute("lab hire 1"));Assert.That(s.Execute("lab hire 1"),Is.False);for(int i=2;i<5;i++)Assert.That(s.Execute("lab hire "+i));Assert.That(s.Execute("lab benchbuy"));Assert.That(s.Execute("lab place bench"));
+  for(int i=0;i<96;i++){if(i%24==0){s.Execute("lab reel 8");s.Execute("lab cases 8");s.Execute("lab drop");}s.Tick(60);if(i>10)Assert.That(s.Chips(G,"blackjack0"),Is.GreaterThan(50));}Assert.That(s.Works.Stock,Is.LessThanOrEqualTo(s.Works.Slots*Lab.Batch));Assert.That(s.Done("made"),Is.GreaterThan(500));
+ }
+ [Test] public void TheChainWaitsForWireAndCases(){
+  var s=Hall();Fit(s);for(int i=0;i<4;i++)s.Execute("win 30000");s.Execute("venue pizzeria");s.Execute("venue gym");for(int i=0;i<5;i++)Assert.That(s.Execute("lab hire "+i));var w=s.Works;
+  s.Execute("lab reel 8");s.Tick(600);Assert.That(w.Stock+w.Raw+w.Mix+w.Done,Is.EqualTo(0),"il filo in tasca non lo prende nessuno");Assert.That(s.Reels,Is.EqualTo(8));
+  Assert.That(s.Execute("lab drop"));Assert.That(s.Reels,Is.EqualTo(0));Assert.That(w.Spools,Is.EqualTo(8));Assert.That(w.Empties,Is.EqualTo(2));Assert.That(s.Execute("lab drop"),Is.False);
+  for(int i=0;i<8;i++)s.Tick(60);Assert.That(w.Spools,Is.LessThan(8));Assert.That(w.Stock,Is.GreaterThan(0));Assert.That(w.Packs,Is.EqualTo(0),"senza banco non si imbusta");
+  Assert.That(s.Execute("lab benchbuy"));Assert.That(s.Execute("lab benchbuy"),Is.False);Assert.That(s.Execute("lab place bench"));int had=w.Empties;s.Tick(30);Assert.That(had-w.Empties,Is.GreaterThan(0));
+  for(int i=0;i<20;i++)s.Tick(60);Assert.That(w.Empties,Is.EqualTo(0));Assert.That(w.Taken,Is.LessThanOrEqualTo(w.Slots));Assert.That(s.Chats.Any(c=>c.Room==Sim.Floor1&&c.From=="Pino"),"chiede le valigette");
+  string text=s.Save();var b=new Sim(1);Assert.That(b.Load(text));Assert.That(b.Save(),Is.EqualTo(text));
+ }
+ [Test] public void ManyCasesAtOnce(){
+  var s=Hall();Fit(s);Assert.That(s.Execute("lab cases 6"));Assert.That(s.Execute("lab cases 9"),Is.False);s.Execute("lab drop");s.Works.Stock=2500;s.Works.Packs=7;
+  Assert.That(s.Execute("lab grab"));Assert.That(s.Carried,Is.EqualTo(Sim.Case));Assert.That(s.Loaded,Is.EqualTo(6));Assert.That(s.Works.Packs,Is.EqualTo(1));Assert.That(s.Execute("lab pack"),Is.False,"sei bastano");
+  Assert.That(s.Execute("lab store"));Assert.That(s.Carried,Is.EqualTo(0));Assert.That(s.Works.Packs,Is.EqualTo(7));
  }
  [Test] public void MachinesOnlyRunInTheWarehouse(){
   Assert.That(new Sim(1).Execute("lab depot"),Is.False,"prima dell'officina");
@@ -54,7 +68,7 @@ public class FichesTest {
  }
  [Test] public void OldWorkshopsMoveToTheWarehouseForFree(){
   var old=Lab.Unpack("1,3,0,0,0,250,1,0|0,-1");Assert.That(old.Home);Assert.That(old.Colour);Assert.That(old.Jobs.Count,Is.EqualTo(2));Assert.That(old.Crates,Is.EqualTo(0));Assert.That(old.Shelves.Count,Is.EqualTo(2));Assert.That(Lab.Unpack(old.Pack()).Pack(),Is.EqualTo(old.Pack()));
-  Assert.That(Lab.Unpack("0,0,0,0,0,0,0,0|").Home,Is.False);Assert.Throws<System.FormatException>(()=>Lab.Unpack("0,0,0,0,0,0,0,0,0,0,0|0"));Assert.Throws<System.FormatException>(()=>Lab.Unpack("0,0,0,0,0,0,0,0,1,4,0|0"));
+  Assert.That(Lab.Unpack("0,0,0,0,0,0,0,0|").Home,Is.False);Assert.Throws<System.FormatException>(()=>Lab.Unpack("0,0,0,0,0,0,0,0,0,0,0|0"));Assert.Throws<System.FormatException>(()=>Lab.Unpack("0,0,0,0,0,0,0,0,1,6,0|0"));
  }
  [Test] public void DealingYourselfLosesChipsFirst(){
   var s=new Sim(4);s.Share(false);for(int i=0;i<9;i++)s.Execute("win 30000");s.Execute("venue laundry");s.Execute("venue garage");s.Execute("fit garage blackjack");Assert.That(s.Chips(G,"blackjack0"),Is.EqualTo(0));

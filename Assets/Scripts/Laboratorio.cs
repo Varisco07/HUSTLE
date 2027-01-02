@@ -38,8 +38,9 @@ public partial class Town {
   var o=city.Spawn("Coloratrice",room,p,yaw);var b=o.AddComponent<BoxCollider>();b.center=new Vector3(0,.8f,0);b.size=new Vector3(1.94f,1.6f,.92f);raw=city.Spawn("FichesGrezze",o.transform,new Vector3(-.66f,1.313f,0),0,.6f).transform;done=city.Spawn("FichesPronte",o.transform,new Vector3(.75f,.93f,0),0,.7f).transform;return o;
  }
  /// <summary>Uno scaffale coi suoi dodici blocchi di fiches, aggiunti in coda alla lista.</summary>
- Transform Rack1(Transform room,Vector3 p,float yaw,List<GameObject> list){
-  var t=city.Spawn("ScaffaleFiches",room,p,yaw).transform;var b=t.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,1,0);b.size=new Vector3(1.9f,2,.5f);for(int i=0;i<12;i++)list.Add(city.Spawn("FichesPronte",t,new Vector3(-.66f+i%4*.44f,.205f+i/4*.5f,-.02f),0));return t;
+ static readonly string[] stored={"FichesPronte","BobinePosate","ValigetteVuote","ValigettaPiena"};
+ Transform Rack1(Transform room,Vector3 p,float yaw,List<GameObject[]> list){
+  var t=city.Spawn("ScaffaleFiches",room,p,yaw).transform;var b=t.gameObject.AddComponent<BoxCollider>();b.center=new Vector3(0,1,0);b.size=new Vector3(1.9f,2,.5f);for(int i=0;i<Lab.Places;i++){var at=new Vector3(-.66f+i%4*.44f,.205f+i/4*.5f,-.02f);var set=new GameObject[4];for(int k=0;k<4;k++){set[k]=city.Spawn(stored[k],t,at,0);if(k>0)set[k].SetActive(false);}list.Add(set);}return t;
  }
  /// <summary>Il capo è un modello suo, corpo e testa: niente pezzi del guardaroba, nessuno lo può comprare, sbloccare o indossare.</summary>
  public static readonly string[] Regalia={"BossCorpo","BossTesta"};
@@ -68,7 +69,7 @@ public partial class Town {
   foreach(var (x,z) in new[]{(-2.3f,2.7f),(2.3f,2.7f),(-2.3f,5.4f),(2.3f,5.4f)})Lamp1(lab1,x,z,2.3f,7.5f);
   city.Spawn("TronoGrande",lab1,Throne,180);boss1=new GameObject("Principale").AddComponent<Puppet>();boss1.transform.SetParent(lab1,false);boss1.transform.localPosition=Throne;boss1.transform.localRotation=Quaternion.Euler(0,180,0);Crown1(boss1);
   // le sue macchine: quattro stampanti sempre accese, il colore, gli scaffali pieni
-  his.Clear();for(int i=0;i<4;i++)his.Add(Printer1(lab1,HisPress(i),i*1.7f));Painter1(lab1,HisMixer,90,out _,out _);foreach(int s in new[]{-1,1})Rack1(lab1,HisRacks+Vector3.forward*s,90,new List<GameObject>());
+  his.Clear();for(int i=0;i<4;i++)his.Add(Printer1(lab1,HisPress(i),i*1.7f));Painter1(lab1,HisMixer,90,out _,out _);foreach(int s in new[]{-1,1})Rack1(lab1,HisRacks+Vector3.forward*s,90,new List<GameObject[]>());
   // due uomini ai lati del trono, due ai lati della porta: guardano chi entra
   gorillas.Clear();foreach(var (x,z,yaw) in new[]{(-1.95f,6.3f,172f),(1.95f,6.3f,188f),(-1.75f,.75f,35f),(1.75f,.75f,-35f)}){var g=new GameObject("Uomo del Principale").AddComponent<Puppet>();g.transform.SetParent(lab1,false);g.transform.localPosition=new Vector3(x,0,z);g.transform.localRotation=Quaternion.Euler(0,yaw,0);g.Build(Look.Role("Bodyguard",new System.Random(40+gorillas.Count)));g.pose=Motion.Pose.Cross;Wall1(lab1,new Vector3(x,.9f,z),new Vector3(.46f,1.8f,.46f));gorillas.Add(g);}
  }
@@ -154,19 +155,19 @@ public partial class Town {
   string id=hallNow.Id,unit=d.unit,who=d.dealer!=null?d.dealer.Name:null;if(sim.Carried<1){hotText=who+" è senza fiches";hot=()=>Tell(Hint1);return true;}
   hotText=who!=null?"Dai le fiches a "+who+"  ·  ne ha "+left:"Metti le fiches sul tavolo  ·  ce ne sono "+left;hot=()=>{int n=Mathf.Min(sim.Carried,Sim.Tray-left);if(!Send("lab feed "+id+" "+unit))return;Sound.Play("moneta",.9f);life.Burst(at.position+Vector3.up*1.1f,14,0);Tell(who!=null?n+" fiches a "+who:n+" fiches sul tavolo: se perdi, paghi con quelle");floor.Refresh();};return true;
  }
- string Hint1=>sim.Works.Stock>0?"Al vecchio magazzino ce ne sono "+sim.Works.Stock+": riempi la valigetta allo scaffale":sim.Works.Jobs.Count>0?"Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fiches":"Compra una stampante da Chipnos, dietro la porta del molo. O prendile usate dal telefono, app Fiches";
+ string Hint1=>sim.Works.Stock>0?"Al vecchio magazzino ce ne sono "+sim.Works.Stock+": riempi le valigette allo scaffale":sim.Works.Jobs.Count>0?"Stampale al vecchio magazzino, sul molo. O comprale usate dal telefono, app Fiches":"Compra una stampante da Chipnos, dietro la porta del molo. O prendile usate dal telefono, app Fiches";
  // ---------------------------------------------------------------- la prima volta, un passo alla volta
  string LabStep(){
   var w=sim.Works;if(w.Owned==0)return "Comincia da Chipnos: compra una stampante";if(!w.Home)return "Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo";if(w.Crates>0&&w.Jobs.Count==0)return InDepot?"Scegli la stampante dalla barra in basso, col suo numero, e posala dove vuoi":"Porta la stampante nel vecchio magazzino: si entra dal portone";if(w.Tint)return InDepot?"Scegli la macchina del colore dalla barra in basso e posala dove vuoi":"Porta la macchina del colore nel vecchio magazzino";if(w.Shelves.Count==0&&w.Done+w.Raw+w.Mix>0)return w.Planks>0?"Monta lo scaffale: lì vanno le fiches pronte":"Serve uno scaffale per le fiches: lo vende Chipnos";
   if(w.Done>0)return "Asciutte. Mettile sullo scaffale con E";if(w.Mix>0)return "La macchina le sta colorando: mezzo minuto";if(w.Raw>0)return w.Colour?"Porta le fiches grezze alla macchina del colore: premi E":"Serve la macchina del colore: la vende Chipnos";
-  if(w.Jobs.Any(j=>j==-1))return "Stampata finita: ritira le fiches grezze con E";if(w.Jobs.Any(j=>j>0))return w.Colour?"La stampante lavora: un minuto e sono pronte":"Mentre stampa, compra la macchina del colore da Chipnos";return w.Spools>0?"Carica la bobina nella stampante: premi E":"Ora compra una bobina di filo da Chipnos";
+  if(w.Jobs.Any(j=>j==-1))return "Stampata finita: ritira le fiches grezze con E";if(w.Jobs.Any(j=>j>0))return w.Colour?"La stampante lavora: un minuto e sono pronte":"Mentre stampa, compra la macchina del colore da Chipnos";return w.Spools+sim.Reels>0?"Carica la bobina nella stampante: premi E":"Ora compra una bobina di filo da Chipnos";
  }
  /// <summary>La freccia porta alla stanza giusta: il punto se ci si è già, altrimenti la porta per arrivarci.</summary>
  Vector3 Toward(bool depot,Vector3 p,float h)=>depot&&InDepot?Up(D1(p),h):!depot&&InLab?Up(Room0+p,h):InLab?Up(Room0+new Vector3(0,0,.3f),2.2f):Up(depot?DepotDoor:BlueDoor,2.7f);
  static readonly Vector3 Middle1=new Vector3(0,0,5);
  Vector3? LabAt(){
   var w=sim.Works;if(w.Owned==0)return Toward(false,Throne,2.5f);if(!w.Home)return Toward(true,Vector3.zero,2.5f);if(w.Crates>0&&w.Jobs.Count==0)return Toward(true,Middle1,1.5f);if(w.Tint)return Toward(true,Middle1,1.5f);if(w.Shelves.Count==0&&w.Done+w.Raw+w.Mix>0)return w.Planks>0?Toward(true,Middle1,1.5f):Toward(false,Throne,2.5f);
-  if(w.Done>0||w.Mix>0||w.Raw>0&&w.Colour)return Toward(true,w.Colour?Spot1(w.Tone):Middle1,2);if(w.Raw>0||!w.Colour&&w.Jobs.Any(j=>j>0)||w.Spools==0&&w.Jobs.All(j=>j==0))return Toward(false,Throne,2.5f);return Toward(true,w.Bays.Count>0?Spot1(w.Bays[Mathf.Max(0,w.Jobs.IndexOf(-1))]):Middle1,2.1f);
+  if(w.Done>0||w.Mix>0||w.Raw>0&&w.Colour)return Toward(true,w.Colour?Spot1(w.Tone):Middle1,2);if(w.Raw>0||!w.Colour&&w.Jobs.Any(j=>j>0)||w.Spools+sim.Reels==0&&w.Jobs.All(j=>j==0))return Toward(false,Throne,2.5f);return Toward(true,w.Bays.Count>0?Spot1(w.Bays[Mathf.Max(0,w.Jobs.IndexOf(-1))]):Middle1,2.1f);
  }
  Vector3? LowDesk(){
   if(hallNow!=null){int i=0;foreach(var d in sim.Desks(hallNow)){if(i>=floor.tables.Count)break;var at=floor.tables[i++].at;if(d.dealer!=null&&at&&sim.Chips(hallNow,d.unit)<Sim.Tray-20)return Up(at.position,2.3f);}}
@@ -176,7 +177,7 @@ public partial class Town {
  float roomHeard=-1;int levelSeen=-1;
  void Listen1(){
   float last=sim.Chats.Where(c=>c.Room==Sim.Floor1).Select(c=>c.At).DefaultIfEmpty(0).Max();if(roomHeard<0||last<roomHeard)roomHeard=last;
-  else if(last>roomHeard){var m=sim.Chats.Last(c=>c.Room==Sim.Floor1);roomHeard=last;News(m.From+"  ·  croupier",m.Text,null,Ui.Amber,"fiches",6);Sound.Play("telefono",.7f);}
+  else if(last>roomHeard){var m=sim.Chats.Last(c=>c.Room==Sim.Floor1);roomHeard=last;News(Sim.Yard.Any(y=>y.name==m.From)?m.From+"  ·  magazzino":m.From+"  ·  croupier",m.Text,null,Ui.Amber,"fiches",6);Sound.Play("telefono",.7f);}
   int now=sim.Level;if(levelSeen<0||now<levelSeen)levelSeen=now;else if(now>levelSeen){levelSeen=now;string open=Lab.Printers.Skip(1).Any(q=>q.level==now)?"Chipnos ha una stampante in più per voi":now%5==0?"Adesso vi chiamano: «"+Sim.Rank(now)+"»":null;News(null,"Livello "+now,open,Ui.Gold,"trophy",open==null?2.4f:5);Sound.Play("livello",.7f);}
  }
  void LabPins(){
@@ -194,27 +195,31 @@ public partial class Town {
  // ---------------------------------------------------------------- finestre
  void LabPage(){
   var w=sim.Works;int n=w.Owned;var list=new List<Ware1>();bool max=n>=Lab.Printers.Length;var next=Lab.Printers[Mathf.Min(n,Lab.Printers.Length-1)];bool high=sim.Level>=next.level;
-  list.Add(new Ware1{icon="Bobina",name="Bobina di filo",text="Basta per "+Lab.Batch+" fiches. In magazzino: "+w.Spools+" su "+Lab.Reels,price=Lab.Reel,can=w.Spools<Lab.Reels,common=true,have=w.Spools,buy=()=>{if(Send("lab reel 1"))Sound.Play("cassa",.6f);}});
-  list.Add(new Ware1{icon="Bobina",name="Quattro bobine",text="La scorta per una giornata di stampe",price=Lab.Reel*4,can=w.Spools+4<=Lab.Reels,common=true,buy=()=>{if(Send("lab reel 4"))Sound.Play("cassa",.6f);}});
-  list.Add(new Ware1{icon="Stampante",name="Stampante 3D",own=max?"Quattro su quattro":null,text=max?"Di più nel magazzino non ci stanno":!high?"La prossima arriva al livello "+next.level+". Adesso siete al livello "+sim.Level:"Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta, e ogni stampata lascia un sacco di scarti",price=next.price,can=high,common=true,have=n,stats=new[]{("Fiches all'ora",Lab.Batch.ToString(),.5f),("Macchine vostre",n+"/"+Lab.Printers.Length,n/(float)Lab.Printers.Length)},buy=()=>{if(Send("lab printer")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
-  list.Add(new Ware1{icon="Coloratrice",name="Macchina del colore",own=w.Colour?"Già montata":w.Tint?"È nella vostra borsa":null,text="Dà alle fiches grezze i colori del vostro casinò. Si posa nel vecchio magazzino",price=Lab.Painter,can=true,common=true,buy=()=>{if(Send("lab colour")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
-  int planks=w.Shelves.Count+w.Planks;bool full1=planks>=Lab.Boards;list.Add(new Ware1{icon="ScaffaleFiches",name="Scaffale",own=full1?"Quattro su quattro":null,text="Ci stanno "+Lab.Board+" fiches pronte. Senza scaffali le fiches colorate restano nella macchina",price=Lab.Rack,can=!full1,common=true,have=planks,buy=()=>{if(Send("lab rackbuy")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
+  list.Add(new Ware1{icon="Bobina",name="Bobina di filo",text="Basta per "+Lab.Batch+" fiches. Va lasciata su uno scaffale: da lì la prende chi stampa. Sugli scaffali: "+w.Spools,price=Lab.Reel,can=sim.Reels<Lab.Reels,common=true,have=sim.Reels,buy=()=>{if(Send("lab reel 1"))Sound.Play("cassa",.6f);}});
+  list.Add(new Ware1{icon="Bobina",name="Otto bobine",text="La scorta per chi ha più di una stampante",price=Lab.Reel*8,can=sim.Reels+8<=Lab.Reels,common=true,buy=()=>{if(Send("lab reel 8"))Sound.Play("cassa",.6f);}});
+  list.Add(new Ware1{icon="ValigettaVuota",name="Valigetta vuota",text="Ci stanno "+Lab.Box+" fiches. Resta al tavolo con le fiches, quindi ne servono sempre. Sugli scaffali: "+w.Empties,price=Lab.CasePrice,can=sim.Bare<Lab.Cases,common=true,have=sim.Bare,buy=()=>{if(Send("lab cases 1"))Sound.Play("cassa",.6f);}});
+  list.Add(new Ware1{icon="ValigettaVuota",name="Otto valigette",text="Per chi consegna sul serio",price=Lab.CasePrice*8,can=sim.Bare+8<=Lab.Cases,common=true,buy=()=>{if(Send("lab cases 8"))Sound.Play("cassa",.6f);}});
+  list.Add(new Ware1{icon="Stampante",name="Stampante 3D",own=max?"Sei su sei":null,text=max?"Di più nel magazzino non ci stanno":!high?"La prossima arriva al livello "+next.level+". Adesso siete al livello "+sim.Level:"Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta, e ogni stampata lascia un sacco di scarti",price=next.price,can=high,common=true,have=n,stats=new[]{("Fiches all'ora",Lab.Batch.ToString(),.5f),("Macchine vostre",n+"/"+Lab.Printers.Length,n/(float)Lab.Printers.Length)},buy=()=>{if(Send("lab printer")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
+int tubs=w.Pots.Count+w.Tints;bool max2=tubs>=Lab.Painters.Length;var next2=Lab.Painters[Mathf.Min(tubs,Lab.Painters.Length-1)];bool high2=sim.Level>=next2.level;
+  list.Add(new Ware1{icon="Coloratrice",name="Macchina del colore",own=max2?"Quattro su quattro":null,text=max2?"Di più nel magazzino non ci stanno":!high2?"La prossima arriva al livello "+next2.level+". Adesso siete al livello "+sim.Level:"Dà alle fiches grezze i colori del vostro casinò. Una basta per due stampanti",price=next2.price,can=high2,common=true,have=tubs,buy=()=>{if(Send("lab colour")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
+  list.Add(new Ware1{icon="BancoValigette",name="Banco delle valigette",own=w.Bench!=null?"Già montato":w.Flat?"È nella vostra borsa":null,text="Qui il confezionatore riempie le valigette e le rimette sullo scaffale",price=Lab.Desk1,can=true,common=true,buy=()=>{if(Send("lab benchbuy")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
+  int planks=w.Shelves.Count+w.Planks;bool full1=planks>=Lab.Boards;list.Add(new Ware1{icon="ScaffaleFiches",name="Scaffale",own=full1?"Otto su otto":null,text="Dodici posti per filo, fiches e valigette. Senza scaffali gli operai non trovano niente",price=Lab.Rack,can=!full1,common=true,have=planks,buy=()=>{if(Send("lab rackbuy")){Sound.Play("missione",.7f);labIn=0;Sold1();}}});
   Counter1("Chipnos","«Scegli. Il conto lo tengo io.»  ·  sullo scaffale "+w.Stock+" fiches",list,"I suoi uomini",true,()=>Show("operai"));
  }
  /// <summary>Comprata la prima macchina si chiude il listino, così il Principale può dire dove portarla.</summary>
  void Sold1(){if(!Seen1("magazzino")&&!sim.Works.Home){panel=null;player.busy=false;}else Tell(sim.Works.Home?"È nella barra in basso: portala al magazzino e posala dove vuoi":"È nella barra in basso. Prima però serve il vecchio magazzino, in fondo al molo");}
  void DepotPage(){
   Window("Vecchio magazzino","In fondo al molo, portone verde",700,330,2);float x=px+34,w=pw-68;
-  float h=Ui.Block(x,py,"Mattoni vecchi, portone scorrevole, tanto spazio. La polizia ci passa davanti e non si ferma mai: sembra abbandonato.",18,Ui.Ivory,w);Ui.Block(x,py+h+12,"Dentro ci stanno quattro stampanti, la macchina del colore e quattro scaffali. Decidete voi dove mettere ogni cosa.",16,Ui.Soft,w);
+  float h=Ui.Block(x,py,"Mattoni vecchi, portone scorrevole, tanto spazio. La polizia ci passa davanti e non si ferma mai: sembra abbandonato.",18,Ui.Ivory,w);Ui.Block(x,py+h+12,"Dentro ci stanno sei stampanti, quattro macchine del colore, otto scaffali e il banco delle valigette. Decidete voi dove mettere ogni cosa.",16,Ui.Soft,w);
   if(Ui.Button(x,py+162,w,54,"Compra  ·  "+Ui.Money(Lab.Home1),sim.Bank>=Lab.Home1,Ui.Gold,19)&&Send("lab depot")){Sound.Play("missione",.8f);panel=null;player.busy=false;Tell("È vostro. Il portone si apre da solo quando arrivate");}
  }
  void YardPage(){
-  bool high=sim.HandsOpen;Window("Gli uomini di Chipnos","Poi si gestiscono dal telefono, app Fiches",760,high?430:270,2);float x=px+34,w=pw-68;
+  bool high=sim.HandsOpen;Window("Gli uomini di Chipnos","Poi si gestiscono dal telefono, app Fiches",820,high?Sim.Yard.Length*104+96:270,2);float x=px+34,w=pw-68;
   if(!high){Ui.Block(x,py,"«I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»",19,Ui.Ivory,w);Ui.Text(x,py+96,"Si sbloccano con la palestra",15,Ui.Gold,true);return;}
   for(int i=0;i<Sim.Yard.Length;i++){
-   var q=Sim.Yard[i];var h=sim.Hand(q.role);float y=py+i*142;Ui.Panel(x,y,w,130,Fill,14);Ui.Picture(x+14,y+20,112,88,i==0?"Stampante":"fiches");Ui.Text(x+144,y+12,q.name+"  ·  "+q.role,20,Ui.Gold,true);Ui.Block(x+144,y+44,q.text+".",15,Ui.Ivory,330);Ui.Text(x+144,y+96,Ui.Money(q.wage)+" al giorno",14,Ui.Soft,true);int k=i;
-   if(h==null){if(Ui.Button(x+w-166,y+42,150,46,"Assumi "+Ui.Money(q.price),sim.Bank>=q.price,Ui.Gold,15)&&Send("lab hire "+k))Sound.Play("missione",.7f);}
-   else Ui.Text(x+w-166,y+50,h.Owed>0?"Da pagare":"Al lavoro",17,h.Owed>0?Ui.Loss:Ui.Mint,true,TextAnchor.MiddleCenter,150);}
+   var q=Sim.Yard[i];var h=sim.Hand(q.role);float y=py+i*104;Ui.Panel(x,y,w,96,Fill,14);Ui.Picture(x+14,y+12,92,72,i==0?"Stampante":i==2?"Coloratrice":i==3?"ScaffaleFiches":i==4?"BancoValigette":"fiches");Ui.Text(x+122,y+8,q.name+"  ·  "+q.role,19,Ui.Gold,true);Ui.Block(x+122,y+34,q.text+".",14,Ui.Ivory,w-310);Ui.Text(x+w-166,y+62,Ui.Money(q.wage)+" al giorno",13,Ui.Soft,true,TextAnchor.MiddleCenter,150);int k=i;
+   if(h==null){if(Ui.Button(x+w-166,y+14,150,44,"Assumi "+Ui.Money(q.price),sim.Bank>=q.price,Ui.Gold,15)&&Send("lab hire "+k))Sound.Play("missione",.7f);}
+   else Ui.Text(x+w-166,y+24,h.Owed>0?"Da pagare":"Al lavoro",17,h.Owed>0?Ui.Loss:Ui.Mint,true,TextAnchor.MiddleCenter,150);}
  }
 }
 }

@@ -60,14 +60,14 @@ public static class Screens {
   Way(3,"face_ottavio",new Color32(74,122,96,255),"Una sedia per lo zio","Il registro al fuoco e lui al suo vecchio tavolo, col grembiule da gelataio. La famiglia, finalmente, al completo.","Il finale di chi ha cercato bene",found);
   if(Ui.Button(Ui.W/2-90,y+h+26,180,40,"Ci penso ancora",true,null,16))r=4;return r;
  }
- static readonly Dictionary<string,string> items=new Dictionary<string,string>{{"cups","Kit del banco"},{"skate","Skateboard"},{"crowbar","Piede di porco"},{"cutter","Tagliavetro"},{"loot","Refurtiva"},{"key","Garage"},{"fiches","Valigetta di fiches"},{"scarti","Sacco di scarti"},{"kit","Kit di pronto soccorso"},{"stampante","Stampante 3D"},{"coloratrice","Macchina del colore"},{"scaffale","Scaffale"},{"bobina","Bobina di filo"},{Sim.More,"Altri oggetti"}};
- static readonly Dictionary<string,string> faces1=new Dictionary<string,string>{{"skate","Skateboard"},{"stampante","Stampante"},{"coloratrice","Coloratrice"},{"scaffale","ScaffaleFiches"},{"bobina","Bobina"}};
+ static readonly Dictionary<string,string> items=new Dictionary<string,string>{{"cups","Kit del banco"},{"skate","Skateboard"},{"crowbar","Piede di porco"},{"cutter","Tagliavetro"},{"loot","Refurtiva"},{"key","Garage"},{"fiches","Valigetta di fiches"},{"scarti","Sacco di scarti"},{"kit","Kit di pronto soccorso"},{"stampante","Stampante 3D"},{"coloratrice","Macchina del colore"},{"scaffale","Scaffale"},{"bobina","Bobina di filo"},{"vuota","Valigetta vuota"},{"banchetto","Banco delle valigette"},{Sim.More,"Altri oggetti"}};
+ static readonly Dictionary<string,string> faces1=new Dictionary<string,string>{{"skate","Skateboard"},{"stampante","Stampante"},{"coloratrice","Coloratrice"},{"scaffale","ScaffaleFiches"},{"bobina","Bobina"},{"vuota","ValigettaVuota"},{"banchetto","BancoValigette"}};
  public static string ItemName(string id)=>items.TryGetValue(id,out var s)?s:Shelves.Find(id)?.Name??id;
  /// <summary>Barra oggetti in basso al centro: bottoni tondi, quello scelto si alza.</summary>
  static readonly float[] hop=new float[9];
  public static void Belt(Sim sim,int selected,float age,bool always){
   float show=always||age<4?1:Mathf.Clamp01(1-(age-4)*3);if(show<=0)return;
-  var own=sim.Belt;int n=Mathf.Min(9,own.Count);if(n==0)return;const float d=56,gap=12;float x=Ui.W/2-(n*d+(n-1)*gap)/2,y=Ui.H-d-30+90*(1-show);
+  var own=sim.Belt;int n=Mathf.Min(9,own.Count);if(n==0)return;Pad.Most=n;Pad.Pick=Mathf.Min(Pad.Pick,n);if(Pad.Active&&Pad.PickAge<4){selected=Pad.Pick-1;age=Mathf.Min(age,.5f);}const float d=56,gap=12;float x=Ui.W/2-(n*d+(n-1)*gap)/2,y=Ui.H-d-30+90*(1-show);
   for(int i=0;i<n;i++){
    string id=own[i];int held=sim.Held(id);float q=x+i*(d+gap);bool on=i==selected&&age<2.4f;hop[i]=Mathf.Lerp(hop[i],on?1:0,Mathf.Clamp01(Time.unscaledDeltaTime*14));float up=12*hop[i];
    Ui.Label(q,y-up,d,d,Color.Lerp(new Color32(44,34,37,235),Ui.Gold,hop[i]),2,16,1.5f);bool deck=id=="skate";if(id==Sim.More)Ui.Text(q,y-up+8,"›",34,Ui.Ivory,true,TextAnchor.MiddleCenter,d,false);else Ui.Picture(q+(deck?-10:5),y-up+(deck?-10:4),deck?d+20:d-10,deck?d+20:d-10,faces1.TryGetValue(id,out var face)?face:id);
@@ -215,11 +215,19 @@ public static class Screens {
  }
  public static float Slider(float x,float y,float w,string label,string value,float u){
   Ui.Text(x,y,label,18,Ui.Ivory,true);Ui.Text(x,y,value,17,Ui.Gold,true,TextAnchor.MiddleRight,w);Ui.Bar(x,y+38,w,7,u,Ui.Gold);Ui.Panel(x+w*u-11,y+30.5f,22,22,Ui.Ivory,11);
-  var ev=Event.current;if((ev.type==EventType.MouseDown||ev.type==EventType.MouseDrag)&&Ui.Hover(x-12,y+22,w+24,36)){u=Mathf.Clamp01((ev.mousePosition.x-x)/w);ev.Use();}return u;
+  var ev=Event.current;if((ev.type==EventType.MouseDown||ev.type==EventType.MouseDrag)&&Ui.Hover(x-12,y+22,w+24,36)){u=Mathf.Clamp01((ev.mousePosition.x-x)/w);ev.Use();}if(Pad.Active&&Pad.Holding&&ev.type==EventType.Repaint&&Ui.Hover(x-12,y+22,w+24,36))u=Mathf.Clamp01((Pad.Point.x-x)/w);return u;
  }
+ static bool padPage;
  public static void Controls(float x,float y){
-  var keys=new (string,string)[]{("WASD","Muoviti"),("Shift","Corri"),("Spazio","Salta, o termina il giro"),("Ctrl","Abbassati"),("E","Interagisci"),("B","Parla con chi è vicino"),("SX","Pugno, o tira quello che hai in mano"),("DX","Guardia"),("1-9","Usa, mangia o bevi"),("T","Telefono"),("M","Mappa"),("V","Prima o terza persona"),("SX","Trascina un bicchiere"),("DX","Sollevalo"),("Q","Prepara il trucco"),("F / SX","Eseguilo sul verde"),("A / D","Abbassa o alza la puntata"),("Esc","Pausa")};
-  for(int i=0;i<keys.Length;i++)Ui.Key(x+i/9*330,y+i%9*48,keys[i].Item1,keys[i].Item2);
+  if(Ui.Chip(x,y-8,190,36,"Tastiera e mouse",!padPage))padPage=false;if(Ui.Chip(x+200,y-8,150,36,"Controller",padPage))padPage=true;y+=42;
+  if(padPage){
+   var pads=new (string,string)[]{("Levetta","Muoviti, e sposta la freccia nei menu"),("X","Interagisci"),("A","Salta, e clic nei menu"),("B","Abbassati, e torna indietro"),("Y","Telefono"),("RT","Pugno, tira, acceleratore"),("LT","Guardia, freno"),("LB","Prepara il trucco"),("RB","Eseguilo sul verde"),("L3","Corri"),("R3","Prima o terza persona"),("Croce","Scegli e usa un oggetto: lati e giù"),("Su","Parla con chi è vicino"),("Select","Mappa"),("Start","Pausa")};
+   bool was=Pad.Active;for(int i=0;i<pads.Length;i++){float px=x+i/8*330,py=y+i%8*50;string s=pads[i].Item1;float k=Mathf.Max(26,16+s.Length*9);Ui.Panel(px-2,py-2,k+4,33,Ui.Night,8);Ui.Panel(px,py,k,25,Ui.Ivory,6);Ui.Text(px,py,s,14,Ui.Night,true,TextAnchor.MiddleCenter,k,false);Ui.Text(px+k+11,py-1,pads[i].Item2,15,Ui.Ivory,true,TextAnchor.MiddleLeft,310-k);}return;
+  }
+  var all=Tasti.All;for(int i=0;i<all.Length;i++){
+   var a=all[i];float px=x+i/8*330,py=y+i%8*46;bool wait=Tasti.Waiting==a;Ui.Text(px+104,py+6,a.Name,16,wait?Ui.Gold:Ui.Ivory,true,TextAnchor.MiddleLeft,214);if(Ui.Chip(px,py,94,36,wait?"Premi…":Tasti.Label(a),wait))Tasti.Ask(a);}
+  float q=y+6*46;Ui.Key(x+330,q+4,"SX","Pugno, o tira");Ui.Key(x+330,q+48,"DX","Guardia, o solleva");Ui.Text(x,y+8*46+4,"1-9 usa un oggetto  ·  Esc pausa",15,Ui.Soft,true);if(Tasti.Changed&&Ui.Button(x+330,y+8*46-2,200,36,"Torna ai tasti di serie",true,Ui.Gold,14))Tasti.Reset();
  }
+
 }
 }

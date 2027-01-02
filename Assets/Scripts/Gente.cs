@@ -6,9 +6,16 @@ public partial class Town {
  readonly List<Spazio.Body> bodies=new List<Spazio.Body>();readonly HashSet<Transform> known1=new HashSet<Transform>();
  readonly Dictionary<Transform,Spazio.Body> still=new Dictionary<Transform,Spazio.Body>();readonly Spazio.Body me1=new Spazio.Body(),client1=new Spazio.Body{Free=true};
  Vector3 clientWas;readonly List<(float score,int nth,Transform at,bool staffed,string kind)> close1=new List<(float,int,Transform,bool,string)>();
+ string noted="";float noteIn;
+ /// <summary>Entrando in un proprio locale coi tavoli fermi si sa subito perché.</summary>
+ void HallNote(float dt){
+  if((noteIn-=dt)>0)return;noteIn=1;var v=hallNow;string id=v!=null&&sim.Has(v.Id)?v.Id:"";if(id==noted)return;noted=id;if(id==""||sim.Tables(v)<1||game!=null||sim.Party!=null)return;
+  int dry=0;foreach(var d in sim.Desks(v))if(d.dealer!=null&&sim.Chips(v,d.unit)<1)dry++;
+  if(dry>0&&sim.BackOpen(v))Tell(dry==1?"Un tavolo è fermo: porta le fiches al croupier":"Tavoli fermi: "+dry+". Porta le fiches ai croupier");
+ }
  void Apart(float dt){
   if(Lobbying||player.paused||dt<=0)return;bodies.Clear();known1.Clear();var eye=Here;
-  crowd.Bodies(bodies,known1,eye);floor.Bodies(bodies,known1);if(!driving){me1.At=player.transform.position;bodies.Add(me1);}
+  HallNote(dt);crowd.Bodies(bodies,known1,eye);floor.Bodies(bodies,known1);if(!driving){me1.At=player.transform.position;bodies.Add(me1);}
   // il cliente dei tre bicchieri esce dalla gente girandole attorno
   var m=street.milo;if(m&&m.gameObject.activeInHierarchy){var d=m.position-clientWas;d.y=0;client1.T=m;client1.At=m.position;client1.Free=d.sqrMagnitude>1e-7f&&d.sqrMagnitude<.25f;if(client1.Free)client1.Head=d.normalized;client1.Close=(m.position-street.Desk).sqrMagnitude<1.3f;bodies.Add(client1);}
   // gli altri personaggi e gli amici stanno fermi: ci si gira attorno
@@ -16,6 +23,8 @@ public partial class Town {
   foreach(var p in Puppet.All){var t=p.transform;if(known1.Contains(t)||m&&t.IsChildOf(m)||(t.position-eye).sqrMagnitude>50*50||(t.position-eye).sqrMagnitude<.04f)continue;if(!still.TryGetValue(t,out var b))still[t]=b=new Spazio.Body{T=t};b.At=t.position;bodies.Add(b);}
   Spazio.Step(bodies,dt);
   foreach(var b in bodies)if(b.Free&&b.T){var from=b.T.position;if((b.At-from).sqrMagnitude<1e-8f)continue;var to=City.Slide(from,b.At);to.y=from.y;b.T.position=to;}
+  // nessuno sta dentro la lamiera: chi cammina gira attorno ai mezzi, chi è fermo viene scansato
+  foreach(var b in bodies){if(!b.T||b==client1)continue;var at=b.T.position;if(b.T.parent&&b.T.parent.GetComponent<Rigidbody>())continue;var push=traffic.Skirt(at,b.Free?b.Head:Vector3.zero,.24f);if(push==Vector3.zero)continue;float most=3.2f*dt;if(push.sqrMagnitude>most*most)push=push.normalized*most;var to=City.Slide(at,at+push);to.y=at.y;b.T.position=to;}
   if(m)clientWas=m.position;
  }
  /// <summary>I tavoli a portata di mano, prima quello che si guarda. Con un croupier conta anche quanto si è vicini a lui: le fiches si danno da ogni lato.</summary>

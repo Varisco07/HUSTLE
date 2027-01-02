@@ -144,7 +144,7 @@ def cabin(M, W, belt, roof, za, zb, doors, lo=.22, hang=None):
     M.cyl((0, y_ + .01, z_ + (.02 if hang else 0)), (0, y_ - .06, z_ - (.05 if hang else 0)), .01, 'Black', n=7); z_ -= .05 if hang else 0; M.box((0, y_ - .08, z_), (.2, .06, .022), 'Black', .012); M.box((0, y_ - .08, z_ - .013), (.18, .046, .004), 'Chrome')
 
 
-def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', bumper='Black', doors=2, tail=None, extra=None, snout='scudo', eye=.125, collar='Chrome', two=None, open_=False, soft_=.4):
+def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', bumper='Black', doors=2, tail=None, extra=None, snout='scudo', eye=.125, collar='Chrome', two=None, open_=False, soft_=.4, fari='tondi', posti=0):
     """Auto tonda e gonfia, disegnata come i personaggi: guance sui passaruota, fari tondi, paraurti spesso, cromature.
 
     eye: raggio dei fari; snout: disegno della mascherina; collar: materiale del paraurti; two: tinta del tetto; open_: spider.
@@ -223,7 +223,11 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
         side(s, soft([(zed(lo_, True) - .13, lo_), (far[0], lo_), (far[1], hi_), (zed(hi_, True) - .09, hi_)], .16))
         if doors:
             end = zed(lo_, False) + .16, zed(hi_, False) + .12
-            if doors == 4:
+            if posti:   # fila di finestrini uguali, montanti sottili
+                W_ = (mid - .05 - end[0]) / posti
+                for k in range(posti):
+                    a, b = mid - .05 - W_ * k, mid - .05 - W_ * (k + 1) + .09; side(s, soft([(a, lo_), (b, lo_), (b + (end[1] - end[0] if k == posti - 1 else 0), hi_), (a, hi_)], .14))
+            elif doors == 4:
                 q = (mid + end[0]) / 2 - .1
                 side(s, soft([(mid - .05, lo_), (q, lo_), (q, hi_), (mid - .05, hi_)], .14)); side(s, soft([(q - .08, lo_), (end[0], lo_), (end[1], hi_), (q - .08, hi_)], .2))
             else:
@@ -269,9 +273,11 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
         for z in cuts[1:]:
             M.soft((s * (W + .014), belt - .17, z + .17), (.045, .04, .17), 'Chrome', .8, 14, 8)
         x_, z_ = s * (W + .1), zed(.1, True) - .2
-        M.cyl((s * (W - .08), belt + .01, z_), (x_, belt + .1, z_ + .02), .014, 'Chrome', n=8); M.ball((x_, belt + .13, z_ + .02), (.085, .07, .05), 'Chrome', 18, 12); M.cyl((x_, belt + .13, z_ - .018), (x_, belt + .13, z_ - .036), .066, 'Screen', n=18)
+        M.cyl((s * (W - .08), belt + .01, z_), (x_, belt + .1, z_ + .02), .014, 'Chrome', n=8); M.ball((x_, belt + .13, z_ + .02), (.085, .07, .05), 'Chrome', 18, 12); M.cyl((x_, belt + .13, z_ - .018), (x_, belt + .13, z_ - .036), .066, 'AcciaioLiscio', n=18)
         # fari tondi: conchiglia in tinta, cornice cromata, parabola e vetro
         e_ = np.array((s * W * .64, nose - .1, zf - .03)); R = eye
+        if fari != 'tondi':
+            luci(M, s, W, nose, zf, zr, tail, lo, fari, paint); continue
         M.cyl(tuple(e_ - (0, 0, .16)), tuple(e_ + (0, 0, .02)), R * 1.24, paint, R * 1.18, 28); M.tube([(e_[0] + R * 1.08 * m.cos(a), e_[1] + R * 1.08 * m.sin(a), e_[2] + .024) for a in np.linspace(0, TAU, 29)], .02, 'Chrome', 8)
         M.lathe((0, 0, 0), [(.001, 0), (.001, .001)], 'Chrome', 3) if False else M.cyl(tuple(e_ + (0, 0, .005)), tuple(e_ + (0, 0, .024)), R * 1.02, 'Chrome', n=28)
         M.ball(tuple(e_ + (0, 0, .022)), (R * .95, R * .95, R * .3), 'HeadLamp', 24, 12)
@@ -292,6 +298,12 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
         M.soft((0, ny, nz), (W * .78, .22, .14), 'Black', .5, 28, 12); M.tube([(W * .385 * m.copysign(abs(m.cos(a)) ** .5, m.cos(a)), ny + .11 * m.copysign(abs(m.sin(a)) ** .5, m.sin(a)), nz + .05) for a in np.linspace(0, TAU, 33)], .014, 'Chrome', 7)
         for i in range(9):
             M.box((-W * .3 + i * W * .075, ny, nz + .062), (.018, .17, .016), 'Chrome', .006)
+    elif snout == 'presa':   # bocca larga e bassa
+        M.soft((0, lo + .2, nz - .02), (W * 1.2, .2, .16), 'Black', .45, 30, 12)
+        for k in range(4):
+            M.box((0, lo + .14 + k * .042, nz + .055), (W * 1.05, .01, .015), 'Steel', .003)
+    elif snout == 'nessuna':
+        pass
     else:   # listelli orizzontali
         M.soft((0, ny, nz - .01), (W * .8, .17, .14), 'Black', .5, 28, 12)
         for k in (-.045, 0, .045):
@@ -314,6 +326,19 @@ def car(name, paint, L, W, belt, roof, nose, cab, wheels, r=.35, trim='Black', b
     if extra:
         extra(M)
     return M
+
+
+def luci(M, s, W, nose, zf, zr, tail, lo, kind, paint):
+    """Fari non tondi: 'lame' basse e sottili per la sportiva, 'quadri' per fuoristrada e limousine."""
+    if kind == 'lame':
+        M.soft((s * W * .62, nose - .04, zf - .05), (.46, .1, .22), 'Black', .5, 24, 10); M.soft((s * W * .62, nose - .035, zf - .01), (.4, .05, .18), 'HeadLamp', .5, 22, 9); M.soft((s * W * .7, lo + .2, zf + .03), (.16, .05, .08), 'Orange', .5, 14, 7)
+        M.soft((s * W * .52, tail - .2, zr + .02), (.62, .075, .1), 'TailLamp', .4, 24, 9); return
+    for k, y in enumerate((nose - .1,)):
+        x = s * W * .68; M.box((x, y, zf - .03), (.34, .24, .16), 'Black', .03); M.box((x, y, zf + .045), (.3, .2, .03), 'Chrome', .02)
+        for q in (-.072, .072):
+            M.soft((x + q, y, zf + .055), (.125, .15, .05), 'HeadLamp', .35, 16, 8)
+    M.box((s * W * .74, lo + .3, zf + .01), (.2, .06, .05), 'Orange', .012)
+    M.box((s * W * .76, tail - .24, zr + .02), (.13, .34, .1), 'Chrome', .02); M.box((s * W * .76, tail - .18, zr - .03), (.095, .17, .03), 'TailLamp', .012); M.box((s * W * .76, tail - .34, zr - .03), (.095, .09, .03), 'Orange', .012)
 
 
 def sedan(name, paint, extra=None, **kw):
@@ -365,19 +390,20 @@ def CarSport():
 
 @prop
 def CarClassic():
-    """Fuoristrada verde: bull-bar, faretti sul tetto, parafanghi neri."""
+    """Fuoristrada squadrato: lamiera dritta, calandra verticale, bull-bar, faretti e ruota di scorta."""
     def ex(M):
         for s in (-1, 1):
-            M.tube([(s * .34, .42, 1.9), (s * .36, .5, 2.08), (s * .36, .92, 2.1), (s * .3, 1.0, 2.05)], .05, 'Black', 9)
-            M.box((s * .62, 1.89, -.35), (.05, .05, 1.7), 'Black', .015)
-        for y in (.55, .86):
-            M.tube([(-.72, y, 1.96), (-.6, y, 2.09), (.6, y, 2.09), (.72, y, 1.96)], .05, 'Black', 9)
+            M.tube([(s * .34, .42, 1.9), (s * .36, .5, 2.08), (s * .36, .98, 2.1), (s * .3, 1.06, 2.03)], .045, 'Black', 9); M.box((s * .62, 1.93, -.35), (.05, .05, 1.7), 'Black', .015)
+            M.box((s * .99, .33, -.02), (.16, .05, 1.35), 'Black', .015); M.box((s * .45, 1.15, .95), (.1, .05, .5), 'Black', .015); M.cyl((s * .88, 1.0, .98), (s * .88, 1.85, .78), .028, 'Black', n=9) if s > 0 else None
+        for y in (.55, .9):
+            M.tube([(-.76, y, 1.94), (-.62, y, 2.09), (.62, y, 2.09), (.76, y, 1.94)], .045, 'Black', 9)
         for i in range(5):
-            M.box((0, 1.89, -1.1 + i * .38), (1.26, .04, .05), 'Black', .01)
-        for x in (-.42, 0, .42):
-            M.cyl((x, 1.98, .28), (x, 1.98, .43), .13, 'Black', n=20); M.cyl((x, 1.98, .43), (x, 1.98, .45), .115, 'HeadLamp', n=20)
-        M.cyl((0, 1.02, -1.92), (0, 1.02, -2.12), .36, 'Rubber', n=30); M.cyl((0, 1.02, -2.12), (0, 1.02, -2.14), .2, 'Chrome', n=22)
-    return car('CarClassic', 'CarF', (1.84, -1.86), .9, 1.12, 1.82, 1.03, (.82, .42, -1.62, -1.82), (1.16, -1.16), .42, trim='Iron', bumper='Black', doors=4, tail=1.14, extra=ex, snout='griglia', collar='Black', two='Cream')
+            M.box((0, 1.93, -1.1 + i * .38), (1.26, .04, .05), 'Black', .01)
+        for x in (-.45, -.15, .15, .45):
+            M.box((x, 2.0, .36), (.22, .15, .1), 'Black', .02); M.box((x, 2.0, .415), (.18, .11, .012), 'HeadLamp', .01)
+        M.cyl((0, 1.05, -1.95), (0, 1.05, -2.15), .37, 'Rubber', n=30); M.cyl((0, 1.05, -2.15), (0, 1.05, -2.165), .27, 'CarF', n=26); M.cyl((0, 1.05, -2.165), (0, 1.05, -2.18), .08, 'Chrome', n=16)
+        M.box((-.5, 2.0, -.7), (.4, .16, .62), 'Ocra', .03); M.cyl((.32, 2.0, -1.0), (.32, 2.0, -.35), .1, 'Olive', n=16)
+    return car('CarClassic', 'CarF', (1.86, -1.9), .93, 1.14, 1.86, 1.08, (.86, .62, -1.66, -1.82), (1.18, -1.18), .44, trim='Black', bumper='Black', doors=4, tail=1.15, extra=ex, snout='griglia', collar='Black', two='Cream', soft_=.24, fari='quadri')
 
 
 @prop
@@ -424,13 +450,20 @@ def CarSpider():
 
 @prop
 def CarLimo():
-    """La limousine del Barone: nera, lunghissima."""
+    """La limousine: nera e dritta, calandra a tempio, tre finestrini di fila, tetto in pelle, ottone e bandierine."""
     def ex(M):
+        # calandra alta, a listelli, col frontone
+        M.box((0, .78, 3.02), (.62, .46, .12), 'Chrome', .03); M.box((0, .77, 3.085), (.54, .38, .02), 'Black', .01)
+        for i in range(9):
+            M.box((-.24 + i * .06, .77, 3.1), (.018, .37, .016), 'Chrome', .005)
+        M.prism([(-.33, 1.0), (.33, 1.0), (.24, 1.06), (-.24, 1.06)], 2.96, 3.09, 'Chrome', 'z'); M.ball((0, 1.1, 3.02), (.025, .07, .05), 'Ottone', 14, 10)
         for s in (-1, 1):
-            M.cyl((s * .78, .82, 2.62), (s * .78, 1.12, 2.62), .008, 'Chrome', n=6); M.prism([(1.0, 2.6), (1.12, 2.6), (1.1, 2.38), (1.02, 2.4)], s * .78 - .004, s * .78 + .004, 'NeonGold', 'x') if False else M.box((s * .78, 1.07, 2.52), (.006, .1, .2), 'Ottone', .002)
-            M.tube([(s * .925, .56, z) for z in (1.4, 0, -1.4)], .02, 'Ottone', 6)
-        M.ball((0, .97, 2.84), (.03, .07, .05), 'Ottone', 14, 10)
-    return car('CarLimo', 'Black', (2.95, -2.95), .92, .95, 1.5, .84, (1.55, .95, -1.85, -2.35), (2.05, -2.02), .36, doors=4, tail=.97, extra=ex, snout='griglia', eye=.13)
+            M.cyl((s * .86, .9, 2.7), (s * .86, 1.24, 2.7), .008, 'Chrome', n=6); M.box((s * .86, 1.18, 2.59), (.006, .11, .21), 'Rosso', .002); M.ball((s * .86, 1.25, 2.7), .016, 'Ottone', 8, 6)
+            M.tube([(s * .955, .5, z) for z in (1.5, 0, -1.5)], .024, 'Ottone', 6); M.box((s * .962, .83, -.1), (.012, .03, 4.3), 'Ottone', .003)
+            M.cyl((s * .28, 1.66, -1.1), (s * .28, 1.67, -1.1), .0, 'Black', n=3) if False else None
+            M.box((s * .952, .62, -.55), (.014, .1, .1), 'Ottone', .003)
+        M.tube([(0, 1.58, -2.0), (0, 1.66, -2.2), (0, 1.7, -2.45)], .01, 'Chrome', 6)
+    return car('CarLimo', 'Black', (3.0, -3.02), .95, .98, 1.6, .94, (1.62, 1.12, -2.02, -2.34), (2.12, -2.1), .37, doors=4, tail=1.0, extra=ex, snout='nessuna', eye=.13, two='Cuoio', soft_=.26, fari='quadri', posti=3)
 
 
 @prop
@@ -2354,17 +2387,30 @@ def mountain_spots(count, seed=5):
     return out
 
 
+def pino_lontano(q):
+    """Lo stesso pino visto da lontano: palchi a stella e tronco a cinque lati, misurati sull'originale."""
+    M = Mesh('pino'); h = max(v[1] for v in q.v); pine = [v for f, k in zip(q.f, q.mat) if q.slots[k] == 'Pine' for v in (q.v[i] for i in f)]; low = min(v[1] for v in pine); M.cyl((0, -.1, 0), (0, h * .8, 0), .2, 'Bark', .06, 5, False); n = 5
+    for k in range(n):
+        y = low + (h - low) * k / n; band = [m.hypot(v[0], v[2]) for v in pine if y - .05 <= v[1] <= y + (h - low) / n]; R = max(band); ring = []
+        for j in range(12):
+            a = j * TAU / 12 + k * .4; w = R if j % 2 else R * .66; ring.append((w * m.cos(a), y + (.0 if j % 2 else .28), w * m.sin(a)))
+        top = (0, min(h, y + (h - low) / n * 1.75), 0); v = ring + [top, (0, y + .35, 0)]; M.add(v, [(j, (j + 1) % 12, 12) for j in range(12)] + [((j + 1) % 12, j, 13) for j in range(12)], 'Pine', False)
+    return M
+
+
 @prop
 def Forest():
     """Pini e massi dei pendii in un'unica mesh."""
     M = Mesh('Forest')
-    kit = [ALL['PineA'](), ALL['PineB'](), ALL['RockA']()]
+    kit = [ALL['PineA'](), ALL['PineB'](), ALL['RockA']()]; lite = [pino_lontano(q) for q in kit[:2]]; rada = 0
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     G = ALL['Mountains'](); rock = BVHTree.FromPolygons([Vector(q) for q in G.v], [tuple(f) for f in G.f])
     skipped = 0
     for i, (x, y, z, r) in enumerate(mountain_spots(520)):
-        q = kit[2 if i % 7 == 0 else i % 2]
+        q = kit[2 if i % 7 == 0 else i % 2]; away = m.hypot(max(-72 - x, 0, x - 345), max(-58 - z, 0, z - 110))
+        if i % 7 and away > 0:   # nessuno ci arriva vicino: stessa sagoma, un sesto del peso
+            q = lite[i % 2]; rada += 1
         s = r.uniform(.75, 1.4) * (1.5 if i % 7 == 0 else 1)
         # il tronco parte dalla roccia vera, sotto il punto piu' basso della sua base; dove e' parete non ci cresce niente
         foot = [rock.ray_cast(Vector((x + a * s, 90, z + b * s)), Vector((0, -1, 0)))[0] for a, b in ((0, 0), (.4, 0), (-.4, 0), (0, .4), (0, -.4))]
@@ -3099,6 +3145,11 @@ def Raccordi():
                 M.cyl((x0, y0 + h, z0), (x1, y1 + h, z1), .028, 'Iron', n=7)
             with M.at((x0 + x1) / 2, 0, (z0 + z1) / 2, m.degrees(m.atan2(x1 - x0, z1 - z0))):
                 M.solid((0, (y0 + y1) / 2 + 1, 0), (.24, 3, L + .1))
+    # spalla di pietra dove l'argine di Borgo Grotta muore contro la collina: chiude lo spigolo aperto fra muro, roccia e ringhiera
+    M.box((74.95, 1.3, 47.95), (1.36, 5.7, 1.9), 'Stone', .05); M.box((74.95, 4.2, 47.95), (1.56, .16, 2.1), 'StoneDark', .04); M.ball((74.95, 4.47, 47.95), .24, 'Stone', 18, 12); M.cyl((74.95, 4.2, 47.95), (74.95, 4.32, 47.95), .2, 'StoneDark', n=18)
+    for y in (2.75, 3.45):
+        M.box((74.95, y, 47.95), (1.4, .03, 1.94), 'StoneDark', .008)
+    M.solid((74.95, 1.5, 47.95), (1.36, 5.6, 1.9))
     return M
 
 
@@ -4923,3 +4974,5 @@ import giardini  # noqa: E402  barbecue, tavoli, amache e siepi dietro le case
 import moderni  # noqa: E402  oggetti moderni rifatti dai disegni: sostituiscono quelli vecchi con lo stesso nome
 import giardino  # noqa: E402  cespugli, aiuole e osservatorio nuovi: prendono il posto di quelli vecchi
 import disco  # noqa: E402  discoteca e area VIP del club
+import mestieri  # noqa: E402  un bancone per mestiere e arredi dei negozi rifatti
+import alberi  # noqa: E402  alberi con foglie vere

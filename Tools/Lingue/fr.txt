@@ -3346,3 +3346,96 @@ Luna Rossa, fatevi sentire!	Luna Rossa, faites du bruit !
 Questo pezzo è per chi ha perso tutto!	Celle-ci est pour ceux qui ont tout perdu !
 Mani in alto, portafogli in basso!	Les mains en l'air, les portefeuilles en bas !
 Chi resta seduto paga doppio!	Ceux qui restent assis paient double !
+1-9 usa un oggetto  ·  Esc pausa	1-9 utiliser un objet  ·  Échap pause
+{0}  ·  magazzino	{0}  ·  entrepôt
+Abbassati, e torna indietro	S'accroupir, et retour
+Adesso lo trovano anche gli operai	Maintenant les ouvriers le trouvent aussi
+Al banco riempie le valigette e le rimette sullo scaffale	Remplit les mallettes à l'établi et les remet sur l'étagère
+Al confezionatore serve il banco delle valigette: lo vende Chipnos.	L'emballeur a besoin de l'établi à mallettes : Chipnos le vend.
+Al vecchio magazzino ce ne sono {0}: riempi le valigette allo scaffale	Il y en a {0} au vieil entrepôt : remplis les mallettes à l'étagère
+Banco delle valigette	Établi à mallettes
+Banco delle valigette  ·  nessuna fiche	Établi à mallettes  ·  aucun jeton
+Basta per {0} fiches. Va lasciata su uno scaffale: da lì la prende chi stampa. Sugli scaffali: {1}	Suffit pour {0} jetons. À laisser sur une étagère : c'est là que l'imprimeur la prend. Sur les étagères : {1}
+Chiusa, lucida, pronta	Fermée, brillante, prête
+Ci stanno {0} fiches. Resta al tavolo con le fiches, quindi ne servono sempre. Sugli scaffali: {1}	Contient {0} jetons. Elle reste à la table avec eux, il en faut donc toujours. Sur les étagères : {1}
+Cinquecento giuste. Contate due volte	Cinq cents pile. Comptés deux fois
+Coloratore	Coloriste
+Con te  ·  fiches {0}, valigette {1}	Avec toi  ·  jetons {0}, mallettes {1}
+Confezionatore	Emballeur
+Croce	Croix
+Dentro ci stanno sei stampanti, quattro macchine del colore, otto scaffali e il banco delle valigette. Decidete voi dove mettere ogni cosa.	On y met six imprimantes, quatre machines à couleur, huit étagères et l'établi à mallettes. À vous de décider où va chaque chose.
+Destra	Droite
+Dodici posti a scaffale, non uno di più	Douze places par étagère, pas une de plus
+Dodici posti per filo, fiches e valigette. Senza scaffali gli operai non trovano niente	Douze places pour le fil, les jetons et les mallettes. Sans étagères, les ouvriers ne trouvent rien
+Dà alle fiches grezze i colori del vostro casinò. Una basta per due stampanti	Donne aux jetons bruts les couleurs de votre casino. Une suffit pour deux imprimantes
+Esegui il trucco	Fais le tour
+Fai stretching	Fais des étirements
+Frecce	Flèches
+Già montato	Déjà monté
+Gli scaffali sono pieni: qui non so più dove metterle	Les étagères sont pleines : je ne sais plus où les mettre
+Guardia, freno	Garde, frein
+Guardia, o solleva	Garde, ou soulever
+Hai già sei valigette piene	Tu as déjà six mallettes pleines
+Ho le mani di tutti i colori	J'ai les mains de toutes les couleurs
+Il filo lasciatemelo sullo scaffale	Le fil, laissez-le-moi sur l'étagère
+Il filo è finito: me ne lasciate sullo scaffale?	Plus de fil : vous m'en laissez sur l'étagère ?
+Invio	Entrée
+La bilancia ti guarda e tace	La balance te regarde et se tait
+La scorta per chi ha più di una stampante	La réserve de ceux qui ont plus d'une imprimante
+Lascia sullo scaffale  ·  bobine {0}	Laisser sur l'étagère  ·  bobines {0}
+Lascia sullo scaffale  ·  valigette vuote {0}	Laisser sur l'étagère  ·  mallettes vides {0}
+Lascia sullo scaffale  ·  bobine {0}, valigette vuote {1}	Laisser sur l'étagère  ·  bobines {0}, mallettes vides {1}
+Lasciala su uno scaffale del magazzino, o mettila nella stampante: premi E	Laisse-la sur une étagère de l'entrepôt, ou mets-la dans l'imprimante : appuie sur E
+Lasciala su uno scaffale del magazzino, o riempila lì: premi E	Laisse-la sur une étagère de l'entrepôt, ou remplis-la là-bas : appuie sur E
+Lasciate filo e valigette vuote sugli scaffali: gli operai li prendono da lì.	Laissez le fil et les mallettes vides sur les étagères : les ouvriers les prennent là.
+Le valigette vuote le vende Chipnos	Les mallettes vides, c'est Chipnos qui les vend
+Levetta	Stick
+Mancano valigette vuote	Il manque des mallettes vides
+Mezz'ora ad asciugare, non un minuto di meno	Une demi-heure de séchage, pas une minute de moins
+Mi servono valigette vuote: le vende Chipnos	Il me faut des mallettes vides : Chipnos en vend
+Montato. Ci vanno filo, fiches e valigette	Monté. On y met le fil, les jetons et les mallettes
+Montato. Qui si riempiono le valigette	Monté. C'est ici qu'on remplit les mallettes
+Muoviti, e sposta la freccia nei menu	Se déplacer, et bouger le curseur dans les menus
+Ogni cosa al suo posto	Chaque chose à sa place
+Operai	Ouvriers
+Otto bobine	Huit bobines
+Otto su otto	Huit sur huit
+Otto valigette	Huit mallettes
+Per chi consegna sul serio	Pour ceux qui livrent pour de bon
+Pesati  ·  $1	Pèse-toi  ·  $1
+Porta le valigette piene ai tavoli che stanno finendo le fiches	Porte les mallettes pleines aux tables qui manquent de jetons
+Portala ai croupier: avvicinati al tavolo e premi E	Porte-la aux croupiers : approche-toi de la table et appuie sur E
+Premi…	Appuie…
+Prende il filo dallo scaffale, lo mette nelle stampanti e butta gli scarti	Prend le fil sur l'étagère, charge les imprimantes et jette les chutes
+Prende le fiches asciutte e le mette sugli scaffali	Prend les jetons secs et les met sur les étagères
+Prendi le valigette piene  ·  {0}	Prendre les mallettes pleines  ·  {0}
+Prima servono fiches colorate sullo scaffale	Il faut d'abord des jetons colorés sur l'étagère
+Prima svuotalo: la roba non sta sugli altri	Vide-la d'abord : il n'y a pas de place sur les autres
+Pugno, o tira	Coup de poing, ou lancer
+Pugno, tira, acceleratore	Coup de poing, lancer, accélérer
+Qualcosa ha scricchiolato. Forse il pavimento	Quelque chose a craqué. Peut-être le sol
+Qui il confezionatore riempie le valigette e le rimette sullo scaffale	Ici l'emballeur remplit les mallettes et les remet sur l'étagère
+Qui vanno il filo, le fiches e le valigette	Ici vont le fil, les jetons et les mallettes
+Riempi una valigetta  ·  {0} fiches	Remplir une mallette  ·  {0} jetons
+Rimetti le valigette sullo scaffale  ·  {0}	Remettre les mallettes sur l'étagère  ·  {0}
+Salta, e clic nei menu	Sauter, et clic dans les menus
+Scaffale  ·  {0} posti su {1}	Étagère  ·  {0} places sur {1}
+Scegli e usa un oggetto: lati e giù	Choisir et utiliser un objet : côtés et bas
+Se lo scaffale è pieno, io mi fermo	Si l'étagère est pleine, je m'arrête
+Sei su sei	Six sur six
+Senza valigette vuote non imbusto niente	Sans mallettes vides, je n'emballe rien
+Sinistra	Gauche
+Sullo scaffale. Da lì riempi le valigette	Sur l'étagère. De là, remplis les mallettes
+Tastiera e mouse	Clavier et souris
+Tavoli fermi: {0}. Porta le fiches ai croupier	Tables à l'arrêt : {0}. Apporte des jetons aux croupiers
+Toglie le fiches grezze dalle stampanti e le mette a colorare	Retire les jetons bruts des imprimantes et les met à colorer
+Torna ai tasti di serie	Touches d'origine
+Un tavolo è fermo: porta le fiches al croupier	Une table est à l'arrêt : apporte des jetons au croupier
+Valigetta vuota	Mallette vide
+valigette piene	mallettes pleines
+valigette vuote	mallettes vides
+Nel magazzino posa le macchine e gli scaffali. Il filo si lascia su uno scaffale, poi: stampa, fai colorare, rimetti sullo scaffale, riempi le valigette. Le valigette vuote si comprano da Chipnos e restano ai tavoli.	Dans l'entrepôt, pose les machines et les étagères. Laisse le fil sur une étagère, puis : imprime, colore, remets sur l'étagère, remplis les mallettes. Les mallettes vides s'achètent chez Chipnos et restent aux tables.
+Con la palestra presta cinque operai. Ognuno fa un pezzo: chi stampa, chi colora, chi riempie gli scaffali, chi le valigette, chi consegna. Prendono tutto dagli scaffali: lasciateci filo e valigette vuote.	Avec la salle de sport, il prête cinq ouvriers. Chacun fait sa part : imprimer, colorer, remplir les étagères, les mallettes, livrer. Ils prennent tout sur les étagères : laissez-y le fil et les mallettes vides.
+Prendi le valigette dallo scaffale, fino a sei, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Prends les mallettes sur l'étagère, jusqu'à six, va à la table et appuie sur E : une table en contient 500. Sur le téléphone, appli Jetons, tu vois combien il en reste et tu peux en acheter d'occasion, mais c'est cher.
+{0}  ·  {1} al giorno	{0}  ·  {1} par jour
+Valigette vuote	Mallettes vides

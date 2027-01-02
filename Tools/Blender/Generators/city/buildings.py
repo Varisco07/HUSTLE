@@ -1,4 +1,5 @@
 """Edifici: fronte su z=0 verso -z, profondita' verso +z."""
+import numpy as np
 import math as m, random
 from kit import Mesh, rounded, arch, TAU
 
@@ -524,11 +525,49 @@ def shell(name, w, d, floors, st, seed, sides='LR', height=3.7, doorw=1.5, floor
     return M
 
 
+# ogni mestiere ha la sua luce: la forma cambia, il punto luce resta dov'era
+LAMPADE = dict(Garage='tubi', Cars='tubi', Gym='tubi', Market='pannello', Farmacia='pannello', Laundry='pannello', Cafe='globo', Pizzeria='globo', Osteria='globo', Fashion='stoffa', Robi='vetro', Barber='smalto', Pawn='ottone', Lotto='ottone', Jewel='anello')
+
+
 def lamps(M, pts, y, mat='Bulb'):
+    kind = LAMPADE.get(M.name, 'cono')
     for x, z in pts:
-        M.cyl((x, y, z), (x, y - .5, z), .012, 'Iron', n=5)
-        M.lathe((x, y - .78, z), [(.3, 0), (.27, .08), (.1, .26), (.05, .3)], 'Iron', 16)
-        M.ball((x, y - .74, z), .1, mat, 10, 6)
+        if kind == 'tubi':          # plafoniera industriale appesa a due cavi
+            for s in (-1, 1):
+                M.cyl((x + s * .6, y, z), (x + s * .6, y - .42, z), .008, 'Iron', n=5); M.cyl((x + s * .74, y - .56, z - .07), (x + s * .74, y - .56, z + .07), .01, 'Black', n=5)
+            M.prism([(-.17, -.52), (.17, -.52), (.1, -.42), (-.1, -.42)], x - .8, x + .8, 'White', 'x') if False else M.box((x, y - .46, z), (1.6, .07, .3), 'White', .02)
+            for s in (-1, 1):
+                M.cyl((x - .74, y - .53, z + s * .075), (x + .74, y - .53, z + s * .075), .026, mat, n=8)
+        elif kind == 'pannello':    # disco a filo di soffitto
+            M.cyl((x, y, z), (x, y - .09, z), .42, 'White', n=28); M.cyl((x, y - .09, z), (x, y - .105, z), .37, mat, n=28)
+        elif kind == 'globo':       # tre globi di vetro a quote diverse
+            for k, (a, h) in enumerate(((.0, .55), (2.1, .78), (4.2, .66))):
+                u, v = x + .2 * m.cos(a), z + .2 * m.sin(a); M.cyl((x, y, z), (x, y - .05, z), .2, 'Ottone', n=18) if k == 0 else None
+                M.cyl((u, y - .02, v), (u, y - h, v), .007, 'Black', n=5); M.cyl((u, y - h, v), (u, y - h - .05, v), .035, 'Ottone', n=10); M.ball((u, y - h - .14, v), .115, mat, 14, 9)
+        elif kind == 'stoffa':      # paralume a tamburo
+            M.cyl((x, y, z), (x, y - .45, z), .01, 'Ottone', n=5); M.lathe((x, y - .8, z), [(.34, 0), (.34, .3), (.33, .3), (.33, .01)], 'FabricCream', 26); M.cyl((x, y - .79, z), (x, y - .78, z), .31, mat, n=24)
+            for h in (0, .29):
+                M.lathe((x, y - .8 + h, z), [(.345, 0), (.345, .02)], 'Ottone', 26)
+        elif kind == 'vetro':       # vetro verde da biliardo
+            M.cyl((x, y, z), (x, y - .5, z), .012, 'Ottone', n=6); M.lathe((x, y - .76, z), [(.28, 0), (.25, .1), (.13, .2), (.05, .25)], 'VetroVerde', 22); M.lathe((x, y - .77, z), [(.285, 0), (.285, .02)], 'Ottone', 22); M.ball((x, y - .72, z), .09, mat, 10, 7)
+        elif kind == 'smalto':      # cono smaltato rosso
+            M.cyl((x, y, z), (x, y - .45, z), .01, 'Black', n=5); M.lathe((x, y - .78, z), [(.3, 0), (.06, .28), (.04, .34)], 'Rosso', 24); M.lathe((x, y - .782, z), [(.29, .004), (.06, .26)], 'White', 24); M.ball((x, y - .72, z), .085, mat, 10, 7)
+        elif kind == 'ottone':      # campana d'ottone
+            M.cyl((x, y, z), (x, y - .48, z), .012, 'Ottone', n=6); M.lathe((x, y - .78, z), [(.27, 0), (.28, .03), (.25, .14), (.15, .25), (.05, .31)], 'Ottone', 24); M.ball((x, y - .73, z), .09, mat, 10, 7)
+        elif kind == 'anello':      # anello luminoso sottile
+            for k in range(3):
+                a = k * TAU / 3; M.cyl((x, y, z), (x + .34 * m.cos(a), y - .6, z + .34 * m.sin(a)), .004, 'Ottone', n=4)
+            M.tube([(x + .36 * m.cos(a), y - .62, z + .36 * m.sin(a)) for a in np.linspace(0, TAU, 33)], .028, mat, 7); M.tube([(x + .36 * m.cos(a), y - .588, z + .36 * m.sin(a)) for a in np.linspace(0, TAU, 33)], .02, 'Ottone', 6)
+        else:
+            M.cyl((x, y, z), (x, y - .5, z), .012, 'Iron', n=5); M.lathe((x, y - .78, z), [(.3, 0), (.27, .08), (.1, .26), (.05, .3)], 'Iron', 16); M.ball((x, y - .74, z), .1, mat, 10, 6)
+
+
+def bandierine(M, a, b, n, sag=.35, tones=('Rosso', 'Avorio', 'Blue', 'Ocra')):
+    """Filo di bandierine a triangolo fra due punti."""
+    P = [tuple(a[k] + (b[k] - a[k]) * u - (sag * 4 * u * (1 - u) if k == 1 else 0) for k in range(3)) for u in np.linspace(0, 1, n + 1)]; M.tube(P, .008, 'Black', 4)
+    for i in range(n):
+        p, q = np.array(P[i]), np.array(P[i + 1]); c = (p + q) / 2; u = (q - p) * .36; v = [tuple(c - u), tuple(c + u), tuple(c + np.array((0, -.3, 0)))]; w = [tuple(np.array(k) + np.array((0, 0, .004))) for k in v]
+        M.add(v + w, [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], tones[i % len(tones)], False)
 
 
 def signboard(M, s, y, w, mat, back='Black', z=-.12, h=.7, size=.5, cx=0):
@@ -717,6 +756,17 @@ def venues():
         s.prism([(-7.1, 0), (-7.1 + .0, 1.5), (-4.3, 0)], 1 + k * 3, 3.6 + k * 3, 'Rust', 'z') if False else s.box((0, 4.95, 1.8 + k * 3), (13.6, .55, 1.2), 'Window' if k % 2 else 'Steel', .06)
     signboard(s, 'OFFICINA', 3.7, 7, 'NeonGold', 'Black', size=.75, h=.95)
     s.lathe((5.8, 4.7, -.4), [(.3, 0), (.75, 0), (.8, .12), (.75, .24), (.3, .24)], 'Rubber', 24)
+    # serranda arrotolata, strisce di pericolo, chiave al neon, gomme a muro e bandierine
+    s.box((0, 2.82, -.16), (3.9, .42, .36), 'Steel', .05)
+    for k in range(4):
+        s.box((0, 2.56 - k * .075, .0), (3.3, .06, .05), 'Steel' if k % 2 else 'AcciaioLiscio', .01)
+    for q in (-1, 1):
+        for k in range(9):
+            s.box((q * 1.86, .15 + k * .27, -.1), (.2, .135, .1), 'Ocra' if k % 2 else 'Black', .006)
+        s.tube([(q * 6.3 + .0, 3.3, -.16), (q * 6.3, 4.05, -.16)], .03, 'NeonCyan', 7); s.tube([(q * 6.3 + .17 * m.cos(a), 4.2 + .17 * m.sin(a), -.16) for a in np.linspace(2.1, 2.1 + 5.2, 15)], .03, 'NeonCyan', 7); s.tube([(q * 6.3 + .13 * m.cos(a), 3.18 + .13 * m.sin(a), -.16) for a in np.linspace(0, TAU, 17)], .03, 'NeonCyan', 7)
+        bandierine(s, (q * .2, 4.5, -.3), (q * 6.9, 4.5, -.3), 12, .3)
+    for k in range(3):
+        s.cyl((-6.55, .42, -.06 - k * .16), (-6.55, .42, -.21 - k * .16), .4, 'Rubber', n=24); s.cyl((-6.55, .42, -.215 - k * .16), (-6.55, .42, -.22 - k * .16), .2, 'Steel', n=18)
     back(s, 14, 8.2, 16, 1, 4.4, 'NeonGold', ('B', -4.4))
     lamps(s, [(-3.5, 4), (3.5, 4), (-3.5, 11), (3, 11), (0, 14)], 4.2)
     out.append(s)
@@ -740,6 +790,16 @@ def venues():
     for x in (-9.4, 9.4):
         for k in range(3):
             s.box((x, 1.9 + k * 0, -.2 - k * .1), (.5 - k * .14, 3.6, .1), ['Black', 'NeonPink', 'NeonCyan'][k], .02)
+    # primo piano vestito: lesene scure coi tubi al neon, losanghe, cornice luminosa
+    for k in range(7):
+        x = max(-9.85, min(9.85, -10 + k * 10 / 3)); s.box((x, 6.55, -.06), (.3, 3.3, .14), 'Notte', .02)
+        for q, c in ((-.07, 'NeonPink'), (.07, 'NeonCyan')):
+            s.cyl((x + q, 5.1, -.15), (x + q, 7.95, -.15), .018, c, n=6)
+    for k in range(6):
+        x = -10 + (k + .5) * 10 / 3
+        for dy, c in ((8.18, 'NeonPink'),):
+            s.tube([(x - 1.35, dy, -.12), (x, dy - .0, -.12), (x + 1.35, dy, -.12)], .02, c, 5)
+        q = [(x, 5.42), (x + .5, 5.16), (x, 4.9), (x - .5, 5.16)]; s.prism(q, -.1, -.02, 'Notte', 'z'); s.tube([(a, b, -.12) for a, b in q + q[:1]], .016, 'NeonGold', 5)
     s.box((0, .02, -2), (2.2, .03, 4), 'FeltRed')
     for x in (-1.4, 1.4):
         for z in (-3.7, -2.2, -.8):
@@ -909,7 +969,14 @@ def locali():
     s.prism(prof, -9, 9, 'Red', 'x')
     s.text('AUTO SPRINT', (0, 4.98, -2.95), .85, 'White', .1)
     for x in (-8, 8):
-        s.cyl((x, 0, -2.2), (x, 4.6, -2.2), .13, 'Chrome', n=14)
+        s.cyl((x, 0, -2.2), (x, 4.6, -2.2), .13, 'Chrome', n=14); s.lathe((x, 0, -2.2), [(.3, 0), (.3, .08), (.16, .2)], 'Grafite', 20)
+    # fascia a scacchi da traguardo, filo di neon sotto la pensilina, bandierine e saette ai lati dell'ingresso
+    for i in range(44):
+        for k in range(2):
+            s.box((-8.38 + i * .39, 3.62 + k * .2, -.02), (.39, .2, .05), 'Black' if (i + k) % 2 else 'White')
+    s.cyl((-8.6, 4.4, -2.62), (8.6, 4.4, -2.62), .035, 'NeonRed', n=7); s.cyl((-8.6, 3.5, -.06), (8.6, 3.5, -.06), .025, 'NeonCyan', n=7)
+    for q in (-1, 1):
+        bandierine(s, (q * .1, 4.38, -2.3), (q * 8, 4.38, -2.3), 14, .42); s.prism([(q * 2.5, 3.2), (q * 2.1, 3.2), (q * 2.35, 1.9), (q * 2.12, 1.9), (q * 2.5, .5), (q * 2.44, 1.55), (q * 2.68, 1.55)], -.1, -.02, 'Rosso', 'z')
     lamps(s, [(a, b) for a in (-5, 0, 5) for b in (3.5, 8)], 4.2)
     out.append(s)
     # commissariato

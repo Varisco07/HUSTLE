@@ -516,3 +516,24 @@ Riflessi
 Faretto VIP
 Riflettore
 Luce passerella
+Alt
+Tab
+Select
+Start
+Controller
+Freccia del controller
+Bilancia
+Tappetini
+lab benchbuy
+lab cases 1
+lab cases 8
+lab drop
+lab grab
+lab lift bench 0
+lab lift colour {0}
+lab mix {0}
+lab rack {0}
+{0} / SX
+{0}  ·  {1}{2}
+Mano {0}
+Mezzo

@@ -13,8 +13,9 @@ public partial class Street {
   outfit=variant;if(body03){body03.gameObject.SetActive(false);Destroy(body03.gameObject);}foreach(Transform old in milo)old.gameObject.SetActive(false);
   var dice=new System.Random(++served*7919+(int)variant);var look=Look.Any(dice,variant==Outfit.Nora?1:variant==Outfit.Elia||variant==Outfit.Milo?0:dice.Next(2));if(guise.HasValue)look=guise.Value;else if(client==Client.Riccone&&Gig==0){look.style=look.sex==0?2:7;look.top=look.sex==0?6:4;look.cloth=look.sex==0?2:0;look.neck=look.sex==0?0:7;look.tone=7;look.pants=0;look.extra=look.sex==0?5:8;look.shoe=1;look.girth=6;if(look.sex==0)look.hair=26;}
   look.tool=0; // al tavolo le mani servono libere: niente valigette né bastoni
-  worn=look;var g=Puppet.Assemble(milo,look);body03=g.body;spine03=g.spine;head=g.head;headAdd=spineAdd=Quaternion.identity;eyes03=g.eyes;lips03=g.mouth;for(int i=0;i<2;i++){brows[i]=g.brows[i];legs[i]=g.hips[i];arms[i]=g.arms[i];elbows[i]=g.elbows[i];}
+  worn=look;var g=rig03=Puppet.Assemble(milo,look);body03=g.body;spine03=g.spine;head=g.head;headAdd=spineAdd=Quaternion.identity;eyes03=g.eyes;lips03=g.mouth;for(int i=0;i<2;i++){brows[i]=g.brows[i];legs[i]=g.hips[i];arms[i]=g.arms[i];elbows[i]=g.elbows[i];}
  }
+ Puppet.Rig rig03;
  void Expression(float t,float beat,float gaze,float walk,bool won){
   float breath=Mathf.Sin(t*2.35f);
   body03.localPosition=Vector3.up*(.004f*breath+.014f*Mathf.Abs(walk));
@@ -36,6 +37,7 @@ public partial class Street {
    brows[i].localRotation=Quaternion.Euler(0,0,side*(doubt*7+beat*(angry?12:won?-7:5)));
    elbows[i].localRotation=Quaternion.Slerp(elbows[i].localRotation,Quaternion.Euler(-14-5*breath-(player.seated?39:0)-beat*33+reach*24,0,0),k);
   }
+  rig03?.Settle(angry||surprise>.3f?Puppet.Opened:won&&beat>.2f?Puppet.Fisted:reach>.3f?Puppet.Pointing:Puppet.Cupped,angry||beat>.2f||reach>.3f?1:.3f+.25f*Mathf.Sin(t*1.9f));
  }
 }
 }

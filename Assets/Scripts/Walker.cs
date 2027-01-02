@@ -74,7 +74,7 @@ public class Walker : MonoBehaviour {
   var input=Read();
   bool free=paused||seated||pointing||busy&&!driving&&!gazing;
   Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;
-  Cursor.visible=free;
+  Cursor.visible=free&&!Pad.Active;Pad.Free=free;Pad.Wheels=driving;
   if(paused||seated||busy)return;
   if(Tumble(Time.deltaTime))return;
   if(transform.position.y<-4)Teleport(new Vector3(0,.2f,-20),0);

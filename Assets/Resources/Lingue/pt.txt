@@ -3346,3 +3346,96 @@ Luna Rossa, fatevi sentire!	Luna Rossa, façam barulho!
 Questo pezzo è per chi ha perso tutto!	Esta é para quem perdeu tudo!
 Mani in alto, portafogli in basso!	Mãos ao alto, carteiras para baixo!
 Chi resta seduto paga doppio!	Quem ficar sentado paga a dobrar!
+1-9 usa un oggetto  ·  Esc pausa	1-9 usa um item  ·  Esc pausa
+{0}  ·  magazzino	{0}  ·  armazém
+Abbassati, e torna indietro	Agachar, e voltar
+Adesso lo trovano anche gli operai	Agora os operários também encontram
+Al banco riempie le valigette e le rimette sullo scaffale	Enche as maletas na bancada e as devolve à prateleira
+Al confezionatore serve il banco delle valigette: lo vende Chipnos.	O embalador precisa da bancada de maletas: Chipnos vende.
+Al vecchio magazzino ce ne sono {0}: riempi le valigette allo scaffale	No velho armazém há {0}: encha as maletas na prateleira
+Banco delle valigette	Bancada de maletas
+Banco delle valigette  ·  nessuna fiche	Bancada de maletas  ·  sem fichas
+Basta per {0} fiches. Va lasciata su uno scaffale: da lì la prende chi stampa. Sugli scaffali: {1}	Dá para {0} fichas. Deixe numa prateleira: é de lá que o impressor pega. Nas prateleiras: {1}
+Chiusa, lucida, pronta	Fechada, brilhante, pronta
+Ci stanno {0} fiches. Resta al tavolo con le fiches, quindi ne servono sempre. Sugli scaffali: {1}	Cabem {0} fichas. Fica na mesa com elas, então sempre fazem falta. Nas prateleiras: {1}
+Cinquecento giuste. Contate due volte	Quinhentas certas. Contadas duas vezes
+Coloratore	Pintor
+Con te  ·  fiches {0}, valigette {1}	Com você  ·  fichas {0}, maletas {1}
+Confezionatore	Embalador
+Croce	Direcional
+Dentro ci stanno sei stampanti, quattro macchine del colore, otto scaffali e il banco delle valigette. Decidete voi dove mettere ogni cosa.	Cabem seis impressoras, quatro máquinas de cor, oito prateleiras e a bancada de maletas. Vocês decidem onde vai cada coisa.
+Destra	Direita
+Dodici posti a scaffale, non uno di più	Doze lugares por prateleira, nem um a mais
+Dodici posti per filo, fiches e valigette. Senza scaffali gli operai non trovano niente	Doze lugares para fio, fichas e maletas. Sem prateleiras os operários não acham nada
+Dà alle fiches grezze i colori del vostro casinò. Una basta per due stampanti	Dá às fichas brutas as cores do cassino de vocês. Uma basta para duas impressoras
+Esegui il trucco	Faça o truque
+Fai stretching	Alongue-se
+Frecce	Setas
+Già montato	Já montada
+Gli scaffali sono pieni: qui non so più dove metterle	As prateleiras estão cheias: não sei mais onde pôr
+Guardia, freno	Guarda, freio
+Guardia, o solleva	Guarda, ou levante
+Hai già sei valigette piene	Você já tem seis maletas cheias
+Ho le mani di tutti i colori	Estou com as mãos de todas as cores
+Il filo lasciatemelo sullo scaffale	O fio, deixem na prateleira
+Il filo è finito: me ne lasciate sullo scaffale?	O fio acabou: deixam mais na prateleira?
+Invio	Enter
+La bilancia ti guarda e tace	A balança olha para você e se cala
+La scorta per chi ha più di una stampante	O estoque de quem tem mais de uma impressora
+Lascia sullo scaffale  ·  bobine {0}	Deixe na prateleira  ·  bobinas {0}
+Lascia sullo scaffale  ·  valigette vuote {0}	Deixe na prateleira  ·  maletas vazias {0}
+Lascia sullo scaffale  ·  bobine {0}, valigette vuote {1}	Deixe na prateleira  ·  bobinas {0}, maletas vazias {1}
+Lasciala su uno scaffale del magazzino, o mettila nella stampante: premi E	Deixe numa prateleira do armazém, ou ponha na impressora: aperte E
+Lasciala su uno scaffale del magazzino, o riempila lì: premi E	Deixe numa prateleira do armazém, ou encha lá: aperte E
+Lasciate filo e valigette vuote sugli scaffali: gli operai li prendono da lì.	Deixem fio e maletas vazias nas prateleiras: os operários pegam de lá.
+Le valigette vuote le vende Chipnos	As maletas vazias, Chipnos vende
+Levetta	Analógico
+Mancano valigette vuote	Faltam maletas vazias
+Mezz'ora ad asciugare, non un minuto di meno	Meia hora secando, nem um minuto a menos
+Mi servono valigette vuote: le vende Chipnos	Preciso de maletas vazias: Chipnos vende
+Montato. Ci vanno filo, fiches e valigette	Montada. Vão fio, fichas e maletas
+Montato. Qui si riempiono le valigette	Montada. Aqui se enchem as maletas
+Muoviti, e sposta la freccia nei menu	Mover-se, e mover a seta nos menus
+Ogni cosa al suo posto	Cada coisa no seu lugar
+Operai	Operários
+Otto bobine	Oito bobinas
+Otto su otto	Oito de oito
+Otto valigette	Oito maletas
+Per chi consegna sul serio	Para quem entrega a sério
+Pesati  ·  $1	Pese-se  ·  $1
+Porta le valigette piene ai tavoli che stanno finendo le fiches	Leva as maletas cheias às mesas que estão sem fichas
+Portala ai croupier: avvicinati al tavolo e premi E	Leve aos crupiês: chegue perto da mesa e aperte E
+Premi…	Aperte…
+Prende il filo dallo scaffale, lo mette nelle stampanti e butta gli scarti	Pega o fio da prateleira, põe nas impressoras e joga fora os restos
+Prende le fiches asciutte e le mette sugli scaffali	Pega as fichas secas e põe nas prateleiras
+Prendi le valigette piene  ·  {0}	Pegue as maletas cheias  ·  {0}
+Prima servono fiches colorate sullo scaffale	Primeiro é preciso fichas coloridas na prateleira
+Prima svuotalo: la roba non sta sugli altri	Esvazie antes: não cabe nas outras
+Pugno, o tira	Soco, ou atire
+Pugno, tira, acceleratore	Soco, atirar, acelerador
+Qualcosa ha scricchiolato. Forse il pavimento	Algo estalou. Talvez o chão
+Qui il confezionatore riempie le valigette e le rimette sullo scaffale	Aqui o embalador enche as maletas e as devolve à prateleira
+Qui vanno il filo, le fiches e le valigette	Aqui vão o fio, as fichas e as maletas
+Riempi una valigetta  ·  {0} fiches	Encha uma maleta  ·  {0} fichas
+Rimetti le valigette sullo scaffale  ·  {0}	Devolva as maletas à prateleira  ·  {0}
+Salta, e clic nei menu	Pular, e clique nos menus
+Scaffale  ·  {0} posti su {1}	Prateleira  ·  {0} lugares de {1}
+Scegli e usa un oggetto: lati e giù	Escolha e use um item: lados e baixo
+Se lo scaffale è pieno, io mi fermo	Se a prateleira está cheia, eu paro
+Sei su sei	Seis de seis
+Senza valigette vuote non imbusto niente	Sem maletas vazias não embalo nada
+Sinistra	Esquerda
+Sullo scaffale. Da lì riempi le valigette	Na prateleira. De lá você enche as maletas
+Tastiera e mouse	Teclado e mouse
+Tavoli fermi: {0}. Porta le fiches ai croupier	Mesas paradas: {0}. Leve fichas aos crupiês
+Toglie le fiches grezze dalle stampanti e le mette a colorare	Tira as fichas brutas das impressoras e põe para colorir
+Torna ai tasti di serie	Teclas padrão
+Un tavolo è fermo: porta le fiches al croupier	Uma mesa está parada: leve fichas ao crupiê
+Valigetta vuota	Maleta vazia
+valigette piene	maletas cheias
+valigette vuote	maletas vazias
+Nel magazzino posa le macchine e gli scaffali. Il filo si lascia su uno scaffale, poi: stampa, fai colorare, rimetti sullo scaffale, riempi le valigette. Le valigette vuote si comprano da Chipnos e restano ai tavoli.	No armazém, posicione as máquinas e as prateleiras. Deixe o fio numa prateleira e depois: imprima, pinte, devolva à prateleira, encha as maletas. As maletas vazias são do Chipnos e ficam nas mesas.
+Con la palestra presta cinque operai. Ognuno fa un pezzo: chi stampa, chi colora, chi riempie gli scaffali, chi le valigette, chi consegna. Prendono tutto dagli scaffali: lasciateci filo e valigette vuote.	Com a academia ele empresta cinco operários. Cada um faz uma parte: imprimir, pintar, encher prateleiras, encher maletas, entregar. Pegam tudo das prateleiras: deixem fio e maletas vazias.
+Prendi le valigette dallo scaffale, fino a sei, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Pegue as maletas da prateleira, até seis, vá à mesa e aperte E: numa mesa cabem 500. No telefone, app Fichas, você vê quantas restam e pode comprar usadas, mas custam.
+{0}  ·  {1} al giorno	{0}  ·  {1} por dia
+Valigette vuote	Maletas vazias

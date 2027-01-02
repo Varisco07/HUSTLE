@@ -138,7 +138,7 @@ public partial class Town {
  static void Initial(float x,float y,float d,string name,Color c){Ui.Panel(x-2,y-2,d+4,d+4,Ui.Night,d/2+2);Ui.Panel(x,y,d,d,c,d/2);Ui.Text(x,y+d/2-d*.42f,name.Substring(0,1).ToUpperInvariant(),(int)(d*.46f),Ui.Ivory,true,TextAnchor.MiddleCenter,d,false);}
  void Invited(){
   if(coop.steam==null||!coop.steam.On||coop.steam.Invites.Count==0)return;var q=coop.steam.Invites[coop.steam.Invites.Count-1];bool loud=Ui.Loud;Ui.Loud=true;const float w=480;float x=Ui.W/2-w/2,y=26;Ui.Sheet(x,y,w,128,22);Initial(x+26,y+30,62,q.from,Lilac);Ui.Text(x+108,y+16,q.from+" ti invita",22,Ui.Ivory,true);Ui.Text(x+108,y+47,Lobbying?"Entra nella sua partita":"Lasci questa città ed entri nella sua. F9 accetta",14,Ui.Soft,true);
-  if(Lobbying||Cursor.visible){if(Ui.Button(x+108,y+76,130,36,"Entra",true,Ui.Mint,15))coop.steam.Join(q.lobby);if(Ui.Button(x+248,y+76,130,36,"Più tardi",true,null,15))coop.steam.Invites.Clear();}
+  if(Lobbying||Pad.Free){if(Ui.Button(x+108,y+76,130,36,"Entra",true,Ui.Mint,15))coop.steam.Join(q.lobby);if(Ui.Button(x+248,y+76,130,36,"Più tardi",true,null,15))coop.steam.Invites.Clear();}
   if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.F9){coop.steam.Join(q.lobby);Event.current.Use();}Ui.Loud=loud;
  }
  readonly HashSet<ulong> invited=new HashSet<ulong>();int friendPage;

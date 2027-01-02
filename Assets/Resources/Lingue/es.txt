@@ -3346,3 +3346,96 @@ Luna Rossa, fatevi sentire!	¡Luna Rossa, que se os oiga!
 Questo pezzo è per chi ha perso tutto!	¡Esta va por los que lo han perdido todo!
 Mani in alto, portafogli in basso!	¡Manos arriba, carteras abajo!
 Chi resta seduto paga doppio!	¡El que siga sentado paga doble!
+1-9 usa un oggetto  ·  Esc pausa	1-9 usa un objeto  ·  Esc pausa
+{0}  ·  magazzino	{0}  ·  almacén
+Abbassati, e torna indietro	Agáchate, y vuelve atrás
+Adesso lo trovano anche gli operai	Ahora también lo encuentran los operarios
+Al banco riempie le valigette e le rimette sullo scaffale	Llena los maletines en el banco y los devuelve al estante
+Al confezionatore serve il banco delle valigette: lo vende Chipnos.	El empaquetador necesita el banco de maletines: lo vende Chipnos.
+Al vecchio magazzino ce ne sono {0}: riempi le valigette allo scaffale	En el viejo almacén hay {0}: llena los maletines en el estante
+Banco delle valigette	Banco de maletines
+Banco delle valigette  ·  nessuna fiche	Banco de maletines  ·  sin fichas
+Basta per {0} fiches. Va lasciata su uno scaffale: da lì la prende chi stampa. Sugli scaffali: {1}	Da para {0} fichas. Déjala en un estante: de ahí la coge quien imprime. En los estantes: {1}
+Chiusa, lucida, pronta	Cerrado, brillante, listo
+Ci stanno {0} fiches. Resta al tavolo con le fiches, quindi ne servono sempre. Sugli scaffali: {1}	Caben {0} fichas. Se queda en la mesa con ellas, así que siempre hacen falta. En los estantes: {1}
+Cinquecento giuste. Contate due volte	Quinientas justas. Contadas dos veces
+Coloratore	Pintor
+Con te  ·  fiches {0}, valigette {1}	Contigo  ·  fichas {0}, maletines {1}
+Confezionatore	Empaquetador
+Croce	Cruceta
+Dentro ci stanno sei stampanti, quattro macchine del colore, otto scaffali e il banco delle valigette. Decidete voi dove mettere ogni cosa.	Dentro caben seis impresoras, cuatro máquinas de color, ocho estantes y el banco de maletines. Vosotros decidís dónde va cada cosa.
+Destra	Derecha
+Dodici posti a scaffale, non uno di più	Doce sitios por estante, ni uno más
+Dodici posti per filo, fiches e valigette. Senza scaffali gli operai non trovano niente	Doce sitios para hilo, fichas y maletines. Sin estantes los operarios no encuentran nada
+Dà alle fiches grezze i colori del vostro casinò. Una basta per due stampanti	Da a las fichas en bruto los colores de vuestro casino. Una basta para dos impresoras
+Esegui il trucco	Haz el truco
+Fai stretching	Haz estiramientos
+Frecce	Flechas
+Già montato	Ya montado
+Gli scaffali sono pieni: qui non so più dove metterle	Los estantes están llenos: ya no sé dónde ponerlas
+Guardia, freno	Guardia, freno
+Guardia, o solleva	Guardia, o levanta
+Hai già sei valigette piene	Ya tienes seis maletines llenos
+Ho le mani di tutti i colori	Tengo las manos de todos los colores
+Il filo lasciatemelo sullo scaffale	El hilo dejádmelo en el estante
+Il filo è finito: me ne lasciate sullo scaffale?	Se acabó el hilo: ¿me dejáis en el estante?
+Invio	Intro
+La bilancia ti guarda e tace	La báscula te mira y calla
+La scorta per chi ha più di una stampante	La reserva de quien tiene más de una impresora
+Lascia sullo scaffale  ·  bobine {0}	Deja en el estante  ·  bobinas {0}
+Lascia sullo scaffale  ·  valigette vuote {0}	Deja en el estante  ·  maletines vacíos {0}
+Lascia sullo scaffale  ·  bobine {0}, valigette vuote {1}	Deja en el estante  ·  bobinas {0}, maletines vacíos {1}
+Lasciala su uno scaffale del magazzino, o mettila nella stampante: premi E	Déjala en un estante del almacén, o ponla en la impresora: pulsa E
+Lasciala su uno scaffale del magazzino, o riempila lì: premi E	Déjalo en un estante del almacén, o llénalo allí: pulsa E
+Lasciate filo e valigette vuote sugli scaffali: gli operai li prendono da lì.	Dejad hilo y maletines vacíos en los estantes: los operarios los cogen de ahí.
+Le valigette vuote le vende Chipnos	Los maletines vacíos los vende Chipnos
+Levetta	Palanca
+Mancano valigette vuote	Faltan maletines vacíos
+Mezz'ora ad asciugare, non un minuto di meno	Media hora secando, ni un minuto menos
+Mi servono valigette vuote: le vende Chipnos	Necesito maletines vacíos: los vende Chipnos
+Montato. Ci vanno filo, fiches e valigette	Montado. Van hilo, fichas y maletines
+Montato. Qui si riempiono le valigette	Montado. Aquí se llenan los maletines
+Muoviti, e sposta la freccia nei menu	Muévete, y mueve la flecha en los menús
+Ogni cosa al suo posto	Cada cosa en su sitio
+Operai	Operarios
+Otto bobine	Ocho bobinas
+Otto su otto	Ocho de ocho
+Otto valigette	Ocho maletines
+Per chi consegna sul serio	Para quien reparte en serio
+Pesati  ·  $1	Pésate  ·  $1
+Porta le valigette piene ai tavoli che stanno finendo le fiches	Lleva los maletines llenos a las mesas que se quedan sin fichas
+Portala ai croupier: avvicinati al tavolo e premi E	Llévalo a los crupieres: acércate a la mesa y pulsa E
+Premi…	Pulsa…
+Prende il filo dallo scaffale, lo mette nelle stampanti e butta gli scarti	Coge el hilo del estante, lo pone en las impresoras y tira los restos
+Prende le fiches asciutte e le mette sugli scaffali	Coge las fichas secas y las pone en los estantes
+Prendi le valigette piene  ·  {0}	Coge los maletines llenos  ·  {0}
+Prima servono fiches colorate sullo scaffale	Primero hacen falta fichas de color en el estante
+Prima svuotalo: la roba non sta sugli altri	Vacíalo antes: en los otros no cabe
+Pugno, o tira	Puñetazo, o lanza
+Pugno, tira, acceleratore	Puñetazo, lanzar, acelerador
+Qualcosa ha scricchiolato. Forse il pavimento	Algo ha crujido. Quizá el suelo
+Qui il confezionatore riempie le valigette e le rimette sullo scaffale	Aquí el empaquetador llena los maletines y los devuelve al estante
+Qui vanno il filo, le fiches e le valigette	Aquí van el hilo, las fichas y los maletines
+Riempi una valigetta  ·  {0} fiches	Llena un maletín  ·  {0} fichas
+Rimetti le valigette sullo scaffale  ·  {0}	Devuelve los maletines al estante  ·  {0}
+Salta, e clic nei menu	Salta, y clic en los menús
+Scaffale  ·  {0} posti su {1}	Estante  ·  {0} sitios de {1}
+Scegli e usa un oggetto: lati e giù	Elige y usa un objeto: lados y abajo
+Se lo scaffale è pieno, io mi fermo	Si el estante está lleno, yo paro
+Sei su sei	Seis de seis
+Senza valigette vuote non imbusto niente	Sin maletines vacíos no empaqueto nada
+Sinistra	Izquierda
+Sullo scaffale. Da lì riempi le valigette	En el estante. Desde ahí llenas los maletines
+Tastiera e mouse	Teclado y ratón
+Tavoli fermi: {0}. Porta le fiches ai croupier	Mesas paradas: {0}. Lleva fichas a los crupieres
+Toglie le fiches grezze dalle stampanti e le mette a colorare	Saca las fichas en bruto de las impresoras y las pone a colorear
+Torna ai tasti di serie	Teclas de serie
+Un tavolo è fermo: porta le fiches al croupier	Una mesa está parada: lleva fichas al crupier
+Valigetta vuota	Maletín vacío
+valigette piene	maletines llenos
+valigette vuote	maletines vacíos
+Nel magazzino posa le macchine e gli scaffali. Il filo si lascia su uno scaffale, poi: stampa, fai colorare, rimetti sullo scaffale, riempi le valigette. Le valigette vuote si comprano da Chipnos e restano ai tavoli.	En el almacén coloca las máquinas y los estantes. El hilo se deja en un estante, y luego: imprime, colorea, devuelve al estante, llena los maletines. Los maletines vacíos los vende Chipnos y se quedan en las mesas.
+Con la palestra presta cinque operai. Ognuno fa un pezzo: chi stampa, chi colora, chi riempie gli scaffali, chi le valigette, chi consegna. Prendono tutto dagli scaffali: lasciateci filo e valigette vuote.	Con el gimnasio presta cinco operarios. Cada uno hace una parte: imprimir, colorear, llenar estantes, llenar maletines, repartir. Lo cogen todo de los estantes: dejad hilo y maletines vacíos.
+Prendi le valigette dallo scaffale, fino a sei, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Coge los maletines del estante, hasta seis, ve a la mesa y pulsa E: en una mesa caben 500. En el teléfono, app Fichas, ves cuántas quedan y puedes comprar usadas, pero cuestan.
+{0}  ·  {1} al giorno	{0}  ·  {1} al día
+Valigette vuote	Maletines vacíos

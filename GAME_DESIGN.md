@@ -92,3 +92,10 @@ Dietro le case niente campi ne' capannoni: giardinetti di cinque tipi (griglia, 
 - Club: area VIP $6.500, +15% agli incassi, cubisti in costume di scena e pubblico.
 - Lavanderia, palestra e officina: asciugatrici, detersivo, carrelli, panca, compressore, tutti usabili.
 - Insegne ed etichette degli oggetti moderni nella lingua scelta; i nomi di marca restano uguali.
+
+## Aggiunte 0.57
+- Magazzino a catena: filo, fiches e valigette stanno sugli scaffali (12 posti ciascuno). Cinque operai con la palestra, un pezzo a testa: stampa, colore, scaffali, valigette, consegne. Chi non trova il materiale lo scrive.
+- Fino a sei stampanti, quattro macchine del colore, otto scaffali, un banco delle valigette. Una valigetta vuota costa $25, tiene 500 fiches e resta al tavolo. In mano se ne portano sei.
+- Dove c'e' un croupier con le fiches si gioca a ogni ora di apertura. Il Palace non chiude mai.
+- I mezzi si fermano davanti alle persone a ogni velocita'; nessuno attraversa muri o auto.
+- Controller completo, tasti modificabili, obiettivi Steam pronti (servono il numero vero del gioco e i nomi T01...).

@@ -1,3 +1,19 @@
+# HUSTLE 0.57 | Negozi nuovi, magazzino a catena, mani con cinque dita
+- Corretto | Auto e limousine si fermano davanti alle persone anche a passo d'uomo; il traffico vede tutta la limousine e i mezzi parcheggiati.
+- Corretto | Passanti e turista non attraversano piu' muri, pali e auto.
+- Corretto | Con il croupier assunto i clienti giocano anche senza di voi, mattina compresa.
+- Corretto | Aggiornamento dal .bat: i file scritti da Unity non lo bloccano piu'.
+- Corretto | Buco fra ringhiera e collina sul lungofiume di Borgo Grotta; insegne non piu' coperte da alberi e lampioni; vestiti tolti dalla farmacia.
+- Magazzino | Filo e valigette sugli scaffali, cinque operai, piu' macchine, banco delle valigette.
+- Negozi | Dieci banconi diversi, arredi rifatti, lampade per mestiere, angoli riempiti.
+- Persone | Mani con cinque dita che si muovono, braccia e gambe come pelle unica.
+- Mezzi e verde | Limousine e fuoristrada nuovi, alberi con foglie vere, salice e palma rifatti.
+- Edifici | Facciate di Club, Officina e Auto Sprint.
+- Fluidita' | Bosco da 354.000 a 122.000 triangoli, versione leggera per le auto lontane.
+- Comandi | Controller, tasti modificabili, obiettivi Steam pronti.
+- Prove fuori da Unity | 119 test, partita da soli e in due, sale, magazzino, controller: 0 errori.
+- **Da provare in Unity:** mani e pieghe delle persone da vicino, fluidita' in centro, controller vero, catena del magazzino, limousine nel traffico.
+
 # HUSTLE 0.53 | Oggetti moderni, entrata in volo, area VIP
 - Oggetti | Lavatrici, distributori, scaffali, casse, slot, cabinati, bar, palestra, strada e grotta rifatti dai disegni. I tavoli da gioco restano quelli di prima.
 - Lingue | Etichette e insegne dei nuovi oggetti in sei lingue.

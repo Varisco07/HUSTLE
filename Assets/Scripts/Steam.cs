@@ -37,6 +37,13 @@ public sealed class Steam:IDisposable {
  public static Steam Shared{get{if(shared==null||!shared.On){shared=new Steam();if(shared.On){Application.quitting-=Close;Application.quitting+=Close;}}return shared;}}
  static void Close(){shared?.Dispose();shared=null;}
  /// <summary>Chi usciva dalla scena non deve più ricevere nulla.</summary>
+ /// <summary>Finché il gioco non ha il suo numero su Steam si usa quello di prova, che non ha obiettivi.</summary>
+ const string AppId="480";
+ /// <summary>Accende su Steam l'obiettivo di un traguardo: il nome è T più il suo posto nell'elenco, da T01 in poi.</summary>
+ public void Award(string trophy){
+  if(!On||AppId=="480")return;int i=Array.FindIndex(Fate.Trophies,t=>t.Name==trophy);if(i<0)return;
+  try{if(SteamUserStats.SetAchievement("T"+(i+1).ToString("00")))SteamUserStats.StoreStats();}catch(Exception e){Debug.Log("Obiettivo non inviato: "+e.Message);}
+ }
  public void Detach(){Quit();Arrived=Reached=null;Failed=null;Leaving=null;Seen=null;Invites.Clear();}
  public string Problem{get;private set;}
  /// <summary>Nuovo arrivato nella stanza ospitata, oppure collegamento all'host dopo un invito accettato.</summary>
@@ -46,7 +53,7 @@ public sealed class Steam:IDisposable {
  public Steam(){
   try{
    // funziona anche se l'eseguibile parte da un'altra cartella
-   Environment.SetEnvironmentVariable("SteamAppId","480");Environment.SetEnvironmentVariable("SteamGameId","480");
+   Environment.SetEnvironmentVariable("SteamAppId",AppId);Environment.SetEnvironmentVariable("SteamGameId",AppId);
    var r=SteamAPI.InitEx(out string why);if(r!=ESteamAPIInitResult.k_ESteamAPIInitResult_OK){Problem="Apri Steam per invitare gli amici";Debug.Log("Steam non attivo: "+why);return;}
    On=true;Private();SteamNetworkingUtils.InitRelayNetworkAccess();
    hooks.Add(Callback<LobbyCreated_t>.Create(e=>{if(e.m_eResult!=EResult.k_EResultOK){Failed?.Invoke("Steam non ha creato la stanza");return;}room=new CSteamID(e.m_ulSteamIDLobby);owner=true;SteamMatchmaking.SetLobbyData(room,"game",Tag);const string set="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";var dice=new System.Random();Code="";for(int i=0;i<5;i++)Code+=set[dice.Next(set.Length)];SteamMatchmaking.SetLobbyData(room,"code",Code);SteamMatchmaking.SetLobbyData(room,"world",World);SteamMatchmaking.SetLobbyData(room,"boss",SteamFriends.GetPersonaName());SteamMatchmaking.SetLobbyJoinable(room,true);SteamFriends.SetRichPresence("connect","+connect_lobby "+room.m_SteamID);}));

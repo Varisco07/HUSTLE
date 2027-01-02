@@ -84,13 +84,13 @@ public class City:MonoBehaviour {
  public const int Wide=4;
  /// <summary>Arredi che stanno solo dentro i negozi: dalla strada, oltre HallFar metri, dietro un vetro non si distinguono e non si disegnano.</summary>
  public const int Indoor=6;public const float HallFar=48;
- static readonly HashSet<string> indoors=new HashSet<string>("Counter,Shelf,Fridge,Safe,ClothesRack,Mannequin,Washer,CabinatoRazzo,CabinatoCorsa,CabinatoPesca,LaundryBench,BoxingRing,Dumbbells,Showcase,DanceFloor,DjBooth,DiscoPanca,DiscoDivano,DiscoInsegna,PizzaOven,PizzaTable,WallShelf,BreadShelf,GumStand,BoxStack,WineRack,OldStuff,Jukebox,MirrorStand,ShoeWall,DisplayTable,LottoWheel,MedShelf,BarberMirror,BarberChair,Orologio,Vasca,Asciugatrice,Detersivo,CarrelloBucato,PunchBag,SaccoTelaio,Panca,Guantoni,CarrelloAttrezzi,Compressore,WallClock,CoatStand".Split(','));
+ static readonly HashSet<string> indoors=new HashSet<string>("BancoMercato,BancoPegni,BancoModa,BancoLavanderia,BancoPalestra,BancoOfficina,BancoPizza,BancoLotto,BancoRobi,BancoFarmacia,PareteAttrezzi,ScaffaleGomme,SpecchieraPalestra,Tappetini,PedanaAuto,Bilancia,BarberMirror,Counter,Shelf,Fridge,Safe,ClothesRack,Mannequin,Washer,CabinatoRazzo,CabinatoCorsa,CabinatoPesca,LaundryBench,BoxingRing,Dumbbells,Showcase,DanceFloor,DjBooth,DiscoPanca,DiscoDivano,DiscoInsegna,PizzaOven,PizzaTable,WallShelf,BreadShelf,GumStand,BoxStack,WineRack,OldStuff,Jukebox,MirrorStand,ShoeWall,DisplayTable,LottoWheel,MedShelf,BarberChair,Orologio,Vasca,Asciugatrice,Detersivo,CarrelloBucato,PunchBag,SaccoTelaio,Panca,Guantoni,CarrelloAttrezzi,Compressore,WallClock,CoatStand".Split(','));
  static bool Kept(string m)=>indoors.Contains(m)||m.StartsWith("Quadro")||m.StartsWith("Tappeto");
  static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Raccordi"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace"||m=="Faro"||m=="Mongolfiera";
  static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"CinemaStella","Rotonda","BarcaSecca","Skatepark","Domino","Tram","Aereo","Osservatorio","Labirinto","Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
  public void Build(){
-  plan=Layout.Read();pads=plan.pads;stairs=plan.stairs;lane=plan.lane;slopes.Clear();
+  plan=Layout.Read();pads=plan.pads;stairs=plan.stairs;lane=plan.lane;walls=plan.solids;slopes.Clear();
   var world=new GameObject("Città").transform;world.SetParent(transform,false);
   foreach(var i in plan.items){
    // le auto in mostra e quella sul ponte hanno anche le ruote
@@ -215,9 +215,34 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
  public static bool Indoors(Layout.Place p,Vector3 q){if(Mathf.Abs(q.y-p.y)>2.4f)return false;var o=Quaternion.Inverse(Quaternion.Euler(0,p.r,0))*(q-new Vector3(p.x,q.y,p.z));return Mathf.Abs(o.x)<4.6f&&o.z>.3f&&o.z<10;}
  /// <summary>Un passo che non attraversa muri, vetrine e porte chiuse: se c'è un ostacolo si scivola lungo la parete, o ci si ferma.</summary>
  public static Vector3 Slide(Vector3 from,Vector3 to){
-  for(int k=0;k<2;k++){var d=to-from;d.y=0;float m=d.magnitude;if(m<1e-4f)return from;if(!Physics.SphereCast(from+Vector3.up*.95f-d/m*.05f,.24f,d/m,out var hit,m+.1f,1,QueryTriggerInteraction.Ignore)||hit.rigidbody||hit.collider is CharacterController||hit.collider is CapsuleCollider)return to;var n=hit.normal;n.y=0;if(n.sqrMagnitude<.01f)return to;n.Normalize();var s=d-n*Vector3.Dot(d,n);to=new Vector3(from.x+s.x,to.y,from.z+s.z);}
+  for(int k=0;k<3;k++){
+   var d=to-from;d.y=0;float m=d.magnitude;if(m<1e-4f)return from;var dir=d/m;var n=Vector3.zero;float best=1e9f;
+   int hits=Physics.CapsuleCastNonAlloc(from+Vector3.up*.66f,from+Vector3.up*1.2f,Waist,dir,slid,m+.06f,1,QueryTriggerInteraction.Ignore);
+   for(int i=0;i<hits;i++){
+    var h=slid[i];if(!Firm(h.collider))continue;
+    // già a contatto: il motore non dà la direzione, la si ricava dal punto più vicino
+    if(h.distance<=0&&h.point==Vector3.zero){if(h.collider is MeshCollider mesh&&!mesh.convex)continue;var c=from+Vector3.up*.95f;var q=c-h.collider.ClosestPoint(c);q.y=0;if(q.sqrMagnitude<1e-8f)continue;h.normal=q.normalized;h.distance=0;}
+    if(h.normal.y>.55f)continue;var w=h.normal;w.y=0;if(w.sqrMagnitude<.01f)continue;w.Normalize();if(Vector3.Dot(w,dir)>-.001f||h.distance>=best)continue;best=h.distance;n=w;
+   }
+   if(best>1e8f)return to;var s=d-n*Vector3.Dot(d,n);to=new Vector3(from.x+s.x,to.y,from.z+s.z);
+  }
   return from;
  }
+ static Layout.Solid[] walls;
+ /// <summary>Strada libera fra due punti per chi è largo il doppio di r: conta solo ciò che sta fra il ginocchio e la testa.</summary>
+ public static bool Clear(Vector3 a,Vector3 b,float r){
+  if(walls==null)return true;var mid=(a+b)*.5f;float reach=(b-a).magnitude*.5f+r,y=Mathf.Min(a.y,b.y),top=Mathf.Max(a.y,b.y);
+  foreach(var s in walls){
+   float half=(Mathf.Abs(s.sx)+Mathf.Abs(s.sz))*.5f+reach,mx=mid.x-s.x,mz=mid.z-s.z;if(mx*mx+mz*mz>half*half||s.y+s.sy*.5f<y+.5f||s.y-s.sy*.5f>top+1.7f)continue;
+   var inv=Quaternion.Euler(0,-s.r,0);var p=inv*new Vector3(a.x-s.x,0,a.z-s.z);var q=inv*new Vector3(b.x-s.x,0,b.z-s.z);float from=0,to=1;bool miss=false;
+   for(int k=0;k<2&&!miss;k++){float o=k==0?p.x:p.z,d=(k==0?q.x:q.z)-o,h=(k==0?s.sx:s.sz)*.5f+r;if(Mathf.Abs(d)<1e-5f){miss=Mathf.Abs(o)>h;continue;}float u=(-h-o)/d,v=(h-o)/d;if(u>v){float w=u;u=v;v=w;}from=Mathf.Max(from,u);to=Mathf.Min(to,v);miss=from>to;}
+   if(!miss)return false;}
+  return true;
+ }
+ /// <summary>Mezza larghezza di chi cammina.</summary>
+ public const float Waist=.22f;static readonly RaycastHit[] slid=new RaycastHit[16];
+ /// <summary>Muri, vetrine e arredi fissi; persone e mezzi in movimento si scansano in altro modo.</summary>
+ static bool Firm(Collider c)=>c&&!c.attachedRigidbody&&!(c is CharacterController)&&!(c is CapsuleCollider);
  /// <summary>Locali chiusi da cui qualcuno sta ancora uscendo: la porta si apre per lui.</summary>
  public Discoteca disco;public Varieta palco;
  /// <summary>La luce colorata della pista: cambia di continuo e non proietta ombre, che con la sala piena costerebbero troppo.</summary>

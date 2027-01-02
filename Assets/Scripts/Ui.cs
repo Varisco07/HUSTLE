@@ -23,7 +23,7 @@ public static class Ui {
  /// <summary>I caratteri nuovi sono più stretti: si alzano un poco per la stessa leggibilità.</summary>
  static int Fit(int size,bool strong)=>Mathf.RoundToInt(size*(strong&&size>=24&&Loud?1.2f:1.08f));
  public static Color A(Color c,float a)=>new Color(c.r,c.g,c.b,c.a*a);
- public static bool Hover(float x,float y,float w,float h)=>new Rect(x,y,w,h).Contains(Event.current.mousePosition);
+ public static bool Hover(float x,float y,float w,float h)=>new Rect(x,y,w,h).Contains(Pad.Active?Pad.Point:Event.current.mousePosition);
  public static void Panel(float x,float y,float width,float height,Color color,float radius=8){
   if(width<=0||height<=0)return;float round=Mathf.Min(width,height)/2;GUI.DrawTexture(new Rect(x,y,width,height),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,0,radius>=round-1?round:Mathf.Min(radius,Sharp));
  }
@@ -100,15 +100,16 @@ public static class Ui {
  }
  /// <summary>Tasto della tastiera: cicciotto, con lo spessore sotto.</summary>
  public static void Cap(float x,float y,string key,float size=26){
+  key=Tasti.Name(key);
   float k=Mathf.Max(size,16+key.Length*9);Panel(x-2,y-2,k+4,size+7,Night,8);Panel(x,y,k,size+3,new Color32(196,176,138,255),6);Panel(x,y,k,size-1,Ivory,6);Text(x,y+(size-26)/2,key,14,Night,true,TextAnchor.MiddleCenter,k,false);
  }
  public static void Key(float x,float y,string key,string text){
-  if(key=="SX"||key=="DX"){
+  if((key=="SX"||key=="DX")&&!Pad.Active){
    Panel(x-2,y-4,27,37,Night,13);Panel(x,y-2,23,32,Ivory,11.5f);Panel(x+(key=="SX"?2:12),y,9,13,Orange,4);Panel(x+11,y,1.5f,13,Night,0);Text(x+34,y-2,text,17,Ivory,true);return;
   }
-  Cap(x,y,key);Text(x+Mathf.Max(26,14+key.Length*9)+11,y-1,text,17,Ivory,true);
+  Cap(x,y,key);key=Tasti.Name(key);Text(x+Mathf.Max(26,14+key.Length*9)+11,y-1,text,17,Ivory,true);
  }
- static bool Click(float x,float y,float w,float h)=>GUI.Button(new Rect(x,y,w,h),GUIContent.none,GUIStyle.none);
+ static bool Click(float x,float y,float w,float h)=>GUI.Button(new Rect(x,y,w,h),GUIContent.none,GUIStyle.none)||Pad.Active&&Pad.Take(new Rect(x,y,w,h));
  static readonly Dictionary<int,float> warm=new Dictionary<int,float>();
  /// <summary>Quanto il cursore è "sopra" un tasto, ammorbidito nel tempo: i tasti si alzano, non scattano.</summary>
  public static System.Action tick;

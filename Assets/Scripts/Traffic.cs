@@ -5,17 +5,17 @@ namespace Hustle {
 public class Traffic:MonoBehaviour {
  public class Car {public string model;public Transform root,shell;public Transform[] wheels,front;public float radius,length,angle,pitch;public Flow.Unit unit;public bool skid;public Puppet driver;}
  /// <summary>Dove siede chi guida: sinistra, quota del bacino, avanti; e distanza del volante.</summary>
- static readonly Dictionary<string,Vector4> seats=new Dictionary<string,Vector4>{{"CarSedan",new Vector4(-.378f,0.30f,0,.4f)},{"CarTaxi",new Vector4(-.378f,0.30f,0,.4f)},{"CarPolice",new Vector4(-.378f,0.30f,0,.4f)},{"CarCity",new Vector4(-.36f,0.33f,-.06f,.4f)},{"CarSport",new Vector4(-.386f,0.27f,-.03f,.4f)},{"CarClassic",new Vector4(-.378f,0.55f,-.16f,.4f)},{"Pickup",new Vector4(-.378f,0.40f,0,.4f)},{"Van",new Vector4(-.4f,0.60f,.93f,.27f)},{"Gelati",new Vector4(-.4f,0.60f,.93f,.27f)},{"CarSpider",new Vector4(-.37f,0.29f,-.26f,.4f)},{"CarLimo",new Vector4(-.386f,0.30f,.57f,.4f)},{"Apetta",new Vector4(0,.44f,.2f,.47f)}};
+ static readonly Dictionary<string,Vector4> seats=new Dictionary<string,Vector4>{{"CarSedan",new Vector4(-.378f,0.30f,0,.4f)},{"CarTaxi",new Vector4(-.378f,0.30f,0,.4f)},{"CarPolice",new Vector4(-.378f,0.30f,0,.4f)},{"CarCity",new Vector4(-.36f,0.33f,-.06f,.4f)},{"CarSport",new Vector4(-.386f,0.27f,-.03f,.4f)},{"CarClassic",new Vector4(-.39f,0.56f,-.12f,.4f)},{"Pickup",new Vector4(-.378f,0.40f,0,.4f)},{"Van",new Vector4(-.4f,0.60f,.93f,.27f)},{"Gelati",new Vector4(-.4f,0.60f,.93f,.27f)},{"CarSpider",new Vector4(-.37f,0.29f,-.26f,.4f)},{"CarLimo",new Vector4(-.4f,0.31f,.64f,.4f)},{"Apetta",new Vector4(0,.44f,.2f,.47f)}};
  /// <summary>Fa salire un omino: al volante, in sella o in piedi sulla tavola.</summary>
  public static Puppet Seat(Car car,Look look){
   bool open=car.model=="Scooter"||car.model=="Skateboard";if(!open&&!seats.ContainsKey(car.model))return null;var p=new GameObject("Alla guida").AddComponent<Puppet>();p.transform.SetParent(car.root,false);p.Build(look);Settle(p,car.model);car.driver=p;return p;
  }
  public static void Settle(Puppet p,string model){p.pose=model=="Scooter"?Motion.Pose.Ride:model=="Skateboard"?Motion.Pose.Skate:Motion.Pose.Wheel;if(seats.TryGetValue(model,out var s)){p.move.cabin=new Vector3(s.x,s.y,s.z);p.move.rim=s.w;bool ape=model=="Apetta";p.move.column=ape?.57f:.68f;p.move.grip=ape?.27f:.17f;}}
  static readonly Dictionary<string,float[]> frame=new Dictionary<string,float[]>{ // raggio, carreggiata, assale ant., assale post., lunghezza, larghezza
-  {"CarSedan",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"CarTaxi",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"CarPolice",new[]{.34f,.8f,1.27f,-1.27f,4.1f,1.84f}},{"Pickup",new[]{.39f,.8f,1.3f,-1.32f,4.2f,1.84f}},
-  {"CarCity",new[]{.33f,.76f,1.08f,-1.08f,3.5f,1.76f}},{"CarClassic",new[]{.42f,.8f,1.16f,-1.16f,4,1.85f}},{"CarSport",new[]{.36f,.82f,1.2f,-1.2f,3.9f,1.88f}},
-  {"Van",new[]{.37f,.84f,1.42f,-1.5f,4.6f,1.95f}},{"CarSpider",new[]{.35f,.8f,1.24f,-1.22f,3.95f,1.84f}},{"CarLimo",new[]{.36f,.82f,2.05f,-2.02f,5.95f,1.9f}},{"Gelati",new[]{.37f,.84f,1.42f,-1.5f,4.6f,1.95f}},{"Apetta",new[]{.27f,.62f,1.02f,-.92f,2.8f,1.4f,.03f}},
-  {"Bus",new[]{.45f,1.1f,2.9f,-2.7f,9.2f,2.45f}},{"Scooter",new[]{0f,0,0,0,1.8f,.7f}},{"Skateboard",new[]{0f,0,0,0,.9f,.3f}}};
+  {"CarSedan",new[]{.34f,.8f,1.27f,-1.27f,4.48f,1.98f}},{"CarTaxi",new[]{.34f,.8f,1.27f,-1.27f,4.48f,1.98f}},{"CarPolice",new[]{.34f,.8f,1.27f,-1.27f,4.48f,1.98f}},{"Pickup",new[]{.39f,.8f,1.3f,-1.32f,4.5f,1.98f}},
+  {"CarCity",new[]{.33f,.76f,1.08f,-1.08f,3.84f,1.9f}},{"CarClassic",new[]{.44f,.83f,1.18f,-1.18f,4.35f,2f}},{"CarSport",new[]{.36f,.82f,1.2f,-1.2f,4.26f,2f}},
+  {"Van",new[]{.37f,.84f,1.42f,-1.5f,4.8f,2.05f}},{"CarSpider",new[]{.35f,.8f,1.24f,-1.22f,4.3f,1.95f}},{"CarLimo",new[]{.37f,.85f,2.12f,-2.1f,6.4f,2.04f}},{"Gelati",new[]{.37f,.84f,1.42f,-1.5f,4.8f,2.05f}},{"Apetta",new[]{.27f,.62f,1.02f,-.92f,2.8f,1.4f,.03f}},
+  {"Bus",new[]{.45f,1.1f,2.9f,-2.7f,9.7f,2.6f}},{"Scooter",new[]{0f,0,0,0,1.8f,.7f}},{"Skateboard",new[]{0f,0,0,0,.9f,.3f}}};
  public readonly List<Car> cars=new List<Car>();
  public readonly List<Transform> obstacles=new List<Transform>();
  public Flow flow{get;private set;}
@@ -25,6 +25,18 @@ public class Traffic:MonoBehaviour {
  public Transform ride;Vector3 rideAt;
  /// <summary>Mezzo personale parcheggiato: solido anche lui.</summary>
  public Car mine;CharacterController legs;
+ /// <summary>Quanto è lungo il mezzo guidato dal giocatore.</summary>
+ public float rideLong=4;
+ /// <summary>Un mezzo fermo o guidato vale come ingombro dal muso alla coda: il traffico lo vede tutto, anche una limousine.</summary>
+ void Hulk(Transform t,float length,Vector3 v){int n=Mathf.Max(1,Mathf.CeilToInt(length/1.3f));for(int k=0;k<=n;k++)flow.Bodies.Add(new Flow.Body{Position=t.position+t.forward*((k/(float)n-.5f)*(length-.5f)),Velocity=v});}
+ /// <summary>Di quanto si sposta chi cammina per girare attorno a un mezzo invece di passarci dentro.</summary>
+ public Vector3 Skirt(Vector3 p,Vector3 head,float r){
+  var sum=Vector3.zero;void Out(Transform t,string model,float length){
+   if(!t||length<1.5f)return;var d=p-t.position;if(d.sqrMagnitude>64||Mathf.Abs(d.y)>1.7f)return;float half=frame[model][5]*.5f+r,along=length*.5f+r;var q=Quaternion.Inverse(t.rotation)*d;q.y=0;var push=Slip(q,half,along);if(push==Vector3.zero)return;
+   var h=Quaternion.Inverse(t.rotation)*head;h.y=0;if(Vector3.Dot(h.normalized,push.normalized)<-.3f)push+=push.x!=0?new Vector3(0,0,(Mathf.Abs(h.z)>.2f?h.z:q.z)>=0?.05f:-.05f):new Vector3((Mathf.Abs(h.x)>.2f?h.x:q.x)>=0?.05f:-.05f,0,0);sum+=t.rotation*push;}
+  foreach(var c in cars)Out(c.root,c.model,c.length);if(mine!=null)Out(mine.root,mine.model,mine.length);if(ride&&rideModel!="")Out(ride,rideModel,rideLong);sum.y=0;return sum;
+ }
+ public string rideModel="";
  readonly Dictionary<Transform,Vector3> last=new Dictionary<Transform,Vector3>();
  readonly List<(Layout.Signal data,Renderer view,int[] slots,int state)> lights=new List<(Layout.Signal,Renderer,int[],int)>();
  Material[] lit=new Material[3],dark=new Material[3];
@@ -99,7 +111,8 @@ public class Traffic:MonoBehaviour {
    // chi è fermo sul marciapiede non blocca la strada
    if(Mathf.Abs(p.y-City.Road(p.x,p.z))>1.6f||v.sqrMagnitude<.3f&&City.Walk(p.x,p.z))continue;flow.Bodies.Add(new Flow.Body{Position=p,Velocity=v});
   }
-  if(ride){var v=(ride.position-rideAt)/dt;if(v.sqrMagnitude>900)v=Vector3.zero;rideAt=ride.position;for(int k=-1;k<=1;k++)flow.Bodies.Add(new Flow.Body{Position=ride.position+ride.forward*1.35f*k,Velocity=v});}
+  if(ride){var v=(ride.position-rideAt)/dt;if(v.sqrMagnitude>900)v=Vector3.zero;rideAt=ride.position;Hulk(ride,rideLong,v);}
+  if(mine!=null&&mine.root)Hulk(mine.root,mine.length,Vector3.zero);
   if(Remote)flow.Glide(dt);else for(float left=dt;left>0;left-=.034f)flow.Step(Mathf.Min(.034f,left));
   ear-=dt;
   foreach(var c in cars){

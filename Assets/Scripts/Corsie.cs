@@ -8,7 +8,7 @@ public sealed partial class Lab {
  /// <summary>Quanto è largo, girato, quello che sta in quel punto: serve a chi deve girarci attorno.</summary>
  IEnumerable<(float x,float z,float w,float d)> Boxes(){
   foreach(var t in taken)yield return t;foreach(var q in Bays){var h=q.Half("printer");yield return (q.X,q.Z,h.x,h.z);}
-  foreach(var q in Shelves){var h=q.Half("shelf");yield return (q.X,q.Z,h.x,h.z);}if(Colour){var h=Tone.Half("colour");yield return (Tone.X,Tone.Z,h.x,h.z);}
+  foreach(var q in Shelves){var h=q.Half("shelf");yield return (q.X,q.Z,h.x,h.z);}foreach(var q in Pots){var h=q.At.Half("colour");yield return (q.At.X,q.At.Z,h.x,h.z);}if(Bench is Bay b){var h=b.Half("bench");yield return (b.X,b.Z,h.x,h.z);}
  }
  /// <summary>Dove ci si mette per lavorarci: davanti, a un passo.</summary>
  public static (float x,float z) Before(string kind,Bay b){double a=b.Turn*Math.PI/180;float far=Size(kind).d+.42f;return (b.X-(float)Math.Sin(a)*far,b.Z-(float)Math.Cos(a)*far);}

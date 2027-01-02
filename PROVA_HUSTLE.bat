@@ -27,13 +27,17 @@ git fetch origin main
 if errorlevel 1 goto nopull
 git merge-base --is-ancestor FETCH_HEAD HEAD
 if not errorlevel 1 goto pulled
-rem Unity riscrive da solo i file di impostazioni: li metto da parte, recuperabili con git stash list.
+rem Unity riscrive da solo impostazioni e file .meta: li metto da parte, recuperabili con git stash list.
 rem Le modifiche ad altri file non si toccano: se sono in conflitto git si ferma.
-git diff --quiet HEAD -- ProjectSettings Assets/Settings Packages/packages-lock.json
-if not errorlevel 1 goto clean
-echo Metto da parte le impostazioni modificate da Unity.
-git stash push -m "Impostazioni Unity prima dell'aggiornamento" -- ProjectSettings Assets/Settings Packages/packages-lock.json
+set "DIUNITY=ProjectSettings Assets/Settings Packages/packages-lock.json Assets/*.meta"
+set "SPORCO="
+for /f "delims=" %%i in ('git status --porcelain -- %DIUNITY%') do set "SPORCO=1"
+if not defined SPORCO goto clean
+echo Metto da parte i file cambiati da Unity.
+git stash push -u -m "File di Unity prima dell'aggiornamento" -- %DIUNITY%
 if errorlevel 1 goto nopull
+rem Se resta diverso solo il fine riga, si riprende la copia buona: il contenuto e' gia' al sicuro nello stash.
+git checkout -f HEAD -- ProjectSettings Assets/Settings Packages/packages-lock.json
 :clean
 git merge --ff-only FETCH_HEAD
 if errorlevel 1 goto nopull

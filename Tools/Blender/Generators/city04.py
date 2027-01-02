@@ -133,7 +133,7 @@ if old.get('people') != new['people']:
     preview.clear()
     export([people.bank_hand(surfaces.blender)], OUT / 'Hand.fbx')
     surfaces.model_meta(OUT / 'Hand.fbx')
-    people.raw_hand(OUT.parent / 'Hand.bytes'); (OUT.parent / 'Hand.bytes.meta').write_text((surfaces.OUT / 'Layout.json.meta').read_text().replace(surfaces.guid('Layout.json'), surfaces.guid('Hand.bytes')))
+    people.raw_hand(OUT.parent / 'Hand.bytes'); people.folk_hand(OUT.parent / 'ManoGente.bytes'); (OUT.parent / 'Hand.bytes.meta').write_text((surfaces.OUT / 'Layout.json.meta').read_text().replace(surfaces.guid('Layout.json'), surfaces.guid('Hand.bytes')))
     preview.clear()
     export([people.forearm(surfaces.blender)], OUT / 'Forearm.fbx')
     surfaces.model_meta(OUT / 'Forearm.fbx')

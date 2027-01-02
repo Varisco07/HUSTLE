@@ -137,3 +137,4 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 - Coloratrice completata (tramoggia con interno, coperchio a cerniera, staffe di rulli e serbatoi). Icone Coloratrice e CassaMacchina rifatte.
 - Gym e Laundry (anche _far): tolte le finestre di lato che finivano sotto il marciapiede in salita.
 - Oggetti moderni 0.53 | 60 modelli in `Tools/Blender/Generators/city/moderni.py`, dalle tavole fornite dal progetto; grafiche in `etichette/n_*.webp`, texture `Etichette3` e una per lingua.
+- Negozi e magazzino 0.57 | `Tools/Blender/Generators/city/mestieri.py`: dieci banconi, arredi rifatti, banco e valigette. `alberi.py`: alberi, salice, palma. Mani a cinque dita in `people.py` (`Hand.bytes`, `ManoGente.bytes`). Tutto fatto in casa.

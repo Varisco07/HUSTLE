@@ -11,7 +11,7 @@ public partial class Town {
  public static int Bang(float speed)=>speed<5.5f?0:Mathf.Clamp(Mathf.RoundToInt((speed-4.5f)*1.5f),2,40);
  BoxCollider probe;static readonly Collider[] touch=new Collider[12];float crashIn,smokeIn;bool wreckTold;readonly List<Mesh> bent=new List<Mesh>();
  /// <summary>Sagoma del mezzo guidato, usata per non finire mai dentro muri e auto.</summary>
- void Probe(){var o=new GameObject("Sagoma");o.layer=2;o.transform.SetParent(ride.root,false);probe=o.AddComponent<BoxCollider>();probe.isTrigger=true;bool light=ride.model=="Skateboard"||ride.model=="Scooter";probe.center=Vector3.up*.95f;probe.size=new Vector3(light?.5f:Traffic.Width(ride.model)*.92f,.8f,Mathf.Max(.62f,ride.length*.9f));}
+ void Probe(){var o=new GameObject("Sagoma");o.layer=2;o.transform.SetParent(ride.root,false);probe=o.AddComponent<BoxCollider>();probe.isTrigger=true;bool light=ride.model=="Skateboard"||ride.model=="Scooter";probe.center=Vector3.up*.95f;probe.size=new Vector3(light?.5f:Traffic.Width(ride.model)*.92f,.8f,Mathf.Max(.62f,light?ride.length*.9f:ride.length*.97f));}
  /// <summary>Se la sagoma è entrata in qualcosa di solido viene spinta fuori: vale anche appena saliti.</summary>
  bool Unstick(){
   if(!probe)return false;bool hit=false;Physics.SyncTransforms();

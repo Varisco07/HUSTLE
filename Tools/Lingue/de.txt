@@ -3346,3 +3346,96 @@ Luna Rossa, fatevi sentire!	Luna Rossa, lasst euch hören!
 Questo pezzo è per chi ha perso tutto!	Das hier ist für alle, die alles verloren haben!
 Mani in alto, portafogli in basso!	Hände hoch, Geldbeutel runter!
 Chi resta seduto paga doppio!	Wer sitzen bleibt, zahlt doppelt!
+1-9 usa un oggetto  ·  Esc pausa	1-9 Gegenstand nutzen  ·  Esc Pause
+{0}  ·  magazzino	{0}  ·  Lager
+Abbassati, e torna indietro	Ducken, und zurück
+Adesso lo trovano anche gli operai	Jetzt finden es auch die Arbeiter
+Al banco riempie le valigette e le rimette sullo scaffale	Füllt die Koffer an der Werkbank und stellt sie zurück ins Regal
+Al confezionatore serve il banco delle valigette: lo vende Chipnos.	Der Packer braucht die Kofferbank: Chipnos verkauft sie.
+Al vecchio magazzino ce ne sono {0}: riempi le valigette allo scaffale	Im alten Lager sind {0}: Füll die Koffer am Regal
+Banco delle valigette	Kofferbank
+Banco delle valigette  ·  nessuna fiche	Kofferbank  ·  keine Chips
+Basta per {0} fiches. Va lasciata su uno scaffale: da lì la prende chi stampa. Sugli scaffali: {1}	Reicht für {0} Chips. Leg sie ins Regal: dort holt sie der Drucker. In den Regalen: {1}
+Chiusa, lucida, pronta	Zu, glänzend, fertig
+Ci stanno {0} fiches. Resta al tavolo con le fiches, quindi ne servono sempre. Sugli scaffali: {1}	Fasst {0} Chips. Er bleibt damit am Tisch, also braucht man immer neue. In den Regalen: {1}
+Cinquecento giuste. Contate due volte	Genau fünfhundert. Zweimal gezählt
+Coloratore	Färber
+Con te  ·  fiches {0}, valigette {1}	Bei dir  ·  Chips {0}, Koffer {1}
+Confezionatore	Packer
+Croce	Steuerkreuz
+Dentro ci stanno sei stampanti, quattro macchine del colore, otto scaffali e il banco delle valigette. Decidete voi dove mettere ogni cosa.	Platz für sechs Drucker, vier Farbmaschinen, acht Regale und die Kofferbank. Ihr entscheidet, wo alles steht.
+Destra	Rechts
+Dodici posti a scaffale, non uno di più	Zwölf Plätze pro Regal, keiner mehr
+Dodici posti per filo, fiches e valigette. Senza scaffali gli operai non trovano niente	Zwölf Plätze für Filament, Chips und Koffer. Ohne Regale finden die Arbeiter nichts
+Dà alle fiches grezze i colori del vostro casinò. Una basta per due stampanti	Gibt rohen Chips die Farben eures Casinos. Eine reicht für zwei Drucker
+Esegui il trucco	Trick ausführen
+Fai stretching	Dehnen
+Frecce	Pfeile
+Già montato	Schon aufgebaut
+Gli scaffali sono pieni: qui non so più dove metterle	Die Regale sind voll: Ich weiß nicht mehr, wohin damit
+Guardia, freno	Deckung, Bremse
+Guardia, o solleva	Deckung, oder heben
+Hai già sei valigette piene	Du hast schon sechs volle Koffer
+Ho le mani di tutti i colori	Meine Hände haben alle Farben
+Il filo lasciatemelo sullo scaffale	Legt mir das Filament ins Regal
+Il filo è finito: me ne lasciate sullo scaffale?	Das Filament ist alle: Legt ihr mir welches ins Regal?
+Invio	Enter
+La bilancia ti guarda e tace	Die Waage sieht dich an und schweigt
+La scorta per chi ha più di una stampante	Der Vorrat für alle mit mehr als einem Drucker
+Lascia sullo scaffale  ·  bobine {0}	Ins Regal legen  ·  Spulen {0}
+Lascia sullo scaffale  ·  valigette vuote {0}	Ins Regal legen  ·  leere Koffer {0}
+Lascia sullo scaffale  ·  bobine {0}, valigette vuote {1}	Ins Regal legen  ·  Spulen {0}, leere Koffer {1}
+Lasciala su uno scaffale del magazzino, o mettila nella stampante: premi E	Leg sie ins Lagerregal oder in den Drucker: E drücken
+Lasciala su uno scaffale del magazzino, o riempila lì: premi E	Stell ihn ins Lagerregal oder füll ihn dort: E drücken
+Lasciate filo e valigette vuote sugli scaffali: gli operai li prendono da lì.	Lasst Filament und leere Koffer in den Regalen: Dort holen die Arbeiter sie.
+Le valigette vuote le vende Chipnos	Leere Koffer verkauft Chipnos
+Levetta	Stick
+Mancano valigette vuote	Leere Koffer fehlen
+Mezz'ora ad asciugare, non un minuto di meno	Eine halbe Stunde trocknen, keine Minute weniger
+Mi servono valigette vuote: le vende Chipnos	Ich brauche leere Koffer: Chipnos verkauft sie
+Montato. Ci vanno filo, fiches e valigette	Aufgebaut. Hier kommen Filament, Chips und Koffer hin
+Montato. Qui si riempiono le valigette	Aufgebaut. Hier werden die Koffer gefüllt
+Muoviti, e sposta la freccia nei menu	Bewegen, und Zeiger in Menüs
+Ogni cosa al suo posto	Alles an seinem Platz
+Operai	Arbeiter
+Otto bobine	Acht Spulen
+Otto su otto	Acht von acht
+Otto valigette	Acht Koffer
+Per chi consegna sul serio	Für alle, die ernsthaft liefern
+Pesati  ·  $1	Wiegen  ·  $1
+Porta le valigette piene ai tavoli che stanno finendo le fiches	Bringt volle Koffer zu den Tischen, denen die Chips ausgehen
+Portala ai croupier: avvicinati al tavolo e premi E	Bring ihn den Croupiers: an den Tisch gehen und E drücken
+Premi…	Drücken…
+Prende il filo dallo scaffale, lo mette nelle stampanti e butta gli scarti	Holt Filament aus dem Regal, füllt die Drucker und entsorgt den Abfall
+Prende le fiches asciutte e le mette sugli scaffali	Nimmt die trockenen Chips und stellt sie in die Regale
+Prendi le valigette piene  ·  {0}	Volle Koffer nehmen  ·  {0}
+Prima servono fiches colorate sullo scaffale	Erst müssen gefärbte Chips ins Regal
+Prima svuotalo: la roba non sta sugli altri	Erst leeren: in den anderen ist kein Platz
+Pugno, o tira	Schlagen, oder werfen
+Pugno, tira, acceleratore	Schlagen, werfen, Gas
+Qualcosa ha scricchiolato. Forse il pavimento	Etwas hat geknackt. Vielleicht der Boden
+Qui il confezionatore riempie le valigette e le rimette sullo scaffale	Hier füllt der Packer die Koffer und stellt sie zurück ins Regal
+Qui vanno il filo, le fiches e le valigette	Hierher gehören Filament, Chips und Koffer
+Riempi una valigetta  ·  {0} fiches	Koffer füllen  ·  {0} Chips
+Rimetti le valigette sullo scaffale  ·  {0}	Koffer zurück ins Regal  ·  {0}
+Salta, e clic nei menu	Springen, und Klick in Menüs
+Scaffale  ·  {0} posti su {1}	Regal  ·  {0} von {1} Plätzen
+Scegli e usa un oggetto: lati e giù	Gegenstand wählen und nutzen: seitlich und unten
+Se lo scaffale è pieno, io mi fermo	Ist das Regal voll, höre ich auf
+Sei su sei	Sechs von sechs
+Senza valigette vuote non imbusto niente	Ohne leere Koffer packe ich nichts
+Sinistra	Links
+Sullo scaffale. Da lì riempi le valigette	Im Regal. Von dort füllst du die Koffer
+Tastiera e mouse	Tastatur und Maus
+Tavoli fermi: {0}. Porta le fiches ai croupier	Tische stehen still: {0}. Bring den Croupiers Chips
+Toglie le fiches grezze dalle stampanti e le mette a colorare	Nimmt rohe Chips aus den Druckern und bringt sie zum Färben
+Torna ai tasti di serie	Tasten zurücksetzen
+Un tavolo è fermo: porta le fiches al croupier	Ein Tisch steht still: Bring dem Croupier Chips
+Valigetta vuota	Leerer Koffer
+valigette piene	volle Koffer
+valigette vuote	leere Koffer
+Nel magazzino posa le macchine e gli scaffali. Il filo si lascia su uno scaffale, poi: stampa, fai colorare, rimetti sullo scaffale, riempi le valigette. Le valigette vuote si comprano da Chipnos e restano ai tavoli.	Stell im Lager Maschinen und Regale auf. Filament ins Regal legen, dann: drucken, färben, zurück ins Regal, Koffer füllen. Leere Koffer gibt es bei Chipnos, sie bleiben an den Tischen.
+Con la palestra presta cinque operai. Ognuno fa un pezzo: chi stampa, chi colora, chi riempie gli scaffali, chi le valigette, chi consegna. Prendono tutto dagli scaffali: lasciateci filo e valigette vuote.	Mit dem Studio leiht er fünf Arbeiter. Jeder macht einen Teil: drucken, färben, Regale füllen, Koffer füllen, liefern. Sie holen alles aus den Regalen: Lasst dort Filament und leere Koffer.
+Prendi le valigette dallo scaffale, fino a sei, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Nimm bis zu sechs Koffer aus dem Regal, geh zum Tisch und drück E: Ein Tisch fasst 500. Am Handy, App Chips, siehst du, wie viele übrig sind, und kannst gebrauchte kaufen, aber sie kosten.
+{0}  ·  {1} al giorno	{0}  ·  {1} pro Tag
+Valigette vuote	Leere Koffer

@@ -324,7 +324,7 @@ def compose(models):
         return L, i
     # --- Corso, lato sud
     L, h = shop('market', 'Minimarket', 'Market', -31, 14, 180)
-    L.put('Counter', -2.6, 5.9, 0); L.act('market', -2.6, 5.5)
+    L.put('BancoMercato', -2.6, 5.9, 0); L.act('market', -2.6, 5.5)
     L.put('Shelf', 2.9, 3.0, 90); L.put('Shelf', 1.25, 4.5, 90); L.put('Fridge', 3.85, 5.9, 0); L.put('Fridge', -3.9, 3.2, -90)
     L.spot(h, -1.2, 3.6, 0, 'buy'); L.spot(h, -2.6, 4.7, 0, 'queue'); L.spot(h, 2.05, 1.9, 0, 'buy')
     L.p.spots.append(dict(node=L.node(-2.6, 6.7), kind='clerk', place='market', r=L.yaw))
@@ -340,14 +340,14 @@ def compose(models):
     for x in (-3.4, 3.4):
         L.put('CafeSet', x, -1.45, 90)
     L, h = shop('pawn', 'Banco dei pegni', 'Pawn', 10.75, 14, 180)
-    L.put('Counter', 0, 6.2, 0); L.act('pawn', 0, 5.8)
+    L.put('BancoPegni', 0, 6.2, 0); L.act('pawn', 0, 5.8)
     L.put('Shelf', -4.3, 4, 90); L.put('Shelf', 4.3, 4, 90); L.put('Safe', 3, 8.9, 0); L.put('Barrel', -3.4, 8.8); L.put('Crates', 2.6, 1.3)
     L.spot(h, -.6, 5, 0, 'queue'); L.spot(h, 2.4, 3.6, 90, 'buy')
     L.p.spots.append(dict(node=L.node(0, 7), kind='clerk', place='pawn', r=L.yaw))
     L.light(0, 3, 3); L.light(0, 3, 7)
     house('House1', 21, 14, 180)
     L, h = shop('fashion', 'Eleganza', 'Fashion', 31, 14, 180)
-    L.put('Counter', 2.6, 7.2, 0); L.act('fashion', 2.6, 6.8)
+    L.put('BancoModa', 2.6, 7.2, 0); L.act('fashion', 2.6, 6.8)
     for z in (2.4, 4.4):
         L.put('ClothesRack', -3.2, z); L.put('ClothesRack', 3.3, z)
     L.put('Mannequin', -4.1, .95); L.put('Mannequin', -2.4, .95); L.put('Mannequin', 4.1, .95); L.put('Sofa', -2.6, 8.8)
@@ -362,7 +362,7 @@ def compose(models):
         L.put('Washer', 5.2, 1.7 + i * .95, 90)
     for i, n in enumerate(('CabinatoRazzo', 'CabinatoCorsa', 'CabinatoPesca')):   # si gioca mentre gira il bucato
         L.put(n, 5.22, 4.86 + i * .84, 90)
-    L.put('LaundryBench', 0, 5.2, 90); L.put('Asciugatrice', -5.2, 5.55, -90); L.put('Detersivo', 1.1, 7.6); L.put('CarrelloBucato', 2.3, 3.0, 60); L.put('Counter', -1.6, 7, 0); L.act('venue', -1.6, 6.6)
+    L.put('LaundryBench', 0, 5.2, 90); L.put('Asciugatrice', -5.2, 5.55, -90); L.put('Detersivo', 1.1, 7.6); L.put('CarrelloBucato', 2.3, 3.0, 60); L.put('BancoLavanderia', -1.6, 7, 0); L.act('venue', -1.6, 6.6)
     for i in range(3):
         L.spot(h, -4.2, 1.9 + i * 1.1, -90, 'wash')
     L.spot(h, 4.2, 2.2, 90, 'wash'); L.spot(h, 4.2, 3.4, 90, 'wash')
@@ -376,7 +376,7 @@ def compose(models):
     house('House4', -18.5, 30, 0)
     L, h = shop('gym', 'Palestra', 'Gym', 18, 30, 0, 2.4)
     L.put('BoxingRing', -5.4, 3.6); L.put('PunchBag', 4.4, 1.9); L.put('SaccoTelaio', 4.4, 1.9); L.put('PunchBag', 6.25, 2.3); L.put('SaccoTelaio', 6.25, 2.3); L.put('Panca', -1.7, 5.3); L.put('Guantoni', 5.45, 6.27, 15, y=.44); L.put('Dumbbells', 9.1, 3.2, 90); L.put('Dumbbells', -9.1, 3.2, -90)
-    L.put('Counter', 3, 5.7); L.act('venue', 3, 5.3); L.dock(-8.6)
+    L.put('BancoPalestra', 3, 5.7); L.act('venue', 3, 5.3); L.dock(-8.6)
     L.p.spots.append(dict(node=L.node(3, 6.4), kind='clerk', place='gym', r=L.yaw))
     L.spot(h, 4.4, 2.75, 180, 'wash'); L.spot(h, 1.9, 4.6, 0, 'queue'); L.spot(h, 7.7, 3.2, 90, 'wash')
     L.mount('backdoor', 8, 7.08, 0)
@@ -693,11 +693,11 @@ def botteghe(P, shop):
     L, h = open_('osteria', 'Osteria', 'Osteria', -5.5, 0, -90)
     L.put('Bar', -1.5, 5.3); L.act('osteria', -1.5, 4.8); L.p.spots.append(dict(node=L.node(-1.5, 6.1), kind='clerk', place='osteria', r=L.yaw)); L.spot(h, -1.9, 4.0, 0, 'bar'); L.spot(h, -.7, 4.0, 0, 'bar')
     L, h = open_('lotto', 'Lotto e tabacchi', 'Lotto', -5.5, -8, -90)
-    L.put('Counter', -1.4, 5.3); L.act('lotto', -1.4, 4.9); L.p.spots.append(dict(node=L.node(-1.4, 6.1), kind='clerk', place='lotto', r=L.yaw)); L.spot(h, -.9, 4.1, 0, 'queue')
+    L.put('BancoLotto', -1.4, 5.3); L.act('lotto', -1.4, 4.9); L.p.spots.append(dict(node=L.node(-1.4, 6.1), kind='clerk', place='lotto', r=L.yaw)); L.spot(h, -.9, 4.1, 0, 'queue')
     L, h = open_('robi', 'Robivecchi', 'Robi', 5.5, 0, 90)
-    L.put('Counter', 1.2, 5.3); L.act('robi', 1.2, 4.9); L.p.spots.append(dict(node=L.node(1.2, 6.1), kind='clerk', place='robi', r=L.yaw)); L.spot(h, .9, 4.1, 0, 'queue')
+    L.put('BancoRobi', 1.2, 5.3); L.act('robi', 1.2, 4.9); L.p.spots.append(dict(node=L.node(1.2, 6.1), kind='clerk', place='robi', r=L.yaw)); L.spot(h, .9, 4.1, 0, 'queue')
     L, h = open_('farmacia', 'Farmacia', 'Farmacia', 5.5, -8, 90)
-    L.put('Counter', -1, 5.2); L.act('farmacia', -1, 4.8); L.p.spots.append(dict(node=L.node(-1, 6.0), kind='clerk', place='farmacia', r=L.yaw)); L.spot(h, -.6, 4.0, 0, 'queue')
+    L.put('BancoFarmacia', -1, 5.2); L.act('farmacia', -1, 4.8); L.p.spots.append(dict(node=L.node(-1, 6.0), kind='clerk', place='farmacia', r=L.yaw)); L.spot(h, -.6, 4.0, 0, 'queue')
 
 
 # arredo degli interni: (modello, x, z, rotazione, quota, scala), nel sistema del locale
@@ -1133,7 +1133,7 @@ def towns(P, house, shop):
     avenue, shore = R['HK'] + R['KL'][1:], R['HS'] + R['SL'][1:]
     # ------------------------------------------------ porto: officina, magazzino
     L, h = shop('garage', 'Officina', 'Garage', *facing(shore, 169, 1), 3.4)
-    L.car('CarClassic', -3.4, 3.8); L.put('CarrelloAttrezzi', -1.75, 5.4, 90); L.put('Compressore', -6.1, 3.3, -90); L.put('ToolBench', -4.6, 7.35); L.put('Tires', 5.6, 2.2); L.put('Counter', 1.6, 6.5); L.act('venue', 1.6, 6.1); L.dock(-6)
+    L.car('CarClassic', -3.4, 3.8); L.put('CarrelloAttrezzi', -1.75, 5.4, 90); L.put('Compressore', -6.1, 3.3, -90); L.put('ToolBench', -4.6, 7.35); L.put('Tires', 5.6, 2.2); L.put('BancoOfficina', 1.6, 6.5); L.act('venue', 1.6, 6.1); L.dock(-6)
     L.p.spots.append(dict(node=L.node(1.6, 7.2), kind='clerk', place='garage', r=L.yaw))
     L.spot(h, .6, 5.2, 0, 'queue'); L.spot(h, 4.4, 3.8, 180, 'buy')
     L.mount('backdoor', 5.2, 8.08, 0)
@@ -1292,7 +1292,7 @@ def towns(P, house, shop):
     for id, n, x, z in (('riva', "Riva d'Oro", x, z), ('borgo', 'Borgo Grotta', 14, 28.1)):
         P.places.append(dict(id=id, title=n, x=round(x, 2), z=round(z, 2), r=0, w=0, cx=round(x, 2), cz=round(z, 2), y=base(x, z)))
     L, h = shop('pizzeria', 'Pizzeria', 'Pizzeria', *facing(avenue, 240, 1))
-    L.put('PizzaOven', -5.6, 6.9); L.put('Counter', -1.8, 6.1); L.act('venue', -1.8, 5.7); L.put('PizzaTable', -4.9, 2.6, 90); L.put('PizzaTable', 4.6, 2.4, 90); L.put('PizzaTable', 3.0, 5.4, 90); L.dock(-6.6)
+    L.put('PizzaOven', -5.6, 6.9); L.put('BancoPizza', -1.8, 6.1); L.act('venue', -1.8, 5.7); L.put('PizzaTable', -4.9, 2.6, 90); L.put('PizzaTable', 4.6, 2.4, 90); L.put('PizzaTable', 3.0, 5.4, 90); L.dock(-6.6)
     L.p.spots.append(dict(node=L.node(-1.8, 6.9), kind='clerk', place='pizzeria', r=L.yaw))
     L.spot(h, -1, 4.8, 0, 'queue'); L.spot(h, 1.1, 3.9, 90, 'bar'); L.spot(h, -2.6, 3.4, -90, 'bar')
     L.mount('backdoor', 5.6, 8.08, 0)
