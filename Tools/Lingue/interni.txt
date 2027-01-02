@@ -493,3 +493,5 @@ Ivy
 Scala
 gabbiano {0} centro {1} raggio {2} quota {3}
 piccione {0} casa {1} aria {2}
+Pesce{0}
+Piscinetta

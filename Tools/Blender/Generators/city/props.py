@@ -2004,20 +2004,36 @@ def Statue():
 
 @prop
 def Aquarium():
-    M = Mesh('Aquarium')
-    M.box((0, .4, 0), (2, .8, .6), 'WoodDark', .04, solid=True)
-    M.box((0, 1.25, 0), (1.94, .86, .54), 'Screen', .02)
-    M.box((0, .86, -.02), (1.96, .08, .58), 'Gold', .015)
-    M.box((0, 1.72, 0), (2, .14, .6), 'WoodDark', .04)
-    for i in range(7):
-        x, y = -.8 + i * .26, 1.1 + .2 * m.sin(i * 2.3)
-        c = ['Orange', 'Yellow', 'Pink'][i % 3]
-        M.ball((x, y, -.28), (.07, .042, .012), c, 12, 7)
-        M.prism([(x + .06, y), (x + .12, y + .045), (x + .12, y - .045)], -.288, -.272, c, 'z')
-    for x in (-.7, .1, .66):
-        for k in range(3):
-            M.tube([(x + k * .05, .92, -.275), (x + k * .05 + .02, 1.1, -.275), (x + k * .05 - .015, 1.28 + k * .05, -.275)], .012, 'Leaf0', 5)
+    """Acquario su mobile: vetro vero davanti, fondale acceso, sabbia, rocce e alghe. I pesci li muove il gioco (Acquario.cs)."""
+    M = Mesh('Aquarium'); r = random.Random(4)
+    M.box((0, .4, 0), (2, .8, .6), 'Noce', .04, solid=True); M.box((0, .84, 0), (2.02, .08, .62), 'Ottone', .015); M.box((0, 1.74, 0), (2.02, .12, .62), 'Noce', .03); M.box((0, 1.675, 0), (1.9, .012, .5), 'Bulb')
+    for s in (-1, 1):
+        M.box((s * .48, .42, -.305), (.84, .56, .02), 'WoodDark', .015); M.ball((s * .12, .45, -.325), .022, 'Ottone', 10, 7)
+        for z in (-.285, .285):
+            M.box((s * .985, 1.28, z), (.03, .82, .03), 'Ottone', .008)
+    M.box((0, 1.28, .2), (1.95, .82, .012), 'Screen')   # davanti al muro, anche quando il mobile e' appoggiato
+    M.box((0, 1.28, -.285), (1.95, .82, .008), 'AcquaVasca')
+    for s in (-1, 1):
+        M.box((s * .985, 1.28, 0), (.008, .82, .55), 'AcquaVasca')
+    vasca_(M, r, [(r.uniform(-.88, .88), r.uniform(-.2, .13)) for _ in range(13)], .88, .7, .0)
+    M.box((0, .9, 0), (1.95, .05, .55), 'Sand', .01)
     return M
+
+
+def vasca_(M, r, spots, y, high, calm):
+    """Arredo del fondo di un acquario: rocce, alghe a ciuffi, coralli e bollicine."""
+    for i, (x, z) in enumerate(spots):
+        k = i % 4
+        if k == 0:
+            s = r.uniform(.06, .12); M.ball((x, y + .05, z), (s * 1.3, s, s), r.choice(('RockDark', 'RockWarm')), 10, 7, .25, i)
+        elif k == 3:
+            for j in range(5):
+                a = j * 1.26; q = r.uniform(.1, .19); M.tube([(x, y + .03, z), (x + .03 * m.cos(a), y + q * .6, z + .03 * m.sin(a)), (x + .07 * m.cos(a), y + q, z + .07 * m.sin(a))], .014, r.choice(('Corallo', 'Pink')), 6)
+        else:
+            for j in range(4):
+                h = high * r.uniform(.35, .8); a, b = x + r.uniform(-.06, .06), z + r.uniform(-.03, .03); M.tube([(a, y, b), (a + .03, y + h * .35, b), (a - .025, y + h * .7, b), (a + .015, y + h, b)], .011, r.choice(('Greens', 'Vine', 'Leaf1')), 5)
+    for j in range(8):
+        x, z = spots[0]; M.ball((x + r.uniform(-.03, .03), y + .12 + j * high * .11, z + r.uniform(-.03, .03)), r.uniform(.008, .016), 'White', 7, 5)
 
 
 @prop
@@ -2122,14 +2138,18 @@ def Cave():
     for t, out in ((0, 0), (.1, -.42), (.3, -.5), (.55, -.15), (.8, .35)):
         face.append([tuple(lip[i][a] * (1 - t) + rows[0][i][a] * t + ((out + .5 * noise.noise(Vector((i * .5, t * 5, 3)))) if a == 2 and t else 0) for a in range(3)) for i in range(n + 1)])
     skin = face + rows
-    for j in range(len(skin) - 1):
-        for i in range(n):
-            q = [skin[j][i], skin[j + 1][i], skin[j + 1][i + 1], skin[j][i + 1]]
-            for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
-                p = [np.array(v) for v in tri]
-                nn = np.cross(p[1] - p[0], p[2] - p[0])
-                up = nn[1] / (np.linalg.norm(nn) or 1)
-                M.add(list(tri), [(0, 1, 2)], 'Alpine' if j > 4 and abs(up) > .7 else 'Rock', False, orient=False)
+    # un manto solo, morbido: dove la roccia spiana ci cresce l'erba, e gli isolotti di una cella si riassorbono
+    A = np.array(skin); J, I = len(skin) - 1, n
+    N = np.cross(A[1:, 1:] - A[:-1, :-1], A[:-1, 1:] - A[1:, :-1]); up = np.abs(N[..., 1]) / np.maximum(1e-6, np.linalg.norm(N, axis=2))
+    lawn = (up > .5) & (np.arange(J)[:, None] > 4)
+    for _ in range(2):
+        q = np.pad(lawn.astype(int), 1, mode='edge'); k_ = q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]
+        lawn = ((k_ >= 3) | lawn & (k_ >= 2)) & (np.arange(J)[:, None] > 4)
+    flat = [tuple(float(c) for c in v) for v in A.reshape(-1, 3)]
+    for mt, on in (('Rock', False), ('Alpine', True)):
+        f = [(j * (I + 1) + i, (j + 1) * (I + 1) + i, (j + 1) * (I + 1) + i + 1, j * (I + 1) + i + 1) for j in range(J) for i in range(I) if lawn[j, i] == on]
+        f = [t for q in f for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3]))]; used = sorted({i for q in f for i in q}); ix = {v: k for k, v in enumerate(used)}
+        M.add([flat[i] for i in used], [tuple(ix[i] for i in q) for q in f], mt, True, orient=False)
     # stalattiti a gruppi, lontane dalle travi, e massi bassi ai piedi delle pareti
     r = random.Random(17)
     for z, x in ((2.6, .9), (3.1, -.7), (5.6, -1.1), (6.2, 1.5), (7.1, .2), (9.7, -1.9), (10.3, .9), (11.0, -.4), (11.3, 1.9)):
@@ -2295,7 +2315,7 @@ def Mountains():
             tris += [(a, b, c), (a, c, e)] if (i + j) % 2 else [(a, b, e), (b, c, e)]
     ups = upward(v, tris, 2); wn = [noise.noise(Vector((p[0] * .06, p[2] * .06, 3))) for p in v]; D = [ds[i // k] for i in range(len(v))]
     F_ = dict(d=list(D), w=wn,
-              green=[min(u - .5 - .12 * min(1, max(0, (d - 5) / 5)) - .12 * w, (40 - p[1]) / 30) for u, d, w, p in zip(ups, D, wn, v)],
+              green=[min(u - .42 - .12 * min(1, max(0, (d - 5) / 5)) - .12 * w, (40 - p[1]) / 30) for u, d, w, p in zip(ups, D, wn, v)],
               snow=[min((p[1] - 50 - 12 * w) / 30, u - .3) for u, w, p in zip(ups, wn, v)],
               lawn=[terrain.meadow_t(max(d / 22, (p[0] - terrain.EAST) / 30), p[0], p[2]) for d, p in zip(D, v)])   # stessa sfumatura della collina: dove si toccano la tinta e' la stessa
     # i confini fra roccia, erba e neve seguono la linea di livello, non i lati delle facce
@@ -3137,6 +3157,9 @@ def ScalaRetroB():
     return scala_retro('ScalaRetroB', 10, 1.1, 5, 8, .24)
 
 
+ARCO = 6.25                     # distanza dell'arco dalla mezzeria: appena fuori dalla ringhiera, attaccato al bordo
+
+
 @prop
 def Bridge():
     """Ponte ad arco che sale verso Riva: x 70-140.3, asse z=22. Coordinate del mondo."""
@@ -3149,6 +3172,9 @@ def Bridge():
     under = [q for q in xs if q > 74]
     M.sheet([[(x, h(x) - .55, 22 - 6.1) for x in under], [(x, h(x) - .55, 22 + 6.1) for x in under]], 'StoneDark', True, flip=True)
     for s in (-1, 1):
+        # trave rossa a filo dell'impalcato: l'arco e i pendini ci arrivano sopra, niente pali a mezz'aria
+        q = [(74 + 54 * i / 40) for i in range(41)]; c = 22 + s * ARCO
+        M.loft([[(x, h(x) + y, c + z) for y, z in ((-.46, -.17), (.26, -.17), (.26, .17), (-.46, .17))] for x in q], 'Red')
         a, b = sorted((22 + s * 4.5, 22 + s * 6.1))
         M.skin = True
         M.sheet([[(x, h(x) + .14, a) for x in xs], [(x, h(x) + .14, b) for x in xs]], 'Paving', True)
@@ -3164,20 +3190,20 @@ def Bridge():
             M.tube([(x, h(x) + y, z) for x in [first] + [q for q in xs[::2] if q > first + .3]] + [(xs[-1], h(xs[-1]) + y, z)], r, 'Iron' if r < .05 else 'Stone', 8)
         # arco d'acciaio sopra l'impalcato: doppio corrente e pendini
         for up, w in ((8.4, .24), (6.9, .13)):
-            M.tube([(74 + 54 * i / 28, h(74 + 54 * i / 28) + up * m.sin(m.pi * i / 28), 22 + s * 6.35) for i in range(29)], w, 'Red', 12)
+            M.tube([(74 + 54 * i / 28, h(74 + 54 * i / 28) + up * m.sin(m.pi * i / 28), 22 + s * ARCO) for i in range(29)], w, 'Red', 12)
         for i in range(2, 27):
             x = 74 + 54 * i / 28
             y = m.sin(m.pi * i / 28)
-            M.cyl((x, h(x) + 6.9 * y, 22 + s * 6.35), (x + 27 / 28 * (1 if i % 2 else -1), h(x) + 8.4 * m.sin(m.pi * (i + (.5 if i % 2 else -.5)) / 28), 22 + s * 6.35), .05, 'Red', n=7)
+            M.cyl((x, h(x) + 6.9 * y, 22 + s * ARCO), (x + 27 / 28 * (1 if i % 2 else -1), h(x) + 8.4 * m.sin(m.pi * (i + (.5 if i % 2 else -.5)) / 28), 22 + s * ARCO), .05, 'Red', n=7)
             if i % 2 == 0:
-                M.cyl((x, h(x), 22 + s * 6.35), (x, h(x) + 6.9 * y, 22 + s * 6.35), .05, 'Red', n=8)
+                M.cyl((x, h(x) + .2, 22 + s * ARCO), (x, h(x) + 6.9 * y, 22 + s * ARCO), .05, 'Red', n=8)
         for x in np.arange(72, 140, 4):
             c, l = (73.163, 1.725) if s > 0 and x == 72 else (x, 4.05)
             M.solid((c, h(x) + .7, z), (l, 1.6, .3))
     for i in (7, 10, 14, 18, 21):
         x = 74 + 54 * i / 28
         y = h(x) + 8.4 * m.sin(m.pi * i / 28)
-        M.cyl((x, y, 15.65), (x, y, 28.35), .12, 'Red', n=12)
+        M.cyl((x, y, 22 - ARCO), (x, y, 22 + ARCO), .12, 'Red', n=12)
     for x in (86, 114):
         M.box((x, h(x) / 2 - 1.5, 22), (2.4, h(x) + 2.4, 10.6), 'Stone', .3); M.box((x, h(x) - .8, 22), (3.2, .5, 12), 'StoneDark', .12); M.box((x, -1.4, 22), (3.6, .9, 12.4), 'StoneDark', .3)
     # pilastri ad arco sulla banchina: sotto si passeggia
@@ -3222,12 +3248,12 @@ def mountain(M, top, f):
         if s < 0:
             return -3.2
         # quattro salti: posizione e altezza cambiano lungo la costa, a tratti si fondono in una parete sola
-        y = -3.2
+        lim = top(x, 47.4); y = -3.2
         for k, (at, w, h) in enumerate(((0, 1.0, 5.0), (2.5, 1.2, 3.9), (5.4, 1.4, 4.7), (8.0, 1.8, 4.4))):
             at = at + 1.7 * n3(x * .09, k * 5.3, 4) + .5 * n3(x * .4, k * 2.1, 8)
             y += h * (1 + .35 * n3(x * .12, k * 3.7, 6)) * soft_(at, at + w, s) + .06 * max(0, s - at - w)
-        lim = top(x, 47.4)
-        return -3.2 + ((min(y, lim) if s < 9 else y + (lim - y) * soft_(47.4 - 2.2, 47.4, z)) + 3.2) * keep
+        # mai piu' alta del prato che ha dietro: altrimenti ai lati, dove la collina e' bassa, resta in piedi una lama di roccia
+        return -3.2 + (min(y, lim) + 3.2) * keep
     xs = list(np.arange(74.3, 127.61, .533))
     zs = list(np.arange(34.6, 50, .36)) + list(np.arange(50.2, 108.1, .9))
     nx, nz = len(xs), len(zs)
@@ -3318,7 +3344,7 @@ def mountain(M, top, f):
         x, y, z = p
         if 40.5 < z < 60 and abs(x - cx) < hw + 1.5 and y < 4:
             return -1
-        return min(u - .7 - .16 * n3(x * .09, z * .09, 7) - .08 * n3(x * .4, z * .4, 3), (y - 2.4) / 6, (m.hypot((z - 66) / 9, (y - 5) / 7.5) - 1) if min(x - 74.3, 127.6 - x) < 6 else 1)
+        return min(u - .63 - .16 * n3(x * .09, z * .09, 7) - .08 * n3(x * .4, z * .4, 3), (y - 2.4) / 6, (m.hypot((z - 66) / 9, (y - 5) / 7.5) - 1) if min(x - 74.3, 127.6 - x) < 6 else 1)
     F_ = dict(g=[meadow(p, u) for p, u in zip(V, upward(V, tris, 2))])
     tris = contour(V, tris, F_, 'g', 0)   # bordo dell'erba lungo una linea continua
     for q in tris:
@@ -3359,6 +3385,115 @@ def mountain(M, top, f):
         M.mat[first + k] = M.slot(mt)
     bpy.data.objects.remove(body); bpy.data.objects.remove(red)
     return ledge
+
+
+def prato_vero(M, pick, count, seed, gap, up=.8):
+    """Punti sull'erba di un modello gia' fatto, distanziati: si guarda dall'alto e si tiene solo prato abbastanza piano."""
+    from mathutils.bvhtree import BVHTree
+    r = random.Random(seed); tree = BVHTree.FromPolygons([Vector(q) for q in M.v], [tuple(f) for f in M.f]); out = []
+    for _ in range(count * 12):
+        x, z = pick(r); hit, nn, k, _ = tree.ray_cast(Vector((x, 120, z)), Vector((0, -1, 0)))
+        if hit is None or abs(nn.y) < up or not M.slots[M.mat[k]].startswith(('Alpine', 'Grass', 'Prato')) or any((hit.x - a) ** 2 + (hit.z - c) ** 2 < gap * gap for a, _, c in out):
+            continue
+        out.append(tuple(hit))
+        if len(out) >= count:
+            break
+    return out
+
+
+def pieno(M, n=2.6):
+    """I blocchi che riempiono la collina seguono il terreno a gradini, sempre sotto l'erba: niente muri invisibili dove il dosso scende."""
+    from mathutils.bvhtree import BVHTree
+    big = [q for q in M.solids if q[3] > 50]; M.solids[:] = [q for q in M.solids if q[3] <= 50]
+    tree = BVHTree.FromPolygons([Vector(q) for q in M.v], [tuple(f) for f in M.hull])
+    for x, y, z, a, b, c, _ in big:
+        i, k = round(a / n / 2), max(1, round(c / n / 2)); w, d = a / i, c / k; low = y - b / 2
+        for j in range(k):
+            row = []
+            for e in range(i):
+                X, Z = x - a / 2 + w * (e + .5), z - c / 2 + d * (j + .5); top = y + b / 2
+                for u in np.linspace(-.5, .5, 6):
+                    for v in np.linspace(-.5, .5, 6):
+                        h = tree.ray_cast(Vector((X + u * w, 120, Z + v * d)), Vector((0, -1, 0)))[0]
+                        top = min(top, h.y - .25) if h else top
+                row.append(round(top * 2 - .5) / 2 if top < y + b / 2 else top)
+            e = 0
+            while e < i:   # celle vicine con la stessa quota: un blocco solo
+                g = e
+                while g + 1 < i and row[g + 1] == row[e]:
+                    g += 1
+                if row[e] > low + .4:
+                    M.solid((x - a / 2 + w * (e + g + 1) / 2, (row[e] + low) / 2, z - c / 2 + d * (j + .5)), (w * (g - e + 1), row[e] - low, d))
+                e = g + 1
+
+
+def bosco(M):
+    """Qualche pino a gruppetti e pochi cespugli sul dosso sopra la galleria."""
+    r = random.Random(50); kit = [ALL['PineA'](), ALL['PineB']()]
+    def pick(q):
+        a, c = q.choice(((84, 62), (90, 78), (101, 66), (112, 74), (96, 92), (116, 60), (108, 90), (84, 88))); return a + q.gauss(0, 4), c + q.gauss(0, 4)
+    for i, (x, y, z) in enumerate(prato_vero(M, pick, 20, 51, 2.9)):
+        paste(M, kit[i % 2], (x, y - .25, z), r.uniform(0, 360), r.uniform(.7, 1.15)); M.solid((x, y + 1.2, z), (.5, 3, .5))
+    for i, (x, y, z) in enumerate(prato_vero(M, lambda q: (q.uniform(79, 123), q.uniform(54, 102)), 14, 52, 4)):
+        s = r.uniform(.4, .8); M.ball((x, y + s * .2, z), (s * 1.2, s * .8, s * 1.1), ('Leaf0', 'Leaf1', 'Leaf2')[i % 3], 12, 7, .18, i)
+
+
+def erbetta(cave, first=60):
+    """Ciuffi radi sulle montagne attorno, sul dosso della galleria e sopra la grotta: pochi, e divisi a riquadri cosi' da lontano non si disegnano."""
+    T_, R_, C_ = ALL['Tunnel'](), ALL['Mountains'](), ALL['Cave'](); far = iter(mountain_spots(4200, 77)); a = m.radians(cave['r']); cell = {}
+    def slope_(_):
+        x, _, z, _ = next(far); return x, z
+    P = prato_vero(T_, lambda q: (q.uniform(76, 126), q.uniform(40, 106)), 420, 61, 1.1, .72)
+    P += prato_vero(R_, slope_, 340, 62, 1.6, .6)
+    for x, y, z in prato_vero(C_, lambda q: (q.uniform(-13, 13), q.uniform(2, 23)), 150, 63, .65, .5):
+        P.append((cave['x'] + x * m.cos(a) + z * m.sin(a), cave['y'] + y, cave['z'] - x * m.sin(a) + z * m.cos(a)))
+    r = random.Random(64); out = []
+    for x, y, z in P:
+        cell.setdefault((int(x // 60), int(z // 60)), []).append((x, y, z))
+    for i, (_, q) in enumerate(sorted(cell.items())):
+        M = Mesh(f'Meadow{first + i}')
+        for x, y, z in q:   # cespo di tre ciuffi alti, ogni tanto un fiore: pochi, ma che si vedano da lontano
+            for _ in range(3):
+                tuft_(M, x + r.uniform(-.28, .28), y - .06, z + r.uniform(-.28, .28), r, r.uniform(.32, .6), 7, r.choice(('Vine', 'Leaf1', 'VineDark')), 2.3)
+            if r.random() < .16:
+                c, kind = WILD[r.randrange(6)]; M.cyl((x, y - .05, z), (x, y + .4, z), .008, 'Vine', n=3, caps=False); corolla_(M, x, y + .4, z, c, 1.7, kind, r.random(), True)
+        out.append(M)
+    return out
+
+
+def valle(root, first=100):
+    """Erba della valle attorno allo skatepark e sulla collina li' accanto: si legge il prato dal modello del terreno, lontano da strada bianca, piazzole e oggetti."""
+    import json, bpy
+    from types import SimpleNamespace as Box
+    L = json.load(open(root / 'Assets/Resources/City/Layout.json', encoding='utf8')); lane = list(zip(L['lane'][::2], L['lane'][1::2]))
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    bpy.ops.import_scene.fbx(filepath=str(root / 'Assets/Resources/City/Models/Country.fbx')); v, f, mats, names = [], [], [], []
+    for o in [o for o in bpy.data.objects if o.type == 'MESH']:
+        b, w = len(v), o.matrix_world; c = [w @ q.co for q in o.data.vertices]; v += [(-q.x, q.z, -q.y) for q in c]; k = len(names); names += [q.name.split('.')[0] for q in o.data.materials]
+        for p in o.data.polygons:
+            f.append([b + i for i in p.vertices]); mats.append(k + p.material_index)
+    print('VALLE', min(q[0] for q in v), max(q[0] for q in v), sorted(set(names)))
+    near = [(i['x'], i['z'], dict(Skatepark=99).get(i['m'], 1.0)) for i in L['items'] if 240 < i['x'] < 360 and not i['m'].startswith('Meadow') and i['m'] != 'Country']
+    solid = [(s['x'], s['z'], max(s['sx'], s['sz']) / 2 + .3) for s in L['solids'] if 240 < s['x'] < 360 and max(s['sx'], s['sz']) < 16]
+    def pick(q):
+        while True:
+            x, z = q.uniform(262, 345), q.uniform(-60, 48)
+            if abs(x - 273.6) < 12 and abs(z + 46.4) < 6.2 or any((x - a) ** 2 + (z - b) ** 2 < 2.9 ** 2 for a, b in lane) or any((x - a) ** 2 + (z - b) ** 2 < d * d for a, b, d in near if d < 50) or any((x - a) ** 2 + (z - b) ** 2 < d * d for a, b, d in solid):
+                continue
+            return x, z
+    P = prato_vero(Box(v=v, f=f, mat=mats, slots=names), pick, 1150, 71, 1.15, .72); cell, r, out = {}, random.Random(72), []
+    for x, y, z in P:
+        cell.setdefault((int(x // 28), int(z // 36)), []).append((x, y, z))
+    for i, (_, q) in enumerate(sorted(cell.items())):
+        M = Mesh(f'Meadow{first + i}')
+        for x, y, z in q:
+            for _ in range(2):
+                tuft_(M, x + r.uniform(-.28, .28), y - .05, z + r.uniform(-.28, .28), r, r.uniform(.26, .48), 6, r.choice(('Vine', 'Leaf1', 'VineDark')), 2.1)
+            if r.random() < .2:
+                c, kind = WILD[r.randrange(6)]; M.cyl((x, y - .05, z), (x, y + .34, z), .008, 'Vine', n=3, caps=False); corolla_(M, x, y + .34, z, c, 1.5, kind, r.random(), True)
+        out.append(M)
+    return out
 
 
 def coast(M, top, f, r):
@@ -3570,6 +3705,8 @@ def Tunnel():
         M.add([(a, f(a) + .012, 65.93), (b, f(b) + .012, 65.93), (b, f(b) + .012, 66.07), (a, f(a) + .012, 66.07)], [(0, 1, 2, 3)], 'Line', orient=False)
     bocca(M, f, 1); bocca(M, f, -1)
     M.solid((101, 5, 53.8), (52.8, 16, 12.6)); M.solid((101, 6, 91), (52.8, 20, 38.2)); M.solid((101, 13.4, 66), (53.6, 5.6, 14))
+    pieno(M)
+    bosco(M)
     return M
 
 
@@ -4373,12 +4510,12 @@ def leaf_(M, o, a, l, w, up, tone='Greens'):
     petal_(M, o, a, l, w, up, l * .35, tone)
 
 
-def tuft_(M, x, y, z, r, h=.26, n=7, mt='Vine'):
+def tuft_(M, x, y, z, r, h=.26, n=7, mt='Vine', w=1.):
     """Ciuffo: lame ricurve a sezione triangolare, visibili da ogni lato."""
     for k in range(n):
         a = r.uniform(0, TAU); l = h * r.uniform(.6, 1.15); d = l * r.uniform(.25, .6)
         bx, bz = x + r.uniform(-.06, .06), z + r.uniform(-.06, .06)
-        u, v = (m.cos(a), m.sin(a)), (-m.sin(a) * .013, m.cos(a) * .013)
+        u, v = (m.cos(a), m.sin(a)), (-m.sin(a) * .013 * w, m.cos(a) * .013 * w)
         mx, mz = bx + u[0] * d * .35, bz + u[1] * d * .35
         p = [(bx - v[0], y - .02, bz - v[1]), (bx + v[0], y - .02, bz + v[1]), (mx - v[0] * .8, y + l * .62, mz - v[1] * .8), (mx + v[0] * .8, y + l * .62, mz + v[1] * .8), (bx + u[0] * d, y + l, bz + u[1] * d)]
         M.add(p, [(0, 1, 3, 2), (2, 3, 4), (2, 3, 1, 0), (4, 3, 2)], mt, True, orient=False)

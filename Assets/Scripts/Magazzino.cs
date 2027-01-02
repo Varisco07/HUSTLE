@@ -102,7 +102,7 @@ public partial class Town {
   shape1.localPosition=Vector3.Lerp(shape1.localPosition,Spot1(placeAt),placeAge<.1f?1:1-Mathf.Exp(-22*dt));shape1.localRotation=Quaternion.Slerp(shape1.localRotation,Quaternion.Euler(0,placeAt.Turn,0),placeAge<.1f?1:1-Mathf.Exp(-18*dt));
   if(placeRed==placeOk){placeRed=!placeOk;var red=city.Mat("NeonRed");foreach(var (q,own) in shell1)q.sharedMaterials=placeRed?own.Select(_=>red).ToArray():own;pad.GetComponent<Renderer>().sharedMaterial=city.Mat(placeRed?"NeonRed":"NeonGreen");}
   if(input.use||input.press){if(!placeOk){Tell("Qui non ci sta: spostala un po'");Sound.Play("delusione",.3f);return true;}
-   if(Send("lab place "+kind+" "+cx+" "+cz+" "+placeAt.Turn)){Sound.Play("missione",.6f);life.Puff(D1(Spot1(placeAt))+Vector3.up*.2f,8,.14f,.9f);Tell(kind=="shelf"?"Montato. Ci stanno "+Lab.Board+" fiches":kind=="colour"?"Montata. Aspetta solo le fiches grezze":sim.Works.Spools>0?"Montata. Carica una bobina":"Montata. Il filo lo vende Victor");labIn=0;PutAway();}}
+   if(Send("lab place "+kind+" "+cx+" "+cz+" "+placeAt.Turn)){Sound.Play("missione",.6f);life.Puff(D1(Spot1(placeAt))+Vector3.up*.2f,8,.14f,.9f);Tell(kind=="shelf"?"Montato. Ci stanno "+Lab.Board+" fiches":kind=="colour"?"Montata. Aspetta solo le fiches grezze":sim.Works.Spools>0?"Montata. Carica una bobina":"Montata. Il filo lo vende Chipnos");labIn=0;PutAway();}}
   return true;
  }
  void PlaceHud(){
@@ -118,9 +118,9 @@ public partial class Town {
   for(int i=0;i<w.Jobs.Count;i++){int k=i;float j=w.Jobs[i];var at=Spot1(w.Bays[i]);
    if(j==-1)Try(at,1.9f,"Ritira le fiches grezze  ·  "+Lab.Batch,()=>{Do1("lab take "+k,"carta","Grezze. Ora vanno nella macchina del colore");life.Puff(D1(at)+Vector3.up*1.1f,6,.08f,.5f);});
    else if(j>0)Try(at,1.9f,"Stampa in corso  ·  "+Mathf.CeilToInt(j)+" minuti",()=>Tell("Ci mette un'ora di gioco, cioè un minuto vero"));
-   else Try(at,1.9f,w.Bin>=Lab.Bins?"Bidone degli scarti pieno":w.Spools>0?"Carica una bobina e stampa":"Manca il filo",()=>{if(w.Bin>=Lab.Bins)Tell("Svuota il bidone, poi butta il sacco nel cassone sul molo");else if(w.Spools<1)Tell("Il filo lo vende Victor");else Do1("lab load "+k,"timbro");},"lab lift printer "+k,"stampante");}
+   else Try(at,1.9f,w.Bin>=Lab.Bins?"Bidone degli scarti pieno":w.Spools>0?"Carica una bobina e stampa":"Manca il filo",()=>{if(w.Bin>=Lab.Bins)Tell("Svuota il bidone, poi butta il sacco nel cassone sul molo");else if(w.Spools<1)Tell("Il filo lo vende Chipnos");else Do1("lab load "+k,"timbro");},"lab lift printer "+k,"stampante");}
   if(w.Colour){var at=Spot1(w.Tone);
-   if(w.Done>0)Try(at,2.2f,"Metti sullo scaffale  ·  "+w.Done+" fiches",()=>{if(w.Room<=w.Stock)Tell(w.Shelves.Count==0?"Serve uno scaffale: lo vende Victor":"Scaffali pieni: svuotali, o comprane un altro");else Do1("lab rack","moneta","Sullo scaffale. Da lì riempi la valigetta");});
+   if(w.Done>0)Try(at,2.2f,"Metti sullo scaffale  ·  "+w.Done+" fiches",()=>{if(w.Room<=w.Stock)Tell(w.Shelves.Count==0?"Serve uno scaffale: lo vende Chipnos":"Scaffali pieni: svuotali, o comprane un altro");else Do1("lab rack","moneta","Sullo scaffale. Da lì riempi la valigetta");});
    else if(w.Mix>0)Try(at,2.2f,"Si asciugano  ·  "+Mathf.CeilToInt(w.Dry)+" minuti",()=>Tell("Mezz'ora di gioco, mezzo minuto vero"));
    else Try(at,2.2f,w.Raw>0?"Colora  ·  "+Mathf.Min(w.Raw,Lab.Hopper)+" fiches grezze":"Macchina del colore  ·  vuota",()=>{if(w.Raw>0)Do1("lab mix","timbro");else Tell("Servono fiches grezze: escono dalla stampante");},"lab lift colour","coloratrice");}
   for(int i=0;i<w.Shelves.Count;i++){var at=Spot1(w.Shelves[i]);string lift="lab lift shelf "+i;

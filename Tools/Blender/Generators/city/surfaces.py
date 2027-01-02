@@ -176,6 +176,9 @@ mat('VetroPetrolio', '2C7C6E', None, 1, .92); mat('VetroBruno', '80430F', None, 
 mat('Ambra', 'C46A14', None, 1, .92); mat('Sughero', 'C99A62', None, 1, .12); mat('Noce', '7E4526', 'Wood', 1.1, .42); mat('Graniglia', 'EAD7B2', 'Marble', 1.1, .62); mat('Ocra', 'F2BC26', None, 1, .35); mat('Caffe', '4A2A20', None, 1, .4); mat('Rosso', 'C5251C', None, 1, .5); mat('Turchese', '2B8A87', None, 1, .5)
 mat('Fall', 'E4F4F8', 'Fall', 1, .5, 0, .12); mat('Path', 'B79A72', 'Asphalt', 3, .05); mat('Lot', '4A4C52', 'Asphalt', 4, .08)
 mat('Water', '3E8A9C', None, 1, .95, .05); mat('Cloud', 'FFFFFF', None, 1, 0, 0, .12)
+mat('Piscina', '3CC4DE', None, 1, .95); mat('AcquaVasca', '49BFE8', None, 1, .95)   # si vede attraverso
+# il gigante delle fiches (gigante.py): il colore della pelle si cambia qui
+mat('PelleViola', '9560AE', None, 1, 0.2, 0, 0); mat('PelleViolaScura', '663480', None, 1, 0.3, 0, 0); mat('PeloRosso', 'A31F33', None, 1, 0.16, 0, 0); mat('PeloScuro', '6E1122', None, 1, 0.14, 0, 0); mat('PeloChiaro', 'C93A4C', None, 1, 0.18, 0, 0); mat('Gilet', '232C36', None, 1, 0.22, 0, 0); mat('Riga', '5D6A76', None, 1, 0.2, 0, 0); mat('Camicia', 'E8E4EC', None, 1, 0.2, 0, 0); mat('Pantaloni', '2C262E', None, 1, 0.2, 0, 0); mat('Lente', '0C0D12', None, 1, 0.95, 0, 0); mat('Cuoio', '3A2117', None, 1, 0.45, 0, 0); mat('Lucido', '101014', None, 1, 0.88, 0, 0); mat('Sigaro', '6B3B1E', None, 1, 0.25, 0, 0); mat('Brace', 'FF6A1E', None, 1, 0.3, 0, 2.0); mat('Cicatrice', 'D9734E', None, 1, 0.3, 0, 0); mat('AcciaioLiscio', 'A3A9B2', None, 1, .5, .3, 0); mat('OroLiscio', 'EBB03A', None, 1, .55, .3, 0); mat('Mantello', '8C1A2B', None, 1, .14, 0, 0); mat('Ferro', '3E424B', None, 1, .4, .15, 0)
 
 
 def linear(h):
@@ -223,6 +226,9 @@ def clear(t, alpha, add):
     return re.sub(r'(- _(?:Base)?Color: \{[^}]*a: )1\}', r'\g<1>%s}' % alpha, t)
 
 
+THIN = dict(Beam='0.05', Pane='0.14', CarGlass='0.24', Piscina='0.55', AcquaVasca='0.27')
+
+
 def materials():
     base = (P / 'Assets/Art/Materials/Tar.mat').read_text()
     meta = (P / 'Assets/Art/Materials/Tar.mat.meta').read_text()
@@ -251,8 +257,8 @@ def materials():
         t = t.replace('_Smoothness: 0.22', f'_Smoothness: {gloss}').replace('_Metallic: 0\n', f'_Metallic: {metal}\n').replace('_SmoothnessTextureChannel: 1', '_SmoothnessTextureChannel: 0')
         if glow:
             t = t.replace('m_LightmapFlags: 4', 'm_LightmapFlags: 2')
-        if name in ('Beam', 'Pane', 'CarGlass'):
-            t = clear(t, *(('0.05', True) if name == 'Beam' else ('0.24', False) if name == 'CarGlass' else ('0.14', False)))
+        if name in THIN:
+            t = clear(t, *(('0.05', True) if name == 'Beam' else ('0.24', False) if name == 'CarGlass' else (THIN[name], False)))
         (OUT / 'Mats' / f'{name}.mat').write_text(t)
         (OUT / 'Mats' / f'{name}.mat.meta').write_text(re.sub(r'guid: \w+', 'guid: ' + guid(f'Mats/{name}.mat'), meta))
 
@@ -320,7 +326,7 @@ def blender(name):
     out = n['Material Output']
     geo, clear_, pick = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeBsdfTransparent'), n.new('ShaderNodeMixShader')
     l.new(geo.outputs['Backfacing'], pick.inputs[0]); l.new(b.outputs[0], pick.inputs[1]); l.new(clear_.outputs[0], pick.inputs[2])
-    if name in ('Beam', 'Pane', 'CarGlass'):
+    if name in THIN:
         thin = n.new('ShaderNodeMixShader')
         thin.inputs[0].default_value = .86
         l.new(pick.outputs[0], thin.inputs[1]); l.new(clear_.outputs[0], thin.inputs[2]); l.new(thin.outputs[0], out.inputs[0])

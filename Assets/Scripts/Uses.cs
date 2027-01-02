@@ -12,6 +12,8 @@ public static class Uses {
   {"ParkBench","sit"},{"FilaCinema","sit"},{"Sofa","sit"},{"LaundryBench","sit"},{"Sunbed","sit"},{"CafeSet","sit"},{"PizzaTable","sit"},
   {"SlotMachine","!slot"},{"BarberChair","!barber"},{"MirrorStand","!fashion"},{"ClothesRack","!fashion"},{"ShoeWall","!fashion"},{"DisplayTable","!fashion"},{"Mannequin","!fashion"},{"Shelf","!shop"},{"WallShelf","!shop"},{"Fridge","!shop"},{"MedShelf","!shop"},{"BreadShelf","!shop"},{"Showcase","!shop"},{"PhoneBox","!bus"}};
  /// <summary>Arredi comprati e montati nei propri locali.</summary>
+ /// <summary>Panchine e sdraio dentro un modello più grande: dove stanno e come sono girate.</summary>
+ public static readonly (string whole,string part,float x,float z,float yaw)[] Parts={("Piscinetta","Sdraio",2.35f,.1f,60),("Bocciofila","ParkBench",3.72f,-1.1f,90),("Bocciofila","ParkBench",3.72f,1.1f,90)};
  public static readonly Dictionary<string,string> Mount=new Dictionary<string,string>{{"bar","!till"},{"wheel","!till"},{"blackjack","!till"},{"baccarat","!till"},{"dice","!till"},{"roulette","!till"},{"poker","!till"},{"jukebox","juke"},{"sofa","sit"},{"slot","!till"}};
  static Uses(){
   foreach(var c in new[]{

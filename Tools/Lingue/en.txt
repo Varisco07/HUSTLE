@@ -3073,53 +3073,53 @@ Bussa. Senza l'officina la guardia ti manda via, con l'officina ti fa passare, a
 Butta il sacco nel cassone verde, sul molo	Throw the sack in the green dumpster on the dock
 Che vuoi? Qui non c'è niente. Sparisci.	What do you want? There's nothing here. Get lost.
 Comincia con una stampante e con la macchina del colore. Carichi il filo, colori, riempi la valigetta.	Start with a printer and the colour machine. Load the filament, colour, fill the case.
-Comincia da Victor: compra una stampante	Start with Victor: buy a printer
+Comincia da Chipnos: compra una stampante	Start with Chipnos: buy a printer
 Con la palestra ti presta due uomini: uno stampa, l'altro consegna. Si gestiscono dal telefono.	With the gym he lends you two men: one prints, the other delivers. You manage them from the phone.
 Con un croupier o con voi che date le carte, il tavolo usa le sue fiches: se perde, paga con quelle. Finite quelle, chi dà le carte paga di tasca sua e il croupier si ferma.	With a croupier or with you dealing, the table uses its own chips: when it loses, it pays with those. Once they run out, whoever deals pays out of pocket and the croupier stops.
 Da pagare	To be paid
-Da Victor ce ne sono {0}: riempi la valigetta allo scaffale	There are {0} at Victor's place: fill the case at the shelf
-Da Victor compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	Victor sells filament, printers and the colour machine. Load a spool, wait, colour the raw chips, put them on the shelf and fill the case.
+Da Chipnos ce ne sono {0}: riempi la valigetta allo scaffale	There are {0} at Chipnos's place: fill the case at the shelf
+Da Chipnos compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	Chipnos sells filament, printers and the colour machine. Load a spool, wait, colour the raw chips, put them on the shelf and fill the case.
 Dall'officina in poi	From the garage on
 Dentro, svelti. E niente domande.	Inside, quick. And no questions.
-Di notte Victor ragiona meglio. Entrate.	Victor thinks better at night. Come in.
+Di notte Chipnos ragiona meglio. Entrate.	Chipnos thinks better at night. Come in.
 E quando avrete anche la palestra, vi presto due dei miei. Gente che non fa domande.	And once you own the gym too, I'll lend you two of mine. People who don't ask questions.
 Furbetto	Smart alec
-Gli uomini di Victor	Victor's men
+Gli uomini di Chipnos	Chipnos's men
 Hai già cinque partite: eliminane una per cominciarne un'altra	You already have five games: delete one to start another
 I suoi uomini	His men
-Victor von Goon	Victor von Goon
-Victor ha una stampante in più per voi	Victor has one more printer for you
-Victor von Goon non riceve i poveracci.	Victor von Goon doesn't see paupers.
-Victor von Goon vi aspetta. Pulitevi le scarpe.	Victor von Goon is waiting. Wipe your shoes.
-Il filo lo vende Victor	Victor sells the filament
+Chipnos	Chipnos
+Chipnos ha una stampante in più per voi	Chipnos has one more printer for you
+Chipnos non riceve i poveracci.	Chipnos doesn't see paupers.
+Chipnos vi aspetta. Pulitevi le scarpe.	Chipnos is waiting. Wipe your shoes.
+Il filo lo vende Chipnos	Chipnos sells the filament
 Il primo croupier ne porta 200. A 100 vi scrive.	The first croupier brings 200. At 100 he texts you.
 L'orchestra è in pausa dal 1974. L'erba no.	The band has been on a break since 1974. The grass hasn't.
 La guardia	The guard
 La porta sul molo di Riva d'Oro	The door on the Riva d'Oro dock
-Le fiches si stampano da Victor, dietro la porta del molo. Riceve chi ha l'officina.	Chips are printed at Victor's, behind the door on the dock. He sees those who own the garage.
+Le fiches si stampano da Chipnos, dietro la porta del molo. Riceve chi ha l'officina.	Chips are printed at Chipnos's, behind the door on the dock. He sees those who own the garage.
 Le fiches vanno ai tavoli, col croupier o con te che dai le carte. Finché ce ne sono, quando perdi paghi in plastica. Finite quelle, paghi di tasca tua.	Chips go to the tables, with a croupier or with you dealing. While they last, you pay your losses in plastic. Once they're gone, you pay out of pocket.
 Le mie partite  ·  {0} di {1}	My games  ·  {0} of {1}
 Livello  ·  {0}	Level  ·  {0}
-Mentre stampa, compra la macchina del colore da Victor	While it prints, buy the colour machine from Victor
+Mentre stampa, compra la macchina del colore da Chipnos	While it prints, buy the colour machine from Chipnos
 Metti le fiches sul tavolo  ·  ce ne sono {0}	Put the chips on the table  ·  {0} there now
 Non ti conoscono. Torna quando avrai il secondo locale: l'officina	They don't know you. Come back when you own the second venue: the garage
-Ogni cinque livelli vi chiamano in un altro modo, e salendo Victor vi vende altre stampanti.	Every five levels people call you something new, and as you rise Victor sells you more printers.
+Ogni cinque livelli vi chiamano in un altro modo, e salendo Chipnos vi vende altre stampanti.	Every five levels people call you something new, and as you rise Chipnos sells you more printers.
 Ogni vendita, ogni scambio, ogni mano e ogni trucco danno un po' di esperienza. Missioni e locali ne danno di più. Il livello è di tutta la banda.	Every sale, every trade, every hand and every trick gives a little experience. Missions and venues give more. The level belongs to the whole crew.
-Ora compra una bobina di filo da Victor	Now buy a filament spool from Victor
-Parla con Victor  ·  macchine, filo e uomini	Talk to Victor  ·  machines, filament and men
+Ora compra una bobina di filo da Chipnos	Now buy a filament spool from Chipnos
+Parla con Chipnos  ·  macchine, filo e uomini	Talk to Chipnos  ·  machines, filament and men
 Pezzo grosso	Big shot
 Poi si gestiscono dal telefono, app Fiches	Then manage them from the phone, Chips app
 Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Take the case, go to the table and press E: a table holds 500. The phone's Chips app shows how many are left and sells used ones, at a price.
-Produci 500 fiches da Victor, al molo	Produce 500 chips at Victor's, on the dock
+Produci 500 fiches da Chipnos, al molo	Produce 500 chips at Chipnos's, on the dock
 Qui sotto si stampano le fiches. Le macchine le vendo io, il filo pure. La stanza potete usarla. Il trono no.	Down here we print chips. I sell the machines, and the filament too. You can use the room. Not the throne.
 Sei ancora qui? Gira al largo.	Still here? Keep your distance.
-Serve la macchina del colore: la vende Victor	You need the colour machine: Victor sells it
+Serve la macchina del colore: la vende Chipnos	You need the colour machine: Chipnos sells it
 Si sbloccano con la palestra	Unlocked with the gym
 Signor nessuno	Nobody
 Spiantato	Broke
 Un tavolo senza croupier è chiuso. Fallo tu con E: le perdite le pagano le fiches del tavolo, poi la tua tasca	A table without a croupier is closed. Run it yourself with E: the table's chips cover losses first, then your pocket
 Uno che conta	Someone who matters
-Vanno stampate da Victor, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Print them at Victor's, behind the door on the dock. Or buy used ones from the phone, Chips app
+Vanno stampate da Chipnos, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Print them at Chipnos's, behind the door on the dock. Or buy used ones from the phone, Chips app
 {0} fiches sul tavolo: se perdi, paghi con quelle	{0} chips on the table: if you lose, you pay with those
 «I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	“I lend my men to people with three venues and a gym. Be good, you'll get there.”
 «Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	“Pick. I keep the tab.”  ·  {0} chips on the shelf
@@ -3216,8 +3216,8 @@ Affare fatto. La roba ve la faccio imballare, ma non la lasciate in giro.	Deal. 
 Al vecchio magazzino ce ne sono {0}: riempi la valigetta allo scaffale	There are {0} at the old warehouse: fill the case at the shelf
 Chiuso da anni, pare. Qualcuno al molo saprà di chi è	Closed for years, it seems. Someone on the dock must know whose it is
 Compra  ·  {0}	Buy  ·  {0}
-Compra una stampante da Victor e produci 500 fiches nel vecchio magazzino	Buy a printer from Victor and produce 500 chips in the old warehouse
-Compra una stampante da Victor, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Buy a printer from Victor, behind the door on the dock. Or get used ones from your phone, Chips app
+Compra una stampante da Chipnos e produci 500 fiches nel vecchio magazzino	Buy a printer from Chipnos and produce 500 chips in the old warehouse
+Compra una stampante da Chipnos, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Buy a printer from Chipnos, behind the door on the dock. Or get used ones from your phone, Chips app
 Da montare al magazzino	To be fitted at the warehouse
 Dentro ci stanno quattro stampanti, la macchina del colore e gli scaffali delle fiches.	Inside there's room for four printers, the colour machine and the chip shelves.
 Di più nel magazzino non ci stanno	The warehouse won't hold any more
@@ -3225,15 +3225,15 @@ Dà alle fiches grezze i colori del vostro casinò. Si monta nel vecchio magazzi
 Entra nel vecchio magazzino	Enter the old warehouse
 Finestre inchiodate, cartello di pericolo, nemmeno i gabbiani si fermano. La polizia non lo controlla mai: sembra abbandonato.	Boarded windows, a danger sign, even the seagulls don't stop. The police never check it: it looks abandoned.
 Giù le mani.	Hands off.
-Victor vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	Victor sells filament, printers and the colour machine. Nothing gets fitted at his place: you need the old warehouse at the end of the dock, side door with the yellow sign. You buy it once and the police never check it.
+Chipnos vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	Chipnos sells filament, printers and the colour machine. Nothing gets fitted at his place: you need the old warehouse at the end of the dock, side door with the yellow sign. You buy it once and the police never check it.
 Il tavolo è già pieno  ·  ne ha {0}	The table is already full  ·  it has {0}
 Imballata. Prima però serve il vecchio magazzino, in fondo al molo	Crated up. But first you need the old warehouse, at the end of the dock
 Imballata. Ti aspetta al vecchio magazzino, da montare	Crated up. It's waiting at the old warehouse, ready to fit
 In fondo al molo c'è il vecchio magazzino. Porta di lato, cartello giallo, finestre inchiodate. È in vendita, e lo vendo io.	At the end of the dock there's the old warehouse. Side door, yellow sign, boarded windows. It's for sale, and I'm the one selling.
 In fondo al molo, porta di lato	At the end of the dock, side door
-Le fiches di Victor	Victor's chips
-Le macchine di Victor	Victor's machines
-Le macchine per le fiches le vende Victor, dietro la porta del molo. Riceve chi ha l'officina.	Victor sells the chip machines, behind the door on the dock. He sees those who own the garage.
+Le fiches di Chipnos	Chipnos's chips
+Le macchine di Chipnos	Chipnos's machines
+Le macchine per le fiches le vende Chipnos, dietro la porta del molo. Riceve chi ha l'officina.	Chipnos sells the chip machines, behind the door on the dock. He sees those who own the garage.
 Macchine vostre	Your machines
 Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo	Put the machines somewhere safe: buy the old warehouse, at the end of the dock
 Monta la macchina del colore: premi E sulla cassa	Fit the colour machine: press E on the crate
@@ -3242,12 +3242,12 @@ Monta qui la macchina del colore	Fit the colour machine here
 Monta qui la stampante	Fit the printer here
 Montata. Aspetta solo le fiches grezze	Fitted. Now it just needs raw chips
 Montata. Carica una bobina	Fitted. Load a spool
-Montata. Il filo lo vende Victor	Fitted. Victor sells the filament
+Montata. Il filo lo vende Chipnos	Fitted. Chipnos sells the filament
 Ne vendo di uguali, e vendo pure il filo. Una stampante e una macchina del colore, per cominciare. Poi ve le portate via: qui dentro lavoro solo io.	I sell the same kind, and the filament too. A printer and a colour machine, to start with. Then you take them away: I'm the only one who works in here.
 Nel magazzino monta le macchine con E. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	In the warehouse, fit the machines with E. Load a spool, wait, colour the raw chips, put them on the shelf and fill the case.
 Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi in un cassone sul molo.	Every print leaves a sack of scrap. With a full bin everything stops: empty it and throw the sacks in a dumpster on the dock.
 Prima buttali nel cassone qui fuori	First throw them in the dumpster just outside
-Quella roba è di Victor.	That stuff belongs to Victor.
+Quella roba è di Chipnos.	That stuff belongs to Chipnos.
 Quelle che vedi sono le mie macchine, e quelli i miei uomini. Le prime non si toccano, i secondi nemmeno.	What you see there are my machines, and those are my men. Don't touch the first, or the second.
 Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì.	It looks like it's been abandoned for twenty years. The police drive past every day and have never stopped. Put everything there.
 Si guarda e basta.	Look, don't touch.
@@ -3297,8 +3297,8 @@ Se vibra è normale. Se smette, no	If it shakes, that's normal. If it stops, it'
 Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare.	It looks like it's been abandoned for twenty years. The police drive past every day and have never stopped. Put everything there, wherever you like.
 Senza paga non muovo un dito	No pay, and I don't lift a finger
 Serve un posto sicuro: il vecchio magazzino, in fondo al molo	You need a safe place: the old warehouse, at the end of the dock
-Serve uno scaffale per le fiches: lo vende Victor	You need a shelf for the chips: Victor sells them
-Serve uno scaffale: lo vende Victor	You need a shelf: Victor sells them
+Serve uno scaffale per le fiches: lo vende Chipnos	You need a shelf for the chips: Chipnos sells them
+Serve uno scaffale: lo vende Chipnos	You need a shelf: Chipnos sells them
 Sigillato dalla polizia: croupier e clienti tornano il giorno {0}	Sealed by the police: croupiers and customers come back on day {0}
 Sposta	Move
 Un giro e torno	One round and I'm back
@@ -3309,3 +3309,4 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella vostra borsa	It's in your bag
 È vostro. Il portone si apre da solo quando arrivate	It's yours. The gate opens by itself when you arrive
 Altri oggetti	More items
+È già occupato	This seat is taken
