@@ -265,7 +265,7 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   if(id!="Skateboard"){var b=ride.root.gameObject.AddComponent<BoxCollider>();b.center=Vector3.up*.75f;b.size=new Vector3(Traffic.Width(id),1.4f,ride.length);ride.root.gameObject.layer=1;}Probe();traffic.ride=null;traffic.mine=id=="Skateboard"?null:ride;cargoSeen=-1;
  }
  /// <summary>Skateboard: esce dalla borsa e ci si sale subito.</summary>
- void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=Ledge(p,City.Near(p));Deliver("Skateboard",p,player.transform.eulerAngles.y,0);Enter();}
+ void Board(){if(Inside(player.transform.position)!=null){Tell("Non sul pavimento buono");return;}var p=player.transform.position;p.y=City.Surface(p);float yaw=player.transform.eulerAngles.y;Deliver("Skateboard",p,yaw,0);/* già inclinati come la rampa */var way=Quaternion.Euler(0,yaw,0)*Vector3.forward*ride.length*.32f;rideSlope=Mathf.Clamp((City.Surface(p+way)-City.Surface(p-way))/(2*way.magnitude),-1.5f,1.5f);Enter();}
  /// <summary>Alla guida senza schermate aperte: Esc mette in pausa.</summary>
  public bool Riding=>driving&&!phone.Open&&!map&&panel==null;
  void Enter(){
@@ -273,7 +273,7 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
   rider=Traffic.Seat(ride,look);if(rider)rider.mine=true;cockpit=false;glance=Vector2.zero;stroll=0;
  }
  void Leave(){
-  driving=false;aloft=false;rideSpeed=0;traffic.ride=null;traffic.mine=ride.model=="Skateboard"?null:ride;if(rider)Destroy(rider.gameObject);rider=null;bool board=ride.model=="Skateboard";var p=ride.root.position-ride.root.right*(board?.2f:1.9f);p.y=City.Near(p)+.1f;
+  driving=false;aloft=false;rideSpeed=0;traffic.ride=null;traffic.mine=ride.model=="Skateboard"?null:ride;if(rider)Destroy(rider.gameObject);rider=null;bool board=ride.model=="Skateboard";var p=ride.root.position-ride.root.right*(board?.2f:1.9f);p.y=(board?City.Surface(p):City.Near(p))+.1f;
   if(!board&&Physics.CheckCapsule(p+Vector3.up*.4f,p+Vector3.up*1.5f,.28f,1))p=ride.root.position+ride.root.right*1.9f;
   player.busy=player.driving=false;player.Teleport(p,ride.root.eulerAngles.y);if(board){Destroy(ride.root.gameObject);ride=null;}
   player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);
@@ -313,7 +313,7 @@ foreach(var o in sim.Invites)if(o.State==1||o.State==2||o.State==4){var b=People
  float rideSlope,stroll;bool cockpit;
  /// <summary>Cosa vedono gli amici: mezzo guidato, seduto, in salto.</summary>
  public int Paint1{get;private set;}
- public string Mode=>driving&&ride!=null?ride.model:nap>=0?"=lie:"+(sim.Has("bed1")?"66":"24"):perchSit&&Perched?(lounging?"=lounge":"=sit"):dancing>=0?"=dance":ponging?"=pong":arcade?"=use":game!=null?game=="slot"?"=use":game=="deal"?"=deal":"=stool":player.seated?street.Pitched?"=carton":"=use":phone.Open?"=phone":snack!=null?"=eat:"+snack:Boxed?guarding?"=guard":"=box":player.Down?"=lie:12":!player.Grounded?"=air":player.Low?"=low":"";
+ public string Mode=>driving&&ride!=null?ride.model:nap>=0?"=lie:"+(sim.Has("bed1")?"66":"24"):perchSit&&Perched?(lounging?"=lounge:":"=sit:")+Pose1:dancing>=0?"=dance":ponging?"=pong":arcade?"=use":game!=null?game=="slot"?"=use":game=="deal"?"=deal":"=stool":player.seated?street.Pitched?"=carton":"=use":phone.Open?"=phone":snack!=null?"=eat:"+snack:Boxed?guarding?"=guard":"=box":player.Down?"=lie:12":!player.Grounded?"=air":player.Low?"=low":"";
  /// <summary>Dove sta davvero il corpo: sulla panchina, nel letto, sullo sgabello.</summary>
  public Vector3 BodyAt=>nap>=0?napBed:perchSit&&Perched?perchFeet:game!=null&&place?W(Chair):player.transform.position;
  public float Facing=>driving&&ride!=null?ride.root.eulerAngles.y:nap>=0?napYaw:perchSit&&Perched?perchBase:game!=null&&place?place.eulerAngles.y+(game=="deal"?180:0):Third&&self?self.transform.eulerAngles.y:player.transform.eulerAngles.y;

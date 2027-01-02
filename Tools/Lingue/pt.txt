@@ -3309,3 +3309,4 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella vostra borsa	Está no vosso saco
 È vostro. Il portone si apre da solo quando arrivate	É vosso. O portão abre-se sozinho quando chegam
 Altri oggetti	Mais objetos
+È già occupato	Já está ocupado

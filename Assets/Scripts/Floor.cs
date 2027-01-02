@@ -28,7 +28,7 @@ public class Floor:MonoBehaviour {
   if(staff&&rear!=null&&Mathf.Abs(at.y-rear.y)<1.5f){var here=a.body.transform.position;if(fresh?hallAge>2.5f:Flat(at-a.goal)>.25f){if(!Way(at,a.path,fresh?(Vector3?)null:here)){a.path.Clear();a.body.transform.position=at;}else if(fresh)Enter(a);a.body.pose=Motion.Pose.Stand;}}
   // al Palace i piani sono tre: chi cambia tavolo è già al posto nuovo
   else if(staff&&!fresh&&(at-a.goal).sqrMagnitude>.25f){a.path.Clear();a.body.transform.position=at;}
-  a.goal=at;a.yaw=yaw;a.pose=pose;if(pose==Motion.Pose.Sit)a.body.move.seat=.46f;stale.Remove(key);
+  a.goal=at;a.yaw=yaw;a.pose=pose;if(pose==Motion.Pose.Sit){a.body.move.seat=.46f;a.body.move.hang=0;}stale.Remove(key);
  }
  // ---------------------------------------------------------------- i tre al tavolo che dirigete voi
  string MyKey(int g)=>hall+"/mio"+town.DealSeed+"/"+g;
@@ -97,6 +97,8 @@ public class Floor:MonoBehaviour {
   float a=Mathf.PI+(i+.8f)*Mathf.PI/5.6f,rx=1.62f,rz=1.42f;if(kind=="poker"){a=Mathf.PI*(1.02f+i*.19f);rx=2.15f;}var p=new Vector3(rx*Mathf.Cos(a),0,rz*Mathf.Sin(a));yaw=Quaternion.LookRotation(-p).eulerAngles.y;return p;
  }
  public void Refresh()=>tick=0;
+ /// <summary>Vero se lì c'è già seduto qualcuno.</summary>
+ public bool Seated(Vector3 p){foreach(var a in cast.Values)if(a.body&&a.body.pose==Motion.Pose.Sit){var d=a.body.transform.position-p;if(Mathf.Abs(d.y)<1&&d.x*d.x+d.z*d.z<.52f*.52f)return true;}return false;}
  void Update(){
   if(!town||town.Lobbying)return;float dt=Time.deltaTime;var sim=town.sim;
   if((tick-=dt)<0){tick=.8f;Compose(sim);}
@@ -139,7 +141,7 @@ public class Floor:MonoBehaviour {
     for(int i=0;i<(tender!=null?3:1)&&guests>0;i++){guests--;Gambler(id+"/bar"+bn+"/"+i+"/"+Turn(bn+5,i),m.TransformPoint(new Vector3(-.95f+i*.95f,0,-1.02f)),m.eulerAngles.y,Motion.Pose.Bar,"bar",m);}bn++;}
    // chi non gioca: sul divano, davanti all'acquario, accanto al jukebox
    if(open1&&sim.Guests(v)>1&&(sim.Raid==null||sim.Raid.Venue!=id)){int sn=0;
-    foreach(var m in city.Placed(id,"sofa")){for(int i=0;i<2;i++){if((sn*5+i*3+sim.Day)%5==0)continue;Gambler(id+"/sofa"+sn+"/"+i+"/"+Turn(sn+9,i),m.TransformPoint(new Vector3(i==0?-.45f:.45f,0,-.06f)),m.eulerAngles.y+180,Motion.Pose.Sit,"riposo",m);}sn++;}
+    foreach(var m in city.Placed(id,"sofa")){for(int i=0;i<2;i++){if((sn*5+i*3+sim.Day)%5==0)continue;var who=id+"/sofa"+sn+"/"+i+"/"+Turn(sn+9,i);Gambler(who,m.TransformPoint(new Vector3(i==0?-.45f:.45f,0,-.12f)),m.eulerAngles.y+180,Motion.Pose.Sit,"riposo",m);var on=cast[who].body.move;on.seat=.555f;on.hang=.095f;}sn++;}
     bool Near1(Transform m)=>Mathf.Abs(m.position.y-me.y)<3;int loose=Mathf.Min(14,1+sim.Guests(v)/2);
     foreach(var m in city.Placed(id,"arredo_separe")){sn++;if(!Near1(m)||loose<2||(sn+sim.Day)%4==0)continue;for(int i=0;i<2;i++){loose--;Gambler(id+"/divano"+sn+"/"+i+"/"+Turn(sn+11,i),m.TransformPoint(new Vector3(i==0?-.62f:.62f,0,.28f)),m.eulerAngles.y+180+(i==0?-24:24),Motion.Pose.Sit,"riposo",m);}}
     foreach(var m in city.Placed(id,"arredo_tavolino")){sn++;if(!Near1(m)||loose<2||(sn+sim.Day)%5==0)continue;for(int i=0;i<2;i++){loose--;Gambler(id+"/alto"+sn+"/"+i+"/"+Turn(sn+11,i),m.TransformPoint(new Vector3(i==0?-.82f:.82f,0,0)),m.eulerAngles.y+(i==0?90:-90),Motion.Pose.Stool,"riposo",m);}}

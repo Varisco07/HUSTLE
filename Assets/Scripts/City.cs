@@ -132,6 +132,7 @@ public class City:MonoBehaviour {
      var box=new GameObject("Ingombro").AddComponent<BoxCollider>();box.transform.SetParent(mesh.transform,false);box.center=b.center;box.size=size;
     }
    }
+   if(m.model=="Aquarium"||m.model=="SalaAcquario")o.AddComponent<Acquario>().Fill(this,m.model!="Aquarium");
    Layer(o,Small);o.SetActive(false);mounts.Add((m,o));
   }
   Letters("FORTUNA");
@@ -253,6 +254,12 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
  }
  /// <summary>Suolo più vicino alla quota data: distingue l'impalcato del ponte dalla passeggiata sottostante.</summary>
  public static float Near(Vector3 p){float g=Ground(p.x,p.z);return g-p.y>2.2f&&p.x>125&&p.x<140.3f&&Mathf.Abs(p.z-22)<6.2f?.14f:g;}
+ static readonly RaycastHit[] under=new RaycastHit[12];
+ /// <summary>Quello che c'è davvero sotto i piedi: rampe anche ripide, pedane, scale. Le persone non contano.</summary>
+ public static float Surface(Vector3 p){
+  float best=Near(p);int n=Physics.RaycastNonAlloc(p+Vector3.up*.9f,Vector3.down,under,1.9f,1,QueryTriggerInteraction.Ignore);
+  for(int i=0;i<n;i++){var h=under[i];if(h.distance<=0||h.rigidbody||h.collider is CharacterController||h.collider is CapsuleCollider||h.normal.y<.3f)continue;best=Mathf.Max(best,h.point.y);}return best;
+ }
  /// <summary>Superficie su cui rotola lo skateboard: rampe, gobbe, pedane. Dove non c'è niente sopra resta il suolo.</summary>
  public static float Deck(Vector3 p,float floor,bool climbing){
   if(!Physics.Raycast(p+Vector3.up*.75f,Vector3.down,out var hit,1.7f,1,QueryTriggerInteraction.Ignore)||hit.rigidbody||hit.collider is CharacterController||hit.collider is CapsuleCollider||hit.normal.y<.3f||hit.point.y<floor)return floor;

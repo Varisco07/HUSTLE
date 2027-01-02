@@ -8,6 +8,8 @@ public partial class Town {
  /// <summary>Una volta sola: elenca gli oggetti utili della città col locale a cui appartengono.</summary>
  void Catalogue(){
   foreach(var i in city.plan.items){
+   // sedute che fanno parte di qualcosa di più grande
+   foreach(var (whole,part,x,z,r) in Uses.Parts)if(whole==i.m)things.Add(new Thing{model=part,use="sit",at=new Vector3(i.x,i.y,i.z)+Quaternion.Euler(0,i.r,0)*new Vector3(x,0,z)*i.s,turn=Quaternion.Euler(0,i.r+r,0),size=i.s,place=""});
    if(!Uses.Model.TryGetValue(i.m,out var u))continue;var at=new Vector3(i.x,i.y,i.z);string place="";float best=15*15;
    foreach(var p in city.plan.places){if(p.w<=0)continue;float d=(new Vector3(p.cx,0,p.cz)-new Vector3(i.x,0,i.z)).sqrMagnitude;if(d<best){best=d;place=p.id;}}
    things.Add(new Thing{model=i.m,use=u,at=at,turn=Quaternion.Euler(0,i.r,0),size=i.s,place=place});
@@ -41,15 +43,39 @@ public partial class Town {
  // ---------------------------------------------------------------- appoggiati a qualcosa: panchina, divano, cabina
  System.Func<Vector3> perch;float perchYaw,perchPitch,perchBase,perchAge,perchEnd;bool perchSit;Vector3 perchFeet;
  public bool Perched=>perch!=null;
- bool lounging;
+ bool lounging;/* altezza della seduta e della pancia dei piedi, inclinazione, scorrimento, gambe giù */float seat1=.46f,hang1,recline1=46,slide1;
+ string Pose1=>Mathf.RoundToInt(seat1*100)+":"+Mathf.RoundToInt(hang1*100)+":"+Mathf.RoundToInt(recline1)+":"+Mathf.RoundToInt(slide1*100);
+ /// <summary>Mette un omino come chi è seduto o sdraiato davvero, anche visto da un amico.</summary>
+ public static void Settle(Puppet b,string s){
+  var q=(s??"").Split(':');float N(int i,float other)=>i<q.Length&&int.TryParse(q[i],out int v)?Mathf.Clamp(v,-90,120):other;
+  b.move.seat=N(0,46)*.01f;b.move.hang=N(1,0)*.01f;b.move.recline=N(2,46);b.move.slide=N(3,0)*.01f;
+ }
+ /// <summary>Dove ci si siede su ogni mobile, nelle sue coordinate: schienale verso +z. high è la cima del cuscino, floor la pedana su cui stanno i piedi.</summary>
+ static void Seat(string model,Vector3 me,out Vector3 at,out float yaw,out float high,out float floor){
+  at=new Vector3(0,0,-.06f);yaw=180;high=.475f;floor=0;float x=me.x>0?1:-1,z=me.z>0?1:-1;
+  switch(model){
+   case "CafeSet":at=new Vector3(.74f*x,0,0);yaw=-90*x;break;
+   case "PizzaTable":at=new Vector3(0,0,.98f*z);yaw=z>0?180:0;high=.485f;break;
+   case "TavoloPicnic":at=new Vector3(Mathf.Clamp(me.x,-.55f,.55f),0,.8f*z);yaw=z>0?180:0;high=.465f;break;
+   case "Gazebo":at=new Vector3(0,0,.88f*z);yaw=z>0?180:0;high=.6f;floor=.12f;break;
+   case "Dondolo":at=new Vector3(Mathf.Clamp(Mathf.Round(me.x/.56f),-1,1)*.56f,0,-.06f);high=.585f;break;
+   case "Sofa":case "sofa":at=new Vector3(Mathf.Clamp(me.x,-.45f,.45f),0,-.12f);high=.555f;break;
+   case "FilaCinema":at=new Vector3(Mathf.Round(Mathf.Clamp(me.x,-1.24f,1.24f)/.62f)*.62f,0,-.06f);high=.49f;break;
+   case "ParkBench":at.x=Mathf.Clamp(me.x,-.5f,.5f);break;
+   case "LaundryBench":at=new Vector3(Mathf.Clamp(me.x,-.6f,.12f),0,-.02f);high=.485f;break;
+  }
+ }
+ bool TakenSeat(Vector3 p){if(floor&&floor.Seated(p))return true;foreach(var w in crowd.people){var d=w.t.position-p;if(!w.inside&&w.body.pose==Motion.Pose.Sit&&Mathf.Abs(d.y)<1&&d.x*d.x+d.z*d.z<.52f*.52f)return true;}return false;}
  void Sit(Thing t){
-  lounging=t.model=="Sunbed"||t.model=="Sdraio"||t.model=="Amaca";
-  if(lounging){var bed=t.at;if(t.model=="Sdraio")t.turn*=Quaternion.Euler(0,180,0);else if(t.model=="Amaca"){t.turn*=Quaternion.Euler(0,90,0);bed+=Vector3.up*.06f;}Hold(()=>bed+t.turn*new Vector3(0,.99f,-.62f),t.turn.eulerAngles.y,0);perchPitch=6;perchSit=true;perchFeet=bed;Send("use sit");Tell("E o un passo per alzarti");return;}
-  // le sedute hanno lo schienale verso +z; ai tavolini si prende la sedia più vicina
-  var local=new Vector3(0,0,-.06f);float yaw=180;var me=Quaternion.Inverse(t.turn)*(player.transform.position-t.at);
-  if(t.model=="CafeSet"){float s=me.x>0?1:-1;local=new Vector3(.74f*s,0,0);yaw=s>0?-90:90;}else if(t.model=="PizzaTable"){float s=me.z>0?1:-1;local=new Vector3(0,0,.98f*s);yaw=s>0?180:0;}else if(t.model=="TavoloPicnic"||t.model=="Gazebo"){float s=me.z>0?1:-1;local=new Vector3(t.model=="Gazebo"?0:Mathf.Clamp(me.x,-.55f,.55f),t.model=="Gazebo"?.14f:0,(t.model=="Gazebo"?.88f:.78f)*s);yaw=s>0?180:0;}else if(t.model=="Dondolo")local=new Vector3(Mathf.Clamp(Mathf.Round(me.x/.56f),-1,1)*.56f,.1f,-.04f);
-  else if(t.model=="Sofa"||t.model=="sofa")local.x=Mathf.Clamp(me.x,-.45f,.45f);else if(t.model=="FilaCinema")local.x=Mathf.Round(Mathf.Clamp(me.x,-1.24f,1.24f)/.62f)*.62f;else if(t.model=="ParkBench"||t.model=="LaundryBench")local.x=Mathf.Clamp(me.x,-.5f,.5f);
-  var seat=t.at+t.turn*(local*t.size);Hold(()=>seat+Vector3.up*1.17f,t.turn.eulerAngles.y+yaw,0);perchSit=true;perchFeet=seat;Send("use sit");Tell("E o un passo per alzarti");
+  lounging=t.model=="Sunbed"||t.model=="Sdraio"||t.model=="Amaca";hang1=slide1=0;
+  if(lounging){
+   // il materasso e lo schienale di ognuno: lettino, tela che scende, amaca che avvolge
+   var bed=t.at;if(t.model=="Sdraio"){t.turn*=Quaternion.Euler(0,180,0);seat1=.23f;recline1=56;slide1=.31f;hang1=1;}else if(t.model=="Amaca"){t.turn*=Quaternion.Euler(0,90,0);seat1=.5f;recline1=27;}else{seat1=.415f;recline1=40;}
+   float a=recline1*Mathf.Deg2Rad;var eye=bed+t.turn*new Vector3(0,seat1+.19f+.76f*Mathf.Sin(a),slide1-.12f-.76f*Mathf.Cos(a));Hold(()=>eye,t.turn.eulerAngles.y,0);perchPitch=6;perchSit=true;perchFeet=bed;Send("use sit");Tell("E o un passo per alzarti");return;}
+  var me=Quaternion.Inverse(t.turn)*(player.transform.position-t.at)/Mathf.Max(.1f,t.size);Seat(t.model,me,out var local,out float yaw,out float high,out float low);Vector3 Spot1(Vector3 l,float up)=>t.at+t.turn*(l*t.size)+Vector3.up*up*t.size;
+  // se il posto è preso ci si mette di fianco o di fronte; se è tutto pieno, pazienza
+  if(TakenSeat(Spot1(local,low))){bool free=false;foreach(float x in new[]{.5f,-.5f,0,1.24f,-1.24f}){foreach(float z in new[]{me.z,-me.z}){Seat(t.model,new Vector3(x,0,z),out local,out yaw,out high,out low);if(free=!TakenSeat(Spot1(local,low)))break;}if(free)break;}if(!free){Tell("È già occupato");return;}}
+  var seat=Spot1(local,low);seat1=(high-low)*t.size;hang1=Mathf.Max(0,seat1-.46f);Hold(()=>seat+Vector3.up*(seat1+.71f),t.turn.eulerAngles.y+yaw,0);perchSit=true;perchFeet=seat;Send("use sit");Tell("E o un passo per alzarti");
  }
  void Hold(System.Func<Vector3> eye,float yaw,float lasts){perch=eye;perchBase=yaw;perchYaw=0;perchPitch=4;perchAge=0;perchEnd=lasts;perchSit=false;player.busy=player.gazing=true;}
  void Stand(){if(perch==null)return;perch=null;scope=false;player.busy=player.gazing=false;player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);}
@@ -61,7 +87,7 @@ public partial class Town {
  bool PerchView(){
   if(perch==null)return false;var eye=player.eye.transform;var look=Quaternion.Euler(perchPitch,perchBase+perchYaw,0);
   if(Third&&perchSit){
-   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.mine=true;self.Build(look0);}self.Reveal(true);self.transform.SetPositionAndRotation(perchFeet,Quaternion.Euler(0,perchBase,0));self.speed=0;self.low=false;self.pose=lounging?Motion.Pose.Lounge:Motion.Pose.Sit;self.move.seat=lounging?.4f:.46f;
+   if(!self){self=new GameObject("Il mio omino").AddComponent<Puppet>();self.mine=true;self.Build(look0);}self.Reveal(true);self.transform.SetPositionAndRotation(perchFeet,Quaternion.Euler(0,perchBase,0));self.speed=0;self.low=false;self.pose=lounging?Motion.Pose.Lounge:Motion.Pose.Sit;Settle(self,Pose1);
    var pivot=perchFeet+Vector3.up*1.15f;var want=pivot-look*Vector3.forward*2.5f;if(Physics.SphereCast(pivot,.18f,want-pivot,out var hit,(want-pivot).magnitude,1,QueryTriggerInteraction.Ignore))want=pivot+(want-pivot).normalized*hit.distance;eye.SetPositionAndRotation(want,look);return true;
   }
   if(self){Destroy(self.gameObject);self=null;}eye.SetPositionAndRotation(Vector3.Lerp(eye.position,perch(),perchAge<.6f?1-Mathf.Exp(-9*Time.deltaTime):1),look);return true;

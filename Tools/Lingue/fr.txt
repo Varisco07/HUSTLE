@@ -3309,3 +3309,4 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella vostra borsa	Elle est dans votre sac
 È vostro. Il portone si apre da solo quando arrivate	Il est à vous. Le portail s'ouvre tout seul à votre arrivée
 Altri oggetti	D'autres objets
+È già occupato	C'est déjà occupé

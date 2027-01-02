@@ -2004,20 +2004,36 @@ def Statue():
 
 @prop
 def Aquarium():
-    M = Mesh('Aquarium')
-    M.box((0, .4, 0), (2, .8, .6), 'WoodDark', .04, solid=True)
-    M.box((0, 1.25, 0), (1.94, .86, .54), 'Screen', .02)
-    M.box((0, .86, -.02), (1.96, .08, .58), 'Gold', .015)
-    M.box((0, 1.72, 0), (2, .14, .6), 'WoodDark', .04)
-    for i in range(7):
-        x, y = -.8 + i * .26, 1.1 + .2 * m.sin(i * 2.3)
-        c = ['Orange', 'Yellow', 'Pink'][i % 3]
-        M.ball((x, y, -.28), (.07, .042, .012), c, 12, 7)
-        M.prism([(x + .06, y), (x + .12, y + .045), (x + .12, y - .045)], -.288, -.272, c, 'z')
-    for x in (-.7, .1, .66):
-        for k in range(3):
-            M.tube([(x + k * .05, .92, -.275), (x + k * .05 + .02, 1.1, -.275), (x + k * .05 - .015, 1.28 + k * .05, -.275)], .012, 'Leaf0', 5)
+    """Acquario su mobile: vetro vero davanti, fondale acceso, sabbia, rocce e alghe. I pesci li muove il gioco (Acquario.cs)."""
+    M = Mesh('Aquarium'); r = random.Random(4)
+    M.box((0, .4, 0), (2, .8, .6), 'Noce', .04, solid=True); M.box((0, .84, 0), (2.02, .08, .62), 'Ottone', .015); M.box((0, 1.74, 0), (2.02, .12, .62), 'Noce', .03); M.box((0, 1.675, 0), (1.9, .012, .5), 'Bulb')
+    for s in (-1, 1):
+        M.box((s * .48, .42, -.305), (.84, .56, .02), 'WoodDark', .015); M.ball((s * .12, .45, -.325), .022, 'Ottone', 10, 7)
+        for z in (-.285, .285):
+            M.box((s * .985, 1.28, z), (.03, .82, .03), 'Ottone', .008)
+    M.box((0, 1.28, .2), (1.95, .82, .012), 'Screen')   # davanti al muro, anche quando il mobile e' appoggiato
+    M.box((0, 1.28, -.285), (1.95, .82, .008), 'AcquaVasca')
+    for s in (-1, 1):
+        M.box((s * .985, 1.28, 0), (.008, .82, .55), 'AcquaVasca')
+    vasca_(M, r, [(r.uniform(-.88, .88), r.uniform(-.2, .13)) for _ in range(13)], .88, .7, .0)
+    M.box((0, .9, 0), (1.95, .05, .55), 'Sand', .01)
     return M
+
+
+def vasca_(M, r, spots, y, high, calm):
+    """Arredo del fondo di un acquario: rocce, alghe a ciuffi, coralli e bollicine."""
+    for i, (x, z) in enumerate(spots):
+        k = i % 4
+        if k == 0:
+            s = r.uniform(.06, .12); M.ball((x, y + .05, z), (s * 1.3, s, s), r.choice(('RockDark', 'RockWarm')), 10, 7, .25, i)
+        elif k == 3:
+            for j in range(5):
+                a = j * 1.26; q = r.uniform(.1, .19); M.tube([(x, y + .03, z), (x + .03 * m.cos(a), y + q * .6, z + .03 * m.sin(a)), (x + .07 * m.cos(a), y + q, z + .07 * m.sin(a))], .014, r.choice(('Corallo', 'Pink')), 6)
+        else:
+            for j in range(4):
+                h = high * r.uniform(.35, .8); a, b = x + r.uniform(-.06, .06), z + r.uniform(-.03, .03); M.tube([(a, y, b), (a + .03, y + h * .35, b), (a - .025, y + h * .7, b), (a + .015, y + h, b)], .011, r.choice(('Greens', 'Vine', 'Leaf1')), 5)
+    for j in range(8):
+        x, z = spots[0]; M.ball((x + r.uniform(-.03, .03), y + .12 + j * high * .11, z + r.uniform(-.03, .03)), r.uniform(.008, .016), 'White', 7, 5)
 
 
 @prop
@@ -3441,6 +3457,41 @@ def erbetta(cave, first=60):
                 tuft_(M, x + r.uniform(-.28, .28), y - .06, z + r.uniform(-.28, .28), r, r.uniform(.32, .6), 7, r.choice(('Vine', 'Leaf1', 'VineDark')), 2.3)
             if r.random() < .16:
                 c, kind = WILD[r.randrange(6)]; M.cyl((x, y - .05, z), (x, y + .4, z), .008, 'Vine', n=3, caps=False); corolla_(M, x, y + .4, z, c, 1.7, kind, r.random(), True)
+        out.append(M)
+    return out
+
+
+def valle(root, first=100):
+    """Erba della valle attorno allo skatepark e sulla collina li' accanto: si legge il prato dal modello del terreno, lontano da strada bianca, piazzole e oggetti."""
+    import json, bpy
+    from types import SimpleNamespace as Box
+    L = json.load(open(root / 'Assets/Resources/City/Layout.json', encoding='utf8')); lane = list(zip(L['lane'][::2], L['lane'][1::2]))
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    bpy.ops.import_scene.fbx(filepath=str(root / 'Assets/Resources/City/Models/Country.fbx')); v, f, mats, names = [], [], [], []
+    for o in [o for o in bpy.data.objects if o.type == 'MESH']:
+        b, w = len(v), o.matrix_world; c = [w @ q.co for q in o.data.vertices]; v += [(-q.x, q.z, -q.y) for q in c]; k = len(names); names += [q.name.split('.')[0] for q in o.data.materials]
+        for p in o.data.polygons:
+            f.append([b + i for i in p.vertices]); mats.append(k + p.material_index)
+    print('VALLE', min(q[0] for q in v), max(q[0] for q in v), sorted(set(names)))
+    near = [(i['x'], i['z'], dict(Skatepark=99).get(i['m'], 1.0)) for i in L['items'] if 240 < i['x'] < 360 and not i['m'].startswith('Meadow') and i['m'] != 'Country']
+    solid = [(s['x'], s['z'], max(s['sx'], s['sz']) / 2 + .3) for s in L['solids'] if 240 < s['x'] < 360 and max(s['sx'], s['sz']) < 16]
+    def pick(q):
+        while True:
+            x, z = q.uniform(262, 345), q.uniform(-60, 48)
+            if abs(x - 273.6) < 12 and abs(z + 46.4) < 6.2 or any((x - a) ** 2 + (z - b) ** 2 < 2.9 ** 2 for a, b in lane) or any((x - a) ** 2 + (z - b) ** 2 < d * d for a, b, d in near if d < 50) or any((x - a) ** 2 + (z - b) ** 2 < d * d for a, b, d in solid):
+                continue
+            return x, z
+    P = prato_vero(Box(v=v, f=f, mat=mats, slots=names), pick, 1150, 71, 1.15, .72); cell, r, out = {}, random.Random(72), []
+    for x, y, z in P:
+        cell.setdefault((int(x // 28), int(z // 36)), []).append((x, y, z))
+    for i, (_, q) in enumerate(sorted(cell.items())):
+        M = Mesh(f'Meadow{first + i}')
+        for x, y, z in q:
+            for _ in range(2):
+                tuft_(M, x + r.uniform(-.28, .28), y - .05, z + r.uniform(-.28, .28), r, r.uniform(.26, .48), 6, r.choice(('Vine', 'Leaf1', 'VineDark')), 2.1)
+            if r.random() < .2:
+                c, kind = WILD[r.randrange(6)]; M.cyl((x, y - .05, z), (x, y + .34, z), .008, 'Vine', n=3, caps=False); corolla_(M, x, y + .34, z, c, 1.5, kind, r.random(), True)
         out.append(M)
     return out
 

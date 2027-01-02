@@ -82,6 +82,8 @@ public class StreetTest {
   var s=Object.FindAnyObjectByType<Street>();var t=s.town;Controls c=default;t.traffic.struck=null;s.player.Read=()=>c;
   foreach(var r in t.GetComponentsInChildren<Renderer>(true))foreach(var m in r.sharedMaterials)Assert.NotNull(m,r.name);
   foreach(var i in t.city.plan.items)Assert.NotNull(Resources.Load<GameObject>("City/Models/"+i.m),i.m);
+  // lo skate sulle rampe parte dalla superficie, non dal suolo sotto: curva ripida, pedana, terra
+  Assert.Greater(City.Surface(new Vector3(281.6f,1.3f,-46)),.9f);Assert.AreEqual(1.68f,City.Surface(new Vector3(283.6f,1.7f,-46)),.05f);Assert.AreEqual(City.Ground(-20,8),City.Surface(new Vector3(-20,.14f,8)),.05f);
   // dal vicolo al Royal a piedi, senza ostacoli invisibili
   Time.timeScale=6;
   foreach(var p in new[]{new Vector3(2.55f,0,11),new Vector3(2.6f,0,15.9f),new Vector3(6.1f,0,28.1f),new Vector3(6.1f,0,59.4f),new Vector3(6.1f,0,72.1f),new Vector3(0,0,74.4f)}){

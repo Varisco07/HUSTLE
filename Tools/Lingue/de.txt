@@ -3309,3 +3309,4 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella vostra borsa	Ist in eurer Tasche
 È vostro. Il portone si apre da solo quando arrivate	Es gehört euch. Das Tor öffnet sich von selbst, wenn ihr kommt
 Altri oggetti	Weitere Gegenstände
+È già occupato	Hier sitzt schon jemand

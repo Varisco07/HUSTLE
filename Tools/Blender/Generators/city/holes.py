@@ -10,7 +10,7 @@ a = sys.argv[1:]; sys.argv = sys.argv[:1]
 bpy.ops.wm.open_mainfile(filepath=a[0])
 x0, x1, z0, z1 = map(float, a[1:5]); st = float(a[5]) if len(a) > 5 else 3
 sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get()
-SOFT = ('CarGlass', 'Pane', 'Beam', 'Glass', 'Window', 'Water', 'Lake', 'Fall', 'Vine', 'VineDark', 'Leaf1', 'White', 'Yellow', 'Red', 'Purple', 'Pink', 'Blue')
+SOFT = ('CarGlass', 'Pane', 'Piscina', 'AcquaVasca', 'Beam', 'Glass', 'Window', 'Water', 'Lake', 'Fall', 'Vine', 'VineDark', 'Leaf1', 'White', 'Yellow', 'Red', 'Purple', 'Pink', 'Blue')
 out = {}
 x = x0
 while x <= x1:
