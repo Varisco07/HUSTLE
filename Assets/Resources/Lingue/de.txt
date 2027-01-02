@@ -2347,7 +2347,7 @@ Telefono, Locali, Arredi: compra una slot. Finisce nel retro della lavanderia	Te
 Tenga pure il resto	Behalten Sie den Rest
 Teo	Teo
 Terno	Drei in Reihe
-Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città	Erdgeschoss: Automaten und Rad. Erster: Tische. Zweiter: Poker und Blick über die Stadt
+Terra: slot e ruota. Primo: tavoli. Secondo: poker e sala VIP con spettacolo	Erdgeschoss: Automaten und Rad. Erster: Tische. Zweiter: Poker und VIP-Saal mit Show
 Terrazze, cocktail, baccarat	Terrassen, Cocktails, Baccara
 Terza persona	Dritte Person
 Terza persona  ·  V per tornare	Dritte Person  ·  V für zurück
@@ -3342,3 +3342,7 @@ Gite	Ausflüge
 La ruota a Riva d'Oro, la mongolfiera nella valle	Das Riesenrad in Riva d'Oro, der Ballon im Tal
 Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Geh hin und drücke E. Das Rad dreht eine ganze Runde, der Ballon fliegt über die Stadt und kehrt auf seine Wiese zurück.
 Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Schau dich mit der Maus um. Mit E steigst du jederzeit aus, und der Verdacht sinkt ein wenig.
+Luna Rossa, fatevi sentire!	Luna Rossa, lasst euch hören!
+Questo pezzo è per chi ha perso tutto!	Das hier ist für alle, die alles verloren haben!
+Mani in alto, portafogli in basso!	Hände hoch, Geldbeutel runter!
+Chi resta seduto paga doppio!	Wer sitzen bleibt, zahlt doppelt!

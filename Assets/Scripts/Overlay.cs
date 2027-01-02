@@ -9,7 +9,7 @@ public partial class Street {
  readonly Vector2Int[] sizes={Vector2Int.zero,new(1280,720),new(1600,900),new(1920,1080)};
  void Preferences(){
     player.sensitivity=PlayerPrefs.GetFloat("aim",.11f);player.view=field=PlayerPrefs.GetFloat("fov",60);Walker.Bob=PlayerPrefs.GetFloat("bob",1);
-  AudioListener.volume=Application.isBatchMode||System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-hustleQA")>=0?.04f:PlayerPrefs.GetFloat("master",.85f);fx=PlayerPrefs.GetFloat("fx",.88f);
+  AudioListener.volume=Application.isBatchMode||System.Array.Exists(System.Environment.GetCommandLineArgs(),q=>q=="-hustleQA"||q=="-hustleAvvio")?.04f:PlayerPrefs.GetFloat("master",.85f);fx=PlayerPrefs.GetFloat("fx",.88f);
   full=PlayerPrefs.GetInt("full8",1)==1;resolution=Mathf.Clamp(PlayerPrefs.GetInt("size8",0),0,sizes.Length-1);
   if(PlayerPrefs.HasKey("quality"))QualitySettings.SetQualityLevel(PlayerPrefs.GetInt("quality"));
   if(!Application.isEditor&&!Capture.Enabled)ApplySize();

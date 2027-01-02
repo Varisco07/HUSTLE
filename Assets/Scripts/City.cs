@@ -81,7 +81,11 @@ public class City:MonoBehaviour {
  public Transform Nearest(string model,Vector3 p){Transform best=null;float d=36;foreach(var (m,t) in tables)if(m==model&&t&&t.gameObject.activeInHierarchy&&(t.position-p).sqrMagnitude<d){d=(t.position-p).sqrMagnitude;best=t;}return best;}
  static void Layer(GameObject o,int layer){foreach(var t in o.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;}
  /// <summary>Edifici e alberi: si disegnano fin quasi all'orizzonte, non oltre.</summary>
- const int Wide=4;
+ public const int Wide=4;
+ /// <summary>Arredi che stanno solo dentro i negozi: dalla strada, oltre HallFar metri, dietro un vetro non si distinguono e non si disegnano.</summary>
+ public const int Indoor=6;public const float HallFar=48;
+ static readonly HashSet<string> indoors=new HashSet<string>("Counter,Shelf,Fridge,Safe,ClothesRack,Mannequin,Washer,CabinatoRazzo,CabinatoCorsa,CabinatoPesca,LaundryBench,BoxingRing,Dumbbells,Showcase,DanceFloor,DjBooth,DiscoPanca,DiscoDivano,DiscoInsegna,PizzaOven,PizzaTable,WallShelf,BreadShelf,GumStand,BoxStack,WineRack,OldStuff,Jukebox,MirrorStand,ShoeWall,DisplayTable,LottoWheel,MedShelf,BarberMirror,BarberChair,Orologio,Vasca,Asciugatrice,Detersivo,CarrelloBucato,PunchBag,SaccoTelaio,Panca,Guantoni,CarrelloAttrezzi,Compressore,WallClock,CoatStand".Split(','));
+ static bool Kept(string m)=>indoors.Contains(m)||m.StartsWith("Quadro")||m.StartsWith("Tappeto");
  static bool Always(string m)=>m=="Ground"||m=="Country"||m=="Bridge"||m=="Raccordi"||m=="Tunnel"||m=="Mountains"||m=="Forest"||m=="Waterfall"||m=="Splash"||m=="Lighthouse"||m=="FerrisWheel"||m=="Crane"||m=="Windmill"||m=="BellTower"||m=="CasinoRoyal"||m=="Palace"||m=="Faro"||m=="Mongolfiera";
  static bool Large(string m)=>m.StartsWith("House")||m.StartsWith("Tree")||m.StartsWith("Pine")||new[]{"CinemaStella","Rotonda","BarcaSecca","Skatepark","Domino","Tram","Aereo","Osservatorio","Labirinto","Osteria","Lotto","Robi","Farmacia","Barber","Cypress","Hill","Barn","Container","Crane","Warehouse","Yacht","VineRow","Garage","Pizzeria","Gym","Club","Palm","Pier","Cave","Laundry","Market","Cafe","Pawn","Fashion","Jewel","Cars","Police","CasinoRoyal","Infill","GasStation","Billboard","Lamp2","Pole"}.Contains(m);
 
@@ -91,8 +95,8 @@ public class City:MonoBehaviour {
   foreach(var i in plan.items){
    // le auto in mostra e quella sul ponte hanno anche le ruote
    GameObject o;if(Traffic.Known(i.m)){var car=Traffic.Dress(this,i.m,world,i.tint).root;car.localPosition=new Vector3(i.x,i.y,i.z);car.localRotation=Quaternion.Euler(0,i.r,0);car.localScale=Vector3.one*i.s;o=car.gameObject;}else o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
-   if(i.m=="Splash")splash=o.transform;if(i.m=="PunchBag")bags.Add(o.transform);if(i.m=="Mongolfiera")balloon=o.transform;if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
-   if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
+   if(i.m=="Splash")splash=o.transform;if(i.m=="PunchBag")bags.Add(o.transform);if(i.m=="Mongolfiera")balloon=o.transform;if(i.m=="DanceFloor"){disco=o.AddComponent<Discoteca>();disco.Begin(this);}if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
+   if(!Always(i.m))Layer(o,Large(i.m)?Wide:Kept(i.m)?Indoor:Small);
    if(i.m.StartsWith("Meadow")){Layer(o,Small);foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
    if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
   }
@@ -134,9 +138,14 @@ public class City:MonoBehaviour {
      var box=new GameObject("Ingombro").AddComponent<BoxCollider>();box.transform.SetParent(mesh.transform,false);box.center=b.center;box.size=size;
     }
    }
-   if(m.kind=="vip"){var loose=o.GetComponentInChildren<BoxCollider>();if(loose)Destroy(loose.gameObject);for(int i=-1;i<2;i+=2)Box(o.transform,new Vector3(i*.95f,.3f,-.75f),new Vector3(1,.6f,1));Box(o.transform,new Vector3(0,.3f,.95f),new Vector3(.7f,.6f,.7f));}
+   if(m.kind=="vip"){var loose=o.GetComponentInChildren<BoxCollider>();if(loose)Destroy(loose.gameObject);for(int i=-1;i<2;i+=2)Box(o.transform,new Vector3(i*.95f,.3f,-.75f),new Vector3(1,.6f,1));Box(o.transform,new Vector3(-1.85f,.45f,.55f),new Vector3(.84f,.9f,2.05f));Box(o.transform,new Vector3(0,.65f,-1.5f),new Vector3(3.4f,1.3f,.14f));foreach(float x in new[]{-1.12f,1.3f})Box(o.transform,new Vector3(x,.25f,.58f),new Vector3(.46f,.5f,.46f));}
+   if(m.kind=="arredo_palco"){
+    var loose=o.GetComponentInChildren<BoxCollider>();if(loose)Destroy(loose.gameObject);palco=o.AddComponent<Varieta>();palco.Begin(this);
+    Box(o.transform,new Vector3(0,.25f,.55f),new Vector3(9,.5f,3.7f));Box(o.transform,new Vector3(0,.25f,-3.6f),new Vector3(2.2f,.5f,4.7f));Box(o.transform,new Vector3(0,.25f,-6.55f),new Vector3(2.4f,.5f,2.4f));Box(o.transform,new Vector3(0,2.2f,2.3f),new Vector3(9.4f,4,.2f));
+    for(int s=-1;s<2;s+=2)for(int i=0;i<3;i++){float w=.9f-.3f*i;Box(o.transform,new Vector3(s*(4.5f+w/2),.08f+.16f*i,1),new Vector3(w,.16f,1.2f));}
+   }
    if(m.model=="Aquarium"||m.model=="SalaAcquario")o.AddComponent<Acquario>().Fill(this,m.model!="Aquarium");
-   Layer(o,Small);o.SetActive(false);mounts.Add((m,o));
+   Layer(o,m.place=="palace"?Small:Indoor);o.SetActive(false);mounts.Add((m,o));
   }
   Letters("FORTUNA");
   foreach(var c in plan.cans){var o=Spawn(string.IsNullOrEmpty(c.m)?"Can":c.m,transform,c.Pos,c.x*31,c.m=="Cicca"?1.7f:1.5f);Layer(o,Small);cans.Add(o.transform);}
@@ -165,6 +174,21 @@ public class City:MonoBehaviour {
   if(lettered!=sim.Sign)Letters(sim.Sign);
  }
  /// <summary>Arredi montati in un locale, nell'ordine d'acquisto.</summary>
+ /// <summary>I tre piani del Palace: da dentro si tiene acceso solo quello dove si è, e vicino alle scale anche quello accanto. Da fuori si vede tutto.</summary>
+ public static bool Storey(Vector3 eye,float y){
+  const float low=4.1f,tall=4.6f;if(Mathf.Abs(eye.x)>14.9f||eye.z<77.3f||eye.z>101||eye.y<low||eye.y>18)return true;
+  int apart=Mathf.Abs(Mathf.FloorToInt((eye.y-low)/tall)-Mathf.FloorToInt((y-low+.1f)/tall));return apart==0||apart==1&&Mathf.Abs(eye.x)>7.5f&&eye.z>79.5f&&eye.z<93;
+ }
+ readonly Dictionary<GameObject,bool> dark=new Dictionary<GameObject,bool>();
+ /// <summary>Dentro al Palace, lontani dalle finestre della facciata; back: le finestre sono tutte alle spalle.</summary>
+ public static bool Walled(Vector3 eye,Vector3 look,out bool back){bool inside=Mathf.Abs(eye.x)<14.8f&&eye.z>82.5f&&eye.z<100.8f&&eye.y>4.1f&&eye.y<18;look.y=0;back=inside&&look.normalized.z>.8f;return inside;}
+ /// <summary>Dalla lampada al pavimento della sua stanza, nel Palace.</summary>
+ public const float LampUp=2.6f;
+ public IEnumerable<Light> RoomsNear(Vector3 p,float flat){foreach(var l in rooms){var d=l.transform.position-p;if(d.y>0&&d.y<4.4f&&d.x*d.x+d.z*d.z<flat*flat)yield return l;}}
+ void Storeys(Vector3 eye){
+  foreach(var (m,o) in mounts){if(m.place!="palace"||!o.activeSelf)continue;bool off=!Storey(eye,m.y);if(dark.TryGetValue(o,out bool was)?was==off:!off)continue;dark[o]=off;foreach(var r in o.GetComponentsInChildren<Renderer>(true))r.forceRenderingOff=off;}
+  foreach(var l in rooms)if(l.enabled&&Mathf.Abs(l.transform.position.x)<15&&l.transform.position.z>77&&l.transform.position.z<101&&!Storey(eye,l.transform.position.y-LampUp))l.enabled=false;
+ }
  public IEnumerable<Transform> Placed(string place,string kind){foreach(var (m,o) in mounts)if(m.place==place&&m.kind==kind&&o.activeSelf)yield return o.transform;}
  /// <summary>Tutti gli arredi montati in un locale, con il loro tipo.</summary>
  public IEnumerable<(string kind,Transform at)> Fitted(string place){foreach(var (m,o) in mounts)if(m.place==place&&o.activeSelf&&m.kind!="backdoor")yield return (m.kind,o.transform);}
@@ -195,6 +219,11 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
   return from;
  }
  /// <summary>Locali chiusi da cui qualcuno sta ancora uscendo: la porta si apre per lui.</summary>
+ public Discoteca disco;public Varieta palco;
+ /// <summary>La luce colorata della pista: cambia di continuo e non proietta ombre, che con la sala piena costerebbero troppo.</summary>
+ public Light Plain;
+ /// <summary>La luce di stanza più vicina a un punto.</summary>
+ public Light RoomLamp(Vector3 p){Light best=null;float d=36;foreach(var l in rooms)if(l&&(l.transform.position-p).sqrMagnitude<d){d=(l.transform.position-p).sqrMagnitude;best=l;}return best;}
  public readonly HashSet<string> leaving=new HashSet<string>();
  static bool Behind(Layout.Place p,Vector3 q){var o=Quaternion.Inverse(Quaternion.Euler(0,p.r,0))*(q-new Vector3(p.x,q.y,p.z));return Mathf.Abs(q.y-p.y)<2.4f&&Mathf.Abs(o.x)<2.5f&&o.z>0&&o.z<3;}
  public void Swing(Sim sim,List<Vector3> people,float dt){
@@ -228,9 +257,10 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
   if(lanterns.Count>0&&burning!=(night?1:0)){burning=night?1:0;var tint=new MaterialPropertyBlock();foreach(var (r,c) in lanterns)if(r){tint.SetColor("_EmissionColor",c*(night?1:.06f));r.SetPropertyBlock(tint);}}
   foreach(var l in lamps)l.enabled=night&&(l.transform.position-eye).sqrMagnitude<75*75;
   foreach(var l in rooms)l.enabled=(l.transform.position-eye).sqrMagnitude<42*42;
+  Storeys(eye);
   // le due luci più vicine proiettano ombre morbide, le altre no
-  Light a=null,b=null;float da=22*22,db=da;foreach(var set in new[]{rooms,lamps})foreach(var l in set){if(!l.enabled)continue;float d=(l.transform.position-eye).sqrMagnitude;if(d<da){b=a;db=da;a=l;da=d;}else if(d<db){b=l;db=d;}}
-  foreach(var l in cast)if(l&&l!=a&&l!=b)l.shadows=LightShadows.None;cast[0]=a;cast[1]=b;foreach(var l in cast)if(l&&l.shadows==LightShadows.None){l.shadows=LightShadows.Soft;l.shadowStrength=.75f;l.shadowBias=.04f;l.shadowNormalBias=.3f;}
+  Light a=null,b=null;float da=22*22,db=da;foreach(var set in new[]{rooms,lamps})foreach(var l in set){if(!l.enabled||l==Plain)continue;float d=(l.transform.position-eye).sqrMagnitude;if(d<da){b=a;db=da;a=l;da=d;}else if(d<db){b=l;db=d;}}
+  /* sul palco VIP fa ombra solo il riflettore; una luce con ombra ci vuole sempre, se no URP spegne anche le altre */if(palco&&palco.Live)a=b=null;foreach(var l in cast)if(l&&l!=a&&l!=b)l.shadows=LightShadows.None;if(a&&Plain&&disco&&disco.Live&&(Plain.transform.position-eye).sqrMagnitude<18*18)a=b=null;cast[0]=a;cast[1]=b;foreach(var l in cast)if(l&&l.shadows==LightShadows.None){l.shadows=LightShadows.Soft;l.shadowStrength=.75f;l.shadowBias=.04f;l.shadowNormalBias=.3f;}
  }
 /// <summary>Strade, marciapiedi e lotti; oltre comincia la collina, dove si corre bene solo sulla strada bianca.</summary>
  /// <summary>Dove si va forte: la città, e sulla collina la strada bianca.</summary>

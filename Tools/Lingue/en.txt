@@ -2347,7 +2347,7 @@ Telefono, Locali, Arredi: compra una slot. Finisce nel retro della lavanderia	Ph
 Tenga pure il resto	Keep the change
 Teo	Teo
 Terno	Three in a row
-Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città	Ground floor: slots and wheel. First: tables. Second: poker and the view over the city
+Terra: slot e ruota. Primo: tavoli. Secondo: poker e sala VIP con spettacolo	Ground floor: slots and wheel. First: tables. Second: poker and the VIP lounge with a show
 Terrazze, cocktail, baccarat	Terraces, cocktails, baccarat
 Terza persona	Third person
 Terza persona  ·  V per tornare	Third person  ·  V to go back
@@ -3342,3 +3342,7 @@ Gite	Outings
 La ruota a Riva d'Oro, la mongolfiera nella valle	The wheel in Riva d'Oro, the balloon in the valley
 Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Walk up and press E. The wheel does one full turn, the balloon flies over the whole city and returns to its meadow.
 Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Look around with the mouse. Press E to get off whenever you like, and suspicion drops a little.
+Luna Rossa, fatevi sentire!	Luna Rossa, make some noise!
+Questo pezzo è per chi ha perso tutto!	This one's for everyone who lost it all!
+Mani in alto, portafogli in basso!	Hands up, wallets down!
+Chi resta seduto paga doppio!	Anyone still sitting pays double!

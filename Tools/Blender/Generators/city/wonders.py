@@ -138,32 +138,113 @@ def BarcaSecca():
     return M
 
 
+def face(M, v, F, out, mat, smooth=False, both=False):
+    """Facce aperte rivolte verso out."""
+    n = np.cross(np.subtract(v[F[0][1]], v[F[0][0]]), np.subtract(v[F[0][2]], v[F[0][0]]))
+    if np.dot(n, out) > 0: F = [tuple(reversed(f)) for f in F]
+    M.add(v, F + ([tuple(reversed(f)) for f in F] if both else []), mat, smooth, orient=False)
+
+
 @prop
 def Mongolfiera():
-    M = Mesh('Mongolfiera')
-    n, prof = 24, [(.75, 3.2), (1.5, 4.1), (2.9, 6.0), (3.55, 7.9), (3.3, 9.6), (2.2, 10.9), (.7, 11.5), (.02, 11.6)]
-    for k in range(n):
-        a0, a1 = k * TAU / n, (k + 1) * TAU / n; mt = ('Red', 'Cream', 'Orange')[k % 3]
-        g = [[(r * (1 + .03 * m.sin(m.pi * u)) * m.cos(a0 + (a1 - a0) * u), y, r * (1 + .03 * m.sin(m.pi * u)) * m.sin(a0 + (a1 - a0) * u)) for u in (0, .33, .66, 1)] for r, y in prof]
-        M.sheet(g, mt, True); M.sheet(g, mt, True, flip=True)
-    M.tube(ring_(.76, 3.2, 28), .04, 'WoodDark', 6); M.box((0, .62, 0), (1.5, 1.1, 1.5), 'Wicker', .12); M.box((0, 1.14, 0), (1.62, .1, 1.62), 'Leather', .04)
-    for x in (-.66, .66):
-        for z in (-.66, .66):
-            M.tube([(x, 1.15, z), (x * .82, 3.2, z * .82)], .02, 'Rust', 5); M.ball((x * 1.25, .55, z * 1.25), (.13, .2, .13), 'Hay', 10, 8)
-    M.cyl((0, 2.1, 0), (0, 2.5, 0), .12, 'Steel', n=14)
-    M.lathe((0, 2.5, 0), [(.07, 0), (.13, .1), (.08, .28), (.005, .5)], 'NeonGold', 12); M.lathe((0, 2.5, 0), [(.04, .02), (.07, .1), (.005, .3)], 'Bulb', 10)
+    """Pallone da casino': spicchi rossi e crema, fascia coi quattro semi, cesta intrecciata aperta. Ormeggi e scaletta restano a terra, in MongolfieraPali."""
+    M = Mesh('Mongolfiera'); N = 24; U = 4
+    P = [(.72, 3.95), (.98, 4.35), (1.5, 5.05), (2.15, 5.9), (2.8, 6.85), (3.25, 7.75), (3.52, 8.6), (3.62, 9.5), (3.5, 10.35), (3.15, 11.15), (2.6, 11.8), (1.85, 12.3), (.95, 12.6), (.0, 12.7)]
+    ys = np.array([p[1] for p in P]); rs = np.array([p[0] for p in P]); L = np.concatenate([[0], np.cumsum(np.hypot(np.diff(rs), np.diff(ys)))])
+    def prof(s):   # curva morbida per lunghezza d'arco
+        i = int(np.clip(np.searchsorted(L, s) - 1, 0, len(L) - 2)); t = (s - L[i]) / (L[i + 1] - L[i])
+        def c(a):
+            g = lambda j: a[int(np.clip(j, 0, len(a) - 1))]; p0, p1, p2, p3 = (2 * g(0) - g(1) if i == 0 else g(i - 1)), g(i), g(i + 1), (g(i + 2) if i + 2 < len(a) else 2 * g(i + 1) - g(i)); return .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3)
+        return max(0., c(rs)), c(ys)
+    S0, S1 = L[6] - .35, L[8] + .35   # la fascia di mezzo
+    bul = lambda s: .05 if s < S0 - .1 or s > S1 + .1 else .004
+    def surf(a, s, off=0.):
+        r, y = prof(s); r2, y2 = prof(min(L[-1], s + .05)); r1, y1 = prof(max(0, s - .05)); nr, ny = y2 - y1, -(r2 - r1); q = m.hypot(nr, ny) or 1; u = (a * N / TAU) % 1; r = r * (1 + bul(s) * (m.sin(m.pi * u) - .5)) + off * nr / q; return (r * m.cos(a), y + off * ny / q, r * m.sin(a))
+    def strip(ss, k0, k1, mat, twist=0., inner=False, u=U):
+        for k in range(k0, k1):
+            g = [[surf((k + j / u) * TAU / N + twist * (s - ss[0]), s) for j in range(u + 1)] for s in ss]; M.sheet(g, mat(k) if callable(mat) else mat, True)
+            if inner: M.sheet(g, 'FabricDark', True, flip=True)
+    low = list(np.linspace(0, S0 - .14, 12)); up = list(np.linspace(S1 + .14, L[-1] - 1.25, 9))
+    strip(low, 0, N, lambda k: ('Rosso', 'Crema')[k // 2 % 2], inner=True); strip(up, 0, N, lambda k: ('Rosso', 'Crema')[k // 2 % 2]); strip(list(np.linspace(L[-1] - 1.25, L[-1] - .01, 6)), 0, N, 'Petrolio')
+    strip([S0 - .14, S0], 0, N, 'Ocra'); strip([S1, S1 + .14], 0, N, 'Ocra'); strip(list(np.linspace(S0, S1, 7)), 0, N, 'Petrolio')
+    M.tube([surf(a, L[-1] - 1.25, .02) for a in np.linspace(0, TAU, 73)], .035, 'Ocra', 6)
+    def patch(out, a0, s0, off, mat):   # figura appoggiata alla tela
+        R = prof(s0)[0]; K = 5; n = len(out); pt = lambda x, y: surf(a0 - x / R, s0 + y, off); g = [[pt(x * k / K, y * k / K) for x, y in out + out[:1]] for k in range(0, K + 1)]; c = np.array(pt(0, 0)); nn = (m.cos(a0), .0, m.sin(a0)); v = [p for r_ in g for p in r_]; w = n + 1
+        F = [(w + i, w + i + 1, 0) for i in range(n)] + [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(1, K) for i in range(n)]
+        for f in F:
+            face(M, [v[i] for i in f], [tuple(range(len(f)))], nn, mat, True)
+    circ = lambda r, n=36: [(r * m.cos(i * TAU / n), r * m.sin(i * TAU / n)) for i in range(n)]
+    heart = [(.0345 * 16 * m.sin(t) ** 3, .0345 * (13 * m.cos(t) - 5 * m.cos(2 * t) - 2 * m.cos(3 * t) - m.cos(4 * t)) + .04) for t in np.linspace(0, TAU, 40, endpoint=False)]
+    quad = []
+    for i in range(4):
+        a, b = [(0, .68), (-.48, 0), (0, -.68), (.48, 0)][i], [(-.48, 0), (0, -.68), (.48, 0), (0, .68)][i]; quad += [((a[0] + (b[0] - a[0]) * t) * (1 - .22 * m.sin(m.pi * t)), (a[1] + (b[1] - a[1]) * t) * (1 - .22 * m.sin(m.pi * t))) for t in np.linspace(0, 1, 8, endpoint=False)]
+    gambo = [(-.06, .1), (-.07, -.2), (-.24, -.58), (.24, -.58), (.07, -.2), (.06, .1)]; spade = [(x, -y * .92 + .1) for x, y in heart][::-1]
+    for i in range(8):
+        a0 = (i * 3 + 1.5) * TAU / N; s0 = (S0 + S1) / 2
+        patch(circ(.98), a0, s0, .025, 'Ocra'); patch(circ(.9), a0, s0, .04, 'Crema'); k = i % 4
+        if k == 0: patch(heart, a0, s0 - .02, .085, 'Rosso')
+        elif k == 2: patch(quad, a0, s0, .085, 'Rosso')
+        else:
+            patch([(x, y + .22) for x, y in gambo], a0, s0 - .22, .085, 'Black')
+            if k == 1: patch(spade, a0, s0 + .06, .095, 'Black')
+            else:
+                for x, y in ((0, .3), (-.27, -.1), (.27, -.1)): patch(circ(.26, 22), a0 - x / prof(s0)[0], s0 + y, .095, 'Black')
+                patch(circ(.14, 12), a0, s0 + .04, .085, 'Black')
+    for k in range(N):   # bandierine sotto la fascia, una per spicchio
+        a = (k + .5) * TAU / N; h = .5 * TAU / N * .92; R = prof(S0)[0]
+        g = [surf(a - h, S0 - .13, .05), surf(a - h / 2, S0 - .13, .05), surf(a, S0 - .13, .05), surf(a + h / 2, S0 - .13, .05), surf(a + h, S0 - .13, .05), surf(a + h * .55, S0 - .38, .055), surf(a, S0 - .62, .06), surf(a - h * .55, S0 - .38, .055)]
+        face(M, g, [(0, 1, 7), (1, 2, 6, 7), (2, 3, 5, 6), (3, 4, 5)], (m.cos(a), 0, m.sin(a)), ('Ocra', 'Petrolio')[k % 2], both=True); M.ball(surf(a, S0 - .65, .07), .045, 'Ottone', 7, 5)
+    for k in range(0, N, 2):   # cuciture
+        M.tube([surf(k * TAU / N, s, .012) for s in low[::2] + [S0 - .14]], .013, 'Caffe', 4); M.tube([surf(k * TAU / N, s, .012) for s in up[::2]], .013, 'Caffe', 4)
+    M.ball((0, 12.72, 0), (.22, .16, .22), 'Ottone', 14, 8); M.cyl((0, 12.8, 0), (0, 13.25, 0), .02, 'Ottone', n=6); face(M, [(0, 13.25, 0), (0, 13.0, 0), (.5, 13.1, 0)], [(0, 1, 2)], (0, 0, 1), 'Rosso', both=True)
+    # gonna alla bocca e anello
+    n = 48; R0 = prof(0)[0]
+    g = [[(r * (1 + .035 * m.sin(i * TAU / 4)) * m.cos(i * TAU / n), y, r * (1 + .035 * m.sin(i * TAU / 4)) * m.sin(i * TAU / n)) for i in range(n + 1)] for r, y in ((.86, 3.5), (.78, 3.72), (R0, 3.96))]; M.sheet(g, 'Petrolio'); M.sheet(g, 'FabricDark', flip=True)
+    M.tube([(.87 * m.cos(a), 3.5, .87 * m.sin(a)) for a in np.linspace(0, TAU, 41)], .028, 'Ottone', 6); M.tube([(R0 * m.cos(a), 3.95, R0 * m.sin(a)) for a in np.linspace(0, TAU, 41)], .03, 'Ocra', 6)
+    # cesta intrecciata, aperta
+    def ring(h, k=1.): return [(x, h, q) for x, q in rounded(-.78 * k, -.78 * k, .78 * k, .78 * k, .26 * k, 5)]
+    def along(h, k, n):
+        c = ring(h, k); c = c + c[:1]; d = np.concatenate([[0], np.cumsum([m.dist(a, b) for a, b in zip(c, c[1:])])]); return [tuple(np.array([np.interp(t, d, [p[j] for p in c]) for j in range(3)])) for t in np.linspace(0, d[-1], n, endpoint=False)]
+    nc, nr = 56, 11
+    rows = [[(x * (1 + (.018 if (i // 2 + j) % 2 else -.006)), y, z * (1 + (.018 if (i // 2 + j) % 2 else -.006))) for i, (x, y, z) in enumerate(along(y, .92 + .08 * (y / 1.15), nc))] for j, y in enumerate(np.linspace(.16, 1.16, nr))]
+    for j in range(nr - 1):   # due strisce: chiara e scura, sopra e sotto
+        for i in range(nc):
+            q = [rows[j][i], rows[j][(i + 1) % nc], rows[j + 1][(i + 1) % nc], rows[j + 1][i]]; c = np.mean(q, 0); face(M, q, [(0, 1, 2, 3)], (c[0], 0, c[2]), 'WoodPale' if (i // 2 + j) % 2 else 'Wicker')
+    for y in (.17, .5, .84): M.tube([tuple(p) for p in along(y, .945 + .08 * y / 1.15, 40)] + [tuple(along(y, .945 + .08 * y / 1.15, 40)[0])], .024, 'HayDark', 5)
+    inn = [ring(1.16, .93)[::-1], ring(.2, .86)[::-1]]; g = [r_ + r_[:1] for r_ in inn]; v = [p for r_ in g for p in r_]; w = len(g[0])
+    for i in range(w - 1):
+        q = [v[i], v[i + 1], v[w + i + 1], v[w + i]]; c = np.mean(q, 0); face(M, q, [(0, 1, 2, 3)], (-c[0], 0, -c[2]), 'Wicker')
+    M.prism([(p[0], p[2]) for p in ring(0, .9)], .06, .22, 'WoodDark'); lip = ring(1.19, .97); M.tube(lip + lip[:1], .075, 'Leather', 8); base = ring(.1, .95); M.tube(base + base[:1], .06, 'Leather', 6)
+    for s in (-1, 1): M.box((s * .45, .03, 0), (.12, .06, 1.5), 'Noce', .015)
+    for a in (0, 90, 180, 270):
+        with M.at(yaw=a):   # maniglie di corda
+            M.tube([(.2 * m.cos(t), .95 + .2 * m.sin(t), -.84 + .05 * m.sin(t)) for t in np.linspace(m.pi, TAU, 11)], .018, 'FabricCream', 6)
+    def sacco(x, z, t):
+        d = np.array((x, 0, z)) / m.hypot(x, z); q = np.array((x, 0, z)) + d * .13; M.tube([(x, 1.22, z), tuple(q + (0, 1.1, 0)), tuple(q + (0, .9, 0))], .012, 'Hay', 5); M.lathe((q[0], .5, q[2]), [(.02, 0), (.105, .02), (.125, .12), (.11, .25), (.05, .34), (.035, .36), (.065, .42)], t, 12); M.tube([(q[0] + .045 * m.cos(a), .86, q[2] + .045 * m.sin(a)) for a in np.linspace(0, TAU, 11)], .012, 'Rosso', 4)
+    for x, z in ((-.79, -.5), (.79, -.5), (-.79, .5), (.79, .5), (-.5, .79), (.5, .79)): sacco(x, z, 'FabricCream')
+    # telaio, bruciatore, fiamma
+    for x in (-.62, .62):
+        for z in (-.62, .62):
+            M.cyl((x, 1.15, z), (x * .62, 2.5, z * .62), .032, 'Leather', n=8); M.tube([(x * .62, 2.5, z * .62), (x * .86, 3.5, z * .86)], .014, 'Iron', 5); M.ball((x * .62, 2.5, z * .62), .045, 'Ottone', 8, 6)
+    q = .62 * .62; [M.cyl(a_, b_, .03, 'Iron', n=8) for a_, b_ in (((-q, 2.5, -q), (q, 2.5, -q)), ((q, 2.5, -q), (q, 2.5, q)), ((q, 2.5, q), (-q, 2.5, q)), ((-q, 2.5, q), (-q, 2.5, -q)))]; M.box((0, 2.48, 0), (.08, .05, 2 * q), 'Iron', .01)
+    for x in (-.13, .13):
+        M.cyl((x, 2.46, 0), (x, 2.78, 0), .1, 'Steel', n=14); M.tube([(x + .115 * m.cos(a), 2.52 + .02 * a / 2, .115 * m.sin(a)) for a in np.linspace(0, TAU * 3, 40)], .013, 'Ottone', 4)
+        M.lathe((x, 2.78, 0), [(.05, 0), (.085, .09), (.075, .2), (.04, .42), (.004, .62)], 'TuboArancio', 12); M.lathe((x, 2.78, 0), [(.094, 0), (.094, .02), (.06, .06)], 'NeonCyan', 12)
+    for x, z in ((-.42, .42), (.42, .42)): M.cyl((x, .22, z), (x, 1.02, z), .14, 'Steel', n=14); M.cyl((x, 1.02, z), (x, 1.1, z), .06, 'Ottone', n=8)
     M.solid((0, .7, 0), (1.7, 1.4, 1.7))
     return M
 
 
 @prop
 def MongolfieraPali():
-    """Quello che resta a terra quando la mongolfiera vola: tre paletti con la cima arrotolata e la piazzola."""
+    """Quello che resta a terra quando la mongolfiera vola: quattro picchetti con la cima arrotolata e la scaletta."""
     M = Mesh('MongolfieraPali')
-    for a in (.6, 2.7, 4.7):
-        x, z = 3.2 * m.cos(a), 3.2 * m.sin(a); M.cyl((x, 0, z), (x, .5, z), .05, 'Iron', n=8)
+    for a in (.5, 2.15, 3.75, 5.4):
+        x, z = 3.3 * m.cos(a), 3.3 * m.sin(a); M.cyl((x, -.05, z), (x * 1.02, .46, z * 1.02), .05, 'Noce', n=8); M.tube([(x + .065 * m.cos(t), .27 + .012 * t / 2, z + .065 * m.sin(t)) for t in np.linspace(0, TAU * 3, 30)], .014, 'FabricCream', 4)
         for k in range(3):
-            M.tube([((.2 - .03 * k) * m.cos(t) + x, .03 + k * .035, (.2 - .03 * k) * m.sin(t) + z) for t in np.linspace(0, TAU, 15)], .018, 'Hay', 5)
+            M.tube([((.24 - .03 * k) * m.cos(t) + x * .9, .03 + k * .035, (.24 - .03 * k) * m.sin(t) + z * .9) for t in np.linspace(0, TAU, 15)], .018, 'FabricCream', 5)
+    for i in range(3): M.box((0, .14 + .19 * i, -1.5 + .2 * i), (.72, .05, .24), 'WoodPale', .012)
+    for s in (-1, 1): M.box((s * .34, .28, -1.3), (.05, .07, .72), 'Noce', .01, tilt=(-43, 0)); M.box((s * .34, .28, -1.03), (.05, .56, .05), 'Noce', .01)
     return M
 
 

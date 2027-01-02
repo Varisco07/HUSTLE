@@ -2347,7 +2347,7 @@ Telefono, Locali, Arredi: compra una slot. Finisce nel retro della lavanderia	Te
 Tenga pure il resto	Fique com o troco
 Teo	Teo
 Terno	Terno
-Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città	Térreo: máquinas e roda. Primeiro: mesas. Segundo: pôquer e vista da cidade
+Terra: slot e ruota. Primo: tavoli. Secondo: poker e sala VIP con spettacolo	Térreo: máquinas e roda. Primeiro: mesas. Segundo: pôquer e sala VIP com espetáculo
 Terrazze, cocktail, baccarat	Terraços, coquetéis, bacará
 Terza persona	Terceira pessoa
 Terza persona  ·  V per tornare	Terceira pessoa  ·  V para voltar
@@ -3342,3 +3342,7 @@ Gite	Passeios
 La ruota a Riva d'Oro, la mongolfiera nella valle	A roda em Riva d'Oro, o balão no vale
 Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Chegue perto e aperte E. A roda dá uma volta inteira, o balão passa sobre a cidade toda e volta ao seu gramado.
 Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Olhe em volta com o mouse. Com E você desce quando quiser, e a suspeita cai um pouco.
+Luna Rossa, fatevi sentire!	Luna Rossa, façam barulho!
+Questo pezzo è per chi ha perso tutto!	Esta é para quem perdeu tudo!
+Mani in alto, portafogli in basso!	Mãos ao alto, carteiras para baixo!
+Chi resta seduto paga doppio!	Quem ficar sentado paga a dobrar!

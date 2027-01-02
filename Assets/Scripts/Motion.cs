@@ -5,7 +5,7 @@ namespace Hustle {
 /// Solo calcolo: riceve lo stato e restituisce le rotazioni delle giunture. Mani e piedi seguono punti reali.
 /// </summary>
 public sealed class Motion {
- public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Lounge,Skate,Ride,Wheel,Host,Box,Dance}
+ public enum Pose{Stand,Sit,Use,Bar,Cheer,Wave,Cross,Deal,Drive,Stool,Lie,Lounge,Skate,Ride,Wheel,Host,Box,Dance,Disco,Dj,Show}
  /// <summary>
  /// Le andature: 0 Tutto Cappotto (chi gioca), 1 spavaldo, 2 anziano, 3 molleggiato, 4 impettito, 5 pesante, 6 di fretta, 7 da passerella, 8 furtivo.
  /// passo, rimbalzo, ondeggio, busto avanti, torsione, braccia, gomiti, larghezza braccia, punte in fuori, testa avanti, piega ginocchia, rollio
@@ -148,6 +148,15 @@ public sealed class Motion {
    for(int i=0;i<2;i++){int s=i*2-1;float up2=Mathf.Max(0,s*side2);Plant(i,new Vector3(.12f*s,Ankle+.13f*up2,.02f+.1f*up2),12*s,-18*up2,kd);
     arm[i]=Quaternion.Slerp(arm[i],Quaternion.Euler(-58-22*up2,0,s*34),kd);elbow[i]=Quaternion.Slerp(elbow[i],Quaternion.Euler(-88+18*side2*s,0,0),kd);}
   }
+  if(pose==Pose.Show&&!going)Routine(Mathf.Max(snap,Soft(13,dt)));
+  if((pose==Pose.Disco||pose==Pose.Dj)&&!going){
+   // a tempo con la musica: ginocchia sul battere, fianchi ogni due; le braccia cambiano da persona a persona
+   bool dj=pose==Pose.Dj;float q3=Discoteca.Beat,bounce=Mathf.Abs(Mathf.Cos(q3*Mathf.PI)),hips3=Mathf.Sin(q3*Mathf.PI),turn3=Mathf.Sin(q3*Mathf.PI*.25f+seed);int way=(int)(Mathf.Abs(seed)*7+Mathf.Floor(q3/16))%4;float ks=Mathf.Max(snap,Soft(17,dt)),big=dj?.45f:1;
+   at=Vector3.Lerp(at,new Vector3(.055f*hips3*big,-.065f+.055f*bounce,0),ks);body=Quaternion.Slerp(body,Quaternion.Euler(0,dj?6*turn3:22*turn3,-5*hips3*big),ks);spine=Quaternion.Slerp(spine,Quaternion.Euler(dj?13+4*bounce:3+4*bounce,(dj?4:-14)*turn3,8*hips3*big),ks);head=Quaternion.Slerp(head,Quaternion.Euler(-5+11*bounce,dj?14*turn3:0,-8*hips3*big),ks);
+   for(int i=0;i<2;i++){int s=i*2-1;float up3=Mathf.Max(0,s*hips3)*big;Plant(i,new Vector3((.13f+.03f*up3)*s,Ankle+.07f*up3,.02f),14*s,-20*up3,ks);
+    var a3=dj?new Vector3(-46-5*Mathf.Sin(q3*Mathf.PI*.5f+i*2),-s*8,s*10):way switch{0=>i==1?new Vector3(-158+14*bounce,0,14):new Vector3(-22,0,-24),1=>new Vector3(-62-16*up3,0,s*38),2=>new Vector3(-152,0,s*(18+16*hips3*s)),_=>new Vector3(-34-40*Mathf.Max(0,s*hips3),s*12,s*20)};float e3=dj?-48-7*bounce:way switch{0=>i==1?-16-34*bounce:-82,1=>-96+22*hips3*s,2=>-26-14*bounce,_=>-98};
+    arm[i]=Quaternion.Slerp(arm[i],Quaternion.Euler(a3.x,a3.y,a3.z),ks);elbow[i]=Quaternion.Slerp(elbow[i],Quaternion.Euler(e3,0,0),ks);}
+  }
   if(Stance>0){
    // piedi piantati, tallone destro che spinge; i gomiti restano sotto ai pugni
    Plant(0,new Vector3(-.13f,Ankle,.17f),6,0,feet);float drive=Mathf.Max(0,hit1);Plant(1,new Vector3(.15f,Ankle+.045f*drive,-.17f+.03f*drive),36-22*drive,24*drive,feet);
@@ -155,6 +164,25 @@ public sealed class Motion {
     float s=i*2-1,go1=Mathf.Max(0,i==0?hit0:hit1);var elbowTo=Vector3.Lerp(new Vector3(.62f*s,-1,.35f),kind[i]==2?new Vector3(1.1f*s,-.15f,.25f):new Vector3(.55f*s,-.8f,.2f),go1);var p=FistAt(i,i==0?hit0:hit1,t);Reach(i,p,Mathf.SmoothStep(0,1,Stance),elbowTo);}
   }
   Hands(dt);
+ }
+ /// <summary>Lato dei passi di chi si esibisce in coppia: uno o meno uno, così i due si specchiano.</summary>
+ public float mirror;
+ /// <summary>Tempi di anticipo nella coreografia: chi parte da un'altra frase non fa mai lo stesso gesto degli altri.</summary>
+ public int phrase;
+ /// <summary>Numero da palco in quattro frasi di otto tempi: passo e braccia che salgono, giro completo, posa con la mano sul fianco, onda finale.</summary>
+ void Routine(float k){
+  float b=Discoteca.Beat+phrase,m=mirror<0?-1:1,bar=Mathf.Repeat(b,32),u=Mathf.Repeat(b,8);int part=(int)(bar/8);float sway=Mathf.Sin(b*Mathf.PI*.5f)*m,dip=.5f-.5f*Mathf.Cos(b*Mathf.PI*2),slow=Mathf.Sin(b*Mathf.PI*.25f);
+  float turnAll=part==1?360*Mathf.SmoothStep(0,1,Mathf.Clamp01((u-2)/4))*m:0;
+  at=Vector3.Lerp(at,new Vector3(.06f*sway,-.035f-.03f*dip,0),k);body=Quaternion.Slerp(body,Quaternion.Euler(0,turnAll+(part==1?0:16*slow*m),-5*sway),part==1?1:k);
+  spine=Quaternion.Slerp(spine,Quaternion.Euler(-3+2*dip,-9*slow*m,9*sway),k);head=Quaternion.Slerp(head,Quaternion.Euler(-3+3*dip,7*slow*m,-9*sway),k);
+  for(int i=0;i<2;i++){int s=i*2-1;float free=Mathf.Max(0,s*Mathf.Sin(b*Mathf.PI*.5f)*m);Plant(i,new Vector3((.1f+.05f*free)*s,Ankle+.05f*free,.02f+.05f*free),12*s,-22*free,k);
+   bool lead=s*m>0;Vector3 a;float e;float rise=Mathf.SmoothStep(0,1,Mathf.PingPong(b/4+(lead?0:.5f),1));
+   switch(part){
+    case 0:a=new Vector3(Mathf.Lerp(-28,-158,rise),0,s*Mathf.Lerp(34,16,rise));e=Mathf.Lerp(-34,-18,rise);break;
+    case 1:a=new Vector3(-20,0,s*(74+6*dip));e=-20-8*dip;break;
+    case 2:a=lead?new Vector3(-150-8*dip,0,s*26):new Vector3(18,0,s*44);e=lead?-22-10*dip:-94;break;
+    default:a=new Vector3(-150,0,s*(20+20*sway*s*m));e=-24-18*Mathf.Sin(b*Mathf.PI*.5f+i);break;}
+   arm[i]=Quaternion.Slerp(arm[i],Quaternion.Euler(a),k);elbow[i]=Quaternion.Slerp(elbow[i],Quaternion.Euler(e,0,0),k);}
  }
  /// <summary>Mangiare, telefonare, tenere qualcosa: vince sul resto delle braccia.</summary>
  void Hands(float dt){

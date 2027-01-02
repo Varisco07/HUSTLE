@@ -10,6 +10,10 @@ public static class Outfit {
  static readonly string[] collars={"","","NeckShirt","NeckLapel","NeckRoll","NeckBand","Scarf","Fur","Bandana","Ruff","HoodDown"};
  static readonly string[][] wear={new[]{"Torso","Zip"},new[]{"Torso"},new[]{"Torso","Suit","Tie"},new[]{"Torso","Apron"},new[]{"Torso","Skirt"},new[]{"Torso","Zip","Skirt"},new[]{"Torso","Buttons","ChestPockets"},new[]{"TorsoCoat","CoatFront","TailD"},new[]{"Torso","Zip"},new[]{"Torso","Puffer"},new[]{"Torso"},new[]{"Torso","HiVis"},new[]{"Torso","Waistcoat","BowTie"},new[]{"Torso","Buttons"},new[]{"Torso","DressSkirt"},new[]{"TorsoCoat","LongFront","TailS","Pockets"},new[]{"Torso","Livery"},new[]{"Torso","Uniform"},new[]{"Torso","HiVis","Belt"},new[]{"Torso","Tactical"}};
  static readonly int[] collar={10,1,2,2,4,10,2,3,5,5,1,8,5,2,4,4,5,5,5,5};
+ /// <summary>Disegno riservato allo spettacolo: paillettes che luccicano.</summary>
+ public const int Sequins=5;
+ /// <summary>La ballerina dello spettacolo: corpetto senza spalline e gonna corta.</summary>
+ public static bool Star(Look l)=>l.sex==1&&l.style==Look.Dress&&l.cloth==Sequins;
  public static bool Bare(int style)=>style is 1 or 10 or 11 or 13;
  static bool Legs(int style)=>style is 4 or 5 or Look.Dress;
  public static int Neck(Look l)=>l.hair==15?0:l.neck>0?l.neck:collar[l.style];
@@ -31,9 +35,9 @@ public static class Outfit {
   if(l.badge>0)S(Badges[l.badge]=="Medal"?"Chain":Badges[l.badge]);
   H("Head"+Jaw(Skull(l))+(l.sex==1?small[l.nose]:l.nose));if(Caps[l.hair]!="")H(Caps[l.hair]);if(l.hair==13)H("Crop");
   if(l.sex==0&&l.face>0&&l.hair!=15&&!(l.face==2&&(neck is 4 or 5 or 6 or 7 or 8 or 9)))H(l.face==1?"Moustache":l.face==2?"Beard":l.face==3?"Walrus":"Pencil");
-  if(l.sex==1){H("Lashes");if((l.skin+l.top)%2==0)H("Cheeks");}
+  if(l.sex==1){if(Star(l))S("Pearls");H("Lashes");if((l.skin+l.top)%2==0||l.cloth==Sequins)H("Cheeks");}
   int other=l.nose>0&&(l.top+l.shade+l.skin)%4==0?(l.lid+2)%5:l.lid;k.Add(new Bit("Lid"+l.lid,"head"));k.Add(new Bit("Lid"+other,"head",-1));
-  bool legs=Legs(l.style),bare=Bare(l.style);string upper=l.style==10?"UpperSkin":bare?"UpperShort":l.style==12?"UpperUnder":"Upper",fore=bare?"ForeBare":l.style==12?"ForeUnder":l.style==2?"ForeSuit":l.style is 7 or Look.Long or Look.Livery?"ForeCuff":"Fore";
+  bool legs=Legs(l.style),show=Star(l),bare=Bare(l.style)||show;string upper=l.style==10||show?"UpperSkin":bare?"UpperShort":l.style==12?"UpperUnder":"Upper",fore=bare?"ForeBare":l.style==12?"ForeUnder":l.style==2?"ForeSuit":l.style is 7 or Look.Long or Look.Livery?"ForeCuff":"Fore";
   float slim=l.sex==1?.86f:1;
   for(int i=0;i<2;i++){float s=i*2-1;
    k.Add(new Bit(upper,"arm"+i,s,0,slim));k.Add(new Bit(fore,"elbow"+i,s,0,slim));k.Add(new Bit(legs?"ThighSkin":l.style is 7 or Look.Long?"ThighSlim":"Thigh","hip"+i,s,0,slim));k.Add(new Bit(legs?"ShinSkin":"Shin","knee"+i,s,0,slim));k.Add(new Bit("Foot","foot"+i,s,0,slim));
@@ -52,7 +56,7 @@ public static class Outfit {
  public static string Dye(string id,Look l){
   string top=Base(l),skin=Look.Skins[l.skin];int neck=Neck(l);
   switch(id){
-   case "Skin":return skin;case "Lid":return Mix(skin,.8f);case "Palm":return l.glove>0?Look.Tops[l.glove-1]:l.style==Look.Livery?"E9DFC8":skin;case "Hair":return Look.Shades[l.shade];case "Cloth":return top;
+   case "Skin":return skin;case "Lid":return l.cloth==Sequins&&l.sex==1?"8C4A86":Mix(skin,.8f);case "Palm":return l.glove>0?Look.Tops[l.glove-1]:l.style==Look.Livery?"E9DFC8":skin;case "Hair":return Look.Shades[l.shade];case "Cloth":return top;
    case "Collar":return l.style==2&&neck==2||l.style==12&&neck==5?"E9DFC8":neck is 6 or 7 or 8 or 9||l.hair==Look.Kerchief?Accent(l,neck==7?"74502F":neck==9?"E9DFC8":"9E2B25"):l.neck>0&&neck is 4 or 5&&l.tone>0?Accent(l,top):neck==10?Mix(top,.86f):top;
    case "Trim":return l.style is 1 or 0?Mix(top,.7f):Accent(l,Light(top)?"5A3A26":l.style is 7?Mix(top,.45f):"1B181D");
    case "Pants":return l.style>=Look.Police?Blue:Look.Bottoms[l.pants];case "Skirt":return Look.Bottoms[l.pants];case "Shoe":return Look.Shoes[l.shoe];case "Under":return Light(top)&&l.style==2?"26324A":"E9DFC8";

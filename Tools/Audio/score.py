@@ -309,6 +309,30 @@ def fuga():
     return T.room(.12, 1.).master()
 
 
+def disco():
+    """La pista del Luna Rossa, 118 bpm: cassa in quattro, basso a ottave, archi e chitarra in levare. Sedici battute che si chiudono da sole."""
+    T = Track(118, 16); q = T.beat
+    ch = [(45, (57, 60, 64, 67)), (41, (57, 60, 65, 69)), (38, (57, 60, 62, 65)), (40, (56, 59, 62, 64))]
+    riff = {0: [(0, 76), (.75, 74), (1.5, 72), (2.5, 69), (3.25, 72)], 1: [(0, 74), (.75, 72), (1.5, 69), (3, 65)], 2: [(0, 69), (.5, 72), (1.5, 74), (2.5, 77), (3.25, 76)], 3: [(0, 76), (1, 74), (1.75, 71), (2.5, 68), (3.25, 71)]}
+    def archi(n, s, v):   # sezione d'archi sintetica: tre seghe scordate, attacco veloce
+        t = t_(s + .25); x = sum(np.sin(2 * np.pi * hz(n) * d * k * t + k * d) / k for d in (.995, 1, 1.006) for k in range(1, 11)); return lowpass(x, 3600) * np.minimum(1, t * 30) * np.where(t > s, np.exp(-(t - s) * 14), 1) * v * .11
+    for b in range(16):
+        root, c = ch[b % 4]; p = b * 4
+        for i in range(4):
+            T.at(p + i, kick(1.15)); T.at(p + i + .5, hat(1.5, True), .15, .8)
+            for k in (0, .25, .5, .75): T.at(p + i + k, hat(.8 if k else .5), -.2)
+            for k, o in ((0, 0), (.5, 12), (.75, 12 if i % 2 else 0)): T.at(p + i + k, bass(root - 12 + o + 12 * (root < 40), .2 * q, 1.0 if not o else .8), 0, 1.0)
+        for i in (1, 3): T.at(p + i, snare(.95), .05)
+        for k in (.5, 1.25, 1.5, 2.5, 3.25, 3.75): T.at(p + k, sum(wah(n + 12, .11 * q, .5, 2) for n in c[1:]), -.45, .5)
+        for k, l in ((0, .3), (1.5, .3), (2.5, .7)): T.at(p + k, sum(rhodes(n, l * q, .55) for n in c), .35, .45)
+        if b >= 4: T.at(p, sum(archi(n + 12, 3.6 * q, .5) for n in c[1:]), -.1, .5)
+        if b >= 8:
+            for k, n in riff[b % 4]: T.at(p + k, archi(n + 12, .45 * q, 1.1), .25, .8); T.at(p + k, brass(n, .3 * q, .5), -.25, .5)
+        if b % 4 == 3:
+            for k in (2.5, 2.75, 3, 3.25, 3.5, 3.75): T.at(p + k, conga(.7, k % 1 > .4), .4 * (-1) ** int(k * 4))
+    return T.room(.12, .9, 4200).master(.84)
+
+
 def loop(x, fade=.5):
     """Chiude un rumore continuo con dissolvenza incrociata."""
     n = int(SR * fade)
@@ -642,8 +666,8 @@ def save(name, x, peak=None, rate=5):
 
 OUT.mkdir(parents=True, exist_ok=True)
 OUT.with_name('Audio.meta').write_text('fileFormatVersion: 2\nguid: %s\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % hashlib.md5(b'hustle05/audio').hexdigest())
-which = (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]) or ['giorno', 'notte', 'casino', 'grotta', 'tema', 'fuga', 'effetti', 'voci', 'natura', 'festa']
-for f in (giorno, notte, casino, grotta, tema, fuga):
+which = (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]) or ['giorno', 'notte', 'casino', 'grotta', 'tema', 'fuga', 'disco', 'effetti', 'voci', 'natura', 'festa']
+for f in (giorno, notte, casino, grotta, tema, fuga, disco):
     if f.__name__ in which:
         save('musica_' + f.__name__, f(), None, 5)
 if 'effetti' in which or 'rifatti' in which:

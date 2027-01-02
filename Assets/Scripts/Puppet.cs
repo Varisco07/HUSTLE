@@ -15,7 +15,7 @@ public class Puppet:MonoBehaviour {
  public float talk;public Transform Face=>head;
  /// <summary>Una giuntura a cui appendere ciò che il guardaroba non ha; i modelli hanno l'origine a terra, come i pezzi.</summary>
  public Transform Hang(string joint){
-  int k=joint[joint.Length-1]=='1'?1:0;var (at,y)=joint switch{"spine"=>(spine,Hip),"head"=>(head,Neck),"arm0" or "arm1"=>(arms[k],Shoulder.y),"elbow0" or "elbow1"=>(elbows[k],Elbow),"knee0" or "knee1"=>(knees[k],Knee),_=>(body,0f)};return Joint(at,"Insegne",Vector3.down*y);
+  int k=joint[joint.Length-1]=='1'?1:0;var (at,y)=joint switch{"spine"=>(spine,Hip),"head"=>(head,Neck),"arm0" or "arm1"=>(arms[k],Shoulder.y),"elbow0" or "elbow1"=>(elbows[k],Elbow),"knee0" or "knee1"=>(knees[k],Knee),"foot0" or "foot1"=>(feet[k],Ankle),_=>(body,0f)};return Joint(at,"Insegne",Vector3.down*y);
  }
  Transform body,spine,head,mouth,lids;
  readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],brows=new Transform[2];
@@ -47,16 +47,16 @@ public class Puppet:MonoBehaviour {
   string key=a+b+kind;if(prints.TryGetValue(key,out var t)&&t)return t;const int n=64;t=new Texture2D(n,n,TextureFormat.RGB24,true){name="Stoffa "+key,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Bilinear,anisoLevel=2};
   Color ca=Look.Tone(a),cb=Look.Tone(b);var px=new Color[n*n];
   for(int y=0;y<n;y++)for(int x=0;x<n;x++){float u=x/(float)n,v=y/(float)n,k=0;
-   if(kind==1)k=Mathf.Repeat(u*2,1)<.1f?1:0;else if(kind==2)k=(u<.42f?.45f:0)+(v<.42f?.45f:0);else if(kind==4)k=v<.3f?1:0;
+   if(kind==1)k=Mathf.Repeat(u*2,1)<.1f?1:0;else if(kind==2)k=(u<.42f?.45f:0)+(v<.42f?.45f:0);else if(kind==4)k=v<.3f?1:0;else if(kind==Outfit.Sequins){int sx=x/8,sy=y/8;float du=x%8-3.5f,dv=y%8-3.5f,rim=du*du+dv*dv,h=Mathf.Repeat(Mathf.Sin(sx*12.99f+sy*78.23f)*43758.5f,1);k=rim>15?-1:h>.84f?1:h*.55f;}
    else{float du=Mathf.Repeat(u*2+(v<.5f?0:.5f),1)-.5f,dv=Mathf.Repeat(v*2,1)-.5f;k=du*du+dv*dv<.055f?1:0;}
-   px[y*n+x]=Color.Lerp(ca,cb,k);}
+   px[y*n+x]=k<0?ca*.5f:Color.Lerp(ca,cb,k);}
   t.SetPixels(px);t.Apply(true,true);prints[key]=t;return t;
  }
  static Material Paint(string hex,bool soft=false,int print=0,string second=null){
   string key=hex+(soft?"~":"")+(print>0?second+print:"");if(paints.TryGetValue(key,out var m)&&m)return m;
   if(!lit)lit=Resources.Load<Material>("City/Mats/Cream").shader;
   ColorUtility.TryParseHtmlString("#"+hex,out var c);m=new Material(lit){name=key,color=c,enableInstancing=true};m.SetFloat("_Smoothness",hex=="101216"?.85f:hex=="F3EDE0"||hex=="17120F"?.7f:soft?.12f:.3f);
-  if(print>0){m.color=Color.white;m.mainTexture=Print(hex,second,print);m.mainTextureScale=Vector2.one*(print==1?5.5f:print==4?12f:6f);}else if(soft){m.mainTexture=Brush();m.mainTextureScale=Vector2.one*1.6f;}
+  if(print>0){m.color=Color.white;m.mainTexture=Print(hex,second,print);m.mainTextureScale=Vector2.one*(print==1?5.5f:print==4?12f:6f);if(print==Outfit.Sequins){m.SetFloat("_Metallic",.55f);m.SetFloat("_Smoothness",.72f);}}else if(soft){m.mainTexture=Brush();m.mainTextureScale=Vector2.one*1.6f;}
   paints[key]=m;return m;
  }
  public static Transform Source(string key){if(!extras)extras=Resources.Load<GameObject>("City/Models/Extras").transform;return extras.Find(key);}
@@ -69,14 +69,33 @@ public class Puppet:MonoBehaviour {
   float x=p.x*Along(p.y,level,broad),z=p.z*Along(p.y,level,deep);
   if(p.z>.03f){float a=(p.y-.985f)/.075f,b=(Mathf.Abs(p.x)-.07f)/.07f;z+=.042f*Mathf.Exp(-a*a-b*b);}return new Vector3(x,p.y,z);
  }
- static void Shape(string key,Transform holder,Transform t){
-  var f=t.GetComponent<MeshFilter>();if(!f)return;if(!hers.TryGetValue(key,out var mesh)||!mesh){mesh=Instantiate(f.sharedMesh);mesh.name=key+" lei";var v=mesh.vertices;var to=holder.worldToLocalMatrix*t.localToWorldMatrix;var back=to.inverse;for(int i=0;i<v.Length;i++)v[i]=back.MultiplyPoint3x4(Her(to.MultiplyPoint3x4(v[i])));mesh.vertices=v;mesh.RecalculateNormals();mesh.RecalculateBounds();hers[key]=mesh;}
+ /// <summary>Figura da palcoscenico: vita segnata, fianchi e busto disegnati, gonna corta e svasata.</summary>
+ public static Vector3 Star(Vector3 p,bool skirt){
+  if(skirt){float drop=Mathf.Clamp01((.66f-p.y)/.36f),slim=Mathf.Lerp(.98f,.9f,drop);return new Vector3(p.x*1.13f*slim,.66f-(.66f-p.y)*.62f,p.z*1.05f*slim);}
+  float w=(p.y-.87f)/.11f,waist=1-.17f*Mathf.Exp(-w*w),h=(p.y-.68f)/.09f,hips=Mathf.Exp(-h*h);var q=Her(p);q.x*=waist*(1+.1f*hips);q.z*=waist*(1+.06f*hips);
+  if(p.z>.02f){float a=(p.y-.99f)/.07f,b=(Mathf.Abs(p.x)-.085f)/.06f;q.z+=.048f*Mathf.Exp(-a*a-b*b);}return q;
+ }
+ /// <summary>Bordo del corpetto: a cuore davanti, diritto dietro.</summary>
+ static float Neckline(Vector3 p){float b=(Mathf.Abs(p.x)-.085f)/.05f;return 1.07f+(p.z>0?.024f*Mathf.Exp(-b*b):0);}
+ /// <summary>Taglia di netto il busto lungo il bordo: sotto resta la stoffa, sopra un secondo pezzo di pelle.</summary>
+ static void Strapless(Mesh mesh,Matrix4x4 to){
+  var v=new List<Vector3>(mesh.vertices);var n=new List<Vector3>(mesh.normals);var uv=new List<Vector2>(mesh.uv);bool mapped=uv.Count==v.Count;var tri=mesh.triangles;var cloth=new List<int>();var skin=new List<int>();
+  var over=new List<float>();foreach(var q in v){var p=to.MultiplyPoint3x4(q);over.Add(p.y-Neckline(p));}var seam=new Dictionary<(int,int),int>();
+  int Mid(int a,int b){var k=a<b?(a,b):(b,a);if(seam.TryGetValue(k,out int i))return i;float t=over[a]/(over[a]-over[b]);v.Add(Vector3.Lerp(v[a],v[b],t));n.Add(Vector3.Lerp(n[a],n[b],t).normalized);if(mapped)uv.Add(Vector2.Lerp(uv[a],uv[b],t));over.Add(0);return seam[k]=v.Count-1;}
+  for(int i=0;i<tri.Length;i+=3){
+   int c=0;for(int k=0;k<3;k++)if(over[tri[i+k]]>0)c++;if(c==0||c==3){(c==0?cloth:skin).AddRange(new[]{tri[i],tri[i+1],tri[i+2]});continue;}
+   int lone=0;while((over[tri[i+lone]]>0)!=(c==1))lone++;int a=tri[i+lone],b=tri[i+(lone+1)%3],d=tri[i+(lone+2)%3],ab=Mid(a,b),ad=Mid(a,d);(c==1?skin:cloth).AddRange(new[]{a,ab,ad});(c==1?cloth:skin).AddRange(new[]{ab,b,d,ab,d,ad});}
+  mesh.SetVertices(v);mesh.SetNormals(n);if(mapped)mesh.SetUVs(0,uv);mesh.subMeshCount=2;mesh.SetTriangles(cloth,0);mesh.SetTriangles(skin,1);
+ }
+ static void Shape(string key,Transform holder,Transform t,bool star){
+  string name=key;if(star)key+="*";
+  var f=t.GetComponent<MeshFilter>();if(!f)return;if(!hers.TryGetValue(key,out var mesh)||!mesh){mesh=Instantiate(f.sharedMesh);mesh.name=key+" lei";var to=holder.worldToLocalMatrix*t.localToWorldMatrix;if(star&&name=="Torso")Strapless(mesh,to);var v=mesh.vertices;var back=to.inverse;for(int i=0;i<v.Length;i++)v[i]=back.MultiplyPoint3x4(star?Star(to.MultiplyPoint3x4(v[i]),name=="DressSkirt"):Her(to.MultiplyPoint3x4(v[i])));mesh.vertices=v;mesh.RecalculateNormals();mesh.RecalculateBounds();hers[key]=mesh;}
   f.sharedMesh=mesh;
  }
  public static Transform Piece(string key,Transform parent,Vector3 offset,Look l,float mirror=1,bool trunk=false){
   var source=Source(key);if(!source){Debug.LogError("Pezzo mancante: "+key);return null;}
   var holder=Joint(parent,key,offset);holder.localScale=new Vector3(mirror,1,1);
-  var t=Instantiate(source,holder,false);if(trunk&&l.sex==1){holder.localScale=Vector3.one;Shape(key,holder,t);holder.localScale=new Vector3(mirror,1,1);}t.gameObject.layer=1;var r=t.GetComponent<Renderer>();var list=r.sharedMaterials;
+  var t=Instantiate(source,holder,false);if(trunk&&l.sex==1){holder.localScale=Vector3.one;Shape(key,holder,t,Outfit.Star(l));holder.localScale=new Vector3(mirror,1,1);}t.gameObject.layer=1;var r=t.GetComponent<Renderer>();var list=r.sharedMaterials;if(trunk&&key=="Torso"&&Outfit.Star(l))list=new[]{list[0],Source("Throat").GetComponent<Renderer>().sharedMaterials[0]};
   for(int i=0;i<list.Length;i++){string id=list[i].name.Split('.')[0];list[i]=Paint(Outfit.Dye(id,l),id is "Skin" or "Cloth" or "Collar" or "Pants" or "Skirt" or "Hat" or "Hair" or "Palm" or "Apron",Outfit.Print(id,l),Outfit.Second(l));}r.sharedMaterials=list;return holder;
  }
  /// <summary>Ossatura completa: la usano i passanti e il cliente seduto al banco.</summary>

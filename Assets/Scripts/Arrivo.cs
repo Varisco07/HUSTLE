@@ -7,8 +7,8 @@ public partial class Town {
  float arrival=-1;bool arrivalNew;float[] keptCull;
  public bool Arriving=>arrival>=0;
  static readonly Vector3 FlyA=new Vector3(6,15,13),FlyB=new Vector3(-26,46,-44),FlyC=new Vector3(-62,88,-112),LookA=new Vector3(18,5,44),LookB=new Vector3(66,4,34),Mouth=new Vector3(0,2.1f,-38.6f);
- void FlyIn(){
-  if(SkipLobby||Capture.Enabled)return;arrival=0;arrivalNew=introAge>=0;introAge=-1;player.busy=player.gazing=true;
+ void FlyIn(bool test=false){
+  if(!test&&(SkipLobby||Capture.Enabled))return;arrival=0;arrivalNew=introAge>=0;introAge=-1;player.busy=player.gazing=true;
   keptCull=player.eye.layerCullDistances;var far=(float[])keptCull.Clone();far[1]=230;player.eye.layerCullDistances=far;Sound.Play("livello",.35f);
  }
  static float Ease(float t){t=Mathf.Clamp01(t);return t*t*t*(t*(t*6-15)+10);}
@@ -32,10 +32,7 @@ public partial class Town {
  void ArrivalHud(){
   float fade=Mathf.Max(1-arrival*1.1f,arrival<Flight+Dive?Mathf.Clamp01((arrival-Flight-Dive*.5f)/(Dive*.45f)):1-(arrival-Flight-Dive)/Wake);
   float a=Mathf.Clamp01((arrival-TitleIn)/1.1f)*Mathf.Clamp01((TitleOut+.7f-arrival)/.7f);
-  if(a>0){
-   int size=Mathf.RoundToInt(190*(1+.05f*(arrival-TitleIn)/Flight));float w=Ui.Measure("HUSTLE",size,true),y=Ui.H*.5f-size*.72f;
-   Ui.Stamp(Ui.W/2-800,y,"HUSTLE",size,Ui.A(Ui.Ivory,a),TextAnchor.MiddleCenter,1600);float wide=w*Mathf.Clamp01((arrival-TitleIn-.5f)/.9f);Ui.Stripes(Ui.W/2-w/2,y+size*1.16f,wide,9,a);
-  }
+  Headline(a,arrival-TitleIn,Flight);
   if(arrival>1.6f&&arrival<Flight-.4f)Ui.Key(Ui.W-150,Ui.H-60,"E","Salta");
   if(fade>0)Ui.Panel(0,0,Ui.W,Ui.H,new Color(.02f,.015f,.02f,Mathf.Clamp01(fade)),0);
  }

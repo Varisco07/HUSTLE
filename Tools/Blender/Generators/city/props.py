@@ -2632,36 +2632,6 @@ def Dumbbells():
     return M
 
 
-@prop
-def DanceFloor():
-    M = Mesh('DanceFloor')
-    M.box((0, .04, 0), (5.2, .08, 3.4), 'Black', .02)
-    tone = ['NeonPink', 'NeonCyan', 'Purple', 'NeonGold']
-    for i in range(6):
-        for j in range(4):
-            M.box((-2.12 + i * .85, .085, -1.27 + j * .85), (.78, .012, .78), tone[(i * 3 + j * 5 + i * j) % 4])
-    return M
-
-
-@prop
-def DjBooth():
-    M = Mesh('DjBooth')
-    M.box((0, .55, 0), (2.4, 1.1, .7), 'Black', .04)
-    for i in range(9):
-        h = .2 + .5 * abs(m.sin(i * 1.7))
-        M.box((-.96 + i * .24, .2 + h / 2, -.37), (.15, h, .02), 'NeonPink' if i % 2 else 'NeonCyan')
-    for x in (-.65, .65):
-        M.cyl((x, 1.1, 0), (x, 1.14, 0), .24, 'Steel', n=26)
-        M.cyl((x, 1.14, 0), (x, 1.15, 0), .22, 'Rubber', n=26)
-    M.box((0, 1.13, 0), (.4, .06, .4), 'Steel', .01)
-    for x in (-1.75, 1.75):
-        M.box((x, .95, .1), (.7, 1.9, .6), 'Black', .04)
-        for y, r in ((.55, .24), (1.2, .24), (1.65, .1)):
-            M.cyl((x, y, -.2), (x, y, -.23), r, 'Rubber', r * .8, 20)
-    M.solid((0, .9, .05), (4.2, 1.8, .7))
-    return M
-
-
 # --- cartelli, campagna, porto, lago
 def townsign(name, title, sub, tone):
     M = Mesh(name)
@@ -3461,7 +3431,7 @@ def erbetta(cave, first=60):
     return out
 
 
-def valle(root, first=100):
+def valle(root, first=100, zona=(262, 345, -60, 48), quanti=1150, seme=71):
     """Erba della valle attorno allo skatepark e sulla collina li' accanto: si legge il prato dal modello del terreno, lontano da strada bianca, piazzole e oggetti."""
     import json, bpy
     from types import SimpleNamespace as Box
@@ -3478,11 +3448,11 @@ def valle(root, first=100):
     solid = [(s['x'], s['z'], max(s['sx'], s['sz']) / 2 + .3) for s in L['solids'] if 240 < s['x'] < 360 and max(s['sx'], s['sz']) < 16]
     def pick(q):
         while True:
-            x, z = q.uniform(262, 345), q.uniform(-60, 48)
+            x, z = q.uniform(*zona[:2]), q.uniform(*zona[2:])
             if abs(x - 273.6) < 12 and abs(z + 46.4) < 6.2 or any((x - a) ** 2 + (z - b) ** 2 < 2.9 ** 2 for a, b in lane) or any((x - a) ** 2 + (z - b) ** 2 < d * d for a, b, d in near if d < 50) or any((x - a) ** 2 + (z - b) ** 2 < d * d for a, b, d in solid):
                 continue
             return x, z
-    P = prato_vero(Box(v=v, f=f, mat=mats, slots=names), pick, 1150, 71, 1.15, .72); cell, r, out = {}, random.Random(72), []
+    P = prato_vero(Box(v=v, f=f, mat=mats, slots=names), pick, quanti, seme, 1.15, .72); cell, r, out = {}, random.Random(seme + 1), []
     for x, y, z in P:
         cell.setdefault((int(x // 28), int(z // 36)), []).append((x, y, z))
     for i, (_, q) in enumerate(sorted(cell.items())):
@@ -4951,3 +4921,5 @@ import festa  # noqa: E402  luminarie, banda, tombola, stendardi, cartelli del B
 import interni  # noqa: E402  stampe, tappeti, parete dello zio
 import giardini  # noqa: E402  barbecue, tavoli, amache e siepi dietro le case
 import moderni  # noqa: E402  oggetti moderni rifatti dai disegni: sostituiscono quelli vecchi con lo stesso nome
+import giardino  # noqa: E402  cespugli, aiuole e osservatorio nuovi: prendono il posto di quelli vecchi
+import disco  # noqa: E402  discoteca e area VIP del club
