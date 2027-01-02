@@ -144,3 +144,7 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 - DepositoStanza, PortaDeposito, CassaMacchina: modelli propri, da Tools/Blender/Generators/fiches.py. ART PASS.
 - Coloratrice completata (tramoggia con interno, coperchio a cerniera, staffe di rulli e serbatoi). Icone Coloratrice e CassaMacchina rifatte.
 - Gym e Laundry (anche _far): tolte le finestre di lato che finivano sotto il marciapiede in salita.
+
+## Video "Day 1" | Strumenti di terzi
+- Voce: Supertonic 3 di Supertone Inc. (codice MIT; il modello ha una licenza propria, da rileggere prima di usare la voce dentro il gioco). Solo nei video, non nel gioco.
+- Sottotitoli: Montserrat, SIL Open Font License, testo in Tools/Video/Fonts.

@@ -140,7 +140,8 @@ def quadro(ed, ci, f, prova=False):
             sc = (1 + .16 * m.exp(-u * 22)) if u < .4 else 1
             corpo = 150 if urlo else 112 if forte else 100
             col = ROSSO if urlo or testo in ('COPS', 'ILLEGAL', 'AND $0') else GIALLO if forte else BIANCO
-            scritta(im, testo, 1330, corpo, col, sc, 3 * m.sin(t * 40) if urlo else 0)
+            # sul tavolo i bicchieri e il dado devono restare liberi: la scritta scende
+            scritta(im, testo, 1520 if 20.6 < t < 24.95 else 1330, corpo, col, sc, 3 * m.sin(t * 40) if urlo else 0)
     return im
 
 

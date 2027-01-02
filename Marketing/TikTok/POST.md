@@ -177,3 +177,11 @@ from $500 to a bathtub full of chips 🎰 tag the friend who always goes all in 
 
 **Pinned comment**
 you have $9,999,500. do you stop or go all in? 👇
+
+# Post 16 (HUSTLE_day1_EN.mp4, 33 secondi, con voce, musica e suoni del gioco)
+
+**Caption**
+day 1 of making a casino game before my mom makes me get a real job 🎲 what do I add on day 2? #gamedev #indiegame #devlog #hustlegame #coopgames
+
+**Pinned comment**
+best comment gets added to the game on day 2 👇
