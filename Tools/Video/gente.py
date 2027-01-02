@@ -60,8 +60,28 @@ def _neck(l):
     return 0 if l['hair'] == 15 else l['neck'] if l['neck'] > 0 else COLLAR[l['style']]
 
 
+PICCOLI = (3, 0, 6, 3, 6, 0, 3)                                             # a lei solo i nasi piccoli (0.53)
+
+
+def _cranio(l):
+    return 0 if l['sex'] == 1 and l['skull'] in (2, 3) else l['skull']
+
+
+_QUOTE, _LARGO, _FONDO = (.1, .5, .64, .74, .86, .97, 1.07, 1.14, 1.22), (1.06, 1.06, 1.06, .94, .72, .77, .81, .82, .76), (1, 1, 1.02, .92, .74, .82, .84, .84, .8)
+
+
+def lei(P):
+    """Busto femminile, la stessa piega di Puppet.Her. P: punti Unity, righe."""
+    P = np.array(P, float)
+    x, z = P[:, 0] * np.interp(P[:, 1], _QUOTE, _LARGO), P[:, 2] * np.interp(P[:, 1], _QUOTE, _FONDO)
+    a, b = (P[:, 1] - .985) / .075, (np.abs(P[:, 0]) - .07) / .07
+    z = z + np.where(P[:, 2] > .03, .042 * np.exp(-a * a - b * b), 0)
+    return np.stack([x, P[:, 1], z], 1)
+
+
 def kit(l):
-    k, st, neck, sk = [], l['style'], _neck(l), l['skull']
+    k, st, neck, sk, el = [], l['style'], _neck(l), _cranio(l), l['sex'] == 1
+    fino = .86 if el else 1
     S_ = lambda n: k.append((n, 'spine', 1, 0, 1))
     H = lambda n: k.append((n, 'head', 1, 0, 1))
     for n in WEAR[st]:
@@ -70,7 +90,7 @@ def kit(l):
     if l['hair'] != 15:
         S_('Throat')
     if COLLARS[neck]:
-        k.append((COLLARS[neck], 'spine', 1, 0, 1 if neck in (2, 10) else {3: 1.24, 2: 1.2}.get(sk, 1)))
+        k.append((COLLARS[neck], 'spine', 1, 0, 1 if neck in (2, 10) or el else {3: 1.24, 2: 1.2}.get(sk, 1)))
     if l['girth'] >= 6 and st not in (7, LONG, 11, 9):
         S_('Belly')
     if st == 8:
@@ -83,14 +103,16 @@ def kit(l):
         H({1: 'Glasses', 2: 'Shades', 5: 'Cigar', 6: 'Aviator', 7: 'Square', 9: 'Earrings', 11: 'Monocle'}[e])
     if l['badge']:
         S_('Chain' if BADGES[l['badge']] == 'Medal' else BADGES[l['badge']])
-    H(f"Head{1 if sk in (2, 3) else 2 if sk == 4 else 0}{l['nose']}")
+    H(f"Head{1 if sk in (2, 3) else 2 if sk == 4 else 0}{PICCOLI[l['nose']] if el else l['nose']}")
     if CAPS[l['hair']]:
         H(CAPS[l['hair']])
     if l['hair'] == 13:
         H('Crop')
     if l['sex'] == 0 and l['face'] and l['hair'] != 15 and not (l['face'] == 2 and neck in (4, 5, 6, 7, 8, 9)):
         H({1: 'Moustache', 2: 'Beard', 3: 'Walrus', 4: 'Pencil'}[l['face']])
-    if l['sex'] == 1 and (l['skin'] + l['top']) % 2 == 0:
+    if el:
+        H('Lashes')
+    if el and (l['skin'] + l['top']) % 2 == 0:
         H('Cheeks')
     altro = (l['lid'] + 2) % 5 if l['nose'] and (l['top'] + l['shade'] + l['skin']) % 4 == 0 else l['lid']
     k += [(f"Lid{l['lid']}", 'head', 1, 0, 1), (f'Lid{altro}', 'head', -1, 0, 1)]
@@ -99,7 +121,7 @@ def kit(l):
     fo = 'ForeBare' if nudo else 'ForeUnder' if st == 12 else 'ForeSuit' if st == 2 else 'ForeCuff' if st in (7, LONG, LIVERY) else 'Fore'
     for i in (0, 1):
         s = i * 2 - 1
-        k += [(up, f'arm{i}', s, 0, 1), (fo, f'elbow{i}', s, 0, 1), ('ThighSkin' if gambe else 'ThighSlim' if st in (7, LONG) else 'Thigh', f'hip{i}', s, 0, 1), ('ShinSkin' if gambe else 'Shin', f'knee{i}', s, 0, 1), ('Foot', f'foot{i}', s, 0, 1)]
+        k += [(up, f'arm{i}', s, 0, fino), (fo, f'elbow{i}', s, 0, fino), ('ThighSkin' if gambe else 'ThighSlim' if st in (7, LONG) else 'Thigh', f'hip{i}', s, 0, fino), ('ShinSkin' if gambe else 'Shin', f'knee{i}', s, 0, fino), ('Foot', f'foot{i}', s, 0, fino)]
         if st in (7, LONG, DRESS):
             k.append(('Lap', f'hip{i}', s, 2, 1))
         if st in (4, 5):
@@ -235,6 +257,13 @@ class Omino(Actor):
             q = o.copy()
             q.data = o.data.copy()
             bpy.context.scene.collection.objects.link(q)
+            if l['sex'] and osso in ('spine', 'body'):
+                M_ = CI @ base(o)
+                A_, Z_ = np.array(M_), np.array(M_.inverted())
+                P_ = np.array([v.co for v in q.data.vertices])
+                P_ = lei(P_ @ A_[:3, :3].T + A_[:3, 3]) @ Z_[:3, :3].T + Z_[:3, 3]
+                q.data.vertices.foreach_set('co', P_.astype(np.float32).ravel())
+                q.data.update()
             for i, mt in enumerate(q.data.materials):
                 k = mt.name.split('.')[0]
                 q.data.materials[i] = stoffa(tinta(k, l), disegno(k, l), secondo)
@@ -250,7 +279,7 @@ class Omino(Actor):
             if self.ciglia:
                 metti('Brow', f'brow{i}', T(s * .057, -FRONTE[1], -FRONTE[2]), -s)
         self.alto, self.largo = HEIGHTS[l['size']], WIDTHS[l['girth']] * (.96 if l['sex'] else 1)
-        self.cranio = {1: (.88, 1.13, .92), 3: (1.16, .95, 1.08)}.get(l['skull'], (1, 1, 1))
+        self.cranio = {1: (.88, 1.13, .92), 3: (1.16, .95, 1.08)}.get(_cranio(l), (1, 1, 1))
         self.update(0)
 
     def update(self, t):

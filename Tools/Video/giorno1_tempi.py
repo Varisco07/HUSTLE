@@ -1,12 +1,15 @@
-"""Day 1: taglia i silenzi, mette in fila le battute e scrive i tempi di ogni parola.
+"""Taglia i silenzi, mette in fila le battute e scrive i tempi di ogni parola.
 
-python giorno1_tempi.py cartella_provini cartella_con_asr.py
+python giorno1_tempi.py cartella_provini cartella_con_asr.py [giorno]
 """
 import json, pathlib, sys
 import numpy as np, soundfile as sf
-QUI = pathlib.Path(__file__).parent / 'Voce/giorno1'
+G = sys.argv[3] if len(sys.argv) > 3 else '1'
+QUI = pathlib.Path(__file__).parent / f'Voce/giorno{G}'
 # battuta, pausa prima (secondi)
 FILA = [('l1', .05), ('l2', .22), ('l3', .16), ('l4', .18), ('l4b', .42), ('l5', .16), ('l6', .16), ('l6b', 1.05), ('l7', .5), ('l8', .3), ('l9', .5), ('l10', .2), ('l10b', .25), ('l11', .65), ('mamma', .12)]
+if G == '2':
+    FILA = [('l1', .05), ('l2', .28), ('l3', .30), ('l4', .30), ('l4b', .75), ('l5', .55), ('l6', .35), ('l7', .70), ('l7b', .95), ('l8', .45), ('l9', .40), ('l10', .60), ('l10b', 1.15), ('mamma', .85), ('l11', .35)]
 
 if __name__ == '__main__':
     prov = pathlib.Path(sys.argv[1])
