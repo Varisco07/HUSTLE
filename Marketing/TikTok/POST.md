@@ -185,3 +185,11 @@ day 1 of making a casino game before my mom makes me get a real job 🎲 what do
 
 **Pinned comment**
 best comment gets added to the game on day 2 👇
+
+# Post 17 (HUSTLE_day2_EN.mp4, 31 secondi, con voce, musica e suoni del gioco)
+
+**Caption**
+day 2 of making a casino game before my mom kicks me out 🎲 how does he win the rent back? #gamedev #indiegame #devlog #hustlegame #coopgames
+
+**Pinned comment**
+how does he win it back on day 3? 👇
