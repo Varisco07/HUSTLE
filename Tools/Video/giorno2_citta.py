@@ -81,33 +81,38 @@ def fiche_in_pinza(k, i, f, r=1.62, giro=0):
     f.set(M_ @ T(-.062 * s_, .512 - POLSO, .016) @ E(0, 0, 90 * s_) @ E(0, 180 + giro, 0) @ S(r))
 
 
+def senza_sgabelli(tav):
+    """Toglie le isole di mesh davanti al tavolo, dalla parte dei clienti."""
+    for o, b_ in tav.parts:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        M_ = CI @ b_
+        visti, butta = set(), []
+        for v in bm.verts:
+            if v in visti:
+                continue
+            st, c = [v], []
+            visti.add(v)
+            while st:
+                a = st.pop()
+                c.append(a)
+                for e in a.link_edges:
+                    w = e.other_vert(a)
+                    if w not in visti:
+                        visti.add(w), st.append(w)
+            zz = [(M_ @ q.co).z for q in c]
+            if (min(zz) + max(zz)) / 2 < -.80 and max(zz) - min(zz) < .6:
+                butta += c
+        bmesh.ops.delete(bm, geom=butta, context='VERTS')
+        bm.to_mesh(o.data)
+        bm.free()
+
+
 class Roulette:
     """Il tavolo del gioco senza sgabelli, col panno stampato e la ruota che gira (misure di RouletteWheel in Felt.cs)."""
     def __init__(self, x, z, scala=.8):
         self.tav = Prop('RouletteTable', own=True)
-        for o, b_ in self.tav.parts:
-            bm = bmesh.new()
-            bm.from_mesh(o.data)
-            M_ = CI @ b_
-            visti, butta = set(), []
-            for v in bm.verts:
-                if v in visti:
-                    continue
-                st, c = [v], []
-                visti.add(v)
-                while st:
-                    a = st.pop()
-                    c.append(a)
-                    for e in a.link_edges:
-                        w = e.other_vert(a)
-                        if w not in visti:
-                            visti.add(w), st.append(w)
-                zz = [(M_ @ q.co).z for q in c]
-                if (min(zz) + max(zz)) / 2 < -.80 and max(zz) - min(zz) < .6:
-                    butta += c
-            bmesh.ops.delete(bm, geom=butta, context='VERTS')
-            bm.to_mesh(o.data)
-            bm.free()
+        senza_sgabelli(self.tav)
         ic = ROOT / 'Assets/Resources/City/Icons'
         self.panno = self._piano('Panno', [(-.36, .9397, -.39), (1.46, .9397, -.39), (1.46, .9397, .39), (-.36, .9397, .39)], [(0, 0), (1, 0), (1, 1), (0, 1)], ic / 'g_panno.png')
         n, r_, y_ = 74, (.02, .25, .262, .335, .41), (.012, .012, .004, .01, .034)
@@ -172,6 +177,7 @@ VIVI = []
 class Scena:
     fov, mosso, fuoco, apertura, raggio = 50, .008, None, 0, 26
     tavolo = False
+    fondo, chi_io = (1800, 2400), IO
 
     def __init__(self, nome):
         self.t0, self.ml, self.nome = dict(TAGLI)[nome], Molle(), nome
@@ -180,7 +186,7 @@ class Scena:
         self.cam = Camera()
         d = self.cam.o.data
         d.clip_start, d.clip_end = .06, 900
-        self.io = Pelle(0, 0, .92, 180, 'Stand', chi=IO, phase=1.1)
+        self.io = Pelle(0, 0, .92, 180, 'Stand', chi=self.chi_io, phase=1.1)
         naso_grande(self.io)
         if self.tavolo:
             self.r = Roulette(-.28, 0)
@@ -249,7 +255,7 @@ def PRESE_(q):
     if isinstance(q, str):
         g = PRESE[q]
         k = min(1, g[0] / 60)
-        return [g] * 4, (38 * k, 20 * k, 10 * k)
+        return [(4, 4, 4) if q == 'indica' and j == 0 else g for j in range(4)], (38 * k, 20 * k, 10 * k)
     return (q[0] if isinstance(q[0][0], (tuple, list)) else [q[0]] * 4), q[1]
 
 
@@ -891,7 +897,7 @@ def fondale(sc, cams):
     cam.look(tuple(e), tuple(v), fov)
     r = s.render
     vecchio = r.resolution_x, r.resolution_y, r.filepath, regia, s.eevee.taa_render_samples
-    r.resolution_x, r.resolution_y, s.camera, s.eevee.taa_render_samples = 1800, 2400, cam.o, 10
+    r.resolution_x, r.resolution_y, s.camera, s.eevee.taa_render_samples = *sc.fondo, cam.o, 10
     r.image_settings.file_format, r.image_settings.color_depth = 'OPEN_EXR', '16'
     f = pathlib.Path(bpy.app.tempdir) / 'fondale.exr'
     r.filepath = str(f)
@@ -904,7 +910,7 @@ def fondale(sc, cams):
         bpy.data.objects.remove(o)
     D = 75.
     hh = m.tan(m.radians(fov) / 2) * D
-    ww = hh * 1800 / 2400
+    ww = hh * sc.fondo[0] / sc.fondo[1]
     me = bpy.data.meshes.new('fondale')
     M_ = cam.o.matrix_world
     me.from_pydata([tuple(M_ @ Vector(p)) for p in ((-ww, -hh, -D), (ww, -hh, -D), (ww, hh, -D), (-ww, hh, -D))], [], [(0, 1, 2, 3)])
@@ -938,7 +944,8 @@ def _scatta():
     return [(o, o.matrix_world.copy()) for o in VIVI]
 
 
-if __name__ == '__main__':
+def regia(SCENE, alto=None):
+    """Rende una scena. alto(nome): quota dell'immagine in rapporto alla larghezza, se non e' 16:9."""
     blend, out, nome = ARG[:3]
     larga, campioni = int(ARG[3]) if len(ARG) > 3 else 1080, int(ARG[4]) if len(ARG) > 4 else 8
     i = [n for n, _ in TAGLI].index(nome)
@@ -959,6 +966,8 @@ if __name__ == '__main__':
     luce()
     motore(larga, campioni)
     sc = bpy.context.scene
+    if alto and alto(nome):
+        sc.render.resolution_y = round(larga * alto(nome) / 2) * 2
     sc.camera = s.cam.o
     # una passata a vuoto: dove va la camera
     Pelle.bozza = True
@@ -1003,3 +1012,7 @@ if __name__ == '__main__':
                 sc.render.filepath = str(out / f'{f:04d}.jpg')
                 bpy.ops.render.render(write_still=True)
                 print('FATTO', f, flush=True)
+
+
+if __name__ == '__main__':
+    regia(SCENE)
