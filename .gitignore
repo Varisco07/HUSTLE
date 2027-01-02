@@ -10,3 +10,15 @@
 *.cache
 /MemoryCaptures/
 __pycache__/
+# file locali di ognuno: restano sul proprio PC
+/.claude/
+/ArchivioLocale/
+/ImmaginiSpunto/
+/Tools/Blender/Modelli/
+/ProjectSettings/PackageManager.policy
+*.blend1
+.vscode/
+.idea/
+.DS_Store
+desktop.ini
+Thumbs.db
