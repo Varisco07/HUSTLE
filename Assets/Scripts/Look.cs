@@ -101,8 +101,9 @@ namespace Hustle {
    case "Fattorino":l.style=0;l.top=10;l.pants=5;l.shoe=4;l.hair=girl?9:15;l.face=0;l.girth=2;l.walk=3;break;
    case "Polizia":l.style=r.Next(3)==0?Traffic:Police;l.top=9;l.pants=6;l.shoe=2;l.hair=Badge;l.face=girl?0:Of(r,0,3,3,1);l.neck=5;l.girth=girl?Of(r,0,3):Of(r,0,5,6,7);break;
    case "Cameriera":l=new Look{sex=1,skin=3,hair=Maid,shade=5,top=8,style=14,neck=9,tone=2,shoe=2,lid=2,walk=4,nose=3,extra=9};break;
-   case "Cubista":l=new Look{sex=1,skin=Of(r,0,2,3,5),hair=Of(r,9,19,3),shade=Of(r,0,5,6),top=10,style=14,neck=5,tone=11,shoe=5,lid=2,walk=7,nose=3,extra=9,size=4,girth=3};break;
-   case "Cubista2":l=new Look{sex=0,skin=Of(r,1,3,7),hair=22,shade=0,top=10,style=12,pants=0,shoe=2,lid=2,walk=7,nose=3,size=5,girth=3,extra=2};break;
+   case "Dj":l=new Look{sex=r.Next(2),skin=Of(r,0,3,5,7),hair=13,shade=Of(r,0,4,8),top=Of(r,2,4,7),style=0,pants=0,shoe=0,extra=2,lid=3,tone=Of(r,11,14),nose=2,size=5,girth=3,walk=7};break;
+   case "Cubista":l=new Look{sex=1,skin=Of(r,0,2,3,5),hair=Of(r,19,3,18),shade=Of(r,0,5,6),top=Of(r,2,4,7),style=14,cloth=Outfit.Sequins,neck=1,tone=13,shoe=5,lid=2,walk=7,nose=3,extra=9,size=5,girth=2};break;
+   case "Cubista2":l=new Look{sex=0,skin=Of(r,1,3,7),hair=10,shade=0,top=10,style=2,cloth=Outfit.Sequins,neck=5,tone=2,pants=0,shoe=2,lid=2,walk=7,nose=3,size=5,girth=2,extra=2};break;
    case "Rosa":l=new Look{sex=1,skin=4,hair=4,shade=3,top=4,cloth=2,style=7,neck=6,tone=9,extra=1,shoe=3,skull=3,lid=2,size=1,girth=5,walk=2};break;
    case "Gino":l=new Look{skin=0,hair=11,shade=1,top=11,cloth=1,tone=11,pants=5,style=2,neck=3,extra=5,face=4,shoe=0,nose=4,skull=1,lid=3,size=5,girth=1,walk=8};break;
    case "Bruni":l=new Look{sex=1,skin=3,hair=18,shade=4,top=5,style=7,neck=3,extra=1,shoe=2,nose=2,skull=1,lid=3,size=4,girth=2,walk=4};break;

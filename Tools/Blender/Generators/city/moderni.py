@@ -700,31 +700,6 @@ def _espresso(M):
         for j in range(2): M.lathe((-.22 + i * .11, .457, -.05 + j * .13), [(.028, 0), (.04, .012), (.043, .055), (.037, .055), (.03, .02)], 'White', 11)
 
 
-@prop
-def AreaVip():
-    """Area VIP del nightclub: tappeto di velluto, due podi luminosi, tavolo col secchiello, cordoni, arco al neon. Il pubblico sta a +z."""
-    M = Mesh('AreaVip'); M.prism(rounded(-1.85, -1.65, 1.85, 2.05, .4, 7), .004, .022, 'Velluto'); p = rounded(-1.78, -1.58, 1.78, 1.98, .36, 7); M.tube([(x, .024, z) for x, z in p + p[:1]], .018, 'Ottone', 6)
-    for s in (-1, 1):   # podi: bordo acceso sotto e sopra
-        M.cyl((s * .95, .02, -.75), (s * .95, .6, -.75), .48, 'Grafite', n=36); M.cyl((s * .95, .6, -.75), (s * .95, .62, -.75), .5, 'Avorio', n=36)
-        for y, c in ((.06, 'NeonGold'), (.57, 'NeonPink')): M.tube([(s * .95 + .495 * m.cos(a), y, -.75 + .495 * m.sin(a)) for a in np.linspace(0, TAU, 33)], .016, c, 7)
-        for k in range(8):
-            a = k * TAU / 8; M.box((s * .95 + .483 * m.cos(a), .31, -.75 + .483 * m.sin(a)), (.03, .34, .03), 'Ottone', .006)
-        # paletti e cordone verso il pubblico
-        for z in (1.0, 1.9): M.lathe((s * 1.72, .02, z), [(.15, 0), (.15, .02), (.03, .05), (.025, .9), (.045, .93), (.045, .97), (.01, 1.0)], 'Ottone', 16)
-        M.tube([(s * 1.72, .88 - .2 * m.sin(m.pi * t), 1.0 + .9 * t) for t in np.linspace(0, 1, 11)], .025, 'Rosso', 8)
-    # arco al neon dietro i podi
-    for r, c in ((1.72, 'Grafite'), (1.66, 'NeonPink'), (1.52, 'NeonGold')):
-        M.tube([(r * m.cos(a), .02 + 1.5 * r * m.sin(a) ** .9 if m.sin(a) > 0 else .02, -1.5) for a in np.linspace(0, m.pi, 31)], .05 if c == 'Grafite' else .022, c, 8)
-    M.box((0, 2.05, -1.5), (1.15, .56, .05), 'Grafite', .02)
-    M.text('VIP', (0, 2.05, -1.55), .42, 'NeonGold', .03)
-    with M.at(0, 2.05, -1.5, 180): M.text('VIP', (0, 0, -.05), .42, 'NeonGold', .03)
-    # tavolino col secchiello
-    M.lathe((0, .02, .95), [(.24, 0), (.24, .03), (.04, .06), (.04, .46)], 'Ottone', 22); M.cyl((0, .48, .95), (0, .52, .95), .36, 'Grafite', n=32); M.tube([(.36 * m.cos(a), .5, .95 + .36 * m.sin(a)) for a in np.linspace(0, TAU, 29)], .012, 'Ottone', 6)
-    M.lathe((-.06, .52, .95), [(.08, 0), (.115, .2), (.12, .21), (.1, .21), (.08, .03)], 'Chrome', 20); M.lathe((-.04, .58, .96), [(.045, 0), (.045, .17), (.018, .25), (.018, .33)], 'VetroBottiglia', 14); M.cyl((-.04, .9, .96), (-.04, .94, .96), .022, 'Ottone', n=12)
-    for x, z in ((.18, .82), (.2, 1.08), (.02, 1.18)): M.lathe((x, .52, z), [(.03, 0), (.006, .008), (.006, .08), (.028, .11), (.026, .2)], 'Pane', 12); M.cyl((x, .64, z), (x, .7, z), .022, 'Ambra', n=10)
-    return M
-
-
 # ---------------------------------------------------------------- palestra
 @prop
 def BoxingRing():

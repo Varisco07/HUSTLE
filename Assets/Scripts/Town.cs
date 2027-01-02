@@ -156,7 +156,7 @@ public partial class Town:MonoBehaviour {
  void Mood(float dt){
   finaleAge+=dt;
   var p=Here;bool cave=p.z<-40&&Mathf.Abs(p.x)<6||InLab,royal=p.z>80&&p.z<101&&Mathf.Abs(p.x)<17;hallNow=Inside(p);bool hall=hallNow!=null&&sim.Has(hallNow.Id),roof=cave||royal||Under(p)||hallNow!=null||p.x>-36&&p.x<36&&Mathf.Abs(p.x)>5&&p.z>4&&p.z<13.7f;
-  Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":plate1?"tema":cave?"grotta":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
+  Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":plate1?"tema":cave?"grotta":hallNow?.Id=="club"&&city.disco&&city.disco.Live&&(city.disco.transform.position-p).sqrMagnitude<17*17?"disco":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
   Sound.Loop("citta",cave?.02f:roof?.06f:.16f);Sound.Loop("grilli",sim.Night&&!roof?.3f:0);Sound.Loop("goccia",cave?.55f:0);Sound.Loop("sala",royal?.6f:hall&&sim.Guests(hallNow)>0?.5f:0);Sound.Loop("folla",Mathf.Clamp01(crowd.Watching/9f)*.55f);
   aria.Blow(sim,roof||Sheltered(p),dt);Around(dt,p,roof);
   Sound.Loop("motore",driving&&ride.model!="Skateboard"?ride.model=="Scooter"?.24f:.35f:0);if(driving)Sound.Pitch("motore",(ride.model=="Scooter"?1.25f:.75f)+Mathf.Abs(rideSpeed)*.075f);

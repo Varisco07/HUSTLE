@@ -511,3 +511,6 @@ Tappeto
 ../../../Logs/avvio
 AVVIO errori {0} {1}
 Avvio
+Dj
+Riflessi
+Faretto VIP

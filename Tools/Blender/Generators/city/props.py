@@ -2632,36 +2632,6 @@ def Dumbbells():
     return M
 
 
-@prop
-def DanceFloor():
-    M = Mesh('DanceFloor')
-    M.box((0, .04, 0), (5.2, .08, 3.4), 'Black', .02)
-    tone = ['NeonPink', 'NeonCyan', 'Purple', 'NeonGold']
-    for i in range(6):
-        for j in range(4):
-            M.box((-2.12 + i * .85, .085, -1.27 + j * .85), (.78, .012, .78), tone[(i * 3 + j * 5 + i * j) % 4])
-    return M
-
-
-@prop
-def DjBooth():
-    M = Mesh('DjBooth')
-    M.box((0, .55, 0), (2.4, 1.1, .7), 'Black', .04)
-    for i in range(9):
-        h = .2 + .5 * abs(m.sin(i * 1.7))
-        M.box((-.96 + i * .24, .2 + h / 2, -.37), (.15, h, .02), 'NeonPink' if i % 2 else 'NeonCyan')
-    for x in (-.65, .65):
-        M.cyl((x, 1.1, 0), (x, 1.14, 0), .24, 'Steel', n=26)
-        M.cyl((x, 1.14, 0), (x, 1.15, 0), .22, 'Rubber', n=26)
-    M.box((0, 1.13, 0), (.4, .06, .4), 'Steel', .01)
-    for x in (-1.75, 1.75):
-        M.box((x, .95, .1), (.7, 1.9, .6), 'Black', .04)
-        for y, r in ((.55, .24), (1.2, .24), (1.65, .1)):
-            M.cyl((x, y, -.2), (x, y, -.23), r, 'Rubber', r * .8, 20)
-    M.solid((0, .9, .05), (4.2, 1.8, .7))
-    return M
-
-
 # --- cartelli, campagna, porto, lago
 def townsign(name, title, sub, tone):
     M = Mesh(name)
@@ -4952,3 +4922,4 @@ import interni  # noqa: E402  stampe, tappeti, parete dello zio
 import giardini  # noqa: E402  barbecue, tavoli, amache e siepi dietro le case
 import moderni  # noqa: E402  oggetti moderni rifatti dai disegni: sostituiscono quelli vecchi con lo stesso nome
 import giardino  # noqa: E402  cespugli, aiuole e osservatorio nuovi: prendono il posto di quelli vecchi
+import disco  # noqa: E402  discoteca e area VIP del club

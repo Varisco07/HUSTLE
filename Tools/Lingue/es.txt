@@ -3342,3 +3342,7 @@ Gite	Excursiones
 La ruota a Riva d'Oro, la mongolfiera nella valle	La noria en Riva d'Oro, el globo en el valle
 Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Acércate y pulsa E. La noria da una vuelta entera, el globo pasa sobre toda la ciudad y vuelve a su prado.
 Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Mira alrededor con el ratón. Con E bajas cuando quieras, y la sospecha baja un poco.
+Luna Rossa, fatevi sentire!	¡Luna Rossa, que se os oiga!
+Questo pezzo è per chi ha perso tutto!	¡Esta va por los que lo han perdido todo!
+Mani in alto, portafogli in basso!	¡Manos arriba, carteras abajo!
+Chi resta seduto paga doppio!	¡El que siga sentado paga doble!

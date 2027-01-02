@@ -62,6 +62,7 @@ public partial class Town {
    case "TavoloPicnic":at=new Vector3(Mathf.Clamp(me.x,-.55f,.55f),0,.8f*z);yaw=z>0?180:0;high=.465f;break;
    case "Gazebo":at=new Vector3(0,0,.88f*z);yaw=z>0?180:0;high=.6f;floor=.12f;break;
    case "Dondolo":at=new Vector3(Mathf.Clamp(Mathf.Round(me.x/.56f),-1,1)*.56f,0,-.06f);high=.585f;break;
+   case "DiscoPanca":at=new Vector3(Mathf.Clamp(me.x,-1.3f,1.3f),0,-.07f);high=.54f;break;
    case "Sofa":case "sofa":at=new Vector3(Mathf.Clamp(me.x,-.45f,.45f),0,-.12f);high=.555f;break;
    case "FilaCinema":at=new Vector3(Mathf.Round(Mathf.Clamp(me.x,-1.24f,1.24f)/.62f)*.62f,0,-.06f);high=.49f;break;
    case "ParkBench":at.x=Mathf.Clamp(me.x,-.5f,.5f);break;

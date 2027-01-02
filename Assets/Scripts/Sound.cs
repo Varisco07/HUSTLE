@@ -51,6 +51,8 @@ public class Sound:MonoBehaviour {
   me.loops[name]=(l.source,volume);
  }
  public static void Pitch(string name,float pitch){if(me&&me.loops.TryGetValue(name,out var l))l.source.pitch=pitch;}
+ /// <summary>Secondi a cui è arrivata la musica, se è quella che suona adesso; altrimenti meno uno.</summary>
+ public static float At(string name){if(!me||me.song!=name)return -1;var d=me.deck[me.live];return d.clip&&d.isPlaying?d.time:-1;}
  public static void Song(string name){
   if(!me||me.song==name)return;me.song=name;me.live=1-me.live;var d=me.deck[me.live];d.clip=Clip("musica_"+name);if(d.clip)d.Play();
  }

@@ -3342,3 +3342,7 @@ Gite	Ausflüge
 La ruota a Riva d'Oro, la mongolfiera nella valle	Das Riesenrad in Riva d'Oro, der Ballon im Tal
 Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Geh hin und drücke E. Das Rad dreht eine ganze Runde, der Ballon fliegt über die Stadt und kehrt auf seine Wiese zurück.
 Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Schau dich mit der Maus um. Mit E steigst du jederzeit aus, und der Verdacht sinkt ein wenig.
+Luna Rossa, fatevi sentire!	Luna Rossa, lasst euch hören!
+Questo pezzo è per chi ha perso tutto!	Das hier ist für alle, die alles verloren haben!
+Mani in alto, portafogli in basso!	Hände hoch, Geldbeutel runter!
+Chi resta seduto paga doppio!	Wer sitzen bleibt, zahlt doppelt!
