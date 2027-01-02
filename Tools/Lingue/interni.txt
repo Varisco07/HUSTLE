@@ -507,3 +507,7 @@ Cubista2
 Lashes
 Quadro
 Tappeto
+*.png
+../../../Logs/avvio
+AVVIO errori {0} {1}
+Avvio

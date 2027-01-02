@@ -32,10 +32,7 @@ public partial class Town {
  void ArrivalHud(){
   float fade=Mathf.Max(1-arrival*1.1f,arrival<Flight+Dive?Mathf.Clamp01((arrival-Flight-Dive*.5f)/(Dive*.45f)):1-(arrival-Flight-Dive)/Wake);
   float a=Mathf.Clamp01((arrival-TitleIn)/1.1f)*Mathf.Clamp01((TitleOut+.7f-arrival)/.7f);
-  if(a>0){
-   int size=Mathf.RoundToInt(190*(1+.05f*(arrival-TitleIn)/Flight));float w=Ui.Measure("HUSTLE",size,true),y=Ui.H*.5f-size*.72f;
-   Ui.Stamp(Ui.W/2-800,y,"HUSTLE",size,Ui.A(Ui.Ivory,a),TextAnchor.MiddleCenter,1600);float wide=w*Mathf.Clamp01((arrival-TitleIn-.5f)/.9f);Ui.Stripes(Ui.W/2-w/2,y+size*1.16f,wide,9,a);
-  }
+  Headline(a,arrival-TitleIn,Flight);
   if(arrival>1.6f&&arrival<Flight-.4f)Ui.Key(Ui.W-150,Ui.H-60,"E","Salta");
   if(fade>0)Ui.Panel(0,0,Ui.W,Ui.H,new Color(.02f,.015f,.02f,Mathf.Clamp01(fade)),0);
  }

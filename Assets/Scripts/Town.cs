@@ -59,7 +59,7 @@ public partial class Town:MonoBehaviour {
  void Start(){if(Lobbying)PlaceModel();}
 
  // ---------------------------------------------------------------- lobby
- void OpenLobby(){Lobbying=true;player.busy=true;Screens.DoorReset();if(PlayerPrefs.HasKey("look"))lobbyPage=1;}
+ void OpenLobby(){Lobbying=true;player.busy=true;Screens.DoorReset();if(PlayerPrefs.HasKey("look"))lobbyPage=1;Sign();}
  void PlaceModel(){
   var spot=new Vector3(0,.21f,-46.4f);
   model=new GameObject("Il tuo omino").AddComponent<Puppet>();model.mine=true;model.transform.position=spot;model.Build(look);
@@ -100,6 +100,7 @@ public partial class Town:MonoBehaviour {
  void Update(){
   float dt=Time.deltaTime;beltAge+=dt;
   if(leaving1){GoToMenu();return;}
+  if(SiglaTick(dt))return;
   if(Lobbying){
    var seen=player.Read();if(seen.held&&seen.pointer.x<Screen.width*.6f)turn-=seen.look.x*.45f;else turn=Mathf.MoveTowardsAngle(turn,Mathf.Sin(Time.time*.4f)*14,dt*9);
    if(model)model.transform.rotation=Quaternion.Euler(0,turn,0);

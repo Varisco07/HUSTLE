@@ -22,6 +22,7 @@ public partial class Town {
  // ---------------------------------------------------------------- HUD
  void OnGUI(){
   if(street.hideHud||player.paused&&!Lobbying)return;Ui.Begin(Lobbying);
+  if(sigla>=0){SiglaHud();return;}
   if(Lobbying){LobbyPage();Invited();return;}if(soaked>0){soaked-=Time.unscaledDeltaTime*.5f;Ui.Panel(0,0,Ui.W,Ui.H,new Color(.05f,.3f,.42f,Mathf.Clamp01(soaked)),0);}
   if(coop.steam!=null&&coop.steam.Invites.Count>0&&panel==null&&!phone.Open)Invited();
   if(arrival>=0){ArrivalHud();return;}
