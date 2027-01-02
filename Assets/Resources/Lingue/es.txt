@@ -3310,3 +3310,35 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È vostro. Il portone si apre da solo quando arrivate	Es vuestro. El portón se abre solo cuando llegáis
 Altri oggetti	Más objetos
 È già occupato	Ya está ocupado
+Asciuga i panni  ·  $2	Seca la ropa  ·  $2
+Caldi, morbidi, e senza prove	Calentita, suave y sin pruebas
+Una bustina di detersivo  ·  $1	Un sobre de detergente  ·  $1
+Sa di limone. Le mani, almeno, sono pulite	Huele a limón. Al menos las manos están limpias
+Fruga nelle tasche dei panni	Rebusca en los bolsillos de la ropa
+Solo un bottone	Solo un botón
+In una tasca: ${0}	En un bolsillo: ${0}
+Prova il compressore	Prueba el compresor
+Pssst. Pressione giusta	Pssst. Presión perfecta
+Allenati alla panca	Entrena en el banco
+Dieci alzate: la testa si svuota, il sospetto cala	Diez repeticiones: la cabeza se despeja, baja la sospecha
+Vola in mongolfiera  ·  $10	Vuela en globo  ·  $10
+Da lassù i debiti sembrano piccoli	Desde allí arriba las deudas parecen pequeñas
+È in volo: torna fra poco	Está volando: vuelve enseguida
+Si sale. E per scendere subito	Arriba. E para bajar ya
+Area VIP	Zona VIP
+Cubisti, luci e divani: +15% agli incassi	Gogós, luces y sofás: +15% de ingresos
+Su le mani!	¡Manos arriba!
+Stasera il banco trema!	¡Esta noche la banca tiembla!
+Chi ha ancora fiches balla!	¡Quien tenga fichas, que baile!
+Un giro ai tavoli e poi tutti qui!	¡Una ronda en las mesas y todos aquí!
+La roulette vi aspetta, noi pure!	¡La ruleta os espera, y nosotros también!
+Questo è il posto migliore della città!	¡Este es el mejor sitio de la ciudad!
+Dietro il banco c'è posto per due tavoli	Detrás del mostrador caben dos mesas
+L'area VIP	La zona VIP
+Dal telefono: Arredi, Club Luna Rossa	Desde el teléfono: Muebles, Club Luna Rossa
+Si compra una volta sola, quando il nightclub è vostro. Sta nella sala davanti, accanto al bar.	Se compra una sola vez, cuando el club es vuestro. Está en la sala de delante, junto a la barra.
+Due cubisti ballano sui podi, la gente si ammassa sotto e poi torna ai tavoli: +15% agli incassi del locale.	Dos gogós bailan en los podios, la gente se agolpa y luego vuelve a las mesas: +15% de ingresos del local.
+Gite	Excursiones
+La ruota a Riva d'Oro, la mongolfiera nella valle	La noria en Riva d'Oro, el globo en el valle
+Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Acércate y pulsa E. La noria da una vuelta entera, el globo pasa sobre toda la ciudad y vuelve a su prado.
+Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Mira alrededor con el ratón. Con E bajas cuando quieras, y la sospecha baja un poco.

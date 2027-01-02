@@ -163,6 +163,12 @@ def faces():
     torso('Blink', plain=lambda M: [lid(M, s * GAP, .93, False) for s in (-1, 1)])
     y = EY + ER * 1.25
     torso('Brow', plain=lambda M: M.tube([(-GAP - .05, y, EF + .03), (-GAP, y + .012, EF + .008), (-GAP + .045, y + .002, EF + .012)], .0105, 'Hair', 7))
+    def ciglia(M):   # riga dell'occhio e tre ciglia all'angolo di fuori: stanno bene con ogni palpebra
+        for s in (-1, 1):
+            arc = [(s * GAP + 1.13 * ER * m.cos(a), EY + .2 * ER + 1.02 * ER * m.sin(a), EZ - .8 * ER * m.sqrt(max(.04, 1 - m.cos(a) ** 2)) - .006) for a in np.linspace(.12, m.pi - .12, 11)]; M.tube(arc, .0052, 'Ink', 5)
+            for d, l in ((.25, .03), (.55, .034), (.9, .03)):
+                c, k = m.cos(d), m.sin(d); p = (s * (GAP + 1.13 * ER * c), EY + .2 * ER + 1.02 * ER * k, EZ - .55 * ER * k - .01); M.tube([p, (p[0] + s * l * .75, p[1] + l * .55, p[2] - .008), (p[0] + s * l * 1.15, p[1] + l * 1.15, p[2] - .006)], .0042, 'Ink', 4)
+    torso('Lashes', plain=ciglia)
     torso('Cheeks', plain=lambda M: [M.ball((s * (GAP + .035), 1.5, -hr(1.5, 1) * .8), (.026, .018, .02), 'Rouge', 10, 7) for s in (-1, 1)])
     z = -hr(1.46, 1) - .03
     torso('Moustache', ('Hair', lambda G: [limb(G, [(0, 1.474, z), (s * .05, 1.46, z + .006), (s * .1, 1.472, z + .025), (s * .135, 1.512, z + .035)], (.02, .024, .016, .006)) for s in (-1, 1)], 420, .008, 2))

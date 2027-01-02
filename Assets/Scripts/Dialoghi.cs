@@ -61,7 +61,7 @@ public partial class Town {
  bool GinoLane1=>(sim.Story==1||sim.Story==2)&&!sim.Has("laundry");
  void Acts(float dt){
   if(SkipLobby||Capture.Enabled||world==null)return;if(actedIn!=Script){actedIn=Script;acted.Clear();foreach(var s in PlayerPrefs.GetString(Script,"").Split(','))if(s!="")acted.Add(s);}
-  if(chat1!=null||introAge>=0||nap>=0||HonoursDue)return;talkGap-=dt;quiet-=dt;bool free=Street0&&!player.paused&&talkGap<0&&reel.Count==0&&!player.Down&&!phone.Open&&!map&&player.Grounded;var me=player.transform.position;
+  if(chat1!=null||introAge>=0||arrival>=0||nap>=0||HonoursDue)return;talkGap-=dt;quiet-=dt;bool free=Street0&&!player.paused&&talkGap<0&&reel.Count==0&&!player.Down&&!phone.Open&&!map&&player.Grounded;var me=player.transform.position;
   if(CatchUp(free))return;
   // Zia Rosa nella grotta: il primo minuto e la mattina dopo la prima notte
   if(RosaHome&&!Ribbon){if((RosaCave-me).sqrMagnitude<45*45)Enter1(ref rosa,Tale.Rosa,"Rosa",RosaCave);if(rosa&&free&&Close(rosa.transform.position,7)){if(sim.Story==0&&!Seen1("rosa")){FirstTalk();return;}if(Slept1){Morning();return;}}}

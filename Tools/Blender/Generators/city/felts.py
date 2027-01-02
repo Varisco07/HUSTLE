@@ -147,7 +147,7 @@ def reels():
     n = 256
     im = Image.new('RGBA', (n, n * 6), (250, 240, 216, 255)); g = ImageDraw.Draw(im); box_ = etichette.TAVOLE2[1][2]
     for i, s in enumerate(etichette.REEL):
-        q = etichette.cutout(etichette.scan('slot').crop(box_[s])); q = q.crop(q.getbbox()); q.thumbnail((206, 206), Image.LANCZOS); im.alpha_composite(q, (int(n / 2 - q.width / 2), int(n * (i + .5) - q.height / 2)))
+        q = etichette.cutout(etichette.scan('n_slot').crop(dict(etichette.TAVOLE3)['n_slot'][s])); q = q.crop(q.getbbox()); q.thumbnail((206, 206), Image.LANCZOS); im.alpha_composite(q, (int(n / 2 - q.width / 2), int(n * (i + .5) - q.height / 2)))
         g.line((0, i * n, n, i * n), fill=(224, 204, 164), width=3)
     return im.convert('RGB')
 

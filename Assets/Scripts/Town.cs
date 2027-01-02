@@ -30,7 +30,7 @@ public partial class Town:MonoBehaviour {
   street=s;player=s.player;s.town=this;sim.Who=Pid;
   look=Look.Unpack(PlayerPrefs.GetString("look",Look.Fresh.Pack()));nick=PlayerPrefs.GetString("nick","Socio");
   Clean();
-  sound=gameObject.AddComponent<Sound>();sound.Begin();Lingua.Begin();Ui.tick=()=>Sound.Play("tasto",.3f);city=gameObject.AddComponent<City>();city.Build();
+  sound=gameObject.AddComponent<Sound>();sound.Begin();Lingua.Begin();Ui.tick=()=>Sound.Play("tasto",.3f);city=gameObject.AddComponent<City>();city.Build();Lingua.Changed=city.Signs;
   foreach(var t in FindObjectsByType<Transform>()){if(t.parent)continue;if(t.name=="Lamp")city.Adopt(t);else if(t.name=="Ambra"){var l=t.GetComponent<Light>();if(l)city.Adopt(l);}}
   life=gameObject.AddComponent<Life>();life.Begin(city,player.transform);player.landed=v=>life.Puff(player.transform.position,v>7?9:6,v>7?.2f:.14f);
   traffic=gameObject.AddComponent<Traffic>();traffic.Begin(city,player.transform);traffic.obstacles.Add(player.transform);traffic.struck=Struck;
@@ -39,7 +39,7 @@ public partial class Town:MonoBehaviour {
   weather=gameObject.AddComponent<Weather>();weather.Begin(city,sun,player.eye.transform);aria=gameObject.AddComponent<Aria>();aria.Begin(city,weather,player.eye.transform);
   Catalogue();RaiseFair();
   coop=gameObject.AddComponent<Coop>();coop.Begin(this);voce=gameObject.AddComponent<Voce>();voce.Begin(this);Diario.Where=Place1;
-  chores=new System.Action<float>[]{Together,Tidings,Pins,Errand,_=>Collector(),Trail,Explore,Happen,Foes,Mood,Routes,_=>Cargo(),Sparring,Smoke,Kickabout,Evenings,Baron,Thugs,Heralds,_=>Lessons2(),Lessons,Acts,Piazza,Quartiere,Lanci,Pienone};tripsOf=new int[chores.Length];crowd.Eyes=l=>coop.Positions(l);
+  chores=new System.Action<float>[]{Together,Tidings,Pins,Errand,_=>Collector(),Trail,Explore,Happen,Foes,Mood,Routes,_=>Cargo(),Sparring,Smoke,Kickabout,Evenings,Baron,Thugs,Heralds,_=>Lessons2(),Lessons,Acts,Piazza,Quartiere,Lanci,Pienone,Balloon};tripsOf=new int[chores.Length];crowd.Eyes=l=>coop.Positions(l);
   var cam=player.eye;cam.farClipPlane=700;cam.nearClipPlane=.05f;
   var cull=new float[32];cull[1]=95;cam.layerCullDistances=cull;cam.layerCullSpherical=true;
   chart=new Chart();var disc=Resources.Load<Shader>("MapDisc");if(disc&&disc.isSupported)chart.Lens=new Material(disc);floor=gameObject.AddComponent<Floor>();floor.Begin(this);phone.Car=(id,paint)=>{Order(id,paint);phone.Toggle();player.busy=false;};phone.Map=()=>{phone.Toggle();player.busy=false;map=true;};phone.Work=k=>{StartJob(Job.Taxi);phone.Toggle();player.busy=false;};phone.Meet=o=>{way=o.Kind=="tavolo"?new Vector3(Spot(sim.TableAt?.Id??"laundry").x,0,Spot(sim.TableAt?.Id??"laundry").z):SpotOf(o.Who);pinIn=0;Tell("Segnato sulla mappa");};phone.Busy=()=>job!=Job.None;phone.Crew=()=>new List<string>(coop.Names());phone.Invite=(a,b,c1,d)=>{if(coop.Guest)return;if(!coop.Hosting){if(Ui.Button(a+6,b+180,c1-12,46,"Apri la partita agli amici",true,Ui.Mint,16))coop.Host();}else Invites(a,b,c1,d);};
@@ -70,7 +70,7 @@ public partial class Town:MonoBehaviour {
   PlayerPrefs.SetString("look",look.Pack());PlayerPrefs.SetString("nick",nick);PlayerPrefs.Save();
   Lobbying=false;if(model)Destroy(model.gameObject);if(modelLight)Destroy(modelLight.gameObject);
   player.busy=false;player.eye.fieldOfView=PlayerPrefs.GetFloat("fov",60);storySeen=sim.Story;letter=sim.Current;alerts.Clear();shownNow=null;if(letter!=null&&sim.Story>0)Call(letter.Who,letter.Text);Curtains();phone.Unread=1;phone.Archive(sim);player.Teleport(new Vector3(0,.25f,-46),0);player.eye.transform.localPosition=Vector3.up*1.65f;player.eye.transform.localRotation=Quaternion.identity;
-  if(Dev.On&&!coop.Guest)Send("dev soldi");city.Furnish(sim);street.NewHand();Tell(sim.Earned>0?"Bentornati nella caverna.":"Parti da zero. Diventi il banco.");
+  if(Dev.On&&!coop.Guest)Send("dev soldi");city.Furnish(sim);street.NewHand();Tell(sim.Earned>0?"Bentornati nella caverna.":"Parti da zero. Diventi il banco.");FlyIn();
  }
  /// <summary>La partita aperta adesso: chi entra da un amico riceve la stessa etichetta e ne tiene una copia.</summary>
  public World world;
@@ -109,13 +109,14 @@ public partial class Town:MonoBehaviour {
    player.eye.transform.position=Vector3.Lerp(player.eye.transform.position,shot,(player.eye.transform.position-shot).sqrMagnitude>9?1:k);player.eye.transform.rotation=Quaternion.Slerp(player.eye.transform.rotation,Quaternion.Euler(aim==3?25:aim==1?4:3,aim<0?188:180,0),k);player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,aim>0?46:50,k);
    weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);Sound.Song("tema");Sound.Loop("goccia",0);return;
   }
-  if(!coop.Guest){sim.Tick(dt);Drain();}if((saveIn-=Time.unscaledDeltaTime)<0){saveIn=30;Save();}
+  if(!coop.Guest&&(arrival<0||sim.Shared)){sim.Tick(dt);Drain();}if((saveIn-=Time.unscaledDeltaTime)<0){saveIn=30;Save();}
   people.Clear();people.Add(player.transform.position);foreach(var w in crowd.people)if(w.body.gameObject.activeSelf&&!w.clerk)people.Add(w.t.position);coop.Positions(people);
   city.Swing(sim,people,dt);weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);
   crowd.hurry=1+weather.rain*.35f;
   Chores(dt);Laboratory(dt);DoorTick(dt);KnockTick(dt);
   if(player.transform.position.y<-1.1f){Drowned();return;}
   player.pointing=map||phone.Open||lockShop!=null;Reel();
+  if(arrival>=0){ArrivalTick(player.Read());return;}
   if(player.paused)return;
   var input=player.Read();Absent(input);DevTick(input,dt);if(party>0)party-=dt;if((layIn-=dt)<0){layIn=.4f;street.Lay(coop.Desks,coop.Desk,coop.Crew);}
   Honours(input,dt);if(honorAge<20&&chat1==null)return;Faint(dt);if(NapTick(input,dt)||PerchTick(input,dt))return;SnackTick(dt);life.Launder(sim.Minute,sim.ShopOpen("laundry"));

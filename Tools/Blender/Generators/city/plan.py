@@ -238,7 +238,7 @@ class Local:
         self.p.mounts.append(dict(kind=kind, place=self.id, model=model, x=round(a, 2), y=round(self.up + WALK + y, 3), z=round(b, 2), r=yaw + self.yaw))
 
     def goods(self, table, y=0):
-        MODEL = dict(slot='SlotMachine', blackjack='BlackjackTable', baccarat='BaccaratTable', dice='DiceTable', roulette='RouletteTable', wheel='FortuneWheel', poker='PokerTable', bar='Bar', palm='Palm', sofa='Sofa', chandelier='Chandelier', jukebox='Jukebox', aquarium='Aquarium', statue='Statue')
+        MODEL = dict(slot='SlotMachine', blackjack='BlackjackTable', baccarat='BaccaratTable', dice='DiceTable', roulette='RouletteTable', wheel='FortuneWheel', poker='PokerTable', bar='Bar', palm='Palm', sofa='Sofa', chandelier='Chandelier', jukebox='Jukebox', aquarium='Aquarium', statue='Statue', vip='AreaVip')
         for kind, spots in table.items():
             for q in spots:
                 self.mount(kind, q[0], q[1], q[2] if len(q) > 2 else 0, MODEL[kind], y)
@@ -362,7 +362,7 @@ def compose(models):
         L.put('Washer', 5.2, 1.7 + i * .95, 90)
     for i, n in enumerate(('CabinatoRazzo', 'CabinatoCorsa', 'CabinatoPesca')):   # si gioca mentre gira il bucato
         L.put(n, 5.22, 4.86 + i * .84, 90)
-    L.put('LaundryBench', 0, 5.2, 90); L.put('Counter', -1.6, 7, 0); L.act('venue', -1.6, 6.6)
+    L.put('LaundryBench', 0, 5.2, 90); L.put('Asciugatrice', -5.2, 5.55, -90); L.put('Detersivo', 1.1, 7.6); L.put('CarrelloBucato', 2.3, 3.0, 60); L.put('Counter', -1.6, 7, 0); L.act('venue', -1.6, 6.6)
     for i in range(3):
         L.spot(h, -4.2, 1.9 + i * 1.1, -90, 'wash')
     L.spot(h, 4.2, 2.2, 90, 'wash'); L.spot(h, 4.2, 3.4, 90, 'wash')
@@ -375,7 +375,7 @@ def compose(models):
     L.rear(6, 11.0, -90, [(18.1, -1), (18.1, 1.2), (18.2, 11.0), (17, 11.4), (7.4, 11.0)], (4.8, 11.0))
     house('House4', -18.5, 30, 0)
     L, h = shop('gym', 'Palestra', 'Gym', 18, 30, 0, 2.4)
-    L.put('BoxingRing', -5.4, 3.6); L.put('PunchBag', 4.4, 1.9, y=.9); L.put('PunchBag', 6.2, 2.3, y=.9); L.put('Dumbbells', 9.1, 3.2, 90); L.put('Dumbbells', -9.1, 3.2, -90)
+    L.put('BoxingRing', -5.4, 3.6); L.put('PunchBag', 4.4, 1.9); L.put('SaccoTelaio', 4.4, 1.9); L.put('PunchBag', 6.25, 2.3); L.put('SaccoTelaio', 6.25, 2.3); L.put('Panca', -1.7, 5.3); L.put('Guantoni', 5.45, 6.27, 15, y=.44); L.put('Dumbbells', 9.1, 3.2, 90); L.put('Dumbbells', -9.1, 3.2, -90)
     L.put('Counter', 3, 5.7); L.act('venue', 3, 5.3); L.dock(-8.6)
     L.p.spots.append(dict(node=L.node(3, 6.4), kind='clerk', place='gym', r=L.yaw))
     L.spot(h, 4.4, 2.75, 180, 'wash'); L.spot(h, 1.9, 4.6, 0, 'queue'); L.spot(h, 7.7, 3.2, 90, 'wash')
@@ -456,12 +456,12 @@ def compose(models):
     P.put('Cave', 0, -39.2, 180)
     L = Local(P, 0, -39.2, 180, 'cave')
     P.places.append(dict(id='cave', title='La caverna', x=0, z=-39, r=180, w=0, cx=0, cz=-46, y=0))
-    L.act('bed', -2.4, 9.6, .5, 1.5); L.act('desk', 2.4, 10.0, .9, 1.7)
-    L.mount('bed0', -2.4, 9.6, 90, 'Mattress'); L.mount('bed1', -2.5, 9.6, 90, 'Bed')
-    for i, z in enumerate((8.0, 6.4, 4.8)):   # un letto a testa: compaiono quando arriva gente
-        L.mount(f'bed0:{i + 1}', -2.4, z, 90, 'Mattress'); L.mount(f'bed1:{i + 1}', -2.5, z, 90, 'Bed'); L.act('bed', -2.4, z, .5, 1.5); P.acts[-1]['place'] = f'cave:{i + 1}'
+    L.act('bed', -2.7, 9.7, .5, 1.6); L.act('desk', 2.4, 10.0, .9, 1.7)
+    L.mount('bed0', -2.7, 9.7, 180, 'Mattress'); L.mount('bed1', -2.7, 9.7, 180, 'Bed')
+    for i, (x, z) in enumerate(((-2.8, 7.5), (-2.7, 5.3), (-2.3, 3.1))):   # un letto a testa: compaiono quando arriva gente
+        L.mount(f'bed0:{i + 1}', x, z, 180, 'Mattress'); L.mount(f'bed1:{i + 1}', x, z, 180, 'Bed'); L.act('bed', x, z, .5, 1.6); P.acts[-1]['place'] = f'cave:{i + 1}'
     L.mount('light1', .6, 11.2, 0, 'Stove'); L.mount('safe1', -1.0, 11.6, 0, 'Safe')
-    L.put('WorkDesk', 2.8, 10.0, 90); L.put('PareteZio', 3.4, 7.0, 90); L.put('AngoloCaffe', 2.85, 3.9, 90); L.put('TappetoSole', .5, 7.2, 0, .01); L.put('Crates', -2.7, 2.6, 70); L.put('Barrel', -2.4, 3.6)
+    L.put('WorkDesk', 2.8, 10.0, 90); L.put('PareteZio', 3.4, 7.0, 90); L.put('AngoloCaffe', 2.85, 3.9, 90); L.put('TappetoSole', .5, 7.2, 0, .01); L.put('Crates', 2.35, 2.35, 70); L.put('Barrel', 2.1, 1.45)
     L.light(0, 2.3, 2, 7, 7); L.light(1.4, 2.2, 8.2, 9, 13, 'FFAE66'); L.light(-1.5, 2.2, 5.5, 8, 5, '7FB6C8'); L.light(2.5, 2.0, 7.0, 5, 9, 'FFC27A'); L.light(2.2, 1.7, 3.9, 4, 6, 'FFAE66')
     # il pavimento della caverna e' rialzato di 7 cm
     for q in P.items + P.mounts:
@@ -711,8 +711,8 @@ INSIDE = dict(
     laundry=[('BoxStack', -5.1, 6.7, 0, 0, .8), ('WallClock', .4, 7.92, 0, 2.7), ('QuadroFesta', 2.1, 7.92, 0, 1.9, .95), ('PlantPot', -5.1, .95), ('PlantPot', 5.1, .95), ('QuadroMenta', -2.9, 7.92, 0, 1.9, .95), ('QuadroBorgo', -1.75, 7.92, 0, 1.9, .95), ('OpenSign', -3.2, .5, 0, 2.95), ('TappetoOnde', 0, 2.4, 0, .02, 1.1)],
     garage=[('BoxStack', 5.7, 5.0, 90), ('Vending', -6.25, 1.3, -90), ('WallClock', 1.6, 7.92, 0, 3.1), ('WallShelf', .1, 7.9, 0, 1.3), ('Tires', 3.2, 1.6, 90, 0, .9), ('QuadroAuto', 6.62, 2.9, 90, 2, 1.3), ('Barrel', -6.3, 5.4), ('Barrel', -6.3, 6.1)],
     pizzeria=[('WineRack', 2.4, 7.62), ('QuadroPizza', -7.1, 3.6, -90, 1.95, 1.3), ('QuadroRiva', -7.1, 5.3, -90, 1.95, 1.3), ('QuadroFesta', 7.1, 4.6, 90, 1.95, 1.3), ('PlantPot', 6.8, 1.0), ('PlantPot', -6.8, 1.0), ('StringLights', 0, 4.4, 0, 3.35, 1.3), ('CoatStand', 6.7, 6.4), ('WallClock', .3, 7.92, 0, 2.7), ('OpenSign', -4, .5, 0, 2.95), ('TappetoSole', 0, 2.3, 0, .02, 1.05)],
-    gym=[('WallClock', .3, 6.92, 0, 3.3), ('Vending', 9.2, 6.0, 90), ('QuadroPugni', -2.3, 6.92, 0, 2.2, 1.35), ('QuadroScossa', -.9, 6.92, 0, 2.2, 1.1), ('MirrorStand', 9.4, 1.1, 90), ('LaundryBench', 6.0, 6.3), ('PlantPot', -9.1, 1.1), ('PunchBag', 7.7, 4.9, 0, .9), ('QuadroTombola', 3, 6.92, 0, 2.15, 1.05)],
-    club=[('Sofa', 9.2, 3.2, 90), ('Sofa', 9.2, 5.75, 90), ('PlantPot', 9.0, 1.2), ('PlantPot', -9.0, 1.2), ('StringLights', -4.7, 3.4, 0, 4.2), ('StringLights', 4.7, 3.4, 0, 4.2), ('QuadroNives', 9.62, 7.2, 90, 2.3, 1.3), ('QuadroFesta', -9.62, 6.6, -90, 2.3, 1.3)],
+    gym=[('WallClock', .3, 6.92, 0, 3.3), ('Vending', 9.2, 6.0, 90), ('QuadroPugni', -2.3, 6.92, 0, 2.2, 1.35), ('QuadroScossa', -.9, 6.92, 0, 2.2, 1.1), ('MirrorStand', 9.4, 1.1, 90), ('LaundryBench', 6.0, 6.3), ('PlantPot', -9.1, 1.1), ('PunchBag', 7.7, 4.9), ('SaccoTelaio', 7.7, 4.9), ('QuadroTombola', 3, 6.92, 0, 2.15, 1.05)],
+    club=[('Sofa', 9.2, 3.2, 90), ('Sofa', 9.2, 5.75, 90), ('PlantPot', -9.0, 1.2), ('StringLights', -4.7, 3.4, 0, 4.2), ('StringLights', 4.7, 3.4, 0, 4.2), ('QuadroNives', 9.62, 7.2, 90, 2.3, 1.3), ('QuadroFesta', -9.62, 6.6, -90, 2.3, 1.3)],
     osteria=[('WineRack', -1.5, 7.36, 0, 0, .95), ('PizzaTable', 2.5, 2.4, 90), ('PizzaTable', 2.5, 4.9, 90), ('QuadroTombola', 3.6, 3.6, 90, 1.95), ('QuadroBorgo', -3.6, 2.2, -90, 1.95), ('QuadroPugni', -3.6, 3.4, -90, 1.95), ('PlantPot', -3.3, 1.0), ('StringLights', 0, 3.6, 0, 3.35, .9), ('CoatStand', 3.2, 7.2), ('OpenSign', 2.2, .5, 0, 2.95), ('WallClock', .4, 7.6, 0, 2.7)],
     lotto=[('CafeSet', 1.7, 3.3, 30), ('LottoWheel', 2.4, 5.9, 0), ('WallShelf', -2.4, 7.55, 0, 1.05), ('WallShelf', -.4, 7.55, 0, 1.05), ('Vending', 3.25, 1.5, 90), ('SlotMachine', -3.15, 2.0, -90), ('SlotMachine', -3.15, 3.3, -90), ('QuadroTombola', 1.75, 7.6, 0, 2.1, 1.1), ('QuadroFesta', 2.95, 7.6, 0, 2.1, 1.1), ('GumStand', -1.5, .95), ('OpenSign', 2.2, .5, 0, 2.95), ('WallClock', 3.62, 4.2, 90, 2.5)],
     robi=[('BoxStack', -1.5, 5.6, 0, 0, .8), ('DisplayTable', 2.2, 7.0 - .1, 0, 0, .7), ('OldStuff', -3.1, 1.5), ('OldStuff', -3.1, 6.8), ('WallShelf', -.6, 7.55, 0, 1.05), ('WallShelf', 1.6, 7.55, 0, 1.05), ('QuadroStella', -3.6, 3.2, -90, 1.9), ('QuadroAuto', -3.6, 4.35, -90, 1.9), ('QuadroRoyal', -3.6, 5.5, -90, 1.9), ('Jukebox', 3.1, 2.0, 90), ('Bicycle', -2.9, 4.2, 4, .02), ('TappetoCarte', .4, 2.6, 0, .02, .8), ('WallClock', 3.62, 4.6, 90, 2.3), ('MirrorStand', 3.3, 3.5, 90)],
@@ -781,6 +781,8 @@ def wonders(P):
             for v, up in ((3.5, 0), (2.4, 0), (.7, .18), (-.4, .18), (-2.2, .36), (-3.3, .36), (-5.0, .54)):
                 for u in (-2.95, 2.95):
                     a, b = W.w(u, v); P.put('FilaCinema', a, b, yaw + 180, y=WALK + up)
+        elif n == 'Mongolfiera':
+            P.put('MongolfieraPali', x, z)
         elif n == 'Rotonda':
             for u in (-6.5, 6.5):
                 a, b = W.w(u, 0); P.put('ParkBench', a, b, yaw + (90 if u > 0 else -90))
@@ -1086,11 +1088,11 @@ def centre(P):
     for a in (45, 135, 225, 315):
         q = m.radians(a)
         P.put('ParkBench', cx + 7.0 * m.sin(q), cz + 7.0 * m.cos(q), a + 180)
-    P.put('FerrisWheel', 203.4, 45, 90, s=.62); P.acts.append(dict(kind='ferris', place='riva', x=200.4, y=1.2, z=45, reach=2.5))
+    P.put('FerrisWheel', 203.4, 45, 90, s=.62); P.acts.append(dict(kind='ferris', place='riva', x=200.4, y=6.2, z=45, reach=2.5))
     # luna park lungo il fianco del club
     P.put('FairHammer', 184.3, 38.6, -90); P.put('FairCandy', 184.2, 43.4, -90); P.put('FairShoot', 184.1, 49.0, -90)
     for k, z, w in (('forza', 38.6, 185.1), ('fiera', 43.4, 185.4), ('tiro', 49.0, 185.4)):
-        P.acts.append(dict(kind=k, place='fiera', x=w, y=1.2, z=z, reach=2.5))
+        P.acts.append(dict(kind=k, place='fiera', x=w, y=6.2, z=z, reach=2.5))
     # mercato: a nord verso il Royal, a sud verso il viale
     for n, x, z, q in (('StallFruit', 188.2, 55.8, 0), ('StallCheese', 192.4, 55.8, 0), ('StallFlower', 196.6, 55.8, 0), ('StallBooks', 189.4, 34.2, 180), ('StallFruit', 198.2, 35.5, 180)):
         P.put(n, x, z, q)
@@ -1131,7 +1133,7 @@ def towns(P, house, shop):
     avenue, shore = R['HK'] + R['KL'][1:], R['HS'] + R['SL'][1:]
     # ------------------------------------------------ porto: officina, magazzino
     L, h = shop('garage', 'Officina', 'Garage', *facing(shore, 169, 1), 3.4)
-    L.put('CarLift', -3.4, 3.8); L.car('CarClassic', -3.4, 3.8, 0, 1.28, 3.2); L.put('ToolBench', -4.6, 7.35); L.put('Tires', 5.6, 2.2); L.put('Counter', 1.6, 6.5); L.act('venue', 1.6, 6.1); L.dock(-6)
+    L.car('CarClassic', -3.4, 3.8); L.put('CarrelloAttrezzi', -1.75, 5.4, 90); L.put('Compressore', -6.1, 3.3, -90); L.put('ToolBench', -4.6, 7.35); L.put('Tires', 5.6, 2.2); L.put('Counter', 1.6, 6.5); L.act('venue', 1.6, 6.1); L.dock(-6)
     L.p.spots.append(dict(node=L.node(1.6, 7.2), kind='clerk', place='garage', r=L.yaw))
     L.spot(h, .6, 5.2, 0, 'queue'); L.spot(h, 4.4, 3.8, 180, 'buy')
     L.mount('backdoor', 5.2, 8.08, 0)
@@ -1168,7 +1170,7 @@ def towns(P, house, shop):
     L.p.spots.append(dict(node=L.node(3.6, 6.75), kind='clerk', place='club', r=L.yaw))
     L.spot(h, -3.6, 3, 40, 'table'); L.spot(h, -5.8, 4, -60, 'table'); L.spot(h, 2.6, 4.5, 0, 'bar'); L.spot(h, 4.6, 4.5, 0, 'bar')
     L.mount('backdoor', 8, 8.08, 0)
-    L.goods(dict(slot=[(-8.85, 9.4 + i * 1.25, -90) for i in range(8)], baccarat=[(-5, 12.6), (-5, 16.9)], blackjack=[(4.6, 17.0)], dice=[(4.8, 12.9)], roulette=[(-.2, 16.2), (-.2, 12.2)], wheel=[(0, 20.9)], bar=[(5.2, 20.5)], sofa=[(9, 16.4, 90), (-5.4, 21)], chandelier=[(-2.4, 14.4), (3.4, 15), (0, 19)], jukebox=[(-9, 20.1, -90)], aquarium=[(2.3, 21.4)], palm=[(9.2, 12.4), (-9.1, 21.3), (-2.9, 21.3)]))
+    L.goods(dict(vip=[(6.9, 2.55)], slot=[(-8.85, 9.4 + i * 1.25, -90) for i in range(8)], baccarat=[(-5, 12.6), (-5, 16.9)], blackjack=[(4.6, 17.0)], dice=[(4.8, 12.9)], roulette=[(-.2, 16.2), (-.2, 12.2)], wheel=[(0, 20.9)], bar=[(5.2, 20.5)], sofa=[(9, 16.4, 90), (-5.4, 21)], chandelier=[(-2.4, 14.4), (3.4, 15), (0, 19)], jukebox=[(-9, 20.1, -90)], aquarium=[(2.3, 21.4)], palm=[(9.2, 12.4), (-9.1, 21.3), (-2.9, 21.3)]))
     L.arredo(0, separe=[(-1.6, 9.2, 180), (2.0, 9.2, 180), (5.2, 9.2, 180)], tavolino=[(8.0, 14.2), (-2.6, 19.0), (-7.0, 19.4)], piano=[(-5, 12.3), (-5, 16.6), (-.2, 16.2), (4.8, 12.9), (4.6, 16.7)], colonna=[(7.4, 18.3)], acquario=[(-2.55, 14.4), (2.2, 14.6)], luna=[(9.62, 16.4, 90)], specchi=[(-5, 12.6), (5.6, 11)], dadi=[(9.2, 10.8)], vaso=[(-3.68, 8.8)], cordone=[(8.0, 9.9, 90)], neon=[(0, 21.55), (-5.4, 21.55)], bottiglie=[(5.2, 21.58)], lampada=[(-7.3, 21.6), (-3.4, 21.6), (2.3, 21.6), (-3.4, 8.35, 180), (.2, 8.35, 180), (3.6, 8.35, 180)])
     L.mount('desk', -5.2, 9.25, 180, 'Direzione')
     L.rear(8.6, 22, 180, [(11.6, -1), (11.6, 23.4), (8.6, 23.5)], (8.6, 20.8))

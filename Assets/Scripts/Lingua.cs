@@ -15,12 +15,13 @@ public static class Lingua {
  static readonly Dictionary<string,string> exact=new Dictionary<string,string>();static readonly List<Form> forms=new List<Form>();static readonly Dictionary<string,string> seen=new Dictionary<string,string>();
  /// <summary>Frasi che non hanno trovato traduzione: le legge il controllo, mai il giocatore.</summary>
  public static readonly HashSet<string> Missing=new HashSet<string>();public static bool Watch;
+ public static Action<string> Changed;
  public static void Begin(){
   string id=PlayerPrefs.GetString("lingua","");if(id=="")switch(Application.systemLanguage){case SystemLanguage.Italian:id="it";break;case SystemLanguage.Spanish:id="es";break;case SystemLanguage.French:id="fr";break;case SystemLanguage.Portuguese:id="pt";break;case SystemLanguage.German:id="de";break;default:id="en";break;}Load(id);
  }
  public static void Set(string id){PlayerPrefs.SetString("lingua",id);PlayerPrefs.Save();Load(id);}
  static void Load(string id){
-  if(Array.FindIndex(All,l=>l.id==id)<0)id="en";var t=id=="it"?null:Resources.Load<TextAsset>("Lingue/"+id);if(id!="it"&&!t)id="it";Id=id;Read(t?t.text:"");int k=Array.FindIndex(All,l=>l.id==id);
+  if(Array.FindIndex(All,l=>l.id==id)<0)id="en";var t=id=="it"?null:Resources.Load<TextAsset>("Lingue/"+id);if(id!="it"&&!t)id="it";Id=id;Changed?.Invoke(id);Read(t?t.text:"");int k=Array.FindIndex(All,l=>l.id==id);
  }
  /// <summary>Una riga per frase: italiano, tabulazione, traduzione. I segnaposto {0} diventano modelli.</summary>
  public static void Read(string table){

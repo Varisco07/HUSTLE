@@ -22,7 +22,7 @@ public partial class Town {
   bool freeze=reel.Count>0&&reel.Peek().kind==0&&reelAge<2.7f&&!coop.Online&&!player.paused;
   if(freeze){Time.timeScale=.04f;slowed=true;}else if(slowed&&!player.paused){Time.timeScale=1;slowed=false;}
   if(reel.Count>0&&!player.paused&&(reelAge+=Time.unscaledDeltaTime)>Cards.Length(reel.Peek())){reel.Dequeue();reelAge=0;}
-  if(introAge>=0||nap>=0)return;
+  if(introAge>=0||arrival>=0||nap>=0)return;
   if(daySeen!=sim.Day){bool first=daySeen<0;daySeen=sim.Day;if(!first)Card(new Frame{kind=1,big="Giorno "+sim.Day,small=(sim.Tallied>0?"Ieri i locali hanno reso "+Ui.Money(sim.Tallied):"")+(sim.Debt==0||!sim.DebtDue?"":(sim.Tallied>0?"  ·  ":"")+Ui.Money(sim.Rate1)+" al Barone, Tano aspetta fuori dalla grotta"+(sim.Missed>0?", ritardo compreso":""))});}
  }
  // ---------------------------------------------------------------- titoli di testa

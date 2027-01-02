@@ -3310,3 +3310,35 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È vostro. Il portone si apre da solo quando arrivate	Es gehört euch. Das Tor öffnet sich von selbst, wenn ihr kommt
 Altri oggetti	Weitere Gegenstände
 È già occupato	Hier sitzt schon jemand
+Asciuga i panni  ·  $2	Wäsche trocknen  ·  $2
+Caldi, morbidi, e senza prove	Warm, weich und ohne Beweise
+Una bustina di detersivo  ·  $1	Ein Päckchen Waschmittel  ·  $1
+Sa di limone. Le mani, almeno, sono pulite	Riecht nach Zitrone. Wenigstens die Hände sind sauber
+Fruga nelle tasche dei panni	Taschen der Wäsche durchsuchen
+Solo un bottone	Nur ein Knopf
+In una tasca: ${0}	In einer Tasche: ${0}
+Prova il compressore	Kompressor ausprobieren
+Pssst. Pressione giusta	Pssst. Druck passt
+Allenati alla panca	Auf der Bank trainieren
+Dieci alzate: la testa si svuota, il sospetto cala	Zehn Wiederholungen: der Kopf wird frei, der Verdacht sinkt
+Vola in mongolfiera  ·  $10	Ballonfahrt  ·  $10
+Da lassù i debiti sembrano piccoli	Von da oben sehen Schulden klein aus
+È in volo: torna fra poco	Er ist in der Luft: gleich zurück
+Si sale. E per scendere subito	Es geht hoch. E zum sofort Aussteigen
+Area VIP	VIP-Bereich
+Cubisti, luci e divani: +15% agli incassi	Tänzer, Lichter und Sofas: +15 % Einnahmen
+Su le mani!	Hände hoch!
+Stasera il banco trema!	Heute zittert die Bank!
+Chi ha ancora fiches balla!	Wer noch Chips hat, tanzt!
+Un giro ai tavoli e poi tutti qui!	Eine Runde am Tisch, dann alle hierher!
+La roulette vi aspetta, noi pure!	Das Roulette wartet, wir auch!
+Questo è il posto migliore della città!	Das ist der beste Ort der Stadt!
+Dietro il banco c'è posto per due tavoli	Hinter der Theke ist Platz für zwei Tische
+L'area VIP	Der VIP-Bereich
+Dal telefono: Arredi, Club Luna Rossa	Über das Handy: Einrichtung, Club Luna Rossa
+Si compra una volta sola, quando il nightclub è vostro. Sta nella sala davanti, accanto al bar.	Man kauft ihn einmal, wenn der Nachtclub euch gehört. Er liegt im vorderen Raum neben der Bar.
+Due cubisti ballano sui podi, la gente si ammassa sotto e poi torna ai tavoli: +15% agli incassi del locale.	Zwei Tänzer auf den Podesten ziehen Leute an, die danach an die Tische zurückkehren: +15 % Einnahmen.
+Gite	Ausflüge
+La ruota a Riva d'Oro, la mongolfiera nella valle	Das Riesenrad in Riva d'Oro, der Ballon im Tal
+Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Geh hin und drücke E. Das Rad dreht eine ganze Runde, der Ballon fliegt über die Stadt und kehrt auf seine Wiese zurück.
+Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Schau dich mit der Maus um. Mit E steigst du jederzeit aus, und der Verdacht sinkt ein wenig.

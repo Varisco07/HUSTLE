@@ -1,3 +1,17 @@
+# HUSTLE 0.53 | Oggetti moderni, entrata in volo, area VIP
+- Oggetti | Lavatrici, distributori, scaffali, casse, slot, cabinati, bar, palestra, strada e grotta rifatti dai disegni. I tavoli da gioco restano quelli di prima.
+- Lingue | Etichette e insegne dei nuovi oggetti in sei lingue.
+- Entrata | Volo sulla citta' col titolo, poi dentro il personaggio.
+- Corretto | Ruota, martello, dolci e tiro ai barattoli: il punto dove premere E stava quattro metri sotto terra.
+- Corretto | Le mani di chi gioca poggiano sul bordo del tavolo e non ci entrano piu'.
+- Mongolfiera | Si vola sopra la citta' e si torna al prato.
+- Donne | Figura propria: spalle, vita, braccia e gambe sottili, viso a uovo, naso piccolo, ciglia, capelli lunghi.
+- Nightclub | Area VIP comprabile, con cubisti e pubblico.
+- Grotta e palestra | Letti girati di 90 gradi, sacchi col centro all'altezza degli occhi. Tolto il ponte dell'officina.
+- Generatore | La mappa si innesta: le modifiche fatte a mano su main (prati della valle, scale sul retro) non sono nel generatore.
+- Prove fuori da Unity | 117 test, partita da soli e in due, sale, volo: 0 errori.
+- **Da provare in Unity:** entrata in volo, mongolfiera, mani ai tavoli, area VIP di sera, prestazioni.
+
 # HUSTLE 0.48 | Quattro correzioni
 - Croupier | Chi cambia tavolo ci va a piedi: prima spariva e rientrava dalla strada quando se ne assumeva uno piu' bravo.
 - Magazzino | Una macchina non si posa piu' addosso a un amico, solo dove non c'e' nessuno.

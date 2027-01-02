@@ -34,11 +34,14 @@ public partial class Town {
  void UseThing(){
   var t=thing.Value;switch(t.use){case "!slot":Play("slot",city.Nearest("SlotMachine",t.at));return;case "!barber":case "!fashion":Fit(t.use.Substring(1));return;case "!shop":Show("shop:"+t.place);return;case "!bus":Show("bus:"+townIds[Mathf.Max(0,TownAt(Here))]);return;}
   if(t.use=="!pong"){SitPong(t.at);return;}if(t.use=="!arcade"){SitArcade(t);return;}if(t.use=="!scope"){var q=t.at+Vector3.up*1.56f+t.turn*new Vector3(0,0,.55f);Hold(()=>q,t.turn.eulerAngles.y,0);scope=true;Tell("Rotella per avvicinare. E per smettere");return;}if(t.use=="!till"){int sum=sim.Till(hallNow,t.unit);if(sum<1){Tell("La cassetta è ancora vuota: lascia giocare la gente");return;}if(Send("till "+hallNow.Id+" "+t.unit)){Sound.Play("cassa",.9f);life.Burst(t.at+Vector3.up,8,3);if(sim.Shared)Tell(Ui.Money(sum)+" in tasca tua");}return;}if(t.use=="sit"||t.use=="pool"){Sit(t);return;}var c=Uses.All[t.use];if(sim.Cash<c.Price){Tell("Servono $"+c.Price);return;}
+  if(t.use=="balloon"&&Sailing){Tell("È in volo: torna fra poco");return;}
   if(!Send("use "+t.use))return;useAge=0;useText=t.use;
   switch(t.use){
-   case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
+   case "juke":Sound.Play("tocco",.8f);party=45;crowd.React(false);break;case "wash":life.Spin(t.at);Sound.Play("moneta",.7f);break;case "balloon":Launch1();break;case "dry":Sound.Play("moneta",.6f);break;case "air":Sound.Play("soffio",.9f);life.Puff(t.at+Vector3.up*.5f,5,.1f,.5f);break;case "press":StartCoroutine(Lift10());break;case "spin":Sound.Play("slot",.8f);life.Burst(t.at+Vector3.up*1.6f,16,3);break;
    case "coin":Sound.Play("moneta",.7f);life.Toss(player.eye.transform.position+player.eye.transform.forward*.45f+Vector3.down*.25f,t.at+(Here-t.at).normalized*1.7f*t.size+Vector3.up*.5f*t.size);break;case "moka":Cure("moka");Sound.Play("soffio",.5f);life.Puff(t.at+Vector3.up*1.05f,3,.05f,.12f);break;case "sip":Cure("sip");Sound.Play("soffio",.6f);break;case "draw":Sound.Play("dado",.8f);life.Stir(t.at);break;case "dance":party=20;break;default:Sound.Play("tocco",.6f);break;}
  }
+ /// <summary>Dieci alzate: a ogni spinta un colpo di reni e il tonfo dei pesi.</summary>
+ System.Collections.IEnumerator Lift10(){for(int i=0;i<10;i++){player.Jolt(.12f);Sound.Play(i%2==0?"urto":"soffio",.22f);yield return new WaitForSeconds(.34f);}}
  float party;bool scope;float zoom=16;
  // ---------------------------------------------------------------- appoggiati a qualcosa: panchina, divano, cabina
  System.Func<Vector3> perch;float perchYaw,perchPitch,perchBase,perchAge,perchEnd;bool perchSit;Vector3 perchFeet;

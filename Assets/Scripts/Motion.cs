@@ -32,6 +32,8 @@ public sealed class Motion {
  /// <summary>Le ruote toccano terra: il corpo assorbe il colpo.</summary>
  public void Touch(float force){shock=Mathf.Max(.35f,force);}
  /// <summary>Punti da raggiungere con le mani, nello spazio dell'omino; il peso va da 0 a 1.</summary>
+ /// <summary>Il bordo su cui poggiano le mani di chi sta seduto: quanto è lontano e quanto è alto. Zero: la misura comune.</summary>
+ public Vector2 ledge;public float rise1=1,deep1=1;
  public readonly Vector3[] grab=new Vector3[2];public readonly float[] hold=new float[2];
  // ---------------------------------------------------------------- boxe
  /// <summary>Accusa il colpo; guardia stretta davanti al viso.</summary>
@@ -170,7 +172,7 @@ public sealed class Motion {
   switch(pose){
    case Pose.Sit:case Pose.Stool:{
     bool stool=pose==Pose.Stool;float h=stool?.765f:seat;Settle(new Vector3(0,h+.045f-Hip,stool?.02f:.04f),Quaternion.identity,k);Trunk((stool?9:-5)+breath*.6f,0,0,gaze*(stool?.5f:1),stool?4:3,k);
-    for(int i=0;i<2;i++){int s=i*2-1;Plant(i,stool?new Vector3(.12f*s,.27f+Ankle,.19f):new Vector3(.13f*s,Mathf.Max(0,h-.46f-hang)+Ankle,.36f),10*s,0,k);if(hold[i]<=0)Reach(i,stool?new Vector3(.2f*s,h+.24f+.004f*breath,.4f):new Vector3(.15f*s,h+.13f,.27f),k);}break;}
+    for(int i=0;i<2;i++){int s=i*2-1;Plant(i,stool?new Vector3(.12f*s,.27f+Ankle,.19f):new Vector3(.13f*s,Mathf.Max(0,h-.46f-hang)+Ankle,.36f),10*s,0,k);if(hold[i]<=0)Reach(i,stool?new Vector3(.2f*s,ledge.y>0?(ledge.y+.004f*breath)/Mathf.Max(.5f,rise1):h+.24f+.004f*breath,ledge.y>0?ledge.x/Mathf.Max(.5f,deep1):.4f):new Vector3(.15f*s,h+.13f,.27f),k);}break;}
    case Pose.Lie:{
     // supino, la testa verso -z; una mano sulla pancia che sale e scende
     Settle(new Vector3(0,seat+.125f+.006f*breath,Hip+.18f),Quaternion.Euler(-90,0,0),k);Trunk(0,0,0,14,-6,k);

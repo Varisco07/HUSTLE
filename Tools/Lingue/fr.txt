@@ -3310,3 +3310,35 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È vostro. Il portone si apre da solo quando arrivate	Il est à vous. Le portail s'ouvre tout seul à votre arrivée
 Altri oggetti	D'autres objets
 È già occupato	C'est déjà occupé
+Asciuga i panni  ·  $2	Sèche le linge  ·  $2
+Caldi, morbidi, e senza prove	Chaud, doux et sans preuves
+Una bustina di detersivo  ·  $1	Un sachet de lessive  ·  $1
+Sa di limone. Le mani, almeno, sono pulite	Ça sent le citron. Au moins, les mains sont propres
+Fruga nelle tasche dei panni	Fouille les poches du linge
+Solo un bottone	Juste un bouton
+In una tasca: ${0}	Dans une poche : ${0}
+Prova il compressore	Essaie le compresseur
+Pssst. Pressione giusta	Pssst. Bonne pression
+Allenati alla panca	Entraîne-toi au banc
+Dieci alzate: la testa si svuota, il sospetto cala	Dix répétitions : la tête se vide, les soupçons baissent
+Vola in mongolfiera  ·  $10	Vole en montgolfière  ·  $10
+Da lassù i debiti sembrano piccoli	De là-haut, les dettes ont l'air petites
+È in volo: torna fra poco	Elle est en vol : elle revient bientôt
+Si sale. E per scendere subito	On monte. E pour descendre tout de suite
+Area VIP	Espace VIP
+Cubisti, luci e divani: +15% agli incassi	Danseurs, lumières et canapés : +15 % de recettes
+Su le mani!	Les mains en l'air !
+Stasera il banco trema!	Ce soir, la banque tremble !
+Chi ha ancora fiches balla!	Ceux qui ont encore des jetons dansent !
+Un giro ai tavoli e poi tutti qui!	Un tour aux tables et tous ici !
+La roulette vi aspetta, noi pure!	La roulette vous attend, nous aussi !
+Questo è il posto migliore della città!	C'est le meilleur endroit de la ville !
+Dietro il banco c'è posto per due tavoli	Derrière le comptoir, il y a la place pour deux tables
+L'area VIP	L'espace VIP
+Dal telefono: Arredi, Club Luna Rossa	Depuis le téléphone : Mobilier, Club Luna Rossa
+Si compra una volta sola, quando il nightclub è vostro. Sta nella sala davanti, accanto al bar.	On l'achète une seule fois, quand le club est à vous. Il est dans la salle de devant, près du bar.
+Due cubisti ballano sui podi, la gente si ammassa sotto e poi torna ai tavoli: +15% agli incassi del locale.	Deux danseurs sur les podiums attirent la foule, qui retourne ensuite aux tables : +15 % de recettes.
+Gite	Balades
+La ruota a Riva d'Oro, la mongolfiera nella valle	La grande roue à Riva d'Oro, la montgolfière dans la vallée
+Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Approche-toi et appuie sur E. La roue fait un tour complet, la montgolfière survole toute la ville et revient à son pré.
+Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Regarde autour de toi avec la souris. E pour descendre quand tu veux, et les soupçons baissent un peu.
