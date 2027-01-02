@@ -162,6 +162,26 @@ public class Floor:MonoBehaviour {
    for(int i=0;i<4;i++){if(n<8&&i%2==1)continue;bool left=i<2;float z=i%2==0?-.45f:.45f;string key="club/divano"+i+"/"+Turn(41+i);Front(key,m.TransformPoint(left?new Vector3(-1.7f,0,.55f+z):new Vector3(2.16f,0,.69f+z)),y+(left?90:270),Motion.Pose.Sit,Any(key),true);var on=cast[key].body.move;on.seat=.555f;on.hang=.095f;}
    if((callIn-=.8f)<0){callIn=9+Random.value*9;if(cast.TryGetValue("club/cubo"+Random.Range(0,2),out var star))town.crowd.Say(star.body.transform,vipLines[Random.Range(0,vipLines.Length)]);}}
  }
+ // ---------------------------------------------------------------- il piano VIP del Palace
+ /// <summary>Accessori di scena di chi si esibisce al Palace, una volta sola.</summary>
+ void Dress(Puppet b,Varieta.Artist a,bool her){
+  if(b.move.mirror!=0)return;b.move.mirror=a.Side;b.move.phrase=a.Phrase;void Wear(string model,string joint){var t=city.Spawn(model,b.Hang(joint),Vector3.zero,0).transform;foreach(var q in t.GetComponentsInChildren<Transform>())q.gameObject.layer=1;}
+  if(a.Head!="")Wear(a.Head,"head");if(a.Fringe)Wear("ShowFrange","body");for(int i=0;i<2;i++){if(a.Cuffs)Wear("ShowBracciale","elbow"+i);if(a.Fans)Wear("ShowVentaglio","elbow"+i);if(her)Wear("ShowTacco","foot"+i);}
+ }
+ /// <summary>La stella passa dal fondo alla punta della passerella ogni venti secondi circa; gli altri tengono il posto.</summary>
+ public static Vector2 Mark(int artist,float beat){var a=Varieta.Troupe[artist].At;return artist==0&&Mathf.Repeat(beat,80)>=40?new Vector2(0,-6.5f):a;}
+ static readonly Vector3[] floorVip={new Vector3(-1.75f,-8.5f,12),new Vector3(1.75f,-8.6f,-14),new Vector3(-6.2f,-5.1f,50),new Vector3(6.6f,-5.2f,-52),new Vector3(-6,-9.9f,35)};float vipIn=3;
+ void Vip(Sim sim,Vector3 me){
+  var stage=city.palco;if(!stage)return;var o=stage.transform;bool live=stage.gameObject.activeInHierarchy&&Mathf.Abs(me.y-o.position.y)<3&&(o.position-me).sqrMagnitude<34*34&&sim.ShopOpen("palace")&&(sim.Raid==null||sim.Raid.Venue!="palace");stage.Live=live;if(!live)return;
+  float r=o.eulerAngles.y;var podiums=city.Placed("palace","arredo_podio").ToList();int n=Crowded(sim.Minute);int Turn(int i)=>(int)((sim.Day*1440+sim.Minute+i*53)/95);System.Func<Look> Any(string key)=>()=>Look.Any(new System.Random(Seed(key)));
+  for(int i=0;i<Varieta.Troupe.Length;i++){
+   var a=Varieta.Troupe[i];int who=i;bool her=Varieta.Costume(i).sex==1;if(a.Podium>=podiums.Count)continue;var q=Mark(i,Discoteca.Beat);float up=Varieta.Top+(her?Varieta.Heel:0);
+   string key="palace/stella"+i;Put(key,a.Podium>=0?podiums[a.Podium].TransformPoint(new Vector3(0,up,0)):o.TransformPoint(new Vector3(q.x,up,q.y)),r+180+(a.Podium<0?0:a.Podium==0?-35:35),Motion.Pose.Show,()=>Varieta.Costume(who));Dress(cast[key].body,a,her);}
+  int b=0;foreach(var m in city.Placed("palace","arredo_divano")){for(int i=0;i<3;i++){if((b*3+i+sim.Day)%3==2||n<8&&i==1)continue;string key="palace/vip"+b+"/"+i+"/"+Turn(b*3+i);float a=(i-1)*52*Mathf.Deg2Rad;
+   Put(key,m.TransformPoint(new Vector3(1.02f*Mathf.Sin(a),0,1.02f*Mathf.Cos(a))),m.eulerAngles.y+180+a*Mathf.Rad2Deg,Motion.Pose.Sit,Any(key));var on=cast[key].body.move;on.seat=.54f;on.hang=.08f;}b++;}
+  for(int i=0;i<(n<8?2:floorVip.Length);i++){var p=floorVip[i];string key="palace/sotto"+i+"/"+Turn(60+i);Put(key,o.TransformPoint(new Vector3(p.x,0,p.y)),r+p.z,i%2==0?Motion.Pose.Disco:Motion.Pose.Dance,Any(key));}
+  if((vipIn-=.8f)<0){vipIn=10+Random.value*9;if(cast.TryGetValue("palace/stella"+Random.Range(0,Varieta.Troupe.Length),out var star))town.crowd.Say(star.body.transform,vipLines[Random.Range(0,vipLines.Length)]);}
+ }
  float callIn=3;static readonly string[] vipLines={"Su le mani!","Stasera il banco trema!","Chi ha ancora fiches balla!","Un giro ai tavoli e poi tutti qui!","La roulette vi aspetta, noi pure!","Questo è il posto migliore della città!"};
  float bossIn=6;static readonly string[] bossLines={"Tutto versato sul conto","Occhio al signore col cappello","Oggi le slot cantano","Quello lì conta le carte. Male","I gettoni tornano. Tutti","Una serata così la incornicio"};
  void Compose(Sim sim){
@@ -204,7 +224,7 @@ public class Floor:MonoBehaviour {
    }
    var loud=sim.Party!=null&&sim.Party.Venue==id?sim.Party.Asks.Find(a=>a.Kind==Need.Drunk):null;Sot=null;if(sim.Brawl==id||loud!=null){Drunk=v.Palace?L(3,8):L(back.door-2.4f,back.z+2.2f);string key=id+"/ubriaco"+sim.Day+(loud!=null?"s"+loud.Id:"");Put(key,Drunk,at.r+Time.time*40%360,Motion.Pose.Cheer,()=>Look.Any(new System.Random(Seed(key)),0));if(cast.TryGetValue(key,out var a))Sot=a.body.transform;if(a!=null&&Random.value<.35f)town.crowd.Say(a.body.transform,new[]{"Io da qui non mi muovo!","Lei non sa chi sono io!","Un altro giro! Pago domani!","La roulette mi ha guardato male"}[Random.Range(0,4)]);}
   }
-  Disco(sim,me);
+  Disco(sim,me);Vip(sim,me);
   // al Royal lavora gente vera: un croupier per tavolo e qualche cliente, un posto resta sempre libero
   if((me-new Vector3(194,me.y,90)).sqrMagnitude<38*38){int n=0;foreach(var (model,m) in city.tables){
    if(m.position.z<80||m.position.z>101||Mathf.Abs(m.position.x-194)>16)continue;string kind=model=="RouletteTable"?"roulette":model=="BlackjackTable"?"blackjack":model=="BaccaratTable"?"baccarat":null;if(kind==null)continue;n++;string id="royal/t"+n;int q=n;
@@ -213,6 +233,7 @@ public class Floor:MonoBehaviour {
    foreach(int i in new[]{0,4}){if((q*3+i+sim.Day)%5==0)continue;var p=m.TransformPoint(kind=="roulette"?new Vector3(i==0?-.5f:1.5f,0,-1.05f):Seat(kind,i,out _));Seat(kind,i,out float y);string key=id+"/"+i+"/"+sim.Day;Put(key,p,m.eulerAngles.y+(kind=="roulette"?0:y),Motion.Pose.Stool,()=>Look.Any(new System.Random(Seed(key))));cast[key].body.move.ledge=Ledge(kind);}}}
   // la polizia aspetta davanti al locale
   if(sim.Raid!=null)foreach(var p in city.plan.places)if(p.id==sim.Raid.Venue&&(new Vector3(p.x,0,p.z)-me).sqrMagnitude<90*90){var turn=Quaternion.Euler(0,p.r,0);for(int i=0;i<3;i++){int k=i;Put("polizia"+i,new Vector3(p.x,City.Ground(p.x,p.z),p.z)+turn*new Vector3(-1.4f+i*1.4f,0,-1.7f-i%2*.5f),p.r,i==1?Motion.Pose.Cross:Motion.Pose.Stand,()=>Look.Role(k==1?"Bruni":"Polizia",new System.Random(k*5+3)));}}
+  {var eye=town.player.eye.transform.position;foreach(var a in cast.Values)if(a.body&&Mathf.Abs(a.goal.x)<15&&a.goal.z>77&&a.goal.z<101){bool on=City.Storey(eye,a.goal.y);if(a.body.gameObject.activeSelf!=on)a.body.gameObject.SetActive(on);}}
   foreach(var k in stale){var a=cast[k];cast.Remove(k);if(a.front||at!=null&&k.StartsWith(at.id+"/"))Leave(a);else Destroy(a.body.gameObject);}
  }
  /// <summary>Portone del Palace: i primi due fuori ai lati, come si deve; gli altri dentro, oltre le palme, con gli occhi sulla porta.</summary>

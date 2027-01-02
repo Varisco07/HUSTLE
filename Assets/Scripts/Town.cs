@@ -9,6 +9,10 @@ public partial class Town:MonoBehaviour {
  /// <summary>Salta la schermata iniziale: usato da test e catture.</summary>
  public static bool SkipLobby;
  public Sim sim=new Sim(System.Environment.TickCount);
+ /// <summary>Nel Palace le finestre stanno solo davanti: lontano da lì la città dietro i muri non si disegna.</summary>
+ void Walls(){
+  if(Arriving)return;var cam=player.eye;float near=City.Walled(cam.transform.position,cam.transform.forward,out bool back)?32:95,wide=back?32:0;var cull=cam.layerCullDistances;if(cull[1]==near&&cull[City.Wide]==wide)return;cull[1]=near;cull[City.Wide]=wide;cam.layerCullDistances=cull;
+ }
  public City city;public Street street;public Walker player;public Crowd crowd;public Traffic traffic;public Weather weather;Aria aria;public Coop coop;public Life life;public Sound sound;public Voce voce;
  public Look look;public string nick="Socio";
  public bool Lobbying{get;private set;}
@@ -112,7 +116,7 @@ public partial class Town:MonoBehaviour {
   }
   if(!coop.Guest&&(arrival<0||sim.Shared)){sim.Tick(dt);Drain();}if((saveIn-=Time.unscaledDeltaTime)<0){saveIn=30;Save();}
   people.Clear();people.Add(player.transform.position);foreach(var w in crowd.people)if(w.body.gameObject.activeSelf&&!w.clerk)people.Add(w.t.position);coop.Positions(people);
-  city.Swing(sim,people,dt);weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);
+  city.Swing(sim,people,dt);weather.Apply(sim,dt);city.Lights(player.eye.transform.position,dt,sim);Walls();
   crowd.hurry=1+weather.rain*.35f;
   Chores(dt);Laboratory(dt);DoorTick(dt);KnockTick(dt);
   if(player.transform.position.y<-1.1f){Drowned();return;}
@@ -156,7 +160,7 @@ public partial class Town:MonoBehaviour {
  void Mood(float dt){
   finaleAge+=dt;
   var p=Here;bool cave=p.z<-40&&Mathf.Abs(p.x)<6||InLab,royal=p.z>80&&p.z<101&&Mathf.Abs(p.x)<17;hallNow=Inside(p);bool hall=hallNow!=null&&sim.Has(hallNow.Id),roof=cave||royal||Under(p)||hallNow!=null||p.x>-36&&p.x<36&&Mathf.Abs(p.x)>5&&p.z>4&&p.z<13.7f;
-  Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":plate1?"tema":cave?"grotta":hallNow?.Id=="club"&&city.disco&&city.disco.Live&&(city.disco.transform.position-p).sqrMagnitude<17*17?"disco":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
+  Sound.Song(Raiding||cops.Count>0||sim.Raid!=null?"fuga":plate1?"tema":cave?"grotta":hallNow?.Id=="club"&&city.disco&&city.disco.Live&&(city.disco.transform.position-p).sqrMagnitude<17*17?"disco":hallNow?.Id=="palace"&&city.palco&&city.palco.Live?"disco":party>0||royal||hall&&sim.Back(hallNow)?"casino":sim.Night?"notte":"giorno");
   Sound.Loop("citta",cave?.02f:roof?.06f:.16f);Sound.Loop("grilli",sim.Night&&!roof?.3f:0);Sound.Loop("goccia",cave?.55f:0);Sound.Loop("sala",royal?.6f:hall&&sim.Guests(hallNow)>0?.5f:0);Sound.Loop("folla",Mathf.Clamp01(crowd.Watching/9f)*.55f);
   aria.Blow(sim,roof||Sheltered(p),dt);Around(dt,p,roof);
   Sound.Loop("motore",driving&&ride.model!="Skateboard"?ride.model=="Scooter"?.24f:.35f:0);if(driving)Sound.Pitch("motore",(ride.model=="Scooter"?1.25f:.75f)+Mathf.Abs(rideSpeed)*.075f);

@@ -2347,7 +2347,7 @@ Telefono, Locali, Arredi: compra una slot. Finisce nel retro della lavanderia	Te
 Tenga pure il resto	Behalten Sie den Rest
 Teo	Teo
 Terno	Drei in Reihe
-Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città	Erdgeschoss: Automaten und Rad. Erster: Tische. Zweiter: Poker und Blick über die Stadt
+Terra: slot e ruota. Primo: tavoli. Secondo: poker e sala VIP con spettacolo	Erdgeschoss: Automaten und Rad. Erster: Tische. Zweiter: Poker und VIP-Saal mit Show
 Terrazze, cocktail, baccarat	Terrassen, Cocktails, Baccara
 Terza persona	Dritte Person
 Terza persona  ·  V per tornare	Dritte Person  ·  V für zurück

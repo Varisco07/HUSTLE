@@ -167,9 +167,11 @@ public sealed class Motion {
  }
  /// <summary>Lato dei passi di chi si esibisce in coppia: uno o meno uno, così i due si specchiano.</summary>
  public float mirror;
+ /// <summary>Tempi di anticipo nella coreografia: chi parte da un'altra frase non fa mai lo stesso gesto degli altri.</summary>
+ public int phrase;
  /// <summary>Numero da palco in quattro frasi di otto tempi: passo e braccia che salgono, giro completo, posa con la mano sul fianco, onda finale.</summary>
  void Routine(float k){
-  float b=Discoteca.Beat,m=mirror<0?-1:1,bar=Mathf.Repeat(b,32),u=Mathf.Repeat(b,8);int part=(int)(bar/8);float sway=Mathf.Sin(b*Mathf.PI*.5f)*m,dip=.5f-.5f*Mathf.Cos(b*Mathf.PI*2),slow=Mathf.Sin(b*Mathf.PI*.25f);
+  float b=Discoteca.Beat+phrase,m=mirror<0?-1:1,bar=Mathf.Repeat(b,32),u=Mathf.Repeat(b,8);int part=(int)(bar/8);float sway=Mathf.Sin(b*Mathf.PI*.5f)*m,dip=.5f-.5f*Mathf.Cos(b*Mathf.PI*2),slow=Mathf.Sin(b*Mathf.PI*.25f);
   float turnAll=part==1?360*Mathf.SmoothStep(0,1,Mathf.Clamp01((u-2)/4))*m:0;
   at=Vector3.Lerp(at,new Vector3(.06f*sway,-.035f-.03f*dip,0),k);body=Quaternion.Slerp(body,Quaternion.Euler(0,turnAll+(part==1?0:16*slow*m),-5*sway),part==1?1:k);
   spine=Quaternion.Slerp(spine,Quaternion.Euler(-3+2*dip,-9*slow*m,9*sway),k);head=Quaternion.Slerp(head,Quaternion.Euler(-3+3*dip,7*slow*m,-9*sway),k);

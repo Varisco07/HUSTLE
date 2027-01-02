@@ -218,3 +218,78 @@ def ShowBracciale():
     M = Mesh('ShowBracciale'); M.lathe((0, .655, 0), [(.05, 0), (.056, .008), (.056, .052), (.05, .06)], 'Ottone', 18)
     for i in range(10): M.ball((.058 * m.cos(i * TAU / 10), .685, .058 * m.sin(i * TAU / 10)), .011, 'VetroChiaro' if i % 2 else 'NeonPink', 7, 5)
     return M
+
+
+@prop
+def PalcoVip():
+    """Palcoscenico del piano VIP al Palace: palco largo, passerella tonda in punta, sipario, arco di lampadine e insegna. Davanti e' -z."""
+    M = Mesh('PalcoVip'); H = .5; tip = [(1.35 * m.cos(a), -6.6 + 1.35 * m.sin(a)) for a in np.linspace(-m.pi * .86, -m.pi * .14, 19)]
+    o = [(-4.5, 2.4), (-4.5, -1.0), (-4.2, -1.3), (-1.1, -1.3), (-1.1, -5.9)] + tip + [(1.1, -5.9), (1.1, -1.3), (4.2, -1.3), (4.5, -1.0), (4.5, 2.4)]
+    M.prism(o, 0, H - .05, 'Grafite'); M.prism([(x * 1.012, z * 1.006) for x, z in o], H - .05, H, 'Lucido')
+    for y, r, c in ((.08, .022, 'NeonPink'), (H - .09, .016, 'NeonGold')): M.tube([(x * 1.01, y, z * 1.006 - .012) for x, z in o], r, c, 6)
+    for i in range(7): M.box((0, H + .004, -6.4 + i * .8), (1.5, .008, .5), ('NeonPink', 'NeonCyan')[i % 2], .002)
+    M.cyl((0, H, 0), (0, H + .006, 0), .95, 'Ottone', n=40); M.cyl((0, H + .004, 0), (0, H + .01, 0), .88, 'Petrolio', n=40)
+    # sipario di velluto, a pieghe, con mantovana a festoni e cordoni
+    for s in (-1, 1):
+        g = [[(s * (1.5 + 3.3 * u), y, 2.24 + .085 * m.sin(u * 62) * (1 - .25 * y / 4)) for u in np.linspace(0, 1, 89)] for y in (H, 1.7, 2.9, 4.05)]; M.sheet(g, 'Velluto', True); M.sheet(g, 'Velluto', True, flip=True)
+        M.tube([(s * (1.5 + 3.3 * u), 1.62 - .16 * m.sin(u * m.pi), 2.11) for u in np.linspace(0, 1, 15)], .028, 'Ottone', 6); M.ball((s * 1.55, 1.5, 2.1), (.07, .12, .07), 'Ottone', 10, 8)
+    M.box((0, 2.3, 2.34), (3.3, 3.6, .04), 'Petrolio', .005)
+    for i in range(6):
+        c = -4.05 + i * 1.62; g = [[(c + .81 * u, 4.1 - q * (.24 + .36 * (1 - u * u)), 2.06 + .03 * m.sin(u * 22)) for u in np.linspace(-1, 1, 17)] for q in (0, .5, 1)]; M.sheet(g, 'Rosso', True); M.sheet(g, 'Rosso', True, flip=True); M.tube([(c + .81 * u, 4.1 - .24 - .36 * (1 - u * u), 2.04) for u in np.linspace(-1, 1, 15)], .022, 'Ottone', 5)
+    # arco di lampadine e insegna
+    arc = lambda r, n: [(r * m.cos(a), 1.75 + r * m.sin(a), 2.22) for a in np.linspace(-.25, m.pi + .25, n)]
+    for r, c in ((1.5, 'NeonPink'), (1.32, 'NeonGold')): M.tube(arc(r, 41), .028, c, 6)
+    for q in arc(1.41, 23): M.ball((q[0], q[1], 2.19), .036, 'Bulb', 8, 6)
+    M.text('VIP', (0, 2.3, 2.16), .62, 'NeonGold', .04); M.text('FORTUNA', (0, 1.72, 2.16), .3, 'NeonPink', .03)
+    for s in (-1, 1):
+        for i in range(3): w = .9 - .3 * i; M.box((s * (4.5 + w / 2), .08 + .16 * i, 1.0), (w, .16, 1.2), 'Lucido', .01); M.box((s * (4.5 + w - .01), .145 + .16 * i, 1.0), (.03, .02, 1.16), 'NeonGold')
+    # americana con i ganci dei fari
+    for z in (-1.2, -.94): M.cyl((-4.4, 4.02, z), (4.4, 4.02, z), .022, 'Grafite', n=8)
+    for i in range(23): M.cyl((-4.4 + i * .4, 4.02, -1.2 if i % 2 else -.94), (-4.0 + i * .4, 4.02, -.94 if i % 2 else -1.2), .01, 'Grafite', n=5) if i < 22 else None
+    for x in (-3.6, 0, 3.6): M.cyl((x, 4.02, -1.07), (x, 4.3, -1.07), .014, 'Grafite', n=6)
+    return M
+
+
+@prop
+def PodioVip():
+    """Podio tondo per un'artista sola."""
+    M = Mesh('PodioVip'); M.lathe((0, 0, 0), [(.95, 0), (.95, .1), (.8, .14), (.8, .42), (.88, .46), (.88, .5), (.01, .5)], 'Lucido', 36)
+    for y, r, c in ((.11, .96, 'NeonPink'), (.45, .9, 'NeonGold')): M.tube([(r * m.cos(a), y, r * m.sin(a)) for a in np.linspace(0, TAU, 41)], .02, c, 6)
+    for i in range(18): a = i * TAU / 18; M.ball((.81 * m.cos(a), .28, .81 * m.sin(a)), .03, 'Bulb', 7, 5)
+    M.cyl((0, .5, 0), (0, .506, 0), .74, 'Petrolio', n=36); return M
+
+
+@prop
+def ShowPiumeOro():
+    """Diadema alto: piume avorio e oro, pietra verde."""
+    M = Mesh('ShowPiumeOro'); R, D = .176, .172; M.tube([(R * m.cos(a), 1.655 + .03 * m.sin(a), -.01 + D * m.sin(a)) for a in np.linspace(-.25, m.pi + .25, 25)], .014, 'Ottone', 7)
+    for l, h, w, c in ((-.75, .22, .042, 'Yellow'), (.75, .22, .042, 'Yellow'), (-.45, .33, .05, 'Avorio'), (.45, .33, .05, 'Avorio'), (-.15, .42, .054, 'Yellow'), (.15, .42, .054, 'Avorio')): piuma(M, l * .12, 1.74, .03 - abs(l) * .03, l, h, w, c)
+    M.ball((0, 1.735, .09), (.034, .04, .018), 'NeonGreen', 12, 8); return M
+
+
+@prop
+def ShowCorona():
+    """Tiara a raggi: sottile, di brillanti."""
+    M = Mesh('ShowCorona'); R, D = .178, .174; P = [(R * m.cos(a), 1.65 + .035 * m.sin(a), -.01 + D * m.sin(a)) for a in np.linspace(-.1, m.pi + .1, 25)]; M.tube(P, .012, 'Ottone', 7)
+    for k in range(4, 21, 2):
+        x, y, z = P[k]; h = .07 + .15 * m.exp(-((k - 12) / 4.2) ** 2); M.cyl((x, y, z), (x * 1.25, y + h, z * 1.02), .008, 'Ottone', .003, 6); M.ball((x * 1.25, y + h, z * 1.02), .016 if k != 12 else .028, 'VetroChiaro' if k % 4 else 'NeonCyan', 8, 6)
+    return M
+
+
+@prop
+def ShowVentaglio():
+    """Ventaglio di piume: nasce dalla mano e si apre oltre le dita. Origine come l'avambraccio."""
+    M = Mesh('ShowVentaglio'); T = Mesh('t')
+    for i in range(7): l = (i - 3) * .36; piuma(T, l * .02, 0, 0, l, .42 - .018 * abs(i - 3), .05, ('Rose', 'Pink', 'Avorio', 'Pink')[abs(i - 3)])
+    for s, name in enumerate(T.slots):
+        f = [q for q, c in zip(T.f, T.mat) if c == s]; u = sorted({v for q in f for v in q}); ix = {v: k for k, v in enumerate(u)}; M.add([(T.v[v][0], .56 - T.v[v][1], T.v[v][2] + .04) for v in u], [tuple(ix[v] for v in q) for q in f], name)
+    M.ball((0, .56, .04), .035, 'Ottone', 10, 8); return M
+
+
+@prop
+def ShowTacco():
+    """Sandalo alto: plateau davanti, tacco sottile dietro, cinturino di brillanti. Sta sotto al piede di cinque centimetri."""
+    M = Mesh('ShowTacco'); M.prism([(.058 * m.cos(a), .075 + .085 * m.sin(a)) for a in np.linspace(0, TAU, 21)[:-1]], -.05, .004, 'Ottone'); M.cyl((0, -.05, -.035), (0, .004, -.03), .014, 'Ottone', .034, 10)
+    M.tube([(.064 * m.cos(a), .135, -.005 + .066 * m.sin(a)) for a in np.linspace(0, TAU, 19)], .011, 'Ottone', 6)
+    for i in range(8): a = i * TAU / 8; M.ball((.072 * m.cos(a), .135, -.005 + .074 * m.sin(a)), .01, 'VetroChiaro', 6, 5)
+    return M

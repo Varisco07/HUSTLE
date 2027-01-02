@@ -2347,7 +2347,7 @@ Telefono, Locali, Arredi: compra una slot. Finisce nel retro della lavanderia	Te
 Tenga pure il resto	Fique com o troco
 Teo	Teo
 Terno	Terno
-Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città	Térreo: máquinas e roda. Primeiro: mesas. Segundo: pôquer e vista da cidade
+Terra: slot e ruota. Primo: tavoli. Secondo: poker e sala VIP con spettacolo	Térreo: máquinas e roda. Primeiro: mesas. Segundo: pôquer e sala VIP com espetáculo
 Terrazze, cocktail, baccarat	Terraços, coquetéis, bacará
 Terza persona	Terceira pessoa
 Terza persona  ·  V per tornare	Terceira pessoa  ·  V para voltar

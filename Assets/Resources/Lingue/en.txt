@@ -2347,7 +2347,7 @@ Telefono, Locali, Arredi: compra una slot. Finisce nel retro della lavanderia	Ph
 Tenga pure il resto	Keep the change
 Teo	Teo
 Terno	Three in a row
-Terra: slot e ruota. Primo: tavoli. Secondo: poker e vista sulla città	Ground floor: slots and wheel. First: tables. Second: poker and the view over the city
+Terra: slot e ruota. Primo: tavoli. Secondo: poker e sala VIP con spettacolo	Ground floor: slots and wheel. First: tables. Second: poker and the VIP lounge with a show
 Terrazze, cocktail, baccarat	Terraces, cocktails, baccarat
 Terza persona	Third person
 Terza persona  ·  V per tornare	Third person  ·  V to go back

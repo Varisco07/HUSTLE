@@ -3431,7 +3431,7 @@ def erbetta(cave, first=60):
     return out
 
 
-def valle(root, first=100):
+def valle(root, first=100, zona=(262, 345, -60, 48), quanti=1150, seme=71):
     """Erba della valle attorno allo skatepark e sulla collina li' accanto: si legge il prato dal modello del terreno, lontano da strada bianca, piazzole e oggetti."""
     import json, bpy
     from types import SimpleNamespace as Box
@@ -3448,11 +3448,11 @@ def valle(root, first=100):
     solid = [(s['x'], s['z'], max(s['sx'], s['sz']) / 2 + .3) for s in L['solids'] if 240 < s['x'] < 360 and max(s['sx'], s['sz']) < 16]
     def pick(q):
         while True:
-            x, z = q.uniform(262, 345), q.uniform(-60, 48)
+            x, z = q.uniform(*zona[:2]), q.uniform(*zona[2:])
             if abs(x - 273.6) < 12 and abs(z + 46.4) < 6.2 or any((x - a) ** 2 + (z - b) ** 2 < 2.9 ** 2 for a, b in lane) or any((x - a) ** 2 + (z - b) ** 2 < d * d for a, b, d in near if d < 50) or any((x - a) ** 2 + (z - b) ** 2 < d * d for a, b, d in solid):
                 continue
             return x, z
-    P = prato_vero(Box(v=v, f=f, mat=mats, slots=names), pick, 1150, 71, 1.15, .72); cell, r, out = {}, random.Random(72), []
+    P = prato_vero(Box(v=v, f=f, mat=mats, slots=names), pick, quanti, seme, 1.15, .72); cell, r, out = {}, random.Random(seme + 1), []
     for x, y, z in P:
         cell.setdefault((int(x // 28), int(z // 36)), []).append((x, y, z))
     for i, (_, q) in enumerate(sorted(cell.items())):

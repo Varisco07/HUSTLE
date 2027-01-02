@@ -514,3 +514,5 @@ Avvio
 Dj
 Riflessi
 Faretto VIP
+Riflettore
+Luce passerella
