@@ -148,3 +148,4 @@ Modelli originali in Tools/Blender/Generators/city/giardini.py: Barbecue, Tavolo
 ## Video "Day 1" | Strumenti di terzi
 - Voce: Supertonic 3 di Supertone Inc. (codice MIT; il modello ha una licenza propria, da rileggere prima di usare la voce dentro il gioco). Solo nei video, non nel gioco.
 - Sottotitoli: Montserrat, SIL Open Font License, testo in Tools/Video/Fonts.
+- Oggetti moderni 0.53 | 60 modelli in `Tools/Blender/Generators/city/moderni.py`, dalle tavole fornite dal progetto; grafiche in `etichette/n_*.webp`, texture `Etichette3` e una per lingua.

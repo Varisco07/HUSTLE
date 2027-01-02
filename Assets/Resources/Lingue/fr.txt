@@ -3073,53 +3073,53 @@ Bussa. Senza l'officina la guardia ti manda via, con l'officina ti fa passare, a
 Butta il sacco nel cassone verde, sul molo	Jette le sac dans la benne verte, sur le quai
 Che vuoi? Qui non c'è niente. Sparisci.	Tu veux quoi ? Y a rien ici. Dégage.
 Comincia con una stampante e con la macchina del colore. Carichi il filo, colori, riempi la valigetta.	Commence par une imprimante et la machine à colorer. Tu charges le filament, tu colores, tu remplis la mallette.
-Comincia da Victor: compra una stampante	Commence par Victor : achète une imprimante
+Comincia da Chipnos: compra una stampante	Commence par Chipnos : achète une imprimante
 Con la palestra ti presta due uomini: uno stampa, l'altro consegna. Si gestiscono dal telefono.	Avec la salle de sport, il te prête deux hommes : l'un imprime, l'autre livre. Ils se gèrent au téléphone.
 Con un croupier o con voi che date le carte, il tavolo usa le sue fiches: se perde, paga con quelle. Finite quelle, chi dà le carte paga di tasca sua e il croupier si ferma.	Avec un croupier ou si vous distribuez, la table utilise ses jetons : si elle perd, elle paie avec. Une fois épuisés, celui qui distribue paie de sa poche et le croupier s'arrête.
 Da pagare	À payer
-Da Victor ce ne sono {0}: riempi la valigetta allo scaffale	Il y en a {0} chez Victor : remplis la mallette à l'étagère
-Da Victor compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	Victor vend le filament, les imprimantes et la machine à colorer. Charge une bobine, attends, colore les jetons bruts, pose-les sur l'étagère et remplis la mallette.
+Da Chipnos ce ne sono {0}: riempi la valigetta allo scaffale	Il y en a {0} chez Chipnos : remplis la mallette à l'étagère
+Da Chipnos compri filo, stampanti e la macchina del colore. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	Chipnos vend le filament, les imprimantes et la machine à colorer. Charge une bobine, attends, colore les jetons bruts, pose-les sur l'étagère et remplis la mallette.
 Dall'officina in poi	À partir du garage
 Dentro, svelti. E niente domande.	Dedans, vite. Et pas de questions.
-Di notte Victor ragiona meglio. Entrate.	Victor réfléchit mieux la nuit. Entrez.
+Di notte Chipnos ragiona meglio. Entrate.	Chipnos réfléchit mieux la nuit. Entrez.
 E quando avrete anche la palestra, vi presto due dei miei. Gente che non fa domande.	Et quand vous aurez aussi la salle de sport, je vous prêterai deux des miens. Des gens qui ne posent pas de questions.
 Furbetto	Petit malin
-Gli uomini di Victor	Les hommes de Victor
+Gli uomini di Chipnos	Les hommes de Chipnos
 Hai già cinque partite: eliminane una per cominciarne un'altra	Tu as déjà cinq parties : supprimes-en une pour en commencer une autre
 I suoi uomini	Ses hommes
-Victor von Goon	Victor von Goon
-Victor ha una stampante in più per voi	Victor a une imprimante de plus pour vous
-Victor von Goon non riceve i poveracci.	Victor von Goon ne reçoit pas les fauchés.
-Victor von Goon vi aspetta. Pulitevi le scarpe.	Victor von Goon vous attend. Essuyez vos chaussures.
-Il filo lo vende Victor	C'est Victor qui vend le filament
+Chipnos	Chipnos
+Chipnos ha una stampante in più per voi	Chipnos a une imprimante de plus pour vous
+Chipnos non riceve i poveracci.	Chipnos ne reçoit pas les fauchés.
+Chipnos vi aspetta. Pulitevi le scarpe.	Chipnos vous attend. Essuyez vos chaussures.
+Il filo lo vende Chipnos	C'est Chipnos qui vend le filament
 Il primo croupier ne porta 200. A 100 vi scrive.	Le premier croupier en apporte 200. À 100, il vous écrit.
 L'orchestra è in pausa dal 1974. L'erba no.	L'orchestre est en pause depuis 1974. L'herbe, non.
 La guardia	Le garde
 La porta sul molo di Riva d'Oro	La porte sur le quai de Riva d'Oro
-Le fiches si stampano da Victor, dietro la porta del molo. Riceve chi ha l'officina.	Les jetons s'impriment chez Victor, derrière la porte du quai. Il reçoit ceux qui ont le garage.
+Le fiches si stampano da Chipnos, dietro la porta del molo. Riceve chi ha l'officina.	Les jetons s'impriment chez Chipnos, derrière la porte du quai. Il reçoit ceux qui ont le garage.
 Le fiches vanno ai tavoli, col croupier o con te che dai le carte. Finché ce ne sono, quando perdi paghi in plastica. Finite quelle, paghi di tasca tua.	Les jetons vont aux tables, avec le croupier ou avec toi aux cartes. Tant qu'il y en a, tu paies tes pertes en plastique. Après, c'est de ta poche.
 Le mie partite  ·  {0} di {1}	Mes parties  ·  {0} sur {1}
 Livello  ·  {0}	Niveau  ·  {0}
-Mentre stampa, compra la macchina del colore da Victor	Pendant l'impression, achète la machine à colorer à Victor
+Mentre stampa, compra la macchina del colore da Chipnos	Pendant l'impression, achète la machine à colorer à Chipnos
 Metti le fiches sul tavolo  ·  ce ne sono {0}	Pose les jetons sur la table  ·  il y en a {0}
 Non ti conoscono. Torna quando avrai il secondo locale: l'officina	Ils ne te connaissent pas. Reviens quand tu auras le deuxième local : le garage
-Ogni cinque livelli vi chiamano in un altro modo, e salendo Victor vi vende altre stampanti.	Tous les cinq niveaux, on vous appelle autrement, et en montant Victor vous vend d'autres imprimantes.
+Ogni cinque livelli vi chiamano in un altro modo, e salendo Chipnos vi vende altre stampanti.	Tous les cinq niveaux, on vous appelle autrement, et en montant Chipnos vous vend d'autres imprimantes.
 Ogni vendita, ogni scambio, ogni mano e ogni trucco danno un po' di esperienza. Missioni e locali ne danno di più. Il livello è di tutta la banda.	Chaque vente, chaque échange, chaque main et chaque tour donnent un peu d'expérience. Les missions et les locaux en donnent plus. Le niveau est celui de toute la bande.
-Ora compra una bobina di filo da Victor	Achète maintenant une bobine de filament à Victor
-Parla con Victor  ·  macchine, filo e uomini	Parler à Victor  ·  machines, filament et hommes
+Ora compra una bobina di filo da Chipnos	Achète maintenant une bobine de filament à Chipnos
+Parla con Chipnos  ·  macchine, filo e uomini	Parler à Chipnos  ·  machines, filament et hommes
 Pezzo grosso	Gros bonnet
 Poi si gestiscono dal telefono, app Fiches	Ensuite, tout se gère au téléphone, app Jetons
 Prendi la valigetta, vai al tavolo e premi E: a un tavolo ne stanno 500. Dal telefono, app Fiches, vedi quante ne restano e puoi comprarne di usate, ma costano.	Prends la mallette, va à la table et appuie sur E : une table en contient 500. Au téléphone, app Jetons, tu vois combien il en reste et tu peux en acheter d'occasion, mais c'est cher.
-Produci 500 fiches da Victor, al molo	Produis 500 jetons chez Victor, sur le quai
+Produci 500 fiches da Chipnos, al molo	Produis 500 jetons chez Chipnos, sur le quai
 Qui sotto si stampano le fiches. Le macchine le vendo io, il filo pure. La stanza potete usarla. Il trono no.	Ici, on imprime les jetons. Les machines, c'est moi qui les vends, le filament aussi. La pièce, vous pouvez l'utiliser. Le trône, non.
 Sei ancora qui? Gira al largo.	Encore là ? Passe au large.
-Serve la macchina del colore: la vende Victor	Il faut la machine à colorer : Victor la vend
+Serve la macchina del colore: la vende Chipnos	Il faut la machine à colorer : Chipnos la vend
 Si sbloccano con la palestra	Débloqués avec la salle de sport
 Signor nessuno	Monsieur Personne
 Spiantato	Fauché
 Un tavolo senza croupier è chiuso. Fallo tu con E: le perdite le pagano le fiches del tavolo, poi la tua tasca	Une table sans croupier est fermée. Tiens-la toi-même avec E : les jetons de la table paient les pertes, puis ta poche
 Uno che conta	Quelqu'un qui compte
-Vanno stampate da Victor, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Il faut les imprimer chez Victor, derrière la porte du quai. Ou les acheter d'occasion au téléphone, app Jetons
+Vanno stampate da Chipnos, dietro la porta del molo. O comprale usate dal telefono, app Fiches	Il faut les imprimer chez Chipnos, derrière la porte du quai. Ou les acheter d'occasion au téléphone, app Jetons
 {0} fiches sul tavolo: se perdi, paghi con quelle	{0} jetons sur la table : si tu perds, tu paies avec
 «I miei uomini li presto a chi ha già tre locali e una palestra. Fate i bravi, ci arrivate.»	« Mes hommes, je les prête à ceux qui ont déjà trois locaux et une salle de sport. Soyez sages, vous y arriverez. »
 «Scegli. Il conto lo tengo io.»  ·  sullo scaffale {0} fiches	« Choisis. C'est moi qui tiens les comptes. »  ·  {0} jetons sur l'étagère
@@ -3216,8 +3216,8 @@ Affare fatto. La roba ve la faccio imballare, ma non la lasciate in giro.	March�
 Al vecchio magazzino ce ne sono {0}: riempi la valigetta allo scaffale	Il y en a {0} au vieil entrepôt : remplis la mallette à l'étagère
 Chiuso da anni, pare. Qualcuno al molo saprà di chi è	Fermé depuis des années, on dirait. Quelqu'un sur le quai doit savoir à qui il est
 Compra  ·  {0}	Acheter  ·  {0}
-Compra una stampante da Victor e produci 500 fiches nel vecchio magazzino	Achète une imprimante à Victor et produis 500 jetons dans le vieil entrepôt
-Compra una stampante da Victor, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Achète une imprimante à Victor, derrière la porte du quai. Ou prends-en d'occasion au téléphone, appli Jetons
+Compra una stampante da Chipnos e produci 500 fiches nel vecchio magazzino	Achète une imprimante à Chipnos et produis 500 jetons dans le vieil entrepôt
+Compra una stampante da Chipnos, dietro la porta del molo. O prendile usate dal telefono, app Fiches	Achète une imprimante à Chipnos, derrière la porte du quai. Ou prends-en d'occasion au téléphone, appli Jetons
 Da montare al magazzino	À monter à l'entrepôt
 Dentro ci stanno quattro stampanti, la macchina del colore e gli scaffali delle fiches.	Dedans, il y a la place pour quatre imprimantes, la machine à colorer et les étagères à jetons.
 Di più nel magazzino non ci stanno	L'entrepôt n'en contient pas plus
@@ -3225,15 +3225,15 @@ Dà alle fiches grezze i colori del vostro casinò. Si monta nel vecchio magazzi
 Entra nel vecchio magazzino	Entre dans le vieil entrepôt
 Finestre inchiodate, cartello di pericolo, nemmeno i gabbiani si fermano. La polizia non lo controlla mai: sembra abbandonato.	Fenêtres clouées, panneau de danger, même les mouettes ne s'arrêtent pas. La police ne le contrôle jamais : il a l'air abandonné.
 Giù le mani.	Bas les pattes.
-Victor vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	Victor vend le filament, les imprimantes et la machine à colorer. Chez lui, on ne monte rien : il faut le vieil entrepôt au bout du quai, porte de côté au panneau jaune. Il s'achète une seule fois et la police ne le contrôle pas.
+Chipnos vende filo, stampanti e la macchina del colore. Da lui non si monta niente: serve il vecchio magazzino in fondo al molo, porta di lato col cartello giallo. Si compra una volta sola e la polizia non lo controlla.	Chipnos vend le filament, les imprimantes et la machine à colorer. Chez lui, on ne monte rien : il faut le vieil entrepôt au bout du quai, porte de côté au panneau jaune. Il s'achète une seule fois et la police ne le contrôle pas.
 Il tavolo è già pieno  ·  ne ha {0}	La table est déjà pleine  ·  elle en a {0}
 Imballata. Prima però serve il vecchio magazzino, in fondo al molo	Emballée. Mais il faut d'abord le vieil entrepôt, au bout du quai
 Imballata. Ti aspetta al vecchio magazzino, da montare	Emballée. Elle t'attend au vieil entrepôt, à monter
 In fondo al molo c'è il vecchio magazzino. Porta di lato, cartello giallo, finestre inchiodate. È in vendita, e lo vendo io.	Au bout du quai, il y a le vieil entrepôt. Porte de côté, panneau jaune, fenêtres clouées. Il est à vendre, et c'est moi qui vends.
 In fondo al molo, porta di lato	Au bout du quai, porte de côté
-Le fiches di Victor	Les jetons de Victor
-Le macchine di Victor	Les machines de Victor
-Le macchine per le fiches le vende Victor, dietro la porta del molo. Riceve chi ha l'officina.	Les machines à jetons, c'est Victor qui les vend, derrière la porte du quai. Il reçoit ceux qui ont le garage.
+Le fiches di Chipnos	Les jetons de Chipnos
+Le macchine di Chipnos	Les machines de Chipnos
+Le macchine per le fiches le vende Chipnos, dietro la porta del molo. Riceve chi ha l'officina.	Les machines à jetons, c'est Chipnos qui les vend, derrière la porte du quai. Il reçoit ceux qui ont le garage.
 Macchine vostre	Vos machines
 Metti le macchine al sicuro: compra il vecchio magazzino, in fondo al molo	Mets les machines en lieu sûr : achète le vieil entrepôt, au bout du quai
 Monta la macchina del colore: premi E sulla cassa	Monte la machine à colorer : appuie sur E devant la caisse
@@ -3242,12 +3242,12 @@ Monta qui la macchina del colore	Monte ici la machine à colorer
 Monta qui la stampante	Monte ici l'imprimante
 Montata. Aspetta solo le fiches grezze	Montée. Elle n'attend plus que les jetons bruts
 Montata. Carica una bobina	Montée. Charge une bobine
-Montata. Il filo lo vende Victor	Montée. Le filament, c'est Victor qui le vend
+Montata. Il filo lo vende Chipnos	Montée. Le filament, c'est Chipnos qui le vend
 Ne vendo di uguali, e vendo pure il filo. Una stampante e una macchina del colore, per cominciare. Poi ve le portate via: qui dentro lavoro solo io.	J'en vends des pareilles, et le filament aussi. Une imprimante et une machine à colorer, pour commencer. Ensuite vous les emportez : ici, il n'y a que moi qui travaille.
 Nel magazzino monta le macchine con E. Carica una bobina, aspetta, porta le fiches grezze a colorare, mettile sullo scaffale e riempi la valigetta.	Dans l'entrepôt, monte les machines avec E. Charge une bobine, attends, colore les jetons bruts, pose-les sur l'étagère et remplis la mallette.
 Ogni stampata lascia un sacco di scarti. Col bidone pieno ci si ferma: svuotalo e butta i sacchi in un cassone sul molo.	Chaque impression laisse un sac de déchets. Poubelle pleine, tout s'arrête : vide-la et jette les sacs dans une benne du quai.
 Prima buttali nel cassone qui fuori	Jette-les d'abord dans la benne juste dehors
-Quella roba è di Victor.	Ça, c'est à Victor.
+Quella roba è di Chipnos.	Ça, c'est à Chipnos.
 Quelle che vedi sono le mie macchine, e quelli i miei uomini. Le prime non si toccano, i secondi nemmeno.	Ce que tu vois là, ce sont mes machines, et eux, mes hommes. On ne touche pas aux premières, aux seconds non plus.
 Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì.	On le croirait abandonné depuis vingt ans. La police passe devant chaque jour et ne s'est jamais arrêtée. Mettez tout là-bas.
 Si guarda e basta.	On regarde, c'est tout.
@@ -3297,8 +3297,8 @@ Se vibra è normale. Se smette, no	Si elle vibre, c'est normal. Si elle s'arrêt
 Sembra abbandonato da vent'anni. La polizia ci passa davanti ogni giorno e non si è mai fermata. Mettete tutto lì, dove vi pare.	On le dirait abandonné depuis vingt ans. La police passe devant chaque jour et ne s'est jamais arrêtée. Mettez tout là, où bon vous semble.
 Senza paga non muovo un dito	Sans paie, je ne lève pas le petit doigt
 Serve un posto sicuro: il vecchio magazzino, in fondo al molo	Il faut un endroit sûr : le vieil entrepôt, au bout du quai
-Serve uno scaffale per le fiches: lo vende Victor	Il faut une étagère pour les jetons : Victor en vend
-Serve uno scaffale: lo vende Victor	Il faut une étagère : Victor en vend
+Serve uno scaffale per le fiches: lo vende Chipnos	Il faut une étagère pour les jetons : Chipnos en vend
+Serve uno scaffale: lo vende Chipnos	Il faut une étagère : Chipnos en vend
 Sigillato dalla polizia: croupier e clienti tornano il giorno {0}	Scellé par la police : croupiers et clients reviennent le jour {0}
 Sposta	Déplacer
 Un giro e torno	Un tour et je reviens
@@ -3309,3 +3309,36 @@ Ve la portate via e la posate nel magazzino, dove volete. Una bobina alla volta,
 È nella vostra borsa	Elle est dans votre sac
 È vostro. Il portone si apre da solo quando arrivate	Il est à vous. Le portail s'ouvre tout seul à votre arrivée
 Altri oggetti	D'autres objets
+È già occupato	C'est déjà occupé
+Asciuga i panni  ·  $2	Sèche le linge  ·  $2
+Caldi, morbidi, e senza prove	Chaud, doux et sans preuves
+Una bustina di detersivo  ·  $1	Un sachet de lessive  ·  $1
+Sa di limone. Le mani, almeno, sono pulite	Ça sent le citron. Au moins, les mains sont propres
+Fruga nelle tasche dei panni	Fouille les poches du linge
+Solo un bottone	Juste un bouton
+In una tasca: ${0}	Dans une poche : ${0}
+Prova il compressore	Essaie le compresseur
+Pssst. Pressione giusta	Pssst. Bonne pression
+Allenati alla panca	Entraîne-toi au banc
+Dieci alzate: la testa si svuota, il sospetto cala	Dix répétitions : la tête se vide, les soupçons baissent
+Vola in mongolfiera  ·  $10	Vole en montgolfière  ·  $10
+Da lassù i debiti sembrano piccoli	De là-haut, les dettes ont l'air petites
+È in volo: torna fra poco	Elle est en vol : elle revient bientôt
+Si sale. E per scendere subito	On monte. E pour descendre tout de suite
+Area VIP	Espace VIP
+Cubisti, luci e divani: +15% agli incassi	Danseurs, lumières et canapés : +15 % de recettes
+Su le mani!	Les mains en l'air !
+Stasera il banco trema!	Ce soir, la banque tremble !
+Chi ha ancora fiches balla!	Ceux qui ont encore des jetons dansent !
+Un giro ai tavoli e poi tutti qui!	Un tour aux tables et tous ici !
+La roulette vi aspetta, noi pure!	La roulette vous attend, nous aussi !
+Questo è il posto migliore della città!	C'est le meilleur endroit de la ville !
+Dietro il banco c'è posto per due tavoli	Derrière le comptoir, il y a la place pour deux tables
+L'area VIP	L'espace VIP
+Dal telefono: Arredi, Club Luna Rossa	Depuis le téléphone : Mobilier, Club Luna Rossa
+Si compra una volta sola, quando il nightclub è vostro. Sta nella sala davanti, accanto al bar.	On l'achète une seule fois, quand le club est à vous. Il est dans la salle de devant, près du bar.
+Due cubisti ballano sui podi, la gente si ammassa sotto e poi torna ai tavoli: +15% agli incassi del locale.	Deux danseurs sur les podiums attirent la foule, qui retourne ensuite aux tables : +15 % de recettes.
+Gite	Balades
+La ruota a Riva d'Oro, la mongolfiera nella valle	La grande roue à Riva d'Oro, la montgolfière dans la vallée
+Avvicinati e premi E. La ruota fa un giro intero, la mongolfiera passa sopra tutta la città e torna al suo prato.	Approche-toi et appuie sur E. La roue fait un tour complet, la montgolfière survole toute la ville et revient à son pré.
+Guardati attorno col mouse. Con E scendi quando vuoi, e il sospetto cala un po'.	Regarde autour de toi avec la souris. E pour descendre quand tu veux, et les soupçons baissent un peu.

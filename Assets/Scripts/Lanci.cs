@@ -32,6 +32,7 @@ public partial class Town {
    case "t":if(a.Length>7&&(Sim.Toss.ContainsKey(a[1])||a[1]=="buccia")){Hurl(a[1],new Vector3(N(2),N(3),N(4)),Vector3.ClampMagnitude(new Vector3(N(5),N(6),N(7)),30),from);Sound.At("soffio",new Vector3(N(2),N(3),N(4)),Here,.5f,18);}break;
    case "b":if(a.Length>4)Lay1((int)N(4),new Vector3(N(1),N(2),N(3)));break;
    case "r":if(a.Length>1)Lift1((int)N(1));break;
+   case "m":Cast0();break;
    case "n":HeardBaron(a);break;
    case "s":Shout1(new Vector3(N(1),N(2),N(3)),coop.NameOf(from));break;
   }
@@ -81,7 +82,7 @@ public partial class Town {
   foreach(var w in crowd.people){if(w.lent||w.inside||!w.body||!w.body.gameObject.activeSelf||!Touches(p,w.t.position))continue;
    Smear(w.body,f.id,f.v);Send("gag hit");w.held=Time.time+1.6f;bool angry=!w.clerk&&!Fighting&&dice.Next(100)<(cream?22:34);crowd.Say(w.t,cream?creamLines[dice.Next(creamLines.Length)]:hitLines[dice.Next(hitLines.Length)]);
    if(angry){var l=w.body.look;var at=w.t.position;crowd.Lend(w);var g=Challenge(l,at,w,"");Smear(g.body,f.id,f.v);crowd.Say(g.body.transform,"Questa me la paghi!");}Startle(p);return true;}
-  return false;
+  return LabHit(p,f);
  }
  /// <summary>Un lancio vicino al tavolo di un amico: chi gioca con lui si volta a guardare.</summary>
  void Startle(Vector3 p){if(!coop.Online||decoyIn>0)return;int id=coop.Busy(p,4,out string friend);if(id<0)return;decoyIn=10;coop.Decoy(id,dice.Next(decoys.Length));Tell("Il cliente di "+friend+" si è voltato: bel lancio");}

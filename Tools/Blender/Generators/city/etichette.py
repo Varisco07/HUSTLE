@@ -41,6 +41,65 @@ TAVOLE2 = (
     ('farmacia', 'h_', dict(Pillole=(274, 8, 492, 314), Sole=(658, 8, 876, 314), Sciroppo=(996, 30, 1290, 310), Cerotti=(270, 332, 496, 644), Garza=(626, 340, 908, 636), croce=(1000, 358, 1274, 618), p3=(240, 668, 526, 806), p4=(624, 668, 912, 806), p5=(1008, 668, 1294, 806))),
 )
 BOX2 = {p + k: tuple(round(q * K2 + (i % 3 * 1365 if j % 2 == 0 else i // 3 * 910)) for j, q in enumerate(r)) for i, (_, p, d) in enumerate(TAVOLE2) for k, r in d.items()}
+# terza tavola: le grafiche moderne disegnate per i nuovi oggetti, tre colonne e tre righe; sotto, insegne e cartellini scritti qui
+TAVOLE3 = (
+    ('n_lavatrice', dict(ONDA=(741, 31, 1515, 244), programmi=(737, 263, 1170, 727), carico=(744, 750, 1521, 1001))),
+    ('n_bibite', dict(BIBITE=(177, 88, 1360, 403), Scossa=(5, 450, 506, 703), Onda=(522, 450, 1018, 702), Arancia=(1033, 450, 1531, 702), Limpida=(4, 740, 506, 996), Nera=(522, 737, 1018, 998), Menta=(1033, 737, 1532, 998))),
+    ('n_spesa', dict(Pasta=(10, 107, 315, 511), Penne=(319, 93, 614, 517), Tonno=(616, 98, 916, 518), Fagioli=(917, 98, 1212, 520), Biscotti=(1214, 98, 1529, 511), Frollini=(8, 549, 314, 978), Patatine=(316, 553, 616, 972), Chips=(617, 546, 918, 984), Sapone=(921, 553, 1219, 972), Detersivo=(1222, 550, 1529, 974))),
+    ('n_bar', dict(Naturale=(19, 162, 240, 510), Frizzante=(243, 162, 459, 510), Limonata=(466, 160, 678, 512), Aranciata=(684, 160, 897, 510), Uva=(910, 158, 1111, 510), Bionda=(15, 540, 235, 871), Rossa=(240, 540, 452, 871), Ipa=(461, 540, 669, 872), Spritz=(673, 539, 890, 875), Aperitivo=(898, 540, 1112, 874))),
+    ('n_bancomat', dict(carta=(775, 20, 1142, 253), versa=(1158, 20, 1527, 253), preleva=(780, 267, 1149, 501), grazie=(1160, 267, 1530, 501), BANCOMAT=(786, 524, 1182, 626), tasti=(789, 649, 985, 728), onde=(1395, 641, 1515, 728))),
+    ('n_slot', dict(FORTUNA=(69, 15, 1002, 278), GIRA=(1060, 24, 1502, 271), ciliegia=(39, 315, 386, 651), limone=(432, 328, 750, 640), arancia=(813, 317, 1115, 661), campana=(1166, 308, 1499, 649), quadrifoglio=(45, 695, 354, 1013), ferro=(414, 696, 734, 1016), diamante=(775, 712, 1136, 1010), sette=(1178, 703, 1495, 1013))),
+    ('n_blackjack', dict(panno=(67, 12, 1468, 638), titolo=(424, 122, 1108, 312), dorso=(636, 654, 899, 1007))),
+    ('n_cabinati', dict(i0=(48, 38, 498, 170), i1=(546, 39, 990, 170), i2=(1038, 39, 1490, 170), f0=(69, 199, 433, 681), f1=(568, 199, 939, 681), f2=(1062, 199, 1439, 681), s0=(51, 717, 487, 986), s1=(550, 718, 986, 986), s2=(1049, 718, 1485, 987))),
+    ('n_cibo', dict(tosto=(44, 31, 510, 646), scossa=(562, 16, 899, 639), notte=(958, 128, 1505, 617), menta=(26, 713, 711, 1005), panino=(770, 678, 1510, 1009))),
+)
+BOX3 = {'n_' + k + '': tuple(round(q * K2 + (i % 3 * 1365 if j % 2 == 0 else i // 3 * 910)) for j, q in enumerate(r)) for i, (_, d) in enumerate(TAVOLE3) for k, r in d.items()}
+GRAFITE, AVORIO, VERDE, ROSSO, OCRA, BLU = (42, 45, 54), (244, 236, 220), (16, 92, 78), (200, 50, 36), (242, 184, 40), (34, 82, 150)
+# insegne scritte: testo, fondo, inchiostro, larghezza e altezza sulla tavola
+SCRITTE = {k: (t, f, c, w, h) for k, t, f, c, w, h in (
+    ('FRESCO', 'FRESCO', VERDE, AVORIO, 900, 190), ('FARMACIA', 'FARMACIA', AVORIO, GRAFITE, 900, 190), ('ATTREZZI', 'ATTREZZI', ROSSO, AVORIO, 640, 130),
+    ('ARIA', 'ARIA', VERDE, AVORIO, 400, 170), ('FRUTTA', 'FRUTTA', AVORIO, GRAFITE, 760, 190), ('FORMAGGI', 'FORMAGGI', AVORIO, GRAFITE, 900, 190), ('FIORI', 'FIORI', AVORIO, GRAFITE, 640, 190), ('GOMME', 'GOMME', AVORIO, GRAFITE, 480, 150), ('CARAMELLE', 'CARAMELLE', ROSSO, AVORIO, 640, 130),
+    ('POSTA', 'POSTA', ROSSO, AVORIO, 480, 150), ('FERMATA', 'FERMATA', BLU, AVORIO, 640, 150), ('RITIRO', 'RITIRO', GRAFITE, AVORIO, 480, 130), ('DETERSIVO', 'DETERSIVO', VERDE, AVORIO, 640, 130), ('ASCIUGA', 'ASCIUGA', VERDE, AVORIO, 540, 130),
+    ('HUSTLE', 'HUSTLE', AVORIO, GRAFITE, 900, 230),
+    ('p1', '$1', AVORIO, GRAFITE, 170, 100), ('p2', '$2', AVORIO, GRAFITE, 170, 100), ('p3', '$3', AVORIO, GRAFITE, 170, 100), ('p4', '$4', AVORIO, GRAFITE, 170, 100), ('p5', '$5', AVORIO, GRAFITE, 170, 100), ('p6', '$6', AVORIO, GRAFITE, 170, 100), ('p7', '$7', AVORIO, GRAFITE, 170, 100),
+    ('nero4', '$4', GRAFITE, AVORIO, 200, 130), ('nero5', '$5', GRAFITE, AVORIO, 200, 130), ('nero9', '$9', GRAFITE, AVORIO, 200, 130), ('blu4', '$4', BLU, AVORIO, 220, 140), ('orario', 'LINEA 7', AVORIO, GRAFITE, 500, 130), ('PALLINA', "DOV'È LA\nPALLINA?", AVORIO, GRAFITE, 1000, 560),
+    *((f't{c}', c, AVORIO, GRAFITE, 110, 100) for c in '0123456789'), ('tno', '×', ROSSO, AVORIO, 110, 100), ('tok', '=', VERDE, AVORIO, 110, 100))}
+
+
+LINGUE = ('en', 'es', 'fr', 'pt', 'de')
+# le scritte nelle altre lingue, nell'ordine di LINGUE; chi manca e' un nome e resta uguale ovunque
+TRADOTTE = dict(FARMACIA=('PHARMACY', 'FARMACIA', 'PHARMACIE', 'FARMÁCIA', 'APOTHEKE'), ATTREZZI=('TOOLS', 'HERRAMIENTAS', 'OUTILS', 'FERRAMENTAS', 'WERKZEUG'), ARIA=('AIR', 'AIRE', 'AIR', 'AR', 'LUFT'), FRUTTA=('FRUIT', 'FRUTA', 'FRUITS', 'FRUTAS', 'OBST'), FORMAGGI=('CHEESE', 'QUESOS', 'FROMAGES', 'QUEIJOS', 'KÄSE'),
+                FIORI=('FLOWERS', 'FLORES', 'FLEURS', 'FLORES', 'BLUMEN'), GOMME=('GUM', 'CHICLES', 'CHEWING-GUM', 'CHICLETES', 'KAUGUMMI'), CARAMELLE=('CANDY', 'CARAMELOS', 'BONBONS', 'BALAS', 'BONBONS'), POSTA=('MAIL', 'CORREOS', 'POSTE', 'CORREIO', 'POST'), FERMATA=('BUS STOP', 'PARADA', 'ARRÊT', 'PARADA', 'HALTESTELLE'),
+                RITIRO=('PICK UP', 'RECOGIDA', 'RETRAIT', 'RETIRADA', 'AUSGABE'), DETERSIVO=('DETERGENT', 'DETERGENTE', 'LESSIVE', 'DETERGENTE', 'WASCHMITTEL'), ASCIUGA=('DRYER', 'SECADORA', 'SÈCHE-LINGE', 'SECADORA', 'TROCKNER'), orario=('LINE 7', 'LÍNEA 7', 'LIGNE 7', 'LINHA 7', 'LINIE 7'),
+                PALLINA=("WHERE'S\nTHE BALL?", '¿DÓNDE ESTÁ\nLA BOLITA?', 'OÙ EST\nLA BILLE ?', 'ONDE ESTÁ\nA BOLINHA?', 'WO IST\nDIE KUGEL?'))
+_I, _C, _S = (32, 34, 40), (252, 244, 228), (250, 250, 248)      # inchiostri dei disegni: scuro, crema, bianco
+# parole disegnate: tavola, riquadro sul disegno, inchiostro, traduzioni; l'inchiostro si toglie e si riscrive, il resto del disegno resta
+DISEGNATE = (
+    ('n_spesa', (640, 228, 892, 316), _I, ('TUNA', 'ATÚN', 'THON', 'ATUM', 'THUNFISCH')), ('n_spesa', (940, 212, 1192, 304), _I, ('BEANS', 'ALUBIAS', 'HARICOTS', 'FEIJÃO', 'BOHNEN')), ('n_spesa', (1236, 222, 1507, 308), _I, ('COOKIES', 'GALLETAS', 'BISCUITS', 'BISCOITOS', 'KEKSE')),
+    ('n_spesa', (32, 674, 292, 760), _I, ('SHORTBREAD', 'PASTAS', 'SABLÉS', 'AMANTEIGADOS', 'BUTTERKEKSE')), ('n_spesa', (338, 678, 596, 768), _I, ('CRISPS', 'PATATAS', 'CROQUANTES', 'BATATINHAS', 'KNUSPER')), ('n_spesa', (944, 672, 1196, 762), _I, ('SOAP', 'JABÓN', 'SAVON', 'SABONETE', 'SEIFE')), ('n_spesa', (1242, 656, 1509, 758), _I, ('DETERGENT', 'DETERGENTE', 'LESSIVE', 'DETERGENTE', 'WASCHMITTEL')),
+    ('n_bar', (42, 280, 220, 388), _I, ('STILL\nWATER', 'AGUA\nNATURAL', 'EAU\nPLATE', 'ÁGUA\nNATURAL', 'STILLES\nWASSER')), ('n_bar', (264, 280, 440, 388), _I, ('SPARKLING\nWATER', 'AGUA\nCON GAS', 'EAU\nGAZEUSE', 'ÁGUA\nCOM GÁS', 'SPRUDEL\nWASSER')), ('n_bar', (486, 334, 658, 384), _I, ('LEMONADE', 'LIMONADA', 'LIMONADE', 'LIMONADA', 'LIMONADE')), ('n_bar', (704, 334, 878, 384), _I, ('ORANGEADE', 'NARANJADA', 'ORANGEADE', 'LARANJADA', 'ORANGEADE')),
+    ('n_bar', (942, 312, 1082, 412), _I, ('GRAPE\nJUICE', 'ZUMO\nDE UVA', 'JUS DE\nRAISIN', 'SUCO\nDE UVA', 'TRAUBEN\nSAFT')), ('n_bar', (42, 672, 210, 772), _I, ('PALE\nALE', 'CERVEZA\nRUBIA', 'BIÈRE\nBLONDE', 'CERVEJA\nLOIRA', 'HELLES\nBIER')), ('n_bar', (274, 672, 422, 772), _I, ('RED\nALE', 'CERVEZA\nROJA', 'BIÈRE\nROUSSE', 'CERVEJA\nRUIVA', 'ROTES\nBIER')), ('n_bar', (496, 672, 636, 772), _I, ('IPA\nBEER', 'CERVEZA\nIPA', 'BIÈRE\nIPA', 'CERVEJA\nIPA', 'IPA\nBIER')),
+    ('n_bar', (922, 684, 1090, 780), _I, ('ITALIAN\nAPERITIF', 'APERITIVO\nITALIANO', 'APÉRITIF\nITALIEN', 'APERITIVO\nITALIANO', 'ITALIEN\nAPERITIF')),
+    ('n_bibite', (40, 570, 344, 616), _C, ('ENERGY', 'ENERGÉTICA', 'ÉNERGIE', 'ENERGÉTICO', 'ENERGIE')), ('n_bibite', (560, 568, 766, 618), _C, ('WATER', 'AGUA', 'EAU', 'ÁGUA', 'WASSER')), ('n_bibite', (1066, 484, 1384, 552), _C, ('ORANGE', 'NARANJA', 'ORANGE', 'LARANJA', 'ORANGE')), ('n_bibite', (1066, 556, 1290, 630), _C, ('ZEST', 'VIVA', 'VIVE', 'VIVA', 'PUR')), ('n_bibite', (40, 852, 314, 904), (50, 46, 40), ('LEMONADE', 'LIMONADA', 'LIMONADE', 'LIMONADA', 'LIMONADE')),
+    ('n_bibite', (1060, 784, 1376, 864), _C, ('MINT', 'MENTA', 'MENTHE', 'MENTA', 'MINZE')), ('n_bibite', (424, 166, 1130, 340), (38, 38, 48), ('DRINKS', 'BEBIDAS', 'BOISSONS', 'BEBIDAS', 'GETRÄNKE')),
+    ('n_bancomat', (866, 54, 1050, 130), _S, ('INSERT\nCARD', 'INSERTE\nTARJETA', 'INSÉREZ\nCARTE', 'INSIRA\nCARTÃO', 'KARTE\nEINFÜHREN')), ('n_bancomat', (830, 548, 1140, 598), _S, ('ATM', 'CAJERO', 'BANQUE', 'CAIXA', 'BANKOMAT')),
+    ('n_cabinati', (210, 60, 480, 138), _C, ('ROCKET', 'COHETE', 'FUSÉE', 'FOGUETE', 'RAKETE')), ('n_cabinati', (690, 48, 924, 158), _C, ('GRAND\nRACE', 'GRAN\nCARRERA', 'GRAND\nPRIX', 'GRANDE\nCORRIDA', 'GROSSER\nPREIS')), ('n_cabinati', (1182, 58, 1470, 122), _C, ('FISHERMAN', 'PESCADOR', 'PÊCHEUR', 'PESCADOR', 'FISCHER')),
+    ('n_slot', (1134, 98, 1430, 196), _C, ('SPIN', 'GIRA', 'TOURNE', 'GIRA', 'DREHEN')),
+)
+CANCELLATE = (('n_cibo', (144, 756, 512, 856), (10, 80, 68)),)     # sulle icone le parole non si traducono: restano le foglie
+
+
+def _posa():
+    """Le scritte in fila, riga dopo riga, nella fascia libera in fondo alla tavola."""
+    x, y, hi = 8, 2744, 0
+    for k, (_, _, _, w, h) in sorted(SCRITTE.items(), key=lambda q: (-q[1][4], q[0])):
+        if x + w > SIDE2 - 8:
+            x, y, hi = 8, y + hi + 10, 0
+        BOX3['i_' + k] = (x, y, x + w, y + h); x += w + 10; hi = max(hi, h)
+    assert y + hi < SIDE2, y + hi
+
+
+_posa()
 REEL = ('sette', 'diamante', 'campana', 'ciliegia', 'quadrifoglio', 'limone')      # simboli sui rulli, nell'ordine del gioco
 PAGHE = ('120', '45', '20', '11', '8', '8')   # uguali a Games.Slot
 TRATTO = dict(misurino=(130, 2160, 470, 2410), ghiera=(540, 2130, 985, 2415))   # disegni al tratto: stampati direttamente sullo smalto crema
@@ -94,14 +153,70 @@ def sheet2():
     return np.asarray(im)
 
 
-@functools.lru_cache(2)
+def lettere(size):
+    return ImageFont.truetype(str(FONT), size)
+
+
+def scrivi(d, a, t, c, pieno=.86, alto=.7):
+    """Una o due righe centrate nel riquadro, grandi quanto ci stanno."""
+    if any(q in t for q in 'ÄÖÜÉÈÊÓÁÃÇÍ') and '\n' not in t: alto = min(alto, .58)   # posto per gli accenti
+    righe = t.split('\n'); w, h = a[2] - a[0], a[3] - a[1]; n = int(h * 1.3 / len(righe)); passo = h * alto / len(righe)
+    while n > 6:
+        f = lettere(n); b = [f.getbbox(q, anchor='ls') for q in righe]; cap = -f.getbbox('H', anchor='ls')[1]
+        if max(q[2] - q[0] for q in b) <= w * pieno and cap <= passo * (.98 if len(righe) == 1 else .86): break
+        n -= 1
+    y = (a[1] + a[3]) / 2 - passo * (len(righe) - 1) / 2 + cap / 2
+    for q, r in zip(b, righe):
+        d.text(((a[0] + a[2]) / 2 - (q[0] + q[2]) / 2, y), r, font=f, fill=c, anchor='ls'); y += passo
+
+
+def togli(q, a, ink):
+    """Cancella l'inchiostro nel riquadro: al suo posto il colore di fondo."""
+    from scipy import ndimage
+    p = np.asarray(q.crop(a)).astype(np.int16); k = np.abs(p - np.array(ink)).sum(-1) < 190; k = ndimage.binary_dilation(k, iterations=4); fondo = np.median(p[~k], 0); p[k] = fondo; q.paste(Image.fromarray(p.astype(np.uint8)), a[:2])
+
+
+def pieno(q):
+    """Il bianco dentro un disegno non e' sfondo: si scurisce appena, cosi' non viene riempito col colore vicino."""
+    from scipy import ndimage
+    p = np.asarray(q).copy(); l, _ = ndimage.label(p.min(-1) > 240); fuori = set(np.unique(np.concatenate([l[0], l[-1], l[:, 0], l[:, -1]]))) | {0}; k = ~np.isin(l, list(fuori)); p[k] = np.minimum(p[k], (240, 239, 234)); return Image.fromarray(p)
+
+
+@functools.lru_cache(1)
+def sheet3(lingua=''):
+    im = Image.new('RGB', (SIDE2, SIDE2), 'white'); d = ImageDraw.Draw(im)
+    for i, (n, _) in enumerate(TAVOLE3):
+        q = scan(n)
+        if n == 'n_bar':   # il listino non si usa: i prezzi li dice il gioco
+            ImageDraw.Draw(q).rectangle((1118, 150, 1536, 880), fill='white')
+        for m_, a, ink in CANCELLATE:
+            if m_ == n: togli(q, a, ink)
+        for m_, a, ink, t in DISEGNATE:
+            if lingua and m_ == n:
+                togli(q, a, ink); scrivi(ImageDraw.Draw(q), a, t[LINGUE.index(lingua)], ink, .96, .86)
+        im.paste(pieno(q).resize((1365, 910), Image.LANCZOS), (i % 3 * 1365, i // 3 * 910))
+    for k, (t, f, c, w, h) in SCRITTE.items():
+        a = BOX3['i_' + k]; d.rectangle((a[0], a[1], a[2] - 1, a[3] - 1), fill=f); scrivi(d, a, TRADOTTE[k][LINGUE.index(lingua)] if lingua and k in TRADOTTE else t, c)
+    return np.asarray(im)
+
+
+def tavola(two):
+    return sheet3() if two == 3 else sheet2() if two else sheet()
+
+
+def quale(name):
+    """Su quale delle tre tavole sta una grafica."""
+    return 3 if name in BOX3 else 2 if name in BOX2 else 0
+
+
+@functools.lru_cache(3)
 def inked(two=False):
-    return (255 - (sheet2() if two else sheet()).astype(np.int16)).max(-1) > 22
+    return (255 - tavola(two).astype(np.int16)).max(-1) > (12 if two == 3 else 22)
 
 
-def texture(size=2048, two=False):
+def texture(size=2048, two=False, lingua=''):
     """Il bianco attorno prende il colore dell'etichetta vicina, cosi' da lontano i bordi non sbavano."""
-    a, k = (sheet2() if two else sheet()).astype(np.float32), inked(two).copy()
+    a = (sheet3(lingua) if two == 3 else tavola(two)).astype(np.float32); k = inked(two).copy()
     for _ in range(9):
         s = np.zeros_like(a); n = np.zeros(k.shape, np.float32)
         for q in ((0, 1), (0, -1), (1, 0), (-1, 0)):
@@ -114,7 +229,7 @@ def texture(size=2048, two=False):
 @functools.lru_cache(None)
 def contour(name, n=28):
     """Bordo dell'etichetta come punti (x, y) da -1 a 1, funzione verso la texture, proporzione. Il raggio si misura sull'immagine."""
-    two = name in BOX2; side = SIDE2 if two else SIDE; x0, y0, x1, y1 = (BOX2 if two else BOX)[name]; k = inked(two); ys, xs = np.nonzero(k[y0:y1, x0:x1]); x0, x1, y0, y1 = x0 + xs.min(), x0 + xs.max(), y0 + ys.min(), y0 + ys.max()
+    two = quale(name); side = SIDE2 if two else SIDE; x0, y0, x1, y1 = (BOX3 if two == 3 else BOX2 if two else BOX)[name]; k = inked(two); ys, xs = np.nonzero(k[y0:y1, x0:x1]); x0, x1, y0, y1 = x0 + xs.min(), x0 + xs.max(), y0 + ys.min(), y0 + ys.max()
     cx, cy, w, h = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2; out = []
     for i in range(n):
         a = m.tau * i / n; u, v = m.cos(a), m.sin(a); r = .3; miss = 0
@@ -134,10 +249,10 @@ def contour(name, n=28):
 def corners(box):
     side = SIDE
     if isinstance(box, str):
-        side, box = (SIDE2, BOX2[box]) if box in BOX2 else (SIDE, BOX[box])
+        side, box = (SIDE2, BOX3[box]) if box in BOX3 else (SIDE2, BOX2[box]) if box in BOX2 else (SIDE, BOX[box])
     x0, y0, x1, y1 = box; return [(x / side, 1 - y / side) for x, y in ((x0 + 2, y1 - 2), (x1 - 2, y1 - 2), (x1 - 2, y0 + 2), (x0 + 2, y0 + 2))]
 
 
 def paint_of(name):
     """Materiale che porta la grafica."""
-    return 'Etichette2' if name in BOX2 else 'Etichette'
+    return ('Etichette', '', 'Etichette2', 'Etichette3')[quale(name)]

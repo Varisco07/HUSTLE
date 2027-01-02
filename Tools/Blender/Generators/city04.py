@@ -49,7 +49,7 @@ def faces_up(name):
 
 
 
-AIR = ('FisarFianco', 'FisarMantice') + tuple(f'Meadow{i}' for i in range(99)) + tuple('Wheel' + q for q in ('', 'City', 'Sport', 'Wire', 'Off', 'Van', 'Lux', 'Bus')) + ('CanFlat', 'CanBent', 'Cicca', 'Pacchetto', 'Cartone', 'FairCan', 'Fiche1', 'Fiche5', 'Fiche25', 'Fiche100', 'Fiche500', 'Bicchiere', 'PallinaRossa', 'PaleMulino', 'LampadaFaro', 'RaggioFaro', 'CloudB', 'CloudC', 'QuayArch', 'QuayArchB', 'QuayArchC', 'FairMallet', 'FairPuck', 'Bougainvillea', 'LottoDrum', 'RouletteHub', 'Chip', 'Dado', 'SlotLever', 'Stall', 'Drum', 'FerrisRim', 'FerrisCabin', *('Food_' + k for k in icons.FOOD), 'Waterfall', 'Splash', 'TreeBed', 'Stoop', 'Bush', 'Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
+AIR = ('FisarFianco', 'FisarMantice') + tuple(f'Meadow{i}' for i in range(130)) + tuple('Wheel' + q for q in ('', 'City', 'Sport', 'Wire', 'Off', 'Van', 'Lux', 'Bus')) + ('CanFlat', 'CanBent', 'Cicca', 'Pacchetto', 'Cartone', 'FairCan', 'Fiche1', 'Fiche5', 'Fiche25', 'Fiche100', 'Fiche500', 'Bicchiere', 'PallinaRossa', 'PaleMulino', 'LampadaFaro', 'RaggioFaro', 'CloudB', 'CloudC', 'QuayArch', 'QuayArchB', 'QuayArchC', 'FairMallet', 'FairPuck', 'Bougainvillea', 'LottoDrum', 'RouletteHub', 'Chip', 'Dado', 'SlotLever', 'Stall', 'Drum', 'FerrisRim', 'FerrisCabin', *('Food_' + k for k in icons.FOOD), 'Waterfall', 'Splash', 'TreeBed', 'Stoop', 'Bush', 'Clothesline', 'Ivy', 'Posters', 'Graffiti', 'Beam', 'Beacon', 'Arrow', 'Cloud', 'Rug', 'PaintingA', 'PaintingB', 'WallShelf', 'WallClock', 'OpenSign', 'StringLights', 'Chandelier', 'Coin', 'Bill', 'Can', 'Pigeon', 'PigeonWing', 'Wheel', 'Card', 'CardAce', 'CardQueen', 'Door', 'DanceFloor', 'PunchBag', 'ParkingLot', 'Umbrella', 'NoteBuoy', 'Yacht', 'FishingBoat', 'Boat', 'Mountains', 'Forest', 'Ground', 'Country', 'Skateboard', 'Parcel2', 'CarClassic', 'CarSport', 'CarCity', 'CarSedan', 'CarTaxi', 'CarPolice', 'Pickup', 'Van', 'Bus', 'Scooter')
 
 
 STAGE = ('Ground', 'Country', 'Cave', 'Mountains', 'Forest', 'Tunnel', 'Bridge', 'Waterfall', 'CasinoRoyal', 'Palace', 'FerrisWheel', 'Windmill', 'Beam', 'Crane')
@@ -94,8 +94,8 @@ def bake(M):
         export([q], far); surfaces.model_meta(far)
     elif far.exists():
         far.unlink(); far.with_name(far.name + '.meta').unlink(missing_ok=True)
-    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam', 'Country', 'Bridge', 'Tunnel', 'Waterfall'):
-        assert max(o.dimensions) < 60, (M.name, o.dimensions)
+    if M.name not in ('Mountains', 'Forest', 'Ground', 'Beam', 'Country', 'Bridge', 'Tunnel', 'Waterfall', 'Raccordi'):
+        assert max(o.dimensions) < (80 if M.name.startswith('Meadow') else 60), (M.name, o.dimensions)
 
 
 if old.get('build') != new['build']:

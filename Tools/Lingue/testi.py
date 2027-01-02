@@ -1,7 +1,7 @@
 """Raccoglie dal codice ogni scritta che il giocatore puo' leggere. Le frasi composte diventano modelli: "Servono "+x+" in tasca" -> "Servono {0} in tasca"."""
 import re,glob,os,json,sys
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../Assets/Scripts/')
-skip={'Sviluppo.cs','Scorciatoie.cs','Capture.cs','Diario.cs','Steam.cs','Puppet.cs','Motion.cs','Weather.cs','Flow.cs','Layout.cs','Navigatore.cs','Adpcm.cs','Sound.cs','Aria.cs','Vicini.cs'}
+skip={'Sviluppo.cs','Scorciatoie.cs','Capture.cs','CollaudoGente.cs','Diario.cs','Steam.cs','Puppet.cs','Motion.cs','Weather.cs','Flow.cs','Layout.cs','Navigatore.cs','Adpcm.cs','Sound.cs','Aria.cs','Vicini.cs'}
 def tokens(t):
     i=0;o=[];n=len(t)
     while i<n:

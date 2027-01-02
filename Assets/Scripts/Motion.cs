@@ -26,12 +26,14 @@ public sealed class Motion {
  /// <summary>Profondità del corpo rispetto a quello medio: allunga o accorcia il passo.</summary>
  public int walkStyle;public float tall=1;float W(int k)=>manner[walkStyle,k];
  // ingressi
- public Pose pose;public float speed,eating,steer,push,seat=.46f;public bool air,phoning,low;
+ public Pose pose;public float speed,eating,steer,push,seat=.46f,recline=46,slide,hang;public bool air,phoning,low;
  /// <summary>Skate: fase del salto da 0 a 1 (-1 a terra), carica sulle ginocchia, inclinazione della tavola in gradi.</summary>
  public float leap=-1,brace,tilt;float shock,squash,rise;
  /// <summary>Le ruote toccano terra: il corpo assorbe il colpo.</summary>
  public void Touch(float force){shock=Mathf.Max(.35f,force);}
  /// <summary>Punti da raggiungere con le mani, nello spazio dell'omino; il peso va da 0 a 1.</summary>
+ /// <summary>Il bordo su cui poggiano le mani di chi sta seduto: quanto è lontano e quanto è alto. Zero: la misura comune.</summary>
+ public Vector2 ledge;public float rise1=1,deep1=1;
  public readonly Vector3[] grab=new Vector3[2];public readonly float[] hold=new float[2];
  // ---------------------------------------------------------------- boxe
  /// <summary>Accusa il colpo; guardia stretta davanti al viso.</summary>
@@ -170,7 +172,7 @@ public sealed class Motion {
   switch(pose){
    case Pose.Sit:case Pose.Stool:{
     bool stool=pose==Pose.Stool;float h=stool?.765f:seat;Settle(new Vector3(0,h+.045f-Hip,stool?.02f:.04f),Quaternion.identity,k);Trunk((stool?9:-5)+breath*.6f,0,0,gaze*(stool?.5f:1),stool?4:3,k);
-    for(int i=0;i<2;i++){int s=i*2-1;Plant(i,stool?new Vector3(.12f*s,.27f+Ankle,.19f):new Vector3(.13f*s,Mathf.Max(0,h-.46f)+Ankle,.36f),10*s,0,k);if(hold[i]<=0)Reach(i,stool?new Vector3(.2f*s,h+.24f+.004f*breath,.4f):new Vector3(.15f*s,h+.13f,.27f),k);}break;}
+    for(int i=0;i<2;i++){int s=i*2-1;Plant(i,stool?new Vector3(.12f*s,.27f+Ankle,.19f):new Vector3(.13f*s,Mathf.Max(0,h-.46f-hang)+Ankle,.36f),10*s,0,k);if(hold[i]<=0)Reach(i,stool?new Vector3(.2f*s,ledge.y>0?(ledge.y+.004f*breath)/Mathf.Max(.5f,rise1):h+.24f+.004f*breath,ledge.y>0?ledge.x/Mathf.Max(.5f,deep1):.4f):new Vector3(.15f*s,h+.13f,.27f),k);}break;}
    case Pose.Lie:{
     // supino, la testa verso -z; una mano sulla pancia che sale e scende
     Settle(new Vector3(0,seat+.125f+.006f*breath,Hip+.18f),Quaternion.Euler(-90,0,0),k);Trunk(0,0,0,14,-6,k);
@@ -178,8 +180,8 @@ public sealed class Motion {
     arm[0]=Quaternion.Slerp(arm[0],Quaternion.Euler(4,0,-24),k);elbow[0]=Quaternion.Slerp(elbow[0],Quaternion.Euler(-16,0,0),k);arm[1]=Quaternion.Slerp(arm[1],Quaternion.Euler(-10,0,16),k);elbow[1]=Quaternion.Slerp(elbow[1],Quaternion.Euler(-78,-62,0),k);break;}
    case Pose.Lounge:{
     // sul lettino: gambe stese verso +z, busto appoggiato allo schienale, una mano dietro la nuca
-    Settle(new Vector3(0,seat+.13f,Hip-.22f),Quaternion.Euler(-90,0,0),k);Trunk(46+breath*.6f,0,0,10+gaze*.6f,-8,k);
-    for(int i=0;i<2;i++){int s=i*2-1;hip[i]=Quaternion.Slerp(hip[i],Quaternion.Euler(i==0?-20:-2,0,6*s),k);knee[i]=Quaternion.Slerp(knee[i],Quaternion.Euler(i==0?38:5,0,0),k);foot[i]=Quaternion.Slerp(foot[i],Quaternion.Euler(20,12*s,0),k);}
+    Settle(new Vector3(0,seat+.13f,Hip-.22f+slide),Quaternion.Euler(-90,0,0),k);Trunk(recline+breath*.6f,0,0,10+gaze*.6f,-8,k);
+    for(int i=0;i<2;i++){int s=i*2-1;hip[i]=Quaternion.Slerp(hip[i],Quaternion.Euler(i==0?-20:-2,0,6*s),k);knee[i]=Quaternion.Slerp(knee[i],Quaternion.Euler(i==0?38:5,0,0),k);foot[i]=Quaternion.Slerp(foot[i],Quaternion.Euler(20,12*s,0),k);if(hang>0)Plant(i,new Vector3(.13f*s,Ankle+.02f,slide-.22f+.42f),10*s,0,k);}
     arm[0]=Quaternion.Slerp(arm[0],Quaternion.Euler(6,0,-22),k);elbow[0]=Quaternion.Slerp(elbow[0],Quaternion.Euler(-20,0,0),k);arm[1]=Quaternion.Slerp(arm[1],Quaternion.Euler(-150,-20,34),k);elbow[1]=Quaternion.Slerp(elbow[1],Quaternion.Euler(-108,-30,0),k);break;}
    case Pose.Wheel:{
     Settle(new Vector3(cabin.x,cabin.y-Hip,cabin.z-.04f),Quaternion.identity,k);Trunk(3+breath*.4f,steer*5,-steer*4,steer*24+gaze*.4f,1,k);

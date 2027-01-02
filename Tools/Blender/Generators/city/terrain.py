@@ -590,6 +590,22 @@ PIERS = ((74.2, -5, 1), (131.7, 7, -1))  # x, z, verso
 gap = lambda x, z: any(abs(z - p[1]) < 1.9 and abs(x - p[0]) < 6 for p in PIERS) or x < 90 and 15.8 < z < 28.2
 
 
+def alley_floor(M):
+    """Ciottoli del vicolo da cordolo a cordolo, svasati sugli angoli tondi dei marciapiedi; in testa una soglia di lastre che li chiude contro l'asfalto."""
+    R, W, edge = 2.4, 5.0, 17.5
+    half = lambda d: W if d >= R else W + R - m.sqrt(max(0, R * R - (R - d) ** 2))   # d = distanza dal filo della strada
+    for s, z0 in ((1, edge), (-1, -25.5)):
+        zs = [0, .1, .25, .45, .7, 1, 1.4, 1.9, 2.4]; rows = [(z0 - s * d, half(d)) for d in zs] + [(0 if s > 0 else -4, W)]
+        for (a, wa), (b, wb) in zip(rows, rows[1:]):
+            q = [(-wa, .012, a), (wa, .012, a), (wb, .012, b), (-wb, .012, b)]
+            M.add(q, [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], 'Cobble', False, orient=False)
+        for row, (d, t) in enumerate(((.2, .36), (.53, .26))):   # due corsi sfalsati
+            w = half(max(0, d - .1)) - .06; n = int(2 * w / (.74 if row == 0 else .5)); L = 2 * w / n
+            for i in range(n):
+                M.box((-w + (i + .5) * L, .006, z0 - s * d), (L - .025, .05, t - .02), ('Stone', 'Curb', 'Stone', 'StoneDark')[(i * 7 + row * 3) % 4] if row else 'Curb')
+    M.add([(-W, .012, -4), (W, .012, -4), (W, .012, 0), (-W, .012, 0)], [(0, 1, 2, 3)], 'Cobble', False, orient=False)
+
+
 def ground():
     M = Mesh('Ground')
     hole = box(-6, -13, 6, 13)
@@ -605,8 +621,7 @@ def ground():
         for s in parts(q.intersection(PARK)):
             lay(M, s, lambda x, z: BH + g + y, 'Cobble')
     lay(M, box(-18, 71, 18, 80), lambda x, z: BH + g + .004, 'Cobble')
-    for a, c, b, d in ((-3.33, -13, 3.33, 13), (-4.9, 13, 4.9, 17.4), (-4.9, -25.4, 4.9, -13)):
-        lay(M, box(a, c, b, d), lambda x, z: .012, 'Cobble')
+    alley_floor(M)
     lay(M, box(-2.6, -39.6, 2.6, -34.6), lambda x, z: g + .02, 'Soil')
     gate = [box(-11.2, STEP - 1, -8.1, STEP + 1), STAIRS['parco'][0].buffer(-.02)]
     walls(M, [q for q in LOTS if q[0].bounds[0] < 60], gate)

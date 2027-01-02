@@ -18,20 +18,74 @@ def bulbs(M, a, b, n, sag=.5, r=.055):
 
 @prop
 def Bocciofila():
-    M = Mesh('Bocciofila')
-    M.box((0, .03, 0), (3.0, .06, 9.6), 'Sand'); r = random.Random(3)
+    """Campo da bocce: sabbia rigata, sponde alte in testa, lampadine sopra, pergola con due panchine, segnapunti e rastrelliera. Il lato lungo e' z, la pergola sta a +x."""
+    from props import ALL as A_, paste
+    M = Mesh('Bocciofila'); r = random.Random(3); W, D = 1.75, 5.1
+    M.box((0, .02, 0), (2 * W + .9, .04, 2 * D + .9), 'Stone', .01); M.box((0, .045, 0), (2 * W, .05, 2 * D), 'Sand')
+    for z in (-3.6, -2.2, 2.2, 3.6):   # righe di tiro
+        M.box((0, .073, z), (2 * W - .1, .006, .05), 'White')
+    for k in range(9):   # solchi del rastrello
+        M.box((-1.4 + k * .35, .0715, 0), (.02, .003, 4.1), 'Crema')
     for s in (-1, 1):
-        M.box((s * 1.58, .14, 0), (.12, .28, 9.8), 'WoodDark', .02); M.box((0, .14, s * 4.86), (3.2, .28, .12), 'WoodDark', .02); M.solid((s * 1.58, .14, 0), (.12, .28, 9.8))
-    for x, z, t in ((.1, 2.2, 'White'), (-.35, 1.9, 'Red'), (.45, 2.6, 'Red'), (.25, 1.5, 'Blue'), (-.6, 2.9, 'Blue'), (-.1, -3.6, 'Red')):
-        M.ball((x, .06 + (.035 if t == 'White' else .07), z), .04 if t == 'White' else .075, t, 16, 12)
-    with M.at(3.3, 0, .6, -90):   # tettoia coi pensionati
-        for x in (-2, 2):
-            M.cyl((x, 0, -.7), (x, 2.5, -.7), .06, 'WoodDark', n=8); M.cyl((x, 0, .8), (x, 2.2, .8), .06, 'WoodDark', n=8); M.solid((x, 1.2, -.7), (.2, 2.4, .2))
-        M.box((0, 2.42, .05), (4.8, .07, 2.1), 'RoofTile', .02, tilt=(8, 0)); M.box((0, .46, .55), (3.4, .06, .42), 'Wood', .02); M.box((0, .82, .77), (3.4, .4, .05), 'Wood', .02); M.solid((0, .5, .6), (3.4, 1, .5))
-        for x in (-1.4, 1.4):
-            M.box((x, .23, .55), (.08, .46, .4), 'Iron', .01)
-        M.box((0, 2.05, -.76), (2.7, .4, .06), 'Green', .03); M.text('BOCCIOFILA', (0, 2.05, -.8), .27, 'Cream', .02)
-    M.box((-2.1, .9, -2), (.08, 1.8, 1.3), 'Black', .02); M.text('NOI  21\nVOI  7', (-2.05, 1.2, -2), .3, 'Cream', .01, yaw=90); M.text('NOI  21\nVOI  7', (-2.15, 1.2, -2), .3, 'Cream', .01, yaw=-90); M.solid((-2.1, .9, -2), (.15, 1.8, 1.3))
+        M.box((s * (W + .07), .17, 0), (.14, .34, 2 * D + .28), 'Noce', .025); M.box((s * (W + .07), .352, 0), (.2, .035, 2 * D + .34), 'WoodPale', .012); M.solid((s * (W + .07), .18, 0), (.18, .36, 2 * D + .3))
+        M.box((0, .3, s * (D + .07)), (2 * W + .28, .6, .14), 'Noce', .025); M.box((0, .612, s * (D + .07)), (2 * W + .34, .035, .2), 'WoodPale', .012); M.solid((0, .31, s * (D + .07)), (2 * W + .28, .62, .18))
+        for k in range(5):   # cuscini di gomma in testa
+            M.box((-1.36 + k * .68, .33, s * (D - .02)), (.62, .36, .05), 'Petrolio' if k % 2 else 'Corallo', .02)
+    def boccia(x, y, z, t):
+        M.ball((x, y, z), .105, t, 18, 12)
+        for q in (-.03, .03):
+            M.tube([(x + .1055 * m.cos(a) * .958, y + q, z + .1055 * m.sin(a) * .958) for a in np.linspace(0, TAU, 17)], .005, 'Crema', 4)
+    M.ball((.12, .12, 2.75), .05, 'White', 14, 10)
+    for x, z, t in ((.32, 2.45, 'Rosso'), (-.3, 2.62, 'Petrolio'), (.05, 3.15, 'Petrolio'), (-.75, 3.3, 'Rosso'), (.9, 1.7, 'Rosso'), (-.5, 1.2, 'Petrolio')):
+        boccia(x, .175, z, t)
+    # quattro pali e le lampadine che attraversano il campo
+    P = [(-2.15, -5.0), (-2.15, 5.0), (2.15, 5.0), (2.15, -5.0)]
+    for x, z in P:
+        M.cyl((x, 0, z), (x, 3.3, z), .05, 'Noce', .04, 10); M.ball((x, 3.34, z), .08, 'Ottone', 12, 8); M.lathe((x, 0, z), [(.13, 0), (.13, .1), (.06, .16)], 'Stone', 12); M.solid((x, 1.6, z), (.16, 3.2, .16))
+    for a, b in ((0, 2), (1, 3), (0, 1), (2, 3)):
+        bulbs(M, (P[a][0], 3.22, P[a][1]), (P[b][0], 3.22, P[b][1]), 12, .45)
+    # pergola: travi, rampicante, due panchine rivolte al campo, insegna
+    with M.at(3.3, 0, 0, 90):
+        for x in (-2.35, 0, 2.35):
+            for z, h in ((-.62, 2.55), (.95, 2.55)):
+                M.box((x, h / 2, z), (.12, h, .12), 'Noce', .015); M.box((x, .09, z), (.2, .18, .2), 'Stone', .02); M.solid((x, 1.25, z), (.14, 2.5, .14))
+            M.box((x, 2.66, .16), (.1, .14, 2.2), 'Noce', .015)
+        for z in (-.62, .95):
+            M.box((0, 2.55, z), (5.2, .12, .1), 'Noce', .015)
+        for k in range(11):
+            M.box((-2.4 + k * .48, 2.76, .16), (.06, .07, 2.3), 'WoodPale', .01)
+        for k in range(46):   # foglie e grappoli
+            x, z = r.uniform(-2.5, 2.5), r.uniform(-.8, 1.2); M.ball((x, 2.82 + r.uniform(-.05, .06), z), (r.uniform(.14, .26), .07, r.uniform(.13, .22)), r.choice(('Leaf0', 'Leaf1', 'Leaf2')), 8, 5, .2, k)
+        for k in range(9):
+            x, z = r.uniform(-2.2, 2.2), r.uniform(-.4, .9)
+            for j in range(7):
+                M.ball((x + r.uniform(-.05, .05) * (1 - j / 8), 2.62 - j * .035, z + r.uniform(-.05, .05) * (1 - j / 8)), .034, 'Grape' if k % 2 else 'GrapeB', 7, 5)
+        for x in (-1.1, 1.1):
+            paste(M, A_['ParkBench'](), (x, 0, .42)); M.solid((x, .4, .42), (1.6, .8, .6))
+        M.box((0, 2.3, -.7), (2.5, .36, .05), 'Petrolio', .03); M.box((0, 2.3, -.69), (2.6, .46, .04), 'Ottone', .03); M.text('BOCCIOFILA', (0, 2.3, -.735), .25, 'Crema', .02)
+        for x in (-.55, .55):
+            M.cyl((x, 2.46, -.69), (x, 2.52, -.66), .012, 'Iron', n=6)
+    # segnapunti: due facce, si legge da tutte e due le parti
+    with M.at(-2.35, 0, -2.2):
+        for z in (-.6, .6):
+            M.box((0, .85, z), (.08, 1.7, .08), 'Noce', .012)
+        M.box((0, 1.3, 0), (.07, .86, 1.16), 'Grafite', .015); M.box((0, 1.76, 0), (.14, .07, 1.36), 'Noce', .015); M.box((0, .86, 0), (.12, .05, 1.3), 'Noce', .012); M.solid((0, .9, 0), (.2, 1.8, 1.3))
+        for s, y in ((-1, 90), (1, -90)):
+            M.text('NOI   VOI', (s * .042, 1.58, 0), .15, 'Crema', .01, yaw=y); M.text('21    7', (s * .042, 1.24, 0), .4, 'Ocra', .012, yaw=y); M.box((s * .037, 1.25, 0), (.006, .5, .02), 'Crema')
+    # rastrelliera con le bocce di scorta, e il rastrello appoggiato
+    with M.at(-2.4, 0, 1.6):
+        for z in (-.55, .55):
+            M.box((0, .32, z), (.3, .64, .05), 'Noce', .012)
+        for y in (.24, .52):
+            M.box((0, y, 0), (.3, .03, 1.1), 'WoodPale', .008)
+            for k in range(4):
+                boccia(0, y + .12, -.38 + k * .25, 'Rosso' if (k + (y > .4)) % 2 else 'Petrolio')
+        M.solid((0, .35, 0), (.32, .7, 1.2)); M.cyl((.12, .02, .75), (-.02, 1.75, .66), .018, 'WoodPale', n=8); M.box((.12, .05, .75), (.05, .05, .6), 'Noce', .01)
+    for x, z in ((-2.4, 3.9), (-2.4, -4.2), (3.0, 3.3), (3.0, -3.3)):   # fioriere
+        M.box((x, .2, z), (.5, .4, 1.1), 'Corallo', .04); M.box((x, .39, z), (.42, .04, 1.02), 'Soil'); M.solid((x, .25, z), (.5, .5, 1.1))
+        for k in range(12):
+            a, b = x + r.uniform(-.17, .17), z + r.uniform(-.45, .45); M.ball((a, .47, b), (.1, .09, .1), r.choice(('Leaf0', 'Leaf1')), 8, 5, .2, k)
+            M.ball((a + .03, .58 + r.uniform(0, .08), b), .045, r.choice(('Rose', 'Yellow', 'White', 'Lilac')), 7, 5)
     return M
 
 
@@ -97,9 +151,19 @@ def Mongolfiera():
         for z in (-.66, .66):
             M.tube([(x, 1.15, z), (x * .82, 3.2, z * .82)], .02, 'Rust', 5); M.ball((x * 1.25, .55, z * 1.25), (.13, .2, .13), 'Hay', 10, 8)
     M.cyl((0, 2.1, 0), (0, 2.5, 0), .12, 'Steel', n=14)
-    for a in (.6, 2.7, 4.7):
-        M.tube([(1.2 * m.cos(a), 3.9, 1.2 * m.sin(a)), (3.6 * m.cos(a), .05, 3.6 * m.sin(a))], .018, 'Hay', 4); M.cyl((3.6 * m.cos(a), 0, 3.6 * m.sin(a)), (3.6 * m.cos(a), .35, 3.6 * m.sin(a)), .05, 'Iron', n=8)
+    M.lathe((0, 2.5, 0), [(.07, 0), (.13, .1), (.08, .28), (.005, .5)], 'NeonGold', 12); M.lathe((0, 2.5, 0), [(.04, .02), (.07, .1), (.005, .3)], 'Bulb', 10)
     M.solid((0, .7, 0), (1.7, 1.4, 1.7))
+    return M
+
+
+@prop
+def MongolfieraPali():
+    """Quello che resta a terra quando la mongolfiera vola: tre paletti con la cima arrotolata e la piazzola."""
+    M = Mesh('MongolfieraPali')
+    for a in (.6, 2.7, 4.7):
+        x, z = 3.2 * m.cos(a), 3.2 * m.sin(a); M.cyl((x, 0, z), (x, .5, z), .05, 'Iron', n=8)
+        for k in range(3):
+            M.tube([((.2 - .03 * k) * m.cos(t) + x, .03 + k * .035, (.2 - .03 * k) * m.sin(t) + z) for t in np.linspace(0, TAU, 15)], .018, 'Hay', 5)
     return M
 
 
@@ -313,17 +377,29 @@ def Grigliata():
 
 @prop
 def Piscinetta():
+    """Piscina gonfiabile: ci si entra scavalcando il bordo, l'acqua arriva alle caviglie. Papera, palla e la sdraio accanto."""
+    from props import ALL as A_, paste
     M = Mesh('Piscinetta')
-    for y, t in ((.12, 'Teal'), (.3, 'White'), (.48, 'Teal')):
-        M.tube(ring_(1.45, y, 34), .115, t, 10)
-    M.lathe((0, 0, 0), [(1.4, .42), (.02, .43)], 'Water', 30); M.ball((.5, .5, .2), .19, 'Red', 16, 12); M.ball((.5, .5, .2), (.193, .06, .193), 'White', 16, 8)
-    with M.at(-.5, .5, -.3, 30):
+    for y, t in ((.115, 'Turchese'), (.31, 'Crema')):
+        M.tube(ring_(1.5, y, 40), .115, t, 12)
+    M.lathe((0, 0, 0), [(1.44, .02), (.02, .03)], 'TilesTeal', 36)
+    for k in range(7):   # pesciolini stampati sul fondo
+        a = k * TAU / 7; M.cyl((.8 * m.cos(a), .03, .8 * m.sin(a)), (.8 * m.cos(a), .036, .8 * m.sin(a)), .13, 'Crema' if k % 2 else 'Ocra', n=16)
+    M.lathe((0, 0, 0), [(1.43, .3), (.9, .303), (.02, .3)], 'Piscina', 40)
+    for q, a0, arc in ((1.1, .3, 1.1), (.78, 2.2, 1.3), (1.18, 3.6, .9), (.5, 4.6, 1.2), (1.24, 5.3, .6)):   # increspature
+        M.tube(ring_(q, .305, 12, None, a0, arc), .007, 'Foam', 4)
+    M.ball((.85, .42, .62), .18, 'Rosso', 18, 12); M.ball((.85, .42, .62), (.183, .05, .183), 'Crema', 18, 8)
+    with M.at(-.8, .32, -.7, 30):
         M.ball((0, .05, 0), (.17, .11, .22), 'Yellow', 14, 10); M.ball((0, .2, -.13), .1, 'Yellow', 12, 9); M.box((0, .19, -.25), (.08, .03, .08), 'Orange', .01)
-    with M.at(2.3, 0, .1, 60):
-        M.box((0, .3, .1), (.6, .05, 1.2), 'FabricBlue', .02); M.box((0, .55, .82), (.6, .05, .7), 'FabricBlue', .02, tilt=(-48, 0))
-        for x in (-.28, .28):
-            M.tube([(x, 0, -.45), (x, .3, -.4), (x, .3, .6), (x, .8, 1.05)], .02, 'White', 6)
-    M.solid((0, .3, 0), (2.3, .6, 2.3)); return M
+        for s in (-1, 1):
+            M.ball((s * .05, .23, -.205), .014, 'Black', 7, 5)
+    paste(M, A_['Sdraio'](), (2.35, 0, .1), 60)
+    with M.at(2.35, 0, .1, 60):
+        M.solid((0, .3, .05), (.72, .6, 1.15))
+    for k in range(12):   # solo il bordo fa ostacolo, e basso: un passo e si e' dentro
+        with M.at(yaw=k * 30):
+            M.solid((0, .13, 1.5), (.82, .26, .16))
+    return M
 
 
 @prop

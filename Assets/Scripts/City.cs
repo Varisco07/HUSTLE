@@ -12,7 +12,7 @@ public class City:MonoBehaviour {
  readonly List<Door> doors=new List<Door>();
  readonly List<(Layout.Mount data,GameObject view)> mounts=new List<(Layout.Mount,GameObject)>();
  /// <summary>I sacchi della palestra: dondolano quando li si colpisce.</summary>
- public readonly List<Transform> bags=new List<Transform>();
+ public Transform balloon;public readonly List<Transform> bags=new List<Transform>();
  public readonly List<Transform> cans=new List<Transform>();
  /// <summary>Quanto vale ciò che si raccoglie da terra: solo dollari interi.</summary>
  public static int Worth(string model)=>model=="Can"||model=="Pacchetto"?2:1;
@@ -28,8 +28,10 @@ public class City:MonoBehaviour {
   if(!source){Debug.LogError("Materiale mancante: "+key);source=Resources.Load<Material>("City/Mats/Stone");}
   var special=key=="Lake"?"Acqua":key=="Fall"?"Cascata":key=="Cloud"?"Nuvola":null;var shader=special!=null?Resources.Load<Shader>(special):null;
   m=shader&&shader.isSupported?new Material(shader){name=key}:new Material(source){name=key};if(key=="Lake"&&shader&&shader.isSupported){m.SetTexture("_Shore",Shore());m.SetVector("_Area",new Vector4(55,-64,90,128));}
-  mats[key]=m;return m;
+  mats[key]=m;if(key=="Etichette3")Signs(Lingua.Id);return m;
  }
+ /// <summary>Insegne ed etichette nella lingua scelta: stesso disegno, parole diverse.</summary>
+ public void Signs(string id){if(!mats.TryGetValue("Etichette3",out var m))return;var t=Resources.Load<Texture2D>("City/Tex/Etichette3"+(id=="it"?"":"_"+id));if(!t)return;m.mainTexture=t;if(m.HasProperty("_BaseMap"))m.SetTexture("_BaseMap",t);}
 /// <summary>Distanza dalla riva, 0-14 metri, per bassi fondali e schiuma. Area x 55..145, z -64..64.</summary>
  Texture2D Shore(){
   const int w=180,h=256;var t=new Texture2D(w,h,TextureFormat.RGBA32,false,true){name="Riva",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};var px=new Color32[w*h];var p=plan!=null?plan.water:null;
@@ -89,7 +91,7 @@ public class City:MonoBehaviour {
   foreach(var i in plan.items){
    // le auto in mostra e quella sul ponte hanno anche le ruote
    GameObject o;if(Traffic.Known(i.m)){var car=Traffic.Dress(this,i.m,world,i.tint).root;car.localPosition=new Vector3(i.x,i.y,i.z);car.localRotation=Quaternion.Euler(0,i.r,0);car.localScale=Vector3.one*i.s;o=car.gameObject;}else o=Spawn(i.m,world,new Vector3(i.x,i.y,i.z),i.r,i.s,i.tint);
-   if(i.m=="Splash")splash=o.transform;if(i.m=="PunchBag")bags.Add(o.transform);if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
+   if(i.m=="Splash")splash=o.transform;if(i.m=="PunchBag")bags.Add(o.transform);if(i.m=="Mongolfiera")balloon=o.transform;if(i.m=="FishingBoat"||i.m=="Yacht"||i.m=="NoteBuoy")afloat.Add(o.transform);
    if(!Always(i.m))Layer(o,Large(i.m)?Wide:Small);
    if(i.m.StartsWith("Meadow")){Layer(o,Small);foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
    if(i.m=="Ground"||i.m=="Country"||i.m=="Tunnel"||i.m=="Mountains"||i.m=="Forest")foreach(var r in o.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -132,6 +134,8 @@ public class City:MonoBehaviour {
      var box=new GameObject("Ingombro").AddComponent<BoxCollider>();box.transform.SetParent(mesh.transform,false);box.center=b.center;box.size=size;
     }
    }
+   if(m.kind=="vip"){var loose=o.GetComponentInChildren<BoxCollider>();if(loose)Destroy(loose.gameObject);for(int i=-1;i<2;i+=2)Box(o.transform,new Vector3(i*.95f,.3f,-.75f),new Vector3(1,.6f,1));Box(o.transform,new Vector3(0,.3f,.95f),new Vector3(.7f,.6f,.7f));}
+   if(m.model=="Aquarium"||m.model=="SalaAcquario")o.AddComponent<Acquario>().Fill(this,m.model!="Aquarium");
    Layer(o,Small);o.SetActive(false);mounts.Add((m,o));
   }
   Letters("FORTUNA");
@@ -253,6 +257,12 @@ public float TurnAt(string kind){foreach(var (m,o) in mounts)if(m.kind==kind&&o.
  }
  /// <summary>Suolo più vicino alla quota data: distingue l'impalcato del ponte dalla passeggiata sottostante.</summary>
  public static float Near(Vector3 p){float g=Ground(p.x,p.z);return g-p.y>2.2f&&p.x>125&&p.x<140.3f&&Mathf.Abs(p.z-22)<6.2f?.14f:g;}
+ static readonly RaycastHit[] under=new RaycastHit[12];
+ /// <summary>Quello che c'è davvero sotto i piedi: rampe anche ripide, pedane, scale. Le persone non contano.</summary>
+ public static float Surface(Vector3 p){
+  float best=Near(p);int n=Physics.RaycastNonAlloc(p+Vector3.up*.9f,Vector3.down,under,1.9f,1,QueryTriggerInteraction.Ignore);
+  for(int i=0;i<n;i++){var h=under[i];if(h.distance<=0||h.rigidbody||h.collider is CharacterController||h.collider is CapsuleCollider||h.normal.y<.3f)continue;best=Mathf.Max(best,h.point.y);}return best;
+ }
  /// <summary>Superficie su cui rotola lo skateboard: rampe, gobbe, pedane. Dove non c'è niente sopra resta il suolo.</summary>
  public static float Deck(Vector3 p,float floor,bool climbing){
   if(!Physics.Raycast(p+Vector3.up*.75f,Vector3.down,out var hit,1.7f,1,QueryTriggerInteraction.Ignore)||hit.rigidbody||hit.collider is CharacterController||hit.collider is CapsuleCollider||hit.normal.y<.3f||hit.point.y<floor)return floor;

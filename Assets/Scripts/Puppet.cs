@@ -35,7 +35,7 @@ public class Puppet:MonoBehaviour {
  public bool mine;bool shy;
  public const float Hip=.66f,Neck=1.24f;
  public static readonly Vector3 Eyes=new Vector3(0,1.496f,.15f),Lip=new Vector3(0,1.4f,.16f),Shoulder=new Vector3(.2f,1.12f,0);public const float Elbow=.885f,Knee=.37f,Ankle=.095f,Leg=.112f,Brow=1.572f;
- [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){extras=null;lit=null;paints.Clear();}
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear(){extras=null;lit=null;paints.Clear();hers.Clear();}
  /// <summary>Pennellata leggera su pelle e stoffa: toglie l'effetto plastica.</summary>
  static Texture2D brush;static readonly Dictionary<string,Texture2D> prints=new Dictionary<string,Texture2D>();
  static float Wash(float x,float y){float a=Mathf.PerlinNoise(x*4,y*4),b=Mathf.PerlinNoise(9+x*11,5+y*11);return .86f+.2f*Mathf.Lerp(a,b,.35f);}
@@ -61,16 +61,28 @@ public class Puppet:MonoBehaviour {
  }
  public static Transform Source(string key){if(!extras)extras=Resources.Load<GameObject>("City/Models/Extras").transform;return extras.Find(key);}
  static Transform Joint(Transform parent,string label,Vector3 p){var t=new GameObject(label).transform;t.SetParent(parent,false);t.localPosition=p;return t;}
- public static Transform Piece(string key,Transform parent,Vector3 offset,Look l,float mirror=1){
+ static readonly Dictionary<string,Mesh> hers=new Dictionary<string,Mesh>();
+ static float Along(float v,float[] at,float[] to){if(v<=at[0])return to[0];for(int i=1;i<at.Length;i++)if(v<=at[i])return Mathf.Lerp(to[i-1],to[i],(v-at[i-1])/(at[i]-at[i-1]));return to[to.Length-1];}
+ static readonly float[] level={.1f,.5f,.64f,.74f,.86f,.97f,1.07f,1.14f,1.22f},broad={1.06f,1.06f,1.06f,.94f,.72f,.77f,.81f,.82f,.76f},deep={1,1,1.02f,.92f,.74f,.82f,.84f,.84f,.8f};
+ /// <summary>Busto femminile: spalle più strette, vita, fianchi, un petto appena accennato. Si piega ogni vestito insieme, così niente resta staccato.</summary>
+ public static Vector3 Her(Vector3 p){
+  float x=p.x*Along(p.y,level,broad),z=p.z*Along(p.y,level,deep);
+  if(p.z>.03f){float a=(p.y-.985f)/.075f,b=(Mathf.Abs(p.x)-.07f)/.07f;z+=.042f*Mathf.Exp(-a*a-b*b);}return new Vector3(x,p.y,z);
+ }
+ static void Shape(string key,Transform holder,Transform t){
+  var f=t.GetComponent<MeshFilter>();if(!f)return;if(!hers.TryGetValue(key,out var mesh)||!mesh){mesh=Instantiate(f.sharedMesh);mesh.name=key+" lei";var v=mesh.vertices;var to=holder.worldToLocalMatrix*t.localToWorldMatrix;var back=to.inverse;for(int i=0;i<v.Length;i++)v[i]=back.MultiplyPoint3x4(Her(to.MultiplyPoint3x4(v[i])));mesh.vertices=v;mesh.RecalculateNormals();mesh.RecalculateBounds();hers[key]=mesh;}
+  f.sharedMesh=mesh;
+ }
+ public static Transform Piece(string key,Transform parent,Vector3 offset,Look l,float mirror=1,bool trunk=false){
   var source=Source(key);if(!source){Debug.LogError("Pezzo mancante: "+key);return null;}
   var holder=Joint(parent,key,offset);holder.localScale=new Vector3(mirror,1,1);
-  var t=Instantiate(source,holder,false);t.gameObject.layer=1;var r=t.GetComponent<Renderer>();var list=r.sharedMaterials;
+  var t=Instantiate(source,holder,false);if(trunk&&l.sex==1){holder.localScale=Vector3.one;Shape(key,holder,t);holder.localScale=new Vector3(mirror,1,1);}t.gameObject.layer=1;var r=t.GetComponent<Renderer>();var list=r.sharedMaterials;
   for(int i=0;i<list.Length;i++){string id=list[i].name.Split('.')[0];list[i]=Paint(Outfit.Dye(id,l),id is "Skin" or "Cloth" or "Collar" or "Pants" or "Skirt" or "Hat" or "Hair" or "Palm" or "Apron",Outfit.Print(id,l),Outfit.Second(l));}r.sharedMaterials=list;return holder;
  }
  /// <summary>Ossatura completa: la usano i passanti e il cliente seduto al banco.</summary>
  public sealed class Rig {public Transform body,spine,head,mouth,lids,eyes;public readonly Transform[] arms=new Transform[2],elbows=new Transform[2],hips=new Transform[2],knees=new Transform[2],feet=new Transform[2],brows=new Transform[2];public readonly List<Renderer> fine=new List<Renderer>();public readonly List<GameObject> upright=new List<GameObject>(),laps=new List<GameObject>();}
  /// <summary>Particolari che oltre i trenta metri nessuno vede.</summary>
- static bool Fine(string k)=>k.StartsWith("Lid")||k is "Cheeks" or "Earrings" or "NameTag" or "Buttons" or "Zip" or "ChestPockets" or "Pockets" or "Stripe" or "ForeStripe" or "Flower" or "Cross" or "Tape" or "Stetho" or "Chain" or "Pearls" or "Patch" or "Monocle" or "Cigar" or "Throat" or "Braces" or "BowTie" or "CoatFront" or "LongFront";
+ static bool Fine(string k)=>k.StartsWith("Lid")||k is "Cheeks" or "Lashes" or "Earrings" or "NameTag" or "Buttons" or "Zip" or "ChestPockets" or "Pockets" or "Stripe" or "ForeStripe" or "Flower" or "Cross" or "Tape" or "Stetho" or "Chain" or "Pearls" or "Patch" or "Monocle" or "Cigar" or "Throat" or "Braces" or "BowTie" or "CoatFront" or "LongFront";
  public static Rig Assemble(Transform root,Look l){
   var g=new Rig();g.body=Joint(root,"Corpo",Vector3.zero);g.spine=Joint(g.body,"Busto",Vector3.up*Hip);var pivot=Vector3.up*Neck;g.head=Joint(g.spine,"Collo",pivot-Vector3.up*Hip);
   for(int i=0;i<2;i++){int side=i*2-1;
@@ -80,7 +92,7 @@ public class Puppet:MonoBehaviour {
    Transform at;Vector3 off;int k=b.joint[b.joint.Length-1]=='1'?1:0;
    switch(b.joint){case "body":at=g.body;off=Vector3.zero;break;case "spine":at=g.spine;off=Vector3.down*Hip;break;case "head":at=g.head;off=-pivot;break;
     case "arm0":case "arm1":at=g.arms[k];off=Vector3.down*Shoulder.y;break;case "elbow0":case "elbow1":at=g.elbows[k];off=Vector3.down*Elbow;break;case "hip0":case "hip1":at=g.hips[k];off=Vector3.down*Hip;break;case "knee0":case "knee1":at=g.knees[k];off=Vector3.down*Knee;break;default:at=g.feet[k];off=Vector3.down*Ankle;break;}
-   var piece=Piece(b.key,at,off,l,b.mirror);if(!piece)continue;if(Fine(b.key))g.fine.AddRange(piece.GetComponentsInChildren<Renderer>());if(b.wide!=1)piece.localScale=new Vector3(b.mirror*b.wide,1,b.wide);if(b.when==0)continue;if(b.when==1)g.upright.Add(piece.gameObject);else{g.laps.Add(piece.gameObject);piece.gameObject.SetActive(false);}
+   var piece=Piece(b.key,at,off,l,b.mirror,b.joint is "spine" or "body");if(!piece)continue;if(Fine(b.key))g.fine.AddRange(piece.GetComponentsInChildren<Renderer>());if(b.wide!=1)piece.localScale=new Vector3(b.mirror*b.wide,1,b.wide);if(b.when==0)continue;if(b.when==1)g.upright.Add(piece.gameObject);else{g.laps.Add(piece.gameObject);piece.gameObject.SetActive(false);}
   }
   Transform Feature(string label,string key,Vector3 p,float mirror=1){var t=Joint(g.head,label,p-pivot);if(key!=null)Piece(key,t,new Vector3(-p.x*0,-p.y,-p.z),l,mirror);return t;}
   g.eyes=Feature("Pupille","Pupils",Eyes);g.lids=Piece("Blink",g.head,-pivot,l);g.lids.gameObject.SetActive(false);g.mouth=Feature("Bocca",null,Lip);
@@ -90,14 +102,14 @@ public class Puppet:MonoBehaviour {
  /// <summary>Statura e stazza: la testa segue solo in parte, così ognuno resta caricatura.</summary>
  static Vector2 Proportion(Rig g,Look l){
   float tall=Look.Heights[l.size],wide=Look.Widths[l.girth]*(l.sex==1?.96f:1);g.body.localScale=new Vector3(wide,tall,Mathf.Lerp(wide,1,.25f));
-  var h=Outfit.Head(l.skull);float near=Mathf.Lerp(wide,1,.45f);g.head.localScale=new Vector3(h.x*near/wide,h.y/Mathf.Lerp(tall,1,.4f)*1f,h.z*near/Mathf.Lerp(wide,1,.25f));return new Vector2(wide,tall);
+  var h=Outfit.Head(Outfit.Skull(l));float near=Mathf.Lerp(wide,1,.45f);g.head.localScale=new Vector3(h.x*near/wide,h.y/Mathf.Lerp(tall,1,.4f)*1f,h.z*near/Mathf.Lerp(wide,1,.25f));return new Vector2(wide,tall);
  }
  /// <summary>La mano si chiude in tre tempi, aperta, socchiusa, pugno. I pezzi si montano solo a chi fa a botte.</summary>
  readonly GameObject[,] grips=new GameObject[2,3];int clenched;static readonly string[] shut={"Fore","Semi","Fist"};
  void Clench(int how){
   if(how==clenched)return;clenched=how;for(int i=0;i<2;i++){if(!elbows[i])continue;
    if(!grips[i,0])foreach(Transform q in elbows[i])if(q.name.StartsWith("Fore")&&q.name!="ForeStripe"){grips[i,0]=q.gameObject;break;}var open1=grips[i,0];if(!open1)continue;
-   if(how>0&&!grips[i,how]){var p=Piece(shut[how]+open1.name.Substring(4),elbows[i],Vector3.down*Elbow,look,open1.transform.localScale.x);if(p)grips[i,how]=p.gameObject;}
+   if(how>0&&!grips[i,how]){var p=Piece(shut[how]+open1.name.Substring(4),elbows[i],Vector3.down*Elbow,look,open1.transform.localScale.x);if(p){p.localScale=open1.transform.localScale;grips[i,how]=p.gameObject;}}
    for(int k=0;k<3;k++)if(grips[i,k])grips[i,k].SetActive(k==how);}
  }
  GameObject[] upright={},laps={};Renderer[] fine={},every={};int tier=-1,shift;float glanceIn,owed;bool sat;float tall=1;
@@ -143,7 +155,7 @@ public class Puppet:MonoBehaviour {
   // lontano: niente bottoni e ciglia, poi niente ombra, poi si muove a scatti che nessuno nota
   if(!mine&&(glanceIn-=dt)<0){glanceIn=.4f;float d=Lens.y<-900?0:(transform.position-Lens).sqrMagnitude;int now=d<900?0:d<4900?1:2;if(now!=tier){tier=now;foreach(var r in fine)if(r)r.enabled=now==0;foreach(var r in every)if(r)r.shadowCastingMode=now<2?UnityEngine.Rendering.ShadowCastingMode.On:UnityEngine.Rendering.ShadowCastingMode.Off;}}
   if(tier==2){owed+=dt;if((Time.frameCount+shift)%2!=0)return;dt=owed;owed=0;}
-  Follow(dt);move.Step(dt,showYaw,Time.time);
+  Follow(dt);move.rise1=body.localScale.y;move.deep1=body.localScale.z;move.Step(dt,showYaw,Time.time);
   var turned=Quaternion.Euler(0,Mathf.DeltaAngle(transform.eulerAngles.y,showYaw),0);
   Clench(move.Stance<.3f?0:move.Stance<.72f?1:2);Drape();body.localPosition=Quaternion.Inverse(transform.rotation)*(show-transform.position)+turned*move.at;body.localRotation=turned*move.body;spine.localRotation=move.spine;head.localRotation=move.head;
   for(int i=0;i<2;i++){arms[i].localRotation=move.arm[i];elbows[i].localRotation=move.elbow[i];hips[i].localRotation=move.hip[i];knees[i].localRotation=move.knee[i];if(feet[i])feet[i].localRotation=move.foot[i];}

@@ -25,7 +25,7 @@ public partial class Town {
   if(cast2!=null)foreach(var q in cast2){var b=q.Value;if(!b||b==boss1)continue;b.speed=0;b.pose=told!=null&&told.who==q.Key&&l.picks==null&&lineAge<told.text.Length/letters1+.6f?told.pose:Motion.Pose.Stand;Turn1(b,player.transform.position-b.transform.position,dt);}
   var look1=Body1(told?.who);if(look1){var d=look1.transform.position-player.transform.position;d.y=0;if(d.sqrMagnitude>.05f)player.transform.rotation=Quaternion.Slerp(player.transform.rotation,Quaternion.LookRotation(d),1-Mathf.Exp(-5*dt));
    // in prima persona l'inquadratura si stringe piano sul volto di chi parla
-   if(!Third){var eye=player.eye.transform;var face=look1.transform.position+Vector3.up*1.38f-eye.position;float tilt=-Mathf.Atan2(face.y,new Vector2(face.x,face.z).magnitude)*Mathf.Rad2Deg;eye.localRotation=Quaternion.Slerp(eye.localRotation,Quaternion.Euler(Mathf.Clamp(tilt,-25,25),0,0),1-Mathf.Exp(-4*dt));player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,Mathf.Min(player.eye.fieldOfView,44),1-Mathf.Exp(-1.6f*dt));}}
+   if(!Third){var eye=player.eye.transform;var face=look1.transform.position+Vector3.up*(look1==boss1?2.1f:1.38f)-eye.position;float tilt=-Mathf.Atan2(face.y,new Vector2(face.x,face.z).magnitude)*Mathf.Rad2Deg;eye.localRotation=Quaternion.Slerp(eye.localRotation,Quaternion.Euler(Mathf.Clamp(tilt,-25,25),0,0),1-Mathf.Exp(-4*dt));player.eye.fieldOfView=Mathf.Lerp(player.eye.fieldOfView,Mathf.Min(player.eye.fieldOfView,44),1-Mathf.Exp(-1.6f*dt));}}
   if(input.escape){Hush1();return true;}
   if(l.picks!=null){int k=input.slot>0?input.slot-1:talkPick;if(k>=0&&k<l.picks.Length){Sound.Play("tocco",.6f);chat1.RemoveAt(0);chat1.InsertRange(0,l.picks[k].then);Next1();}return true;}
   if(input.use||input.jump||input.press&&lineAge>.15f){if(lineAge*letters1<l.text.Length){lineAge=l.text.Length/letters1;return true;}Sound.Quiet();chat1.RemoveAt(0);Next1();}
@@ -61,7 +61,7 @@ public partial class Town {
  bool GinoLane1=>(sim.Story==1||sim.Story==2)&&!sim.Has("laundry");
  void Acts(float dt){
   if(SkipLobby||Capture.Enabled||world==null)return;if(actedIn!=Script){actedIn=Script;acted.Clear();foreach(var s in PlayerPrefs.GetString(Script,"").Split(','))if(s!="")acted.Add(s);}
-  if(chat1!=null||introAge>=0||nap>=0||HonoursDue)return;talkGap-=dt;quiet-=dt;bool free=Street0&&!player.paused&&talkGap<0&&reel.Count==0&&!player.Down&&!phone.Open&&!map&&player.Grounded;var me=player.transform.position;
+  if(chat1!=null||introAge>=0||arrival>=0||nap>=0||HonoursDue)return;talkGap-=dt;quiet-=dt;bool free=Street0&&!player.paused&&talkGap<0&&reel.Count==0&&!player.Down&&!phone.Open&&!map&&player.Grounded;var me=player.transform.position;
   if(CatchUp(free))return;
   // Zia Rosa nella grotta: il primo minuto e la mattina dopo la prima notte
   if(RosaHome&&!Ribbon){if((RosaCave-me).sqrMagnitude<45*45)Enter1(ref rosa,Tale.Rosa,"Rosa",RosaCave);if(rosa&&free&&Close(rosa.transform.position,7)){if(sim.Story==0&&!Seen1("rosa")){FirstTalk();return;}if(Slept1){Morning();return;}}}

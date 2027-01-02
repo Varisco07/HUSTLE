@@ -130,7 +130,7 @@ def crown():
     return M
 
 
-THINGS = ['SlotMachine', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport', 'CarSpider', 'CarLimo', 'Apetta']
+THINGS = ['SlotMachine', 'AreaVip', 'BlackjackTable', 'RouletteTable', 'BaccaratTable', 'Bar', 'Palm', 'Sofa', 'Chandelier', 'Jukebox', 'Statue', 'Aquarium', 'Parcel2', 'DiceTable', 'PokerTable', 'FortuneWheel', 'SlotCrate', 'Scooter', 'Skateboard', 'Van', 'Fridge', 'Mannequin', 'Showcase', 'Mattress', 'Bed', 'Stove', 'Safe', 'CarCity', 'CarClassic', 'CarSport', 'CarSpider', 'CarLimo', 'Apetta']
 
 
 def cornetto():
@@ -540,6 +540,11 @@ def telefono():
     return M
 
 
+import moderni  # noqa: E402
+for _n, _f in dict(coffee=moderni.caffe, energy=moderni.lattina, gomme=moderni.menta, loot=moderni.borsa, kit=moderni.cassetta, crowbar=moderni.piede, key=moderni.chiavi, telefono=moderni.telefonino, tazza=moderni.tazzina, camomilla=moderni.tazzina, panino=moderni.paninetto, cutter=moderni.taglia).items():
+    _f.__name__ = _n; globals()[_n] = _f      # il file dell'icona prende il nome da qui
+
+
 def moods(d):
     """La guardia secondo il sospetto: dorme, sbircia, guarda, fissa, vi ha visti."""
     base = [k for k in d['kit'] if k[0][:3] != 'Lid' and k[0] != 'Cheeks']
@@ -564,12 +569,6 @@ def portraits(out, only=None):
             continue
         keep, hs = [], d['hs']
         kit = [k for k in d['kit'] if not k[1].startswith(('knee', 'foot', 'hip', 'body'))] + ([] if d['n'] == 'mood0' else [['Pupils', 'head', 1]]) + ([['Brow', 'head', 1], ['Brow', 'head', -1]] if d['brow'] else [])
-        if d['n'] == 'principale':      # le insegne stanno in fiches.py, non nel guardaroba
-            import fiches
-            for f in fiches.INSEGNE[:4]:
-                q = f().build(surfaces.blender); keep.append(q)
-                if f in fiches.INSEGNE[:2]:
-                    q.matrix_world = Matrix.Translation((0, 0, 1.24)) @ Matrix.Diagonal((hs[0], hs[2], hs[1], 1)) @ Matrix.Translation((0, 0, -1.24)) @ q.matrix_world
         for n, j, mir, *w in kit:
             q = ex[n].copy(); q.data = q.data.copy(); q.hide_render = False
             s.collection.objects.link(q)
@@ -600,7 +599,7 @@ def portraits(out, only=None):
 
 def thing(name):
     import props
-    return props.ALL[name]()
+    return props.ALL[name](False) if name == 'Stove' else props.ALL[name]()      # la stufa senza la lampada appesa, se no si vede piccola
 
 
 def render(out):

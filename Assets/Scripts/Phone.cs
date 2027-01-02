@@ -34,10 +34,10 @@ public sealed class Phone {
   // la mano sta dietro, le dita davanti: 100 punti per unità del modello, stessi colori dell'omino
   Ui.Sharp=80;float sway=3*Mathf.Sin(Time.unscaledTime*1.3f);GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(0,sway,0));Hand("mano_manica",Sleeve);Hand("mano_dietro",Skin);
   for(int i=3;i>0;i--)Ui.Panel(-i*7,-i*4+10,W+i*14,H+i*8,new Color(0,0,0,.1f),60+i*6);
-  Ui.Panel(-9,-9,W+18,H+18,new Color32(206,186,148,255),62);Ui.Panel(-7,-7,W+14,H+14,new Color32(8,9,14,255),60);
+  Ui.Panel(-13,210,6,46,new Color32(96,26,40,255),3);Ui.Panel(-13,272,6,70,new Color32(96,26,40,255),3);Ui.Panel(-13,352,6,70,new Color32(96,26,40,255),3);Ui.Panel(W+7,290,6,104,new Color32(96,26,40,255),3);Ui.Panel(-9,-9,W+18,H+18,new Color32(138,44,62,255),62);Ui.Panel(-7,-7,W+14,H+14,new Color32(8,9,14,255),60);
   Ui.Panel(0,0,W,H,App<0?new Color32(94,34,44,255):new Color32(33,23,26,255),53);
   if(App<0)for(int i=0;i<10;i++)Ui.Panel(0,H*.2f+i*46,W,H*.8f-i*46,new Color(.95f,.5f,.16f,.05f),53);
-  Ui.Panel(W/2-54,12,108,27,new Color32(8,9,14,255),14);Ui.Text(In+8,10,((int)sim.Minute/60).ToString("00")+":"+((int)sim.Minute/10%6)+"0",16,Ui.Ivory,true);
+  Ui.Panel(W/2-43,13,86,25,new Color32(8,9,14,255),13);Ui.Panel(W/2+24,21,9,9,new Color32(26,32,52,255),5);Ui.Text(In+8,10,((int)sim.Minute/60).ToString("00")+":"+((int)sim.Minute/10%6)+"0",16,Ui.Ivory,true);
   for(int i=0;i<4;i++)Ui.Panel(W-74+i*7,28-i*3-4,5,6+i*3,Ui.Ivory,2);Ui.Frame(W-42,18,22,12,Ui.Ivory,4,1.5f);Ui.Panel(W-39,21,15,6,Ui.Ivory,2);
   Ui.Limit=W-In+4;if(App<0)Home(sim);else{
    if(Ui.Tap(In-6,52,40,40)&&!Back()){App=-1;page=0;thread=-1;}else if(App>=0){
@@ -122,7 +122,7 @@ int last=Mathf.Min(sim.Story,Tale.Missions.Length-1);if(thread<0||thread>last)th
  /// <summary>Fiches: quante ne restano a ogni tavolo, cosa c'è in laboratorio, il livello della banda.</summary>
  void Chips1(Sim sim,Func<string,bool> send){
   Ui.Panel(In,104,W-2*In,84,new Color32(94,34,44,255),20);Ui.Over(In+18,112,"Livello  ·  "+Lingua.T(Sim.Rank(sim.Level)),Ui.A(Ui.Ivory,.7f));Ui.Text(In+18,128,sim.Level.ToString(),34,Ui.Ivory,true);Ui.Text(In,140,(Sim.Toll(sim.Level+1)-sim.Xp)+" punti al prossimo",13,Ui.A(Ui.Ivory,.75f),false,TextAnchor.MiddleRight,W-2*In-18);Ui.Bar(In+18,174,W-2*In-36,5,sim.Climb,Ui.Gold);
-  float ay=198;var l=sim.Works;if(!sim.LabOpen)ay+=Ui.Block(In,ay,"Le macchine per le fiches le vende Victor, dietro la porta del molo. Riceve chi ha l'officina.",14,Ui.Soft,W-2*In)+8;
+  float ay=198;var l=sim.Works;if(!sim.LabOpen)ay+=Ui.Block(In,ay,"Le macchine per le fiches le vende Chipnos, dietro la porta del molo. Riceve chi ha l'officina.",14,Ui.Soft,W-2*In)+8;
   else{float w3=(W-2*In-16)/3;void Cell(int i,string v,string s,Color c){float q=In+i*(w3+8);Ui.Panel(q,ay,w3,56,new Color(1,1,1,.055f),14);Ui.Text(q,ay+4,v,19,c,true,TextAnchor.MiddleCenter,w3);Ui.Text(q,ay+31,s,12,Ui.Soft,true,TextAnchor.MiddleCenter,w3);}
    Cell(0,l.Stock.ToString(),"sullo scaffale",l.Stock>0?Ui.Mint:Ui.Soft);Cell(1,l.Jobs.Count(j=>j>0)+"/"+l.Jobs.Count,"stanno stampando",Ui.Ivory);Cell(2,l.Bin+"/"+Lab.Bins,"sacchi di scarti",l.Bin>=Lab.Bins?Ui.Loss:Ui.Ivory);ay+=66;
    if(sim.HandsOpen){float w2=(W-2*In-10)/2;for(int i=0;i<Sim.Yard.Length;i++){var q=Sim.Yard[i];var h=sim.Hand(q.role);float x=In+i*(w2+10);Ui.Panel(x,ay,w2,84,new Color(1,1,1,.055f),14);Ui.Text(x+12,ay+4,q.role+" "+q.name,14,h!=null?Ui.Mint:Ui.Ivory,true,TextAnchor.MiddleLeft,w2-16);Ui.Text(x+12,ay+23,h!=null&&h.Owed>0?"Da pagare":Ui.Money(q.wage)+" al giorno",12,h!=null&&h.Owed>0?Ui.Loss:Ui.Soft);
